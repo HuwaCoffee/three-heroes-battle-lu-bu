@@ -18,7 +18,7 @@ namespace NightTrial.World3D
         internal void Place(NightPoint gate)
         {
             transform.position = terrain.LogicToWorld(gate);
-            NightGroundVisuals.PlaceRing(groundRing, terrain, transform.position, 1.5f);
+            NightGroundVisuals.PlaceRing(groundRing, terrain, transform.position, 1.5f * terrain.Config.CombatScale);
         }
 
         internal void Sync(NightRun run, float deltaTime, float clock)

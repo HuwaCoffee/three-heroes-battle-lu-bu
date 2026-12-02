@@ -274,6 +274,7 @@ namespace NightTrial.World3D.Editor
         {
             var root = new GameObject("Player").transform;
             root.position = spawn;
+            root.localScale = Vector3.one * terrain.Config.CombatScale;
             var billboard = Billboard("Paper Billboard", root, Vector3.zero, camera);
             var pose = Child("Pose", billboard, Vector3.zero);
             var sprite = SpriteObject("Pilgrim", pose, paper, materials.Paper, Vector3.zero, .56f);
@@ -290,6 +291,7 @@ namespace NightTrial.World3D.Editor
         {
             var root = new GameObject("Gatekeeper").transform;
             root.position = spawn;
+            root.localScale = Vector3.one * terrain.Config.CombatScale;
             var billboard = Billboard("Paper Billboard", root, Vector3.zero, camera);
             var pose = Child("Pose", billboard, Vector3.zero);
             var sprite = SpriteObject("Gatekeeper Paper", pose, paper, materials.Paper, Vector3.zero, .73f);

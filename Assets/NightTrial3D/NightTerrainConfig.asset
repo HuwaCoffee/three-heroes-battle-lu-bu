@@ -18,7 +18,7 @@ MonoBehaviour:
   smoothPasses: 1
   maxWalkableSlopeAngle: 40
   minWalkableHeight: 1.5
-  logicUnitsPerMeter: 50
+  logicUnitsPerMeter: 62.5
   worldOriginXZ: {x: 90, y: 100}
   lowGroundColor: {r: 0.22, g: 0.24, b: 0.27, a: 1}
   midPlateauColor: {r: 0.28, g: 0.33, b: 0.3, a: 1}

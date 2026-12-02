@@ -6,6 +6,7 @@ namespace NightTrial.World3D
     public sealed class NightTerrainArenaSpace : INightArenaSpace
     {
         private readonly NightTerrainController _terrain;
+        private readonly float _footprintRadius;
 
         public NightPoint PlayerSpawn { get; }
         public NightPoint EnemySpawn { get; }
@@ -19,14 +20,15 @@ namespace NightTrial.World3D
                 throw new ArgumentException("地形导航网格尚未初始化。", nameof(terrain));
 
             _terrain = terrain;
+            _footprintRadius = NightHeightGrid.DefaultFootprintRadius * terrain.Config.CombatScale;
             var layout = DefaultNightArenaSpace.Instance;
             PlayerSpawn = ClampDropPosition(layout.PlayerSpawn);
             EnemySpawn = ClampDropPosition(layout.EnemySpawn);
             GatePosition = ClampDropPosition(gateWorld.HasValue ? _terrain.WorldToLogic(gateWorld.Value) : layout.GatePosition);
         }
 
-        public NightPoint ResolveMove(NightPoint from, NightPoint delta) => _terrain.ResolveLogicMove(from, delta);
-        public NightPoint ClampDropPosition(NightPoint preferred) => _terrain.ClampLogicToWalkable(preferred);
+        public NightPoint ResolveMove(NightPoint from, NightPoint delta) => _terrain.ResolveLogicMove(from, delta, _footprintRadius);
+        public NightPoint ClampDropPosition(NightPoint preferred) => _terrain.ClampLogicToWalkable(preferred, _footprintRadius);
 
         public bool IsBulletInside(NightPoint position)
         {

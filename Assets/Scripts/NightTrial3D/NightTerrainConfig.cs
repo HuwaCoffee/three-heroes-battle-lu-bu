@@ -8,6 +8,7 @@ namespace NightTrial.World3D
         private const int MinResolution = 65;
         private const int MaxResolution = 1025;
         private const float MinPositiveValue = 0.01f;
+        private const float ReferenceLogicUnitsPerMeter = 50f;
         internal const int MaxSmoothPasses = 4;
 
         [Tooltip("灰度高度图。黑色对应地形底部，白色对应地形最大高度，图像顶部朝北。")]
@@ -28,8 +29,8 @@ namespace NightTrial.World3D
         [Tooltip("相对于地形底部的最低通行高度（米）。低于此高度视为深渊。")]
         [SerializeField, Min(0f)] private float minWalkableHeight = 1.5f;
 
-        [Tooltip("每米对应的逻辑单位数，用于场景坐标和玩法坐标互转。")]
-        [SerializeField, Min(MinPositiveValue)] private float logicUnitsPerMeter = 50f;
+        [Tooltip("每米对应的战斗逻辑单位数。数值越大，角色越小，攻击距离越短，移动越慢。50 为原比例。")]
+        [SerializeField, Min(MinPositiveValue)] private float logicUnitsPerMeter = ReferenceLogicUnitsPerMeter;
 
         [Tooltip("逻辑原点在地形局部 XZ 上的初始锚点（米，向东、向北为正）。")]
         [SerializeField] private Vector2 worldOriginXZ = new Vector2(90f, 100f);
@@ -56,6 +57,7 @@ namespace NightTrial.World3D
         public float MaxWalkableSlopeAngle => Mathf.Clamp(maxWalkableSlopeAngle, 0f, 90f);
         public float MinWalkableHeight => Mathf.Max(0f, minWalkableHeight);
         public float LogicUnitsPerMeter => Mathf.Max(MinPositiveValue, logicUnitsPerMeter);
+        public float CombatScale => ReferenceLogicUnitsPerMeter / LogicUnitsPerMeter;
         public Vector2 WorldOriginXZ => worldOriginXZ;
         public Color LowGroundColor => lowGroundColor;
         public Color MidPlateauColor => midPlateauColor;

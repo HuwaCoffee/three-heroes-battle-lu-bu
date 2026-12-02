@@ -76,7 +76,8 @@ namespace NightTrial.World3D
                 float pulse = .5f + .5f * Mathf.Sin(clock * 9f);
                 var gold = new Color(1f, .71f, .29f, .55f + pulse * .40f);
                 breakRing.startColor = breakRing.endColor = gold;
-                NightGroundVisuals.PlaceRing(breakRing, terrain, transform.position, 1.18f + pulse * .09f);
+                float radius = (1.18f + pulse * .09f) * terrain.Config.CombatScale;
+                NightGroundVisuals.PlaceRing(breakRing, terrain, transform.position, radius);
             }
         }
 

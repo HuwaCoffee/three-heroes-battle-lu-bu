@@ -35,6 +35,7 @@ namespace NightTrial.World3D
         private GroundEffects _ground;
         private Pool<BulletView> _bullets;
         private Pool<SpriteRenderer> _loot, _sparks, _trails;
+        private float _combatScale;
 
         public IArchitecture GetArchitecture() => GameArchitecture.Interface;
         internal bool IsReady => terrain && viewCamera && groundMeshFilter && groundRenderer && groundRenderer.sharedMaterial &&
@@ -44,6 +45,7 @@ namespace NightTrial.World3D
         internal void Attach(VisualElement labelLayer)
         {
             _labelLayer = labelLayer;
+            _combatScale = terrain.Config.CombatScale;
             _poolRoot = new GameObject("Runtime Pools");
             _poolRoot.transform.SetParent(transform, false);
             _bullets = new Pool<BulletView>(CreateBullet, view => view.Root);
@@ -136,18 +138,19 @@ namespace NightTrial.World3D
         private void DrawBullets(List<NightBullet> bullets)
         {
             _bullets.Begin();
+            float altitude = BulletAltitude * _combatScale;
             foreach (var bullet in bullets)
             {
                 BulletView view = _bullets.Take();
                 Vector3 ground = terrain.LogicToWorld(bullet.Position);
-                view.Head.position = ground + Vector3.up * BulletAltitude;
+                view.Head.position = ground + Vector3.up * altitude;
                 NightGroundVisuals.PlaceShadow(view.Shadow, terrain, ground);
                 // 用弹道速度还原拖尾，弹丸列表压缩时也不会留下跨弹幕的连线。
                 float length = Mathf.Min(10, BulletLifetimeSteps - bullet.Ttl);
                 for (int i = 0; i < BulletTailPoints; i++)
                 {
                     double offset = length * i / (BulletTailPoints - 1);
-                    view.Tail.SetPosition(i, terrain.LogicToWorld(bullet.Position - bullet.Velocity * offset, BulletAltitude));
+                    view.Tail.SetPosition(i, terrain.LogicToWorld(bullet.Position - bullet.Velocity * offset, altitude));
                 }
             }
             _bullets.End();
@@ -185,7 +188,7 @@ namespace NightTrial.World3D
             {
                 SpriteRenderer sprite = _sparks.Take();
                 sprite.color = Tint(particle.Color, particle.Ttl / (float)particle.Life);
-                sprite.transform.localScale = Vector3.one * (.028f + (float)particle.Size * .027f);
+                sprite.transform.localScale = Vector3.one * ((.028f + (float)particle.Size * .027f) * _combatScale);
                 PlaceSprite(sprite, particle.Position, Mathf.Max(.08f, Meters(particle.Height)), (float)particle.Rise * 11f);
             }
             foreach (var impact in feedback.Impacts)
@@ -193,8 +196,8 @@ namespace NightTrial.World3D
                 SpriteRenderer sprite = _sparks.Take();
                 float fade = impact.Ttl / (float)impact.Life;
                 sprite.color = Tint(impact.Kind == NightImpactKind.Light ? 0xffe5aeff : 0xffb564ff, fade);
-                sprite.transform.localScale = Vector3.one * (.40f + (1f - fade) * .25f);
-                PlaceSprite(sprite, impact.Position, 1.03f, -(float)impact.Angle * Mathf.Rad2Deg);
+                sprite.transform.localScale = Vector3.one * ((.40f + (1f - fade) * .25f) * _combatScale);
+                PlaceSprite(sprite, impact.Position, 1.03f * _combatScale, -(float)impact.Angle * Mathf.Rad2Deg);
             }
             _sparks.End();
         }
@@ -207,7 +210,7 @@ namespace NightTrial.World3D
                 SpriteRenderer sprite = _trails.Take();
                 sprite.color = Tint(0x9be2ddff, trail.Ttl / 13f * .42f);
                 sprite.flipX = Math.Cos(trail.Facing) < 0;
-                sprite.transform.localScale = new Vector3(.60f, .48f, .60f);
+                sprite.transform.localScale = new Vector3(.60f, .48f, .60f) * _combatScale;
                 PlaceSprite(sprite, trail.Position, .035f);
             }
             _trails.End();
@@ -263,7 +266,7 @@ namespace NightTrial.World3D
             root.transform.SetParent(_poolRoot.transform, false);
             var head = new GameObject("Ember", typeof(MeshFilter), typeof(MeshRenderer));
             head.transform.SetParent(root.transform, false);
-            head.transform.localScale = Vector3.one * .23f;
+            head.transform.localScale = Vector3.one * (.23f * _combatScale);
             head.GetComponent<MeshFilter>().sharedMesh = bulletMesh;
             var headRenderer = head.GetComponent<MeshRenderer>();
             headRenderer.sharedMaterial = bulletMaterial;
@@ -276,12 +279,12 @@ namespace NightTrial.World3D
             tail.shadowCastingMode = ShadowCastingMode.Off;
             tail.receiveShadows = false;
             tail.positionCount = BulletTailPoints;
-            tail.startWidth = .18f;
-            tail.endWidth = .025f;
+            tail.startWidth = .18f * _combatScale;
+            tail.endWidth = .025f * _combatScale;
             tail.startColor = Tint(0xffb358ff, .82f);
             tail.endColor = Tint(0xf05c37ff, 0f);
             var shadow = CreateSprite("Shadow", root.transform, shadowSprite);
-            shadow.transform.localScale = Vector3.one * .27f;
+            shadow.transform.localScale = Vector3.one * (.27f * _combatScale);
             return new BulletView(root, head.transform, tail, shadow.transform);
         }
 

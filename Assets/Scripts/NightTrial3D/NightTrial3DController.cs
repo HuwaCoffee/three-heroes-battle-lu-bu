@@ -62,6 +62,9 @@ namespace NightTrial.World3D
 
             _trial = this.GetSystem<NightTrialSystem>();
             _arena = new NightTerrainArenaSpace(terrain, gateController.transform.position);
+            Vector3 actorScale = Vector3.one * terrain.Config.CombatScale;
+            playerController.transform.localScale = actorScale;
+            enemyController.transform.localScale = actorScale;
             _trial.SetArenaSpace(_arena);
             _trial.Initialize(settings);
             _soundSubscription = this.RegisterEvent<NightSoundEvent>(evt => Play(evt.Sound));
