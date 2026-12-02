@@ -1,0 +1,126 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 368b0cee45cc5964d8fa34ccd77b6713, type: 3}
+  m_Name: NightTrialSettings
+  m_EditorClassIdentifier: Game.Runtime::NightTrial.NightTrialSettings
+  lightOne:
+    windup: 5
+    active: 3
+    recovery: 12
+    damage: 20
+    poise: 10
+    reach: 118
+    halfArc: 1.17
+    enemyHitstop: 3
+    knockback: 13
+    lunge: 14
+    chain: 2
+    dodge: 1
+    steer: 0.4
+    release: 3
+    windupCancel: 0
+  lightTwo:
+    windup: 5
+    active: 3
+    recovery: 12
+    damage: 20
+    poise: 10
+    reach: 118
+    halfArc: 1.24
+    enemyHitstop: 3
+    knockback: 14
+    lunge: 17
+    chain: 2
+    dodge: 1
+    steer: 0.4
+    release: 3
+    windupCancel: 0
+  lightThree:
+    windup: 8
+    active: 4
+    recovery: 15
+    damage: 30
+    poise: 20
+    reach: 125
+    halfArc: 1.36
+    enemyHitstop: 4
+    knockback: 20
+    lunge: 20
+    chain: 9
+    dodge: 2
+    steer: 0.24
+    release: 5
+    windupCancel: 0
+  heavy:
+    windup: 15
+    active: 5
+    recovery: 20
+    damage: 52
+    poise: 38
+    reach: 137
+    halfArc: 1.23
+    enemyHitstop: 6
+    knockback: 32
+    lunge: 25
+    chain: 0
+    dodge: 4
+    steer: 0
+    release: 8
+    windupCancel: 8
+  dashSlash:
+    windup: 3
+    active: 4
+    recovery: 12
+    damage: 18
+    poise: 10
+    reach: 122
+    halfArc: 0.94
+    enemyHitstop: 3
+    knockback: 13
+    lunge: 27
+    chain: 2
+    dodge: 1
+    steer: 0.23
+    release: 3
+    windupCancel: 0
+  dashCooldown: 39
+  quickDashCooldown: 34
+  dashGuardStart: 2
+  perfectGuardEnd: 5
+  dashGuardEnd: 10
+  dashSlashStart: 8
+  dashDuration: 16
+  skillCooldown: 480
+  skillHeavyBuff: 120
+  skillDuration: 13
+  artFirstSlash: 27
+  artSecondSlash: 36
+  artDuration: 51
+  drinkDuration: 42
+  intro: 36
+  breakDuration: 108
+  staggerDuration: 19
+  sweepWindup: 39
+  sweepTracking: 19
+  sweepRecovery: 66
+  fanWindup: 36
+  fanTracking: 20
+  fanRecovery: 50
+  edgeWeight: 30
+  stepWeight: 25
+  flameWeight: 20
+  guardWeight: 25
+  spiritWeight: 20
+  renewWeight: 15
+  refundWeight: 1
+  punishWeight: 1
+  wideWeight: 1

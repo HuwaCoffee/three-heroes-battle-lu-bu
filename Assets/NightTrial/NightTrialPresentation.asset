@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fd6bd3681068c641be767e7558ad875, type: 3}
+  m_Name: NightTrialPresentation
+  m_EditorClassIdentifier: Game.Runtime::NightTrial.NightTrialPresentation
+  backdrop: {fileID: 2800000, guid: 7eddab748567c7246974d5d52fe596f1, type: 3}
+  vignette: {fileID: 2800000, guid: 15e9812f8622fa7469b93f1a70076fed, type: 3}
+  titleFade: {fileID: 2800000, guid: 8fced62909eeb5f4eacb568c792dcf28, type: 3}
+  topFade: {fileID: 2800000, guid: 35812490d9f8e2c41a0dfb14b0d6bb98, type: 3}
+  bottomFade: {fileID: 2800000, guid: bb8aab235bb2d5047a0746894d907de0, type: 3}
+  dialogFill: {fileID: 2800000, guid: c6b0918fa0623794fb2733ff96085011, type: 3}
+  playerHealth: {fileID: 2800000, guid: ac36774844fc7a44d8a690275cdde3df, type: 3}
+  bossHealth: {fileID: 2800000, guid: 7bc0b2a809f807a48b9f4fd64a7b0384, type: 3}
+  brandIcon: {fileID: 2800000, guid: 21e41e1e19cd3804fb871d62410bd4af, type: 3}
+  fallbackFont: {fileID: 12800000, guid: af449186229fad849b4b3b3db862e88c, type: 3}
+  sounds:
+  - {fileID: 8300000, guid: 8244196fb46a7a0429425745c4d63eb7, type: 3}
+  - {fileID: 8300000, guid: d717a91889adf1c4daaa6bdbe20b2980, type: 3}
+  - {fileID: 8300000, guid: 9661584e8166ef745a182b2bd989e93c, type: 3}
+  - {fileID: 8300000, guid: d9934bb05d63fff4aaa169c07cf30ed3, type: 3}
+  - {fileID: 8300000, guid: c8ad57de59b00e54abdd2c0dcdf45d0b, type: 3}
+  - {fileID: 8300000, guid: 5975c68484b5ca84897240cce2d311d4, type: 3}
+  - {fileID: 8300000, guid: 7dde5b199224418469c45c38e8ac37fe, type: 3}
+  - {fileID: 8300000, guid: a3ea08be560045c4292c20e1dacf4565, type: 3}
+  - {fileID: 8300000, guid: a688cc759888ec642b16cd4aa8ba41c8, type: 3}
+  - {fileID: 8300000, guid: 3cbcff0ccd434e34fb7a0db3d21d484b, type: 3}
+  - {fileID: 8300000, guid: 7767419344a18364b9ee63131a2625ef, type: 3}
+  - {fileID: 8300000, guid: c70c607e64ba1f544831af04eac8711d, type: 3}
+  - {fileID: 8300000, guid: a49f172aa6d779f49924d81c971b8703, type: 3}
+  - {fileID: 8300000, guid: 502c97cdfd8310447b47f0a0ea22cb70, type: 3}
+  - {fileID: 8300000, guid: b87fc0d1b68fd4f4a996977178845ca3, type: 3}
+  - {fileID: 8300000, guid: 251abee3995b32b4c8db631fdeb34931, type: 3}

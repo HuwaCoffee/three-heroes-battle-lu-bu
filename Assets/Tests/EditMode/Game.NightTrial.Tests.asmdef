@@ -1,0 +1,6 @@
+{
+  "name": "Game.NightTrial.Tests",
+  "references": ["Game.Runtime", "QFramework"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

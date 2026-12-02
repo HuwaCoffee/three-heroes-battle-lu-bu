@@ -1,0 +1,607 @@
+using System;
+using static NightTrial.NightGeometry;
+
+namespace NightTrial
+{
+    internal sealed class NightCombat
+    {
+        private const double WalkSpeed = 4.25;
+        private const double MoveThreshold = .1;
+        private const int PerfectEnergyInterval = 360;
+        private const int HitEnergyInterval = 120;
+        private const int SweepReach = 155;
+        private const double SweepHalfArc = 1.36;
+
+        private readonly NightRun _run;
+        private readonly NightTrialSettings _settings;
+        private readonly NightInputBuffer _input;
+        private readonly NightFeedback _feedback;
+
+        private NightPlayer Player => _run.Player;
+        private NightEnemy Enemy => _run.Enemy;
+
+        internal NightCombat(NightRun run, NightTrialSettings settings, NightInputBuffer input, NightFeedback feedback)
+        {
+            _run = run;
+            _settings = settings;
+            _input = input;
+            _feedback = feedback;
+        }
+
+        internal void PrepareRound()
+        {
+            var player = Player;
+            player.Position = new NightPoint(-166, 59);
+            player.Facing = -.25;
+            player.Action = default;
+            player.Moving = false;
+            player.Fire = player.DashCooldown = player.SkillCooldown = player.SkillBuff = player.Immune = player.Flash = 0;
+            player.LastEnergy = player.LastPerfect = -1000;
+            _run.FirstPerfectUsed = _run.FirstRefundUsed = _run.FirstRestUsed = false;
+            if (_run.Stats.Charge)
+                AddEnergy(40);
+            _run.Enemy = new NightEnemy();
+        }
+
+        internal void StepPlayer(bool frozen)
+        {
+            var player = Player;
+            player.DashCooldown = TickDown(player.DashCooldown);
+            player.SkillCooldown = TickDown(player.SkillCooldown);
+            player.SkillBuff = TickDown(player.SkillBuff);
+            player.Immune = TickDown(player.Immune);
+            player.Flash = TickDown(player.Flash);
+            if (frozen || player.Hp <= 0)
+                return;
+
+            if (player.Action.End)
+            {
+                player.Action = default;
+                if (_input.Light)
+                {
+                    BeginAttack(NightActionKind.Slash);
+                    return;
+                }
+            }
+            else if (player.ActionKind != NightActionKind.None)
+            {
+                StepPlayerAction(player);
+                return;
+            }
+
+            var movement = _input.Move;
+            player.Moving = movement.Length > MoveThreshold;
+            if (_input.Has(NightInputAction.Dash) && player.DashCooldown == 0)
+            {
+                BeginDash(movement);
+                return;
+            }
+
+            if (_run.Phase == NightPhase.Fight)
+            {
+                if (_input.Has(NightInputAction.Skill) && player.SkillCooldown == 0)
+                {
+                    BeginSkill(movement);
+                    return;
+                }
+                if (_input.Has(NightInputAction.Art) && player.Energy >= NightRun.MaxEnergy)
+                {
+                    player.Action = new NightActionState { Kind = NightActionKind.Art, Angle = Aim(), Duration = _settings.ArtDuration };
+                    player.Energy = 0;
+                    _input.Consume(NightInputAction.Art);
+                    _feedback.Play(NightSound.Art);
+                    _feedback.Ring(player.Position, 108, 0xffb86cff, 4, 34);
+                    return;
+                }
+            }
+
+            if (_input.Has(NightInputAction.Drink) && player.Medicine > 0 && player.Hp < _run.Stats.Hp)
+            {
+                player.Action = new NightActionState { Kind = NightActionKind.Drink, Duration = _settings.DrinkDuration };
+                _input.Consume(NightInputAction.Drink);
+            }
+            else if (_input.Has(NightInputAction.Heavy))
+                BeginAttack(NightActionKind.Heavy);
+            else if (_input.Light)
+                BeginAttack(NightActionKind.Light1);
+            else if (player.Moving)
+            {
+                Move(player, movement * WalkSpeed);
+                player.Facing = _input.PointerActive && _run.Phase == NightPhase.Fight ? Aim() : Direction(movement);
+            }
+        }
+
+        private void StepPlayerAction(NightPlayer player)
+        {
+            ref var action = ref player.Action;
+            var attack = _settings.Attack(action.Kind);
+            if (attack != null)
+            {
+                StepWeapon(player, ref action, attack);
+                return;
+            }
+
+            action.Frame++;
+            if (action.Kind == NightActionKind.Dash)
+            {
+                action.FollowUp |= _input.Light;
+                double speed = action.Frame <= 10 ? 12.5 - action.Frame * .36 : 4.8;
+                Move(player, NightPoint.Unit(action.Angle) * speed);
+                if (action.Frame <= 12 && action.Frame % 2 == 0)
+                    _feedback.Trail(player);
+                action.End = action.Frame >= _settings.DashDuration;
+                if (action.Frame >= _settings.DashSlashStart && action.FollowUp)
+                {
+                    int guard = Math.Max(0, _settings.DashGuardEnd - action.Frame);
+                    BeginAttack(NightActionKind.Slash);
+                    player.Action.DashGuard = guard;
+                }
+                return;
+            }
+
+            if (action.Kind == NightActionKind.Skill && action.Frame <= 9)
+                Move(player, NightPoint.Unit(action.Angle) * 9);
+            if (action.Kind == NightActionKind.Art)
+            {
+                if (action.Frame == _settings.ArtFirstSlash)
+                    ArtStrike(player, ref action, -.20);
+                if (action.Frame == _settings.ArtSecondSlash)
+                    ArtStrike(player, ref action, .20);
+            }
+            if (action.Kind == NightActionKind.Drink && action.Frame == action.Duration)
+            {
+                player.Medicine--;
+                Heal(_run.Stats.Hp * .35);
+                _feedback.Play(NightSound.Heal);
+            }
+            if (action.Frame >= action.Duration)
+                player.Action = default;
+        }
+
+        private void BeginSkill(NightPoint movement)
+        {
+            var player = Player;
+            double angle = movement.Length > MoveThreshold ? Direction(movement) : Aim();
+            player.Action = new NightActionState { Kind = NightActionKind.Skill, Angle = angle, Duration = _settings.SkillDuration };
+            player.Facing = angle;
+            player.SkillCooldown = _settings.SkillCooldown;
+            player.SkillBuff = _settings.SkillHeavyBuff;
+            _input.Consume(NightInputAction.Skill);
+            _feedback.Play(NightSound.Dash);
+            _feedback.Ring(player.Position, 72, 0xe59f68ff, 3, 22);
+        }
+
+        private void BeginDash(NightPoint movement)
+        {
+            var player = Player;
+            double angle = movement.Length > MoveThreshold ? Direction(movement) : Aim(false);
+            player.Facing = angle;
+            player.Action = new NightActionState { Kind = NightActionKind.Dash, Angle = angle, FollowUp = _input.Light };
+            player.DashCooldown = _run.Stats.Dash;
+            _input.Consume(NightInputAction.Dash);
+            _feedback.Play(NightSound.Dash);
+            _feedback.Ring(player.Position, 34, 0x9ad6cdff, 2, 12);
+        }
+
+        private void BeginAttack(NightActionKind kind)
+        {
+            var player = Player;
+            int windup = _settings.Attack(kind).Windup;
+            if (kind == NightActionKind.Heavy && player.SkillBuff > 0)
+            {
+                windup = Math.Max(8, windup - 4);
+                player.SkillBuff = 0;
+            }
+
+            player.Facing = Aim();
+            player.Action = new NightActionState
+            {
+                Kind = kind, Windup = windup, Angle = player.Facing, DashGuard = -1, Stats = _run.Stats, Weapon = _run.Slots[_run.Held]
+            };
+            _input.Consume(kind == NightActionKind.Heavy ? NightInputAction.Heavy : NightInputAction.Light);
+            player.Moving = false;
+        }
+
+        private void StepWeapon(NightPlayer player, ref NightActionState action, NightAttackSpec attack)
+        {
+            action.Frame++;
+            int recovery = action.Frame - (action.Windup + attack.Active);
+            if (_input.Has(NightInputAction.Dash) && player.DashCooldown == 0 &&
+                (action.Frame <= attack.WindupCancel || recovery >= attack.Dodge))
+            {
+                BeginDash(_input.Move);
+                return;
+            }
+
+            bool windingUp = action.Frame <= action.Windup;
+            if (windingUp || recovery >= attack.Release)
+            {
+                var move = _input.Move;
+                double speed = windingUp ? attack.Steer * WalkSpeed : 3.06;
+                if (move.Length > MoveThreshold && speed > 0)
+                    Move(player, move * speed);
+            }
+            if (windingUp && action.Frame >= action.Windup - 3)
+            {
+                action.Angle += Math.Clamp(AngleGap(Aim(), action.Angle), -.32, .32) * .65;
+                player.Facing = action.Angle;
+            }
+            if (action.Frame == action.Windup + 1)
+                ReleaseWeapon(player, ref action, attack);
+            if (!windingUp && recovery <= 0)
+                ActiveWeapon(player, ref action, attack);
+            if (attack.Chain > 0 && recovery >= attack.Chain && _input.Light)
+            {
+                BeginAttack(action.Kind switch
+                {
+                    NightActionKind.Light1 => NightActionKind.Light2,
+                    NightActionKind.Light2 => NightActionKind.Light3,
+                    _ => NightActionKind.Light1
+                });
+                return;
+            }
+            if (recovery >= attack.Recovery)
+                player.Action = default;
+        }
+
+        private void ReleaseWeapon(NightPlayer player, ref NightActionState action, NightAttackSpec attack)
+        {
+            bool heavy = action.Kind == NightActionKind.Heavy;
+            bool slash = action.Kind == NightActionKind.Slash;
+            action.Fire = heavy && player.Fire > 0;
+            if (action.Fire)
+            {
+                player.Fire--;
+                _feedback.Arc(player.Position, attack.Reach + 30, action.Angle,
+                    ClearHalfArc(attack, action.Stats), 0xff9e58ff, true, 18);
+                if (action.Stats.Refund && !_run.FirstRefundUsed)
+                {
+                    _run.FirstRefundUsed = true;
+                    player.Fire = Math.Min(NightRun.MaxFire, player.Fire + 1);
+                }
+            }
+            _feedback.Arc(player.Position, attack.Reach, action.Angle, attack.HalfArc,
+                heavy ? 0xffd18affu : slash ? 0xc5e9dfffu : 0xffe4a5ffu, heavy);
+            _feedback.Play(heavy ? NightSound.Heavy : slash ? NightSound.Slash : NightSound.Light);
+        }
+
+        private void ActiveWeapon(NightPlayer player, ref NightActionState action, NightAttackSpec attack)
+        {
+            var enemy = Enemy is { Hp: > 0 } ? Enemy : null;
+            double approach = enemy == null ? double.PositiveInfinity : NightPoint.Distance(player.Position, enemy.Position);
+            bool toward = enemy != null && approach > 1 &&
+                          Math.Abs(AngleGap(NightPoint.Angle(player.Position, enemy.Position), action.Angle)) < .56;
+            double step = Math.Min((double)attack.Lunge / attack.Active, toward ? Math.Max(0, approach - 38) : double.PositiveInfinity);
+            Move(player, NightPoint.Unit(action.Angle) * step);
+            if (action.Fire)
+                ClearBullets(player.Position, attack.Reach + 29, action.Angle, ClearHalfArc(attack, action.Stats));
+            if (action.Hit || enemy == null || !SectorHit(player.Position, enemy.Position, attack.Reach, action.Angle, attack.HalfArc))
+                return;
+
+            action.Hit = true;
+            var stats = action.Stats;
+            bool heavy = action.Kind == NightActionKind.Heavy;
+            bool ordinaryLight = action.Kind is NightActionKind.Light1 or NightActionKind.Light2 or NightActionKind.Light3;
+            int multiplier = heavy ? stats.Flame + stats.Ignite : ordinaryLight ? stats.Edge : 0;
+            if (stats.Punish && enemy.Mode == NightEnemyMode.Broken)
+                multiplier += 35;
+            int damage = Round(attack.Damage * NightEquipment.TierPower(action.Weapon.Tier) * (1 + multiplier / 100.0));
+            int poise = attack.Poise + (action.Kind == NightActionKind.Slash ? stats.Step : 0) + (action.Fire ? 20 : 0);
+            HitEnemy(damage, Round(poise * stats.Shear), action.Angle, attack.EnemyHitstop, attack.Knockback, stats, heavy);
+        }
+
+        private void ArtStrike(NightPlayer player, ref NightActionState action, double offset)
+        {
+            const int reach = 326;
+            double direction = action.Angle + offset;
+            _feedback.Arc(player.Position, reach, direction, .16, 0xffc274ff, true, 24);
+            ClearBullets(player.Position, reach, direction, .22);
+            if (!action.Hit && Enemy.Hp > 0 && SectorHit(player.Position, Enemy.Position, reach, direction, .25))
+            {
+                action.Hit = true;
+                HitEnemy(90, 28, direction, 5, 27, null, true);
+            }
+
+            var ray = NightPoint.Unit(direction);
+            for (int i = 1; i <= 7; i++)
+                _feedback.Burst(player.Position + ray * (i * 42), 7, 0xffc367ff, 6);
+            _feedback.Kick(8, .08);
+        }
+
+        internal void StepEnemy(bool frozen)
+        {
+            var enemy = Enemy;
+            if (enemy == null || enemy.Hp <= 0 || frozen)
+                return;
+
+            enemy.Flash = TickDown(enemy.Flash);
+            enemy.Moving = false;
+            if (enemy.Reaction.Left > 0)
+                enemy.Reaction.Left--;
+            enemy.StaggerLock = TickDown(enemy.StaggerLock);
+            enemy.Frame++;
+            if (enemy.Velocity.X != 0 || enemy.Velocity.Y != 0)
+            {
+                Move(enemy, enemy.Velocity);
+                enemy.Velocity *= .72;
+                if (enemy.Velocity.Length < .15)
+                    enemy.Velocity = default;
+            }
+
+            var player = Player;
+            double distance = NightPoint.Distance(enemy.Position, player.Position);
+            double target = NightPoint.Angle(enemy.Position, player.Position);
+            switch (enemy.Mode)
+            {
+                case NightEnemyMode.Intro:
+                    if (enemy.Frame >= _settings.Intro)
+                        Seek(enemy);
+                    break;
+                case NightEnemyMode.Broken:
+                    if (enemy.Frame >= _settings.BreakDuration)
+                    {
+                        enemy.Poise = NightEnemy.MaxPoise;
+                        Seek(enemy);
+                    }
+                    break;
+                case NightEnemyMode.Stagger:
+                    if (enemy.Frame >= _settings.StaggerDuration)
+                        Seek(enemy);
+                    break;
+                case NightEnemyMode.Recover:
+                    if (enemy.Frame >= (enemy.Intent == NightEnemyIntent.Sweep ? _settings.SweepRecovery : _settings.FanRecovery))
+                        Seek(enemy);
+                    break;
+                case NightEnemyMode.Telegraph:
+                    if (!StepTelegraph(enemy, target))
+                        return;
+                    break;
+                case NightEnemyMode.Seek:
+                    enemy.Facing = target;
+                    if ((enemy.Frame >= 9 && distance < 151) || (enemy.Frame >= 33 && distance < 555) || enemy.Frame >= 80)
+                    {
+                        enemy.Mode = NightEnemyMode.Telegraph;
+                        enemy.Intent = distance < 151 ? NightEnemyIntent.Sweep : NightEnemyIntent.Fan;
+                        enemy.Frame = 0;
+                        _feedback.Play(NightSound.Warn);
+                    }
+                    else if (distance > 96)
+                    {
+                        Move(enemy, NightPoint.Unit(target) * 2.35);
+                        enemy.Moving = true;
+                    }
+                    break;
+            }
+
+            distance = NightPoint.Distance(enemy.Position, player.Position);
+            if (distance < 37 && player.Hp > 0 && player.ActionKind is not (NightActionKind.Dash or NightActionKind.Skill))
+                Move(player, NightPoint.Unit(NightPoint.Angle(enemy.Position, player.Position)) * ((37 - distance) * .58));
+        }
+
+        private bool StepTelegraph(NightEnemy enemy, double target)
+        {
+            bool sweep = enemy.Intent == NightEnemyIntent.Sweep;
+            if (enemy.Frame <= (sweep ? _settings.SweepTracking : _settings.FanTracking))
+                enemy.Facing += AngleGap(target, enemy.Facing) * .18;
+            if (enemy.Frame < (sweep ? _settings.SweepWindup : _settings.FanWindup))
+                return false;
+
+            if (sweep)
+            {
+                _feedback.Arc(enemy.Position, SweepReach, enemy.Facing, SweepHalfArc, 0xff915eff, true, 16);
+                _feedback.Play(NightSound.Heavy);
+                if (SectorHit(enemy.Position, Player.Position, SweepReach, enemy.Facing, SweepHalfArc))
+                    HitPlayer(24, enemy.Facing);
+            }
+            else
+            {
+                for (int i = -2; i <= 2; i++)
+                {
+                    var ray = NightPoint.Unit(enemy.Facing + i * .25);
+                    _run.Bullets.Add(new NightBullet(enemy.Position + ray * 38, ray * 5.1));
+                }
+                _feedback.Play(NightSound.Fan);
+                _feedback.Kick(2);
+            }
+            enemy.Mode = NightEnemyMode.Recover;
+            enemy.Frame = 0;
+            return true;
+        }
+
+        internal void StepBullets()
+        {
+            var bullets = _run.Bullets;
+            int remaining = 0;
+            for (int i = 0; i < bullets.Count; i++)
+            {
+                var bullet = bullets[i];
+                bullet.Position += bullet.Velocity;
+                bullet.Ttl--;
+                if (NightPoint.Distance(Player.Position, bullet.Position) < 24)
+                    HitPlayer(15, Direction(bullet.Velocity));
+                else if (bullet.Ttl > 0 && Math.Abs(bullet.Position.X) < FieldX + 28 && Math.Abs(bullet.Position.Y) < FieldY + 28)
+                    bullets[remaining++] = bullet;
+            }
+            bullets.RemoveRange(remaining, bullets.Count - remaining);
+        }
+
+        private void ClearBullets(NightPoint from, double reach, double angle, double halfArc)
+        {
+            var bullets = _run.Bullets;
+            int remaining = 0;
+            for (int i = 0; i < bullets.Count; i++)
+            {
+                var bullet = bullets[i];
+                if (SectorHit(from, bullet.Position, reach, angle, halfArc))
+                    _feedback.Burst(bullet.Position, 19, 0xffd27bff, 5, .65);
+                else
+                    bullets[remaining++] = bullet;
+            }
+            bullets.RemoveRange(remaining, bullets.Count - remaining);
+        }
+
+        private void HitPlayer(int raw, double angle)
+        {
+            var player = Player;
+            if (player.Hp <= 0)
+                return;
+            ref var action = ref player.Action;
+            if (action.Kind == NightActionKind.Slash && action.DashGuard >= action.Frame)
+                return;
+            if (action.Kind == NightActionKind.Dash && action.Frame >= _settings.DashGuardStart && action.Frame <= _settings.DashGuardEnd)
+            {
+                if (action.Frame <= _settings.PerfectGuardEnd)
+                    PerfectDodge(player, ref action);
+                return;
+            }
+            if (player.Immune > 0)
+                return;
+
+            int damage = Round(raw * (1 - _run.Stats.Guard / 100.0));
+            player.Hp = Math.Max(0, player.Hp - damage);
+            _run.DamageTaken += damage;
+            player.Immune = 29;
+            player.Flash = 11;
+            Move(player, NightPoint.Unit(angle) * 19);
+            player.Action = new NightActionState { Kind = NightActionKind.Hurt, Duration = 19 };
+            _feedback.Number(player, "−" + damage, 0xff9181ff, true);
+            _feedback.Burst(player.Position, 33, 0xf29474ff, 14);
+            _feedback.Kick(9, .14);
+            _feedback.Play(NightSound.Hurt);
+        }
+
+        private void PerfectDodge(NightPlayer player, ref NightActionState action)
+        {
+            if (action.Perfect)
+                return;
+            action.Perfect = true;
+            player.Fire = Math.Min(NightRun.MaxFire, player.Fire + 1);
+            if (!_run.FirstPerfectUsed)
+            {
+                _run.FirstPerfectUsed = true;
+                Heal(_run.Stats.Hp * (.05 + _run.Stats.Renew / 100.0));
+                if (_run.Stats.Focus)
+                    AddEnergy(15);
+            }
+            if (_run.Frame - player.LastPerfect >= PerfectEnergyInterval)
+            {
+                player.LastPerfect = _run.Frame;
+                AddEnergy(10);
+            }
+            _feedback.Banner("完美闪避 · 火种 +1", 38);
+            _feedback.Burst(player.Position, 32, 0xffe29aff, 15, 1.05);
+            _feedback.Ring(player.Position, 88, 0xffd980ff, 4, 19);
+            _feedback.Kick(3, .10);
+            _feedback.Play(NightSound.Dodge);
+        }
+
+        private void HitEnemy(int damage, int poise, double angle, int stop, int knock, NightStats? charge, bool heavy)
+        {
+            var enemy = Enemy;
+            var player = Player;
+            if (enemy == null || enemy.Hp <= 0)
+                return;
+            bool wasBroken = enemy.Mode == NightEnemyMode.Broken;
+            enemy.Hp = Math.Max(0, enemy.Hp - damage);
+            var impact = heavy ? NightImpactKind.Heavy : knock >= 20 ? NightImpactKind.Finisher : NightImpactKind.Light;
+            int recoil = heavy ? 17 : impact == NightImpactKind.Finisher ? 13 : 9;
+            enemy.Reaction = new NightReaction(impact, angle, recoil);
+            enemy.Flash = heavy ? 8 : 5;
+            var direction = NightPoint.Unit(angle);
+            enemy.Velocity = direction * (knock * .25);
+            if (!wasBroken)
+                enemy.Poise = Math.Max(0, enemy.Poise - poise);
+
+            _run.BestDamage = Math.Max(_run.BestDamage, damage);
+            _feedback.Number(enemy, damage.ToString(), heavy ? 0xffcf7fffu : 0xfff0ceffu, heavy);
+            var contact = enemy.Position - direction * 18;
+            _feedback.Impact(contact, angle, impact, heavy ? 15 : 10);
+            _feedback.Burst(contact, 61, heavy ? 0xffae6effu : 0xfff1baffu, heavy ? 23 : 10, heavy ? 1.3 : .87);
+            if (heavy)
+                _feedback.Ring(enemy.Position, 72, 0xffc18aff, 3, 15);
+            _run.Stop = Math.Max(_run.Stop, heavy ? 2 : 1);
+            _run.EnemyStop = Math.Max(_run.EnemyStop, stop);
+            _feedback.Kick(heavy ? 7 : 2.3, heavy ? .065 : 0);
+            if (charge.HasValue && _run.Frame - player.LastEnergy >= HitEnergyInterval)
+            {
+                player.LastEnergy = _run.Frame;
+                AddEnergy(3 + charge.Value.Spirit);
+            }
+            if (enemy.Hp > 0 && !wasBroken && enemy.Poise == 0)
+            {
+                BreakEnemy(enemy);
+                return;
+            }
+            if (enemy.Hp > 0 && heavy && enemy.StaggerLock == 0 && enemy.Mode == NightEnemyMode.Telegraph && enemy.Frame < 18)
+            {
+                enemy.Mode = NightEnemyMode.Stagger;
+                enemy.Intent = NightEnemyIntent.None;
+                enemy.Frame = 0;
+                enemy.StaggerLock = 105;
+                _feedback.Banner("打断", 22);
+            }
+            _feedback.Play(heavy ? NightSound.Hard : NightSound.Hit);
+        }
+
+        private void BreakEnemy(NightEnemy enemy)
+        {
+            enemy.Mode = NightEnemyMode.Broken;
+            enemy.Frame = 0;
+            enemy.Moving = false;
+            enemy.Poise = 0;
+            enemy.Reaction = new NightReaction(NightImpactKind.Break, enemy.Reaction.Angle, 23);
+            _run.Stop = Math.Max(_run.Stop, 3);
+            _run.EnemyStop = Math.Max(_run.EnemyStop, 8);
+            _feedback.Ring(enemy.Position, 130, 0xffd17dff, 5, 25);
+            _feedback.Ring(enemy.Position, 92, 0xff9770ff, 3, 21);
+            _feedback.Burst(enemy.Position, 64, 0xfff0aaff, 32, 1.35);
+            _feedback.Kick(10, .14);
+            _feedback.Banner("破韧", 40);
+            _feedback.Play(NightSound.Break);
+            if (_run.Stats.Rest && !_run.FirstRestUsed)
+            {
+                _run.FirstRestUsed = true;
+                Heal(10);
+            }
+        }
+
+        private void Heal(double amount)
+        {
+            int actual = Math.Min(_run.Stats.Hp - Player.Hp, Round(amount));
+            if (actual <= 0)
+                return;
+            Player.Hp += actual;
+            _feedback.Number(Player, "+" + actual, 0xb9e4b5ff);
+        }
+
+        private void AddEnergy(int amount) => Player.Energy = Math.Min(NightRun.MaxEnergy, Player.Energy + amount);
+
+        private double Aim(bool snapToEnemy = true)
+        {
+            var player = Player;
+            var enemy = Enemy;
+            bool livingEnemy = enemy is { Hp: > 0 };
+            if (_input.StickAim.Length > .18)
+                return Direction(_input.StickAim);
+            if (_input.PointerActive)
+            {
+                if (snapToEnemy && livingEnemy && PointsAtEnemy(_input.PointerOnStage, enemy))
+                    return NightPoint.Angle(player.Position, enemy.Position);
+                if (NightPoint.Distance(_input.Pointer, player.Position) > 9)
+                    return NightPoint.Angle(player.Position, _input.Pointer);
+            }
+            return livingEnemy ? NightPoint.Angle(player.Position, enemy.Position) : player.Facing;
+        }
+
+        private static void Seek(NightEnemy enemy)
+        {
+            enemy.Mode = NightEnemyMode.Seek;
+            enemy.Frame = 0;
+        }
+
+        private static void Move(NightActor actor, NightPoint amount) => actor.Position = ClampToArena(actor.Position + amount);
+        private static int TickDown(int value) => Math.Max(0, value - 1);
+        private static double Direction(NightPoint movement) => Math.Atan2(movement.Y, movement.X);
+        private static double ClearHalfArc(NightAttackSpec attack, NightStats stats) => attack.HalfArc * (stats.Wide ? 1.3 : 1);
+    }
+}

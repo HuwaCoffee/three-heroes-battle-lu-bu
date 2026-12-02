@@ -1,0 +1,111 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="NightTrial.uss" />
+    <ui:VisualElement name="night-trial" class="night-trial full-screen">
+        <ui:VisualElement name="hud" class="full-screen hidden pass-through">
+            <ui:VisualElement name="player-hud" class="player-hud actor-hud">
+                <ui:VisualElement class="actor-caption row">
+                    <ui:Label text="巡灯人" class="actor-name" />
+                    <ui:Label name="hp-text" class="actor-stat" />
+                </ui:VisualElement>
+                <ui:VisualElement class="meter-track health">
+                    <ui:VisualElement name="hp-fill" class="meter-fill" />
+                </ui:VisualElement>
+                <ui:VisualElement class="meters row">
+                    <ui:VisualElement class="cooldown">
+                        <ui:VisualElement class="row meter-caption"><ui:Label text="空格" class="keycap" /><ui:Label text="冲刺" class="meter-name" /></ui:VisualElement>
+                        <ui:VisualElement class="meter-track"><ui:VisualElement name="dash-fill" class="meter-fill dash-fill" /></ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="cooldown">
+                        <ui:VisualElement class="row meter-caption"><ui:Label text="F" class="keycap" /><ui:Label text="回灯步" class="meter-name" /></ui:VisualElement>
+                        <ui:VisualElement class="meter-track"><ui:VisualElement name="skill-fill" class="meter-fill skill-fill" /></ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="cooldown last">
+                        <ui:VisualElement class="row meter-caption"><ui:Label text="R" class="keycap" /><ui:Label text="断街" class="meter-name" /></ui:VisualElement>
+                        <ui:VisualElement class="meter-track"><ui:VisualElement name="art-fill" class="meter-fill art-fill" /></ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="pockets row">
+                    <ui:VisualElement name="spark-0" class="spark diamond" /><ui:VisualElement name="spark-1" class="spark diamond" />
+                    <ui:Label text="火种" /><ui:VisualElement class="divider" /><ui:Label text="Q" class="keycap" />
+                    <ui:Label name="medicine" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="round-hud" class="round-hud centered">
+                <ui:Label name="round-title" />
+                <ui:VisualElement class="round-dots row">
+                    <ui:VisualElement name="pip-0" class="pip diamond" /><ui:VisualElement name="pip-1" class="pip diamond" />
+                    <ui:VisualElement name="pip-2" class="pip diamond" /><ui:VisualElement name="pip-3" class="pip diamond" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="boss-hud" class="boss-hud actor-hud">
+                <ui:VisualElement class="actor-caption row">
+                    <ui:Label text="掌闸人" class="actor-name" /><ui:Label name="boss-status" class="actor-stat" />
+                </ui:VisualElement>
+                <ui:VisualElement class="meter-track health"><ui:VisualElement name="boss-fill" class="meter-fill" /></ui:VisualElement>
+                <ui:VisualElement class="meter-track poise"><ui:VisualElement name="poise-fill" class="meter-fill poise-fill" /></ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="centered banner-host"><ui:Label name="combat-banner" class="banner" /></ui:VisualElement>
+            <ui:VisualElement class="centered toast-host"><ui:Label name="toast" class="toast" /></ui:VisualElement>
+            <ui:VisualElement name="nearby" class="centered nearby-host">
+                <ui:VisualElement class="nearby row"><ui:Label text="E" class="keycap" /><ui:Label name="nearby-label" /></ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="hud-bottom" class="hud-bottom row">
+                <ui:VisualElement class="knife-display row"><ui:VisualElement name="held-tier" class="gem diamond" />
+                    <ui:VisualElement><ui:Label name="held-name" class="held-name" /><ui:Label name="held-affixes" class="held-affixes" /></ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="hud-slots">
+                    <ui:VisualElement class="row"><ui:Label text="G" class="keycap" /><ui:VisualElement name="slot-0" class="quick-slot" />
+                        <ui:VisualElement name="slot-1" class="quick-slot" /><ui:VisualElement name="slot-2" class="quick-slot" /></ui:VisualElement>
+                    <ui:VisualElement class="row"><ui:Label text="H" class="keycap" /><ui:VisualElement name="slot-3" class="quick-slot" />
+                        <ui:VisualElement name="slot-4" class="quick-slot" /><ui:VisualElement name="slot-5" class="quick-slot" /></ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="spacer" />
+                <ui:Button name="open-bag" class="compact row"><ui:Label text="Tab" class="keycap" /><ui:Label text="背包" /></ui:Button>
+                <ui:Button name="next-round" text="迎战" class="compact accent hidden" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="title" class="full-screen title">
+            <ui:VisualElement name="title-content" class="title-content">
+                <ui:VisualElement class="overline row"><ui:VisualElement class="brand-line" /><ui:Label text="动作试玩 · 石铺街口" /></ui:VisualElement>
+                <ui:Label name="title-name" text="渡夜" class="title-name" />
+                <ui:Label name="title-subtitle" text="用铁脊刀迎战掌闸人。精准闪避攒下火种，再以重击扫开弹幕。" class="title-subtitle" />
+                <ui:Button name="start" class="primary title-button row"><ui:Label text="进入街口" /><ui:Label text="Enter" class="keycap" /></ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="topbar" class="topbar row">
+            <ui:VisualElement class="wordmark row"><ui:VisualElement name="brand-icon" class="brand-icon" /><ui:Label text="渡夜" /></ui:VisualElement>
+            <ui:VisualElement class="top-actions row"><ui:Button name="sound" text="声音 开" class="quiet" /><ui:Button name="pause" text="暂停" class="quiet hidden" /></ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="controls" class="controls row">
+            <ui:VisualElement class="control row"><ui:Label text="WASD" class="keycap" /><ui:Label text="移动" class="explain" /></ui:VisualElement>
+            <ui:VisualElement class="control row"><ui:Label text="左键" class="keycap" /><ui:Label text="普攻" class="explain" /></ui:VisualElement>
+            <ui:VisualElement class="control row"><ui:Label text="右键" class="keycap" /><ui:Label text="重击" class="explain" /></ui:VisualElement>
+            <ui:VisualElement class="control row"><ui:Label text="空格" class="keycap" /><ui:Label text="冲刺" class="explain" /></ui:VisualElement>
+            <ui:VisualElement class="control row"><ui:Label text="E" class="keycap" /><ui:Label text="交互" class="explain" /></ui:VisualElement>
+            <ui:VisualElement class="spacer" />
+            <ui:Button name="help-toggle" text="全部操作" class="quiet" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="dialog-layer" class="full-screen dialog-layer hidden">
+            <ui:ScrollView name="dialog" mode="Vertical" horizontal-scroller-visibility="Hidden" class="dialog">
+                <ui:VisualElement name="dialog-content" class="dialog-content" />
+            </ui:ScrollView>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="help" class="help hidden">
+            <ui:VisualElement class="help-head row"><ui:Label text="全部操作" /><ui:Button name="help-close" text="关闭" class="quiet" /></ui:VisualElement>
+            <ui:VisualElement class="help-controls">
+                <ui:VisualElement class="row"><ui:Label text="移动／瞄准" class="help-label" /><ui:Label text="WASD／鼠标 · 左／右摇杆" class="help-detail" /></ui:VisualElement>
+                <ui:VisualElement class="row"><ui:Label text="普攻／重击" class="help-label" /><ui:Label text="左键或 J／右键或 K · X／Y" class="help-detail" /></ui:VisualElement>
+                <ui:VisualElement class="row"><ui:Label text="冲刺／技艺／绝招" class="help-label" /><ui:Label text="空格／F／R · B／RB／RT" class="help-detail" /></ui:VisualElement>
+                <ui:VisualElement class="row"><ui:Label text="用药／交互" class="help-label" /><ui:Label text="Q／E · LB／A" class="help-detail" /></ui:VisualElement>
+                <ui:VisualElement class="row"><ui:Label text="快捷换刀" class="help-label" /><ui:Label text="G／H · 方向键左／右" class="help-detail" /></ui:VisualElement>
+                <ui:VisualElement class="row"><ui:Label text="背包／暂停" class="help-label" /><ui:Label text="Tab／Esc · View／Menu" class="help-detail" /></ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label text="冲刺时点普攻可衔接冲刺斩。鼠标指向掌闸人的身体即可瞄准。" class="help-tip" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,197 @@
+using System;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace NightTrial
+{
+    internal sealed class NightHud
+    {
+        private static readonly string[] TierClasses = { "gray", "blue", "purple", "gold" };
+        private readonly NightTrialSystem _trial;
+        private readonly VisualElement _hud, _title, _pause, _boss, _nearby, _bag, _next, _heldTier;
+        private readonly VisualElement _health, _dash, _skill, _art, _bossHealth, _poise;
+        private readonly Label _hpText, _medicine, _roundTitle, _bossStatus, _banner, _toast, _nearbyLabel, _heldName, _heldAffixes;
+        private readonly VisualElement[] _sparks = new VisualElement[NightRun.MaxFire];
+        private readonly VisualElement[] _pips = new VisualElement[NightRun.RoundCount];
+        private readonly VisualElement[] _slots = new VisualElement[NightRun.SlotCount];
+        private readonly NightWeapon[] _lastSlots = new NightWeapon[NightRun.SlotCount];
+        private NightRun _currentRun;
+        private NightPhase _phase;
+        private NightEnemyMode _enemyMode;
+        private NightWeapon _heldWeapon;
+        private NightLoot _nearItem;
+        private int _hp, _maxHp, _poiseValue, _medicineValue, _round, _held = -1;
+        private bool _claimed;
+
+        internal NightHud(VisualElement root, NightTrialSystem trial, NightTrialPresentation assets)
+        {
+            _trial = trial;
+            _hud = root.Q("hud");
+            _title = root.Q("title");
+            _pause = root.Q("pause");
+            _boss = root.Q("boss-hud");
+            _nearby = root.Q("nearby");
+            _bag = root.Q("open-bag");
+            _next = root.Q("next-round");
+            _heldTier = root.Q("held-tier");
+            _health = root.Q("hp-fill");
+            _dash = root.Q("dash-fill");
+            _skill = root.Q("skill-fill");
+            _art = root.Q("art-fill");
+            _bossHealth = root.Q("boss-fill");
+            _poise = root.Q("poise-fill");
+            _health.style.backgroundImage = assets.PlayerHealth;
+            _bossHealth.style.backgroundImage = assets.BossHealth;
+            _hpText = root.Q<Label>("hp-text");
+            _medicine = root.Q<Label>("medicine");
+            _roundTitle = root.Q<Label>("round-title");
+            _bossStatus = root.Q<Label>("boss-status");
+            _banner = root.Q<Label>("combat-banner");
+            _toast = root.Q<Label>("toast");
+            _nearbyLabel = root.Q<Label>("nearby-label");
+            _heldName = root.Q<Label>("held-name");
+            _heldAffixes = root.Q<Label>("held-affixes");
+
+            for (int i = 0; i < _sparks.Length; i++)
+                _sparks[i] = root.Q($"spark-{i}");
+            for (int i = 0; i < _pips.Length; i++)
+                _pips[i] = root.Q($"pip-{i}");
+            for (int i = 0; i < _slots.Length; i++)
+                _slots[i] = root.Q($"slot-{i}");
+        }
+
+        internal void Refresh()
+        {
+            var run = _trial.State;
+            var p = run.Player;
+            var enemy = run.Enemy;
+            bool rest = run.Phase == NightPhase.Rest;
+            bool fight = run.Phase == NightPhase.Fight;
+            bool reset = run != _currentRun;
+            if (reset || run.Phase != _phase || run.Claimed != _claimed)
+            {
+                bool title = run.Phase == NightPhase.Title;
+                Show(_title, title);
+                Show(_hud, !title);
+                Show(_pause, fight || rest);
+                Show(_boss, fight);
+                Show(_bag, rest);
+                Show(_next, rest && run.Claimed);
+
+                _roundTitle.text = $"第 {run.Round} 轮" + (rest ? " · 休整" : "");
+                _phase = run.Phase;
+                _claimed = run.Claimed;
+            }
+            _currentRun = run;
+            if (run.Phase == NightPhase.Title)
+                return;
+
+            if (reset || _hp != p.Hp || _maxHp != run.Stats.Hp)
+            {
+                _hp = p.Hp;
+                _maxHp = run.Stats.Hp;
+                _hpText.text = $"{_hp} / {_maxHp}";
+                Fill(_health, (float)_hp / _maxHp);
+            }
+            if (reset || _round != run.Round)
+            {
+                _round = run.Round;
+                for (int i = 0; i < _pips.Length; i++)
+                {
+                    _pips[i].EnableInClassList("done", i < _round - 1);
+                    _pips[i].EnableInClassList("now", i == _round - 1);
+                }
+            }
+            if (reset || _medicineValue != p.Medicine)
+            {
+                _medicineValue = p.Medicine;
+                _medicine.text = $"药 ×{_medicineValue}";
+            }
+            if (reset || _poiseValue != enemy.Poise || _enemyMode != enemy.Mode)
+            {
+                _poiseValue = enemy.Poise;
+                _enemyMode = enemy.Mode;
+                _bossStatus.text = _enemyMode == NightEnemyMode.Broken ? "破韧" : $"{_poiseValue} 韧性";
+            }
+            Fill(_dash, 1 - (float)p.DashCooldown / run.Stats.Dash);
+            Fill(_skill, 1 - (float)p.SkillCooldown / _trial.Settings.SkillCooldown);
+            Fill(_art, (float)p.Energy / NightRun.MaxEnergy);
+            Fill(_bossHealth, (float)enemy.Hp / NightEnemy.MaxHp);
+            Fill(_poise, (float)enemy.Poise / NightEnemy.MaxPoise);
+            for (int i = 0; i < _sparks.Length; i++)
+                _sparks[i].EnableInClassList("lit", i < p.Fire);
+
+            SetMessage(_banner, _trial.Feedback.BannerText);
+            SetMessage(_toast, _trial.Feedback.ToastText);
+            var near = rest ? run.Nearby : null;
+            if (reset || _nearItem != near)
+            {
+                _nearItem = near;
+                Show(_nearby, near != null);
+                if (near != null)
+                    _nearbyLabel.text = Describe(near);
+            }
+            UpdateWeapons(run, reset);
+        }
+
+        private void UpdateWeapons(NightRun run, bool reset)
+        {
+            var weapon = run.Slots[run.Held];
+            if (reset || _heldWeapon != weapon)
+            {
+                _heldWeapon = weapon;
+                SetTier(_heldTier, weapon.Tier);
+                _heldName.text = "铁脊刀 · " + NightEquipment.TierName(weapon.Tier);
+                string description = "";
+                foreach (var affix in weapon.Affixes)
+                {
+                    if (description.Length != 0)
+                        description += " · ";
+                    description += NightEquipment.AffixName(affix.Kind);
+                }
+                _heldAffixes.text = description.Length > 0 ? description : "起始武器";
+            }
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                if (reset || _lastSlots[i] != run.Slots[i])
+                {
+                    _lastSlots[i] = run.Slots[i];
+                    SetTier(_slots[i], _lastSlots[i]?.Tier);
+                }
+                if (reset || _held != run.Held)
+                    _slots[i].EnableInClassList("active", run.Held == i);
+            }
+            _held = run.Held;
+        }
+
+        private static string Describe(NightLoot item) => item.Kind switch
+        {
+            NightLootKind.Orb => NightEquipment.TierName(item.Tier) + "色奖励球",
+            NightLootKind.Weapon => NightEquipment.TierName(item.Tier) + "色铁脊刀",
+            NightLootKind.Medicine => "拾取药品",
+            _ => "迎战"
+        };
+
+        private static void Fill(VisualElement element, float amount)
+        {
+            float scale = Mathf.Clamp01(amount);
+            if (element.style.scale.keyword != StyleKeyword.Undefined || element.style.scale.value.value.x != scale)
+                element.style.scale = new Scale(new Vector2(scale, 1));
+        }
+
+        internal static void SetTier(VisualElement element, NightTier? tier)
+        {
+            for (int i = 0; i < TierClasses.Length; i++)
+                element.EnableInClassList(TierClasses[i], (int?)tier == i);
+        }
+
+        internal static void Show(VisualElement element, bool show) => element.EnableInClassList("hidden", !show);
+
+        private static void SetMessage(Label label, string value)
+        {
+            if (label.text != value)
+                label.text = value;
+            Show(label, !string.IsNullOrEmpty(value));
+        }
+    }
+}

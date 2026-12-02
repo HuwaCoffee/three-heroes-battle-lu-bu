@@ -1,0 +1,190 @@
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using QFramework;
+
+namespace NightTrial
+{
+    public enum NightPhase { Title, Fight, Rest, Lost, Won }
+    public enum NightActionKind { None, Light1, Light2, Light3, Heavy, Slash, Dash, Skill, Art, Drink, Hurt }
+    public enum NightEnemyMode { Intro, Seek, Telegraph, Recover, Stagger, Broken }
+    public enum NightEnemyIntent { None, Sweep, Fan }
+    public enum NightLootKind { Orb, Weapon, Medicine, Gate }
+    internal enum NightImpactKind { Light, Finisher, Heavy, Break }
+
+    public sealed class NightTrialModel : AbstractModel
+    {
+        internal NightRun State { get; set; }
+        protected override void OnInit() { }
+        protected override void OnDeinit() => State = null;
+    }
+
+    public sealed class NightRun
+    {
+        public const int RoundCount = 4;
+        public const int SlotCount = 6;
+        public const int GroupSize = 3;
+        public const int MaxMedicine = 2;
+        public const int MaxFire = 2;
+        public const int MaxEnergy = 100;
+
+        public NightPhase Phase { get; internal set; }
+        public int Round { get; internal set; } = 1;
+        public int Frame { get; internal set; }
+        public NightPlayer Player { get; } = new();
+        public NightEnemy Enemy { get; internal set; }
+        public IReadOnlyList<NightWeapon> Slots { get; }
+        public IReadOnlyList<NightTrait> Traits { get; }
+        public IReadOnlyList<NightLoot> Loot { get; }
+        public int Held { get; internal set; } = GroupSize;
+        public bool Claimed { get; internal set; }
+        public int BestDamage { get; internal set; }
+        public int DamageTaken { get; internal set; }
+        public int BulletCount => Bullets.Count;
+
+        internal readonly NightRandom Random;
+        internal readonly NightWeapon[] Weapons = new NightWeapon[SlotCount];
+        internal readonly List<NightTrait> BodyTraits = new();
+        internal readonly List<NightLoot> Drops = new();
+        internal readonly List<NightBullet> Bullets = new();
+        internal readonly int[] RememberedSlots = { -1, GroupSize };
+        internal NightStats Stats;
+        internal bool FirstPerfectUsed;
+        internal bool FirstRefundUsed;
+        internal bool FirstRestUsed;
+        internal NightLoot Nearby;
+        internal int NextId = 2;
+        internal int Stop;
+        internal int EnemyStop;
+
+        internal NightRun(uint seed, NightPhase phase, NightTrialSettings settings)
+        {
+            Random = new NightRandom(seed);
+            Phase = phase;
+            Weapons[Held] = new NightWeapon(1, NightTier.Gray, System.Array.Empty<NightWeaponAffix>());
+            Slots = new ReadOnlyCollection<NightWeapon>(Weapons);
+            Traits = BodyTraits.AsReadOnly();
+            Loot = Drops.AsReadOnly();
+            Stats = NightStats.From(Weapons, Held, BodyTraits, settings);
+        }
+    }
+
+    public abstract class NightActor
+    {
+        public NightPoint Position { get; internal set; }
+        public int Hp { get; internal set; }
+        public double Facing { get; internal set; }
+
+        internal int Flash;
+        internal bool Moving;
+    }
+
+    public sealed class NightPlayer : NightActor
+    {
+        public int Energy { get; internal set; }
+        public int Medicine { get; internal set; } = 1;
+        public int Fire { get; internal set; }
+        public int DashCooldown { get; internal set; }
+        public int SkillCooldown { get; internal set; }
+        public NightActionKind ActionKind => Action.Kind;
+        public int ActionFrame => Action.Frame;
+
+        internal NightActionState Action;
+        internal int Immune;
+        internal int SkillBuff;
+        internal int LastEnergy = -1000;
+        internal int LastPerfect = -1000;
+
+        internal NightPlayer()
+        {
+            Position = new NightPoint(-166, 56);
+            Hp = 100;
+        }
+    }
+
+    public sealed class NightEnemy : NightActor
+    {
+        public const int MaxHp = 360;
+        public const int MaxPoise = 100;
+
+        public int Poise { get; internal set; } = MaxPoise;
+        public NightEnemyMode Mode { get; internal set; }
+        public NightEnemyIntent Intent { get; internal set; }
+        public int Frame { get; internal set; }
+
+        internal NightPoint Velocity;
+        internal NightReaction Reaction;
+        internal int StaggerLock;
+
+        internal NightEnemy()
+        {
+            Position = new NightPoint(154, -45);
+            Facing = System.Math.PI * .9;
+            Hp = MaxHp;
+        }
+    }
+
+    public sealed class NightLoot
+    {
+        public NightLootKind Kind { get; }
+        public NightPoint Position { get; }
+        public NightTier Tier { get; }
+        public NightWeapon Weapon { get; }
+        public IReadOnlyList<NightReward> Options { get; }
+
+        internal NightLoot(NightLootKind kind, NightPoint position, NightTier tier = NightTier.Gray,
+            NightWeapon weapon = null, NightReward[] options = null)
+        {
+            Kind = kind;
+            Position = position;
+            Tier = tier;
+            Weapon = weapon;
+            Options = options == null ? System.Array.Empty<NightReward>() : System.Array.AsReadOnly(options);
+        }
+    }
+
+    internal struct NightActionState
+    {
+        internal NightActionKind Kind;
+        internal double Angle;
+        internal int Frame;
+        internal int Windup;
+        internal int Duration;
+        internal int DashGuard;
+        internal bool Perfect;
+        internal bool FollowUp;
+        internal bool Hit;
+        internal bool Fire;
+        internal bool End;
+        internal NightStats Stats;
+        internal NightWeapon Weapon;
+    }
+
+    internal struct NightReaction
+    {
+        internal NightImpactKind Kind;
+        internal double Angle;
+        internal int Left;
+        internal int Length;
+
+        internal NightReaction(NightImpactKind kind, double angle, int length)
+        {
+            Kind = kind;
+            Angle = angle;
+            Left = Length = length;
+        }
+    }
+
+    internal struct NightBullet
+    {
+        internal NightPoint Position;
+        internal NightPoint Velocity;
+        internal int Ttl;
+
+        internal NightBullet(NightPoint position, NightPoint velocity)
+        {
+            Position = position;
+            Velocity = velocity;
+            Ttl = 155;
+        }
+    }
+}

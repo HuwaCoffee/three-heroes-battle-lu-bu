@@ -1,0 +1,597 @@
+using System;
+using System.Security.Cryptography;
+using QFramework;
+using static NightTrial.NightGeometry;
+
+namespace NightTrial
+{
+    public enum NightMenuKind { None, Reward, Trait, Pick, Bag, Discard, Result, Pause }
+    public enum NightMenuAction
+    {
+        Back, Option, Target, ToggleEquip, ConfirmWeapon, ConfirmTrait, BagSlot, Equip, Move, Discard,
+        ConfirmDiscard, Continue, Replay, Home
+    }
+
+    public sealed class NightTrialSystem : AbstractSystem
+    {
+        private static readonly NightLoot Gate = new(NightLootKind.Gate, GatePosition);
+        private NightTrialModel _model;
+        private NightCombat _combat;
+        private readonly NightInputBuffer _input = new();
+        private NightMenu _menu;
+
+        public NightRun State => _model.State;
+        public NightMenuKind MenuKind => _menu?.Kind ?? NightMenuKind.None;
+        public bool HelpOpen { get; private set; }
+
+        internal NightMenu Menu => _menu;
+        internal NightTrialSettings Settings { get; private set; }
+        internal NightFeedback Feedback { get; private set; }
+        internal int MenuRevision { get; private set; }
+        internal int InputRevision { get; private set; }
+        internal bool InPlay => State.Phase is NightPhase.Fight or NightPhase.Rest;
+
+        protected override void OnInit()
+        {
+            _model = this.GetModel<NightTrialModel>();
+            Feedback = new NightFeedback(sound => this.SendEvent(new NightSoundEvent(sound)));
+        }
+
+        protected override void OnDeinit()
+        {
+            _combat = null;
+            _menu = null;
+            _input.Clear();
+        }
+
+        public void Initialize(NightTrialSettings settings)
+        {
+            Settings = settings != null ? settings : throw new ArgumentNullException(nameof(settings));
+            ReturnToTitle();
+        }
+
+        public void BeginRun(uint seed)
+        {
+            SetRun(seed, NightPhase.Fight);
+            HelpOpen = false;
+            EnterRound(1);
+        }
+
+        internal void BeginRun()
+        {
+            using var random = RandomNumberGenerator.Create();
+            var seed = new byte[sizeof(uint)];
+            random.GetBytes(seed);
+            BeginRun(BitConverter.ToUInt32(seed, 0));
+        }
+
+        private void ReturnToTitle()
+        {
+            SetRun(0, NightPhase.Title);
+            HelpOpen = false;
+            CloseMenu();
+        }
+
+        private void SetRun(uint seed, NightPhase phase)
+        {
+            _model.State = new NightRun(seed, phase, Settings);
+            _combat = new NightCombat(State, Settings, _input, Feedback);
+            Feedback.ClearRun();
+        }
+
+        private void EnterRound(int round)
+        {
+            var run = State;
+            run.Phase = NightPhase.Fight;
+            run.Round = round;
+            run.Drops.Clear();
+            run.Claimed = false;
+            run.Nearby = null;
+            run.Bullets.Clear();
+            run.Stop = run.EnemyStop = 0;
+            Feedback.ClearRound();
+            _combat.PrepareRound();
+            Feedback.Banner($"第 {round} 轮", 50);
+            CloseMenu();
+            ClearInput();
+        }
+
+        public void Step()
+        {
+            if (!InPlay || _menu != null || HelpOpen)
+                return;
+
+            var run = State;
+            bool battle = run.Phase == NightPhase.Fight;
+            run.Frame++;
+            bool frozen = run.Stop > 0;
+            bool enemyFrozen = run.EnemyStop > 0;
+            if (frozen)
+                run.Stop--;
+            if (enemyFrozen)
+                run.EnemyStop--;
+
+            Feedback.Step();
+            _combat.StepPlayer(frozen);
+            if (battle)
+            {
+                _combat.StepEnemy(enemyFrozen || run.EnemyStop > 0);
+                _combat.StepBullets();
+                if (run.Enemy.Hp <= 0 || run.Player.Hp <= 0)
+                    FinishFight();
+            }
+            else
+                run.Nearby = FindNearby();
+            if (!frozen)
+                _input.Step();
+        }
+
+        public void PushAction(NightInputAction action)
+        {
+            if (InPlay && _menu == null && !HelpOpen)
+                _input.Push(action);
+        }
+
+        public void SetSticks(NightPoint move, NightPoint aim)
+        {
+            _input.StickMove = move;
+            _input.StickAim = aim;
+        }
+
+        internal void SetKeyboard(NightPoint move, bool light)
+        {
+            _input.KeyboardMove = move;
+            _input.KeyboardLight = light;
+        }
+
+        internal void SetPointer(NightPoint stagePoint)
+        {
+            _input.PointerOnStage = stagePoint;
+            _input.Pointer = Unproject(stagePoint);
+            _input.PointerActive = true;
+        }
+
+        internal void LeavePointer() => _input.PointerActive = false;
+
+        internal void SetPointerLight(bool pressed)
+        {
+            if (pressed)
+                PushAction(NightInputAction.Light);
+            _input.PointerLight = pressed && InPlay && _menu == null && !HelpOpen;
+        }
+
+        internal void ClearInput()
+        {
+            _input.Clear();
+            InputRevision++;
+        }
+
+        private void FinishFight()
+        {
+            var run = State;
+            run.Bullets.Clear();
+            run.Player.Action = default;
+            run.Player.Moving = false;
+            run.Stop = run.EnemyStop = run.Player.Fire = 0;
+            ClearInput();
+            if (run.Player.Hp <= 0)
+            {
+                run.Phase = NightPhase.Lost;
+                Feedback.Banner("");
+                OpenMenu(new NightMenu(NightMenuKind.Result));
+                return;
+            }
+
+            var enemy = run.Enemy;
+            Feedback.Burst(enemy.Position, 30, 0xe9b277ff, 23, 1.2);
+            Feedback.Ring(enemy.Position, 125, 0xe9b179ff, 4, 24);
+            if (run.Round == NightRun.RoundCount)
+            {
+                run.Phase = NightPhase.Won;
+                Feedback.Banner("");
+                OpenMenu(new NightMenu(NightMenuKind.Result));
+            }
+            else
+            {
+                run.Phase = NightPhase.Rest;
+                MakeDrops(run, enemy.Position);
+                Feedback.Banner("掌闸人已倒下", 47);
+            }
+            Feedback.Play(NightSound.Reward);
+        }
+
+        private void MakeDrops(NightRun run, NightPoint where)
+        {
+            var tier = (NightTier)run.Round;
+            var center = new NightPoint(Math.Clamp(where.X, -407, 407), Math.Clamp(where.Y, -220, 210));
+
+            // 原版的奖励球也占用一个生成序号。
+            run.NextId++;
+            var options = NightEquipment.RollRewards(run, Settings, tier);
+            run.Drops.Add(new NightLoot(NightLootKind.Orb, center, tier, options: options));
+            var floorDrops = NightEquipment.FloorDrops(run.Round);
+            for (int i = 0; i < floorDrops.Length; i++)
+            {
+                var offset = i == 0 ? new NightPoint(-85, 66) : new NightPoint(86, 64);
+                var weapon = NightEquipment.RollWeapon(run, Settings, floorDrops[i]);
+                run.Drops.Add(new NightLoot(NightLootKind.Weapon, center + offset, weapon.Tier, weapon));
+            }
+            if (run.Round == 2)
+                run.Drops.Add(new NightLoot(NightLootKind.Medicine, center + new NightPoint(62, -72)));
+        }
+
+        private NightLoot FindNearby()
+        {
+            const int pickupReach = 76;
+            var player = State.Player.Position;
+            NightLoot closest = null;
+            double closestDistance = pickupReach;
+            foreach (var item in State.Loot)
+            {
+                double distance = NightPoint.Distance(item.Position, player);
+                if (distance <= pickupReach && (closest == null || distance < closestDistance))
+                {
+                    closest = item;
+                    closestDistance = distance;
+                }
+            }
+            if (State.Claimed)
+            {
+                double gateDistance = NightPoint.Distance(Gate.Position, player);
+                if (gateDistance <= pickupReach && (closest == null || gateDistance < closestDistance))
+                    return Gate;
+            }
+            return closest;
+        }
+
+        public void Interact()
+        {
+            if (State.Phase != NightPhase.Rest || _menu != null || HelpOpen)
+                return;
+
+            var item = FindNearby();
+            if (item == null)
+            {
+                Feedback.Toast(State.Claimed ? "可用界面上的「迎战」进入下一轮" : "靠近奖励球或掉落物，再按 E");
+                return;
+            }
+
+            switch (item.Kind)
+            {
+                case NightLootKind.Orb:
+                    OpenMenu(new NightMenu(NightMenuKind.Reward) { Source = item });
+                    break;
+                case NightLootKind.Weapon:
+                    ChooseWeapon(item, item.Weapon);
+                    break;
+                case NightLootKind.Medicine:
+                    if (State.Player.Medicine < NightRun.MaxMedicine)
+                    {
+                        State.Player.Medicine++;
+                        State.Drops.Remove(item);
+                        Feedback.Play(NightSound.Pickup);
+                        Feedback.Toast("药品 +1");
+                    }
+                    else
+                        Feedback.Toast("药品已满");
+                    break;
+                case NightLootKind.Gate:
+                    NextRound();
+                    break;
+            }
+        }
+
+        public void NextRound()
+        {
+            if (State.Phase == NightPhase.Rest && State.Claimed && _menu == null)
+                EnterRound(State.Round + 1);
+        }
+
+        public void CycleWeapon(int group)
+        {
+            if ((uint)group > 1 || !InPlay || _menu != null || HelpOpen || State.Player.ActionKind != NightActionKind.None)
+                return;
+
+            var run = State;
+            int firstSlot = group * NightRun.GroupSize;
+            Span<int> choices = stackalloc int[NightRun.GroupSize];
+            int count = 0, heldIndex = -1, rememberedIndex = 0;
+            for (int slot = firstSlot; slot < firstSlot + NightRun.GroupSize; slot++)
+            {
+                if (run.Weapons[slot] == null)
+                    continue;
+                if (slot == run.Held)
+                    heldIndex = count;
+                if (slot == run.RememberedSlots[group])
+                    rememberedIndex = count;
+                choices[count++] = slot;
+            }
+
+            string side = group == 0 ? "左" : "右";
+            if (count == 0)
+            {
+                Feedback.Toast(side + "组暂无武器", 70);
+                return;
+            }
+            int next = choices[heldIndex < 0 ? rememberedIndex : (heldIndex + 1) % count];
+            if (Equip(next))
+                Feedback.Toast($"{side}组 {NightEquipment.SlotName(next)} · {NightEquipment.TierName(run.Slots[next].Tier)}色铁脊刀", 60);
+        }
+
+        private void RefreshEquipment()
+        {
+            var run = State;
+            var next = NightStats.From(run.Slots, run.Held, run.Traits, Settings);
+            run.Player.Hp = Math.Min(next.Hp, run.Player.Hp + Math.Max(0, next.Hp - run.Stats.Hp));
+            run.Stats = next;
+        }
+
+        private bool Equip(int slot)
+        {
+            if (!ValidSlot(slot) || State.Slots[slot] == null || State.Held == slot)
+                return false;
+            SetHeld(slot);
+            RefreshEquipment();
+            Feedback.Play(NightSound.Swap);
+            return true;
+        }
+
+        private void SetHeld(int slot)
+        {
+            State.Held = slot;
+            State.RememberedSlots[slot / NightRun.GroupSize] = slot;
+        }
+
+        private void ChooseWeapon(NightLoot source, NightWeapon weapon)
+        {
+            int slot = Array.IndexOf(State.Weapons, null);
+            OpenMenu(new NightMenu(NightMenuKind.Pick) { Source = source, Weapon = weapon, Slot = slot });
+        }
+
+        private void CommitWeapon(NightMenu menu)
+        {
+            var run = State;
+            if (!ValidSlot(menu.Slot) || !run.Drops.Contains(menu.Source) || run.Slots[menu.Slot] != menu.Old)
+                return;
+
+            run.Weapons[menu.Slot] = menu.Weapon;
+            if (menu.Equip || run.Held == menu.Slot)
+                SetHeld(menu.Slot);
+            if (menu.Old != null)
+                Drop(menu.Old);
+            RemoveSource(menu.Source);
+            RefreshEquipment();
+            CloseMenu();
+            Feedback.Play(NightSound.Pickup);
+            string prefix = menu.Old != null ? "已替换 · " : "已收下 · ";
+            Feedback.Toast(prefix + NightEquipment.TierName(menu.Weapon.Tier) + "色铁脊刀");
+        }
+
+        private void CommitTrait(NightMenu menu)
+        {
+            if (!State.Drops.Contains(menu.Source) || State.BodyTraits.Contains(menu.Trait))
+                return;
+            State.BodyTraits.Add(menu.Trait);
+            RemoveSource(menu.Source);
+            RefreshEquipment();
+            CloseMenu();
+            Feedback.Play(NightSound.Pickup);
+            Feedback.Toast("获得锻体 · " + NightEquipment.TraitName(menu.Trait));
+        }
+
+        private void RemoveSource(NightLoot source)
+        {
+            State.Drops.Remove(source);
+            State.Nearby = null;
+            if (source.Kind == NightLootKind.Orb)
+                State.Claimed = true;
+        }
+
+        private void Drop(NightWeapon weapon)
+        {
+            var player = State.Player;
+            var spot = ClampToArena(player.Position + NightPoint.Unit(player.Facing + 2.25) * 60);
+            State.Drops.Add(new NightLoot(NightLootKind.Weapon, spot, weapon.Tier, weapon));
+        }
+
+        private void MoveSlot(int from, int to)
+        {
+            var weapons = State.Weapons;
+            (weapons[from], weapons[to]) = (weapons[to], weapons[from]);
+            SetHeld(State.Held == from ? to : State.Held == to ? from : State.Held);
+            RefreshEquipment();
+            Feedback.Play(NightSound.Swap);
+        }
+
+        private void Discard(int slot)
+        {
+            var weapon = State.Weapons[slot];
+            State.Weapons[slot] = null;
+            if (State.Held == slot)
+            {
+                int groupStart = slot / NightRun.GroupSize * NightRun.GroupSize;
+                int target = Array.FindIndex(State.Weapons, groupStart, NightRun.GroupSize, candidate => candidate != null);
+                SetHeld(target >= 0 ? target : Array.FindIndex(State.Weapons, candidate => candidate != null));
+            }
+            Drop(weapon);
+            RefreshEquipment();
+            Feedback.Toast("铁脊刀已放到地上");
+        }
+
+        internal int WeaponCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (var weapon in State.Slots)
+                    if (weapon != null)
+                        count++;
+                return count;
+            }
+        }
+
+        public void SetHelp(bool open)
+        {
+            HelpOpen = open;
+            ClearInput();
+        }
+
+        public void TogglePause()
+        {
+            if (MenuKind == NightMenuKind.Pause)
+                CloseMenu();
+            else if (InPlay && _menu == null)
+                OpenMenu(new NightMenu(NightMenuKind.Pause));
+        }
+
+        public void OpenBag()
+        {
+            if (State.Phase != NightPhase.Rest)
+                return;
+            if (MenuKind == NightMenuKind.Bag)
+                CloseMenu();
+            else if (_menu == null)
+                OpenMenu(new NightMenu(NightMenuKind.Bag) { Slot = State.Held }, NightMenuAction.BagSlot, State.Held);
+        }
+
+        public void MenuAction(NightMenuAction action, int slot = -1)
+        {
+            var menu = _menu;
+            if (menu == null)
+                return;
+
+            switch (action)
+            {
+                case NightMenuAction.Back:
+                    Back(menu);
+                    break;
+                case NightMenuAction.Option when menu.Kind == NightMenuKind.Reward && (uint)slot < menu.Source.Options.Count:
+                    SelectReward(menu.Source, menu.Source.Options[slot]);
+                    break;
+                case NightMenuAction.Target when menu.Kind == NightMenuKind.Pick && ValidSlot(slot):
+                    if (WeaponCount == NightRun.SlotCount || State.Slots[slot] == null)
+                    {
+                        menu.Slot = slot;
+                        menu.Old = State.Slots[slot];
+                        FocusMenu(NightMenuAction.ConfirmWeapon);
+                    }
+                    break;
+                case NightMenuAction.ToggleEquip when menu.Kind == NightMenuKind.Pick:
+                    menu.Equip = !menu.Equip;
+                    FocusMenu(NightMenuAction.ToggleEquip);
+                    break;
+                case NightMenuAction.ConfirmWeapon when menu.Kind == NightMenuKind.Pick:
+                    CommitWeapon(menu);
+                    break;
+                case NightMenuAction.ConfirmTrait when menu.Kind == NightMenuKind.Trait:
+                    CommitTrait(menu);
+                    break;
+                case NightMenuAction.BagSlot when menu.Kind == NightMenuKind.Bag && ValidSlot(slot):
+                    if (menu.Moving && SelectedWeapon(menu))
+                        MoveSlot(menu.Slot, slot);
+                    menu.Moving = false;
+                    menu.Slot = slot;
+                    FocusMenu(NightMenuAction.BagSlot, slot);
+                    break;
+                case NightMenuAction.Equip when menu.Kind == NightMenuKind.Bag && SelectedWeapon(menu):
+                    Equip(menu.Slot);
+                    FocusMenu(NightMenuAction.BagSlot, menu.Slot);
+                    break;
+                case NightMenuAction.Move when menu.Kind == NightMenuKind.Bag && SelectedWeapon(menu):
+                    menu.Moving = !menu.Moving;
+                    FocusMenu(NightMenuAction.BagSlot, menu.Slot);
+                    break;
+                case NightMenuAction.Discard when menu.Kind == NightMenuKind.Bag && SelectedWeapon(menu) && WeaponCount > 1:
+                    OpenMenu(new NightMenu(NightMenuKind.Discard) { Slot = menu.Slot });
+                    break;
+                case NightMenuAction.ConfirmDiscard when menu.Kind == NightMenuKind.Discard && SelectedWeapon(menu) && WeaponCount > 1:
+                    Discard(menu.Slot);
+                    OpenMenu(new NightMenu(NightMenuKind.Bag) { Slot = State.Held });
+                    break;
+                case NightMenuAction.Continue when menu.Kind == NightMenuKind.Pause:
+                    CloseMenu();
+                    break;
+                case NightMenuAction.Replay when menu.Kind is NightMenuKind.Result or NightMenuKind.Pause:
+                    BeginRun();
+                    break;
+                case NightMenuAction.Home when menu.Kind is NightMenuKind.Result or NightMenuKind.Pause:
+                    ReturnToTitle();
+                    break;
+            }
+        }
+
+        private void SelectReward(NightLoot source, NightReward reward)
+        {
+            if (reward.Weapon == null)
+                OpenMenu(new NightMenu(NightMenuKind.Trait) { Source = source, Trait = reward.Trait });
+            else
+                ChooseWeapon(source, reward.Weapon);
+        }
+
+        private void Back(NightMenu menu)
+        {
+            if (menu.Kind == NightMenuKind.Trait || (menu.Kind == NightMenuKind.Pick && menu.Source.Kind == NightLootKind.Orb))
+                OpenMenu(new NightMenu(NightMenuKind.Reward) { Source = menu.Source });
+            else if (menu.Kind == NightMenuKind.Discard)
+                OpenMenu(new NightMenu(NightMenuKind.Bag) { Slot = menu.Slot });
+            else if (menu.Kind == NightMenuKind.Bag && menu.Moving)
+            {
+                menu.Moving = false;
+                FocusMenu();
+            }
+            else if (menu.Kind != NightMenuKind.Result)
+                CloseMenu();
+        }
+
+        private void OpenMenu(NightMenu menu, NightMenuAction? focus = null, int slot = -1)
+        {
+            var action = State.Player.ActionKind;
+            if (State.Phase == NightPhase.Rest && (action == NightActionKind.Dash || Settings.Attack(action) != null))
+                State.Player.Action = default;
+            _menu = menu;
+            ClearInput();
+            FocusMenu(focus, slot);
+        }
+
+        private void CloseMenu()
+        {
+            if (_menu == null)
+                return;
+            ClearInput();
+            _menu = null;
+            MenuRevision++;
+        }
+
+        private void FocusMenu(NightMenuAction? action = null, int slot = -1)
+        {
+            _menu.Focus = action ?? _menu.Kind switch
+            {
+                NightMenuKind.Reward => NightMenuAction.Option,
+                NightMenuKind.Trait => NightMenuAction.ConfirmTrait,
+                NightMenuKind.Pick => _menu.Slot >= 0 ? NightMenuAction.ConfirmWeapon : NightMenuAction.Target,
+                NightMenuKind.Bag => NightMenuAction.BagSlot,
+                NightMenuKind.Discard => NightMenuAction.ConfirmDiscard,
+                NightMenuKind.Result => NightMenuAction.Replay,
+                _ => NightMenuAction.Continue
+            };
+            _menu.FocusSlot = slot;
+            MenuRevision++;
+        }
+
+        private bool SelectedWeapon(NightMenu menu) => ValidSlot(menu.Slot) && State.Slots[menu.Slot] != null;
+        private static bool ValidSlot(int slot) => (uint)slot < NightRun.SlotCount;
+    }
+
+    internal sealed class NightMenu
+    {
+        internal NightMenuKind Kind { get; }
+        internal NightMenuAction Focus;
+        internal int FocusSlot, Slot = -1;
+        internal NightLoot Source;
+        internal NightWeapon Weapon, Old;
+        internal bool Moving, Equip;
+        internal NightTrait Trait;
+
+        internal NightMenu(NightMenuKind kind) => Kind = kind;
+    }
+}
