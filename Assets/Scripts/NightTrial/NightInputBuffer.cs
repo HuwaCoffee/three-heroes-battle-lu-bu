@@ -15,6 +15,8 @@ namespace NightTrial
         internal NightPoint Pointer;
         internal NightPoint PointerOnStage;
         internal bool PointerActive;
+        internal bool UseWorldPointer;
+        internal bool WorldPointerHoveringEnemy;
         internal bool KeyboardLight;
         internal bool PointerLight;
 

@@ -14,7 +14,8 @@ namespace NightTrial
 
     public sealed class NightTrialSystem : AbstractSystem
     {
-        private static readonly NightLoot Gate = new(NightLootKind.Gate, GatePosition);
+        private INightArenaSpace _arenaSpace = DefaultNightArenaSpace.Instance;
+        private NightLoot _gate;
         private NightTrialModel _model;
         private NightCombat _combat;
         private readonly NightInputBuffer _input = new();
@@ -42,12 +43,23 @@ namespace NightTrial
             _combat = null;
             _menu = null;
             _input.Clear();
+            SetArenaSpace(null);
         }
 
         public void Initialize(NightTrialSettings settings)
         {
             Settings = settings != null ? settings : throw new ArgumentNullException(nameof(settings));
             ReturnToTitle();
+        }
+
+        public void SetArenaSpace(INightArenaSpace arenaSpace)
+        {
+            _arenaSpace = arenaSpace ?? DefaultNightArenaSpace.Instance;
+            _gate = null;
+            if (_combat != null)
+                _combat.ArenaSpace = _arenaSpace;
+            if (arenaSpace == null && _input.UseWorldPointer)
+                LeavePointer();
         }
 
         public void BeginRun(uint seed)
@@ -75,7 +87,7 @@ namespace NightTrial
         private void SetRun(uint seed, NightPhase phase)
         {
             _model.State = new NightRun(seed, phase, Settings);
-            _combat = new NightCombat(State, Settings, _input, Feedback);
+            _combat = new NightCombat(State, Settings, _input, Feedback, _arenaSpace);
             Feedback.ClearRun();
         }
 
@@ -149,9 +161,22 @@ namespace NightTrial
             _input.PointerOnStage = stagePoint;
             _input.Pointer = Unproject(stagePoint);
             _input.PointerActive = true;
+            _input.UseWorldPointer = false;
+            _input.WorldPointerHoveringEnemy = false;
         }
 
-        internal void LeavePointer() => _input.PointerActive = false;
+        public void SetWorldPointer(NightPoint logicalPosition, bool hoveringEnemy)
+        {
+            _input.Pointer = logicalPosition;
+            _input.PointerActive = true;
+            _input.UseWorldPointer = true;
+            _input.WorldPointerHoveringEnemy = hoveringEnemy;
+        }
+
+        internal void LeavePointer()
+        {
+            _input.PointerActive = _input.UseWorldPointer = _input.WorldPointerHoveringEnemy = false;
+        }
 
         internal void SetPointerLight(bool pressed)
         {
@@ -203,7 +228,8 @@ namespace NightTrial
         private void MakeDrops(NightRun run, NightPoint where)
         {
             var tier = (NightTier)run.Round;
-            var center = new NightPoint(Math.Clamp(where.X, -407, 407), Math.Clamp(where.Y, -220, 210));
+            bool classic = _arenaSpace == DefaultNightArenaSpace.Instance;
+            var center = classic ? DefaultNightArenaSpace.ClampRoundRewardCenter(where) : _arenaSpace.ClampDropPosition(where);
 
             // 原版的奖励球也占用一个生成序号。
             run.NextId++;
@@ -214,10 +240,20 @@ namespace NightTrial
             {
                 var offset = i == 0 ? new NightPoint(-85, 66) : new NightPoint(86, 64);
                 var weapon = NightEquipment.RollWeapon(run, Settings, floorDrops[i]);
-                run.Drops.Add(new NightLoot(NightLootKind.Weapon, center + offset, weapon.Tier, weapon));
+                var position = classic ? center + offset : PlaceReachableDrop(center, offset);
+                run.Drops.Add(new NightLoot(NightLootKind.Weapon, position, weapon.Tier, weapon));
             }
             if (run.Round == 2)
-                run.Drops.Add(new NightLoot(NightLootKind.Medicine, center + new NightPoint(62, -72)));
+            {
+                var offset = new NightPoint(62, -72);
+                run.Drops.Add(new NightLoot(NightLootKind.Medicine, classic ? center + offset : PlaceReachableDrop(center, offset)));
+            }
+        }
+
+        private NightPoint PlaceReachableDrop(NightPoint from, NightPoint offset)
+        {
+            var target = _arenaSpace.ClampDropPosition(from + offset);
+            return _arenaSpace.ResolveMove(from, target - from);
         }
 
         private NightLoot FindNearby()
@@ -237,9 +273,14 @@ namespace NightTrial
             }
             if (State.Claimed)
             {
-                double gateDistance = NightPoint.Distance(Gate.Position, player);
+                var gatePosition = _arenaSpace.GatePosition;
+                double gateDistance = NightPoint.Distance(gatePosition, player);
                 if (gateDistance <= pickupReach && (closest == null || gateDistance < closestDistance))
-                    return Gate;
+                {
+                    if (_gate == null || _gate.Position.X != gatePosition.X || _gate.Position.Y != gatePosition.Y)
+                        _gate = new NightLoot(NightLootKind.Gate, gatePosition);
+                    return _gate;
+                }
             }
             return closest;
         }
@@ -390,7 +431,10 @@ namespace NightTrial
         private void Drop(NightWeapon weapon)
         {
             var player = State.Player;
-            var spot = ClampToArena(player.Position + NightPoint.Unit(player.Facing + 2.25) * 60);
+            var offset = NightPoint.Unit(player.Facing + 2.25) * 60;
+            var spot = _arenaSpace == DefaultNightArenaSpace.Instance
+                ? _arenaSpace.ClampDropPosition(player.Position + offset)
+                : PlaceReachableDrop(player.Position, offset);
             State.Drops.Add(new NightLoot(NightLootKind.Weapon, spot, weapon.Tier, weapon));
         }
 

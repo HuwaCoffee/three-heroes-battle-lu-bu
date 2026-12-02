@@ -19,20 +19,25 @@ namespace NightTrial
 
         private NightPlayer Player => _run.Player;
         private NightEnemy Enemy => _run.Enemy;
+        internal INightArenaSpace ArenaSpace { private get; set; }
 
-        internal NightCombat(NightRun run, NightTrialSettings settings, NightInputBuffer input, NightFeedback feedback)
+        internal NightCombat(NightRun run, NightTrialSettings settings, NightInputBuffer input, NightFeedback feedback,
+            INightArenaSpace arenaSpace)
         {
             _run = run;
             _settings = settings;
             _input = input;
             _feedback = feedback;
+            ArenaSpace = arenaSpace;
         }
 
         internal void PrepareRound()
         {
             var player = Player;
-            player.Position = new NightPoint(-166, 59);
-            player.Facing = -.25;
+            bool classic = ArenaSpace == DefaultNightArenaSpace.Instance;
+            player.Position = ArenaSpace.PlayerSpawn;
+            var enemySpawn = ArenaSpace.EnemySpawn;
+            player.Facing = classic ? -.25 : NightPoint.Angle(player.Position, enemySpawn);
             player.Action = default;
             player.Moving = false;
             player.Fire = player.DashCooldown = player.SkillCooldown = player.SkillBuff = player.Immune = player.Flash = 0;
@@ -40,7 +45,10 @@ namespace NightTrial
             _run.FirstPerfectUsed = _run.FirstRefundUsed = _run.FirstRestUsed = false;
             if (_run.Stats.Charge)
                 AddEnergy(40);
-            _run.Enemy = new NightEnemy();
+            var enemy = new NightEnemy { Position = enemySpawn };
+            if (!classic)
+                enemy.Facing = NightPoint.Angle(enemy.Position, player.Position);
+            _run.Enemy = enemy;
         }
 
         internal void StepPlayer(bool frozen)
@@ -419,7 +427,7 @@ namespace NightTrial
                 bullet.Ttl--;
                 if (NightPoint.Distance(Player.Position, bullet.Position) < 24)
                     HitPlayer(15, Direction(bullet.Velocity));
-                else if (bullet.Ttl > 0 && Math.Abs(bullet.Position.X) < FieldX + 28 && Math.Abs(bullet.Position.Y) < FieldY + 28)
+                else if (bullet.Ttl > 0 && ArenaSpace.IsBulletInside(bullet.Position))
                     bullets[remaining++] = bullet;
             }
             bullets.RemoveRange(remaining, bullets.Count - remaining);
@@ -585,9 +593,10 @@ namespace NightTrial
                 return Direction(_input.StickAim);
             if (_input.PointerActive)
             {
-                if (snapToEnemy && livingEnemy && PointsAtEnemy(_input.PointerOnStage, enemy))
+                if (snapToEnemy && livingEnemy && (_input.UseWorldPointer
+                        ? _input.WorldPointerHoveringEnemy : PointsAtEnemy(_input.PointerOnStage, enemy)))
                     return NightPoint.Angle(player.Position, enemy.Position);
-                if (NightPoint.Distance(_input.Pointer, player.Position) > 9)
+                if (NightPoint.Distance(_input.Pointer, player.Position) > (_input.UseWorldPointer ? 0 : 9))
                     return NightPoint.Angle(player.Position, _input.Pointer);
             }
             return livingEnemy ? NightPoint.Angle(player.Position, enemy.Position) : player.Facing;
@@ -599,7 +608,7 @@ namespace NightTrial
             enemy.Frame = 0;
         }
 
-        private static void Move(NightActor actor, NightPoint amount) => actor.Position = ClampToArena(actor.Position + amount);
+        private void Move(NightActor actor, NightPoint amount) => actor.Position = ArenaSpace.ResolveMove(actor.Position, amount);
         private static int TickDown(int value) => Math.Max(0, value - 1);
         private static double Direction(NightPoint movement) => Math.Atan2(movement.Y, movement.X);
         private static double ClearHalfArc(NightAttackSpec attack, NightStats stats) => attack.HalfArc * (stats.Wide ? 1.3 : 1);
