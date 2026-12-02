@@ -1,0 +1,92 @@
+using System;
+using QFramework;
+using UnityEngine;
+
+namespace NightTrial.World3D
+{
+    public sealed class NightEnemyController : MonoBehaviour, IController
+    {
+        [SerializeField] private NightTerrainController terrain;
+        [SerializeField] private SpriteRenderer visualRenderer;
+        [SerializeField] private Transform visualRoot;
+        [SerializeField] private Transform shadowTransform;
+        [SerializeField] private CapsuleCollider aimCollider;
+        [SerializeField] private LineRenderer breakRing;
+
+        private MaterialPropertyBlock _paperProperties;
+        private bool _livingEnemy;
+
+        public IArchitecture GetArchitecture() => GameArchitecture.Interface;
+        internal bool IsReady => terrain && visualRenderer && visualRoot && shadowTransform && aimCollider && breakRing;
+
+        internal bool IsPointedAt(Ray ray, float groundDistance)
+        {
+            if (!_livingEnemy)
+                return false;
+
+            // 用最新的场景位置做检测，即使物理系统还没有同步移动后的碰撞体。
+            var localBounds = new Bounds(aimCollider.center,
+                new Vector3(2f * aimCollider.radius, aimCollider.height, 2f * aimCollider.radius));
+            var localRay = new Ray(aimCollider.transform.InverseTransformPoint(ray.origin),
+                aimCollider.transform.InverseTransformVector(ray.direction));
+            if (!localBounds.IntersectRay(localRay, out float distance))
+                return false;
+
+            var contact = aimCollider.transform.TransformPoint(localRay.GetPoint(distance));
+            return Vector3.Distance(ray.origin, contact) <= groundDistance;
+        }
+
+        internal void Sync(NightRun run, NightTrialSettings settings, NightTerrainArenaSpace arena, float clock)
+        {
+            var enemy = run.Enemy;
+            bool title = run.Phase == NightPhase.Title;
+            _livingEnemy = enemy is { Hp: > 0 } && !title;
+            aimCollider.enabled = _livingEnemy;
+            transform.position = terrain.LogicToWorld(title || enemy == null ? arena.EnemySpawn : enemy.Position);
+            NightGroundVisuals.PlaceShadow(shadowTransform, terrain, transform.position);
+
+            double facing = title || enemy == null ? NightPoint.Angle(arena.EnemySpawn, arena.PlayerSpawn) : enemy.Facing;
+            float side = Math.Cos(facing) >= 0 ? 1f : -1f;
+            visualRenderer.flipX = side < 0f;
+            bool broken = enemy is { Mode: NightEnemyMode.Broken, Hp: > 0 };
+            bool dead = enemy is { Hp: <= 0 };
+            bool walking = enemy is { Moving: true, Mode: NightEnemyMode.Seek };
+            float idle = walking ? Mathf.Sin(run.Frame * .28f) : Mathf.Sin(clock * 1.8f) * .35f;
+            float warn = enemy is { Mode: NightEnemyMode.Telegraph }
+                ? Mathf.Clamp01(enemy.Frame / (float)(enemy.Intent == NightEnemyIntent.Sweep ? settings.SweepWindup : settings.FanWindup))
+                : 0f;
+            float recoil = enemy != null && enemy.Reaction.Length > 0 ? enemy.Reaction.Left / (float)enemy.Reaction.Length : 0f;
+            float recoilSide = enemy != null && Math.Cos(enemy.Reaction.Angle) < 0 ? -1f : 1f;
+            float flash = Mathf.Clamp01((enemy?.Flash ?? 0) / 6f);
+            float height = dead ? .30f : broken ? .69f : 1f + warn * .075f;
+            float lean = dead ? 28f : broken ? -21f : idle * 2.8f + warn * 13f;
+
+            visualRoot.localPosition = new Vector3(recoilSide * recoil * .2f - side * warn * .12f,
+                Mathf.Abs(idle) * (walking ? .15f : .10f) + flash * Mathf.Sin(clock * 67f) * .055f, 0f);
+            visualRoot.localRotation = Quaternion.Euler(0f, 0f, lean * side - recoilSide * recoil * 14f);
+            visualRoot.localScale = new Vector3(dead ? 1.17f : 1f, height, 1f);
+            var tint = Color.Lerp(new Color(.94f, .90f, .88f), new Color(1f, .48f, .34f), warn * .83f);
+            tint.a = dead ? .48f : 1f;
+            visualRenderer.color = tint;
+            NightGroundVisuals.Flash(visualRenderer, ref _paperProperties, flash);
+
+            breakRing.enabled = broken;
+            if (broken)
+            {
+                float pulse = .5f + .5f * Mathf.Sin(clock * 9f);
+                var gold = new Color(1f, .71f, .29f, .55f + pulse * .40f);
+                breakRing.startColor = breakRing.endColor = gold;
+                NightGroundVisuals.PlaceRing(breakRing, terrain, transform.position, 1.18f + pulse * .09f);
+            }
+        }
+
+        private void OnDisable()
+        {
+            _livingEnemy = false;
+            if (visualRenderer)
+                visualRenderer.SetPropertyBlock(null);
+            if (breakRing)
+                breakRing.enabled = false;
+        }
+    }
+}

@@ -1,0 +1,479 @@
+using System;
+using System.Collections.Generic;
+using QFramework;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.UIElements;
+
+namespace NightTrial.World3D
+{
+    public sealed class NightWorldFxController : MonoBehaviour, IController
+    {
+        private const float BulletAltitude = .65f;
+        private const int BulletTailPoints = 7;
+        private const int BulletLifetimeSteps = 155;
+        private const uint FireSweepColor = 0xff9e58ff;
+        private static readonly uint[] _tierColors = { 0xc0b1a9ff, 0x83bfffff, 0xbc91fcff, 0xffd171ff };
+
+        [SerializeField] private NightTerrainController terrain;
+        [SerializeField] private Camera viewCamera;
+        [SerializeField] private MeshFilter groundMeshFilter;
+        [SerializeField] private MeshRenderer groundRenderer;
+        [SerializeField] private Mesh bulletMesh;
+        [SerializeField] private Material bulletMaterial;
+        [SerializeField] private Material spriteMaterial;
+        [SerializeField] private Sprite shadowSprite;
+        [SerializeField] private Sprite orbSprite;
+        [SerializeField] private Sprite weaponSprite;
+        [SerializeField] private Sprite medicineSprite;
+        [SerializeField] private Sprite sparkSprite;
+        [SerializeField] private Sprite pilgrimSprite;
+
+        private readonly List<Label> _numbers = new();
+        private VisualElement _labelLayer;
+        private GameObject _poolRoot;
+        private GroundEffects _ground;
+        private Pool<BulletView> _bullets;
+        private Pool<SpriteRenderer> _loot, _sparks, _trails;
+
+        public IArchitecture GetArchitecture() => GameArchitecture.Interface;
+        internal bool IsReady => terrain && viewCamera && groundMeshFilter && groundRenderer && groundRenderer.sharedMaterial &&
+            bulletMesh && bulletMaterial && spriteMaterial && shadowSprite && orbSprite && weaponSprite && medicineSprite &&
+            sparkSprite && pilgrimSprite;
+
+        internal void Attach(VisualElement labelLayer)
+        {
+            _labelLayer = labelLayer;
+            _poolRoot = new GameObject("Runtime Pools");
+            _poolRoot.transform.SetParent(transform, false);
+            _bullets = new Pool<BulletView>(CreateBullet, view => view.Root);
+            _loot = new Pool<SpriteRenderer>(() => CreateSprite("Loot", _poolRoot.transform), sprite => sprite.gameObject);
+            _sparks = new Pool<SpriteRenderer>(() => CreateSprite("Spark", _poolRoot.transform, sparkSprite), sprite => sprite.gameObject);
+            _trails = new Pool<SpriteRenderer>(() => CreateSprite("Dash Afterimage", _poolRoot.transform, pilgrimSprite), sprite => sprite.gameObject);
+            _ground = new GroundEffects(terrain, groundMeshFilter.transform);
+            groundMeshFilter.sharedMesh = _ground.Mesh;
+        }
+
+        internal void Render(NightRun run, NightFeedback feedback, NightTrialSettings settings, float clock)
+        {
+            if (_ground == null)
+                return;
+            _ground.Begin();
+            DrawTelegraphs(run, settings);
+            DrawGroundBursts(feedback);
+            DrawBullets(run.Bullets);
+            DrawLoot(run, clock);
+            DrawSparks(feedback);
+            DrawTrails(feedback);
+            DrawNumbers(feedback.Labels);
+            _ground.Submit();
+        }
+
+        private void DrawTelegraphs(NightRun run, NightTrialSettings settings)
+        {
+            if (run.Enemy is { Hp: > 0, Mode: NightEnemyMode.Telegraph } enemy)
+            {
+                bool sweep = enemy.Intent == NightEnemyIntent.Sweep;
+                double radius = sweep ? 155 : 250;
+                double arc = sweep ? 1.36 : .54;
+                float progress = Mathf.Clamp01(enemy.Frame / (float)(sweep ? settings.SweepWindup : settings.FanWindup));
+                Color warning = Tint(0xf04c35ff, .13f + progress * .20f);
+                Color edge = Tint(0xffa568ff, .75f + progress * .25f);
+                _ground.Band(enemy.Position, 0, radius, enemy.Facing - arc, enemy.Facing + arc,
+                    Tint(0xe64e36ff, .07f), warning, .07f);
+                _ground.Band(enemy.Position, 0, radius * progress, enemy.Facing - arc, enemy.Facing + arc,
+                    Tint(0xffa044ff, .1f), Tint(0xffa044ff, .31f), .083f);
+                _ground.Band(enemy.Position, radius - 4, radius, enemy.Facing - arc, enemy.Facing + arc,
+                    warning, edge, .095f);
+                if (sweep)
+                {
+                    _ground.Guide(enemy.Position, enemy.Facing - arc, radius, 2.5, edge, .09f);
+                    _ground.Guide(enemy.Position, enemy.Facing + arc, radius, 2.5, edge, .09f);
+                }
+                else
+                {
+                    for (int i = -2; i <= 2; i++)
+                        _ground.Guide(enemy.Position, enemy.Facing + i * .25, 205 + progress * 110, 2.5, edge, .10f);
+                }
+            }
+
+            var player = run.Player;
+            if (player.ActionKind != NightActionKind.Art || player.ActionFrame >= settings.ArtFirstSlash)
+                return;
+
+            float pulse = player.ActionFrame / (float)settings.ArtFirstSlash;
+            for (int i = -1; i <= 1; i += 2)
+            {
+                double angle = player.Action.Angle + i * .20;
+                _ground.Guide(player.Position, angle, 326, 8, Tint(0xe9a25eff, .38f), .09f);
+                _ground.Guide(player.Position, angle, 326 * pulse, 3, Tint(0xffe4a0ff), .11f);
+            }
+        }
+
+        private void DrawGroundBursts(NightFeedback feedback)
+        {
+            foreach (var arc in feedback.Arcs)
+            {
+                float fade = arc.Ttl / (float)arc.Life;
+                bool fire = arc.Color == FireSweepColor;
+                double edge = arc.Radius * (1 + (1 - fade) * (fire ? .16 : .045));
+                double inner = edge * (fire ? .55 : arc.Thick ? .76 : .86);
+                _ground.Band(arc.Position, inner, edge, arc.Start, arc.End,
+                    Tint(arc.Color, 0), Tint(arc.Color, fade * .92f), .11f);
+                _ground.Band(arc.Position, edge - (fire ? 8 : 3), edge, arc.Start, arc.End,
+                    Tint(arc.Color, fade * .80f), Tint(0xffe6b8ff, fade), .128f);
+            }
+
+            foreach (var ring in feedback.Rings)
+            {
+                float fade = ring.Ttl / (float)ring.Life;
+                double radius = ring.Radius * (1.05 - fade * .68);
+                _ground.Band(ring.Position, Math.Max(0, radius - ring.Width * 2), radius, 0, Math.PI * 2,
+                    Tint(ring.Color, 0), Tint(ring.Color, fade), .105f);
+            }
+        }
+
+        private void DrawBullets(List<NightBullet> bullets)
+        {
+            _bullets.Begin();
+            foreach (var bullet in bullets)
+            {
+                BulletView view = _bullets.Take();
+                Vector3 ground = terrain.LogicToWorld(bullet.Position);
+                view.Head.position = ground + Vector3.up * BulletAltitude;
+                NightGroundVisuals.PlaceShadow(view.Shadow, terrain, ground);
+                // 用弹道速度还原拖尾，弹丸列表压缩时也不会留下跨弹幕的连线。
+                float length = Mathf.Min(10, BulletLifetimeSteps - bullet.Ttl);
+                for (int i = 0; i < BulletTailPoints; i++)
+                {
+                    double offset = length * i / (BulletTailPoints - 1);
+                    view.Tail.SetPosition(i, terrain.LogicToWorld(bullet.Position - bullet.Velocity * offset, BulletAltitude));
+                }
+            }
+            _bullets.End();
+        }
+
+        private void DrawLoot(NightRun run, float clock)
+        {
+            _loot.Begin();
+            foreach (NightLoot item in run.Loot)
+            {
+                SpriteRenderer sprite = _loot.Take();
+                sprite.sprite = item.Kind switch
+                {
+                    NightLootKind.Orb => orbSprite,
+                    NightLootKind.Weapon => weaponSprite,
+                    _ => medicineSprite
+                };
+                Color tint = item.Kind == NightLootKind.Medicine ? Tint(0xffa082ff) : Tint(_tierColors[(int)item.Tier]);
+                bool nearby = item == run.Nearby;
+                float bob = Mathf.Sin(clock * 4f + (float)item.Position.X * .03f) * .08f;
+                sprite.color = Color.Lerp(tint, Color.white, nearby ? .63f : .35f);
+                sprite.transform.localScale = Vector3.one * (nearby ? .53f : .45f);
+                PlaceSprite(sprite, item.Position, (item.Kind == NightLootKind.Orb ? .72f : .44f) + bob);
+                double radius = nearby ? 35 : 26;
+                _ground.Band(item.Position, radius - 4, radius, 0, 2 * Math.PI, Tint(0x00000000),
+                    Color.Lerp(tint, Tint(0xffe7aeff), nearby ? 1f : .15f), .085f);
+            }
+            _loot.End();
+        }
+
+        private void DrawSparks(NightFeedback feedback)
+        {
+            _sparks.Begin();
+            foreach (var particle in feedback.Particles)
+            {
+                SpriteRenderer sprite = _sparks.Take();
+                sprite.color = Tint(particle.Color, particle.Ttl / (float)particle.Life);
+                sprite.transform.localScale = Vector3.one * (.028f + (float)particle.Size * .027f);
+                PlaceSprite(sprite, particle.Position, Mathf.Max(.08f, Meters(particle.Height)), (float)particle.Rise * 11f);
+            }
+            foreach (var impact in feedback.Impacts)
+            {
+                SpriteRenderer sprite = _sparks.Take();
+                float fade = impact.Ttl / (float)impact.Life;
+                sprite.color = Tint(impact.Kind == NightImpactKind.Light ? 0xffe5aeff : 0xffb564ff, fade);
+                sprite.transform.localScale = Vector3.one * (.40f + (1f - fade) * .25f);
+                PlaceSprite(sprite, impact.Position, 1.03f, -(float)impact.Angle * Mathf.Rad2Deg);
+            }
+            _sparks.End();
+        }
+
+        private void DrawTrails(NightFeedback feedback)
+        {
+            _trails.Begin();
+            foreach (var trail in feedback.Trails)
+            {
+                SpriteRenderer sprite = _trails.Take();
+                sprite.color = Tint(0x9be2ddff, trail.Ttl / 13f * .42f);
+                sprite.flipX = Math.Cos(trail.Facing) < 0;
+                sprite.transform.localScale = new Vector3(.60f, .48f, .60f);
+                PlaceSprite(sprite, trail.Position, .035f);
+            }
+            _trails.End();
+        }
+
+        private void DrawNumbers(List<NightLabel> effects)
+        {
+            var panel = _labelLayer?.panel;
+            if (panel == null)
+                return;
+
+            while (_numbers.Count < effects.Count)
+            {
+                var label = new Label { pickingMode = PickingMode.Ignore };
+                label.AddToClassList("damage-number");
+                label.style.position = Position.Absolute;
+                label.style.width = 110;
+                label.style.height = 36;
+                label.style.unityTextOutlineWidth = 1.6f;
+                _labelLayer.Add(label);
+                _numbers.Add(label);
+            }
+            for (int i = 0; i < _numbers.Count; i++)
+            {
+                Label label = _numbers[i];
+                if (i >= effects.Count)
+                {
+                    label.style.display = DisplayStyle.None;
+                    continue;
+                }
+
+                var effect = effects[i];
+                Vector3 screen = viewCamera.WorldToScreenPoint(terrain.LogicToWorld(effect.Position, Meters(effect.Height)));
+                bool visible = screen.z > 0 && viewCamera.pixelRect.Contains(new Vector2(screen.x, screen.y));
+                label.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+                if (!visible)
+                    continue;
+
+                Vector2 point = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(screen.x, Screen.height - screen.y));
+                label.style.left = point.x - 55;
+                label.style.top = point.y - 18;
+                label.style.fontSize = effect.Big ? 27 : 21;
+                label.style.color = Tint(effect.Color);
+                label.style.opacity = Mathf.Clamp01(effect.Ttl / 12f);
+                if (label.text != effect.Text)
+                    label.text = effect.Text;
+            }
+        }
+
+        private BulletView CreateBullet()
+        {
+            var root = new GameObject("Flying Bullet");
+            root.transform.SetParent(_poolRoot.transform, false);
+            var head = new GameObject("Ember", typeof(MeshFilter), typeof(MeshRenderer));
+            head.transform.SetParent(root.transform, false);
+            head.transform.localScale = Vector3.one * .23f;
+            head.GetComponent<MeshFilter>().sharedMesh = bulletMesh;
+            var headRenderer = head.GetComponent<MeshRenderer>();
+            headRenderer.sharedMaterial = bulletMaterial;
+            headRenderer.shadowCastingMode = ShadowCastingMode.Off;
+            headRenderer.receiveShadows = false;
+
+            var tail = root.AddComponent<LineRenderer>();
+            tail.sharedMaterial = groundRenderer.sharedMaterial;
+            tail.useWorldSpace = true;
+            tail.shadowCastingMode = ShadowCastingMode.Off;
+            tail.receiveShadows = false;
+            tail.positionCount = BulletTailPoints;
+            tail.startWidth = .18f;
+            tail.endWidth = .025f;
+            tail.startColor = Tint(0xffb358ff, .82f);
+            tail.endColor = Tint(0xf05c37ff, 0f);
+            var shadow = CreateSprite("Shadow", root.transform, shadowSprite);
+            shadow.transform.localScale = Vector3.one * .27f;
+            return new BulletView(root, head.transform, tail, shadow.transform);
+        }
+
+        private SpriteRenderer CreateSprite(string objectName, Transform parent, Sprite sprite = null)
+        {
+            var instance = new GameObject(objectName, typeof(SpriteRenderer));
+            instance.transform.SetParent(parent, false);
+            var renderer = instance.GetComponent<SpriteRenderer>();
+            renderer.sharedMaterial = spriteMaterial;
+            renderer.sprite = sprite;
+            return renderer;
+        }
+
+        private void PlaceSprite(SpriteRenderer sprite, NightPoint point, float altitude, float rotation = 0)
+        {
+            Vector3 at = terrain.LogicToWorld(point, altitude);
+            var facing = NightBillboard.FacingCamera(viewCamera, at);
+            sprite.transform.SetPositionAndRotation(at, facing * Quaternion.Euler(0f, 0f, rotation));
+        }
+
+        private float Meters(double units) => (float)(units / terrain.Config.LogicUnitsPerMeter);
+
+        internal void Release()
+        {
+            if (_ground != null)
+            {
+                if (groundMeshFilter)
+                    groundMeshFilter.sharedMesh = null;
+                Destroy(_ground.Mesh);
+                _ground = null;
+            }
+            if (_poolRoot)
+            {
+                _poolRoot.SetActive(false);
+                Destroy(_poolRoot);
+                _poolRoot = null;
+            }
+            _bullets = null;
+            _loot = _sparks = _trails = null;
+            foreach (Label number in _numbers)
+                number.RemoveFromHierarchy();
+            _numbers.Clear();
+            _labelLayer = null;
+        }
+
+        private void OnDisable() => Release();
+
+        private static Color Tint(uint rgba, float opacity = 1f)
+        {
+            Color color = new Color32((byte)(rgba >> 24), (byte)(rgba >> 16), (byte)(rgba >> 8), (byte)rgba);
+            color.a *= opacity;
+            return color;
+        }
+
+        private readonly struct BulletView
+        {
+            internal readonly GameObject Root;
+            internal readonly Transform Head, Shadow;
+            internal readonly LineRenderer Tail;
+
+            internal BulletView(GameObject root, Transform head, LineRenderer tail, Transform shadow) =>
+                (Root, Head, Tail, Shadow) = (root, head, tail, shadow);
+        }
+
+        private sealed class Pool<T>
+        {
+            private readonly List<(T value, GameObject gameObject)> _items = new();
+            private readonly Func<T> _create;
+            private readonly Func<T, GameObject> _getObject;
+            private int _count, _lastCount;
+
+            internal Pool(Func<T> create, Func<T, GameObject> getObject)
+            {
+                _create = create;
+                _getObject = getObject;
+            }
+
+            internal void Begin() => _count = 0;
+
+            internal T Take()
+            {
+                if (_count == _items.Count)
+                {
+                    T value = _create();
+                    _items.Add((value, _getObject(value)));
+                }
+                var item = _items[_count++];
+                if (!item.gameObject.activeSelf)
+                    item.gameObject.SetActive(true);
+                return item.value;
+            }
+
+            internal void End()
+            {
+                for (int i = _count; i < _lastCount; i++)
+                    _items[i].gameObject.SetActive(false);
+                _lastCount = _count;
+            }
+        }
+
+        private sealed class GroundEffects
+        {
+            private const double SampleSpacingMeters = .45;
+            private readonly NightTerrainController _terrain;
+            private readonly Transform _meshTransform;
+            private readonly List<Vector3> _vertices = new(1024);
+            private readonly List<Color32> _colors = new(1024);
+            private readonly List<int> _indices = new(4096);
+
+            internal Mesh Mesh { get; } = new() { name = "Night Trial Ground Effects" };
+
+            internal GroundEffects(NightTerrainController terrain, Transform meshTransform)
+            {
+                _terrain = terrain;
+                _meshTransform = meshTransform;
+                Mesh.MarkDynamic();
+            }
+
+            internal void Begin()
+            {
+                _vertices.Clear();
+                _colors.Clear();
+                _indices.Clear();
+            }
+
+            internal void Band(NightPoint at, double inner, double outer, double start, double end,
+                Color innerColor, Color outerColor, float height)
+            {
+                if (outer <= inner)
+                    return;
+
+                int around = Math.Clamp(Segments((end - start) * outer), 6, 128);
+                int across = Math.Clamp(Segments(outer - inner), 1, 24);
+                int first = _vertices.Count;
+                for (int column = 0; column <= around; column++)
+                {
+                    NightPoint ray = NightPoint.Unit(start + (end - start) * column / around);
+                    for (int row = 0; row <= across; row++)
+                    {
+                        float t = row / (float)across;
+                        Add(at + ray * (inner + (outer - inner) * t), Color.Lerp(innerColor, outerColor, t), height);
+                        if (column > 0 && row > 0)
+                            Quad(first + column * (across + 1) + row, across + 1);
+                    }
+                }
+            }
+
+            internal void Guide(NightPoint at, double angle, double length, double width, Color color, float height)
+            {
+                if (length <= 0)
+                    return;
+
+                NightPoint ray = NightPoint.Unit(angle);
+                NightPoint side = NightPoint.Unit(angle + Math.PI / 2) * (width * .5);
+                int steps = Math.Clamp(Segments(length), 1, 64);
+                int first = _vertices.Count;
+                for (int step = 0; step <= steps; step++)
+                {
+                    NightPoint center = at + ray * (length * step / steps);
+                    Add(center - side, color, height);
+                    Add(center + side, color, height);
+                    if (step > 0)
+                        Quad(first + step * 2 + 1, 2);
+                }
+            }
+
+            private int Segments(double length) =>
+                (int)Math.Ceiling(length / (_terrain.Config.LogicUnitsPerMeter * SampleSpacingMeters));
+
+            private void Add(NightPoint point, Color color, float height)
+            {
+                _vertices.Add(_meshTransform.InverseTransformPoint(_terrain.LogicToWorld(point, height)));
+                _colors.Add(color);
+            }
+
+            private void Quad(int corner, int stride)
+            {
+                _indices.Add(corner - stride - 1);
+                _indices.Add(corner - stride);
+                _indices.Add(corner);
+                _indices.Add(corner - stride - 1);
+                _indices.Add(corner);
+                _indices.Add(corner - 1);
+            }
+
+            internal void Submit()
+            {
+                Mesh.Clear();
+                Mesh.SetVertices(_vertices);
+                Mesh.SetColors(_colors);
+                Mesh.SetTriangles(_indices, 0);
+            }
+        }
+    }
+}

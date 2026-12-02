@@ -19,9 +19,11 @@ namespace NightTrial
         private bool _helpOpen;
 
         internal NightArenaView Arena { get; }
+        internal VisualElement WorldLabels { get; }
 
         internal NightInterface(VisualElement root, NightTrialSystem trial, NightTrialPresentation assets,
-            Action<NightControl> control, Action<NightInputAction> attack, Action<NightMenuAction, int> menu)
+            Action<NightControl> control, Action<NightInputAction> attack, Action<NightMenuAction, int> menu,
+            bool includeCanvasArena = true)
         {
             _root = root;
             _trial = trial;
@@ -59,21 +61,32 @@ namespace NightTrial
             Connect("open-bag", NightControl.Bag);
             Connect("next-round", NightControl.Advance);
 
-            Arena = new NightArenaView(trial, assets);
-            root.Insert(0, Arena);
-            Arena.RegisterCallback<PointerMoveEvent>(evt =>
+            if (includeCanvasArena)
             {
-                if (Arena.TryStagePoint(evt.position, out var stage))
-                    _trial.SetPointer(stage);
-            });
-            Arena.RegisterCallback<PointerLeaveEvent>(_ => _trial.LeavePointer());
-            Arena.RegisterCallback<PointerDownEvent>(evt =>
+                Arena = new NightArenaView(trial, assets);
+                root.Insert(0, Arena);
+                Arena.RegisterCallback<PointerMoveEvent>(evt =>
+                {
+                    if (Arena.TryStagePoint(evt.position, out var stage))
+                        _trial.SetPointer(stage);
+                });
+                Arena.RegisterCallback<PointerLeaveEvent>(_ => _trial.LeavePointer());
+                Arena.RegisterCallback<PointerDownEvent>(evt =>
+                {
+                    if (evt.button == 0)
+                        _trial.SetPointerLight(true);
+                    else if (evt.button == 1)
+                        attack(NightInputAction.Heavy);
+                });
+            }
+            else
             {
-                if (evt.button == 0)
-                    _trial.SetPointerLight(true);
-                else if (evt.button == 1)
-                    attack(NightInputAction.Heavy);
-            });
+                root.style.backgroundColor = Color.clear;
+                root.pickingMode = PickingMode.Ignore;
+                WorldLabels = new VisualElement { name = "world-labels", pickingMode = PickingMode.Ignore };
+                WorldLabels.AddToClassList("full-screen");
+                root.Insert(0, WorldLabels);
+            }
             root.RegisterCallback<PointerUpEvent>(evt =>
             {
                 if (evt.button == 0)
@@ -117,6 +130,17 @@ namespace NightTrial
         internal void SetSound(bool enabled) => _sound.text = enabled ? "声音 开" : "声音 关";
         internal void FocusMenuItem(int direction) => _dialog.Cycle(direction);
         internal void ActivateMenuItem() => _dialog.ActivateFocused();
+
+        internal bool CanPointAtWorld(Vector2 screenPosition)
+        {
+            var panel = _root.panel;
+            if (panel == null)
+                return false;
+
+            screenPosition.y = Screen.height - screenPosition.y;
+            var picked = panel.Pick(RuntimePanelUtils.ScreenToPanel(panel, screenPosition));
+            return picked == null || (picked != _root && !_root.Contains(picked));
+        }
 
         private void Resize(float width, float height)
         {
