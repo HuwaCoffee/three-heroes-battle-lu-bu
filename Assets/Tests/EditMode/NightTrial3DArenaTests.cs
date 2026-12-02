@@ -1,0 +1,238 @@
+using System;
+using NightTrial;
+using NightTrial.World3D;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+public sealed class NightTrial3DArenaTests
+{
+    private const uint Seed = 1634;
+
+    private NightTrialSystem _trial;
+    private NightTerrainController _terrain;
+    private NightTerrainConfig _config;
+    private TerrainData _data;
+    private GameObject _terrainObject;
+    private NightRun Run => _trial.State;
+
+    [TearDown]
+    public void TearDown()
+    {
+        if (_trial != null)
+            GameArchitecture.Interface.Deinit();
+        Object.DestroyImmediate(_terrainObject);
+        Object.DestroyImmediate(_data);
+        Object.DestroyImmediate(_config);
+    }
+
+    [Test]
+    public void ThePlayerAndBulletsCanGoPastTheFormerArenaBoundary()
+    {
+        NightTerrainArenaSpace arena = StartTrial((_, _) => 4f);
+
+        _trial.SetSticks(new NightPoint(-1, 0), default);
+        Advance(360);
+
+        Assert.That(Run.Player.Position.X, Is.LessThan(-1400));
+        Assert.That(arena.IsBulletInside(Run.Player.Position), Is.True);
+        Assert.That(arena.IsBulletInside(new NightPoint(-5500, 0)), Is.False);
+    }
+
+    [Test]
+    public void APlayerCanClimbADrawnRampAndHitTheBoss()
+    {
+        StartTrial((x, _) => 4f + Mathf.Clamp(x - 88f, 0f, 20f) * .4f);
+        float startHeight = _terrain.LogicToWorld(Run.Player.Position).y;
+
+        for (int i = 0; i < 150 && Run.Enemy.Hp == NightEnemy.MaxHp; i++)
+        {
+            double distance = NightPoint.Distance(Run.Player.Position, Run.Enemy.Position);
+            double angle = NightPoint.Angle(Run.Player.Position, Run.Enemy.Position);
+            _trial.SetSticks(distance > 90 ? NightPoint.Unit(angle) : default, default);
+            if (distance <= 120)
+                _trial.PushAction(NightInputAction.Light);
+            _trial.Step();
+        }
+
+        Assert.That(_terrain.LogicToWorld(Run.Player.Position).y, Is.GreaterThan(startHeight + .5f));
+        Assert.That(Run.Enemy.Hp, Is.LessThan(NightEnemy.MaxHp));
+    }
+
+    [Test]
+    public void APerfectDodgePowersAHeavyThatClearsOnlyTheNearBullets()
+    {
+        StartTrial((_, _) => 4f);
+        Advance(128);
+        _trial.SetSticks(new NightPoint(1, 0), default);
+        _trial.PushAction(NightInputAction.Dash);
+        Advance(7);
+        Assert.That(Run.Player.Fire, Is.EqualTo(1));
+        Assert.That(Run.BulletCount, Is.EqualTo(4));
+
+        _trial.SetSticks(default, default);
+        Advance(17);
+        for (int i = 0; i < 120 && !NextFanIsWindingUp(); i++)
+        {
+            var player = Run.Player.Position;
+            var enemy = Run.Enemy.Position;
+            double distance = NightPoint.Distance(player, enemy);
+            double heading = NightPoint.Angle(player, enemy);
+            double direction = distance < 173 ? -1 : distance > 181 ? 1 : 0;
+            _trial.SetSticks(NightPoint.Unit(heading) * direction, default);
+            _trial.Step();
+        }
+        Assert.That(NextFanIsWindingUp(), Is.True);
+
+        _trial.SetSticks(default, default);
+        _trial.PushAction(NightInputAction.Heavy);
+        Advance(14);
+        int beforeSweep = Run.BulletCount;
+        Assert.That(beforeSweep, Is.EqualTo(9));
+        Advance(8);
+
+        Assert.That(Run.Player.Fire, Is.Zero);
+        Assert.That(Run.BulletCount, Is.InRange(4, beforeSweep - 1));
+        Assert.That(Run.Player.Hp, Is.EqualTo(100));
+    }
+
+    private bool NextFanIsWindingUp() =>
+        Run.Enemy is { Mode: NightEnemyMode.Telegraph, Intent: NightEnemyIntent.Fan, Frame: 22 };
+
+    [Test]
+    public void LootStaysOnTheSummitAndTheWalkableGateAdvancesTheRound()
+    {
+        var arena = StartTrial((_, z) => z <= 102f ? 12f : 0f,
+            new Vector2(120f, 98f), new Vector3(125f, 0f, 103f));
+        DefeatGatekeeper();
+
+        Assert.That(Run.Phase, Is.EqualTo(NightPhase.Rest));
+        Assert.That(Run.Loot.Count, Is.EqualTo(3));
+        foreach (var loot in Run.Loot)
+        {
+            Assert.That(_terrain.IsLogicWalkable(loot.Position, NightHeightGrid.DefaultFootprintRadius), Is.True);
+            Assert.That(_terrain.LogicToWorld(loot.Position).y, Is.EqualTo(12f).Within(.15f));
+            Assert.That(NightPoint.Distance(loot.Position, Run.Enemy.Position), Is.LessThan(125));
+        }
+        Assert.That(_terrain.IsLogicWalkable(arena.GatePosition, NightHeightGrid.DefaultFootprintRadius), Is.True);
+
+        var orb = Run.Loot[0];
+        Approach(orb.Position);
+        _trial.Interact();
+        Assert.That(_trial.MenuKind, Is.EqualTo(NightMenuKind.Reward));
+        _trial.MenuAction(NightMenuAction.Option, orb.Options.Count - 1);
+        _trial.MenuAction(NightMenuAction.ConfirmTrait);
+        Approach(arena.GatePosition);
+        _trial.Interact();
+
+        Assert.That(Run.Round, Is.EqualTo(2));
+        Assert.That(Run.Phase, Is.EqualTo(NightPhase.Fight));
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void WorldPointerUsesGroundAimUnlessTheLivingEnemyIsHovered(bool hoverEnemy)
+    {
+        var arena = StartTrial((_, _) => 4f);
+        NightPoint target = arena.PlayerSpawn + new NightPoint(-1, -2);
+        double expected = NightPoint.Angle(Run.Player.Position, hoverEnemy ? Run.Enemy.Position : target);
+
+        _trial.SetWorldPointer(target, hoverEnemy);
+        _trial.PushAction(NightInputAction.Heavy);
+        _trial.Step();
+
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.Heavy));
+        Assert.That(Run.Player.Facing, Is.EqualTo(expected).Within(1e-6));
+    }
+
+    [Test]
+    public void RemovingTheOverrideRestoresClassicSpawns()
+    {
+        StartTrial((_, _) => 4f);
+
+        _trial.SetArenaSpace(null);
+        _trial.BeginRun(Seed);
+
+        Assert.That(Run.Player.Position.X, Is.EqualTo(-166));
+        Assert.That(Run.Enemy.Position.X, Is.EqualTo(154));
+        Assert.That(Run.Enemy.Facing, Is.EqualTo(Math.PI * .9));
+    }
+
+    private NightTerrainArenaSpace StartTrial(Func<float, float, float> heightAt,
+        Vector2? anchor = null, Vector3? gate = null)
+    {
+        const int resolution = 129;
+        _config = ScriptableObject.CreateInstance<NightTerrainConfig>();
+        if (anchor.HasValue)
+        {
+            using var serializedConfig = new SerializedObject(_config);
+            serializedConfig.FindProperty("worldOriginXZ").vector2Value = anchor.Value;
+            serializedConfig.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        var size = _config.TerrainSize;
+        _data = new TerrainData { heightmapResolution = resolution, size = size };
+        var heights = new float[resolution, resolution];
+        for (int z = 0; z < resolution; z++)
+        for (int x = 0; x < resolution; x++)
+            heights[z, x] = heightAt(x * size.x / (resolution - 1), z * size.z / (resolution - 1)) / size.y;
+        _data.SetHeights(0, 0, heights);
+
+        _terrainObject = Terrain.CreateTerrainGameObject(_data);
+        _terrain = _terrainObject.AddComponent<NightTerrainController>();
+        using var serializedTerrain = new SerializedObject(_terrain);
+        serializedTerrain.FindProperty("terrain").objectReferenceValue = _terrainObject.GetComponent<Terrain>();
+        serializedTerrain.FindProperty("terrainCollider").objectReferenceValue = _terrainObject.GetComponent<TerrainCollider>();
+        serializedTerrain.FindProperty("config").objectReferenceValue = _config;
+        serializedTerrain.ApplyModifiedPropertiesWithoutUndo();
+        _terrain.RefreshNavigationGrid();
+
+        var arena = new NightTerrainArenaSpace(_terrain, gate);
+        var settings = AssetDatabase.LoadAssetAtPath<NightTrialSettings>("Assets/NightTrial/NightTrialSettings.asset");
+        _trial = GameArchitecture.Interface.GetSystem<NightTrialSystem>();
+        _trial.SetArenaSpace(arena);
+        _trial.Initialize(settings);
+        _trial.BeginRun(Seed);
+        return arena;
+    }
+
+    private void Advance(int frames)
+    {
+        for (int frame = 0; frame < frames; frame++)
+            _trial.Step();
+    }
+
+    private void Approach(NightPoint target)
+    {
+        for (int i = 0; i < 450 && NightPoint.Distance(Run.Player.Position, target) > 16; i++)
+        {
+            _trial.SetSticks(NightPoint.Unit(NightPoint.Angle(Run.Player.Position, target)), default);
+            _trial.Step();
+        }
+        Assert.That(NightPoint.Distance(Run.Player.Position, target), Is.LessThanOrEqualTo(16));
+        _trial.SetSticks(default, default);
+    }
+
+    private void DefeatGatekeeper()
+    {
+        for (int i = 0; i < 1700 && Run.Phase == NightPhase.Fight; i++)
+        {
+            var player = Run.Player;
+            var enemy = Run.Enemy;
+            double distance = NightPoint.Distance(player.Position, enemy.Position);
+            double heading = NightPoint.Angle(player.Position, enemy.Position);
+            _trial.SetSticks(distance > 87 ? NightPoint.Unit(heading) : default, default);
+            if (enemy.Mode == NightEnemyMode.Telegraph && enemy.Intent == NightEnemyIntent.Sweep &&
+                enemy.Frame == 35 && player.DashCooldown == 0)
+                _trial.PushAction(NightInputAction.Dash);
+            if (player.Hp <= 65 && player.Medicine > 0 && enemy.Mode == NightEnemyMode.Recover)
+                _trial.PushAction(NightInputAction.Drink);
+            if (enemy.Mode is NightEnemyMode.Recover or NightEnemyMode.Broken or NightEnemyMode.Stagger && distance < 140)
+                _trial.PushAction(NightInputAction.Heavy);
+            else if (distance < 115)
+                _trial.PushAction(NightInputAction.Light);
+            _trial.Step();
+        }
+    }
+}

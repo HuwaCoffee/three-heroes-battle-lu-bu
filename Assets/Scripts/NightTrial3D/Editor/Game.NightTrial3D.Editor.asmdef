@@ -1,0 +1,5 @@
+{
+  "name": "Game.NightTrial3D.Editor",
+  "references": ["Game.Runtime", "QFramework"],
+  "includePlatforms": ["Editor"]
+}
