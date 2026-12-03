@@ -20,6 +20,12 @@ namespace NightTrial
         private readonly List<MenuControl> _controls = new();
         private int _revision = -1;
         private float _titleSize = 35;
+        private float _screenWidth = 1000, _screenHeight = 700;
+        private bool _sideDialog;
+        private readonly VisualElement[] _bagSlots = new VisualElement[NightRun.SlotCount];
+        private int _dragSlot = -1, _dragTarget = -1, _dragPointer;
+        private Vector2 _dragStart;
+        private bool _dragging;
 
         internal NightDialogView(VisualElement root, NightTrialSystem trial, NightTrialPresentation assets,
             Font displayFont, Action<NightMenuAction, int> action)
@@ -37,8 +43,9 @@ namespace NightTrial
 
         internal void Resize(float width, float height)
         {
-            _scroll.style.width = Mathf.Min(706, width - 32);
-            _scroll.style.maxHeight = Mathf.Max(34, height - 34);
+            _screenWidth = width;
+            _screenHeight = height;
+            ResizePanel();
             float padding = Mathf.Clamp(width * .032f, 16, 30);
             _content.style.paddingTop = _content.style.paddingBottom = padding;
             _content.style.paddingLeft = _content.style.paddingRight = padding;
@@ -46,6 +53,12 @@ namespace NightTrial
             var title = _content.Q<Label>(className: "dialog-title");
             if (title != null)
                 title.style.fontSize = _titleSize;
+        }
+
+        private void ResizePanel()
+        {
+            _scroll.style.width = Mathf.Clamp(_screenWidth - 32, 1, _sideDialog ? 470 : 706);
+            _scroll.style.maxHeight = Mathf.Max(34, _screenHeight - (_sideDialog ? 72 : 34));
         }
 
         internal void Refresh()
@@ -56,6 +69,11 @@ namespace NightTrial
             var menu = _trial.Menu;
             var scrollOffset = menu != null && menu == _lastMenu ? _scroll.scrollOffset : Vector2.zero;
             _lastMenu = menu;
+            ResetDrag();
+            Array.Clear(_bagSlots, 0, _bagSlots.Length);
+            _sideDialog = menu?.Kind is NightMenuKind.Bag or NightMenuKind.Pick or NightMenuKind.Discard;
+            _layer.EnableInClassList("side-dialog", _sideDialog);
+            ResizePanel();
             HideTooltip();
             Show(_layer, menu != null);
             _controls.Clear();
@@ -129,8 +147,8 @@ namespace NightTrial
         private void BuildReward(NightMenu menu)
         {
             Head(NightEquipment.TierName(menu.Source.Tier) + "色奖励球");
-            Describe("选择一项奖励。武器可收纳或直接换上，锻体立即作用于角色。");
-            var options = Group("dialog-options", _content);
+            Describe("选择一项奖励。锻体作用于角色，武器收入装备栏。");
+            var options = Group("reward-options", _content);
             for (int i = 0; i < menu.Source.Options.Count; i++)
             {
                 var option = menu.Source.Options[i];
@@ -141,11 +159,10 @@ namespace NightTrial
 
         private void BuildPick(NightRun run, NightMenu menu)
         {
-            bool full = _trial.WeaponCount == NightRun.SlotCount;
             bool valid = menu.Slot >= 0;
-            Head(full ? "选择替换槽" : "收纳武器", "返回");
-            Describe(full ? "六个槽已满。请选择要放到地上的那把刀，再确认替换。" : "选择空槽，或勾选设为手持。");
-            SlotGrid(run, NightMenuAction.Target, menu.Slot, !full);
+            Head("装备栏 · 替换", "返回");
+            Describe("六个槽已满。选择一格比较，确认后旧武器会落到地上。");
+            BuildInventorySlots(run, menu, NightMenuAction.Target);
             if (valid)
             {
                 var compare = Group("compare-row", _content);
@@ -163,7 +180,7 @@ namespace NightTrial
             toggle.SetValueWithoutNotify(menu.Equip);
             toggle.RegisterValueChangedCallback(_ => _action(NightMenuAction.ToggleEquip, -1));
             _controls.Add(new MenuControl(toggle, NightMenuAction.ToggleEquip, -1));
-            Actions(toggle, Control(full ? "确认替换" : "确认收纳", "primary", NightMenuAction.ConfirmWeapon, enabled: valid));
+            Actions(toggle, Control("确认替换", "primary", NightMenuAction.ConfirmWeapon, enabled: valid));
         }
 
         private void BuildBag(NightRun run, NightMenu menu)
@@ -171,8 +188,8 @@ namespace NightTrial
             bool hasWeapon = menu.Slot >= 0 && run.Slots[menu.Slot] != null;
             int count = _trial.WeaponCount;
             Head("装备栏");
-            Describe(menu.Moving ? "选择目标槽以换位。" : $"{count} / 6 把武器 · 药品 {run.Player.Medicine} / 2");
-            SlotGrid(run, NightMenuAction.BagSlot, menu.Slot);
+            Describe(menu.Moving ? "选择目标槽以换位。" : $"{count} / 6 把武器 · 药品 {run.Player.Medicine} / {NightRun.MaxMedicine}");
+            BuildInventorySlots(run, menu, NightMenuAction.BagSlot);
             Text(_content, "本局锻体", "trait-title");
             var traits = Group("trait-row", _content);
             if (run.Traits.Count == 0)
@@ -188,6 +205,138 @@ namespace NightTrial
             Actions(Control("设为手持", "primary", NightMenuAction.Equip, enabled: hasWeapon && menu.Slot != run.Held),
                 Control(menu.Moving ? "取消换位" : "换位", "compact", NightMenuAction.Move, enabled: hasWeapon),
                 Control("丢弃", "compact", NightMenuAction.Discard, enabled: hasWeapon && count > 1));
+        }
+
+        private void BuildInventorySlots(NightRun run, NightMenu menu, NightMenuAction action)
+        {
+            var details = new VisualElement();
+            details.AddToClassList("slot-details");
+            Show(details, false);
+
+            void Inspect(int slot)
+            {
+                details.Clear();
+                var weapon = slot >= 0 ? run.Slots[slot] : null;
+                // 选中的替换槽已在下方的对照卡片里展示。
+                bool show = weapon != null && (action != NightMenuAction.Target || slot != menu.Slot);
+                Show(details, show);
+                if (show)
+                    details.Add(WeaponCard(weapon, NightEquipment.SlotName(slot) + " · 物品详情", current: run.Held == slot));
+            }
+
+            SlotGrid(run, action, menu.Slot, (card, slot) =>
+            {
+                card.RegisterCallback<PointerEnterEvent>(_ =>
+                {
+                    if (!_dragging)
+                        Inspect(slot);
+                });
+                card.RegisterCallback<PointerLeaveEvent>(_ =>
+                {
+                    if (!_dragging)
+                        Inspect(FocusedSlot(menu.Slot));
+                });
+                card.RegisterCallback<FocusInEvent>(_ => Inspect(slot));
+                if (action == NightMenuAction.BagSlot)
+                    EnableDrag((Button)card, slot);
+            });
+            _content.Add(details);
+            if (menu.Slot >= 0)
+                Inspect(menu.Slot);
+        }
+
+        private int FocusedSlot(int selected)
+        {
+            var focused = _content.focusController?.focusedElement;
+            foreach (var control in _controls)
+                if (control.Index >= 0 && control.Element == focused)
+                    return control.Index;
+            return selected;
+        }
+
+        private void EnableDrag(Button card, int slot)
+        {
+            _bagSlots[slot] = card;
+            card.clickable.activators.Clear();
+            card.RegisterCallback<PointerDownEvent>(evt =>
+            {
+                if (evt.button != 0 || _dragSlot >= 0)
+                    return;
+                _dragSlot = slot;
+                _dragPointer = evt.pointerId;
+                _dragStart = new Vector2(evt.position.x, evt.position.y);
+                card.Focus();
+                card.CapturePointer(evt.pointerId);
+                evt.StopImmediatePropagation();
+            });
+            card.RegisterCallback<PointerMoveEvent>(evt =>
+            {
+                if (_dragSlot != slot || _dragPointer != evt.pointerId || _trial.State.Slots[slot] == null)
+                    return;
+                var position = new Vector2(evt.position.x, evt.position.y);
+                if (!_dragging && (position - _dragStart).sqrMagnitude < 36)
+                    return;
+                _dragging = true;
+                card.AddToClassList("drag-source");
+                SetDragTarget(SlotAt(position));
+            });
+            card.RegisterCallback<PointerUpEvent>(evt =>
+            {
+                if (evt.button != 0 || _dragSlot != slot || _dragPointer != evt.pointerId)
+                    return;
+                int destination = SlotAt(new Vector2(evt.position.x, evt.position.y));
+                bool dragging = _dragging;
+                ResetDrag();
+                if (dragging && destination >= 0 && destination != slot)
+                    GameArchitecture.Interface.SendCommand(new NightTrialCommand(slot, destination));
+                else if (!dragging && destination == slot)
+                    _action(NightMenuAction.BagSlot, slot);
+                evt.StopImmediatePropagation();
+            });
+            card.RegisterCallback<PointerCancelEvent>(evt =>
+            {
+                if (_dragSlot == slot && _dragPointer == evt.pointerId)
+                    ResetDrag();
+            });
+            card.RegisterCallback<PointerCaptureOutEvent>(evt =>
+            {
+                if (_dragSlot == slot && _dragPointer == evt.pointerId)
+                    ResetDrag();
+            });
+        }
+
+        private int SlotAt(Vector2 position)
+        {
+            if (!_scroll.contentViewport.worldBound.Contains(position))
+                return -1;
+            for (int slot = 0; slot < _bagSlots.Length; slot++)
+                if (_bagSlots[slot]?.worldBound.Contains(position) == true)
+                    return slot;
+            return -1;
+        }
+
+        private void SetDragTarget(int slot)
+        {
+            if (_dragTarget == slot)
+                return;
+            if (_dragTarget >= 0)
+                _bagSlots[_dragTarget].RemoveFromClassList("drag-target");
+            _dragTarget = slot;
+            if (_dragTarget >= 0)
+                _bagSlots[_dragTarget].AddToClassList("drag-target");
+        }
+
+        private void ResetDrag()
+        {
+            SetDragTarget(-1);
+            if (_dragSlot < 0)
+                return;
+            var source = _bagSlots[_dragSlot];
+            _dragSlot = -1;
+            _dragging = false;
+            source.RemoveFromClassList("drag-source");
+            if (source.HasPointerCapture(_dragPointer))
+                source.ReleasePointer(_dragPointer);
         }
 
         private void ScheduleTooltip(VisualElement chip, string description)
@@ -223,7 +372,7 @@ namespace NightTrial
             Actions(Control("再战一局", "primary", NightMenuAction.Replay), Control("回标题", "compact", NightMenuAction.Home));
         }
 
-        private void SlotGrid(NightRun run, NightMenuAction? action, int selected, bool onlyEmpty = false)
+        private void SlotGrid(NightRun run, NightMenuAction? action, int selected, Action<VisualElement, int> configure = null)
         {
             for (int first = 0; first < NightRun.SlotCount; first += NightRun.GroupSize)
             {
@@ -233,8 +382,10 @@ namespace NightTrial
                 for (int i = first; i < first + NightRun.GroupSize; i++)
                 {
                     var weapon = run.Slots[i];
-                    var card = WeaponCard(weapon, NightEquipment.SlotName(i), action, i, !onlyEmpty || weapon == null, run.Held == i);
+                    var card = WeaponCard(weapon, NightEquipment.SlotName(i), action, i,
+                        current: run.Held == i, compact: configure != null);
                     card.EnableInClassList("selected", selected == i);
+                    configure?.Invoke(card, i);
                     if (i > first)
                         card.style.marginLeft = 9;
                     group.Add(card);
@@ -262,26 +413,20 @@ namespace NightTrial
         private static string Signed(int number) => number > 0 ? "+" + number : number.ToString(CultureInfo.InvariantCulture);
 
         private VisualElement WeaponCard(NightWeapon weapon, string title = null, NightMenuAction? action = null,
-            int index = -1, bool enabled = true, bool current = false)
+            int index = -1, bool current = false, bool compact = false)
         {
             var tier = weapon?.Tier ?? NightTier.Gray;
-            VisualElement card = Card(tier, action, index, enabled);
+            VisualElement card = Card(tier, action, index, true);
             card.EnableInClassList("current", current);
+            card.EnableInClassList("slot-card", compact);
             Text(card, title ?? NightEquipment.TierName(tier) + "色武器", "card-tier");
             Text(card, weapon == null ? "空槽" : current ? "铁脊刀 · 手持" : "铁脊刀", "card-name");
-            if (weapon == null)
+            if (weapon == null || compact)
                 return card;
 
             string power = NightEquipment.TierPower(tier).ToString("F2", CultureInfo.InvariantCulture);
             Text(card, "基础伤害 ×" + power, "card-detail");
-            string description = "";
-            foreach (var affix in weapon.Affixes)
-            {
-                if (description.Length > 0)
-                    description += "\n";
-                description += NightEquipment.AffixName(affix.Kind) + " · " + NightEquipment.AffixDescription(affix) +
-                    (NightEquipment.IsPack(affix.Kind) ? "〔携带〕" : "〔手持〕");
-            }
+            string description = NightEquipment.DescribeAffixes(weapon);
             if (description.Length > 0)
                 Text(card, description, "card-detail");
             return card;

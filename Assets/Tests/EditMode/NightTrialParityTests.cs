@@ -147,6 +147,9 @@ public sealed class NightTrialParityTests
             Assert.That(Run.Phase, Is.EqualTo(NightPhase.Rest));
             var orb = Run.Loot[0];
             Assert.That(orb.Tier, Is.EqualTo(tiers[round - 1]));
+            Assert.That(orb.Options.Count, Is.EqualTo(3));
+            var offeredTraits = orb.Options.Where(option => option.Weapon == null).Select(option => option.Trait).ToArray();
+            Assert.That(offeredTraits, Is.Unique);
             Assert.That(orb.Options.Last().Trait, Is.EqualTo(traits[round - 1]));
             Assert.That(Run.Loot.Count, Is.EqualTo(round == 3 ? 2 : round == 2 ? 4 : 3));
 
@@ -189,8 +192,7 @@ public sealed class NightTrialParityTests
         _trial.MenuAction(NightMenuAction.Option, 0);
         var weapon = orb.Options[0].Weapon;
         Assert.That(weapon.Affixes.Single().Kind, Is.EqualTo(NightAffix.Flame));
-        _trial.MenuAction(NightMenuAction.ConfirmWeapon);
-
+        Assert.That(_trial.MenuKind, Is.EqualTo(NightMenuKind.None));
         Assert.That(Run.Slots[0], Is.SameAs(weapon));
         Assert.That(Run.Held, Is.EqualTo(3));
         Assert.That(Run.Loot.Contains(orb), Is.False);
@@ -199,6 +201,12 @@ public sealed class NightTrialParityTests
         _trial.CycleWeapon(0);
         Assert.That(Run.Held, Is.Zero);
         _trial.OpenBag();
+        var grayWeapon = Run.Slots[3];
+        _trial.MoveBagWeapon(0, 3);
+        Assert.That(Run.Held, Is.EqualTo(3));
+        Assert.That(Run.Slots[0], Is.SameAs(grayWeapon));
+        Assert.That(Run.Slots[3], Is.SameAs(weapon));
+        _trial.MoveBagWeapon(3, 0);
         _trial.MenuAction(NightMenuAction.Move);
         _trial.MenuAction(NightMenuAction.BagSlot, 4);
         Assert.That(Run.Held, Is.EqualTo(4));
@@ -211,12 +219,66 @@ public sealed class NightTrialParityTests
         var dropped = Run.Loot.Single(item => item.Weapon == weapon);
         Approach(dropped, 2);
         _trial.Interact();
-        _trial.MenuAction(NightMenuAction.ToggleEquip);
-        _trial.MenuAction(NightMenuAction.ConfirmWeapon);
 
+        Assert.That(_trial.MenuKind, Is.EqualTo(NightMenuKind.None));
         Assert.That(Run.Slots[0], Is.SameAs(weapon));
-        Assert.That(Run.Held, Is.Zero);
+        Assert.That(Run.Held, Is.EqualTo(3));
         Assert.That(Run.Loot.Contains(dropped), Is.False);
+    }
+
+    [Test]
+    public void FullBagWaitsForReplacementAndDropsTheExactWeapon()
+    {
+        DefeatGatekeeper();
+        PickUpGroundWeapons();
+        Approach(Run.Loot.Single(item => item.Kind == NightLootKind.Orb), 12);
+        _trial.Interact();
+        _trial.MenuAction(NightMenuAction.Option, 0);
+        _trial.NextRound();
+
+        DefeatGatekeeper();
+        PickUpGroundWeapons();
+        Assert.That(Run.Slots.All(weapon => weapon != null), Is.True);
+        int held = Run.Held;
+        var oldWeapon = Run.Slots[held];
+        var orb = Run.Loot.Single(item => item.Kind == NightLootKind.Orb);
+        Approach(orb, 12);
+        _trial.Interact();
+        _trial.MenuAction(NightMenuAction.Option, 0);
+        Assert.That(_trial.MenuKind, Is.EqualTo(NightMenuKind.Pick));
+        _trial.MenuAction(NightMenuAction.ConfirmWeapon);
+        Assert.That(Run.Slots[held], Is.SameAs(oldWeapon));
+        _trial.MenuAction(NightMenuAction.Back);
+        Assert.That(_trial.MenuKind, Is.EqualTo(NightMenuKind.Reward));
+        Assert.That(Run.Claimed, Is.False);
+
+        _trial.MenuAction(NightMenuAction.Option, 0);
+        _trial.MenuAction(NightMenuAction.Target, held);
+        _trial.MenuAction(NightMenuAction.ConfirmWeapon);
+        Assert.That(Run.Slots[held], Is.SameAs(orb.Options[0].Weapon));
+        Assert.That(Run.Held, Is.EqualTo(held));
+        Assert.That(Run.Claimed, Is.True);
+
+        var dropped = Run.Loot.Single(item => item.Weapon == oldWeapon);
+        Approach(dropped, 2);
+        _trial.Interact();
+        Assert.That(_trial.MenuKind, Is.EqualTo(NightMenuKind.Pick));
+        _trial.MenuAction(NightMenuAction.Target, 0);
+        _trial.MenuAction(NightMenuAction.ConfirmWeapon);
+        Assert.That(Run.Slots[0], Is.SameAs(oldWeapon));
+        Assert.That(Run.Held, Is.EqualTo(held));
+        Assert.That(Run.Loot.Contains(dropped), Is.False);
+    }
+
+    private void PickUpGroundWeapons()
+    {
+        foreach (var item in Run.Loot.Where(item => item.Kind == NightLootKind.Weapon).ToArray())
+        {
+            Approach(item, 12);
+            _trial.Interact();
+            Assert.That(_trial.MenuKind, Is.EqualTo(NightMenuKind.None));
+            Assert.That(Run.Slots, Does.Contain(item.Weapon));
+        }
     }
 
     [Test]

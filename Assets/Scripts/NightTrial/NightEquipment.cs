@@ -90,6 +90,19 @@ namespace NightTrial
             _ => throw new ArgumentOutOfRangeException(nameof(affix))
         };
 
+        internal static string DescribeAffixes(NightWeapon weapon)
+        {
+            string description = "";
+            foreach (var affix in weapon.Affixes)
+            {
+                if (description.Length > 0)
+                    description += "\n";
+                description += AffixName(affix.Kind) + " · " + AffixDescription(affix) +
+                    (IsPack(affix.Kind) ? "〔携带〕" : "〔手持〕");
+            }
+            return description;
+        }
+
         internal static string TraitDescription(NightTrait trait, NightTrialSettings settings) => trait switch
         {
             NightTrait.Strong => "最大生命 +10，当前生命同步 +10。",
@@ -108,14 +121,21 @@ namespace NightTrial
 
         internal static NightReward[] RollRewards(NightRun run, NightTrialSettings settings, NightTier tier)
         {
-            var options = new NightReward[tier == NightTier.Blue ? 2 : 3];
+            var options = new NightReward[3];
             int count = 0;
             options[count++] = new NightReward(RollWeapon(run, settings, tier));
             if (tier == NightTier.Purple)
                 options[count++] = new NightReward(RollWeapon(run, settings, run.Random.Next() < .7 ? NightTier.Blue : NightTier.Purple));
 
             NightTrait[] traits = TierTraits[(int)tier];
-            int first = (int)(run.Random.Next() * traits.Length);
+            double traitDraw = run.Random.Next() * traits.Length;
+            int first = (int)traitDraw;
+            if (tier == NightTier.Blue)
+            {
+                // 用同一次抽取的小数部分补一个不同锻体，保留后续掉落的随机序列。
+                int offset = traitDraw - first < .5 ? 1 : 2;
+                options[count++] = new NightReward(traits[(first + offset) % traits.Length]);
+            }
             options[count++] = new NightReward(traits[first]);
             if (tier == NightTier.Gold)
             {

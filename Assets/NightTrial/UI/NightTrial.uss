@@ -122,10 +122,13 @@
 .night-trial .toast { padding: 6px 12px; background-color: rgba(23,21,28,0.74); color: #ffe1a7; font-size: 14px; border-radius: 3px; }
 .nearby-host { bottom: 145px; }
 .nearby {
-    background-color: rgba(23,19,24,0.93); border-radius: 4px;
-    border-width: 1px; border-color: rgba(229,183,122,0.38); padding: 8px 13px;
+    min-width: 178px; max-width: 320px; align-items: stretch;
+    background-color: rgba(23,19,24,0.96); border-radius: 4px;
+    border-width: 1px; border-color: rgba(229,183,122,0.55); padding: 10px 12px;
 }
-.night-trial .nearby .keycap { margin-right: 9px; }
+.night-trial .nearby-name { -unity-font-style: bold; color: #f5dfb7; white-space: normal; }
+.night-trial .nearby-detail { margin-top: 5px; font-size: 12px; color: #ddcbb2; white-space: normal; }
+.night-trial .nearby-action { margin-top: 8px; align-self: flex-start; padding: 4px 10px; min-height: 26px; font-size: 13px; }
 .hud-bottom { position: absolute; bottom: 68px; }
 .knife-display {
     min-width: 130px; margin-right: 12px; padding: 8px 13px;
@@ -153,13 +156,18 @@
 }
 .night-trial .accent:hover { background-color: #d19260; }
 .dialog-layer { align-items: center; justify-content: center; background-color: rgba(15,13,19,0.65); }
+.dialog-layer.side-dialog {
+    align-items: flex-start; justify-content: flex-start; padding: 58px 0 0 16px;
+    background-color: rgba(15,13,19,0.25);
+}
 .dialog { border-width: 1px; border-color: rgba(211,168,115,0.45); border-radius: 6px; overflow: hidden; }
 .dialog-content { flex-direction: column; align-items: stretch; }
 .dialog-head { flex-direction: row; justify-content: space-between; align-items: flex-start; }
 .night-trial .dialog-title { font-size: 35px; -unity-font-style: bold; color: #f4e7ce; letter-spacing: 2.8px; }
 .night-trial .dialog-description { font-size: 14px; color: #c2b39a; margin: 8px 0 13px 0; white-space: normal; }
-.dialog-options, .slot-row, .compare-row, .stats, .trait-row, .dialog-actions { flex-direction: row; align-items: stretch; }
-.dialog-options, .stats, .trait-row, .dialog-actions { flex-wrap: wrap; }
+.slot-row, .compare-row, .stats, .trait-row, .dialog-actions { flex-direction: row; align-items: stretch; }
+.stats, .trait-row, .dialog-actions { flex-wrap: wrap; }
+.reward-options { flex-direction: column; align-items: stretch; }
 .night-trial .card {
     flex: 1; min-height: 74px; min-width: 0; color: #f3e9d3;
     align-items: stretch; justify-content: flex-start; padding: 12px;
@@ -167,10 +175,14 @@
     border-radius: 4px; background-color: rgba(19,21,27,0.85);
     border-top-color: var(--tier-color);
 }
-.dialog-options .card { min-width: 155px; margin-right: 9px; margin-bottom: 9px; }
+.night-trial .reward-options .card { flex-grow: 0; flex-shrink: 0; flex-basis: auto; min-height: 0; padding: 8px 12px; margin-bottom: 7px; }
+.night-trial .slot-card { min-height: 51px; padding: 5px 8px; }
+.slot-details { margin-top: 10px; }
 
 .night-trial Button.card:hover { background-color: #28242b; }
 .night-trial .card.selected { border-color: #f3c884; background-color: #2b272b; }
+.night-trial .card.drag-source { opacity: 0.55; }
+.night-trial .card.drag-target { border-color: #9fd4c6; background-color: #24342f; }
 .card.gray { --tier-color: #b7a9a6; }
 .card.blue { --tier-color: #8ebff5; }
 .card.purple { --tier-color: #c6a3ff; }

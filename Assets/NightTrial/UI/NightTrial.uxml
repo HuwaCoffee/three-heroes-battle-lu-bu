@@ -47,7 +47,11 @@
             <ui:VisualElement class="centered banner-host"><ui:Label name="combat-banner" class="banner" /></ui:VisualElement>
             <ui:VisualElement class="centered toast-host"><ui:Label name="toast" class="toast" /></ui:VisualElement>
             <ui:VisualElement name="nearby" class="centered nearby-host">
-                <ui:VisualElement class="nearby row"><ui:Label text="E" class="keycap" /><ui:Label name="nearby-label" /></ui:VisualElement>
+                <ui:VisualElement class="nearby">
+                    <ui:Label name="nearby-label" class="nearby-name" />
+                    <ui:Label name="nearby-detail" class="nearby-detail hidden" />
+                    <ui:Button name="nearby-action" class="compact nearby-action" />
+                </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="hud-bottom" class="hud-bottom row">
                 <ui:VisualElement class="knife-display row"><ui:VisualElement name="held-tier" class="gem diamond" />

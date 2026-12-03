@@ -10,14 +10,22 @@ namespace NightTrial
         private readonly NightInputAction? _attack;
         private readonly NightMenuAction? _menu;
         private readonly int _slot;
+        private readonly (int From, int To)? _move;
 
         internal NightTrialCommand(NightControl control) => _control = control;
         internal NightTrialCommand(NightInputAction attack) => _attack = attack;
         internal NightTrialCommand(NightMenuAction menu, int slot) { _menu = menu; _slot = slot; }
 
+        internal NightTrialCommand(int from, int to) => _move = (from, to);
+
         protected override void OnExecute()
         {
             var trial = this.GetSystem<NightTrialSystem>();
+            if (_move is { } move)
+            {
+                trial.MoveBagWeapon(move.From, move.To);
+                return;
+            }
             if (_attack.HasValue)
             {
                 trial.PushAction(_attack.Value);

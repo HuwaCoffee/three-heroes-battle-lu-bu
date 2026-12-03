@@ -386,26 +386,29 @@ namespace NightTrial
         private void ChooseWeapon(NightLoot source, NightWeapon weapon)
         {
             int slot = Array.IndexOf(State.Weapons, null);
-            OpenMenu(new NightMenu(NightMenuKind.Pick) { Source = source, Weapon = weapon, Slot = slot });
+            if (slot >= 0)
+                StoreWeapon(source, weapon, slot, null, false);
+            else
+                OpenMenu(new NightMenu(NightMenuKind.Pick) { Source = source, Weapon = weapon });
         }
 
-        private void CommitWeapon(NightMenu menu)
+        private void StoreWeapon(NightLoot source, NightWeapon weapon, int slot, NightWeapon old, bool equip)
         {
             var run = State;
-            if (!ValidSlot(menu.Slot) || !run.Drops.Contains(menu.Source) || run.Slots[menu.Slot] != menu.Old)
+            if (!ValidSlot(slot) || !run.Drops.Contains(source) || run.Slots[slot] != old)
                 return;
 
-            run.Weapons[menu.Slot] = menu.Weapon;
-            if (menu.Equip || run.Held == menu.Slot)
-                SetHeld(menu.Slot);
-            if (menu.Old != null)
-                Drop(menu.Old);
-            RemoveSource(menu.Source);
+            run.Weapons[slot] = weapon;
+            if (equip || run.Held == slot)
+                SetHeld(slot);
+            if (old != null)
+                Drop(old);
+            RemoveSource(source);
             RefreshEquipment();
             CloseMenu();
             Feedback.Play(NightSound.Pickup);
-            string prefix = menu.Old != null ? "已替换 · " : "已收下 · ";
-            Feedback.Toast(prefix + NightEquipment.TierName(menu.Weapon.Tier) + "色铁脊刀");
+            string prefix = old != null ? "已替换 · " : "已收下 · ";
+            Feedback.Toast(prefix + NightEquipment.SlotName(slot) + " " + NightEquipment.TierName(weapon.Tier) + "色铁脊刀");
         }
 
         private void CommitTrait(NightMenu menu)
@@ -436,6 +439,23 @@ namespace NightTrial
                 ? _arenaSpace.ClampDropPosition(player.Position + offset)
                 : PlaceReachableDrop(player.Position, offset);
             State.Drops.Add(new NightLoot(NightLootKind.Weapon, spot, weapon.Tier, weapon));
+        }
+
+        public void MoveBagWeapon(int from, int to)
+        {
+            if (_menu?.Kind != NightMenuKind.Bag || !ValidSlot(from) || !ValidSlot(to) || State.Slots[from] == null)
+                return;
+
+            if (from != to)
+                MoveSlot(from, to);
+            SelectBagSlot(_menu, to);
+        }
+
+        private void SelectBagSlot(NightMenu menu, int slot)
+        {
+            menu.Moving = false;
+            menu.Slot = slot;
+            FocusMenu(NightMenuAction.BagSlot, slot);
         }
 
         private void MoveSlot(int from, int to)
@@ -513,29 +533,25 @@ namespace NightTrial
                     SelectReward(menu.Source, menu.Source.Options[slot]);
                     break;
                 case NightMenuAction.Target when menu.Kind == NightMenuKind.Pick && ValidSlot(slot):
-                    if (WeaponCount == NightRun.SlotCount || State.Slots[slot] == null)
-                    {
-                        menu.Slot = slot;
-                        menu.Old = State.Slots[slot];
-                        FocusMenu(NightMenuAction.ConfirmWeapon);
-                    }
+                    menu.Slot = slot;
+                    menu.Old = State.Slots[slot];
+                    FocusMenu(NightMenuAction.ConfirmWeapon);
                     break;
                 case NightMenuAction.ToggleEquip when menu.Kind == NightMenuKind.Pick:
                     menu.Equip = !menu.Equip;
                     FocusMenu(NightMenuAction.ToggleEquip);
                     break;
                 case NightMenuAction.ConfirmWeapon when menu.Kind == NightMenuKind.Pick:
-                    CommitWeapon(menu);
+                    StoreWeapon(menu.Source, menu.Weapon, menu.Slot, menu.Old, menu.Equip);
                     break;
                 case NightMenuAction.ConfirmTrait when menu.Kind == NightMenuKind.Trait:
                     CommitTrait(menu);
                     break;
                 case NightMenuAction.BagSlot when menu.Kind == NightMenuKind.Bag && ValidSlot(slot):
                     if (menu.Moving && SelectedWeapon(menu))
-                        MoveSlot(menu.Slot, slot);
-                    menu.Moving = false;
-                    menu.Slot = slot;
-                    FocusMenu(NightMenuAction.BagSlot, slot);
+                        MoveBagWeapon(menu.Slot, slot);
+                    else
+                        SelectBagSlot(menu, slot);
                     break;
                 case NightMenuAction.Equip when menu.Kind == NightMenuKind.Bag && SelectedWeapon(menu):
                     Equip(menu.Slot);

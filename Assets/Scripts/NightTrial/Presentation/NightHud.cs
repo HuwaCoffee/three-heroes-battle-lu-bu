@@ -10,7 +10,8 @@ namespace NightTrial
         private readonly NightTrialSystem _trial;
         private readonly VisualElement _hud, _title, _pause, _boss, _nearby, _bag, _next, _heldTier;
         private readonly VisualElement _health, _dash, _skill, _art, _bossHealth, _poise;
-        private readonly Label _hpText, _medicine, _roundTitle, _bossStatus, _banner, _toast, _nearbyLabel, _heldName, _heldAffixes;
+        private readonly Label _hpText, _medicine, _roundTitle, _bossStatus, _banner, _toast, _nearbyLabel, _nearbyDetail, _heldName, _heldAffixes;
+        private readonly Button _nearbyAction;
         private readonly VisualElement[] _sparks = new VisualElement[NightRun.MaxFire];
         private readonly VisualElement[] _pips = new VisualElement[NightRun.RoundCount];
         private readonly VisualElement[] _slots = new VisualElement[NightRun.SlotCount];
@@ -49,6 +50,8 @@ namespace NightTrial
             _banner = root.Q<Label>("combat-banner");
             _toast = root.Q<Label>("toast");
             _nearbyLabel = root.Q<Label>("nearby-label");
+            _nearbyDetail = root.Q<Label>("nearby-detail");
+            _nearbyAction = root.Q<Button>("nearby-action");
             _heldName = root.Q<Label>("held-name");
             _heldAffixes = root.Q<Label>("held-affixes");
 
@@ -123,13 +126,13 @@ namespace NightTrial
 
             SetMessage(_banner, _trial.Feedback.BannerText);
             SetMessage(_toast, _trial.Feedback.ToastText);
-            var near = rest ? run.Nearby : null;
+            var near = rest && _trial.MenuKind == NightMenuKind.None && !_trial.HelpOpen ? run.Nearby : null;
             if (reset || _nearItem != near)
             {
                 _nearItem = near;
                 Show(_nearby, near != null);
                 if (near != null)
-                    _nearbyLabel.text = Describe(near);
+                    DescribeNearby(near);
             }
             UpdateWeapons(run, reset);
         }
@@ -164,13 +167,30 @@ namespace NightTrial
             _held = run.Held;
         }
 
-        private static string Describe(NightLoot item) => item.Kind switch
+        private void DescribeNearby(NightLoot item)
         {
-            NightLootKind.Orb => NightEquipment.TierName(item.Tier) + "色奖励球",
-            NightLootKind.Weapon => NightEquipment.TierName(item.Tier) + "色铁脊刀",
-            NightLootKind.Medicine => "拾取药品",
-            _ => "迎战"
-        };
+            _nearbyLabel.text = item.Kind switch
+            {
+                NightLootKind.Orb => NightEquipment.TierName(item.Tier) + "色奖励球",
+                NightLootKind.Weapon => NightEquipment.TierName(item.Tier) + "色铁脊刀",
+                NightLootKind.Medicine => "恢复药品",
+                _ => "迎战门"
+            };
+            string details = item.Kind switch
+            {
+                NightLootKind.Weapon => $"基础伤害 ×{NightEquipment.TierPower(item.Tier):F2}\n" +
+                    NightEquipment.DescribeAffixes(item.Weapon),
+                NightLootKind.Medicine => "使用后恢复 35% 最大生命",
+                _ => ""
+            };
+            SetMessage(_nearbyDetail, details.TrimEnd());
+            _nearbyAction.text = item.Kind switch
+            {
+                NightLootKind.Orb => "E  查看奖励",
+                NightLootKind.Gate => "E  迎战",
+                _ => "E  拾取"
+            };
+        }
 
         private static void Fill(VisualElement element, float amount)
         {

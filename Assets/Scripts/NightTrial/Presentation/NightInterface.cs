@@ -59,6 +59,7 @@ namespace NightTrial
             Connect("start", NightControl.Start);
             Connect("pause", NightControl.Pause);
             Connect("open-bag", NightControl.Bag);
+            Connect("nearby-action", NightControl.Interact);
             Connect("next-round", NightControl.Advance);
 
             if (includeCanvasArena)
