@@ -10,6 +10,10 @@
                 <ui:VisualElement class="meter-track health">
                     <ui:VisualElement name="hp-fill" class="meter-fill" />
                 </ui:VisualElement>
+                <ui:VisualElement name="combat-resources">
+                    <ui:VisualElement class="resource-row row"><ui:Label text="蓝量" class="resource-name" /><ui:VisualElement class="meter-track resource-track"><ui:VisualElement name="fp-fill" class="meter-fill fp-fill" /></ui:VisualElement><ui:Label name="fp-value" class="resource-value" /></ui:VisualElement>
+                    <ui:VisualElement class="resource-row row"><ui:Label text="精力" class="resource-name" /><ui:VisualElement class="meter-track resource-track"><ui:VisualElement name="stamina-fill" class="meter-fill stamina-fill" /></ui:VisualElement><ui:Label name="stamina-value" class="resource-value" /></ui:VisualElement>
+                </ui:VisualElement>
                 <ui:VisualElement class="meters row">
                     <ui:VisualElement class="cooldown">
                         <ui:VisualElement class="row meter-caption"><ui:Label text="空格" class="keycap" /><ui:Label text="冲刺" class="meter-name" /></ui:VisualElement>

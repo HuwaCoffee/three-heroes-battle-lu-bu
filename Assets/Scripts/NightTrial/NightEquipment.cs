@@ -23,10 +23,13 @@ namespace NightTrial
     {
         public int Id { get; }
         public NightTier Tier { get; }
+        public NightWeaponKind Kind { get; }
+        public string Name => NightRoster.WeaponName(Kind);
         public IReadOnlyList<NightWeaponAffix> Affixes { get; }
 
-        internal NightWeapon(int id, NightTier tier, NightWeaponAffix[] affixes)
+        internal NightWeapon(int id, NightTier tier, NightWeaponAffix[] affixes, NightWeaponKind kind = NightWeaponKind.Greatsword)
         {
+            Kind = kind;
             Id = id;
             Tier = tier;
             Affixes = Array.AsReadOnly(affixes);
@@ -156,7 +159,8 @@ namespace NightTrial
                     RollAffix(run.Random, settings, tier, SpecialAffixes) },
                 _ => Array.Empty<NightWeaponAffix>()
             };
-            return new NightWeapon(run.NextId++, tier, affixes);
+            var kind = run.RosterEnabled ? (NightWeaponKind)(int)(run.Random.Next() * NightRoster.Count) : NightWeaponKind.Greatsword;
+            return new NightWeapon(run.NextId++, tier, affixes, kind);
         }
 
         private static NightWeaponAffix RollAffix(NightRandom random, NightTrialSettings settings, NightTier tier, NightAffix[] pool)
@@ -198,9 +202,10 @@ namespace NightTrial
         internal bool Refund, Punish, Wide, Rest, Focus, Charge;
         internal double Shear;
 
-        internal static NightStats From(IReadOnlyList<NightWeapon> slots, int held, IReadOnlyList<NightTrait> traits, NightTrialSettings settings)
+        internal static NightStats From(IReadOnlyList<NightWeapon> slots, int held, IReadOnlyList<NightTrait> traits,
+            NightTrialSettings settings, NightAttributes attributes)
         {
-            var result = new NightStats { Hp = 100, Dash = settings.DashCooldown, Shear = 1 };
+            var result = new NightStats { Hp = attributes.MaxHp, Dash = DashFrames(settings.DashCooldown, attributes), Shear = 1 };
             for (int slot = 0; slot < slots.Count; slot++)
             {
                 var weapon = slots[slot];
@@ -230,7 +235,7 @@ namespace NightTrial
                 switch (trait)
                 {
                     case NightTrait.Strong: result.Hp += 10; break;
-                    case NightTrait.Quick: result.Dash = settings.QuickDashCooldown; break;
+                    case NightTrait.Quick: result.Dash = DashFrames(settings.QuickDashCooldown, attributes); break;
                     case NightTrait.Rest: result.Rest = true; break;
                     case NightTrait.Solid: result.Guard += 10; break;
                     case NightTrait.Focus: result.Focus = true; break;
@@ -243,5 +248,7 @@ namespace NightTrial
             result.Guard = Math.Min(40, result.Guard);
             return result;
         }
+
+        private static int DashFrames(int frames, NightAttributes attributes) => Math.Max(1, frames + attributes.DashOffset);
     }
 }

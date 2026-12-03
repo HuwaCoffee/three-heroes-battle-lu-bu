@@ -51,6 +51,41 @@ namespace NightTrial
             _run.Enemy = enemy;
         }
 
+        private bool Spend(int stamina, int fp)
+        {
+            if (!_run.RosterEnabled || _run.Phase != NightPhase.Fight)
+                return true;
+            var p = Player;
+            if (p.Stamina < stamina || p.Fp < fp)
+            {
+                if (p.Stamina < stamina) p.StaminaWarning = 12;
+                if (p.Fp < fp) p.FpWarning = 12;
+                return false;
+            }
+            p.Stamina -= stamina;
+            p.Fp -= fp;
+            if (stamina > 0)
+            {
+                p.RegenDelay = _run.Attributes.Balance.regenDelay;
+                p.RegenFraction = 0;
+            }
+            return true;
+        }
+
+        private void RecoverResources(NightPlayer p)
+        {
+            p.StaminaWarning = TickDown(p.StaminaWarning);
+            p.FpWarning = TickDown(p.FpWarning);
+            if (p.RegenDelay > 0)
+                p.RegenDelay--;
+            else if (p.ActionKind == NightActionKind.None && p.Stamina < _run.Attributes.MaxStamina)
+            {
+                p.RegenFraction += _run.Attributes.Balance.stPerSecond;
+                p.Stamina = Math.Min(_run.Attributes.MaxStamina, p.Stamina + p.RegenFraction / 60);
+                p.RegenFraction %= 60;
+            }
+        }
+
         internal void StepPlayer(bool frozen)
         {
             var player = Player;
@@ -62,14 +97,12 @@ namespace NightTrial
             if (frozen || player.Hp <= 0)
                 return;
 
+            RecoverResources(player);
             if (player.Action.End)
             {
                 player.Action = default;
-                if (_input.Light)
-                {
-                    BeginAttack(NightActionKind.Slash);
+                if (_input.Light && BeginAttack(NightActionKind.Slash))
                     return;
-                }
             }
             else if (player.ActionKind != NightActionKind.None)
             {
@@ -79,7 +112,7 @@ namespace NightTrial
 
             var movement = _input.Move;
             player.Moving = movement.Length > MoveThreshold;
-            if (_input.Has(NightInputAction.Dash) && player.DashCooldown == 0)
+            if (_input.Has(NightInputAction.Dash) && player.DashCooldown == 0 && Spend(_run.Attributes.Balance.dashSt, 0))
             {
                 BeginDash(movement);
                 return;
@@ -87,7 +120,7 @@ namespace NightTrial
 
             if (_run.Phase == NightPhase.Fight)
             {
-                if (_input.Has(NightInputAction.Skill) && player.SkillCooldown == 0)
+                if (_input.Has(NightInputAction.Skill) && player.SkillCooldown == 0 && Spend(0, _run.Attributes.Balance.skillFp))
                 {
                     BeginSkill(movement);
                     return;
@@ -108,10 +141,10 @@ namespace NightTrial
                 player.Action = new NightActionState { Kind = NightActionKind.Drink, Duration = _settings.DrinkDuration };
                 _input.Consume(NightInputAction.Drink);
             }
-            else if (_input.Has(NightInputAction.Heavy))
-                BeginAttack(NightActionKind.Heavy);
-            else if (_input.Light)
-                BeginAttack(NightActionKind.Light1);
+            else if (_input.Has(NightInputAction.Heavy) && BeginAttack(NightActionKind.Heavy))
+                return;
+            else if (_input.Light && BeginAttack(NightActionKind.Light1))
+                return;
             else if (player.Moving)
             {
                 Move(player, movement * WalkSpeed);
@@ -122,7 +155,7 @@ namespace NightTrial
         private void StepPlayerAction(NightPlayer player)
         {
             ref var action = ref player.Action;
-            var attack = _settings.Attack(action.Kind);
+            var attack = _settings.Attack(action.Kind, action.Weapon?.Kind ?? NightWeaponKind.Greatsword);
             if (attack != null)
             {
                 StepWeapon(player, ref action, attack);
@@ -141,8 +174,8 @@ namespace NightTrial
                 if (action.Frame >= _settings.DashSlashStart && action.FollowUp)
                 {
                     int guard = Math.Max(0, _settings.DashGuardEnd - action.Frame);
-                    BeginAttack(NightActionKind.Slash);
-                    player.Action.DashGuard = guard;
+                    if (BeginAttack(NightActionKind.Slash))
+                        player.Action.DashGuard = guard;
                 }
                 return;
             }
@@ -191,10 +224,14 @@ namespace NightTrial
             _feedback.Ring(player.Position, 34, 0x9ad6cdff, 2, 12);
         }
 
-        private void BeginAttack(NightActionKind kind)
+        private bool BeginAttack(NightActionKind kind)
         {
             var player = Player;
-            int windup = _settings.Attack(kind).Windup;
+            var weapon = _run.HeldWeapon;
+            _run.Attributes.AttackCost(weapon.Kind, kind, out int stamina, out int fp);
+            if (!Spend(stamina, fp))
+                return false;
+            int windup = _settings.Attack(kind, weapon.Kind).Windup;
             if (kind == NightActionKind.Heavy && player.SkillBuff > 0)
             {
                 windup = Math.Max(8, windup - 4);
@@ -204,10 +241,11 @@ namespace NightTrial
             player.Facing = Aim();
             player.Action = new NightActionState
             {
-                Kind = kind, Windup = windup, Angle = player.Facing, DashGuard = -1, Stats = _run.Stats, Weapon = _run.Slots[_run.Held]
+                Kind = kind, Windup = windup, Angle = player.Facing, DashGuard = -1, Stats = _run.Stats, Weapon = weapon
             };
             _input.Consume(kind == NightActionKind.Heavy ? NightInputAction.Heavy : NightInputAction.Light);
             player.Moving = false;
+            return true;
         }
 
         private void StepWeapon(NightPlayer player, ref NightActionState action, NightAttackSpec attack)
@@ -215,7 +253,7 @@ namespace NightTrial
             action.Frame++;
             int recovery = action.Frame - (action.Windup + attack.Active);
             if (_input.Has(NightInputAction.Dash) && player.DashCooldown == 0 &&
-                (action.Frame <= attack.WindupCancel || recovery >= attack.Dodge))
+                (action.Frame <= attack.WindupCancel || recovery >= attack.Dodge) && Spend(_run.Attributes.Balance.dashSt, 0))
             {
                 BeginDash(_input.Move);
                 return;
@@ -237,16 +275,21 @@ namespace NightTrial
             if (action.Frame == action.Windup + 1)
                 ReleaseWeapon(player, ref action, attack);
             if (!windingUp && recovery <= 0)
-                ActiveWeapon(player, ref action, attack);
+            {
+                if (action.Weapon.Kind != NightWeaponKind.SmokeStaff)
+                    ActiveWeapon(player, ref action, attack);
+                else if (action.Fire)
+                    ClearWeaponBullets(player.Position, action, FireSweepSpec(action, attack));
+            }
             if (attack.Chain > 0 && recovery >= attack.Chain && _input.Light)
             {
-                BeginAttack(action.Kind switch
+                if (BeginAttack(action.Kind switch
                 {
                     NightActionKind.Light1 => NightActionKind.Light2,
                     NightActionKind.Light2 => NightActionKind.Light3,
                     _ => NightActionKind.Light1
-                });
-                return;
+                }))
+                    return;
             }
             if (recovery >= attack.Recovery)
                 player.Action = default;
@@ -260,17 +303,68 @@ namespace NightTrial
             if (action.Fire)
             {
                 player.Fire--;
-                _feedback.Arc(player.Position, attack.Reach + 30, action.Angle,
-                    ClearHalfArc(attack, action.Stats), 0xff9e58ff, true, 18);
+                var sweep = FireSweepSpec(action, attack);
+                _feedback.Arc(player.Position, sweep.Reach + 30, action.Angle,
+                    ClearHalfArc(sweep, action.Stats), 0xff9e58ff, true, 18);
                 if (action.Stats.Refund && !_run.FirstRefundUsed)
                 {
                     _run.FirstRefundUsed = true;
                     player.Fire = Math.Min(NightRun.MaxFire, player.Fire + 1);
                 }
             }
-            _feedback.Arc(player.Position, attack.Reach, action.Angle, attack.HalfArc,
-                heavy ? 0xffd18affu : slash ? 0xc5e9dfffu : 0xffe4a5ffu, heavy);
+            if (action.Weapon.Kind == NightWeaponKind.SmokeStaff)
+            {
+                _run.SmokeShots.Add(new NightSmokeShot
+                {
+                    Position = player.Position, Remaining = attack.Reach, Attack = action, Spec = attack
+                });
+                _feedback.Ring(player.Position, 39, 0xc0afdfff, 2, 14);
+            }
+            else
+                _feedback.Arc(player.Position, attack.Reach, action.Angle, attack.HalfArc,
+                    heavy ? 0xffd18affu : slash ? 0xc5e9dfffu : 0xffe4a5ffu, heavy);
             _feedback.Play(heavy ? NightSound.Heavy : slash ? NightSound.Slash : NightSound.Light);
+        }
+
+        private NightAttackSpec FireSweepSpec(NightActionState action, NightAttackSpec attack) =>
+            action.Weapon.Kind == NightWeaponKind.SmokeStaff ? _settings.Attack(NightActionKind.Heavy) : attack;
+
+        private void ClearWeaponBullets(NightPoint position, NightActionState action, NightAttackSpec sweep) =>
+            ClearBullets(position, sweep.Reach + 29, action.Angle, ClearHalfArc(sweep, action.Stats));
+
+        internal void StepSmokeShots()
+        {
+            var shots = _run.SmokeShots;
+            int remaining = 0;
+            for (int i = 0; i < shots.Count; i++)
+            {
+                var shot = shots[i];
+                var direction = NightPoint.Unit(shot.Attack.Angle);
+                double step = Math.Min(_settings.SmokeSpeed, shot.Remaining);
+                var end = shot.Position + direction * step;
+                if (!ArenaSpace.IsBulletInside(end))
+                    continue;
+
+                var enemy = Enemy;
+                if (enemy is { Hp: > 0 })
+                {
+                    var offset = enemy.Position - shot.Position;
+                    double nearest = Math.Clamp(offset.X * direction.X + offset.Y * direction.Y, 0, step);
+                    if ((offset - direction * nearest).Length <= _settings.SmokeRadius * shot.Spec.HalfArc)
+                    {
+                        ResolveWeaponHit(enemy, shot.Attack, shot.Spec);
+                        _feedback.Ring(enemy.Position, 46, 0xc0afdfff, 3, 16);
+                        continue;
+                    }
+                }
+
+                shot.Position = end;
+                shot.Remaining -= step;
+                if (shot.Remaining > 0)
+                    shots[remaining++] = shot;
+            }
+            if (remaining < shots.Count)
+                shots.RemoveRange(remaining, shots.Count - remaining);
         }
 
         private void ActiveWeapon(NightPlayer player, ref NightActionState action, NightAttackSpec attack)
@@ -282,18 +376,24 @@ namespace NightTrial
             double step = Math.Min((double)attack.Lunge / attack.Active, toward ? Math.Max(0, approach - 38) : double.PositiveInfinity);
             Move(player, NightPoint.Unit(action.Angle) * step);
             if (action.Fire)
-                ClearBullets(player.Position, attack.Reach + 29, action.Angle, ClearHalfArc(attack, action.Stats));
+                ClearWeaponBullets(player.Position, action, attack);
             if (action.Hit || enemy == null || !SectorHit(player.Position, enemy.Position, attack.Reach, action.Angle, attack.HalfArc))
                 return;
 
             action.Hit = true;
+            ResolveWeaponHit(enemy, action, attack);
+        }
+
+        private void ResolveWeaponHit(NightEnemy enemy, NightActionState action, NightAttackSpec attack)
+        {
             var stats = action.Stats;
             bool heavy = action.Kind == NightActionKind.Heavy;
             bool ordinaryLight = action.Kind is NightActionKind.Light1 or NightActionKind.Light2 or NightActionKind.Light3;
             int multiplier = heavy ? stats.Flame + stats.Ignite : ordinaryLight ? stats.Edge : 0;
             if (stats.Punish && enemy.Mode == NightEnemyMode.Broken)
                 multiplier += 35;
-            int damage = Round(attack.Damage * NightEquipment.TierPower(action.Weapon.Tier) * (1 + multiplier / 100.0));
+            double scaling = _run.Attributes.WeaponPower(action.Weapon.Kind);
+            int damage = Round(attack.Damage * NightEquipment.TierPower(action.Weapon.Tier) * scaling * (1 + multiplier / 100.0));
             int poise = attack.Poise + (action.Kind == NightActionKind.Slash ? stats.Step : 0) + (action.Fire ? 20 : 0);
             HitEnemy(damage, Round(poise * stats.Shear), action.Angle, attack.EnemyHitstop, attack.Knockback, stats, heavy);
         }
@@ -533,7 +633,7 @@ namespace NightTrial
             if (charge.HasValue && _run.Frame - player.LastEnergy >= HitEnergyInterval)
             {
                 player.LastEnergy = _run.Frame;
-                AddEnergy(3 + charge.Value.Spirit);
+                AddEnergy(3 + _run.Attributes.HitEnergyBonus + charge.Value.Spirit);
             }
             if (enemy.Hp > 0 && !wasBroken && enemy.Poise == 0)
             {

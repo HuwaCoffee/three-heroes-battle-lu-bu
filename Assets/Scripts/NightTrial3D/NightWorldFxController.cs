@@ -27,20 +27,21 @@ namespace NightTrial.World3D
         [SerializeField] private Sprite weaponSprite;
         [SerializeField] private Sprite medicineSprite;
         [SerializeField] private Sprite sparkSprite;
-        [SerializeField] private Sprite pilgrimSprite;
 
         private readonly List<Label> _numbers = new();
         private VisualElement _labelLayer;
         private GameObject _poolRoot;
         private GroundEffects _ground;
         private Pool<BulletView> _bullets;
-        private Pool<SpriteRenderer> _loot, _sparks, _trails;
+        private Pool<SpriteRenderer> _loot, _sparks, _smoke;
+        private Texture2D _smokeTexture;
+        private Sprite _smokeSprite;
         private float _combatScale;
 
         public IArchitecture GetArchitecture() => GameArchitecture.Interface;
         internal bool IsReady => terrain && viewCamera && groundMeshFilter && groundRenderer && groundRenderer.sharedMaterial &&
             bulletMesh && bulletMaterial && spriteMaterial && shadowSprite && orbSprite && weaponSprite && medicineSprite &&
-            sparkSprite && pilgrimSprite;
+            sparkSprite;
 
         internal void Attach(VisualElement labelLayer)
         {
@@ -51,7 +52,8 @@ namespace NightTrial.World3D
             _bullets = new Pool<BulletView>(CreateBullet, view => view.Root);
             _loot = new Pool<SpriteRenderer>(() => CreateSprite("Loot", _poolRoot.transform), sprite => sprite.gameObject);
             _sparks = new Pool<SpriteRenderer>(() => CreateSprite("Spark", _poolRoot.transform, sparkSprite), sprite => sprite.gameObject);
-            _trails = new Pool<SpriteRenderer>(() => CreateSprite("Dash Afterimage", _poolRoot.transform, pilgrimSprite), sprite => sprite.gameObject);
+            CreateSmokeSprite();
+            _smoke = new Pool<SpriteRenderer>(() => CreateSprite("Smoke", _poolRoot.transform, _smokeSprite), sprite => sprite.gameObject);
             _ground = new GroundEffects(terrain, groundMeshFilter.transform);
             groundMeshFilter.sharedMesh = _ground.Mesh;
         }
@@ -64,6 +66,7 @@ namespace NightTrial.World3D
             DrawTelegraphs(run, settings);
             DrawGroundBursts(feedback);
             DrawBullets(run.Bullets);
+            DrawSmoke(run, clock);
             DrawLoot(run, clock);
             DrawSparks(feedback);
             DrawTrails(feedback);
@@ -156,6 +159,57 @@ namespace NightTrial.World3D
             _bullets.End();
         }
 
+        private void CreateSmokeSprite()
+        {
+            const int size = 48;
+            _smokeTexture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = "Faceted smoke",
+                wrapMode = TextureWrapMode.Clamp
+            };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    var point = new Vector2(x / (size - 1f) * 2f - 1f, y / (size - 1f) * 2f - 1f);
+                    float density = Mathf.Clamp01(1.1f - point.magnitude * 1.26f);
+                    density *= .52f + Mathf.PerlinNoise(x * .15f + 3f, y * .14f + .87f) * .68f;
+                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(density) * 255f));
+                }
+            }
+            _smokeTexture.SetPixels32(pixels);
+            _smokeTexture.Apply(false, true);
+            _smokeSprite = Sprite.Create(_smokeTexture, new Rect(0, 0, size, size), new Vector2(.5f, .5f), size);
+        }
+
+        private void DrawSmoke(NightRun run, float clock)
+        {
+            _smoke.Begin();
+            foreach (var shot in run.SmokeShots)
+            {
+                var direction = NightPoint.Unit(shot.Attack.Angle);
+                var sideways = new NightPoint(-direction.Y, direction.X);
+                bool heavy = shot.Attack.Kind == NightActionKind.Heavy;
+                double traveled = shot.Spec.Reach - shot.Remaining;
+                for (int i = 5; i >= 0; i--)
+                {
+                    double behind = i * 10;
+                    if (behind > traveled)
+                        continue;
+
+                    double swell = Mathf.Sin(clock * 12f - i * .8f);
+                    var position = shot.Position - direction * behind + sideways * (swell * i * 2.8);
+                    var sprite = _smoke.Take();
+                    sprite.color = Tint(i == 0 ? 0xe5dbfaff : 0xa797c9ff, 1f - i * .115f);
+                    sprite.transform.localScale = Vector3.one * (heavy ? 1.18f : .86f) * (1f + i * .18f) * _combatScale;
+                    PlaceSprite(sprite, position, (.84f + .08f * i + .045f * (float)swell) * _combatScale,
+                        28f * (i + clock));
+                }
+            }
+            _smoke.End();
+        }
+
         private void DrawLoot(NightRun run, float clock)
         {
             _loot.Begin();
@@ -204,16 +258,14 @@ namespace NightTrial.World3D
 
         private void DrawTrails(NightFeedback feedback)
         {
-            _trails.Begin();
             foreach (var trail in feedback.Trails)
             {
-                SpriteRenderer sprite = _trails.Take();
-                sprite.color = Tint(0x9be2ddff, trail.Ttl / 13f * .42f);
-                sprite.flipX = Math.Cos(trail.Facing) < 0;
-                sprite.transform.localScale = new Vector3(.60f, .48f, .60f) * _combatScale;
-                PlaceSprite(sprite, trail.Position, .035f);
+                var side = NightPoint.Unit(trail.Facing + Math.PI / 2) * 10;
+                double rear = trail.Facing + Math.PI;
+                float opacity = trail.Ttl / 13f * .55f;
+                _ground.Guide(trail.Position + side, rear, 31, 3, Tint(0x9be2ddff, opacity), .09f);
+                _ground.Guide(trail.Position - side, rear, 24, 2.5, Tint(0x9be2ddff, opacity * .72f), .09f);
             }
-            _trails.End();
         }
 
         private void DrawNumbers(List<NightLabel> effects)
@@ -323,7 +375,13 @@ namespace NightTrial.World3D
                 _poolRoot = null;
             }
             _bullets = null;
-            _loot = _sparks = _trails = null;
+            _loot = _sparks = _smoke = null;
+            if (_smokeSprite)
+                Destroy(_smokeSprite);
+            if (_smokeTexture)
+                Destroy(_smokeTexture);
+            _smokeSprite = null;
+            _smokeTexture = null;
             foreach (Label number in _numbers)
                 number.RemoveFromHierarchy();
             _numbers.Clear();

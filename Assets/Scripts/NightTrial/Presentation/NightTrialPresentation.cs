@@ -14,6 +14,9 @@ namespace NightTrial
         [SerializeField] private Texture2D bossHealth;
         [SerializeField] private Texture2D brandIcon;
         [SerializeField] private Font fallbackFont;
+        [SerializeField] private Texture2D greatswordIcon;
+        [SerializeField] private Texture2D daggerIcon;
+        [SerializeField] private Texture2D smokeStaffIcon;
         [SerializeField, Tooltip("顺序与 NightSound 枚举一致。")] private AudioClip[] sounds;
 
         internal Texture2D Backdrop => backdrop;
@@ -25,6 +28,12 @@ namespace NightTrial
         internal Texture2D PlayerHealth => playerHealth;
         internal Texture2D BossHealth => bossHealth;
         internal Texture2D BrandIcon => brandIcon;
+        internal Texture2D WeaponIcon(NightWeaponKind kind) => kind switch
+        {
+            NightWeaponKind.Dagger => daggerIcon,
+            NightWeaponKind.SmokeStaff => smokeStaffIcon,
+            _ => greatswordIcon
+        };
         internal Font FallbackFont => fallbackFont;
         internal AudioClip Sound(NightSound sound) => sounds[(int)sound];
 

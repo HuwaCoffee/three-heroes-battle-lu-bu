@@ -16,6 +16,9 @@ namespace NightTrial
         private readonly VisualElement[] _pips = new VisualElement[NightRun.RoundCount];
         private readonly VisualElement[] _slots = new VisualElement[NightRun.SlotCount];
         private readonly NightWeapon[] _lastSlots = new NightWeapon[NightRun.SlotCount];
+        private readonly VisualElement _resources, _stamina, _fp;
+        private readonly Label _staminaValue, _fpValue;
+        private int _lastStamina, _lastFp;
         private NightRun _currentRun;
         private NightPhase _phase;
         private NightEnemyMode _enemyMode;
@@ -36,6 +39,11 @@ namespace NightTrial
             _next = root.Q("next-round");
             _heldTier = root.Q("held-tier");
             _health = root.Q("hp-fill");
+            _resources = root.Q("combat-resources");
+            _stamina = root.Q("stamina-fill");
+            _fp = root.Q("fp-fill");
+            _staminaValue = root.Q<Label>("stamina-value");
+            _fpValue = root.Q<Label>("fp-value");
             _dash = root.Q("dash-fill");
             _skill = root.Q("skill-fill");
             _art = root.Q("art-fill");
@@ -76,6 +84,7 @@ namespace NightTrial
                 bool title = run.Phase == NightPhase.Title;
                 Show(_title, title);
                 Show(_hud, !title);
+                Show(_resources, run.RosterEnabled);
                 Show(_pause, fight || rest);
                 Show(_boss, fight);
                 Show(_bag, rest);
@@ -95,6 +104,23 @@ namespace NightTrial
                 _maxHp = run.Stats.Hp;
                 _hpText.text = $"{_hp} / {_maxHp}";
                 Fill(_health, (float)_hp / _maxHp);
+            }
+            if (run.RosterEnabled)
+            {
+                if (reset || _lastStamina != p.Stamina)
+                {
+                    _lastStamina = p.Stamina;
+                    Fill(_stamina, (float)p.Stamina / run.Attributes.MaxStamina);
+                    _staminaValue.text = $"{p.Stamina} / {run.Attributes.MaxStamina}";
+                }
+                if (reset || _lastFp != p.Fp)
+                {
+                    _lastFp = p.Fp;
+                    Fill(_fp, (float)p.Fp / run.Attributes.MaxFp);
+                    _fpValue.text = $"{p.Fp} / {run.Attributes.MaxFp}";
+                }
+                _staminaValue.EnableInClassList("insufficient", p.StaminaWarning > 0);
+                _fpValue.EnableInClassList("insufficient", p.FpWarning > 0);
             }
             if (reset || _round != run.Round)
             {
@@ -144,7 +170,7 @@ namespace NightTrial
             {
                 _heldWeapon = weapon;
                 SetTier(_heldTier, weapon.Tier);
-                _heldName.text = "铁脊刀 · " + NightEquipment.TierName(weapon.Tier);
+                _heldName.text = weapon.Name + " · " + NightEquipment.TierName(weapon.Tier);
                 string description = "";
                 foreach (var affix in weapon.Affixes)
                 {
@@ -152,6 +178,9 @@ namespace NightTrial
                         description += " · ";
                     description += NightEquipment.AffixName(affix.Kind);
                 }
+                if (run.RosterEnabled)
+                    description = $"{NightRoster.WeaponType(weapon.Kind)} · 补正 ×{run.Attributes.WeaponPower(weapon.Kind):F2}" +
+                        (description.Length == 0 ? "" : " · " + description);
                 _heldAffixes.text = description.Length > 0 ? description : "起始武器";
             }
             for (int i = 0; i < _slots.Length; i++)
@@ -172,13 +201,14 @@ namespace NightTrial
             _nearbyLabel.text = item.Kind switch
             {
                 NightLootKind.Orb => NightEquipment.TierName(item.Tier) + "色奖励球",
-                NightLootKind.Weapon => NightEquipment.TierName(item.Tier) + "色铁脊刀",
+                NightLootKind.Weapon => NightEquipment.TierName(item.Tier) + "色" + item.Weapon.Name,
                 NightLootKind.Medicine => "恢复药品",
                 _ => "迎战门"
             };
             string details = item.Kind switch
             {
                 NightLootKind.Weapon => $"基础伤害 ×{NightEquipment.TierPower(item.Tier):F2}\n" +
+                    (_trial.RosterEnabled ? $"角色补正 ×{_trial.State.Attributes.WeaponPower(item.Weapon.Kind):F2}\n" : "") +
                     NightEquipment.DescribeAffixes(item.Weapon),
                 NightLootKind.Medicine => "使用后恢复 35% 最大生命",
                 _ => ""

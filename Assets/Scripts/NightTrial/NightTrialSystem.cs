@@ -18,8 +18,11 @@ namespace NightTrial
         private NightLoot _gate;
         private NightTrialModel _model;
         private NightCombat _combat;
+        private NightCombatBalance _balance;
         private readonly NightInputBuffer _input = new();
         private NightMenu _menu;
+        private NightRole _role;
+        internal bool RosterEnabled { get; private set; }
 
         public NightRun State => _model.State;
         public NightMenuKind MenuKind => _menu?.Kind ?? NightMenuKind.None;
@@ -46,10 +49,24 @@ namespace NightTrial
             SetArenaSpace(null);
         }
 
-        public void Initialize(NightTrialSettings settings)
+        public void Initialize(NightTrialSettings settings, bool enableRoster = false)
         {
             Settings = settings != null ? settings : throw new ArgumentNullException(nameof(settings));
+            _balance = NightCombatBalance.Load();
+            RosterEnabled = enableRoster;
+            _role = NightRole.Hunter;
             ReturnToTitle();
+        }
+
+        public bool SelectRole(NightRole role)
+        {
+            if (!RosterEnabled || State.Phase != NightPhase.Title || HelpOpen ||
+                (uint)role >= NightRoster.Count || _role == role)
+                return false;
+
+            _role = role;
+            SetRun(0, NightPhase.Title);
+            return true;
         }
 
         public void SetArenaSpace(INightArenaSpace arenaSpace)
@@ -86,7 +103,7 @@ namespace NightTrial
 
         private void SetRun(uint seed, NightPhase phase)
         {
-            _model.State = new NightRun(seed, phase, Settings);
+            _model.State = new NightRun(seed, phase, Settings, _role, RosterEnabled, _balance.roles[(int)_role]);
             _combat = new NightCombat(State, Settings, _input, Feedback, _arenaSpace);
             Feedback.ClearRun();
         }
@@ -100,6 +117,7 @@ namespace NightTrial
             run.Claimed = false;
             run.Nearby = null;
             run.Bullets.Clear();
+            run.SmokeShots.Clear();
             run.Stop = run.EnemyStop = 0;
             Feedback.ClearRound();
             _combat.PrepareRound();
@@ -129,11 +147,13 @@ namespace NightTrial
             {
                 _combat.StepEnemy(enemyFrozen || run.EnemyStop > 0);
                 _combat.StepBullets();
-                if (run.Enemy.Hp <= 0 || run.Player.Hp <= 0)
-                    FinishFight();
             }
             else
                 run.Nearby = FindNearby();
+            if (!frozen && run.Player.Hp > 0)
+                _combat.StepSmokeShots();
+            if (battle && (run.Enemy.Hp <= 0 || run.Player.Hp <= 0))
+                FinishFight();
             if (!frozen)
                 _input.Step();
         }
@@ -195,6 +215,7 @@ namespace NightTrial
         {
             var run = State;
             run.Bullets.Clear();
+            run.SmokeShots.Clear();
             run.Player.Action = default;
             run.Player.Moving = false;
             run.Stop = run.EnemyStop = run.Player.Fire = 0;
@@ -219,6 +240,7 @@ namespace NightTrial
             else
             {
                 run.Phase = NightPhase.Rest;
+                run.RefillResources();
                 MakeDrops(run, enemy.Position);
                 Feedback.Banner("掌闸人已倒下", 47);
             }
@@ -356,13 +378,13 @@ namespace NightTrial
             }
             int next = choices[heldIndex < 0 ? rememberedIndex : (heldIndex + 1) % count];
             if (Equip(next))
-                Feedback.Toast($"{side}组 {NightEquipment.SlotName(next)} · {NightEquipment.TierName(run.Slots[next].Tier)}色铁脊刀", 60);
+                Feedback.Toast($"{side}组 {NightEquipment.SlotName(next)} · {NightEquipment.TierName(run.Slots[next].Tier)}色{run.Slots[next].Name}", 60);
         }
 
         private void RefreshEquipment()
         {
             var run = State;
-            var next = NightStats.From(run.Slots, run.Held, run.Traits, Settings);
+            var next = NightStats.From(run.Slots, run.Held, run.Traits, Settings, run.Attributes);
             run.Player.Hp = Math.Min(next.Hp, run.Player.Hp + Math.Max(0, next.Hp - run.Stats.Hp));
             run.Stats = next;
         }
@@ -408,7 +430,7 @@ namespace NightTrial
             CloseMenu();
             Feedback.Play(NightSound.Pickup);
             string prefix = old != null ? "已替换 · " : "已收下 · ";
-            Feedback.Toast(prefix + NightEquipment.SlotName(slot) + " " + NightEquipment.TierName(weapon.Tier) + "色铁脊刀");
+            Feedback.Toast(prefix + NightEquipment.SlotName(slot) + " " + NightEquipment.TierName(weapon.Tier) + "色" + weapon.Name);
         }
 
         private void CommitTrait(NightMenu menu)
@@ -479,7 +501,7 @@ namespace NightTrial
             }
             Drop(weapon);
             RefreshEquipment();
-            Feedback.Toast("铁脊刀已放到地上");
+            Feedback.Toast(weapon.Name + "已放到地上");
         }
 
         internal int WeaponCount
@@ -606,7 +628,7 @@ namespace NightTrial
         private void OpenMenu(NightMenu menu, NightMenuAction? focus = null, int slot = -1)
         {
             var action = State.Player.ActionKind;
-            if (State.Phase == NightPhase.Rest && (action == NightActionKind.Dash || Settings.Attack(action) != null))
+            if (State.Phase == NightPhase.Rest && (action == NightActionKind.Dash || Settings.Attack(action, State.HeldWeapon.Kind) != null))
                 State.Player.Action = default;
             _menu = menu;
             ClearInput();

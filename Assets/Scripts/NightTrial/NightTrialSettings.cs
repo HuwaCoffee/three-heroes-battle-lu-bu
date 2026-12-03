@@ -70,6 +70,22 @@ namespace NightTrial
         [SerializeField] private NightAttackSpec heavy = new(15, 5, 20, 52, 38, 137, 1.23, 6, 32, 25, 0, 4, 0, 8, 8);
         [SerializeField] private NightAttackSpec dashSlash = new(3, 4, 12, 18, 10, 122, .94, 3, 13, 27, 2, 1, .23, 3);
 
+        [Header("匕首动作（逻辑帧）")]
+        [SerializeField] private NightAttackSpec daggerLightOne = new(4, 3, 10, 16, 7, 85, .92, 2, 5, 19, 1, 1, .50, 2, 2);
+        [SerializeField] private NightAttackSpec daggerLightTwo = new(4, 3, 10, 17, 8, 86, 1.04, 2, 7, 17, 1, 1, .50, 2, 2);
+        [SerializeField] private NightAttackSpec daggerLightThree = new(6, 3, 12, 24, 13, 91, .68, 3, 11, 22, 5, 1, .42, 3, 3);
+        [SerializeField] private NightAttackSpec daggerHeavy = new(10, 4, 15, 37, 25, 97, .85, 4, 18, 23, 0, 2, .24, 4, 4);
+        [SerializeField] private NightAttackSpec daggerSlash = new(3, 3, 10, 16, 8, 95, .75, 2, 7, 30, 1, 1, .30, 2, 3);
+
+        [Header("法杖动作（距离列为烟弹射程，扇角列为烟弹判定半径）")]
+        [SerializeField] private NightAttackSpec staffLightOne = new(10, 1, 14, 18, 7, 310, .20, 2, 4, 0, 4, 2, .48, 3, 5);
+        [SerializeField] private NightAttackSpec staffLightTwo = new(11, 1, 14, 19, 8, 320, .23, 2, 6, 0, 4, 2, .48, 3, 5);
+        [SerializeField] private NightAttackSpec staffLightThree = new(14, 1, 16, 27, 12, 350, .27, 3, 11, 0, 7, 3, .39, 4, 6);
+        [SerializeField] private NightAttackSpec staffHeavy = new(23, 1, 23, 43, 25, 385, .37, 4, 21, 0, 0, 4, .21, 6, 8);
+        [SerializeField] private NightAttackSpec staffSlash = new(6, 1, 14, 16, 7, 290, .22, 2, 5, 0, 3, 2, .43, 3, 4);
+        [SerializeField, Min(1), Tooltip("烟弹每个逻辑步飞行的距离。")] private float smokeSpeed = 17;
+        [SerializeField, Min(1), Tooltip("烟弹判定半径基值。法杖扇角列为此半径的倍率。")] private float smokeRadius = 100;
+
         [Header("巡灯人（逻辑帧）")]
         [SerializeField, Min(1)] private int dashCooldown = 39;
         [SerializeField, Min(1)] private int quickDashCooldown = 34;
@@ -132,7 +148,34 @@ namespace NightTrial
         internal int FanTracking => fanTracking;
         internal int FanRecovery => fanRecovery;
 
-        internal NightAttackSpec Attack(NightActionKind kind) => kind switch
+        internal double SmokeSpeed => smokeSpeed;
+        internal double SmokeRadius => smokeRadius;
+
+        internal NightAttackSpec Attack(NightActionKind kind, NightWeaponKind weapon = NightWeaponKind.Greatsword) =>
+            weapon switch
+            {
+                NightWeaponKind.Dagger => kind switch
+                {
+                    NightActionKind.Light1 => daggerLightOne,
+                    NightActionKind.Light2 => daggerLightTwo,
+                    NightActionKind.Light3 => daggerLightThree,
+                    NightActionKind.Heavy => daggerHeavy,
+                    NightActionKind.Slash => daggerSlash,
+                    _ => null
+                },
+                NightWeaponKind.SmokeStaff => kind switch
+                {
+                    NightActionKind.Light1 => staffLightOne,
+                    NightActionKind.Light2 => staffLightTwo,
+                    NightActionKind.Light3 => staffLightThree,
+                    NightActionKind.Heavy => staffHeavy,
+                    NightActionKind.Slash => staffSlash,
+                    _ => null
+                },
+                _ => SwordAttack(kind)
+            };
+
+        private NightAttackSpec SwordAttack(NightActionKind kind) => kind switch
         {
             NightActionKind.Light1 => lightOne,
             NightActionKind.Light2 => lightTwo,

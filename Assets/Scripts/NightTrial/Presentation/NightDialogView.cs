@@ -14,6 +14,7 @@ namespace NightTrial
         private readonly VisualElement _layer, _content;
         private readonly ScrollView _scroll;
         private readonly Font _displayFont;
+        private readonly NightTrialPresentation _assets;
         private readonly Label _traitTooltip;
         private IVisualElementScheduledItem _pendingTooltip;
         private NightMenu _lastMenu;
@@ -33,6 +34,7 @@ namespace NightTrial
             _trial = trial;
             _action = action;
             _displayFont = displayFont;
+            _assets = assets;
             _layer = root.Q("dialog-layer");
             _scroll = root.Q<ScrollView>("dialog");
             _content = root.Q("dialog-content");
@@ -398,9 +400,9 @@ namespace NightTrial
             var slots = (NightWeapon[])run.Weapons.Clone();
             slots[menu.Slot] = menu.Weapon;
             int held = menu.Equip ? menu.Slot : run.Held;
-            var next = NightStats.From(slots, held, run.Traits, _trial.Settings);
+            var next = NightStats.From(slots, held, run.Traits, _trial.Settings, run.Attributes);
             var stats = Group("stats", _content);
-            Text(stats, $"确认后手持 {NightEquipment.SlotName(held)} · {NightEquipment.TierName(slots[held].Tier)}刀");
+            Text(stats, $"确认后手持 {NightEquipment.SlotName(held)} · {slots[held].Name}");
             int guard = next.Guard - run.Stats.Guard;
             int spirit = next.Spirit - run.Stats.Spirit;
             int renew = next.Renew - run.Stats.Renew;
@@ -420,12 +422,27 @@ namespace NightTrial
             card.EnableInClassList("current", current);
             card.EnableInClassList("slot-card", compact);
             Text(card, title ?? NightEquipment.TierName(tier) + "色武器", "card-tier");
-            Text(card, weapon == null ? "空槽" : current ? "铁脊刀 · 手持" : "铁脊刀", "card-name");
+            Text(card, weapon == null ? "空槽" : current ? weapon.Name + " · 手持" : weapon.Name, "card-name");
             if (weapon == null || compact)
                 return card;
 
             string power = NightEquipment.TierPower(tier).ToString("F2", CultureInfo.InvariantCulture);
-            Text(card, "基础伤害 ×" + power, "card-detail");
+            Text(card, "品质倍率 ×" + power, "card-detail");
+            if (_trial.RosterEnabled)
+            {
+                var icon = new VisualElement { pickingMode = PickingMode.Ignore };
+                icon.AddToClassList("weapon-detail-icon");
+                icon.style.backgroundImage = _assets.WeaponIcon(weapon.Kind);
+                card.Insert(0, icon);
+                Text(card, $"{NightRoster.WeaponType(weapon.Kind)} · 角色补正 ×{_trial.State.Attributes.WeaponPower(weapon.Kind):F2}",
+                    "card-detail");
+                var attributes = _trial.State.Attributes;
+                attributes.AttackCost(weapon.Kind, NightActionKind.Light1, out int light, out int lightFp);
+                attributes.AttackCost(weapon.Kind, NightActionKind.Heavy, out int heavy, out int heavyFp);
+                Text(card, $"首段普攻 / 重击耗精　{light} / {heavy}", "card-detail");
+                if (lightFp != 0 || heavyFp != 0)
+                    Text(card, $"首段普攻 / 重击耗蓝　{lightFp} / {heavyFp}", "card-detail");
+            }
             string description = NightEquipment.DescribeAffixes(weapon);
             if (description.Length > 0)
                 Text(card, description, "card-detail");

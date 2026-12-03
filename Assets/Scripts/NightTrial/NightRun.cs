@@ -30,6 +30,8 @@ namespace NightTrial
         public NightPhase Phase { get; internal set; }
         public int Round { get; internal set; } = 1;
         public int Frame { get; internal set; }
+        public NightRole Role { get; }
+        public NightWeapon HeldWeapon => Slots[Held];
         public NightPlayer Player { get; } = new();
         public NightEnemy Enemy { get; internal set; }
         public IReadOnlyList<NightWeapon> Slots { get; }
@@ -41,11 +43,14 @@ namespace NightTrial
         public int DamageTaken { get; internal set; }
         public int BulletCount => Bullets.Count;
 
+        internal NightAttributes Attributes { get; }
+        internal bool RosterEnabled { get; }
         internal readonly NightRandom Random;
         internal readonly NightWeapon[] Weapons = new NightWeapon[SlotCount];
         internal readonly List<NightTrait> BodyTraits = new();
         internal readonly List<NightLoot> Drops = new();
         internal readonly List<NightBullet> Bullets = new();
+        internal readonly List<NightSmokeShot> SmokeShots = new();
         internal readonly int[] RememberedSlots = { -1, GroupSize };
         internal NightStats Stats;
         internal bool FirstPerfectUsed;
@@ -56,15 +61,39 @@ namespace NightTrial
         internal int Stop;
         internal int EnemyStop;
 
-        internal NightRun(uint seed, NightPhase phase, NightTrialSettings settings)
+        internal NightRun(uint seed, NightPhase phase, NightTrialSettings settings, NightRole role, bool rosterEnabled, NightAttributes attributes)
         {
             Random = new NightRandom(seed);
             Phase = phase;
-            Weapons[Held] = new NightWeapon(1, NightTier.Gray, System.Array.Empty<NightWeaponAffix>());
+            Role = role;
+            Attributes = attributes;
+            RosterEnabled = rosterEnabled;
+            var starter = NightRoster.StartingWeapon(role);
+            Weapons[Held] = new NightWeapon(1, NightTier.Gray, System.Array.Empty<NightWeaponAffix>(), starter);
+            if (rosterEnabled)
+            {
+                int slot = 0;
+                foreach (NightWeaponKind kind in System.Enum.GetValues(typeof(NightWeaponKind)))
+                {
+                    if (kind != starter)
+                        Weapons[slot++] = new NightWeapon(NextId++, NightTier.Gray, System.Array.Empty<NightWeaponAffix>(), kind);
+                }
+                RememberedSlots[0] = 0;
+            }
             Slots = new ReadOnlyCollection<NightWeapon>(Weapons);
             Traits = BodyTraits.AsReadOnly();
             Loot = Drops.AsReadOnly();
-            Stats = NightStats.From(Weapons, Held, BodyTraits, settings);
+            Stats = NightStats.From(Weapons, Held, BodyTraits, settings, Attributes);
+            Player.Hp = Stats.Hp;
+            RefillResources();
+        }
+
+        internal void RefillResources()
+        {
+            Player.Fp = Attributes.MaxFp;
+            Player.Stamina = Attributes.MaxStamina;
+            Player.RegenDelay = Player.RegenFraction = 0;
+            Player.StaminaWarning = Player.FpWarning = 0;
         }
     }
 
@@ -81,6 +110,9 @@ namespace NightTrial
     public sealed class NightPlayer : NightActor
     {
         public int Energy { get; internal set; }
+        public int Stamina { get; internal set; }
+        public int Fp { get; internal set; }
+        internal int RegenDelay, RegenFraction, StaminaWarning, FpWarning;
         public int Medicine { get; internal set; } = 1;
         public int Fire { get; internal set; }
         public int DashCooldown { get; internal set; }
@@ -172,6 +204,14 @@ namespace NightTrial
             Angle = angle;
             Left = Length = length;
         }
+    }
+
+    internal struct NightSmokeShot
+    {
+        internal NightPoint Position;
+        internal double Remaining;
+        internal NightActionState Attack;
+        internal NightAttackSpec Spec;
     }
 
     internal struct NightBullet

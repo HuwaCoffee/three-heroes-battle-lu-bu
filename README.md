@@ -4,17 +4,19 @@
 
 - **动作战斗与局内成长**：参考《哈迪斯》，强调普攻连段、冲刺斩、完美闪避攒火种与带火种重击清弹幕。
 - **开放地图与遭遇节奏**：参考《黑夜君临》，基于高度图构建多层级 3D 地形（高地、中台地、低地与斜坡/悬崖通路）。
-- **美术表现**：参考《饥荒》，采用 **3D 地形场景 + 2D 纸片人（Billboard Sprite）** 组合，兼顾空间纵深与轻量美术迭代。
+- **美术表现**：3D 地形搭配三名低模角色和掌闸人纸片原型。大剑、匕首、法杖的三段普攻、重击和冲刺后攻击由 60 Hz 战斗状态驱动。
 
 ---
 
-## 游戏内当前截图
+## 场景截图
 
 ### 玩家与 Boss 战斗的中心场景（`NightTrial3D.unity`）
 
 巡灯人与掌闸人在中央石板街口对峙，周围布置静态火盆与迎战门，地面实时绘制贴合 3D 地形的预警扇形与斩击弧，顶部与底部为透明叠加的 UI Toolkit HUD：
 
-![玩家与 Boss 战斗的中心场景](docs/images/combat-center.png)
+![街口原型的战斗场景](docs/images/combat-center.png)
+
+这张街口截图拍摄于巡灯人加入低模之前。
 
 ### 3D 地形全景总览（`180m × 200m` 样例地形）
 
@@ -31,17 +33,17 @@
 - **引擎与管线**：Unity `6000.3.18f1`、URP `17.3.0`、Unity Terrain、New Input System、UI Toolkit
 - **业务架构**：[QFramework](Assets/QFramework/Framework/Scripts/QFramework.cs)（统一注册入口位于 [GameArchitecture.cs](Assets/Scripts/GameArchitecture.cs)）
   - **Model / System / Command**：承担局内状态、60Hz 固定步长战斗判定、装备词缀与奖励结算，保持纯 C# 可单测。
-  - **Controller（场景静态对象）**：`NightTrial3D.unity` 中直接摆放 `World_Terrain`、`Main Camera`、`ArenaStage`、`Player`、`Gatekeeper`、`WorldEffects` 等静态对象，由各自 `IController` 负责贴地同步、纸片人朝向/动作反馈、鼠标 3D 射线瞄准与特效渲染。
+  - **Controller（场景静态对象）**：`NightTrial3D.unity` 中直接摆放 `World_Terrain`、`Main Camera`、`ArenaStage`、`Player`、`Gatekeeper`、`WorldEffects` 等静态对象，由各自 `IController` 负责贴地同步、角色朝向与动作反馈、鼠标 3D 射线瞄准与特效渲染。
 
 ```text
 ├── Assets/
 │   ├── Scenes/
-│   │   ├── NightTrial3D.unity          # 3D 地形 + 2D 纸片人可玩场景（当前主验证入口）
+│   │   ├── NightTrial3D.unity          # 3D 地形与三名可选低模（当前主验证入口）
 │   │   └── NightTrial.unity            # 原版 2D 街口试玩移植场景（保留作手感对照）
 │   ├── Scripts/
 │   │   ├── GameArchitecture.cs         # QFramework 架构注册入口
 │   │   ├── NightTrial/                 # 战斗规则、装备成长、HUD 与 INightArenaSpace 抽象
-│   │   └── NightTrial3D/               # 3D 地形导航、场景控制器、纸片人表现与 Editor 生成工具
+│   │   └── NightTrial3D/               # 地形导航、3D 角色表现与场景生成工具
 │   ├── NightTrial/                     # 试玩数值配置、音效与 UI Toolkit 资源
 │   ├── NightTrial3D/                   # 高度图 PNG、TerrainData、分层材质与 2D 纸片人 Sprite
 │   └── Tests/EditMode/                 # 原版战斗回归、地形坡度/悬崖导航与 3D 场地测试
@@ -57,13 +59,14 @@
 
 1. 使用 **Unity `6000.3.18f1`** 打开工程。
 2. 打开场景 `Assets/Scenes/NightTrial3D.unity` 并点击 **Play**。
-3. 按 **Enter**（或点击“开始试玩”）进入战斗。
+3. 用鼠标或方向键选择巡灯猎手、盗贼、烟术师，按 **Enter** 或点“进入街口”。
+4. 右手组预装角色擅长的武器，左手组放了另外两把灰色武器。按 **G** 切到左组，再按 **G** 换另一把，按 **H** 换回起始武器。武器可以跨职业使用。
 
 | 操作 | 键鼠绑定 | 说明 |
 | --- | --- | --- |
 | 移动 | `W / A / S / D` | 沿 3D 地形自由移动，可沿斜坡爬升至高台，遇陡崖自动贴边滑行 |
 | 瞄准 | 鼠标指向地面 / 敌人 | 3D 摄像机射线落点瞄准 |
-| 普攻 / 冲刺斩 | 鼠标左键 / `J` | 三段轻击；冲刺后接普攻可打出冲刺斩 |
+| 普攻 / 冲刺斩 | 鼠标左键 / `J` | 三段轻击；冲刺后接普攻触发当前武器的追击 |
 | 重击 / 火种扫弹 | 鼠标右键 / `K` | 持有火种时重击可清除前方扇区内的飞行弹幕 |
 | 冲刺 / 完美闪避 | `Space` | 精准时机闪避可攒下火种 |
 | 技能 / 绝技 | `F` / `R` | 回灯步强化重击 / 满能量释放断街 |
@@ -79,8 +82,23 @@
 2. 选中 `Assets/NightTrial3D/NightTerrainConfig.asset`，在 Inspector 中替换 `Heightmap Texture`，并按需调整地形尺寸（`Terrain Size`）、最大通行坡角（`Max Walkable Slope Angle`）和最低通行高度（`Min Walkable Height`）。
 3. 点击 Unity 顶部菜单 **`渡夜 3D → 从高度图重建地形`**，工具会原地更新 `TerrainData` 与坡度/高度分层材质，同时保留场景引用。
 
-### 替换 2D 纸片人美术
-- 选中场景中的 `Player/Visual` 或 `Gatekeeper/Visual`，直接替换 `SpriteRenderer` 的 `Sprite`，或覆盖 `Assets/NightTrial3D/Sprites/Pilgrim_Paper.png` / `Gatekeeper_Paper.png`。
+### 调整角色表现
+
+- 角色和武器低模由 NightPilgrimModel.cs 在运行时生成。NightPilgrimMotion.cs 按手持武器采样不同的姿势，NightTrialSettings.asset 可调三类武器的攻击参数和烟弹速度。
+- 选角界面展示职业和起始武器。生命力、集中力、耐力分别决定基础生命、蓝量和精力上限。装备详情显示当前角色的武器伤害补正以及首段普攻、重击的资源消耗。
+- 法杖普攻和重击发射有飞行时间的烟弹。完美闪避获得的火种仍可用于重击清除近处敌方弹幕。三个角色试玩期间共用回灯步和断街。
+- 手柄左摇杆轻推时走，推到底时跑。键盘使用全幅移动输入。
+- 掌闸人的立绘仍可通过场景里的 `SpriteRenderer` 替换。
+
+### 调整精力、蓝量与武器补正
+
+[战斗资源配置表](docs/03_配置列表/渡夜_战斗资源配置.xlsx)的「原作逐级」页收录追踪者、女爵、隐士各 15 级的公开数据，每个角色的首行链接到对应版本的社区数据。三名角色以原作 1 级八维开局，蓝量和精力沿用该数据的换算关系。生命上限按街口的敌人伤害调整。武器属性权重沿用《渡夜》的设定，每招耗精、耗蓝和回精节奏由项目独立调试。
+
+修改「开局角色」「武器动作」或「资源规则」后，可在「出招对照」查看各角色三连后还剩多少精力。从工程根目录运行以下命令，将数值写入 Unity 使用的 `Assets/Resources/NightCombatBalance.json`。
+
+```sh
+python Tools/import_combat_tables.py "docs/03_配置列表/渡夜_战斗资源配置.xlsx"
+```
 
 ---
 

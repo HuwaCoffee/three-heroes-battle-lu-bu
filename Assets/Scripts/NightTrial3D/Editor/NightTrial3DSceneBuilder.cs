@@ -279,10 +279,9 @@ namespace NightTrial.World3D.Editor
             var pose = Child("Pose", billboard, Vector3.zero);
             var sprite = SpriteObject("Pilgrim", pose, paper, materials.Paper, Vector3.zero, .56f);
             var foot = Shadow(root, shadow, materials, .76f);
-            var light = WarmLight("Pilgrim Lantern", root, new Vector3(-.32f,.83f,-.28f), 3.25f, 1.8f);
             var controller = root.gameObject.AddComponent<NightPlayerController>();
-            Bind(controller, ("terrain", terrain), ("visualRenderer", sprite), ("visualRoot", pose),
-                ("shadowTransform", foot), ("accentLight", light));
+            Bind(controller, ("terrain", terrain), ("visualRenderer", sprite), ("pilgrimSurface", materials.Iron),
+                ("shadowTransform", foot));
             return controller;
         }
 
@@ -328,8 +327,7 @@ namespace NightTrial.World3D.Editor
             Bind(controller, ("terrain", terrain), ("viewCamera", camera), ("groundMeshFilter", filter),
                 ("groundRenderer", renderer), ("bulletMesh", sphereMesh), ("bulletMaterial", materials.Ember),
                 ("spriteMaterial", materials.Sprites), ("shadowSprite", sprites.Shadow), ("orbSprite", sprites.Orb),
-                ("weaponSprite", sprites.Weapon), ("medicineSprite", sprites.Medicine), ("sparkSprite", sprites.Spark),
-                ("pilgrimSprite", sprites.Pilgrim));
+                ("weaponSprite", sprites.Weapon), ("medicineSprite", sprites.Medicine), ("sparkSprite", sprites.Spark));
             return controller;
         }
 

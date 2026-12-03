@@ -17,6 +17,8 @@ namespace NightTrial
         private readonly Button _helpClose, _sound;
         private readonly Font _systemUi, _systemSerif;
         private bool _helpOpen;
+        private readonly Button[] _roleButtons = new Button[NightRoster.Count];
+        private NightRole? _shownRole;
 
         internal NightArenaView Arena { get; }
         internal VisualElement WorldLabels { get; }
@@ -61,6 +63,8 @@ namespace NightTrial
             Connect("open-bag", NightControl.Bag);
             Connect("nearby-action", NightControl.Interact);
             Connect("next-round", NightControl.Advance);
+            if (trial.RosterEnabled)
+                BuildRoster(assets);
 
             if (includeCanvasArena)
             {
@@ -115,8 +119,46 @@ namespace NightTrial
             }
         }
 
+        private void BuildRoster(NightTrialPresentation assets)
+        {
+            var roster = new VisualElement { name = "role-picker" };
+            roster.AddToClassList("role-picker");
+            var row = new VisualElement();
+            row.AddToClassList("role-options");
+            roster.Add(row);
+            for (int i = 0; i < _roleButtons.Length; i++)
+            {
+                var role = (NightRole)i;
+                var weapon = NightRoster.StartingWeapon(role);
+                var button = new Button(() => _trial.SelectRole(role)) { name = "role-" + role };
+                button.AddToClassList("role-option");
+                var icon = new VisualElement { pickingMode = PickingMode.Ignore };
+                icon.AddToClassList("role-icon");
+                icon.style.backgroundImage = assets.WeaponIcon(weapon);
+                button.Add(icon);
+                button.Add(new Label(NightRoster.Name(role)) { pickingMode = PickingMode.Ignore });
+                var type = new Label(NightRoster.WeaponType(weapon)) { pickingMode = PickingMode.Ignore };
+                type.AddToClassList("role-weapon");
+                button.Add(type);
+                _roleButtons[i] = button;
+                row.Add(button);
+            }
+
+            _titleContent.Insert(_titleContent.IndexOf(_titleContent.Q("start")), roster);
+            _subtitle.text = "选一名角色进入街口。开局带齐三类武器，按 G / H 换手持。";
+        }
+
+        private void RefreshRoster(NightRole role)
+        {
+            _shownRole = role;
+            for (int i = 0; i < _roleButtons.Length; i++)
+                _roleButtons[i].EnableInClassList("selected", i == (int)role);
+        }
+
         internal void Refresh()
         {
+            if (_trial.RosterEnabled && _trial.State.Phase == NightPhase.Title && _trial.State.Role != _shownRole)
+                RefreshRoster(_trial.State.Role);
             _hud.Refresh();
             _dialog.Refresh();
             if (_helpOpen != _trial.HelpOpen)
@@ -156,7 +198,9 @@ namespace NightTrial
             _help.style.right = Mathf.Clamp(width * .03f, 12, 45);
             _help.style.width = Mathf.Min(398, Mathf.Max(0, width - 24));
             _titleContent.style.marginLeft = Mathf.Clamp(width * .074f, 26, 118);
-            _titleContent.style.width = compact ? Mathf.Min(440, width * .70f) : Mathf.Min(527, width * .54f);
+            _titleContent.style.width = _trial.RosterEnabled
+                ? Mathf.Min(440, width * (compact ? .86f : .49f))
+                : compact ? Mathf.Min(440, width * .70f) : Mathf.Min(527, width * .54f);
             _titleName.style.fontSize = Mathf.Clamp(width * .08f, 50, 120);
             _subtitle.style.fontSize = Mathf.Clamp(width * .0146f, 15, 19);
             _banner.style.fontSize = Mathf.Clamp(width * .03f, 21, 44);

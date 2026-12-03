@@ -1,0 +1,119 @@
+{
+  "hpBase": 36,
+  "hpPerVitality": 8,
+  "fpBase": 45,
+  "fpPerFocus": 5,
+  "stBase": 48,
+  "stPerEndurance": 2,
+  "stPerSecond": 18,
+  "regenDelay": 30,
+  "dashSt": 12,
+  "skillFp": 12,
+  "neutralScore": 4.8,
+  "damagePerPoint": 0.065,
+  "savingPerPoint": 0.045,
+  "costLimit": 0.2,
+  "roles": [
+    {
+      "vitality": 8,
+      "focus": 4,
+      "endurance": 3,
+      "strength": 5,
+      "dexterity": 4,
+      "intelligence": 2,
+      "faith": 2,
+      "arcane": 10
+    },
+    {
+      "vitality": 7,
+      "focus": 6,
+      "endurance": 3,
+      "strength": 2,
+      "dexterity": 5,
+      "intelligence": 4,
+      "faith": 3,
+      "arcane": 11
+    },
+    {
+      "vitality": 6,
+      "focus": 7,
+      "endurance": 3,
+      "strength": 1,
+      "dexterity": 2,
+      "intelligence": 5,
+      "faith": 5,
+      "arcane": 10
+    }
+  ],
+  "weapons": [
+    {
+      "weights": [
+        80,
+        20,
+        0,
+        0,
+        0
+      ],
+      "stamina": [
+        12,
+        13,
+        16,
+        23,
+        11
+      ],
+      "fp": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "weights": [
+        0,
+        80,
+        0,
+        0,
+        20
+      ],
+      "stamina": [
+        7,
+        7,
+        10,
+        15,
+        7
+      ],
+      "fp": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "weights": [
+        0,
+        0,
+        75,
+        25,
+        0
+      ],
+      "stamina": [
+        8,
+        9,
+        12,
+        18,
+        8
+      ],
+      "fp": [
+        2,
+        2,
+        3,
+        8,
+        2
+      ]
+    }
+  ]
+}

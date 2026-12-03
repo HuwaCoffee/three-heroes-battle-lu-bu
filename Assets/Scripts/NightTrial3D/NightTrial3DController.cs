@@ -66,7 +66,7 @@ namespace NightTrial.World3D
             playerController.transform.localScale = actorScale;
             enemyController.transform.localScale = actorScale;
             _trial.SetArenaSpace(_arena);
-            _trial.Initialize(settings);
+            _trial.Initialize(settings, enableRoster: true);
             _soundSubscription = this.RegisterEvent<NightSoundEvent>(evt => Play(evt.Sound));
             _view = new NightInterface(content, _trial, presentation, DispatchControl, DispatchAttack, DispatchMenu,
                 includeCanvasArena: false);

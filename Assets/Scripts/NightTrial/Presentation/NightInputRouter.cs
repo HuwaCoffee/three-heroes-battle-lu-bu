@@ -113,8 +113,9 @@ namespace NightTrial
             if ((pressed & (1 << 9)) != 0) Press(Key.Escape);
             if ((pressed & (1 << 12)) != 0) Press(Key.UpArrow);
             if ((pressed & (1 << 13)) != 0) Press(Key.DownArrow);
-            if ((pressed & (1 << 14)) != 0) Press(dialog ? Key.LeftArrow : Key.G);
-            if ((pressed & (1 << 15)) != 0) Press(dialog ? Key.RightArrow : Key.H);
+            bool choosingRole = _trial.State.Phase == NightPhase.Title && _trial.RosterEnabled;
+            if ((pressed & (1 << 14)) != 0) Press(dialog || choosingRole ? Key.LeftArrow : Key.G);
+            if ((pressed & (1 << 15)) != 0) Press(dialog || choosingRole ? Key.RightArrow : Key.H);
         }
 
         private void Press(Key key)
@@ -129,6 +130,12 @@ namespace NightTrial
             {
                 if (IsSubmit(key))
                     _control(NightControl.Start);
+                else if (_trial.RosterEnabled && key is Key.LeftArrow or Key.RightArrow)
+                {
+                    int offset = key == Key.LeftArrow ? -1 : 1;
+                    int role = ((int)_trial.State.Role + offset + NightRoster.Count) % NightRoster.Count;
+                    _trial.SelectRole((NightRole)role);
+                }
                 return;
             }
             if (_trial.MenuKind != NightMenuKind.None)
