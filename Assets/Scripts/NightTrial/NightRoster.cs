@@ -1,16 +1,20 @@
 namespace NightTrial
 {
-    public enum NightRole { Hunter, Rogue, SmokeMage }
+    public enum NightRole { Hunter, Rogue, SmokeMage, Knight }
     public enum NightWeaponKind { Greatsword, Dagger, SmokeStaff }
+    public enum NightOffhand { None, Buckler }
 
     internal static class NightRoster
     {
-        internal const int Count = 3;
+        internal const int Count = 4;
+        internal const int WeaponCount = 3;
+        internal static NightRole BaseRole(NightRole role) => role == NightRole.Knight ? NightRole.Hunter : role;
 
         internal static string Name(NightRole role) => role switch
         {
             NightRole.Rogue => "盗贼",
             NightRole.SmokeMage => "烟术师",
+            NightRole.Knight => "骑士",
             _ => "巡灯猎手"
         };
 

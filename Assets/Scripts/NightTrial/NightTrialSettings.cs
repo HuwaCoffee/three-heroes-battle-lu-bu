@@ -125,6 +125,59 @@ namespace NightTrial
         [SerializeField, Min(1)] private int artDuration = 51;
         [SerializeField, Min(1)] private int drinkDuration = 42;
 
+        [Header("骑士（60 步／秒，距离为场地逻辑单位）")]
+        [SerializeField, Min(1)] private int parryStamina = 12;
+        [SerializeField, Min(1)] private int parryStart = 3;
+        [SerializeField, Min(1)] private int parryFrames = 6;
+        [SerializeField, Min(1)] private int parryRecovery = 18;
+        [SerializeField, Min(1)] private int parryPoise = 20;
+        [SerializeField, Min(1)] private int lastStandFrames = 45;
+        [SerializeField, Min(1)] private int grappleMin = 180;
+        [SerializeField, Min(1)] private int grappleMax = 500;
+        [SerializeField, Min(1)] private int grappleCooldown = 360;
+        [SerializeField, Min(0)] private int grappleFp = 8;
+        [SerializeField, Min(0)] private int grappleDamage = 18;
+        [SerializeField, Min(0)] private int grapplePoise = 12;
+        [SerializeField, Min(0), Tooltip("重量为 1 时的牵引距离。")] private float grapplePull = 125;
+        [SerializeField, Min(1)] private float bossGrappleWeight = 6;
+        [SerializeField, Min(1)] private int blastMinCharge = 15;
+        [SerializeField, Min(1)] private int blastFullCharge = 51;
+        [SerializeField, Min(1)] private int blastRecovery = 25;
+        [SerializeField, Min(1)] private int blastCenter = 145;
+        [SerializeField, Min(1)] private int blastRadius = 145;
+        [SerializeField, Min(0)] private int blastMinDamage = 70;
+        [SerializeField, Min(0)] private int blastMaxDamage = 110;
+        [SerializeField, Min(0)] private int blastMinPoise = 20;
+        [SerializeField, Min(0)] private int blastMaxPoise = 45;
+        [SerializeField, Min(1)] private int blastWeakenFrames = 240;
+        [SerializeField, Range(0, 100)] private int blastWeakenPercent = 25;
+
+        internal int ParryStamina => parryStamina;
+        internal int ParryStart => parryStart;
+        internal int ParryFrames => parryFrames;
+        internal int ParryRecovery => parryRecovery;
+        internal int ParryPoise => parryPoise;
+        internal int LastStandFrames => lastStandFrames;
+        internal int GrappleMin => grappleMin;
+        internal int GrappleMax => Math.Max(grappleMin, grappleMax);
+        internal int GrappleCooldown => grappleCooldown;
+        internal int GrappleFp => grappleFp;
+        internal int GrappleDamage => grappleDamage;
+        internal int GrapplePoise => grapplePoise;
+        internal double GrapplePull => grapplePull;
+        internal double BossGrappleWeight => Math.Max(1, bossGrappleWeight);
+        internal int BlastMinCharge => blastMinCharge;
+        internal int BlastFullCharge => Math.Max(blastMinCharge + 1, blastFullCharge);
+        internal int BlastRecovery => blastRecovery;
+        internal int BlastCenter => blastCenter;
+        internal int BlastRadius => blastRadius;
+        internal int BlastMinDamage => blastMinDamage;
+        internal int BlastMaxDamage => blastMaxDamage;
+        internal int BlastMinPoise => blastMinPoise;
+        internal int BlastMaxPoise => blastMaxPoise;
+        internal int BlastWeakenFrames => blastWeakenFrames;
+        internal int BlastWeakenPercent => blastWeakenPercent;
+
         [Header("掌闸人（逻辑帧）")]
         [SerializeField, Min(1)] private int intro = 36;
         [SerializeField, Min(1)] private int breakDuration = 108;

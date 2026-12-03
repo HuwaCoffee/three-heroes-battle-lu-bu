@@ -201,6 +201,20 @@ namespace NightTrial.World3D
                     return TimedPose(ready, Dash, frame, player.Action.Duration);
                 case NightActionKind.Art:
                     return TimedPose(ready, Cast, frame, player.Action.Duration);
+                case NightActionKind.Grapple:
+                case NightActionKind.GrapplePull:
+                    var hook = Dash;
+                    hook.LeftHand = new Vector3(-.30f, 1.29f, .63f);
+                    return NightPilgrimPose.Blend(ready, hook, Ease((frame + 1f) / 4f));
+                case NightActionKind.Parry:
+                    var parry = ready;
+                    parry.LeftHand = new Vector3(-.15f, 1.24f, .56f);
+                    parry.ChestAngles.y = 20f;
+                    return TimedPose(ready, parry, frame, player.Action.Duration);
+                case NightActionKind.BlastCharge:
+                    return NightPilgrimPose.Blend(ready, Cast, Ease(frame / (float)settings.BlastMinCharge));
+                case NightActionKind.BlastRecovery:
+                    return NightPilgrimPose.Blend(Cast, ready, Ease(frame / (float)settings.BlastRecovery));
                 case NightActionKind.Drink:
                     var drink = ready;
                     drink.LeftHand = new Vector3(-.045f, 1.61f, .24f);

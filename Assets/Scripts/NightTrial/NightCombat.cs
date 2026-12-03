@@ -3,7 +3,7 @@ using static NightTrial.NightGeometry;
 
 namespace NightTrial
 {
-    internal sealed class NightCombat
+    internal sealed partial class NightCombat
     {
         private const double WalkSpeed = 4.25;
         private const double MoveThreshold = .1;
@@ -45,7 +45,7 @@ namespace NightTrial
             _run.FirstPerfectUsed = _run.FirstRefundUsed = _run.FirstRestUsed = false;
             if (_run.Stats.Charge)
                 AddEnergy(40);
-            var enemy = new NightEnemy { Position = enemySpawn };
+            var enemy = new NightEnemy { Position = enemySpawn, GrappleWeight = _settings.BossGrappleWeight };
             if (!classic)
                 enemy.Facing = NightPoint.Angle(enemy.Position, player.Position);
             _run.Enemy = enemy;
@@ -118,15 +118,26 @@ namespace NightTrial
                 return;
             }
 
+            if (_input.Has(NightInputAction.Parry) && BeginParry())
+                return;
+            if (_run.Role == NightRole.Knight && _input.Has(NightInputAction.Skill) && player.SkillCooldown == 0 && BeginGrapple())
+                return;
+
             if (_run.Phase == NightPhase.Fight)
             {
-                if (_input.Has(NightInputAction.Skill) && player.SkillCooldown == 0 && Spend(0, _run.Attributes.Balance.skillFp))
+                if (_run.Role != NightRole.Knight && _input.Has(NightInputAction.Skill) && player.SkillCooldown == 0 &&
+                    Spend(0, _run.Attributes.Balance.skillFp))
                 {
                     BeginSkill(movement);
                     return;
                 }
                 if (_input.Has(NightInputAction.Art) && player.Energy >= NightRun.MaxEnergy)
                 {
+                    if (_run.Role == NightRole.Knight)
+                    {
+                        BeginBlast();
+                        return;
+                    }
                     player.Action = new NightActionState { Kind = NightActionKind.Art, Angle = Aim(), Duration = _settings.ArtDuration };
                     player.Energy = 0;
                     _input.Consume(NightInputAction.Art);
@@ -163,6 +174,8 @@ namespace NightTrial
             }
 
             action.Frame++;
+            if (StepKnightAction(ref action))
+                return;
             if (action.Kind == NightActionKind.Dash)
             {
                 action.FollowUp |= _input.Light;
@@ -434,6 +447,7 @@ namespace NightTrial
                 return;
 
             enemy.Flash = TickDown(enemy.Flash);
+            enemy.Weakened = TickDown(enemy.Weakened);
             enemy.Moving = false;
             if (enemy.Reaction.Left > 0)
                 enemy.Reaction.Left--;
@@ -492,7 +506,8 @@ namespace NightTrial
             }
 
             distance = NightPoint.Distance(enemy.Position, player.Position);
-            if (distance < 37 && player.Hp > 0 && player.ActionKind is not (NightActionKind.Dash or NightActionKind.Skill))
+            if (distance < 37 && player.Hp > 0 && player.ActionKind is not
+                (NightActionKind.Dash or NightActionKind.Skill or NightActionKind.Grapple or NightActionKind.GrapplePull))
                 Move(player, NightPoint.Unit(NightPoint.Angle(enemy.Position, player.Position)) * ((37 - distance) * .58));
         }
 
@@ -507,7 +522,14 @@ namespace NightTrial
                 _feedback.Arc(enemy.Position, SweepReach, enemy.Facing, SweepHalfArc, 0xff915eff, true, 16);
                 _feedback.Play(NightSound.Heavy);
                 if (SectorHit(enemy.Position, Player.Position, SweepReach, enemy.Facing, SweepHalfArc))
+                {
+                    if (TryParry(NightPoint.Angle(Player.Position, enemy.Position)))
+                    {
+                        ParryEnemy(enemy);
+                        return true;
+                    }
                     HitPlayer(24, enemy.Facing);
+                }
             }
             else
             {
@@ -540,8 +562,13 @@ namespace NightTrial
 
                 bullet.Position = next;
                 bullet.Ttl--;
-                if (NightPoint.Distance(Player.Position, next) < 24 && CanReachProjectileTarget(next, Player.Position, bullet.Height))
-                    HitPlayer(15, Direction(bullet.Velocity));
+                if (NightPoint.Distance(Player.Position, next) < 24 &&
+                    CanReachProjectileTarget(next, Player.Position, bullet.Height, Player.Action.FlightHeight))
+                {
+                    double angle = Direction(bullet.Velocity);
+                    if (!TryParry(angle + Math.PI))
+                        HitPlayer(15, angle);
+                }
                 else if (bullet.Ttl > 0)
                     bullets[remaining++] = bullet;
             }
@@ -564,10 +591,10 @@ namespace NightTrial
             bullets.RemoveRange(remaining, bullets.Count - remaining);
         }
 
-        private bool CanReachProjectileTarget(NightPoint from, NightPoint target, double height)
+        private bool CanReachProjectileTarget(NightPoint from, NightPoint target, double height, double? targetHeight = null)
         {
             const double torsoHeight = 90;
-            double heightAboveFeet = height - ArenaSpace.GroundHeight(target);
+            double heightAboveFeet = height - (targetHeight ?? ArenaSpace.GroundHeight(target));
             return heightAboveFeet > 0 && heightAboveFeet <= torsoHeight &&
                 ArenaSpace.IsProjectilePathClear(from, target, height);
         }
@@ -590,6 +617,15 @@ namespace NightTrial
                 return;
 
             int damage = Round(raw * (1 - _run.Stats.Guard / 100.0));
+            if (Enemy.Weakened > 0)
+                damage = Round(damage * (1 - _settings.BlastWeakenPercent / 100.0));
+            if (TryLastStand(player, damage))
+                return;
+            if (action.Kind == NightActionKind.GrapplePull)
+            {
+                var ground = ArenaSpace.ClampDropPosition(player.Position);
+                player.Position = NightPoint.Distance(ground, player.Position) <= 40 ? ground : action.Start;
+            }
             player.Hp = Math.Max(0, player.Hp - damage);
             _run.DamageTaken += damage;
             player.Immune = 29;

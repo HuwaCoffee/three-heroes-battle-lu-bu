@@ -14,7 +14,8 @@ namespace NightTrial.World3D
         private readonly Mesh _block, _cloth, _rounded, _blade;
         private readonly Transform _root, _body, _hips, _chest, _head, _rightCoat, _leftCoat, _sword;
         private readonly Limb _rightArm, _leftArm, _rightLeg, _leftLeg;
-        private readonly Transform[] _weapons = new Transform[NightRoster.Count];
+        private readonly Transform[] _weapons = new Transform[NightRoster.WeaponCount];
+        private readonly Transform _buckler;
         private NightWeaponKind? _visibleWeapon;
         private float _lastFlash = -1f;
 
@@ -80,12 +81,17 @@ namespace NightTrial.World3D
 
             _sword = Joint("Weapon socket", _body);
             BuildWeapons(leather, bronze, steel, hood);
+            _buckler = Joint("小圆盾", _leftArm.End, new Vector3(0f, 0f, .09f));
+            var disk = Loft("Buckler", 12, 0f, new(-.5f, .86f, .86f), new(-.18f, 1f, 1f), new(.5f, .93f, .93f));
+            Piece("铁箍", _buckler, disk, Vector3.zero, new(.49f, .10f, .49f), steel, new(90f, 0f, 0f));
+            Piece("盾面", _buckler, disk, new(0f, 0f, .05f), new(.41f, .06f, .41f), hood, new(90f, 0f, 0f));
+            Piece("盾脐", _buckler, _rounded, new(0f, 0f, .11f), new(.16f, .16f, .11f), bronze);
         }
 
         private void BuildSilhouette(Material coat, Material trim, Material hood, Material dark,
             Material bronze, Material steel, Material skin)
         {
-            if (Role == NightRole.Hunter)
+            if (NightRoster.BaseRole(Role) == NightRole.Hunter)
             {
                 Piece("Rounded helmet", _head, _rounded, new(0f, .065f, 0f), new(.41f, .42f, .39f), steel);
                 Piece("Open brow", _head, _block, new(0f, .076f, .172f), new(.32f, .082f, .105f), dark);
@@ -160,7 +166,7 @@ namespace NightTrial.World3D
             }
         }
 
-        internal void Apply(NightPilgrimPose pose, Vector3 facing, float flash, bool fallen, NightWeaponKind kind)
+        internal void Apply(NightPilgrimPose pose, Vector3 facing, float flash, bool fallen, NightWeaponKind kind, NightOffhand offhand)
         {
             if (_visibleWeapon != kind)
             {
@@ -168,6 +174,9 @@ namespace NightTrial.World3D
                 for (int i = 0; i < _weapons.Length; i++)
                     _weapons[i].gameObject.SetActive(i == (int)kind);
             }
+            bool hasShield = offhand == NightOffhand.Buckler;
+            if (_buckler.gameObject.activeSelf != hasShield)
+                _buckler.gameObject.SetActive(hasShield);
             _root.rotation = Quaternion.LookRotation(facing);
             _body.localRotation = fallen ? Quaternion.Euler(-8f, 0f, -72f) : Quaternion.identity;
             _body.localPosition = fallen ? new Vector3(.07f, .365f, -.12f) : Vector3.zero;

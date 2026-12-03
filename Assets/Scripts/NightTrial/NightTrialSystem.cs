@@ -103,7 +103,7 @@ namespace NightTrial
 
         private void SetRun(uint seed, NightPhase phase)
         {
-            _model.State = new NightRun(seed, phase, Settings, _role, RosterEnabled, _balance.roles[(int)_role]);
+            _model.State = new NightRun(seed, phase, Settings, _role, RosterEnabled, _balance.roles[(int)NightRoster.BaseRole(_role)]);
             _combat = new NightCombat(State, Settings, _input, Feedback, _arenaSpace);
             Feedback.ClearRun();
         }
@@ -162,6 +162,18 @@ namespace NightTrial
         {
             if (InPlay && _menu == null && !HelpOpen)
                 _input.Push(action);
+        }
+
+        public void SetArtHeld(bool held) => _input.ArtHeld = held && InPlay && _menu == null && !HelpOpen;
+
+        public void ToggleBuckler()
+        {
+            var run = State;
+            if (!RosterEnabled || !InPlay || _menu != null || HelpOpen || run.Player.ActionKind != NightActionKind.None)
+                return;
+
+            run.Offhand = run.Offhand == NightOffhand.None ? NightOffhand.Buckler : NightOffhand.None;
+            Feedback.Toast(run.Offhand == NightOffhand.Buckler ? "已装备小圆盾" : "已卸下小圆盾");
         }
 
         public void SetSticks(NightPoint move, NightPoint aim)

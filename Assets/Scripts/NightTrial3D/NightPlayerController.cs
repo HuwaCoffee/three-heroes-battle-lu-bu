@@ -47,6 +47,8 @@ namespace NightTrial.World3D
             bool title = run.Phase == NightPhase.Title;
             transform.position = terrain.LogicToWorld(title ? arena.PlayerSpawn : player.Position);
             NightGroundVisuals.PlaceShadow(shadowTransform, terrain, transform.position);
+            if (player.Action.FlightHeight is { } height)
+                transform.position = terrain.ProjectileToWorld(player.Position, height);
 
             double angle = title ? NightPoint.Angle(arena.PlayerSpawn, arena.EnemySpawn) : player.Facing;
             if (player.ActionKind == NightActionKind.Art)
@@ -54,7 +56,7 @@ namespace NightTrial.World3D
             var facing = new Vector3((float)Math.Cos(angle), 0f, -(float)Math.Sin(angle));
             var pose = _motion.Sample(run, settings, transform.position, facing, transform.lossyScale.x, clock);
             var weapon = player.Action.Weapon ?? run.HeldWeapon;
-            _model.Apply(pose, facing, player.Flash / 11f, player.Hp <= 0, weapon.Kind);
+            _model.Apply(pose, facing, player.Flash / 11f, player.Hp <= 0, weapon.Kind, run.Offhand);
         }
 
         private void OnDestroy()

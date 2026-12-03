@@ -159,7 +159,7 @@ namespace NightTrial
                     RollAffix(run.Random, settings, tier, SpecialAffixes) },
                 _ => Array.Empty<NightWeaponAffix>()
             };
-            var kind = run.RosterEnabled ? (NightWeaponKind)(int)(run.Random.Next() * NightRoster.Count) : NightWeaponKind.Greatsword;
+            var kind = run.RosterEnabled ? (NightWeaponKind)(int)(run.Random.Next() * NightRoster.WeaponCount) : NightWeaponKind.Greatsword;
             return new NightWeapon(run.NextId++, tier, affixes, kind);
         }
 

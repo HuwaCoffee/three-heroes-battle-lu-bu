@@ -5,7 +5,7 @@ using QFramework;
 namespace NightTrial
 {
     public enum NightPhase { Title, Fight, Rest, Lost, Won }
-    public enum NightActionKind { None, Light1, Light2, Light3, Heavy, Slash, Dash, Skill, Art, Drink, Hurt }
+    public enum NightActionKind { None, Light1, Light2, Light3, Heavy, Slash, Dash, Skill, Art, Drink, Hurt, Parry, Grapple, GrapplePull, BlastCharge, BlastRecovery }
     public enum NightEnemyMode { Intro, Seek, Telegraph, Recover, Stagger, Broken }
     public enum NightEnemyIntent { None, Sweep, Fan }
     public enum NightLootKind { Orb, Weapon, Medicine, Gate }
@@ -32,6 +32,8 @@ namespace NightTrial
         public int Frame { get; internal set; }
         public NightRole Role { get; }
         public NightWeapon HeldWeapon => Slots[Held];
+        public NightOffhand Offhand { get; internal set; }
+        public bool LastStandUsed { get; internal set; }
         public NightPlayer Player { get; } = new();
         public NightEnemy Enemy { get; internal set; }
         public IReadOnlyList<NightWeapon> Slots { get; }
@@ -66,6 +68,7 @@ namespace NightTrial
             Random = new NightRandom(seed);
             Phase = phase;
             Role = role;
+            Offhand = role == NightRole.Knight ? NightOffhand.Buckler : NightOffhand.None;
             Attributes = attributes;
             RosterEnabled = rosterEnabled;
             var starter = NightRoster.StartingWeapon(role);
@@ -142,6 +145,8 @@ namespace NightTrial
         public NightEnemyMode Mode { get; internal set; }
         public NightEnemyIntent Intent { get; internal set; }
         public int Frame { get; internal set; }
+        public int Weakened { get; internal set; }
+        public double GrappleWeight { get; internal set; } = 1;
 
         internal NightPoint Velocity;
         internal NightReaction Reaction;
@@ -189,6 +194,13 @@ namespace NightTrial
         internal bool End;
         internal NightStats Stats;
         internal NightWeapon Weapon;
+        internal NightPoint Start;
+        internal NightPoint Target;
+        internal double StartHeight;
+        internal double TargetHeight;
+        internal bool HookEnemy;
+        internal double? FlightHeight => Kind == NightActionKind.GrapplePull
+            ? NightGeometry.GrappleFlightHeight(StartHeight, TargetHeight, (double)Frame / Duration) : null;
     }
 
     internal struct NightReaction

@@ -77,6 +77,9 @@ namespace NightTrial
         }
 
         internal static int Round(double value) => (int)Math.Floor(value + .5);
+
+        internal static double GrappleFlightHeight(double start, double end, double progress) =>
+            start + (end - start) * progress + 55 * Math.Sin(progress * Math.PI);
     }
 
     internal sealed class NightRandom

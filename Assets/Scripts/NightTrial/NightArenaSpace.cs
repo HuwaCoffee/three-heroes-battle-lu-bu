@@ -14,6 +14,7 @@ namespace NightTrial
         // 高度使用与平面距离相同的逻辑单位。
         double GroundHeight(NightPoint position);
         bool IsProjectilePathClear(NightPoint from, NightPoint to, double height);
+        bool TryGrappleGround(NightPoint from, NightPoint direction, double min, double max, out NightPoint target);
     }
 
     public sealed class DefaultNightArenaSpace : INightArenaSpace
@@ -32,6 +33,11 @@ namespace NightTrial
             Math.Abs(position.X) < FieldX + 28 && Math.Abs(position.Y) < FieldY + 28;
         public double GroundHeight(NightPoint position) => 0;
         public bool IsProjectilePathClear(NightPoint from, NightPoint to, double height) => true;
+        public bool TryGrappleGround(NightPoint from, NightPoint direction, double min, double max, out NightPoint target)
+        {
+            target = from + direction * min;
+            return NightPoint.Distance(ClampToArena(target), target) < .01;
+        }
 
         internal static NightPoint ClampRoundRewardCenter(NightPoint where) =>
             new(Math.Clamp(where.X, -407, 407), Math.Clamp(where.Y, -220, 210));

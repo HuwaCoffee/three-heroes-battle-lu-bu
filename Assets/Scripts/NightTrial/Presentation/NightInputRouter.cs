@@ -9,7 +9,7 @@ namespace NightTrial
     {
         private static readonly Key[] Keys =
         {
-            Key.W, Key.A, Key.S, Key.D, Key.E, Key.G, Key.H, Key.F, Key.R, Key.J, Key.K, Key.Q,
+            Key.W, Key.A, Key.S, Key.D, Key.E, Key.G, Key.H, Key.F, Key.R, Key.J, Key.K, Key.Q, Key.V, Key.B,
             Key.Space, Key.Enter, Key.Escape, Key.UpArrow, Key.DownArrow, Key.LeftArrow, Key.RightArrow, Key.Tab
         };
 
@@ -39,6 +39,7 @@ namespace NightTrial
                 _trial.SetPointerLight(false);
             PollKeyboard(Keyboard.current);
             PollGamepad();
+            _trial.SetArtHeld(_down.Contains(Key.R) || (_lastPadButtons & (1 << 7)) != 0);
         }
 
         private void PollKeyboard(Keyboard keyboard)
@@ -57,7 +58,7 @@ namespace NightTrial
                 var button = keyboard[key];
                 if (button.wasPressedThisFrame && !modified)
                 {
-                    if (key is Key.W or Key.A or Key.S or Key.D or Key.J)
+                    if (key is Key.W or Key.A or Key.S or Key.D or Key.J or Key.R)
                         _down.Add(key);
                     Press(key);
                     SyncClearedInput();
@@ -95,6 +96,7 @@ namespace NightTrial
             int mask = Bit(pad.buttonSouth.isPressed, 0) | Bit(pad.buttonEast.isPressed, 1) |
                        Bit(pad.buttonWest.isPressed, 2) | Bit(pad.buttonNorth.isPressed, 3) |
                        Bit(pad.leftShoulder.isPressed, 4) | Bit(pad.rightShoulder.isPressed, 5) |
+                       Bit(pad.leftTrigger.isPressed, 6) |
                        Bit(pad.rightTrigger.isPressed, 7) | Bit(pad.selectButton.isPressed, 8) |
                        Bit(pad.startButton.isPressed, 9) | Bit(pad.dpad.up.isPressed, 12) |
                        Bit(pad.dpad.down.isPressed, 13) | Bit(pad.dpad.left.isPressed, 14) | Bit(pad.dpad.right.isPressed, 15);
@@ -108,6 +110,7 @@ namespace NightTrial
             if ((pressed & (1 << 3)) != 0) Press(Key.K);
             if ((pressed & (1 << 4)) != 0) Press(Key.Q);
             if ((pressed & (1 << 5)) != 0) Press(Key.F);
+            if ((pressed & (1 << 6)) != 0) Press(Key.V);
             if ((pressed & (1 << 7)) != 0) Press(Key.R);
             if ((pressed & (1 << 8)) != 0) Press(Key.Tab);
             if ((pressed & (1 << 9)) != 0) Press(Key.Escape);
@@ -163,6 +166,8 @@ namespace NightTrial
                 case Key.Space: _attack(NightInputAction.Dash); break;
                 case Key.F: _attack(NightInputAction.Skill); break;
                 case Key.R: _attack(NightInputAction.Art); break;
+                case Key.V: _attack(NightInputAction.Parry); break;
+                case Key.B: _control(NightControl.Buckler); break;
                 case Key.Q: _attack(NightInputAction.Drink); break;
                 case Key.G: _control(NightControl.LeftGroup); break;
                 case Key.H: _control(NightControl.RightGroup); break;
@@ -174,6 +179,7 @@ namespace NightTrial
 
         internal static bool IsGameKey(KeyCode key) => key is KeyCode.W or KeyCode.A or KeyCode.S or KeyCode.D
             or KeyCode.E or KeyCode.G or KeyCode.H or KeyCode.F or KeyCode.R or KeyCode.J or KeyCode.K or KeyCode.Q
+            or KeyCode.V or KeyCode.B
             or KeyCode.Space or KeyCode.Return or KeyCode.Escape
             or KeyCode.UpArrow or KeyCode.DownArrow or KeyCode.LeftArrow or KeyCode.RightArrow or KeyCode.Tab;
 

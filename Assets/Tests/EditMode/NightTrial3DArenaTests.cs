@@ -88,6 +88,37 @@ public sealed class NightTrial3DArenaTests
     }
 
     [Test]
+    public void KnightHooksTheFirstWalkableGroundInsideTheCastRange()
+    {
+        var arena = StartTrial((_, _) => 4f, role: NightRole.Knight);
+        var from = Run.Player.Position;
+        var direction = new NightPoint(-1, 0);
+        Assert.That(arena.TryGrappleGround(from, direction, 180, 500, out var target), Is.True);
+        Assert.That(NightPoint.Distance(from, target), Is.EqualTo(180).Within(.01));
+
+        _trial.SetSticks(default, direction);
+        _trial.PushAction(NightInputAction.Skill);
+        Advance(6);
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.GrapplePull));
+        Advance(12);
+        Assert.That(NightPoint.Distance(Run.Player.Position, target), Is.LessThan(.01));
+        Assert.That(Run.Player.Fp, Is.EqualTo(57));
+    }
+
+    [Test]
+    public void GrappleSkipsNonWalkableGroundButDoesNotAttachToAWall()
+    {
+        var arena = StartTrial((x, z) => Mathf.Abs(x - 90f) < .3f ? (z > 102f ? 10f : 0f) : 4f);
+        var beforeGap = _terrain.WorldToLogic(new Vector3(87.5f, 4f, 96f));
+        var beforeWall = _terrain.WorldToLogic(new Vector3(87.5f, 4f, 108f));
+        var east = new NightPoint(1, 0);
+        Assert.That(arena.TryGrappleGround(beforeGap, east, 180, 240, out _), Is.False);
+        Assert.That(arena.TryGrappleGround(beforeGap, east, 180, 500, out var afterGap), Is.True);
+        Assert.That(_terrain.LogicToWorld(afterGap).x, Is.GreaterThan(91.4f));
+        Assert.That(arena.TryGrappleGround(beforeWall, east, 180, 500, out _), Is.False);
+    }
+
+    [Test]
     public void APlayerCanClimbADrawnRampAndHitTheBoss()
     {
         StartTrial((x, _) => 4f + Mathf.Clamp(x - 88f, 0f, 20f) * .4f);

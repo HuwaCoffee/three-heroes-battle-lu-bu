@@ -35,6 +35,8 @@ namespace NightTrial.World3D
         private Pool<SpriteRenderer> _loot, _sparks, _smoke;
         private Texture2D _smokeTexture;
         private Sprite _smokeSprite;
+        private LineRenderer _hookLine;
+        private SpriteRenderer _hookTip;
         private float _combatScale;
 
         public IArchitecture GetArchitecture() => GameArchitecture.Interface;
@@ -48,6 +50,17 @@ namespace NightTrial.World3D
             _combatScale = terrain.Config.CombatScale;
             _poolRoot = new GameObject("Runtime Pools");
             _poolRoot.transform.SetParent(transform, false);
+            _hookTip = CreateSprite("Grappling hook", _poolRoot.transform, sparkSprite);
+            _hookTip.transform.localScale = Vector3.one * (.19f * _combatScale);
+            _hookTip.color = Tint(0xe4f7ffff);
+            var rope = new GameObject("Grapple rope");
+            rope.transform.SetParent(_poolRoot.transform, false);
+            _hookLine = rope.AddComponent<LineRenderer>();
+            _hookLine.sharedMaterial = groundRenderer.sharedMaterial;
+            _hookLine.positionCount = 2;
+            _hookLine.widthMultiplier = .046f * _combatScale;
+            _hookLine.startColor = _hookLine.endColor = Tint(0xb8bbcaff);
+            _hookLine.shadowCastingMode = ShadowCastingMode.Off;
             _bullets = new Pool<BulletView>(CreateBullet, view => view.Root);
             _loot = new Pool<SpriteRenderer>(() => CreateSprite("Loot", _poolRoot.transform), sprite => sprite.gameObject);
             _sparks = new Pool<SpriteRenderer>(() => CreateSprite("Spark", _poolRoot.transform, sparkSprite), sprite => sprite.gameObject);
@@ -66,6 +79,7 @@ namespace NightTrial.World3D
             DrawGroundBursts(feedback);
             DrawBullets(run.Bullets);
             DrawSmoke(run);
+            DrawGrapple(run);
             DrawLoot(run, clock);
             DrawSparks(feedback);
             DrawTrails(feedback);
@@ -102,6 +116,14 @@ namespace NightTrial.World3D
             }
 
             var player = run.Player;
+            if (player.ActionKind == NightActionKind.BlastCharge)
+            {
+                var at = player.Action.Target;
+                float charge = Mathf.InverseLerp(settings.BlastMinCharge, settings.BlastFullCharge, player.ActionFrame);
+                double radius = settings.BlastRadius * (.72 + .28 * charge);
+                _ground.Band(at, radius - 4, radius, 0, Math.PI * 2, Tint(0xff7949ff, .2f),
+                    Tint(0xffa251ff, .34f + .62f * charge), .10f);
+            }
             if (player.ActionKind != NightActionKind.Art || player.ActionFrame >= settings.ArtFirstSlash)
                 return;
 
@@ -135,6 +157,24 @@ namespace NightTrial.World3D
                 _ground.Band(ring.Position, Math.Max(0, radius - ring.Width * 2), radius, 0, Math.PI * 2,
                     Tint(ring.Color, 0), Tint(ring.Color, fade), .105f);
             }
+        }
+
+        private void DrawGrapple(NightRun run)
+        {
+            var action = run.Player.Action;
+            bool visible = action.Kind is NightActionKind.Grapple or NightActionKind.GrapplePull;
+            _hookLine.enabled = visible;
+            _hookTip.enabled = visible;
+            if (!visible)
+                return;
+
+            var hand = terrain.ProjectileToWorld(run.Player.Position, (action.FlightHeight ?? action.StartHeight) + 55);
+            var target = terrain.ProjectileToWorld(action.Target, action.TargetHeight + (action.HookEnemy ? 45 : 10));
+            if (action.Kind == NightActionKind.Grapple)
+                target = Vector3.Lerp(hand, target, (action.Frame + 1f) / action.Duration);
+            _hookLine.SetPosition(0, hand);
+            _hookLine.SetPosition(1, target);
+            PlaceSprite(_hookTip, target, 45f);
         }
 
         private void DrawBullets(List<NightBullet> bullets)
@@ -377,6 +417,8 @@ namespace NightTrial.World3D
                 _poolRoot = null;
             }
             _bullets = null;
+            _hookLine = null;
+            _hookTip = null;
             _loot = _sparks = _smoke = null;
             if (_smokeSprite)
                 Destroy(_smokeSprite);

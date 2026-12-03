@@ -18,6 +18,7 @@ namespace NightTrial
         private readonly NightWeapon[] _lastSlots = new NightWeapon[NightRun.SlotCount];
         private readonly VisualElement _resources, _stamina, _fp;
         private readonly Label _staminaValue, _fpValue;
+        private readonly Label _playerName, _skillName, _artName, _offhandStatus, _lastStandStatus;
         private int _lastStamina, _lastFp;
         private NightRun _currentRun;
         private NightPhase _phase;
@@ -26,6 +27,8 @@ namespace NightTrial
         private NightLoot _nearItem;
         private int _hp, _maxHp, _poiseValue, _medicineValue, _round, _held = -1;
         private bool _claimed;
+        private NightOffhand _offhand;
+        private bool _lastStandUsed, _weakened;
 
         internal NightHud(VisualElement root, NightTrialSystem trial, NightTrialPresentation assets)
         {
@@ -44,6 +47,11 @@ namespace NightTrial
             _fp = root.Q("fp-fill");
             _staminaValue = root.Q<Label>("stamina-value");
             _fpValue = root.Q<Label>("fp-value");
+            _playerName = root.Q<Label>("player-name");
+            _skillName = root.Q<Label>("skill-name");
+            _artName = root.Q<Label>("art-name");
+            _offhandStatus = root.Q<Label>("offhand-status");
+            _lastStandStatus = root.Q<Label>("last-stand-status");
             _dash = root.Q("dash-fill");
             _skill = root.Q("skill-fill");
             _art = root.Q("art-fill");
@@ -98,6 +106,25 @@ namespace NightTrial
             if (run.Phase == NightPhase.Title)
                 return;
 
+            bool knight = run.Role == NightRole.Knight;
+            if (reset)
+            {
+                _playerName.text = knight ? "骑士" : "巡灯人";
+                _skillName.text = knight ? "钩索" : "回灯步";
+                _artName.text = knight ? "火焰爆轰" : "断街";
+                Show(_offhandStatus, run.RosterEnabled);
+                Show(_lastStandStatus, knight);
+            }
+            if (reset || _offhand != run.Offhand)
+            {
+                _offhand = run.Offhand;
+                _offhandStatus.text = _offhand == NightOffhand.Buckler ? "V 弹反 · B 卸盾" : "B 装备小圆盾";
+            }
+            if (knight && (reset || _lastStandUsed != run.LastStandUsed))
+            {
+                _lastStandUsed = run.LastStandUsed;
+                _lastStandStatus.text = _lastStandUsed ? "护命已用" : "护命就绪";
+            }
             if (reset || _hp != p.Hp || _maxHp != run.Stats.Hp)
             {
                 _hp = p.Hp;
@@ -136,15 +163,18 @@ namespace NightTrial
                 _medicineValue = p.Medicine;
                 _medicine.text = $"药 ×{_medicineValue}";
             }
-            if (reset || _poiseValue != enemy.Poise || _enemyMode != enemy.Mode)
+            if (reset || _poiseValue != enemy.Poise || _enemyMode != enemy.Mode || _weakened != (enemy.Weakened > 0))
             {
                 _poiseValue = enemy.Poise;
                 _enemyMode = enemy.Mode;
-                _bossStatus.text = _enemyMode == NightEnemyMode.Broken ? "破韧" : $"{_poiseValue} 韧性";
+                _weakened = enemy.Weakened > 0;
+                string status = _enemyMode == NightEnemyMode.Broken ? "破韧" : $"{_poiseValue} 韧性";
+                _bossStatus.text = _weakened ? status + " · 攻击下降" : status;
             }
             Fill(_dash, 1 - (float)p.DashCooldown / run.Stats.Dash);
-            Fill(_skill, 1 - (float)p.SkillCooldown / _trial.Settings.SkillCooldown);
-            Fill(_art, (float)p.Energy / NightRun.MaxEnergy);
+            Fill(_skill, 1 - (float)p.SkillCooldown / (knight ? _trial.Settings.GrappleCooldown : _trial.Settings.SkillCooldown));
+            Fill(_art, p.ActionKind == NightActionKind.BlastCharge
+                ? (float)p.ActionFrame / _trial.Settings.BlastFullCharge : (float)p.Energy / NightRun.MaxEnergy);
             Fill(_bossHealth, (float)enemy.Hp / NightEnemy.MaxHp);
             Fill(_poise, (float)enemy.Poise / NightEnemy.MaxPoise);
             for (int i = 0; i < _sparks.Length; i++)

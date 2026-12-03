@@ -2,12 +2,12 @@ using System;
 
 namespace NightTrial
 {
-    public enum NightInputAction { Light, Heavy, Dash, Skill, Art, Drink }
+    public enum NightInputAction { Light, Heavy, Dash, Skill, Art, Drink, Parry }
 
     internal sealed class NightInputBuffer
     {
         private const int BufferFrames = 7;
-        private readonly int[] _actions = new int[6];
+        private readonly int[] _actions = new int[Enum.GetValues(typeof(NightInputAction)).Length];
 
         internal NightPoint KeyboardMove;
         internal NightPoint StickMove;
@@ -19,6 +19,7 @@ namespace NightTrial
         internal bool WorldPointerHoveringEnemy;
         internal bool KeyboardLight;
         internal bool PointerLight;
+        internal bool ArtHeld;
 
         internal NightPoint Move
         {
@@ -39,7 +40,7 @@ namespace NightTrial
         {
             Array.Clear(_actions, 0, _actions.Length);
             KeyboardMove = StickMove = StickAim = default;
-            KeyboardLight = PointerLight = false;
+            KeyboardLight = PointerLight = ArtHeld = false;
         }
 
         internal void Step()

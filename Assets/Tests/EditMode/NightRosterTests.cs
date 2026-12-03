@@ -23,6 +23,7 @@ public sealed class NightRosterTests
     [TestCase(NightRole.Hunter, NightWeaponKind.Greatsword, 100)]
     [TestCase(NightRole.Rogue, NightWeaponKind.Dagger, 92)]
     [TestCase(NightRole.SmokeMage, NightWeaponKind.SmokeStaff, 84)]
+    [TestCase(NightRole.Knight, NightWeaponKind.Greatsword, 100)]
     public void LoadoutMakesEachWeaponAvailableAndPreservesRoleOnReplay(NightRole role, NightWeaponKind kind, int hp)
     {
         Start(role);
@@ -141,6 +142,96 @@ public sealed class NightRosterTests
     }
 
     [Test]
+    public void KnightCanParryOnlyWhileTheBucklerIsEquipped()
+    {
+        Start(NightRole.Knight, 110);
+        Assert.That(Run.Offhand, Is.EqualTo(NightOffhand.Buckler));
+        _trial.ToggleBuckler();
+        _trial.PushAction(NightInputAction.Parry);
+        _trial.Step();
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.None));
+        _trial.ToggleBuckler();
+        WaitForSweep();
+        _trial.PushAction(NightInputAction.Parry);
+        Advance(5);
+        Assert.That(Run.Player.Hp, Is.EqualTo(100));
+        Assert.That(Run.Enemy.Mode, Is.EqualTo(NightEnemyMode.Stagger));
+        Assert.That(Run.Enemy.Poise, Is.EqualTo(80));
+        Assert.That(Run.Player.Fire, Is.Zero);
+    }
+
+    [Test]
+    public void KnightSurvivesOneLethalSweepAndTheNextEndsTheRun()
+    {
+        Start(NightRole.Knight, 105);
+        typeof(NightActor).GetProperty(nameof(NightActor.Hp)).SetValue(Run.Player, 1);
+        WaitForSweep();
+        Advance(5);
+        Assert.That(Run.Player.Hp, Is.EqualTo(1));
+        Assert.That(Run.LastStandUsed, Is.True);
+        Advance(5);
+        WaitForSweep();
+        Advance(5);
+        Assert.That(Run.Phase, Is.EqualTo(NightPhase.Lost));
+    }
+
+    [TestCase(false, 70, 20)]
+    [TestCase(true, 110, 45)]
+    public void KnightBlastDealsOneHitAndOnlyFullChargeWeakens(bool held, int damage, int poise)
+    {
+        Start(NightRole.Knight, 145, stationaryEnemy: true);
+        typeof(NightPlayer).GetProperty(nameof(NightPlayer.Energy)).SetValue(Run.Player, NightRun.MaxEnergy);
+        _trial.SetArtHeld(held);
+        _trial.PushAction(NightInputAction.Art);
+        Advance(14);
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.BlastCharge));
+        Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp));
+        Advance(held ? 39 : 3);
+        Assert.That(Run.Player.Energy, Is.Zero);
+        Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp - damage));
+        Assert.That(Run.Enemy.Poise, Is.EqualTo(NightEnemy.MaxPoise - poise));
+        Assert.That(Run.Enemy.Weakened > 0, Is.EqualTo(held));
+        Advance(30);
+        Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp - damage));
+    }
+
+    [TestCase(150, 0)]
+    [TestCase(250, 18)]
+    [TestCase(505, 0)]
+    public void KnightHookOnlyDamagesAnEnemyWithinItsCastRange(int distance, int damage)
+    {
+        Start(NightRole.Knight, distance, stationaryEnemy: true);
+        _trial.PushAction(NightInputAction.Skill);
+        Advance(13);
+        Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp - damage));
+    }
+
+    [TestCase(1, NightEnemyMode.Recover, 123)]
+    [TestCase(6, NightEnemyMode.Recover, 20)]
+    [TestCase(6, NightEnemyMode.Telegraph, 0)]
+    public void GrapplePullUsesEnemyWeightAndPreservesCommittedAttacks(int weight, NightEnemyMode mode, int distance)
+    {
+        Start(NightRole.Knight, 250);
+        typeof(NightEnemy).GetProperty(nameof(NightEnemy.Mode)).SetValue(Run.Enemy, mode);
+        typeof(NightEnemy).GetProperty(nameof(NightEnemy.GrappleWeight)).SetValue(Run.Enemy, (double)weight);
+        _trial.PushAction(NightInputAction.Skill);
+        Advance(35);
+        Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp - 18));
+        Assert.That(250 - Run.Enemy.Position.X, Is.EqualTo(distance).Within(2));
+    }
+
+    private void WaitForSweep()
+    {
+        for (int i = 0; i < 230; i++)
+        {
+            if (Run.Enemy is { Mode: NightEnemyMode.Telegraph, Intent: NightEnemyIntent.Sweep, Frame: 35 })
+                return;
+            _trial.Step();
+        }
+        Assert.Fail("掌闸人未进入预期的横扫帧。");
+    }
+
+    [Test]
     public void FullSwordComboLeavesJustEnoughForOneDashAndRejectsTheFollowUp()
     {
         Start(NightRole.Hunter, 10000);
@@ -237,6 +328,11 @@ public sealed class NightRosterTests
         public bool IsBulletInside(NightPoint position) => true;
         public double GroundHeight(NightPoint position) => 0;
         public bool IsProjectilePathClear(NightPoint from, NightPoint to, double height) => true;
+        public bool TryGrappleGround(NightPoint from, NightPoint direction, double min, double max, out NightPoint target)
+        {
+            target = from + direction * min;
+            return true;
+        }
     }
 
     private void Advance(int frames)

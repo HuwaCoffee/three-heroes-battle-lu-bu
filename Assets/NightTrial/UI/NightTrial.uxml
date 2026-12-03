@@ -4,7 +4,7 @@
         <ui:VisualElement name="hud" class="full-screen hidden pass-through">
             <ui:VisualElement name="player-hud" class="player-hud actor-hud">
                 <ui:VisualElement class="actor-caption row">
-                    <ui:Label text="巡灯人" class="actor-name" />
+                    <ui:Label name="player-name" text="巡灯人" class="actor-name" />
                     <ui:Label name="hp-text" class="actor-stat" />
                 </ui:VisualElement>
                 <ui:VisualElement class="meter-track health">
@@ -20,11 +20,11 @@
                         <ui:VisualElement class="meter-track"><ui:VisualElement name="dash-fill" class="meter-fill dash-fill" /></ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement class="cooldown">
-                        <ui:VisualElement class="row meter-caption"><ui:Label text="F" class="keycap" /><ui:Label text="回灯步" class="meter-name" /></ui:VisualElement>
+                        <ui:VisualElement class="row meter-caption"><ui:Label text="F" class="keycap" /><ui:Label name="skill-name" text="回灯步" class="meter-name" /></ui:VisualElement>
                         <ui:VisualElement class="meter-track"><ui:VisualElement name="skill-fill" class="meter-fill skill-fill" /></ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement class="cooldown last">
-                        <ui:VisualElement class="row meter-caption"><ui:Label text="R" class="keycap" /><ui:Label text="断街" class="meter-name" /></ui:VisualElement>
+                        <ui:VisualElement class="row meter-caption"><ui:Label text="R" class="keycap" /><ui:Label name="art-name" text="断街" class="meter-name" /></ui:VisualElement>
                         <ui:VisualElement class="meter-track"><ui:VisualElement name="art-fill" class="meter-fill art-fill" /></ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
@@ -33,6 +33,8 @@
                     <ui:Label text="火种" /><ui:VisualElement class="divider" /><ui:Label text="Q" class="keycap" />
                     <ui:Label name="medicine" />
                 </ui:VisualElement>
+                <ui:Label name="offhand-status" class="actor-stat hidden" />
+                <ui:Label name="last-stand-status" class="actor-stat hidden" />
             </ui:VisualElement>
             <ui:VisualElement name="round-hud" class="round-hud centered">
                 <ui:Label name="round-title" />
@@ -111,6 +113,7 @@
                 <ui:VisualElement class="row"><ui:Label text="冲刺／技艺／绝招" class="help-label" /><ui:Label text="空格／F／R · B／RB／RT" class="help-detail" /></ui:VisualElement>
                 <ui:VisualElement class="row"><ui:Label text="用药／交互" class="help-label" /><ui:Label text="Q／E · LB／A" class="help-detail" /></ui:VisualElement>
                 <ui:VisualElement class="row"><ui:Label text="快捷换刀" class="help-label" /><ui:Label text="G／H · 方向键左／右" class="help-detail" /></ui:VisualElement>
+                <ui:VisualElement class="row"><ui:Label text="小圆盾" class="help-label" /><ui:Label text="B 装卸 · V／LT 弹反" class="help-detail" /></ui:VisualElement>
                 <ui:VisualElement class="row"><ui:Label text="背包／暂停" class="help-label" /><ui:Label text="Tab／Esc · View／Menu" class="help-detail" /></ui:VisualElement>
             </ui:VisualElement>
             <ui:Label text="冲刺时点普攻可衔接冲刺斩。鼠标指向掌闸人的身体即可瞄准。" class="help-tip" />

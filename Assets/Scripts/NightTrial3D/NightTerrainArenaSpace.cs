@@ -41,5 +41,45 @@ namespace NightTrial.World3D
 
         public bool IsProjectilePathClear(NightPoint from, NightPoint to, double height) =>
             _terrain.IsProjectilePathClear(_terrain.ProjectileToWorld(from, height), _terrain.ProjectileToWorld(to, height));
+
+        public bool TryGrappleGround(NightPoint from, NightPoint direction, double min, double max, out NightPoint target)
+        {
+            const double searchStep = 10;
+            double startHeight = GroundHeight(from);
+            var hand = _terrain.ProjectileToWorld(from, startHeight + 55);
+            int samples = (int)Math.Ceiling((max - min) / searchStep);
+            for (int i = 0; i <= samples; i++)
+            {
+                var candidate = from + direction * Math.Min(max, min + i * searchStep);
+                if (!_terrain.IsLogicWalkable(candidate, _footprintRadius))
+                    continue;
+                double endHeight = GroundHeight(candidate);
+                var anchor = _terrain.ProjectileToWorld(candidate, endHeight + 12);
+                if (_terrain.IsProjectilePathClear(hand, anchor) && CanFlyTo(from, candidate, startHeight, endHeight))
+                {
+                    target = candidate;
+                    return true;
+                }
+            }
+            target = default;
+            return false;
+        }
+
+        private bool CanFlyTo(NightPoint from, NightPoint to, double startHeight, double endHeight)
+        {
+            var previous = _terrain.ProjectileToWorld(from, startHeight + 12);
+            var delta = to - from;
+            int samples = (int)Math.Ceiling(delta.Length / 20);
+            for (int i = 1; i <= samples; i++)
+            {
+                double progress = (double)i / samples;
+                double height = NightGeometry.GrappleFlightHeight(startHeight, endHeight, progress);
+                var next = _terrain.ProjectileToWorld(from + delta * progress, height + 12);
+                if (!_terrain.IsProjectilePathClear(previous, next))
+                    return false;
+                previous = next;
+            }
+            return true;
+        }
     }
 }

@@ -132,6 +132,31 @@ MonoBehaviour:
   artSecondSlash: 36
   artDuration: 51
   drinkDuration: 42
+  parryStamina: 12
+  parryStart: 3
+  parryFrames: 6
+  parryRecovery: 18
+  parryPoise: 20
+  lastStandFrames: 45
+  grappleMin: 180
+  grappleMax: 500
+  grappleCooldown: 360
+  grappleFp: 8
+  grappleDamage: 18
+  grapplePoise: 12
+  grapplePull: 125
+  bossGrappleWeight: 6
+  blastMinCharge: 15
+  blastFullCharge: 51
+  blastRecovery: 25
+  blastCenter: 145
+  blastRadius: 145
+  blastMinDamage: 70
+  blastMaxDamage: 110
+  blastMinPoise: 20
+  blastMaxPoise: 45
+  blastWeakenFrames: 240
+  blastWeakenPercent: 25
   intro: 36
   breakDuration: 108
   staggerDuration: 19
