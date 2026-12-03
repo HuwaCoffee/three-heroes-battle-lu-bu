@@ -92,6 +92,32 @@ MonoBehaviour:
     steer: 0.23
     release: 3
     windupCancel: 0
+  staffHeavy:
+    windup: 23
+    active: 1
+    recovery: 23
+    damage: 43
+    poise: 25
+    reach: 200
+    halfArc: 0.37
+    enemyHitstop: 4
+    knockback: 21
+    lunge: 0
+    chain: 0
+    dodge: 4
+    steer: 0.21
+    release: 6
+    windupCancel: 8
+  lightSmoke:
+    lifetime: 54
+    initialRadius: 20
+    finalRadius: 48
+    finalDamage: 0.4
+  heavySmoke:
+    lifetime: 108
+    initialRadius: 38
+    finalRadius: 116
+    finalDamage: 0.25
   dashCooldown: 39
   quickDashCooldown: 34
   dashGuardStart: 2
@@ -110,10 +136,8 @@ MonoBehaviour:
   breakDuration: 108
   staggerDuration: 19
   sweepWindup: 39
-  sweepTracking: 19
   sweepRecovery: 66
   fanWindup: 36
-  fanTracking: 20
   fanRecovery: 50
   edgeWeight: 30
   stepWeight: 25

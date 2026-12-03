@@ -52,10 +52,10 @@ public sealed class NightRosterTests
     [TestCase(NightRole.SmokeMage, NightWeaponKind.Greatsword, 15)]
     [TestCase(NightRole.Hunter, NightWeaponKind.Dagger, 16)]
     [TestCase(NightRole.Rogue, NightWeaponKind.Dagger, 17)]
-    [TestCase(NightRole.SmokeMage, NightWeaponKind.SmokeStaff, 18)]
+    [TestCase(NightRole.SmokeMage, NightWeaponKind.SmokeStaff, 17)]
     public void SameWeaponUsesTheRoleScalingAndUsesItsOwnWindup(NightRole role, NightWeaponKind kind, int damage)
     {
-        Start(role, kind == NightWeaponKind.SmokeStaff ? 265 : 77);
+        Start(role, kind == NightWeaponKind.SmokeStaff ? 40 : 77);
         for (int i = 0; i < 2 && Run.HeldWeapon.Kind != kind; i++)
             _trial.CycleWeapon(0);
         Assert.That(Run.HeldWeapon.Kind, Is.EqualTo(kind));
@@ -70,7 +70,7 @@ public sealed class NightRosterTests
         Advance(windup + 1);
         Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.Light1));
         Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp));
-        Advance(kind == NightWeaponKind.SmokeStaff ? 18 : 1);
+        Advance(kind == NightWeaponKind.SmokeStaff ? 4 : 1);
         Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp - damage));
     }
 
@@ -95,12 +95,49 @@ public sealed class NightRosterTests
     }
 
     [Test]
-    public void SmokeShotMissesAnEnemyOutsideItsPath()
+    public void StaffLightDriftsToADistantEnemyWithLessDamage()
     {
-        Start(NightRole.SmokeMage, 260, 85);
+        Start(NightRole.SmokeMage, 265, stationaryEnemy: true);
         _trial.PushAction(NightInputAction.Light);
-        Advance(34);
+        Advance(30);
         Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp));
+        Advance(35);
+        Assert.That(NightEnemy.MaxHp - Run.Enemy.Hp, Is.InRange(1, 16));
+    }
+
+    [TestCase(NightInputAction.Light, false)]
+    [TestCase(NightInputAction.Heavy, true)]
+    public void StaffHeavyReachesAnOffAxisEnemyAsItExpands(NightInputAction attack, bool hits)
+    {
+        Start(NightRole.SmokeMage, 150, 85, stationaryEnemy: true);
+        _trial.PushAction(attack);
+        Advance(50);
+        Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp));
+        Advance(50);
+        int hpAfterExpansion = Run.Enemy.Hp;
+        Assert.That(hpAfterExpansion < NightEnemy.MaxHp, Is.EqualTo(hits));
+        Advance(35);
+        Assert.That(Run.Enemy.Hp, Is.EqualTo(hpAfterExpansion));
+    }
+
+    [TestCase(110, NightEnemyIntent.Sweep)]
+    [TestCase(270, NightEnemyIntent.Fan)]
+    public void EnemyFacesTheInitialTargetThroughoutTheAttack(int distance, NightEnemyIntent intent)
+    {
+        Start(NightRole.Hunter, distance, stationaryEnemy: true);
+        for (int i = 0; i < 80 && Run.Enemy.Mode != NightEnemyMode.Telegraph; i++)
+            _trial.Step();
+        Assert.That(Run.Enemy.Mode, Is.EqualTo(NightEnemyMode.Telegraph));
+        Assert.That(Run.Enemy.Intent, Is.EqualTo(intent));
+        double heading = NightPoint.Angle(Run.Enemy.Position, Run.Player.Position);
+
+        _trial.SetSticks(new NightPoint(0, 1), default);
+        Advance(18);
+        Assert.That(NightPoint.Angle(Run.Enemy.Position, Run.Player.Position), Is.Not.EqualTo(heading));
+        Assert.That(Run.Enemy.Facing, Is.EqualTo(heading));
+        Advance(22);
+        Assert.That(Run.Enemy.Mode, Is.EqualTo(NightEnemyMode.Recover));
+        Assert.That(Run.Enemy.Facing, Is.EqualTo(heading));
     }
 
     [Test]
@@ -173,10 +210,10 @@ public sealed class NightRosterTests
         Assert.That(Run.Player.Stamina, Is.EqualTo(54));
     }
 
-    private void Start(NightRole role, int distance = 77, int offset = 0)
+    private void Start(NightRole role, int distance = 77, int offset = 0, bool stationaryEnemy = false)
     {
         _trial.SelectRole(role);
-        _trial.SetArenaSpace(new TestArena(distance, offset));
+        _trial.SetArenaSpace(new TestArena(distance, offset, stationaryEnemy));
         _trial.BeginRun(1634);
         _trial.SetSticks(default, new NightPoint(1, 0));
     }
@@ -186,9 +223,16 @@ public sealed class NightRosterTests
         public NightPoint PlayerSpawn => default;
         public NightPoint EnemySpawn { get; }
         public NightPoint GatePosition => default;
+        private readonly bool _stationaryEnemy;
 
-        internal TestArena(int distance, int offset) => EnemySpawn = new NightPoint(distance, offset);
-        public NightPoint ResolveMove(NightPoint from, NightPoint delta) => from + delta;
+        internal TestArena(int distance, int offset, bool stationaryEnemy)
+        {
+            EnemySpawn = new NightPoint(distance, offset);
+            _stationaryEnemy = stationaryEnemy;
+        }
+
+        public NightPoint ResolveMove(NightPoint from, NightPoint delta) =>
+            _stationaryEnemy && from.X == EnemySpawn.X && from.Y == EnemySpawn.Y ? from : from + delta;
         public NightPoint ClampDropPosition(NightPoint preferred) => preferred;
         public bool IsBulletInside(NightPoint position) => true;
     }

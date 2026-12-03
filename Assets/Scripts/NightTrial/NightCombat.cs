@@ -316,9 +316,9 @@ namespace NightTrial
             {
                 _run.SmokeShots.Add(new NightSmokeShot
                 {
-                    Position = player.Position, Remaining = attack.Reach, Attack = action, Spec = attack
+                    Position = player.Position, Attack = action, Spec = attack, Smoke = _settings.Smoke(action.Kind)
                 });
-                _feedback.Ring(player.Position, 39, 0xc0afdfff, 2, 14);
+                _feedback.Ring(player.Position, heavy ? 53 : 30, 0xc0afdfff, 2, 14);
             }
             else
                 _feedback.Arc(player.Position, attack.Reach, action.Angle, attack.HalfArc,
@@ -335,32 +335,37 @@ namespace NightTrial
         internal void StepSmokeShots()
         {
             var shots = _run.SmokeShots;
+            var enemy = Enemy;
             int remaining = 0;
             for (int i = 0; i < shots.Count; i++)
             {
                 var shot = shots[i];
+                double previousDrift = shot.Drift;
+                shot.Age++;
+
                 var direction = NightPoint.Unit(shot.Attack.Angle);
-                double step = Math.Min(_settings.SmokeSpeed, shot.Remaining);
+                double step = (shot.Drift - previousDrift) * shot.Spec.Reach;
                 var end = shot.Position + direction * step;
                 if (!ArenaSpace.IsBulletInside(end))
-                    continue;
+                {
+                    end = shot.Position;
+                    step = 0;
+                }
 
-                var enemy = Enemy;
-                if (enemy is { Hp: > 0 })
+                if (!shot.Hit && enemy is { Hp: > 0 })
                 {
                     var offset = enemy.Position - shot.Position;
                     double nearest = Math.Clamp(offset.X * direction.X + offset.Y * direction.Y, 0, step);
-                    if ((offset - direction * nearest).Length <= _settings.SmokeRadius * shot.Spec.HalfArc)
+                    if ((offset - direction * nearest).Length <= shot.Radius)
                     {
-                        ResolveWeaponHit(enemy, shot.Attack, shot.Spec);
+                        ResolveWeaponHit(enemy, shot.Attack, shot.Spec, shot.Density);
                         _feedback.Ring(enemy.Position, 46, 0xc0afdfff, 3, 16);
-                        continue;
+                        shot.Hit = true;
                     }
                 }
 
                 shot.Position = end;
-                shot.Remaining -= step;
-                if (shot.Remaining > 0)
+                if (shot.Age < shot.Smoke.Lifetime)
                     shots[remaining++] = shot;
             }
             if (remaining < shots.Count)
@@ -384,7 +389,7 @@ namespace NightTrial
             ResolveWeaponHit(enemy, action, attack);
         }
 
-        private void ResolveWeaponHit(NightEnemy enemy, NightActionState action, NightAttackSpec attack)
+        private void ResolveWeaponHit(NightEnemy enemy, NightActionState action, NightAttackSpec attack, double damageScale = 1)
         {
             var stats = action.Stats;
             bool heavy = action.Kind == NightActionKind.Heavy;
@@ -393,7 +398,8 @@ namespace NightTrial
             if (stats.Punish && enemy.Mode == NightEnemyMode.Broken)
                 multiplier += 35;
             double scaling = _run.Attributes.WeaponPower(action.Weapon.Kind);
-            int damage = Round(attack.Damage * NightEquipment.TierPower(action.Weapon.Tier) * scaling * (1 + multiplier / 100.0));
+            int damage = Round(attack.Damage * NightEquipment.TierPower(action.Weapon.Tier) * scaling *
+                (1 + multiplier / 100.0) * damageScale);
             int poise = attack.Poise + (action.Kind == NightActionKind.Slash ? stats.Step : 0) + (action.Fire ? 20 : 0);
             HitEnemy(damage, Round(poise * stats.Shear), action.Angle, attack.EnemyHitstop, attack.Knockback, stats, heavy);
         }
@@ -438,7 +444,6 @@ namespace NightTrial
 
             var player = Player;
             double distance = NightPoint.Distance(enemy.Position, player.Position);
-            double target = NightPoint.Angle(enemy.Position, player.Position);
             switch (enemy.Mode)
             {
                 case NightEnemyMode.Intro:
@@ -461,11 +466,11 @@ namespace NightTrial
                         Seek(enemy);
                     break;
                 case NightEnemyMode.Telegraph:
-                    if (!StepTelegraph(enemy, target))
+                    if (!StepTelegraph(enemy))
                         return;
                     break;
                 case NightEnemyMode.Seek:
-                    enemy.Facing = target;
+                    enemy.Facing = NightPoint.Angle(enemy.Position, player.Position);
                     if ((enemy.Frame >= 9 && distance < 151) || (enemy.Frame >= 33 && distance < 555) || enemy.Frame >= 80)
                     {
                         enemy.Mode = NightEnemyMode.Telegraph;
@@ -475,7 +480,7 @@ namespace NightTrial
                     }
                     else if (distance > 96)
                     {
-                        Move(enemy, NightPoint.Unit(target) * 2.35);
+                        Move(enemy, NightPoint.Unit(enemy.Facing) * 2.35);
                         enemy.Moving = true;
                     }
                     break;
@@ -486,11 +491,9 @@ namespace NightTrial
                 Move(player, NightPoint.Unit(NightPoint.Angle(enemy.Position, player.Position)) * ((37 - distance) * .58));
         }
 
-        private bool StepTelegraph(NightEnemy enemy, double target)
+        private bool StepTelegraph(NightEnemy enemy)
         {
             bool sweep = enemy.Intent == NightEnemyIntent.Sweep;
-            if (enemy.Frame <= (sweep ? _settings.SweepTracking : _settings.FanTracking))
-                enemy.Facing += AngleGap(target, enemy.Facing) * .18;
             if (enemy.Frame < (sweep ? _settings.SweepWindup : _settings.FanWindup))
                 return false;
 

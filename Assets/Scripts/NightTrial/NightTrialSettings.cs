@@ -60,6 +60,28 @@ namespace NightTrial
         }
     }
 
+    [Serializable]
+    internal sealed class NightSmokeSpec
+    {
+        [SerializeField, Min(1), Tooltip("烟团漂移并扩散的总逻辑帧数。")] private int lifetime;
+        [SerializeField, Min(1), Tooltip("刚释放时的判定半径，单位为场地逻辑距离。")] private float initialRadius;
+        [SerializeField, Min(1), Tooltip("扩散结束时的判定半径，单位为场地逻辑距离。")] private float finalRadius;
+        [SerializeField, Range(0, 1), Tooltip("烟团完全扩散时保留的伤害比例。")] private float finalDamage;
+
+        internal int Lifetime => Math.Max(1, lifetime);
+        internal double InitialRadius => initialRadius;
+        internal double FinalRadius => Math.Max(initialRadius, finalRadius);
+        internal double FinalDamage => finalDamage;
+
+        internal NightSmokeSpec(int lifetime, float initialRadius, float finalRadius, float finalDamage)
+        {
+            this.lifetime = lifetime;
+            this.initialRadius = initialRadius;
+            this.finalRadius = finalRadius;
+            this.finalDamage = finalDamage;
+        }
+    }
+
     [CreateAssetMenu(menuName = "渡夜/试玩参数")]
     public sealed class NightTrialSettings : ScriptableObject
     {
@@ -77,14 +99,15 @@ namespace NightTrial
         [SerializeField] private NightAttackSpec daggerHeavy = new(10, 4, 15, 37, 25, 97, .85, 4, 18, 23, 0, 2, .24, 4, 4);
         [SerializeField] private NightAttackSpec daggerSlash = new(3, 3, 10, 16, 8, 95, .75, 2, 7, 30, 1, 1, .30, 2, 3);
 
-        [Header("法杖动作（距离列为烟弹射程，扇角列为烟弹判定半径）")]
+        [Header("法杖动作（距离列为烟团中心的最大漂移距离）")]
         [SerializeField] private NightAttackSpec staffLightOne = new(10, 1, 14, 18, 7, 310, .20, 2, 4, 0, 4, 2, .48, 3, 5);
         [SerializeField] private NightAttackSpec staffLightTwo = new(11, 1, 14, 19, 8, 320, .23, 2, 6, 0, 4, 2, .48, 3, 5);
         [SerializeField] private NightAttackSpec staffLightThree = new(14, 1, 16, 27, 12, 350, .27, 3, 11, 0, 7, 3, .39, 4, 6);
-        [SerializeField] private NightAttackSpec staffHeavy = new(23, 1, 23, 43, 25, 385, .37, 4, 21, 0, 0, 4, .21, 6, 8);
+        [SerializeField] private NightAttackSpec staffHeavy = new(23, 1, 23, 43, 25, 200, .37, 4, 21, 0, 0, 4, .21, 6, 8);
         [SerializeField] private NightAttackSpec staffSlash = new(6, 1, 14, 16, 7, 290, .22, 2, 5, 0, 3, 2, .43, 3, 4);
-        [SerializeField, Min(1), Tooltip("烟弹每个逻辑步飞行的距离。")] private float smokeSpeed = 17;
-        [SerializeField, Min(1), Tooltip("烟弹判定半径基值。法杖扇角列为此半径的倍率。")] private float smokeRadius = 100;
+        [Header("烟团扩散（60 步／秒）")]
+        [SerializeField, Tooltip("左键普攻及冲刺追击。")] private NightSmokeSpec lightSmoke = new(54, 20, 48, .4f);
+        [SerializeField, Tooltip("右键重击。")] private NightSmokeSpec heavySmoke = new(108, 38, 116, .25f);
 
         [Header("巡灯人（逻辑帧）")]
         [SerializeField, Min(1)] private int dashCooldown = 39;
@@ -107,10 +130,8 @@ namespace NightTrial
         [SerializeField, Min(1)] private int breakDuration = 108;
         [SerializeField, Min(1)] private int staggerDuration = 19;
         [SerializeField, Min(1)] private int sweepWindup = 39;
-        [SerializeField, Min(1)] private int sweepTracking = 19;
         [SerializeField, Min(1)] private int sweepRecovery = 66;
         [SerializeField, Min(1)] private int fanWindup = 36;
-        [SerializeField, Min(1)] private int fanTracking = 20;
         [SerializeField, Min(1)] private int fanRecovery = 50;
 
         [Header("词缀抽取权重")]
@@ -142,14 +163,11 @@ namespace NightTrial
         internal int BreakDuration => breakDuration;
         internal int StaggerDuration => staggerDuration;
         internal int SweepWindup => sweepWindup;
-        internal int SweepTracking => sweepTracking;
         internal int SweepRecovery => sweepRecovery;
         internal int FanWindup => fanWindup;
-        internal int FanTracking => fanTracking;
         internal int FanRecovery => fanRecovery;
 
-        internal double SmokeSpeed => smokeSpeed;
-        internal double SmokeRadius => smokeRadius;
+        internal NightSmokeSpec Smoke(NightActionKind kind) => kind == NightActionKind.Heavy ? heavySmoke : lightSmoke;
 
         internal NightAttackSpec Attack(NightActionKind kind, NightWeaponKind weapon = NightWeaponKind.Greatsword) =>
             weapon switch

@@ -66,7 +66,7 @@ namespace NightTrial.World3D
             DrawTelegraphs(run, settings);
             DrawGroundBursts(feedback);
             DrawBullets(run.Bullets);
-            DrawSmoke(run, clock);
+            DrawSmoke(run);
             DrawLoot(run, clock);
             DrawSparks(feedback);
             DrawTrails(feedback);
@@ -164,7 +164,7 @@ namespace NightTrial.World3D
             const int size = 48;
             _smokeTexture = new Texture2D(size, size, TextureFormat.RGBA32, false)
             {
-                name = "Faceted smoke",
+                name = "Diffuse smoke",
                 wrapMode = TextureWrapMode.Clamp
             };
             var pixels = new Color32[size * size];
@@ -173,8 +173,9 @@ namespace NightTrial.World3D
                 for (int x = 0; x < size; x++)
                 {
                     var point = new Vector2(x / (size - 1f) * 2f - 1f, y / (size - 1f) * 2f - 1f);
-                    float density = Mathf.Clamp01(1.1f - point.magnitude * 1.26f);
-                    density *= .52f + Mathf.PerlinNoise(x * .15f + 3f, y * .14f + .87f) * .68f;
+                    float noise = Mathf.PerlinNoise(point.x * 2.6f + 3f, point.y * 2.6f + .87f);
+                    float edge = Mathf.Clamp01(1f - point.magnitude);
+                    float density = Mathf.SmoothStep(0f, 1f, edge) * (.36f + noise * .64f);
                     pixels[y * size + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(density) * 255f));
                 }
             }
@@ -183,28 +184,24 @@ namespace NightTrial.World3D
             _smokeSprite = Sprite.Create(_smokeTexture, new Rect(0, 0, size, size), new Vector2(.5f, .5f), size);
         }
 
-        private void DrawSmoke(NightRun run, float clock)
+        private void DrawSmoke(NightRun run)
         {
             _smoke.Begin();
             foreach (var shot in run.SmokeShots)
             {
-                var direction = NightPoint.Unit(shot.Attack.Angle);
-                var sideways = new NightPoint(-direction.Y, direction.X);
                 bool heavy = shot.Attack.Kind == NightActionKind.Heavy;
-                double traveled = shot.Spec.Reach - shot.Remaining;
-                for (int i = 5; i >= 0; i--)
+                int puffCount = heavy ? 9 : 5;
+                float spread = (float)shot.Progress;
+                float radius = Meters(shot.Radius);
+                for (int i = puffCount - 1; i >= 0; i--)
                 {
-                    double behind = i * 10;
-                    if (behind > traveled)
-                        continue;
-
-                    double swell = Mathf.Sin(clock * 12f - i * .8f);
-                    var position = shot.Position - direction * behind + sideways * (swell * i * 2.8);
                     var sprite = _smoke.Take();
-                    sprite.color = Tint(i == 0 ? 0xe5dbfaff : 0xa797c9ff, 1f - i * .115f);
-                    sprite.transform.localScale = Vector3.one * (heavy ? 1.18f : .86f) * (1f + i * .18f) * _combatScale;
-                    PlaceSprite(sprite, position, (.84f + .08f * i + .045f * (float)swell) * _combatScale,
-                        28f * (i + clock));
+                    float shade = i == 0 ? .94f : heavy ? .55f : .68f;
+                    sprite.color = Tint(i == 0 ? 0xe5dbfaff : 0xa797c9ff, (float)shot.Opacity * shade);
+                    float size = radius * (i == 0 ? 2f : 1.15f + .12f * (i % 3));
+                    sprite.transform.localScale = Vector3.one * size;
+                    float altitude = (.57f + .07f * (i % 4)) * _combatScale + radius * spread * .24f;
+                    PlaceSprite(sprite, shot.PuffCenter(i), altitude, i * 37f + spread * 55f);
                 }
             }
             _smoke.End();

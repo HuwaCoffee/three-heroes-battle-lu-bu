@@ -209,9 +209,25 @@ namespace NightTrial
     internal struct NightSmokeShot
     {
         internal NightPoint Position;
-        internal double Remaining;
+        internal int Age;
+        internal bool Hit;
         internal NightActionState Attack;
         internal NightAttackSpec Spec;
+        internal NightSmokeSpec Smoke;
+
+        internal double Progress => (double)Age / Smoke.Lifetime;
+        internal double Drift => Progress * (1.6 - .6 * Progress);
+        private double Spread => Progress * (2 - Progress);
+        internal double Radius => Smoke.InitialRadius + (Smoke.FinalRadius - Smoke.InitialRadius) * Spread;
+        internal double Density => 1 - (1 - Smoke.FinalDamage) * Spread;
+        internal double Opacity => Density * (1 - Progress * Progress * Progress);
+
+        internal NightPoint PuffCenter(int index)
+        {
+            double angle = Attack.Angle + index * 2.4 + Progress * (index % 2 == 0 ? 1.4 : -1.4);
+            double offset = index == 0 ? 0 : Radius * (.36 + .12 * (index % 3));
+            return Position + NightPoint.Unit(angle) * offset;
+        }
     }
 
     internal struct NightBullet

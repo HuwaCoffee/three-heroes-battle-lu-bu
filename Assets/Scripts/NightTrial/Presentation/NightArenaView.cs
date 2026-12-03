@@ -145,7 +145,23 @@ namespace NightTrial
 
             foreach (var bullet in run.Bullets)
                 DrawBullet(bullet);
+            DrawSmoke(run);
             DrawEffects(feedback);
+        }
+
+        private void DrawSmoke(NightRun run)
+        {
+            foreach (var shot in run.SmokeShots)
+            {
+                bool heavy = shot.Attack.Kind == NightActionKind.Heavy;
+                int puffCount = heavy ? 9 : 5;
+                for (int i = puffCount - 1; i >= 0; i--)
+                {
+                    var at = Project(shot.PuffCenter(i), 20 + i % 4 * 3 + shot.Radius * shot.Progress * .24);
+                    double size = shot.Radius * (i == 0 ? 1 : .55 + i % 3 * .06);
+                    _canvas.Glow(at.X, at.Y, size, WithAlpha(0xc0afdfff, shot.Opacity * (i == 0 ? .68 : .40)));
+                }
+            }
         }
 
         private static void DrawLamps(NightCanvas canvas, double time)
