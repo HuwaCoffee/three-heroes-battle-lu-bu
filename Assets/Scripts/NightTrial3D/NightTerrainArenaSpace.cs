@@ -32,11 +32,14 @@ namespace NightTrial.World3D
 
         public bool IsBulletInside(NightPoint position)
         {
-            // 弹幕只受地图边界限制，视觉上跟随经过的地表。
-            var grid = _terrain.Grid;
-            double unitsPerMeter = _terrain.Config.LogicUnitsPerMeter;
-            return grid.IsInsideBounds(_terrain.WorldAnchor.x + (float)(position.X / unitsPerMeter),
-                _terrain.WorldAnchor.z - (float)(position.Y / unitsPerMeter), 0f);
+            var world = _terrain.LogicToXZ(position);
+            return _terrain.Grid.IsInsideBounds(world.x, world.z, 0f);
         }
+
+        public double GroundHeight(NightPoint position) =>
+            _terrain.LogicToWorld(position).y * (double)_terrain.Config.LogicUnitsPerMeter;
+
+        public bool IsProjectilePathClear(NightPoint from, NightPoint to, double height) =>
+            _terrain.IsProjectilePathClear(_terrain.ProjectileToWorld(from, height), _terrain.ProjectileToWorld(to, height));
     }
 }

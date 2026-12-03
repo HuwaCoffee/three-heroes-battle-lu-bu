@@ -123,7 +123,25 @@ namespace NightTrial.World3D
             return false;
         }
 
-        private Vector3 LogicToXZ(NightPoint logicPoint)
+        internal Vector3 ProjectileToWorld(NightPoint position, double height)
+        {
+            var world = LogicToXZ(position);
+            world.y = (float)(height / config.LogicUnitsPerMeter);
+            return world;
+        }
+
+        internal bool IsProjectilePathClear(Vector3 from, Vector3 to)
+        {
+            // 从地形内部发出的射线可能不返回接触点。
+            if (from.y <= NavigationGrid.SampleHeight(from.x, from.z) || to.y <= NavigationGrid.SampleHeight(to.x, to.z))
+                return false;
+
+            var delta = to - from;
+            float distance = delta.magnitude;
+            return distance == 0f || !terrainCollider.Raycast(new Ray(from, delta / distance), out _, distance);
+        }
+
+        internal Vector3 LogicToXZ(NightPoint logicPoint)
         {
             double unitsPerMeter = config.LogicUnitsPerMeter;
             return new Vector3(WorldAnchor.x + (float)(logicPoint.X / unitsPerMeter), WorldAnchor.y,

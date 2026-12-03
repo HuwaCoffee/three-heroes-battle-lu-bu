@@ -316,7 +316,9 @@ namespace NightTrial
             {
                 _run.SmokeShots.Add(new NightSmokeShot
                 {
-                    Position = player.Position, Attack = action, Spec = attack, Smoke = _settings.Smoke(action.Kind)
+                    Position = player.Position,
+                    Height = ArenaSpace.GroundHeight(player.Position) + NightSmokeShot.LaunchHeight,
+                    Attack = action, Spec = attack, Smoke = _settings.Smoke(action.Kind)
                 });
                 _feedback.Ring(player.Position, heavy ? 53 : 30, 0xc0afdfff, 2, 14);
             }
@@ -351,12 +353,15 @@ namespace NightTrial
                     end = shot.Position;
                     step = 0;
                 }
+                if (!ArenaSpace.IsProjectilePathClear(shot.Position, end, shot.Height))
+                    continue;
 
                 if (!shot.Hit && enemy is { Hp: > 0 })
                 {
                     var offset = enemy.Position - shot.Position;
                     double nearest = Math.Clamp(offset.X * direction.X + offset.Y * direction.Y, 0, step);
-                    if ((offset - direction * nearest).Length <= shot.Radius)
+                    if ((offset - direction * nearest).Length <= shot.Radius &&
+                        CanReachProjectileTarget(shot.Position + direction * nearest, enemy.Position, shot.Height))
                     {
                         ResolveWeaponHit(enemy, shot.Attack, shot.Spec, shot.Density);
                         _feedback.Ring(enemy.Position, 46, 0xc0afdfff, 3, 16);
@@ -506,10 +511,13 @@ namespace NightTrial
             }
             else
             {
+                double height = ArenaSpace.GroundHeight(enemy.Position) + NightBullet.LaunchHeight;
                 for (int i = -2; i <= 2; i++)
                 {
                     var ray = NightPoint.Unit(enemy.Facing + i * .25);
-                    _run.Bullets.Add(new NightBullet(enemy.Position + ray * 38, ray * 5.1));
+                    var muzzle = enemy.Position + ray * 38;
+                    if (ArenaSpace.IsBulletInside(muzzle) && ArenaSpace.IsProjectilePathClear(enemy.Position, muzzle, height))
+                        _run.Bullets.Add(new NightBullet(muzzle, ray * 5.1, height));
                 }
                 _feedback.Play(NightSound.Fan);
                 _feedback.Kick(2);
@@ -526,11 +534,15 @@ namespace NightTrial
             for (int i = 0; i < bullets.Count; i++)
             {
                 var bullet = bullets[i];
-                bullet.Position += bullet.Velocity;
+                var next = bullet.Position + bullet.Velocity;
+                if (!ArenaSpace.IsBulletInside(next) || !ArenaSpace.IsProjectilePathClear(bullet.Position, next, bullet.Height))
+                    continue;
+
+                bullet.Position = next;
                 bullet.Ttl--;
-                if (NightPoint.Distance(Player.Position, bullet.Position) < 24)
+                if (NightPoint.Distance(Player.Position, next) < 24 && CanReachProjectileTarget(next, Player.Position, bullet.Height))
                     HitPlayer(15, Direction(bullet.Velocity));
-                else if (bullet.Ttl > 0 && ArenaSpace.IsBulletInside(bullet.Position))
+                else if (bullet.Ttl > 0)
                     bullets[remaining++] = bullet;
             }
             bullets.RemoveRange(remaining, bullets.Count - remaining);
@@ -543,12 +555,21 @@ namespace NightTrial
             for (int i = 0; i < bullets.Count; i++)
             {
                 var bullet = bullets[i];
-                if (SectorHit(from, bullet.Position, reach, angle, halfArc))
+                if (SectorHit(from, bullet.Position, reach, angle, halfArc) &&
+                    CanReachProjectileTarget(bullet.Position, from, bullet.Height))
                     _feedback.Burst(bullet.Position, 19, 0xffd27bff, 5, .65);
                 else
                     bullets[remaining++] = bullet;
             }
             bullets.RemoveRange(remaining, bullets.Count - remaining);
+        }
+
+        private bool CanReachProjectileTarget(NightPoint from, NightPoint target, double height)
+        {
+            const double torsoHeight = 90;
+            double heightAboveFeet = height - ArenaSpace.GroundHeight(target);
+            return heightAboveFeet > 0 && heightAboveFeet <= torsoHeight &&
+                ArenaSpace.IsProjectilePathClear(from, target, height);
         }
 
         private void HitPlayer(int raw, double angle)

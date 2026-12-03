@@ -9,7 +9,6 @@ namespace NightTrial.World3D
 {
     public sealed class NightWorldFxController : MonoBehaviour, IController
     {
-        private const float BulletAltitude = .65f;
         private const int BulletTailPoints = 7;
         private const int BulletLifetimeSteps = 155;
         private const uint FireSweepColor = 0xff9e58ff;
@@ -141,19 +140,18 @@ namespace NightTrial.World3D
         private void DrawBullets(List<NightBullet> bullets)
         {
             _bullets.Begin();
-            float altitude = BulletAltitude * _combatScale;
             foreach (var bullet in bullets)
             {
                 BulletView view = _bullets.Take();
                 Vector3 ground = terrain.LogicToWorld(bullet.Position);
-                view.Head.position = ground + Vector3.up * altitude;
+                view.Head.position = terrain.ProjectileToWorld(bullet.Position, bullet.Height);
                 NightGroundVisuals.PlaceShadow(view.Shadow, terrain, ground);
                 // 用弹道速度还原拖尾，弹丸列表压缩时也不会留下跨弹幕的连线。
                 float length = Mathf.Min(10, BulletLifetimeSteps - bullet.Ttl);
                 for (int i = 0; i < BulletTailPoints; i++)
                 {
                     double offset = length * i / (BulletTailPoints - 1);
-                    view.Tail.SetPosition(i, terrain.LogicToWorld(bullet.Position - bullet.Velocity * offset, altitude));
+                    view.Tail.SetPosition(i, terrain.ProjectileToWorld(bullet.Position - bullet.Velocity * offset, bullet.Height));
                 }
             }
             _bullets.End();
@@ -193,15 +191,20 @@ namespace NightTrial.World3D
                 int puffCount = heavy ? 9 : 5;
                 float spread = (float)shot.Progress;
                 float radius = Meters(shot.Radius);
+                var center = terrain.ProjectileToWorld(shot.Position, shot.Height);
                 for (int i = puffCount - 1; i >= 0; i--)
                 {
+                    var at = terrain.ProjectileToWorld(shot.PuffCenter(i), shot.Height);
+                    if (i > 0 && !terrain.IsProjectilePathClear(center, at))
+                        continue;
+
                     var sprite = _smoke.Take();
                     float shade = i == 0 ? .94f : heavy ? .55f : .68f;
                     sprite.color = Tint(i == 0 ? 0xe5dbfaff : 0xa797c9ff, (float)shot.Opacity * shade);
                     float size = radius * (i == 0 ? 2f : 1.15f + .12f * (i % 3));
                     sprite.transform.localScale = Vector3.one * size;
-                    float altitude = (.57f + .07f * (i % 4)) * _combatScale + radius * spread * .24f;
-                    PlaceSprite(sprite, shot.PuffCenter(i), altitude, i * 37f + spread * 55f);
+                    at.y += .07f * (i % 4) * _combatScale + radius * spread * .24f;
+                    PlaceSprite(sprite, at, i * 37f + spread * 55f);
                 }
             }
             _smoke.End();
@@ -348,8 +351,10 @@ namespace NightTrial.World3D
         }
 
         private void PlaceSprite(SpriteRenderer sprite, NightPoint point, float altitude, float rotation = 0)
+            => PlaceSprite(sprite, terrain.LogicToWorld(point, altitude), rotation);
+
+        private void PlaceSprite(SpriteRenderer sprite, Vector3 at, float rotation)
         {
-            Vector3 at = terrain.LogicToWorld(point, altitude);
             var facing = NightBillboard.FacingCamera(viewCamera, at);
             sprite.transform.SetPositionAndRotation(at, facing * Quaternion.Euler(0f, 0f, rotation));
         }

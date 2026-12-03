@@ -40,6 +40,53 @@ public sealed class NightTrial3DArenaTests
         Assert.That(arena.IsBulletInside(new NightPoint(-5500, 0)), Is.False);
     }
 
+    [TestCase(0f, true)]
+    [TestCase(8f, false)]
+    public void AHorizontalProjectileCrossesALowDitchButHitsAHighRidge(float middleHeight, bool clear)
+    {
+        var arena = StartTrial((x, _) => Mathf.Abs(x - 90f) < .3f ? middleHeight : 4f);
+        var start = _terrain.WorldToLogic(new Vector3(94f, 4f, 100f));
+        var end = _terrain.WorldToLogic(new Vector3(86f, 4f, 100f));
+        double height = arena.GroundHeight(start) + 32.5;
+
+        Assert.That(arena.GroundHeight(end), Is.EqualTo(arena.GroundHeight(start)).Within(.01));
+        Assert.That(arena.IsProjectilePathClear(start, end, height), Is.EqualTo(clear));
+    }
+
+    [Test]
+    public void BossVolleyStopsAtTheWallBetweenTheActors()
+    {
+        StartTrial((x, _) => Mathf.Abs(x - 90f) < .3f ? 8f : 4f);
+
+        for (int i = 0; i < 120 && Run.Enemy.Mode != NightEnemyMode.Recover; i++)
+            _trial.Step();
+        Assert.That(Run.Enemy.Intent, Is.EqualTo(NightEnemyIntent.Fan));
+        Assert.That(Run.Enemy.Mode, Is.EqualTo(NightEnemyMode.Recover));
+        Assert.That(Run.BulletCount, Is.GreaterThan(0));
+
+        Advance(65);
+        Assert.That(Run.BulletCount, Is.Zero);
+        Assert.That(Run.Player.Hp, Is.EqualTo(100));
+    }
+
+    [TestCase(0f, true)]
+    [TestCase(8f, false)]
+    public void StaffSmokeCanHitAcrossADitchButCannotHitThroughARidge(float middleHeight, bool hits)
+    {
+        var arena = StartTrial((x, _) => Mathf.Abs(x - 90f) < .3f ? middleHeight : 4f, role: NightRole.SmokeMage);
+        _trial.SetSticks(NightPoint.Unit(NightPoint.Angle(Run.Player.Position, Run.Enemy.Position)), default);
+        Advance(12);
+        _trial.SetSticks(default, default);
+        Assert.That(_terrain.LogicToWorld(Run.Player.Position).x, Is.LessThan(90f));
+        Assert.That(_terrain.LogicToWorld(Run.Enemy.Position).x, Is.GreaterThan(90f));
+        _trial.PushAction(NightInputAction.Light);
+
+        Advance(66);
+        Assert.That(Run.Enemy.Hp < NightEnemy.MaxHp, Is.EqualTo(hits),
+            $"Player {Run.Player.Position.X}, {Run.Player.Position.Y}, height {arena.GroundHeight(Run.Player.Position)}. " +
+            $"Boss {Run.Enemy.Position.X}, {Run.Enemy.Position.Y}, height {arena.GroundHeight(Run.Enemy.Position)}.");
+    }
+
     [Test]
     public void APlayerCanClimbADrawnRampAndHitTheBoss()
     {
@@ -160,7 +207,7 @@ public sealed class NightTrial3DArenaTests
     }
 
     private NightTerrainArenaSpace StartTrial(Func<float, float, float> heightAt,
-        Vector2? anchor = null, Vector3? gate = null)
+        Vector2? anchor = null, Vector3? gate = null, NightRole? role = null)
     {
         const int resolution = 129;
         _config = ScriptableObject.CreateInstance<NightTerrainConfig>();
@@ -192,7 +239,9 @@ public sealed class NightTrial3DArenaTests
         var settings = AssetDatabase.LoadAssetAtPath<NightTrialSettings>("Assets/NightTrial/NightTrialSettings.asset");
         _trial = GameArchitecture.Interface.GetSystem<NightTrialSystem>();
         _trial.SetArenaSpace(arena);
-        _trial.Initialize(settings);
+        _trial.Initialize(settings, enableRoster: role.HasValue);
+        if (role.HasValue)
+            _trial.SelectRole(role.Value);
         _trial.BeginRun(Seed);
         return arena;
     }

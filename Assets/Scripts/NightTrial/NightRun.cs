@@ -208,7 +208,9 @@ namespace NightTrial
 
     internal struct NightSmokeShot
     {
+        internal const double LaunchHeight = 30;
         internal NightPoint Position;
+        internal double Height;
         internal int Age;
         internal bool Hit;
         internal NightActionState Attack;
@@ -232,14 +234,17 @@ namespace NightTrial
 
     internal struct NightBullet
     {
+        internal const double LaunchHeight = 32.5;
         internal NightPoint Position;
-        internal NightPoint Velocity;
+        internal readonly NightPoint Velocity;
+        internal readonly double Height;
         internal int Ttl;
 
-        internal NightBullet(NightPoint position, NightPoint velocity)
+        internal NightBullet(NightPoint position, NightPoint velocity, double height)
         {
             Position = position;
             Velocity = velocity;
+            Height = height;
             Ttl = 155;
         }
     }

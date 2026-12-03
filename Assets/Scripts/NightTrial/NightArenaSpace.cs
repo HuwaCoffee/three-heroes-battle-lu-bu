@@ -11,6 +11,9 @@ namespace NightTrial
         NightPoint ResolveMove(NightPoint from, NightPoint delta);
         NightPoint ClampDropPosition(NightPoint preferred);
         bool IsBulletInside(NightPoint position);
+        // 高度使用与平面距离相同的逻辑单位。
+        double GroundHeight(NightPoint position);
+        bool IsProjectilePathClear(NightPoint from, NightPoint to, double height);
     }
 
     public sealed class DefaultNightArenaSpace : INightArenaSpace
@@ -27,6 +30,8 @@ namespace NightTrial
         public NightPoint ClampDropPosition(NightPoint preferred) => ClampToArena(preferred);
         public bool IsBulletInside(NightPoint position) =>
             Math.Abs(position.X) < FieldX + 28 && Math.Abs(position.Y) < FieldY + 28;
+        public double GroundHeight(NightPoint position) => 0;
+        public bool IsProjectilePathClear(NightPoint from, NightPoint to, double height) => true;
 
         internal static NightPoint ClampRoundRewardCenter(NightPoint where) =>
             new(Math.Clamp(where.X, -407, 407), Math.Clamp(where.Y, -220, 210));

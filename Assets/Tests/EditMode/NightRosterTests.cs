@@ -235,6 +235,8 @@ public sealed class NightRosterTests
             _stationaryEnemy && from.X == EnemySpawn.X && from.Y == EnemySpawn.Y ? from : from + delta;
         public NightPoint ClampDropPosition(NightPoint preferred) => preferred;
         public bool IsBulletInside(NightPoint position) => true;
+        public double GroundHeight(NightPoint position) => 0;
+        public bool IsProjectilePathClear(NightPoint from, NightPoint to, double height) => true;
     }
 
     private void Advance(int frames)
