@@ -12,7 +12,7 @@ namespace NightTrial.World3D
 
             BuildKnightHelmet(plate, edge, scarf);
             Piece("Knight arming coat", _chest, _cloth, new(0f, .035f, 0f), new(.62f, .48f, .35f), wool);
-            KnightPanel("Knight ridged breastplate", _chest, plate, new(0f, .069f, .228f), .038f,
+            FacetedPanel("Knight ridged breastplate", _chest, plate, new(0f, .069f, .228f), .038f,
                 new(-.153f, .22f, .128f), new(-.27f, .158f, .095f), new(-.224f, -.025f, .15f),
                 new(-.085f, -.112f, .159f), new(.032f, -.148f, .166f), new(.225f, -.002f, .149f),
                 new(.269f, .151f, .098f), new(.157f, .22f, .129f));
@@ -32,13 +32,13 @@ namespace NightTrial.World3D
             }
 
             Piece("Knight wrapped collar", _chest, _rounded, new(0f, .273f, .021f), new(.438f, .145f, .395f), scarf);
-            KnightPanel("Knight draped front scarf", _chest, scarf, new(-.038f, .247f, .202f), .04f,
+            FacetedPanel("Knight draped front scarf", _chest, scarf, new(-.038f, .247f, .202f), .04f,
                 new(-.218f, .271f, .084f), new(-.15f, .198f, .163f), new(-.027f, .179f, .205f),
                 new(.104f, .224f, .171f), new(.154f, .267f, .12f), new(.072f, .316f, .145f),
                 new(-.109f, .312f, .152f));
             var back = Joint("Knight scarf fall", _chest);
             back.localRotation = Quaternion.Euler(0f, 180f, 0f);
-            KnightPanel("Knight scarf fall", back, scarf, new(.066f, .030f, .220f), .035f,
+            FacetedPanel("Knight scarf fall", back, scarf, new(.066f, .030f, .220f), .035f,
                 new(-.106f, .261f, .112f), new(-.092f, -.137f, .171f), new(-.036f, -.186f, .192f),
                 new(.114f, -.267f, .20f), new(.165f, -.191f, .197f), new(.214f, .209f, .123f),
                 new(.093f, .295f, .154f));
@@ -57,10 +57,10 @@ namespace NightTrial.World3D
                 new(-12f, 0f, 0f));
             Piece("Knight visor opening", _head, _block, new(0f, .087f, .148f), new(.309f, .074f, .081f), interior);
 
-            KnightPanel("Knight angular brow", _head, edge, new(0f, .145f, .196f), .026f,
+            FacetedPanel("Knight angular brow", _head, edge, new(0f, .145f, .196f), .026f,
                 new(-.153f, .152f, .108f), new(-.155f, .106f, .161f), new(0f, .098f, .204f),
                 new(.155f, .106f, .161f), new(.153f, .152f, .108f), new(0f, .182f, .166f));
-            KnightPanel("Knight hinged visor", _head, plate, new(0f, -.010f, .21f), .034f,
+            FacetedPanel("Knight hinged visor", _head, plate, new(0f, -.010f, .21f), .034f,
                 new(-.16f, .073f, .151f), new(-.142f, -.073f, .124f), new(0f, -.117f, .173f),
                 new(.142f, -.073f, .124f), new(.16f, .073f, .151f), new(0f, .055f, .214f));
             foreach (float side in new[] { -1f, 1f })
@@ -72,17 +72,17 @@ namespace NightTrial.World3D
 
         private void KnightSkirtPanel(Transform joint, Material wool, Material binding, Material lining, float slope)
         {
-            KnightPanel("Knight overlapping blue tabard", joint, wool, new(0f, -.185f, .218f), .023f,
+            FacetedPanel("Knight overlapping blue tabard", joint, wool, new(0f, -.185f, .218f), .023f,
                 new(-.139f, .087f, .151f), new(-.134f, -.425f - slope, .197f),
                 new(-.029f, -.466f - slope, .228f), new(.149f, -.414f + slope, .166f),
                 new(.135f, -.039f, .141f), new(.094f, .083f, .164f));
-            KnightPanel("Knight applied hem binding", joint, binding, new(-.017f, -.419f - slope, .227f), .006f,
+            FacetedPanel("Knight applied hem binding", joint, binding, new(-.017f, -.419f - slope, .227f), .006f,
                 new(-.126f, -.385f - slope, .201f), new(-.126f, -.411f - slope, .200f),
                 new(-.029f, -.452f - slope, .236f), new(.130f, -.402f + slope, .175f),
                 new(.129f, -.377f + slope, .179f), new(-.032f, -.426f - slope, .237f));
             var back = Joint("Knight rear tabard", joint);
             back.localRotation = Quaternion.Euler(0f, 180f, 0f);
-            KnightPanel("Knight layered rear tabard", back, lining, new(0f, -.16f, .184f), .025f,
+            FacetedPanel("Knight layered rear tabard", back, lining, new(0f, -.16f, .184f), .025f,
                 new(-.14f, .08f, .131f), new(-.135f, -.379f + slope, .183f),
                 new(.041f, -.439f + slope, .202f), new(.135f, -.368f - slope, .169f),
                 new(.115f, .077f, .127f));
@@ -109,7 +109,7 @@ namespace NightTrial.World3D
 
         // The outline runs counterclockwise in joint-local XY. Two closed faces give the
         // armor and fabric thickness, and the center controls the ridge without extra geometry.
-        private void KnightPanel(string name, Transform joint, Material material, Vector3 center, float thickness,
+        private void FacetedPanel(string name, Transform joint, Material material, Vector3 center, float thickness,
             params Vector3[] outline)
         {
             int edgeCount = outline.Length;

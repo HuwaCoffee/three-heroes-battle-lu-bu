@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 
 namespace NightTrial.World3D
 {
-    public sealed class NightWorldFxController : MonoBehaviour, IController
+    public sealed partial class NightWorldFxController : MonoBehaviour, IController
     {
         private const int BulletTailPoints = 7;
         private const int BulletLifetimeSteps = 155;
@@ -69,6 +69,7 @@ namespace NightTrial.World3D
             CreateSmokeSprite();
             _smoke = new Pool<SpriteRenderer>(() => CreateSprite("Smoke", _poolRoot.transform, _smokeSprite), sprite => sprite.gameObject);
             _ground = new GroundEffects(terrain, groundMeshFilter.transform);
+            CreateRoleVisuals();
             groundMeshFilter.sharedMesh = _ground.Mesh;
         }
 
@@ -82,6 +83,7 @@ namespace NightTrial.World3D
             DrawBullets(run.Bullets);
             DrawSmoke(run);
             DrawGrapple(run, grappleHand);
+            DrawRoleEffects(run, settings);
             DrawLoot(run, clock);
             DrawSparks(feedback);
             DrawTrails(feedback);
@@ -458,6 +460,7 @@ namespace NightTrial.World3D
             _bullets = null;
             _hookLine = null;
             _hookTip = null;
+            ReleaseRoleVisuals();
             _deflectedBulletTint = null;
             _loot = _sparks = _smoke = null;
             if (_smokeSprite)

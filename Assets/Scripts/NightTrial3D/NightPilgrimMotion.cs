@@ -98,9 +98,9 @@ namespace NightTrial.World3D
             Key(.05f, .66f, .29f, new(35f, -3f, -6f), new(.28f, .80f, .70f), 4f, 4f, 14f, .51f, -.46f),
             Key(-.03f, .69f, .19f, new(28f, -28f, 10f), new(-.12f, .86f, .48f), -73f, 12f, 32f, .39f, -.38f));
         private static readonly AttackMotion DaggerHeavy = new(
-            Key(.065f, .78f, -.13f, new(-11f, 41f, -15f), new(.54f, 1.65f, -.12f), 101f, 55f, -42f, -.18f, .30f),
-            Key(-.035f, .66f, .25f, new(36f, 0f, 10f), new(.09f, 1.10f, .65f), 2f, -27f, 38f, .46f, -.36f),
-            Key(-.05f, .65f, .17f, new(36f, -29f, 16f), new(-.17f, .77f, .53f), -49f, -33f, 49f, .39f, -.31f));
+            Key(.08f, .74f, -.16f, new(5f, 37f, -15f), new(.47f, 1.15f, -.19f), -2f, 4f, -24f, -.18f, .30f),
+            Key(.02f, .68f, .30f, new(34f, -3f, 8f), new(.20f, 1.11f, .76f), 0f, 1f, 11f, .52f, -.33f),
+            Key(-.02f, .67f, .23f, new(29f, -15f, 10f), new(.12f, .93f, .59f), -8f, -11f, 23f, .43f, -.30f));
 
         private static readonly AttackMotion StaffBolt = StaffCast(34f, .41f, 81f, .08f);
         private static readonly AttackMotion StaffSecond = StaffCast(-37f, .07f, 63f, .11f);
@@ -125,6 +125,7 @@ namespace NightTrial.World3D
 
         private static AttackMotion AttackPose(NightWeaponKind weapon, NightActionKind action) => weapon switch
         {
+            NightWeaponKind.Instrument when action == NightActionKind.Heavy => HeavyCut,
             NightWeaponKind.Dagger => action switch
             {
                 NightActionKind.Light1 => DaggerSlice,
@@ -133,7 +134,7 @@ namespace NightTrial.World3D
                 NightActionKind.Heavy => DaggerHeavy,
                 _ => DaggerDash
             },
-            NightWeaponKind.SmokeStaff => action switch
+            NightWeaponKind.SmokeStaff or NightWeaponKind.PlainStaff => action switch
             {
                 NightActionKind.Light1 => StaffBolt,
                 NightActionKind.Light2 => StaffSecond,
@@ -169,7 +170,7 @@ namespace NightTrial.World3D
             var ready = weapon switch
             {
                 NightWeaponKind.Dagger => DaggerReady,
-                NightWeaponKind.SmokeStaff => StaffReady,
+                NightWeaponKind.SmokeStaff or NightWeaponKind.PlainStaff => StaffReady,
                 _ => Ready
             };
             if (player.Hp <= 0)
@@ -199,6 +200,18 @@ namespace NightTrial.World3D
                     recoil.Hips += _hitDirection * .11f;
                     recoil.ChestAngles.z += _hitDirection.x * -21f;
                     return NightPilgrimPose.Blend(recoil, ready, Ease(frame / (float)Mathf.Max(1, player.Action.Duration)));
+                case NightActionKind.RoleCast:
+                    return TimedPose(ready, Cast, frame, player.Action.Duration);
+                case NightActionKind.RogueShadow:
+                    return NightPilgrimPose.Blend(ready, Dash, Ease(frame / 6f));
+                case NightActionKind.RogueBarrage:
+                    return NightPilgrimPose.Blend(Dash, Cast, .55f + Mathf.Sin(frame * .9f) * .42f);
+                case NightActionKind.HunterRush:
+                    return NightPilgrimPose.Blend(ready, Dash, Ease((frame + 1f) / 4f));
+                case NightActionKind.BardConcert:
+                    var playing = ready;
+                    playing.ChestAngles = new Vector3(-6f, Mathf.Sin(frame * .11f) * 7f, 4f);
+                    return playing;
                 case NightActionKind.Skill:
                     return TimedPose(ready, Dash, frame, player.Action.Duration);
                 case NightActionKind.Art:

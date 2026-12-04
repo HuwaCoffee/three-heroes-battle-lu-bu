@@ -74,6 +74,8 @@ public sealed class NightTrial3DArenaTests
     public void StaffSmokeCanHitAcrossADitchButCannotHitThroughARidge(float middleHeight, bool hits)
     {
         var arena = StartTrial((x, _) => Mathf.Abs(x - 90f) < .3f ? middleHeight : 4f, role: NightRole.SmokeMage);
+        _trial.CycleWeapon(0);
+        _trial.CycleWeapon(0);
         _trial.SetSticks(NightPoint.Unit(NightPoint.Angle(Run.Player.Position, Run.Enemy.Position)), default);
         Advance(12);
         _trial.SetSticks(default, default);

@@ -15,12 +15,15 @@ namespace NightTrial.World3D
         private readonly Transform _root, _body, _hips, _chest, _head, _rightCoat, _leftCoat, _sword;
         private readonly Limb _rightArm, _leftArm, _rightLeg, _leftLeg;
         private readonly Transform[] _weapons = new Transform[NightRoster.WeaponCount];
-        private readonly Transform _buckler;
+        private readonly Transform _buckler, _lute;
         private NightWeaponKind? _visibleWeapon;
         private float _lastFlash = -1f;
 
         internal NightRole Role { get; }
         internal Vector3 LeftHandWorld => _leftArm.End.position;
+        private Material _wandGem;
+        private NightElement _wandElement;
+        internal void SetVisible(bool visible) => _root.gameObject.SetActive(visible);
 
         internal NightPilgrimModel(Transform parent, Material surface, NightRole role)
         {
@@ -31,6 +34,7 @@ namespace NightTrial.World3D
             {
                 NightRole.Rogue => new Vector3(.81f, .93f, .85f),
                 NightRole.SmokeMage => new Vector3(.91f, 1.04f, .92f),
+                NightRole.Bard => new Vector3(.92f, 1f, .94f),
                 _ => new Vector3(1.06f, 1f, 1f)
             };
             _body = Joint("Body", _root);
@@ -53,6 +57,7 @@ namespace NightTrial.World3D
                 NightRole.Knight => (new Color32(54, 74, 121, 255), new Color32(149, 133, 99, 255), new Color32(29, 40, 65, 255)),
                 NightRole.Rogue => (new Color32(56, 69, 65, 255), new Color32(128, 152, 92, 255), new Color32(38, 48, 48, 255)),
                 NightRole.SmokeMage => (new Color32(83, 69, 90, 255), new Color32(177, 136, 139, 255), new Color32(53, 43, 58, 255)),
+                NightRole.Bard => (new Color32(41, 83, 89, 255), new Color32(195, 148, 76, 255), new Color32(44, 62, 63, 255)),
                 _ => (new Color32(82, 88, 99, 255), new Color32(171, 123, 84, 255), new Color32(57, 61, 71, 255))
             };
             var coat = Paint("Outer coat", colors.Item1);
@@ -67,11 +72,16 @@ namespace NightTrial.World3D
             Piece("Tunic", _hips, _cloth, new(0f, .12f, 0f), new(.54f, .34f, .32f), hood);
             Piece("Belt", _hips, _block, new(0f, .11f, 0f), new(.56f, .09f, .34f), leather);
             Piece("Buckle", _hips, _block, new(.02f, .11f, .173f), new(.11f, .08f, .036f), bronze);
-            Piece("Tools", _hips, _block, new(.27f, .08f, -.058f), new(.13f, .18f, .17f), leather, new(0f, 0f, -14f));
+            if (role != NightRole.Bard)
+                Piece("Tools", _hips, _block, new(.27f, .08f, -.058f), new(.13f, .18f, .17f), leather, new(0f, 0f, -14f));
 
             if (role == NightRole.Knight)
             {
                 BuildKnightBody(coat, coatEdge, hood, dark, leather, bronze);
+            }
+            else if (role == NightRole.Bard)
+            {
+                BuildBardBody(coat, coatEdge, hood, leather, skin);
             }
             else
             {
@@ -83,8 +93,17 @@ namespace NightTrial.World3D
                 BuildSilhouette(coat, coatEdge, hood, dark, bronze, steel, skin);
             }
 
-            _rightArm = MakeArm("Right", coat, leather, dark, coatEdge);
-            _leftArm = MakeArm("Left", hood, leather, dark, bronze);
+            if (role == NightRole.Bard)
+            {
+                var linen = Paint("Bard ivory linen", new Color32(212, 194, 159, 255));
+                _rightArm = MakeBardArm("Right", linen, skin);
+                _leftArm = MakeBardArm("Left", linen, skin);
+            }
+            else
+            {
+                _rightArm = MakeArm("Right", coat, leather, dark, coatEdge);
+                _leftArm = MakeArm("Left", hood, leather, dark, bronze);
+            }
             _rightLeg = MakeLeg("Right", dark, leather, coatEdge);
             _leftLeg = MakeLeg("Left", dark, leather, coatEdge);
 
@@ -93,7 +112,11 @@ namespace NightTrial.World3D
 
             _sword = Joint("Weapon socket", _body);
             BuildWeapons(leather, bronze, steel, hood);
+            foreach (var weapon in _weapons)
+                if (weapon)
+                    weapon.gameObject.SetActive(false);
             _buckler = BuildBuckler(steel, hood, bronze);
+            _lute = BuildBardLute(coatEdge);
         }
 
         private void BuildSilhouette(Material coat, Material trim, Material hood, Material dark,
@@ -180,6 +203,21 @@ namespace NightTrial.World3D
             Piece("Dagger guard", dagger, _block, new(0f, 0f, .08f), new(.168f, .048f, .075f), bronze);
             Piece("Dagger blade", dagger, _blade, new(0f, 0f, .295f), new(.125f, .39f, .045f), steel, new(90f, 0f, 0f));
 
+            var saber = Joint(NightRoster.WeaponName(NightWeaponKind.Blade), _sword);
+            _weapons[(int)NightWeaponKind.Blade] = saber;
+            Piece("Saber grip", saber, _block, new(0f, 0f, -.025f), new(.10f, .09f, .23f), leather);
+            Piece("Saber guard", saber, _block, new(0f, 0f, .101f), new(.23f, .062f, .08f), bronze);
+            Piece("Saber edge", saber, _blade, new(.019f, 0f, .54f), new(.163f, .82f, .054f), steel, new(90f, -5f, 0f));
+            Piece("Saber point", saber, _blade, new(.102f, 0f, .86f), new(.119f, .24f, .046f), steel, new(90f, 22f, 0f));
+
+            var wand = Joint(NightRoster.WeaponName(NightWeaponKind.PlainStaff), _sword);
+            _weapons[(int)NightWeaponKind.PlainStaff] = wand;
+            var wood = Paint("Staff walnut", new Color32(91, 70, 56, 255));
+            _wandGem = Paint("Staff focus", new Color32(163, 177, 195, 255));
+            Piece("Short shaft", wand, _cloth, new(0f, 0f, .036f), new(.098f, .95f, .095f), wood, new(90f, 0f, 0f));
+            Piece("Focus collar", wand, _block, new(0f, 0f, .44f), new(.136f, .12f, .09f), bronze);
+            Piece("Faceted focus", wand, _rounded, new(0f, 0f, .55f), new(.145f, .19f, .145f), _wandGem, new(90f, 0f, 0f));
+
             var staff = Joint(NightRoster.WeaponName(NightWeaponKind.SmokeStaff), _sword);
             _weapons[(int)NightWeaponKind.SmokeStaff] = staff;
             Piece("Ashwood shaft", staff, _cloth, new(0f, 0f, -.12f), new(.09f, 1.45f, .09f), leather, new(90f, 0f, 0f));
@@ -195,15 +233,22 @@ namespace NightTrial.World3D
             }
         }
 
-        internal void Apply(NightPilgrimPose pose, Vector3 facing, float flash, bool fallen, NightWeaponKind kind, NightOffhand offhand)
+        internal void Apply(NightPilgrimPose pose, Vector3 facing, float flash, bool fallen, NightWeapon weapon,
+            NightOffhand offhand, float? strum, bool concert)
         {
-            if (_visibleWeapon != kind)
+            bool playingInstrument = weapon.IsTravelLute || concert;
+            NightWeaponKind? visibleWeapon = playingInstrument ? null : weapon.Kind;
+            if (_visibleWeapon != visibleWeapon)
             {
-                _visibleWeapon = kind;
+                _visibleWeapon = visibleWeapon;
                 for (int i = 0; i < _weapons.Length; i++)
-                    _weapons[i].gameObject.SetActive(i == (int)kind);
+                    if (_weapons[i])
+                        _weapons[i].gameObject.SetActive((NightWeaponKind)i == visibleWeapon);
             }
-            bool hasShield = offhand == NightOffhand.Buckler;
+            bool showLute = Role == NightRole.Bard || weapon.IsTravelLute;
+            if (_lute.gameObject.activeSelf != showLute)
+                _lute.gameObject.SetActive(showLute);
+            bool hasShield = offhand == NightOffhand.Buckler && !concert;
             if (_buckler.gameObject.activeSelf != hasShield)
                 _buckler.gameObject.SetActive(hasShield);
             _root.rotation = Quaternion.LookRotation(facing);
@@ -218,19 +263,44 @@ namespace NightTrial.World3D
             Vector3 shoulderRight = InBody(_chest, new Vector3(.282f, .145f, .007f));
             Vector3 shoulderLeft = InBody(_chest, new Vector3(-.282f, .145f, .007f));
             var swordRotation = Quaternion.Euler(-pose.BladePitch, pose.BladeYaw, pose.BladeRoll);
+            var leftRotation = Quaternion.Euler(new Vector3(-16f, -17f, 0f) + pose.OffhandAngles);
+            bool playingLute = playingInstrument && !hasShield && !fallen && strum.HasValue;
+            if (playingLute)
+            {
+                PlaceLute(_chest, new(.086f, -.085f, .282f), new(8f, 4f, 52f));
+                pose.RightHand = InBody(_lute, new(.016f, .013f + strum.Value, .096f));
+                pose.LeftHand = InBody(_lute, new(-.027f, .264f, .061f));
+                swordRotation = Quaternion.Inverse(_body.rotation) * _lute.rotation;
+                leftRotation = swordRotation;
+            }
             _rightArm.Place(shoulderRight, pose.RightHand, new Vector3(1f, -.30f, -.17f), swordRotation);
             _sword.SetLocalPositionAndRotation(_rightArm.End.localPosition, swordRotation);
-            _leftArm.Place(shoulderLeft, pose.LeftHand, new Vector3(-1f, -.30f, -.17f), Quaternion.Euler(new Vector3(-16f, -17f, 0f) + pose.OffhandAngles));
+            _leftArm.Place(shoulderLeft, pose.LeftHand, new Vector3(-1f, -.30f, -.17f), leftRotation);
+            if (_lute && !playingLute)
+            {
+                if (weapon.IsTravelLute)
+                    PlaceLute(_sword, new(.006f, .015f, -.207f), new(90f, 90f, 0f));
+                else
+                    PlaceLute(_chest, new(-.064f, -.086f, -.246f), new(-7f, 180f, -32f));
+            }
             _rightLeg.Place(pose.Hips + new Vector3(.13f, -.04f, 0f), pose.RightFoot, Vector3.forward,
                 Quaternion.Euler(pose.RightBootAngle, 5f, 0f));
             _leftLeg.Place(pose.Hips + new Vector3(-.13f, -.04f, 0f), pose.LeftFoot, Vector3.forward,
                 Quaternion.Euler(pose.LeftBootAngle, -5f, 0f));
 
-            if (Mathf.Abs(_lastFlash - flash) > .001f)
+            if (Mathf.Abs(_lastFlash - flash) > .001f || _wandElement != weapon.Element)
             {
                 foreach (var (material, color) in _palette)
                     material.SetColor(BaseColor, Color.Lerp(color, new Color(1f, .54f, .40f), flash * .75f));
                 _lastFlash = flash;
+                _wandElement = weapon.Element;
+                var focus = weapon.Element switch
+                {
+                    NightElement.Fire => new Color32(239, 132, 70, 255),
+                    NightElement.Poison => new Color32(136, 182, 92, 255),
+                    _ => new Color32(163, 177, 195, 255)
+                };
+                _wandGem.SetColor(BaseColor, Color.Lerp(focus, new Color(1f, .54f, .40f), flash * .75f));
             }
         }
 

@@ -190,6 +190,11 @@ namespace NightTrial
                         action = default;
                     }
                     return true;
+                case NightActionKind.BlastRecovery when action.Frame <= 9:
+                    if (action.Frame == 1)
+                        _feedback.Trail(Player);
+                    Move(Player, NightPoint.Unit(action.Angle) * (-(10 - action.Frame) * action.RecoilScale));
+                    return false;
                 case NightActionKind.BlastCharge:
                     AimBlast(ref action);
                     if (action.Frame >= _settings.BlastFullCharge ||
@@ -312,6 +317,7 @@ namespace NightTrial
             var center = action.Target;
             double height = ArenaSpace.GroundHeight(from) + GrappleHandHeight;
             double radius = _settings.BlastRadius * (.72 + .28 * charge);
+            Effects.Traces.Add(new NightStrikeTrace(from, center, height, _run.Frame + 9, 0xffa869ff));
             _feedback.Ring(center, radius, 0xff743bff, 11, 27);
             _feedback.Ring(center, radius * .76, 0xffd56aff, 7, 19);
             _feedback.Burst(center, 55, 0xff843bff, 34, 1.7);
@@ -330,7 +336,8 @@ namespace NightTrial
                     _feedback.Banner("灼伤 · 攻击下降", 40);
                 }
             }
-            action = new NightActionState { Kind = NightActionKind.BlastRecovery, Angle = action.Angle, Duration = _settings.BlastRecovery };
+            action = new NightActionState { Kind = NightActionKind.BlastRecovery, Angle = action.Angle,
+                Duration = _settings.BlastRecovery, RecoilScale = 1.15 + charge * 1.15 };
         }
     }
 }

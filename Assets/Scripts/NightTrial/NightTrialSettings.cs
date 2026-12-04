@@ -106,7 +106,7 @@ namespace NightTrial
     }
 
     [CreateAssetMenu(menuName = "渡夜/试玩参数")]
-    public sealed class NightTrialSettings : ScriptableObject
+    public sealed partial class NightTrialSettings : ScriptableObject
     {
         [Header("武器动作（60 步／秒，距离按原版场地坐标）")]
         [SerializeField] private NightAttackSpec lightOne = new(5, 3, 12, 20, 10, 118, 1.17, 3, 13, 14, 2, 1, .40, 3,
@@ -122,7 +122,7 @@ namespace NightTrial
         [SerializeField] private NightAttackSpec daggerLightOne = new(4, 3, 10, 16, 7, 85, .92, 2, 5, 19, 4, 1, .50, 2, 2);
         [SerializeField] private NightAttackSpec daggerLightTwo = new(5, 3, 10, 17, 8, 86, 1.04, 2, 7, 17, 5, 1, .50, 2, 2);
         [SerializeField] private NightAttackSpec daggerLightThree = new(8, 3, 13, 24, 13, 91, .68, 3, 11, 22, 8, 1, .42, 3, 3);
-        [SerializeField] private NightAttackSpec daggerHeavy = new(10, 4, 15, 37, 25, 97, .85, 4, 18, 23, 0, 2, .24, 4, 4);
+        [SerializeField] private NightAttackSpec daggerHeavy = new(10, 4, 15, 37, 25, 97, .60, 4, 18, 23, 0, 2, .24, 4, 4);
         [SerializeField] private NightAttackSpec daggerSlash = new(3, 3, 10, 16, 8, 95, .75, 2, 7, 30, 1, 1, .30, 2, 3);
 
         [Header("法杖动作（距离列为烟团中心的最大漂移距离）")]
@@ -284,7 +284,9 @@ namespace NightTrial
                     NightActionKind.Slash => daggerSlash,
                     _ => null
                 },
-                NightWeaponKind.SmokeStaff => kind switch
+                NightWeaponKind.Blade => BladeAttack(kind),
+                NightWeaponKind.Instrument => InstrumentAttack(kind),
+                NightWeaponKind.SmokeStaff or NightWeaponKind.PlainStaff => kind switch
                 {
                     NightActionKind.Light1 => staffLightOne,
                     NightActionKind.Light2 => staffLightTwo,

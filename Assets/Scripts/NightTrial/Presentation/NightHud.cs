@@ -109,9 +109,9 @@ namespace NightTrial
             bool knight = run.Role == NightRole.Knight;
             if (reset)
             {
-                _playerName.text = knight ? "骑士" : "巡灯人";
-                _skillName.text = knight ? "钩索" : "回灯步";
-                _artName.text = knight ? "火焰爆轰" : "断街";
+                _playerName.text = run.RosterEnabled ? NightRoster.Name(run.Role) : "巡灯人";
+                _skillName.text = run.RosterEnabled ? NightRoster.SkillName(run.Role) : "回灯步";
+                _artName.text = run.RosterEnabled ? NightRoster.ArtName(run.Role) : "断街";
                 Show(_offhandStatus, run.RosterEnabled);
                 Show(_lastStandStatus, knight);
             }
@@ -168,11 +168,16 @@ namespace NightTrial
                 _poiseValue = enemy.Poise;
                 _enemyMode = enemy.Mode;
                 _weakened = enemy.Weakened > 0;
-                string status = _enemyMode == NightEnemyMode.Broken ? "破韧" : $"{_poiseValue} 韧性";
-                _bossStatus.text = _weakened ? status + " · 攻击下降" : status;
             }
+            _bossStatus.text = run.RoleEffects.EnemyRootUntil > run.Frame ? "困缚"
+                : run.RoleEffects.MarkUntil > run.Frame ? "破绽 · 易伤"
+                : _weakened ? $"{_poiseValue} 韧性 · 攻击下降"
+                : _enemyMode == NightEnemyMode.Broken ? "破韧" : $"{_poiseValue} 韧性";
             Fill(_dash, 1 - (float)p.DashCooldown / run.Stats.Dash);
             Fill(_skill, 1 - (float)p.SkillCooldown / (knight ? _trial.Settings.GrappleCooldown : _trial.Settings.SkillCooldown));
+            if (run.RosterEnabled && run.Role == NightRole.Hunter)
+                _artName.text = run.RoleEffects.TrapWindowUntil > run.Frame
+                    ? $"猎阵 · {run.RoleEffects.TrapsLeft}/4" : "猎阵";
             Fill(_art, p.ActionKind == NightActionKind.BlastCharge
                 ? (float)p.ActionFrame / _trial.Settings.BlastFullCharge : (float)p.Energy / NightRun.MaxEnergy);
             Fill(_bossHealth, (float)enemy.Hp / NightEnemy.MaxHp);

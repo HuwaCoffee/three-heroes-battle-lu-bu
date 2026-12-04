@@ -5,7 +5,7 @@ using QFramework;
 namespace NightTrial
 {
     public enum NightPhase { Title, Fight, Rest, Lost, Won }
-    public enum NightActionKind { None, Light1, Light2, Light3, Heavy, Slash, Dash, Skill, Art, Drink, Hurt, Parry, Grapple, GrapplePull, BlastCharge, BlastRecovery, GrappleLatch }
+    public enum NightActionKind { None, Light1, Light2, Light3, Heavy, Slash, Dash, Skill, Art, Drink, Hurt, Parry, Grapple, GrapplePull, BlastCharge, BlastRecovery, GrappleLatch, BardConcert, RogueShadow, RogueBarrage, HunterRush, RoleCast }
     public enum NightEnemyMode { Intro, Seek, Telegraph, Recover, Stagger, Broken }
     public enum NightEnemyIntent { None, Sweep, Fan }
     public enum NightLootKind { Orb, Weapon, Medicine, Gate }
@@ -46,6 +46,7 @@ namespace NightTrial
         public int BulletCount => Bullets.Count;
 
         internal NightAttributes Attributes { get; }
+        internal readonly NightRoleEffects RoleEffects = new();
         internal bool RosterEnabled { get; }
         internal readonly NightRandom Random;
         internal readonly NightWeapon[] Weapons = new NightWeapon[SlotCount];
@@ -71,15 +72,18 @@ namespace NightTrial
             Offhand = role == NightRole.Knight ? NightOffhand.Buckler : NightOffhand.None;
             Attributes = attributes;
             RosterEnabled = rosterEnabled;
-            var starter = NightRoster.StartingWeapon(role);
+            var starter = rosterEnabled ? NightRoster.StartingWeapon(role) : NightWeaponKind.Greatsword;
             Weapons[Held] = new NightWeapon(1, NightTier.Gray, System.Array.Empty<NightWeaponAffix>(), starter);
             if (rosterEnabled)
             {
+                NightWeaponKind[] trialKit = { NightWeaponKind.Greatsword, NightWeaponKind.Dagger, NightWeaponKind.SmokeStaff };
                 int slot = 0;
-                foreach (NightWeaponKind kind in System.Enum.GetValues(typeof(NightWeaponKind)))
+                foreach (NightWeaponKind kind in trialKit)
                 {
-                    if (kind != starter)
-                        Weapons[slot++] = new NightWeapon(NextId++, NightTier.Gray, System.Array.Empty<NightWeaponAffix>(), kind);
+                    if (kind == starter || ((role is NightRole.Hunter or NightRole.Bard) && kind == NightWeaponKind.SmokeStaff) ||
+                        (role == NightRole.SmokeMage && kind == NightWeaponKind.Dagger))
+                        continue;
+                    Weapons[slot++] = new NightWeapon(NextId++, NightTier.Gray, System.Array.Empty<NightWeaponAffix>(), kind);
                 }
                 RememberedSlots[0] = 0;
             }
@@ -207,7 +211,9 @@ namespace NightTrial
         internal NightPoint Start;
         internal NightPoint Target;
         internal double StartHeight;
+        internal double RecoilScale;
         internal double TargetHeight;
+        internal NightElement Element;
         internal bool HookEnemy;
         internal bool CanPullEnemy;
         internal int ParryContactFrame;
@@ -231,7 +237,9 @@ namespace NightTrial
             double t = System.Math.Clamp((double)frame / Duration, 0, 1);
             return t * t * (3 - 2 * t);
         }
-        internal double? FlightHeight => Kind == NightActionKind.GrapplePull
+        internal double? FlightHeight => Kind == NightActionKind.RogueBarrage
+            ? StartHeight + 76 * System.Math.Sin(System.Math.PI * Frame / System.Math.Max(1, Duration))
+            : Kind == NightActionKind.GrapplePull
             ? NightGeometry.GrappleFlightHeight(StartHeight, TargetHeight, GrappleTravelProgress) : null;
     }
 

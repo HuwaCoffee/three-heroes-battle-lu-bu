@@ -103,7 +103,7 @@ namespace NightTrial
 
         private void SetRun(uint seed, NightPhase phase)
         {
-            _model.State = new NightRun(seed, phase, Settings, _role, RosterEnabled, _balance.roles[(int)NightRoster.BaseRole(_role)]);
+            _model.State = new NightRun(seed, phase, Settings, _role, RosterEnabled, _balance.roles[(int)(RosterEnabled ? _role : NightRole.Knight)]);
             _combat = new NightCombat(State, Settings, _input, Feedback, _arenaSpace);
             Feedback.ClearRun();
         }
@@ -118,6 +118,7 @@ namespace NightTrial
             run.Nearby = null;
             run.Bullets.Clear();
             run.SmokeShots.Clear();
+            run.RoleEffects.Clear();
             run.Stop = run.EnemyStop = 0;
             Feedback.ClearRound();
             _combat.PrepareRound();
@@ -151,7 +152,11 @@ namespace NightTrial
             else
                 run.Nearby = FindNearby();
             if (!frozen && run.Player.Hp > 0)
+            {
                 _combat.StepSmokeShots();
+                if (battle)
+                    _combat.StepRoleEffects();
+            }
             if (battle && (run.Enemy.Hp <= 0 || run.Player.Hp <= 0))
                 FinishFight();
             if (!frozen)
@@ -230,6 +235,7 @@ namespace NightTrial
             var run = State;
             run.Bullets.Clear();
             run.SmokeShots.Clear();
+            run.RoleEffects.Clear();
             _combat.PlacePlayerOnGround();
             run.Player.Action = default;
             run.Player.Moving = false;

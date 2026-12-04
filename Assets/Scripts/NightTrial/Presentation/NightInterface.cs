@@ -121,7 +121,12 @@ namespace NightTrial
                 icon.style.backgroundImage = assets.WeaponIcon(weapon);
                 button.Add(icon);
                 button.Add(new Label(NightRoster.Name(role)) { pickingMode = PickingMode.Ignore });
-                var type = new Label(role == NightRole.Knight ? "大剑／小圆盾" : NightRoster.WeaponType(weapon))
+                var type = new Label(role switch
+                {
+                    NightRole.Knight => "大剑／小圆盾",
+                    NightRole.Bard => NightRoster.TravelLuteName,
+                    _ => NightRoster.WeaponType(weapon)
+                })
                     { pickingMode = PickingMode.Ignore };
                 type.AddToClassList("role-weapon");
                 button.Add(type);

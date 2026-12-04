@@ -133,13 +133,20 @@ namespace NightTrial
 
             if (_run.Phase == NightPhase.Fight)
             {
-                if (_run.Role != NightRole.Knight && _input.Has(NightInputAction.Skill) && player.SkillCooldown == 0 &&
+                if (_run.RosterEnabled && _run.Role != NightRole.Knight && _input.Has(NightInputAction.Skill) &&
+                    player.SkillCooldown == 0 && BeginRoleSkill())
+                    return;
+                if (!_run.RosterEnabled && _input.Has(NightInputAction.Skill) && player.SkillCooldown == 0 &&
                     Spend(0, _run.Attributes.Balance.skillFp))
                 {
                     BeginSkill(movement);
                     return;
                 }
-                if (_input.Has(NightInputAction.Art) && player.Energy >= NightRun.MaxEnergy)
+                if (_run.RosterEnabled && _run.Role != NightRole.Knight &&
+                    !player.Air.Height.HasValue && _input.Has(NightInputAction.Art) && BeginRoleArt())
+                    return;
+                if ((!_run.RosterEnabled || _run.Role == NightRole.Knight) &&
+                    _input.Has(NightInputAction.Art) && player.Energy >= NightRun.MaxEnergy)
                 {
                     if (_run.Role == NightRole.Knight)
                     {
@@ -167,7 +174,7 @@ namespace NightTrial
             else if (player.Moving)
             {
                 if (player.Air.HorizontalVelocity.Length <= MoveThreshold)
-                    Move(player, movement * WalkSpeed);
+                    Move(player, movement * (WalkSpeed * (_run.Role == NightRole.Bard ? _settings.BardWalkScale : 1)));
                 player.Facing = _input.PointerActive && _run.Phase == NightPhase.Fight ? Aim() : Direction(movement);
             }
         }
@@ -189,6 +196,7 @@ namespace NightTrial
             action.Frame++;
             if (StepKnightAction(ref action))
                 return;
+            StepRoleAction(ref action);
             if (action.Kind == NightActionKind.Dash)
             {
                 action.FollowUp |= _input.Light;
@@ -303,7 +311,7 @@ namespace NightTrial
                 ReleaseWeapon(player, ref action, attack);
             if (!windingUp && recovery <= 0)
             {
-                if (action.Weapon.Kind != NightWeaponKind.SmokeStaff)
+                if (!NightRoster.IsStaff(action.Weapon.Kind))
                     ActiveWeapon(player, ref action, attack);
                 else if (action.Fire)
                     ClearWeaponBullets(player.Position, action, FireSweepSpec(action, attack));
@@ -350,6 +358,21 @@ namespace NightTrial
                 });
                 _feedback.Ring(player.Position, heavy ? 53 : 30, 0xc0afdfff, 2, 14);
             }
+            else if (action.Weapon.Kind == NightWeaponKind.PlainStaff)
+            {
+                Effects.Bolts.Add(new NightMagicBolt
+                {
+                    Position = player.Position, Direction = NightPoint.Unit(action.Angle),
+                    Height = (player.FlightHeight ?? ArenaSpace.GroundHeight(player.Position)) + 42,
+                    Distance = attack.Reach, Attack = action, Spec = attack, Element = action.Weapon.Element
+                });
+                _feedback.Ring(player.Position, 30, ElementColor(action.Weapon.Element), 2, 12);
+            }
+            else if (action.Weapon.IsTravelLute && !heavy)
+            {
+                _feedback.Ring(player.Position, attack.Reach, 0xf5d39cff, 5, 16);
+                _feedback.Ring(player.Position, attack.Reach * .67, 0xffecb9ff, 2, 11);
+            }
             else
                 _feedback.Arc(player.Position, attack.Reach, action.Angle, attack.HalfArc,
                     heavy ? 0xffd18affu : slash ? 0xc5e9dfffu : 0xffe4a5ffu, heavy);
@@ -357,7 +380,7 @@ namespace NightTrial
         }
 
         private NightAttackSpec FireSweepSpec(NightActionState action, NightAttackSpec attack) =>
-            action.Weapon.Kind == NightWeaponKind.SmokeStaff ? _settings.Attack(NightActionKind.Heavy) : attack;
+            NightRoster.IsStaff(action.Weapon.Kind) ? _settings.Attack(NightActionKind.Heavy) : attack;
 
         private void ClearWeaponBullets(NightPoint position, NightActionState action, NightAttackSpec sweep) =>
             ClearBullets(position, sweep.Reach + 29, action.Angle, ClearHalfArc(sweep, action.Stats));
@@ -431,10 +454,19 @@ namespace NightTrial
             if (stats.Punish && enemy.Mode == NightEnemyMode.Broken)
                 multiplier += 35;
             double scaling = _run.Attributes.WeaponPower(action.Weapon.Kind);
+            double poiseScale = stats.Shear;
+            if (_run.Role == NightRole.Rogue &&
+                Math.Abs(AngleGap(NightPoint.Angle(enemy.Position, Player.Position), enemy.Facing)) > 2.10)
+            {
+                scaling *= _settings.RogueBackDamage;
+                poiseScale *= _settings.RogueBackPoise;
+            }
+            if (_run.Role == NightRole.Bard && action.Weapon.IsTravelLute && Effects.BardBoostUntil > _run.Frame)
+                scaling *= _settings.BardBoostPower;
             int damage = Round(attack.Damage * NightEquipment.TierPower(action.Weapon.Tier) * scaling *
                 (1 + multiplier / 100.0) * damageScale);
             int poise = attack.Poise + (action.Kind == NightActionKind.Slash ? stats.Step : 0) + (action.Fire ? 20 : 0);
-            HitEnemy(damage, Round(poise * stats.Shear), action.Angle, attack.EnemyHitstop, attack.Knockback, stats, heavy);
+            HitEnemy(damage, Round(poise * poiseScale), action.Angle, attack.EnemyHitstop, attack.Knockback, stats, heavy);
         }
 
         private void ArtStrike(NightPlayer player, ref NightActionState action, double offset)
@@ -468,6 +500,8 @@ namespace NightTrial
                 enemy.Reaction.Left--;
             enemy.StaggerLock = TickDown(enemy.StaggerLock);
             enemy.Frame++;
+            if (StepCrowdControl(enemy))
+                return;
             if (enemy.Velocity.X != 0 || enemy.Velocity.Y != 0)
             {
                 Move(enemy, enemy.Velocity);
@@ -477,7 +511,8 @@ namespace NightTrial
             }
 
             var player = Player;
-            double distance = NightPoint.Distance(enemy.Position, player.Position);
+            var targetPoint = ActiveDecoy(enemy)?.Position ?? player.Position;
+            double distance = NightPoint.Distance(enemy.Position, targetPoint);
             switch (enemy.Mode)
             {
                 case NightEnemyMode.Intro:
@@ -504,7 +539,7 @@ namespace NightTrial
                         return;
                     break;
                 case NightEnemyMode.Seek:
-                    enemy.Facing = NightPoint.Angle(enemy.Position, player.Position);
+                    enemy.Facing = NightPoint.Angle(enemy.Position, targetPoint);
                     if ((enemy.Frame >= 9 && distance < 151) || (enemy.Frame >= 33 && distance < 555) || enemy.Frame >= 80)
                     {
                         enemy.Mode = NightEnemyMode.Telegraph;
@@ -514,7 +549,7 @@ namespace NightTrial
                     }
                     else if (distance > 96)
                     {
-                        Move(enemy, NightPoint.Unit(enemy.Facing) * 2.35);
+                        Move(enemy, NightPoint.Unit(enemy.Facing) * EnemyMoveSpeed(enemy));
                         enemy.Moving = true;
                     }
                     break;
@@ -522,7 +557,8 @@ namespace NightTrial
 
             distance = NightPoint.Distance(enemy.Position, player.Position);
             if (distance < 37 && player.Hp > 0 && player.ActionKind is not
-                (NightActionKind.Dash or NightActionKind.Skill or NightActionKind.Grapple or NightActionKind.GrappleLatch or NightActionKind.GrapplePull))
+                (NightActionKind.Dash or NightActionKind.Skill or NightActionKind.Grapple or NightActionKind.GrappleLatch or
+                    NightActionKind.GrapplePull or NightActionKind.HunterRush or NightActionKind.RogueShadow))
                 Move(player, NightPoint.Unit(NightPoint.Angle(enemy.Position, player.Position)) * ((37 - distance) * .58));
         }
 
@@ -536,6 +572,8 @@ namespace NightTrial
             {
                 _feedback.Arc(enemy.Position, SweepReach, enemy.Facing, SweepHalfArc, 0xff915eff, true, 16);
                 _feedback.Play(NightSound.Heavy);
+                if (ActiveDecoy(enemy) is { } decoy && SectorHit(enemy.Position, decoy.Position, SweepReach, enemy.Facing, SweepHalfArc))
+                    HitDecoy(decoy, 24);
                 if (SectorHit(enemy.Position, Player.Position, SweepReach, enemy.Facing, SweepHalfArc))
                 {
                     if (TryParry(NightPoint.Angle(Player.Position, enemy.Position), melee: true))
@@ -594,6 +632,9 @@ namespace NightTrial
                     else
                         HitPlayer(15, angle);
                 }
+                else if (!bullet.Deflected && Effects.Summon is { Element: NightElement.Neutral, Hp: > 0 } decoy &&
+                    NightPoint.Distance(decoy.Position, next) < 25 && CanReachProjectileTarget(next, decoy.Position, bullet.Height))
+                    HitDecoy(decoy, 15);
                 else if (bullet.Ttl > 0)
                     bullets[remaining++] = bullet;
             }
@@ -686,14 +727,21 @@ namespace NightTrial
             _feedback.Play(NightSound.Dodge);
         }
 
-        private void HitEnemy(int damage, int poise, double angle, int stop, int knock, NightStats? charge, bool heavy)
+        private void HitEnemy(int damage, int poise, double angle, int stop, int knock, NightStats? charge, bool heavy, bool damageOnly = false)
         {
             var enemy = Enemy;
             var player = Player;
             if (enemy == null || enemy.Hp <= 0)
                 return;
             bool wasBroken = enemy.Mode == NightEnemyMode.Broken;
+            if (Effects.MarkUntil > _run.Frame)
+                damage = Round(damage * _settings.HunterMarkPower);
             enemy.Hp = Math.Max(0, enemy.Hp - damage);
+            _run.BestDamage = Math.Max(_run.BestDamage, damage);
+            _feedback.Number(enemy, damage.ToString(), heavy ? 0xffcf7fffu : 0xfff0ceffu, heavy);
+            if (damageOnly)
+                return;
+
             var impact = heavy ? NightImpactKind.Heavy : knock >= 20 ? NightImpactKind.Finisher : NightImpactKind.Light;
             int recoil = heavy ? 17 : impact == NightImpactKind.Finisher ? 13 : 9;
             enemy.Reaction = new NightReaction(impact, angle, recoil);
@@ -703,8 +751,6 @@ namespace NightTrial
             if (!wasBroken)
                 enemy.Poise = Math.Max(0, enemy.Poise - poise);
 
-            _run.BestDamage = Math.Max(_run.BestDamage, damage);
-            _feedback.Number(enemy, damage.ToString(), heavy ? 0xffcf7fffu : 0xfff0ceffu, heavy);
             var contact = enemy.Position - direction * 18;
             _feedback.Impact(contact, angle, impact, heavy ? 15 : 10);
             _feedback.Burst(contact, 61, heavy ? 0xffae6effu : 0xfff1baffu, heavy ? 23 : 10, heavy ? 1.3 : .87);

@@ -14,8 +14,10 @@ REL = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
 STATS = ["生命力", "集中力", "耐力", "力气", "敏捷", "智力", "信仰", "感应"]
 WEIGHTS = ["力量 %", "灵巧 %", "智力 %", "信仰 %", "感应 %"]
 MOVES = ["普攻一", "普攻二", "普攻三", "重击", "冲刺追击"]
-ROLE_IDS = ["Hunter", "Rogue", "SmokeMage"]
-WEAPON_IDS = ["Greatsword", "Dagger", "SmokeStaff"]
+ROLE_IDS = ["Hunter", "Rogue", "SmokeMage", "Knight", "Bard"]
+WEAPON_IDS = ["Greatsword", "Dagger", "SmokeStaff", "Blade", "Instrument", "PlainStaff"]
+DEST = Path(__file__).resolve().parents[1] / "Assets/Resources/NightCombatBalance.json"
+ATTRIBUTE_KEYS = ("vitality", "focus", "endurance", "strength", "dexterity", "intelligence", "faith", "arcane")
 RULES = ("hpBase hpPerVitality fpBase fpPerFocus stBase stPerEndurance stPerSecond "
          "regenDelay dashSt skillFp neutralScore damagePerPoint savingPerPoint costLimit").split()
 
@@ -72,6 +74,18 @@ def convert(path):
         roles = records(book, "开局角色", "角色 ID", STATS)
         weapons = records(book, "武器动作", "武器 ID", WEIGHTS + [f"{m} {p}" for p in ("ST", "FP") for m in MOVES])
         rules = records(book, "资源规则", "参数 ID", ["数值"])
+    if set(roles) == set(ROLE_IDS[:3]) or set(weapons) == set(WEAPON_IDS[:3]):
+        # 支持旧工作簿。旧 Hunter 表行是追踪者，保留为骑士行。
+        defaults = json.loads(DEST.read_text(encoding="utf-8"))
+        if set(roles) == set(ROLE_IDS[:3]):
+            roles["Knight"] = roles["Hunter"]
+            for key in ("Hunter", "Bard"):
+                row = defaults["roles"][ROLE_IDS.index(key)]
+                roles[key] = [float(row[column]) for column in ATTRIBUTE_KEYS]
+        if set(weapons) == set(WEAPON_IDS[:3]):
+            for key in WEAPON_IDS[3:]:
+                row = defaults["weapons"][WEAPON_IDS.index(key)]
+                weapons[key] = [float(value) for value in row["weights"] + row["stamina"] + row["fp"]]
     for data, expected in [(roles, ROLE_IDS), (weapons, WEAPON_IDS), (rules, RULES)]:
         if set(data) != set(expected):
             raise ValueError(f"缺少或多余的 ID {set(data).symmetric_difference(expected)}")
@@ -89,7 +103,7 @@ def convert(path):
         for i, (base, per) in enumerate([("hpBase","hpPerVitality"), ("fpBase","fpPerFocus"), ("stBase","stPerEndurance")]):
             if result[base] + values[i] * result[per] <= 0:
                 raise ValueError(f"{key} 资源上限必须为正")
-        result["roles"].append(dict(zip(("vitality","focus","endurance","strength","dexterity","intelligence","faith","arcane"), values)))
+        result["roles"].append(dict(zip(ATTRIBUTE_KEYS, values)))
     result["weapons"] = []
     for key in WEAPON_IDS:
         row = list(map(integer, weapons[key]))
@@ -104,7 +118,7 @@ if __name__ == "__main__":
     parser.add_argument("workbook", type=Path)
     args = parser.parse_args()
     config = convert(args.workbook)
-    dest = Path(__file__).resolve().parents[1] / "Assets/Resources/NightCombatBalance.json"
+    dest = DEST
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=dest.parent, delete=False) as out:
         json.dump(config, out, indent=2, allow_nan=False)

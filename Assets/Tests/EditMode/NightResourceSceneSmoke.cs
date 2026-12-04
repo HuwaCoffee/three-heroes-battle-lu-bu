@@ -48,6 +48,8 @@ public class NightResourceSceneSmoke
         var trial = GameArchitecture.Interface.GetSystem<NightTrialSystem>();
         Assert.IsTrue(trial.SelectRole(NightRole.SmokeMage));
         trial.BeginRun(1634);
+        trial.CycleWeapon(0);
+        trial.CycleWeapon(0);
         trial.PushAction(NightInputAction.Heavy);
         trial.Step();
         for (int i = 0; i < 3; i++)
@@ -211,5 +213,50 @@ public class NightResourceSceneSmoke
         mouseEvent.type = EventType.MouseUp;
         using (var up = PointerUpEvent.GetPooled(mouseEvent))
             button.SendEvent(up);
+    }
+
+    [UnityTest]
+    public IEnumerator BardIsSelectableAndCarriesTheLuteWhenSwitchingWeaponsInNightTrial3D()
+    {
+        EditorSceneManager.OpenScene("Assets/Scenes/NightTrial3D.unity");
+        yield return new EnterPlayMode();
+        yield return null;
+
+        var root = Object.FindFirstObjectByType<UIDocument>().rootVisualElement;
+        Assert.That(root.Q<Button>("role-Bard"), Is.Not.Null);
+        var trial = GameArchitecture.Interface.GetSystem<NightTrialSystem>();
+        Assert.That(trial.SelectRole(NightRole.Bard), Is.True);
+        yield return null;
+        var bard = GameObject.Find("吟游诗人 · 低模").transform;
+        var chest = bard.Find("Body/Hips/Chest");
+        Assert.That(chest.Find("Bard mustard shoulder cape").GetComponent<MeshFilter>().sharedMesh, Is.Not.Null);
+        var lute = chest.Find("尤克里里");
+        Assert.That(lute.gameObject.activeInHierarchy, Is.True);
+        Assert.That(lute.localPosition.z, Is.GreaterThan(0f));
+        Assert.That(bard.Find("Body/Weapon socket/引烟杖").gameObject.activeInHierarchy, Is.False);
+
+        trial.BeginRun(1634);
+        yield return null;
+        yield return null;
+        Assert.That(root.Q<Label>("player-name").text, Is.EqualTo("吟游诗人"));
+        Assert.That(root.Q<Label>("held-name").text, Does.StartWith("尤克里里"));
+        Assert.That(trial.State.HeldWeapon.Kind, Is.EqualTo(NightWeaponKind.Instrument));
+        var fretHand = bard.Find("Body/Left arm end");
+        Assert.That(lute.InverseTransformPoint(fretHand.position).y, Is.EqualTo(.264f).Within(.02f));
+
+        trial.CycleWeapon(0);
+        yield return null;
+        Assert.That(lute.parent, Is.EqualTo(chest));
+        Assert.That(lute.localPosition.z, Is.LessThan(0f));
+        Assert.That(trial.State.HeldWeapon.Kind, Is.Not.EqualTo(NightWeaponKind.Instrument));
+
+        trial.CycleWeapon(1);
+        yield return null;
+        Assert.That(lute.localPosition.z, Is.GreaterThan(0f));
+        trial.ToggleBuckler();
+        yield return null;
+        Assert.That(lute.parent, Is.EqualTo(bard.Find("Body/Weapon socket")));
+        Assert.That(bard.Find("Body/Left arm end/小圆盾").gameObject.activeInHierarchy, Is.True);
+        yield return new ExitPlayMode();
     }
 }

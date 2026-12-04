@@ -25,6 +25,9 @@ MonoBehaviour:
   greatswordIcon: {fileID: 2800000, guid: e7ebbde7425c4b37b3f25b0407bf74fb, type: 3}
   daggerIcon: {fileID: 2800000, guid: 3678d63037354ff691f005476227d0be, type: 3}
   smokeStaffIcon: {fileID: 2800000, guid: e82c5a63defb4c7c92dcaa5aaadbadf7, type: 3}
+  bladeIcon: {fileID: 2800000, guid: e8a89d0b759848e8a70b7fb0029367dc, type: 3}
+  plainStaffIcon: {fileID: 2800000, guid: 5984d4c0cda540399255a9ff06dd99f7, type: 3}
+  instrumentIcon: {fileID: 2800000, guid: a10214be58b14d0e88dd1355a338aa15, type: 3}
   sounds:
   - {fileID: 8300000, guid: 8244196fb46a7a0429425745c4d63eb7, type: 3}
   - {fileID: 8300000, guid: d717a91889adf1c4daaa6bdbe20b2980, type: 3}

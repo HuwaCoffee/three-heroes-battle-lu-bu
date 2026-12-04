@@ -60,7 +60,20 @@ namespace NightTrial.World3D
             var pose = _motion.Sample(run, settings, GroundPosition, facing, transform.lossyScale.x, clock,
                 transform.position.y - GroundPosition.y);
             var weapon = player.Action.Weapon ?? run.HeldWeapon;
-            _model.Apply(pose, facing, player.Flash / 11f, player.Hp <= 0, weapon.Kind, run.Offhand);
+            float? strum = null;
+            bool concert = player.ActionKind == NightActionKind.BardConcert;
+            if (concert || weapon.IsTravelLute && player.ActionKind is NightActionKind.None or NightActionKind.Light1 or
+                NightActionKind.Light2 or NightActionKind.Light3 or NightActionKind.Slash or NightActionKind.RoleCast)
+            {
+                float time = title ? clock : run.Frame / (float)NightGeometry.StepsPerSecond;
+                float speed = player.ActionKind == NightActionKind.None ? 8f : 18f;
+                strum = Mathf.Sin(time * speed) * .044f;
+            }
+            bool vanished = player.ActionKind == NightActionKind.RogueShadow && player.ActionFrame is >= 3 and < 9;
+            _model.SetVisible(!vanished);
+            if (shadowTransform.gameObject.activeSelf == vanished)
+                shadowTransform.gameObject.SetActive(!vanished);
+            _model.Apply(pose, facing, player.Flash / 11f, player.Hp <= 0, weapon, run.Offhand, strum, concert);
         }
 
         private void OnDestroy()

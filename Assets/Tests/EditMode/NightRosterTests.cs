@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Reflection;
 using NightTrial;
 using NUnit.Framework;
 using UnityEditor;
@@ -20,17 +21,17 @@ public sealed class NightRosterTests
     [TearDown]
     public void TearDown() => GameArchitecture.Interface.Deinit();
 
-    [TestCase(NightRole.Hunter, NightWeaponKind.Greatsword, 100)]
+    [TestCase(NightRole.Hunter, NightWeaponKind.Blade, 84)]
     [TestCase(NightRole.Rogue, NightWeaponKind.Dagger, 92)]
-    [TestCase(NightRole.SmokeMage, NightWeaponKind.SmokeStaff, 84)]
+    [TestCase(NightRole.SmokeMage, NightWeaponKind.PlainStaff, 84)]
+    [TestCase(NightRole.Bard, NightWeaponKind.Instrument, 84)]
     [TestCase(NightRole.Knight, NightWeaponKind.Greatsword, 100)]
     public void LoadoutMakesEachWeaponAvailableAndPreservesRoleOnReplay(NightRole role, NightWeaponKind kind, int hp)
     {
         Start(role);
         Assert.That(Run.HeldWeapon.Kind, Is.EqualTo(kind));
         Assert.That(Run.Player.Hp, Is.EqualTo(hp));
-        Assert.That(Run.Slots.Where(weapon => weapon != null).Select(weapon => weapon.Kind),
-            Is.EquivalentTo(new[] { NightWeaponKind.Greatsword, NightWeaponKind.Dagger, NightWeaponKind.SmokeStaff }));
+        Assert.That(Run.Slots.Where(weapon => weapon != null).Select(weapon => weapon.Kind).Distinct().Count(), Is.EqualTo(3));
         Assert.That(_trial.SelectRole((NightRole)(((int)role + 1) % 3)), Is.False);
 
         var starter = Run.HeldWeapon;
@@ -51,7 +52,7 @@ public sealed class NightRosterTests
     [TestCase(NightRole.Hunter, NightWeaponKind.Greatsword, 20)]
     [TestCase(NightRole.Rogue, NightWeaponKind.Greatsword, 17)]
     [TestCase(NightRole.SmokeMage, NightWeaponKind.Greatsword, 15)]
-    [TestCase(NightRole.Hunter, NightWeaponKind.Dagger, 16)]
+    [TestCase(NightRole.Hunter, NightWeaponKind.Dagger, 20)]
     [TestCase(NightRole.Rogue, NightWeaponKind.Dagger, 17)]
     [TestCase(NightRole.SmokeMage, NightWeaponKind.SmokeStaff, 17)]
     public void SameWeaponUsesTheRoleScalingAndUsesItsOwnWindup(NightRole role, NightWeaponKind kind, int damage)
@@ -80,6 +81,7 @@ public sealed class NightRosterTests
     {
         _trial.SelectRole(NightRole.SmokeMage);
         _trial.BeginRun(1634);
+        EquipSmokeStaff();
         Advance(128);
         _trial.SetSticks(new NightPoint(1, 0), default);
         _trial.PushAction(NightInputAction.Dash);
@@ -99,6 +101,7 @@ public sealed class NightRosterTests
     public void StaffLightDriftsToADistantEnemyWithLessDamage()
     {
         Start(NightRole.SmokeMage, 265, stationaryEnemy: true);
+        EquipSmokeStaff();
         _trial.PushAction(NightInputAction.Light);
         Advance(30);
         Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp));
@@ -111,6 +114,7 @@ public sealed class NightRosterTests
     public void StaffHeavyReachesAnOffAxisEnemyAsItExpands(NightInputAction attack, bool hits)
     {
         Start(NightRole.SmokeMage, 150, 85, stationaryEnemy: true);
+        EquipSmokeStaff();
         _trial.PushAction(attack);
         Advance(50);
         Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp));
@@ -353,7 +357,7 @@ public sealed class NightRosterTests
     [Test]
     public void FullSwordComboLeavesJustEnoughForOneDashAndRejectsTheFollowUp()
     {
-        Start(NightRole.Hunter, 10000);
+        Start(NightRole.Knight, 10000);
         for (int step = 0; step < 90; step++)
         {
             _trial.PushAction(NightInputAction.Light);
@@ -390,16 +394,18 @@ public sealed class NightRosterTests
     public void StaffChargesBothPoolsOnceAndSwitchingDoesNotRefillMana()
     {
         Start(NightRole.SmokeMage, 10000);
+        EquipSmokeStaff();
         _trial.PushAction(NightInputAction.Heavy);
         _trial.Step();
         Assert.That(Run.Player.Stamina, Is.EqualTo(36));
         Assert.That(Run.Player.Fp, Is.EqualTo(72));
         Advance(120);
+        Assert.That(Run.Player.Fp, Is.EqualTo(73));
         _trial.CycleWeapon(0);
-        Assert.That(Run.Player.Fp, Is.EqualTo(72));
+        Assert.That(Run.Player.Fp, Is.EqualTo(73));
         _trial.PushAction(NightInputAction.Skill);
         _trial.Step();
-        Assert.That(Run.Player.Fp, Is.EqualTo(60));
+        Assert.That(Run.Player.Fp, Is.EqualTo(61));
         Assert.That(Run.Player.Stamina, Is.EqualTo(54));
     }
 
@@ -407,17 +413,147 @@ public sealed class NightRosterTests
     public void StaffCannotSpendStaminaWhenManaIsEmpty()
     {
         Start(NightRole.SmokeMage, 100000);
-        for (int i = 0; i < 10; i++)
-        {
-            _trial.PushAction(NightInputAction.Heavy);
-            Advance(130);
-        }
+        EquipSmokeStaff();
+        typeof(NightPlayer).GetProperty(nameof(NightPlayer.Fp)).SetValue(Run.Player, 0);
         Assert.That(Run.Player.Fp, Is.Zero);
         Assert.That(Run.Player.Stamina, Is.EqualTo(54));
         _trial.PushAction(NightInputAction.Heavy);
         _trial.Step();
         Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.None));
         Assert.That(Run.Player.Stamina, Is.EqualTo(54));
+    }
+
+    [Test]
+    public void BardWalksTenPercentFasterAndConcertStopsAtAudienceRadius()
+    {
+        Start(NightRole.Bard, 270);
+        _trial.SetSticks(new NightPoint(1, 0), default);
+        Advance(15);
+        Assert.That(Run.Player.Position.X, Is.EqualTo(4.25 * 1.10 * 15).Within(.001));
+        _trial.SetSticks(default, default);
+        FillArt();
+        _trial.PushAction(NightInputAction.Art);
+        Advance(115);
+
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.BardConcert));
+        Assert.That(NightPoint.Distance(Run.Player.Position, Run.Enemy.Position), Is.EqualTo(105).Within(.1));
+        Assert.That(Run.Player.Hp, Is.EqualTo(84));
+        Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp));
+    }
+
+    [Test]
+    public void InstrumentLightCostsManaAndHitsBehindThePlayer()
+    {
+        Start(NightRole.Bard, -79, stationaryEnemy: true);
+        _trial.SetSticks(default, new NightPoint(1, 0));
+        int startFp = Run.Player.Fp;
+        _trial.PushAction(NightInputAction.Light);
+        Advance(11);
+        Assert.That(Run.HeldWeapon.Kind, Is.EqualTo(NightWeaponKind.Instrument));
+        Assert.That(Run.Player.Fp, Is.LessThan(startFp));
+        Assert.That(Run.Enemy.Hp, Is.LessThan(NightEnemy.MaxHp));
+    }
+
+    [Test]
+    public void OrdinaryStaffFieldDealsDamageAndNeutralSlimeHasHealthAndExpires()
+    {
+        Start(NightRole.SmokeMage, 180, stationaryEnemy: true);
+        Assert.That(Run.HeldWeapon.Element, Is.EqualTo(NightElement.Neutral));
+        _trial.PushAction(NightInputAction.Skill);
+        Advance(17);
+        Assert.That(Run.Enemy.Hp, Is.LessThan(NightEnemy.MaxHp));
+        Advance(195);
+
+        FillArt();
+        _trial.PushAction(NightInputAction.Art);
+        Advance(24);
+        Assert.That(ReadRoleEffect("Summon"), Is.InstanceOf<NightActor>());
+        var slime = (NightActor)ReadRoleEffect("Summon");
+        Assert.That(slime.Hp, Is.GreaterThan(0));
+
+        int enemyHp = Run.Enemy.Hp;
+        Advance(100);
+        Assert.That(Run.Enemy.Hp, Is.EqualTo(enemyHp));
+        Advance(480);
+        Assert.That(ReadRoleEffect("Summon"), Is.Null);
+    }
+
+    [Test]
+    public void RogueBackAttackAndShadowStrikeUseEnemyFacing()
+    {
+        Start(NightRole.Rogue, 77, stationaryEnemy: true);
+        typeof(NightActor).GetProperty(nameof(NightActor.Facing)).SetValue(Run.Enemy, 0.0);
+        _trial.PushAction(NightInputAction.Light);
+        Advance(6);
+        Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp - 23));
+        Advance(22);
+        _trial.PushAction(NightInputAction.Skill);
+        Advance(13);
+        Assert.That(Run.Player.Position.X, Is.LessThan(Run.Enemy.Position.X));
+        Assert.That(Run.Enemy.Hp, Is.LessThan(NightEnemy.MaxHp - 23));
+    }
+
+    [Test]
+    public void HunterTrapConsumesRushMarkAndStopsEnemyFromAttacking()
+    {
+        Start(NightRole.Hunter, 150, stationaryEnemy: true);
+        _trial.PushAction(NightInputAction.Skill);
+        Advance(17);
+        Assert.That((int)ReadRoleEffect("MarkUntil"), Is.GreaterThan(Run.Frame));
+        FillArt();
+        _trial.SetSticks(default, default);
+        _trial.SetWorldPointer(Run.Enemy.Position, false);
+        _trial.PushAction(NightInputAction.Art);
+        Advance(18);
+        Assert.That((int)ReadRoleEffect("MarkUntil"), Is.Zero);
+        Assert.That((int)ReadRoleEffect("EnemyRootUntil"), Is.GreaterThan(Run.Frame));
+        Assert.That(Run.Player.Energy, Is.Zero);
+        Assert.That((int)ReadRoleEffect("TrapsLeft"), Is.EqualTo(3));
+        var position = Run.Enemy.Position;
+        Advance(20);
+        Assert.That(NightPoint.Distance(position, Run.Enemy.Position), Is.LessThan(.01));
+        Assert.That(Run.Enemy.Intent, Is.EqualTo(NightEnemyIntent.None));
+    }
+
+    [Test]
+    public void HunterCanPlantOnlyFourTrapsAndFirstTrapExpiresAtTwentyFiveSeconds()
+    {
+        Start(NightRole.Hunter, 10000, stationaryEnemy: true);
+        FillArt();
+        _trial.SetSticks(default, default);
+        var points = new[]
+        {
+            new NightPoint(200, 0), new NightPoint(0, 200),
+            new NightPoint(-200, 0), new NightPoint(0, -200), new NightPoint(220, 120)
+        };
+        foreach (var point in points)
+        {
+            _trial.SetWorldPointer(point, false);
+            _trial.PushAction(NightInputAction.Art);
+            Advance(61);
+        }
+        var traps = (System.Collections.ICollection)ReadRoleEffect("Traps");
+        Assert.That(traps.Count, Is.EqualTo(4));
+        Advance(900 - Run.Frame + 5);
+        Assert.That(traps.Count, Is.EqualTo(4));
+        Advance(1501 - Run.Frame);
+        Assert.That(traps.Count, Is.EqualTo(3));
+    }
+
+    private void FillArt() => typeof(NightPlayer).GetProperty(nameof(NightPlayer.Energy)).SetValue(Run.Player, NightRun.MaxEnergy);
+
+    private object ReadRoleEffect(string name)
+    {
+        const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+        var value = typeof(NightRun).GetField("RoleEffects", fields).GetValue(Run);
+        return value.GetType().GetField(name, fields).GetValue(value);
+    }
+
+    private void EquipSmokeStaff()
+    {
+        for (int i = 0; i < 3 && Run.HeldWeapon.Kind != NightWeaponKind.SmokeStaff; i++)
+            _trial.CycleWeapon(0);
+        Assert.That(Run.HeldWeapon.Kind, Is.EqualTo(NightWeaponKind.SmokeStaff));
     }
 
     private void Start(NightRole role, int distance = 77, int offset = 0, bool stationaryEnemy = false)

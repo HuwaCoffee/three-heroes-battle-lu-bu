@@ -24,14 +24,23 @@ namespace NightTrial
         public int Id { get; }
         public NightTier Tier { get; }
         public NightWeaponKind Kind { get; }
-        public string Name => NightRoster.WeaponName(Kind);
-        public IReadOnlyList<NightWeaponAffix> Affixes { get; }
-
-        internal NightWeapon(int id, NightTier tier, NightWeaponAffix[] affixes, NightWeaponKind kind = NightWeaponKind.Greatsword)
+        public string Name => Element switch
         {
-            Kind = kind;
+            NightElement.Fire when Kind == NightWeaponKind.PlainStaff => "余烬小杖",
+            NightElement.Poison when Kind == NightWeaponKind.PlainStaff => "沼纹小杖",
+            _ => NightRoster.WeaponName(Kind)
+        };
+        public NightElement Element { get; }
+        public IReadOnlyList<NightWeaponAffix> Affixes { get; }
+        internal bool IsTravelLute => Kind == NightWeaponKind.Instrument;
+
+        internal NightWeapon(int id, NightTier tier, NightWeaponAffix[] affixes,
+            NightWeaponKind kind = NightWeaponKind.Greatsword, NightElement element = NightElement.Neutral)
+        {
             Id = id;
             Tier = tier;
+            Kind = kind;
+            Element = kind == NightWeaponKind.SmokeStaff ? NightElement.Smoke : element;
             Affixes = Array.AsReadOnly(affixes);
         }
     }
@@ -150,6 +159,9 @@ namespace NightTrial
 
         internal static NightWeapon RollWeapon(NightRun run, NightTrialSettings settings, NightTier tier)
         {
+            if (run.RosterEnabled && run.Role == NightRole.Hunter && tier < NightTier.Gold &&
+                run.Random.Next() < settings.HunterUpgradeChance)
+                tier = (NightTier)((int)tier + 1);
             var affixes = tier switch
             {
                 NightTier.Blue => new[] { RollAffix(run.Random, settings, tier, StandardAffixes) },
@@ -160,7 +172,10 @@ namespace NightTrial
                 _ => Array.Empty<NightWeaponAffix>()
             };
             var kind = run.RosterEnabled ? (NightWeaponKind)(int)(run.Random.Next() * NightRoster.WeaponCount) : NightWeaponKind.Greatsword;
-            return new NightWeapon(run.NextId++, tier, affixes, kind);
+            var element = NightElement.Neutral;
+            if (kind == NightWeaponKind.PlainStaff)
+                element = (NightElement)(int)(run.Random.Next() * 3);
+            return new NightWeapon(run.NextId++, tier, affixes, kind, element);
         }
 
         private static NightWeaponAffix RollAffix(NightRandom random, NightTrialSettings settings, NightTier tier, NightAffix[] pool)
