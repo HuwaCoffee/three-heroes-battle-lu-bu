@@ -31,7 +31,6 @@ namespace NightTrial.World3D
         private NightRun _framedRun;
         private int _framedRound;
         private double _accumulator;
-        private bool _pointerLightHeld;
         private bool _soundEnabled = true;
 
         public IArchitecture GetArchitecture() => GameArchitecture.Interface;
@@ -68,7 +67,7 @@ namespace NightTrial.World3D
             _trial.SetArenaSpace(_arena);
             _trial.Initialize(settings, enableRoster: true);
             _soundSubscription = this.RegisterEvent<NightSoundEvent>(evt => Play(evt.Sound));
-            _view = new NightInterface(content, _trial, presentation, DispatchControl, DispatchAttack, DispatchMenu,
+            _view = new NightInterface(content, _trial, presentation, DispatchControl, DispatchMenu,
                 includeCanvasArena: false);
             _view.SetSound(_soundEnabled);
             _view.Refresh();
@@ -84,8 +83,7 @@ namespace NightTrial.World3D
             if (_view == null)
                 return;
 
-            PollWorldPointer();
-            _input.Poll();
+            _input.Poll(PollWorldPointer());
             _accumulator += Math.Min(Time.unscaledDeltaTime, MaxFrameDelta);
             while (_accumulator >= StepDuration)
             {
@@ -110,57 +108,39 @@ namespace NightTrial.World3D
             enemyController.Sync(run, settings, _arena, clock);
             gateController.Sync(run, deltaTime, clock);
             bool snapCamera = _framedRun != run || _framedRound != run.Round;
-            cameraController.Follow(run, _trial.Feedback, playerController.transform.position,
+            cameraController.Follow(run, _trial.Feedback, playerController.GroundPosition,
                 enemyController.transform.position, snapCamera, deltaTime, clock);
             _framedRun = run;
             _framedRound = run.Round;
             worldFxController.Render(run, _trial.Feedback, settings, clock, playerController.GrappleHand);
         }
 
-        private void PollWorldPointer()
+        private bool PollWorldPointer()
         {
             var mouse = Mouse.current;
             if (mouse == null || !_trial.InPlay || _trial.HelpOpen || _trial.MenuKind != NightMenuKind.None)
             {
-                ClearWorldPointer();
-                return;
+                _trial.LeavePointer();
+                return false;
             }
 
             Vector2 screen = mouse.position.ReadValue();
             if (!_view.CanPointAtWorld(screen) || !playerController.TryPointAtWorld(cameraController.ViewCamera,
                     enemyController, screen, out NightPoint aim, out bool hoveringEnemy))
             {
-                ClearWorldPointer();
-                return;
+                _trial.LeavePointer();
+                return false;
             }
 
             _trial.SetWorldPointer(aim, hoveringEnemy);
-            if (mouse.leftButton.wasPressedThisFrame)
-            {
-                _pointerLightHeld = true;
-                _trial.SetPointerLight(true);
-            }
-            else if (_pointerLightHeld && !mouse.leftButton.isPressed)
-            {
-                _pointerLightHeld = false;
-                _trial.SetPointerLight(false);
-            }
-            if (mouse.rightButton.wasPressedThisFrame)
-                DispatchAttack(NightInputAction.Heavy);
-        }
-
-        private void ClearWorldPointer()
-        {
-            _pointerLightHeld = false;
-            _trial.LeavePointer();
-            _trial.SetPointerLight(false);
+            return true;
         }
 
         private void OnApplicationFocus(bool focus)
         {
             if (focus || _view == null)
                 return;
-            ClearWorldPointer();
+            _trial.LeavePointer();
             _trial.ClearInput();
             if (_trial.State.Phase == NightPhase.Fight && _trial.MenuKind == NightMenuKind.None && !_trial.HelpOpen)
                 DispatchControl(NightControl.Pause);
@@ -177,7 +157,7 @@ namespace NightTrial.World3D
             _input = null;
             if (_trial != null)
             {
-                ClearWorldPointer();
+                _trial.LeavePointer();
                 _trial.ClearInput();
                 _trial.SetArenaSpace(null);
             }

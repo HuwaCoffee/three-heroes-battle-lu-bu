@@ -144,6 +144,9 @@ MonoBehaviour:
   artSecondSlash: 36
   artDuration: 51
   drinkDuration: 42
+  jumpHeight: 50
+  jumpDuration: 32
+  grappleJumpVelocityRetention: 0.93
   parryStamina: 12
   parryStart: 3
   parryFrames: 6

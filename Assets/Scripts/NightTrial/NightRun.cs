@@ -122,8 +122,10 @@ namespace NightTrial
         public int SkillCooldown { get; internal set; }
         public NightActionKind ActionKind => Action.Kind;
         public int ActionFrame => Action.Frame;
+        public double? FlightHeight => Action.FlightHeight ?? Air.Height;
 
         internal NightActionState Action;
+        internal NightAirMotion Air;
         internal int Immune;
         internal int SkillBuff;
         internal int LastEnergy = -1000;
@@ -134,6 +136,14 @@ namespace NightTrial
             Position = new NightPoint(-166, 56);
             Hp = 100;
         }
+    }
+
+    internal struct NightAirMotion
+    {
+        internal double? Height;
+        internal double VerticalSpeed;
+        internal NightPoint HorizontalVelocity;
+        internal NightPoint? GrappleOrigin;
     }
 
     public sealed class NightEnemy : NightActor
@@ -203,13 +213,13 @@ namespace NightTrial
         internal int ParryContactFrame;
         internal bool ParriedMelee;
         internal double GrappleShotProgress => System.Math.Clamp((double)(Frame - Windup) / System.Math.Max(1, Duration - Windup), 0, 1);
-        internal double GrappleTravelProgress
+        internal double GrappleTravelProgress => GrappleProgressAt(Frame);
+        internal NightPoint GrappleVelocity => (Target - Start) * (GrappleTravelProgress - GrappleProgressAt(Frame - 1));
+
+        private double GrappleProgressAt(int frame)
         {
-            get
-            {
-                double t = System.Math.Clamp((double)Frame / Duration, 0, 1);
-                return t * t * (3 - 2 * t);
-            }
+            double t = System.Math.Clamp((double)frame / Duration, 0, 1);
+            return t * t * (3 - 2 * t);
         }
         internal double? FlightHeight => Kind == NightActionKind.GrapplePull
             ? NightGeometry.GrappleFlightHeight(StartHeight, TargetHeight, GrappleTravelProgress) : null;

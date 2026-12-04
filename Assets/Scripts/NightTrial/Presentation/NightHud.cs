@@ -118,7 +118,7 @@ namespace NightTrial
             if (reset || _offhand != run.Offhand)
             {
                 _offhand = run.Offhand;
-                _offhandStatus.text = _offhand == NightOffhand.Buckler ? "V 弹反 · B 卸盾" : "B 装备小圆盾";
+                _offhandStatus.text = _offhand == NightOffhand.Buckler ? "小圆盾 · Q 弹反" : "小圆盾 · 在主菜单装备";
             }
             if (knight && (reset || _lastStandUsed != run.LastStandUsed))
             {
@@ -246,9 +246,9 @@ namespace NightTrial
             SetMessage(_nearbyDetail, details.TrimEnd());
             _nearbyAction.text = item.Kind switch
             {
-                NightLootKind.Orb => "E  查看奖励",
-                NightLootKind.Gate => "E  迎战",
-                _ => "E  拾取"
+                NightLootKind.Orb => "F  查看奖励",
+                NightLootKind.Gate => "F  迎战",
+                _ => "F  拾取"
             };
         }
 

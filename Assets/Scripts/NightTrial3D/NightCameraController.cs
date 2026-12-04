@@ -19,22 +19,22 @@ namespace NightTrial.World3D
         public IArchitecture GetArchitecture() => GameArchitecture.Interface;
         internal Camera ViewCamera => viewCamera;
 
-        internal void Follow(NightRun run, NightFeedback feedback, Vector3 player, Vector3 enemy, bool snap, float deltaTime, float clock)
+        internal void Follow(NightRun run, NightFeedback feedback, Vector3 playerGround, Vector3 enemy, bool snap, float deltaTime, float clock)
         {
             Vector3 desired;
             if (run.Phase == NightPhase.Title)
-                desired = (player + enemy) * .5f + titleFramingOffset;
+                desired = (playerGround + enemy) * .5f + titleFramingOffset;
             else
             {
                 var aim = NightPoint.Unit(run.Player.Facing);
                 var lead = new Vector3((float)aim.X, 0f, (float)-aim.Y) * leadDistance;
                 if (run.Enemy is { Hp: > 0 })
                 {
-                    var towardEnemy = enemy - player;
+                    var towardEnemy = enemy - playerGround;
                     towardEnemy.y = 0f;
                     lead = Vector3.Lerp(lead, Vector3.ClampMagnitude(towardEnemy * .4f, leadDistance), .45f);
                 }
-                desired = player + Vector3.up * .55f + lead;
+                desired = playerGround + Vector3.up * .55f + lead;
             }
 
             _focus = snap || !_hasFocus ? desired : Vector3.Lerp(_focus, desired, 1f - Mathf.Exp(-followResponse * deltaTime));

@@ -39,6 +39,7 @@ namespace NightTrial
             var enemySpawn = ArenaSpace.EnemySpawn;
             player.Facing = classic ? -.25 : NightPoint.Angle(player.Position, enemySpawn);
             player.Action = default;
+            player.Air = default;
             player.Moving = false;
             player.Fire = player.DashCooldown = player.SkillCooldown = player.SkillBuff = player.Immune = player.Flash = 0;
             player.LastEnergy = player.LastPerfect = -1000;
@@ -98,6 +99,7 @@ namespace NightTrial
                 return;
 
             RecoverResources(player);
+            StepAirMotion(player);
             if (player.Action.End)
             {
                 player.Action = default;
@@ -112,15 +114,18 @@ namespace NightTrial
 
             var movement = _input.Move;
             player.Moving = movement.Length > MoveThreshold;
-            if (_input.Has(NightInputAction.Dash) && player.DashCooldown == 0 && Spend(_run.Attributes.Balance.dashSt, 0))
+            if (_input.Has(NightInputAction.Jump) && !player.Air.Height.HasValue)
             {
-                BeginDash(movement);
+                BeginJump(player);
                 return;
             }
+            if (_input.Has(NightInputAction.Dash) && TryBeginDash(movement))
+                return;
 
             if (_input.Has(NightInputAction.Parry) && BeginParry())
                 return;
-            if (_run.Role == NightRole.Knight && _input.Has(NightInputAction.Skill) && player.SkillCooldown == 0 && BeginGrapple())
+            if (_run.Role == NightRole.Knight && _input.Has(NightInputAction.Skill) && player.SkillCooldown == 0 &&
+                !player.Air.Height.HasValue && BeginGrapple())
                 return;
 
             if (_run.Phase == NightPhase.Fight)
@@ -158,7 +163,8 @@ namespace NightTrial
                 return;
             else if (player.Moving)
             {
-                Move(player, movement * WalkSpeed);
+                if (player.Air.HorizontalVelocity.Length <= MoveThreshold)
+                    Move(player, movement * WalkSpeed);
                 player.Facing = _input.PointerActive && _run.Phase == NightPhase.Fight ? Aim() : Direction(movement);
             }
         }
@@ -166,6 +172,10 @@ namespace NightTrial
         private void StepPlayerAction(NightPlayer player)
         {
             ref var action = ref player.Action;
+            if ((action.Kind is NightActionKind.Grapple or NightActionKind.GrappleLatch or NightActionKind.GrapplePull) &&
+                TryCancelGrapple(action))
+                return;
+
             var attack = _settings.Attack(action.Kind, action.Weapon?.Kind ?? NightWeaponKind.Greatsword);
             if (attack != null)
             {
@@ -225,9 +235,12 @@ namespace NightTrial
             _feedback.Ring(player.Position, 72, 0xe59f68ff, 3, 22);
         }
 
-        private void BeginDash(NightPoint movement)
+        private bool TryBeginDash(NightPoint movement)
         {
             var player = Player;
+            if (player.DashCooldown != 0 || !Spend(_run.Attributes.Balance.dashSt, 0))
+                return false;
+
             double angle = movement.Length > MoveThreshold ? Direction(movement) : Aim(false);
             player.Facing = angle;
             player.Action = new NightActionState { Kind = NightActionKind.Dash, Angle = angle, FollowUp = _input.Light };
@@ -235,6 +248,7 @@ namespace NightTrial
             _input.Consume(NightInputAction.Dash);
             _feedback.Play(NightSound.Dash);
             _feedback.Ring(player.Position, 34, 0x9ad6cdff, 2, 12);
+            return true;
         }
 
         private bool BeginAttack(NightActionKind kind)
@@ -265,12 +279,9 @@ namespace NightTrial
         {
             action.Frame++;
             int recovery = action.Frame - (action.Windup + attack.Active);
-            if (_input.Has(NightInputAction.Dash) && player.DashCooldown == 0 &&
-                (action.Frame <= attack.WindupCancel || recovery >= attack.Dodge) && Spend(_run.Attributes.Balance.dashSt, 0))
-            {
-                BeginDash(_input.Move);
+            if (_input.Has(NightInputAction.Dash) && (action.Frame <= attack.WindupCancel || recovery >= attack.Dodge) &&
+                TryBeginDash(_input.Move))
                 return;
-            }
 
             bool windingUp = action.Frame <= action.Windup;
             if (windingUp || recovery >= attack.Release)
@@ -331,7 +342,7 @@ namespace NightTrial
                 _run.SmokeShots.Add(new NightSmokeShot
                 {
                     Position = player.Position,
-                    Height = ArenaSpace.GroundHeight(player.Position) + NightSmokeShot.LaunchHeight,
+                    Height = (player.FlightHeight ?? ArenaSpace.GroundHeight(player.Position)) + NightSmokeShot.LaunchHeight,
                     Attack = action, Spec = attack, Smoke = _settings.Smoke(action.Kind)
                 });
                 _feedback.Ring(player.Position, heavy ? 53 : 30, 0xc0afdfff, 2, 14);
@@ -569,7 +580,7 @@ namespace NightTrial
                 bullet.Position = next;
                 bullet.Ttl--;
                 if (!bullet.Deflected && NightPoint.Distance(Player.Position, next) < 24 &&
-                    CanReachProjectileTarget(next, Player.Position, bullet.Height, Player.Action.FlightHeight))
+                    CanReachProjectileTarget(next, Player.Position, bullet.Height, Player.FlightHeight))
                 {
                     double angle = Direction(bullet.Velocity);
                     if (TryParry(angle + Math.PI))
@@ -633,10 +644,7 @@ namespace NightTrial
             if (TryLastStand(player, damage))
                 return;
             if (action.Kind == NightActionKind.GrapplePull)
-            {
-                var ground = ArenaSpace.ClampDropPosition(player.Position);
-                player.Position = NightPoint.Distance(ground, player.Position) <= 40 ? ground : action.Start;
-            }
+                PlacePlayerOnGround();
             player.Hp = Math.Max(0, player.Hp - damage);
             _run.DamageTaken += damage;
             player.Immune = 29;
@@ -779,7 +787,13 @@ namespace NightTrial
             enemy.Frame = 0;
         }
 
-        private void Move(NightActor actor, NightPoint amount) => actor.Position = ArenaSpace.ResolveMove(actor.Position, amount);
+        private void Move(NightActor actor, NightPoint amount)
+        {
+            if (actor is NightPlayer player && player.Air.GrappleOrigin.HasValue && player.Air.Height is { } height)
+                TryMoveInGrappleAir(player, amount, height);
+            else
+                actor.Position = ArenaSpace.ResolveMove(actor.Position, amount);
+        }
         private static int TickDown(int value) => Math.Max(0, value - 1);
         private static double Direction(NightPoint movement) => Math.Atan2(movement.Y, movement.X);
         private static double ClearHalfArc(NightAttackSpec attack, NightStats stats) => attack.HalfArc * (stats.Wide ? 1.3 : 1);

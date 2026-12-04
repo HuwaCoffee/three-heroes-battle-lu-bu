@@ -197,6 +197,28 @@ namespace NightTrial
             }
         }
 
+        private bool TryCancelGrapple(NightActionState grapple)
+        {
+            var player = Player;
+            if (_input.Has(NightInputAction.Jump))
+            {
+                player.Action = default;
+                BeginJump(player, grapple);
+                return true;
+            }
+
+            var light = grapple.Kind == NightActionKind.GrapplePull ? NightActionKind.Slash : NightActionKind.Light1;
+            bool cancelled = (_input.Has(NightInputAction.Dash) && TryBeginDash(_input.Move)) ||
+                (_input.Has(NightInputAction.Heavy) && BeginAttack(NightActionKind.Heavy)) ||
+                (_input.Has(NightInputAction.Light) && BeginAttack(light));
+            if (!cancelled)
+                return false;
+
+            if (grapple.FlightHeight is { } height)
+                player.Air = new NightAirMotion { Height = height, GrappleOrigin = grapple.Start };
+            return true;
+        }
+
         private void LatchGrapple(ref NightActionState action)
         {
             if (action.HookEnemy)

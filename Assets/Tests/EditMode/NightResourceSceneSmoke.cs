@@ -1,5 +1,6 @@
 using System.Collections;
 using NightTrial;
+using NightTrial.World3D;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -8,6 +9,37 @@ using UnityEngine.UIElements;
 
 public class NightResourceSceneSmoke
 {
+    [UnityTest]
+    public IEnumerator JumpRaisesPlayerWithoutRaisingCameraInNightTrial3D()
+    {
+        EditorSceneManager.OpenScene("Assets/Scenes/NightTrial3D.unity");
+        yield return new EnterPlayMode();
+        var trial = GameArchitecture.Interface.GetSystem<NightTrialSystem>();
+        trial.BeginRun(1634);
+        yield return null;
+        yield return null;
+
+        var player = Object.FindFirstObjectByType<NightPlayerController>().transform;
+        var camera = Object.FindFirstObjectByType<NightCameraController>().transform;
+        float startingPlayerHeight = player.position.y;
+        float startingCameraHeight = camera.position.y;
+        float highestPlayerHeight = startingPlayerHeight;
+        float largestCameraChange = 0;
+
+        trial.PushAction(NightInputAction.Jump);
+        for (int frame = 0; frame < 26; frame++)
+        {
+            yield return null;
+            highestPlayerHeight = Mathf.Max(highestPlayerHeight, player.position.y);
+            largestCameraChange = Mathf.Max(largestCameraChange, Mathf.Abs(camera.position.y - startingCameraHeight));
+            trial.Step();
+        }
+
+        Assert.That(highestPlayerHeight - startingPlayerHeight, Is.GreaterThan(.35f));
+        Assert.That(largestCameraChange, Is.LessThan(.01f));
+        yield return new ExitPlayMode();
+    }
+
     [UnityTest]
     public IEnumerator StaffHeavyUpdatesBothHudMetersInNightTrial3D()
     {

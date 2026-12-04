@@ -9,7 +9,7 @@ namespace NightTrial
     public enum NightMenuAction
     {
         Back, Option, Target, ToggleEquip, ConfirmWeapon, ConfirmTrait, BagSlot, Equip, Move, Discard,
-        ConfirmDiscard, Continue, Replay, Home
+        ConfirmDiscard, Continue, Replay, Home, OpenBag, ToggleBuckler
     }
 
     public sealed class NightTrialSystem : AbstractSystem
@@ -166,14 +166,20 @@ namespace NightTrial
 
         public void SetArtHeld(bool held) => _input.ArtHeld = held && InPlay && _menu == null && !HelpOpen;
 
+        internal bool CanToggleBuckler => RosterEnabled && InPlay && !HelpOpen &&
+            (MenuKind is NightMenuKind.None or NightMenuKind.Pause) && State.Player.ActionKind == NightActionKind.None &&
+            State.Player.FlightHeight == null;
+
         public void ToggleBuckler()
         {
-            var run = State;
-            if (!RosterEnabled || !InPlay || _menu != null || HelpOpen || run.Player.ActionKind != NightActionKind.None)
+            if (!CanToggleBuckler)
                 return;
 
+            var run = State;
             run.Offhand = run.Offhand == NightOffhand.None ? NightOffhand.Buckler : NightOffhand.None;
             Feedback.Toast(run.Offhand == NightOffhand.Buckler ? "已装备小圆盾" : "已卸下小圆盾");
+            if (MenuKind == NightMenuKind.Pause)
+                FocusMenu(NightMenuAction.ToggleBuckler);
         }
 
         public void SetSticks(NightPoint move, NightPoint aim)
@@ -182,11 +188,7 @@ namespace NightTrial
             _input.StickAim = aim;
         }
 
-        internal void SetKeyboard(NightPoint move, bool light)
-        {
-            _input.KeyboardMove = move;
-            _input.KeyboardLight = light;
-        }
+        internal void SetKeyboard(NightPoint move) => _input.KeyboardMove = move;
 
         internal void SetPointer(NightPoint stagePoint)
         {
@@ -228,6 +230,7 @@ namespace NightTrial
             var run = State;
             run.Bullets.Clear();
             run.SmokeShots.Clear();
+            _combat.PlacePlayerOnGround();
             run.Player.Action = default;
             run.Player.Moving = false;
             run.Stop = run.EnemyStop = run.Player.Fire = 0;
@@ -327,7 +330,7 @@ namespace NightTrial
             var item = FindNearby();
             if (item == null)
             {
-                Feedback.Toast(State.Claimed ? "可用界面上的「迎战」进入下一轮" : "靠近奖励球或掉落物，再按 E");
+                Feedback.Toast(State.Claimed ? "可用界面上的「迎战」进入下一轮" : "靠近奖励球或掉落物，再交互");
                 return;
             }
 
@@ -547,9 +550,10 @@ namespace NightTrial
             if (State.Phase != NightPhase.Rest)
                 return;
             if (MenuKind == NightMenuKind.Bag)
-                CloseMenu();
-            else if (_menu == null)
-                OpenMenu(new NightMenu(NightMenuKind.Bag) { Slot = State.Held }, NightMenuAction.BagSlot, State.Held);
+                ReturnFromBag(_menu);
+            else if (MenuKind is NightMenuKind.None or NightMenuKind.Pause)
+                OpenMenu(new NightMenu(NightMenuKind.Bag) { Slot = State.Held, FromPause = MenuKind == NightMenuKind.Pause },
+                    NightMenuAction.BagSlot, State.Held);
         }
 
         public void MenuAction(NightMenuAction action, int slot = -1)
@@ -596,11 +600,17 @@ namespace NightTrial
                     FocusMenu(NightMenuAction.BagSlot, menu.Slot);
                     break;
                 case NightMenuAction.Discard when menu.Kind == NightMenuKind.Bag && SelectedWeapon(menu) && WeaponCount > 1:
-                    OpenMenu(new NightMenu(NightMenuKind.Discard) { Slot = menu.Slot });
+                    OpenMenu(new NightMenu(NightMenuKind.Discard) { Slot = menu.Slot, FromPause = menu.FromPause });
                     break;
                 case NightMenuAction.ConfirmDiscard when menu.Kind == NightMenuKind.Discard && SelectedWeapon(menu) && WeaponCount > 1:
                     Discard(menu.Slot);
-                    OpenMenu(new NightMenu(NightMenuKind.Bag) { Slot = State.Held });
+                    OpenMenu(new NightMenu(NightMenuKind.Bag) { Slot = State.Held, FromPause = menu.FromPause });
+                    break;
+                case NightMenuAction.OpenBag when menu.Kind == NightMenuKind.Pause:
+                    OpenBag();
+                    break;
+                case NightMenuAction.ToggleBuckler when menu.Kind == NightMenuKind.Pause:
+                    ToggleBuckler();
                     break;
                 case NightMenuAction.Continue when menu.Kind == NightMenuKind.Pause:
                     CloseMenu();
@@ -627,13 +637,23 @@ namespace NightTrial
             if (menu.Kind == NightMenuKind.Trait || (menu.Kind == NightMenuKind.Pick && menu.Source.Kind == NightLootKind.Orb))
                 OpenMenu(new NightMenu(NightMenuKind.Reward) { Source = menu.Source });
             else if (menu.Kind == NightMenuKind.Discard)
-                OpenMenu(new NightMenu(NightMenuKind.Bag) { Slot = menu.Slot });
+                OpenMenu(new NightMenu(NightMenuKind.Bag) { Slot = menu.Slot, FromPause = menu.FromPause });
             else if (menu.Kind == NightMenuKind.Bag && menu.Moving)
             {
                 menu.Moving = false;
                 FocusMenu();
             }
+            else if (menu.Kind == NightMenuKind.Bag)
+                ReturnFromBag(menu);
             else if (menu.Kind != NightMenuKind.Result)
+                CloseMenu();
+        }
+
+        private void ReturnFromBag(NightMenu menu)
+        {
+            if (menu.FromPause)
+                OpenMenu(new NightMenu(NightMenuKind.Pause), NightMenuAction.OpenBag);
+            else
                 CloseMenu();
         }
 
@@ -683,7 +703,7 @@ namespace NightTrial
         internal int FocusSlot, Slot = -1;
         internal NightLoot Source;
         internal NightWeapon Weapon, Old;
-        internal bool Moving, Equip;
+        internal bool Moving, Equip, FromPause;
         internal NightTrait Trait;
 
         internal NightMenu(NightMenuKind kind) => Kind = kind;

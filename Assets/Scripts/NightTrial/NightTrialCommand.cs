@@ -2,7 +2,7 @@ using QFramework;
 
 namespace NightTrial
 {
-    internal enum NightControl { Start, Pause, Bag, Advance, Interact, LeftGroup, RightGroup, Help, CloseHelp, Sound, Buckler }
+    internal enum NightControl { Start, Pause, Bag, Advance, Interact, LeftGroup, RightGroup, Help, CloseHelp, Sound }
 
     internal sealed class NightTrialCommand : AbstractCommand
     {
@@ -46,7 +46,6 @@ namespace NightTrial
                 case NightControl.Interact: trial.Interact(); break;
                 case NightControl.LeftGroup: trial.CycleWeapon(0); break;
                 case NightControl.RightGroup: trial.CycleWeapon(1); break;
-                case NightControl.Buckler: trial.ToggleBuckler(); break;
                 case NightControl.Help: trial.SetHelp(!trial.HelpOpen); break;
                 case NightControl.CloseHelp: trial.SetHelp(false); break;
             }

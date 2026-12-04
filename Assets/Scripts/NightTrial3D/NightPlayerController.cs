@@ -17,6 +17,7 @@ namespace NightTrial.World3D
         public IArchitecture GetArchitecture() => GameArchitecture.Interface;
         internal bool IsReady => terrain && visualRenderer && pilgrimSurface && shadowTransform;
         internal Vector3 GrappleHand => _model.LeftHandWorld;
+        internal Vector3 GroundPosition { get; private set; }
 
         internal bool TryPointAtWorld(Camera camera, NightEnemyController enemy, Vector2 screenPosition,
             out NightPoint aim, out bool hoveringEnemy)
@@ -46,16 +47,18 @@ namespace NightTrial.World3D
 
             var player = run.Player;
             bool title = run.Phase == NightPhase.Title;
-            transform.position = terrain.LogicToWorld(title ? arena.PlayerSpawn : player.Position);
-            NightGroundVisuals.PlaceShadow(shadowTransform, terrain, transform.position);
-            if (player.Action.FlightHeight is { } height)
-                transform.position = terrain.ProjectileToWorld(player.Position, height);
+            GroundPosition = terrain.LogicToWorld(title ? arena.PlayerSpawn : player.Position);
+            NightGroundVisuals.PlaceShadow(shadowTransform, terrain, GroundPosition);
+            transform.position = player.FlightHeight is { } height
+                ? terrain.ProjectileToWorld(player.Position, height)
+                : GroundPosition;
 
             double angle = title ? NightPoint.Angle(arena.PlayerSpawn, arena.EnemySpawn) : player.Facing;
             if (player.ActionKind == NightActionKind.Art)
                 angle = player.Action.Angle;
             var facing = new Vector3((float)Math.Cos(angle), 0f, -(float)Math.Sin(angle));
-            var pose = _motion.Sample(run, settings, transform.position, facing, transform.lossyScale.x, clock);
+            var pose = _motion.Sample(run, settings, GroundPosition, facing, transform.lossyScale.x, clock,
+                transform.position.y - GroundPosition.y);
             var weapon = player.Action.Weapon ?? run.HeldWeapon;
             _model.Apply(pose, facing, player.Flash / 11f, player.Hp <= 0, weapon.Kind, run.Offhand);
         }

@@ -158,7 +158,7 @@ namespace NightTrial.World3D
         private NightActionKind _lastAction;
 
         internal NightPilgrimPose Sample(NightRun run, NightTrialSettings settings, Vector3 position, Vector3 facing,
-            float scale, float clock)
+            float scale, float clock, float airborneLift)
         {
             var player = run.Player;
             var kind = player.ActionKind;
@@ -219,6 +219,14 @@ namespace NightTrial.World3D
                     drink.ChestAngles = new Vector3(-5f, -7f, 10f);
                     return TimedPose(ready, drink, frame, player.Action.Duration);
                 default:
+                    if (airborneLift > 0f)
+                    {
+                        var jump = ready;
+                        jump.ChestAngles.x += 12f;
+                        jump.LeftFoot += new Vector3(0f, .24f, .15f);
+                        jump.RightFoot += new Vector3(0f, .16f, -.15f);
+                        return NightPilgrimPose.Blend(ready, jump, Ease(airborneLift / .3f));
+                    }
                     var idle = ready;
                     idle.Hips.y += .014f * Mathf.Sin((title ? clock : run.Frame / (float)NightGeometry.StepsPerSecond) * 3.1f);
                     return _strideWeight > .001f ? NightPilgrimPose.Blend(idle, Gait(ready), _strideWeight) : idle;

@@ -13,7 +13,7 @@ namespace NightTrial
             var player = actor as NightPlayer;
             Draw(canvas, actor.Position, actor.Facing, time, size, enemy != null, actor.Hp <= 0,
                 actor.Moving, actor.Flash > 0, false, player?.Action ?? default, settings,
-                enemy?.Mode ?? NightEnemyMode.Intro, enemy?.Frame ?? 0, enemy?.Reaction ?? default);
+                enemy?.Mode ?? NightEnemyMode.Intro, enemy?.Frame ?? 0, enemy?.Reaction ?? default, player?.FlightHeight ?? 0);
         }
 
         internal static void DrawTrail(NightCanvas canvas, NightTrail trail, double time, NightTrialSettings settings) =>
@@ -22,9 +22,9 @@ namespace NightTrial
 
         private static void Draw(NightCanvas canvas, NightPoint position, double facing, double time, double size, bool enemy,
             bool dead, bool moving, bool flash, bool trail, NightActionState action, NightTrialSettings settings,
-            NightEnemyMode enemyMode, int enemyFrame, NightReaction reaction)
+            NightEnemyMode enemyMode, int enemyFrame, NightReaction reaction, double height = 0)
         {
-            var at = Project(position);
+            var at = Project(position, height);
             int side = ProjectDirection(facing).X >= 0 ? 1 : -1;
             bool dodging = trail || action.Kind is NightActionKind.Dash or NightActionKind.Skill;
             double stride = moving ? Math.Sin(time * 19) * (enemy ? 5 : 7) : 0;

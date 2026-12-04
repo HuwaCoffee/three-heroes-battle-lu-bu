@@ -24,7 +24,7 @@ namespace NightTrial
         internal VisualElement WorldLabels { get; }
 
         internal NightInterface(VisualElement root, NightTrialSystem trial, NightTrialPresentation assets,
-            Action<NightControl> control, Action<NightInputAction> attack, Action<NightMenuAction, int> menu,
+            Action<NightControl> control, Action<NightMenuAction, int> menu,
             bool includeCanvasArena = true)
         {
             _root = root;
@@ -70,19 +70,6 @@ namespace NightTrial
             {
                 Arena = new NightArenaView(trial, assets);
                 root.Insert(0, Arena);
-                Arena.RegisterCallback<PointerMoveEvent>(evt =>
-                {
-                    if (Arena.TryStagePoint(evt.position, out var stage))
-                        _trial.SetPointer(stage);
-                });
-                Arena.RegisterCallback<PointerLeaveEvent>(_ => _trial.LeavePointer());
-                Arena.RegisterCallback<PointerDownEvent>(evt =>
-                {
-                    if (evt.button == 0)
-                        _trial.SetPointerLight(true);
-                    else if (evt.button == 1)
-                        attack(NightInputAction.Heavy);
-                });
             }
             else
             {
@@ -92,12 +79,6 @@ namespace NightTrial
                 WorldLabels.AddToClassList("full-screen");
                 root.Insert(0, WorldLabels);
             }
-            root.RegisterCallback<PointerUpEvent>(evt =>
-            {
-                if (evt.button == 0)
-                    _trial.SetPointerLight(false);
-            }, TrickleDown.TrickleDown);
-            root.RegisterCallback<PointerCancelEvent>(_ => _trial.SetPointerLight(false), TrickleDown.TrickleDown);
             root.RegisterCallback<KeyDownEvent>(TrapGameKeys, TrickleDown.TrickleDown);
             root.RegisterCallback<NavigationMoveEvent>(evt => evt.StopImmediatePropagation(), TrickleDown.TrickleDown);
             root.RegisterCallback<NavigationSubmitEvent>(evt =>
@@ -146,7 +127,7 @@ namespace NightTrial
             }
 
             _titleContent.Insert(_titleContent.IndexOf(_titleContent.Q("start")), roster);
-            _subtitle.text = "选一名角色进入街口。开局带齐三类武器，按 G / H 换手持。";
+            _subtitle.text = "选一名角色进入街口。开局带齐三类武器，滚轮或十字键左右切换手持武器。";
         }
 
         private void RefreshRoster(NightRole role)
@@ -175,15 +156,30 @@ namespace NightTrial
         internal void FocusMenuItem(int direction) => _dialog.Cycle(direction);
         internal void ActivateMenuItem() => _dialog.ActivateFocused();
 
+        internal bool TryPointAtArena(Vector2 screenPosition, out NightPoint point)
+        {
+            point = default;
+            var panel = _root.panel;
+            if (panel == null || Arena == null)
+                return false;
+            var panelPoint = ToPanelPoint(panel, screenPosition);
+            return panel.Pick(panelPoint) == Arena && Arena.TryStagePoint(panelPoint, out point);
+        }
+
         internal bool CanPointAtWorld(Vector2 screenPosition)
         {
             var panel = _root.panel;
             if (panel == null)
                 return false;
 
-            screenPosition.y = Screen.height - screenPosition.y;
-            var picked = panel.Pick(RuntimePanelUtils.ScreenToPanel(panel, screenPosition));
+            var picked = panel.Pick(ToPanelPoint(panel, screenPosition));
             return picked == null || (picked != _root && !_root.Contains(picked));
+        }
+
+        private static Vector2 ToPanelPoint(IPanel panel, Vector2 screenPosition)
+        {
+            screenPosition.y = Screen.height - screenPosition.y;
+            return RuntimePanelUtils.ScreenToPanel(panel, screenPosition);
         }
 
         private void Resize(float width, float height)
@@ -215,12 +211,7 @@ namespace NightTrial
         {
             if (evt.altKey || evt.ctrlKey || evt.commandKey)
                 return;
-            if (evt.keyCode == KeyCode.Tab)
-            {
-                if (_trial.MenuKind != NightMenuKind.Bag)
-                    return;
-            }
-            else if (_trial.HelpOpen && evt.keyCode is KeyCode.Return or KeyCode.KeypadEnter or KeyCode.Space)
+            if (_trial.HelpOpen && evt.keyCode is KeyCode.Return or KeyCode.KeypadEnter or KeyCode.Space)
                 return;
             else if (!NightInputRouter.IsGameKey(evt.keyCode))
                 return;

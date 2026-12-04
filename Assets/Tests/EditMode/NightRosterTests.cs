@@ -246,6 +246,61 @@ public sealed class NightRosterTests
         Assert.That(250 - Run.Enemy.Position.X, Is.EqualTo(distance).Within(2));
     }
 
+    [TestCase(NightInputAction.Light, NightActionKind.Slash)]
+    [TestCase(NightInputAction.Heavy, NightActionKind.Heavy)]
+    [TestCase(NightInputAction.Dash, NightActionKind.Dash)]
+    public void GroundGrappleCanBeInterruptedDuringTravel(NightInputAction input, NightActionKind nextAction)
+    {
+        StartGroundGrapple();
+
+        _trial.PushAction(input);
+        _trial.Step();
+
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(nextAction));
+    }
+
+    [Test]
+    public void JumpRaisesPlayerThenReturnsToTheGround()
+    {
+        Start(NightRole.Hunter, 10000, stationaryEnemy: true);
+
+        _trial.PushAction(NightInputAction.Jump);
+        Advance(8);
+        Assert.That(Run.Player.FlightHeight, Is.GreaterThan(0));
+
+        Advance(60);
+        Assert.That(Run.Player.FlightHeight, Is.Null);
+    }
+
+    [Test]
+    public void GrappleJumpCarriesTravelSpeedPastTheAnchorWithNoMoveInput()
+    {
+        StartGroundGrapple();
+        double previous = Run.Player.Position.X;
+        _trial.Step();
+        double takeoff = Run.Player.Position.X;
+
+        _trial.PushAction(NightInputAction.Jump);
+        Advance(2);
+
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.None));
+        Assert.That(Run.Player.FlightHeight, Is.GreaterThan(0));
+        Assert.That(Run.Player.Position.X - takeoff, Is.GreaterThanOrEqualTo((takeoff - previous) * .9));
+        Advance(60);
+        Assert.That(Run.Player.Position.X, Is.GreaterThan(180));
+        Assert.That(Run.Player.FlightHeight, Is.Null);
+    }
+
+    private void StartGroundGrapple()
+    {
+        Start(NightRole.Knight, 10000, stationaryEnemy: true);
+        _trial.PushAction(NightInputAction.Skill);
+        for (int i = 0; i < 60 && Run.Player.ActionKind != NightActionKind.GrapplePull; i++)
+            _trial.Step();
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.GrapplePull));
+        Advance(2);
+    }
+
     private void WaitForSweep()
     {
         for (int i = 0; i < 230; i++)

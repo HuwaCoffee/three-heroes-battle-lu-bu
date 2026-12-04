@@ -1,6 +1,7 @@
 using System;
 using QFramework;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace NightTrial
@@ -48,7 +49,7 @@ namespace NightTrial
             _trial.Initialize(settings);
             _trial.Feedback.ReduceMotion = PrefersReducedMotion();
             _soundSubscription = this.RegisterEvent<NightSoundEvent>(evt => Play(evt.Sound));
-            _view = new NightInterface(content, _trial, presentation, DispatchControl, DispatchAttack, DispatchMenu);
+            _view = new NightInterface(content, _trial, presentation, DispatchControl, DispatchMenu);
             _input = new NightInputRouter(_trial, _view, DispatchControl, DispatchAttack, DispatchMenu);
             _view.SetSound(_soundEnabled);
             _view.Refresh();
@@ -60,7 +61,7 @@ namespace NightTrial
         {
             if (_view == null)
                 return;
-            _input.Poll();
+            _input.Poll(PollArenaPointer());
             _accumulator += Math.Min(Time.unscaledDeltaTime, MaxFrameDelta);
             while (_accumulator >= StepDuration)
             {
@@ -69,6 +70,18 @@ namespace NightTrial
             }
             _view.Refresh();
             _view.Arena.Repaint(Time.unscaledTimeAsDouble - _firstFrameTime);
+        }
+
+        private bool PollArenaPointer()
+        {
+            var mouse = Mouse.current;
+            if (mouse != null && _view.TryPointAtArena(mouse.position.ReadValue(), out var point))
+            {
+                _trial.SetPointer(point);
+                return true;
+            }
+            _trial.LeavePointer();
+            return false;
         }
 
         private void OnDisable()

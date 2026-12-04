@@ -102,9 +102,7 @@ namespace NightTrial
                     break;
                 case NightMenuKind.Result: BuildResult(run); break;
                 case NightMenuKind.Pause:
-                    Title(_content, "已暂停");
-                    Actions(Control("继续", "primary", NightMenuAction.Continue),
-                        Control("重开试玩", "compact", NightMenuAction.Replay), Control("回标题", "compact", NightMenuAction.Home));
+                    BuildPause(run);
                     break;
             }
             _scroll.scrollOffset = scrollOffset;
@@ -116,6 +114,19 @@ namespace NightTrial
                 control.Element.Focus();
                 break;
             }
+        }
+
+        private void BuildPause(NightRun run)
+        {
+            Title(_content, "已暂停");
+            Actions(Control("继续", "primary", NightMenuAction.Continue),
+                Control("装备栏", "compact", NightMenuAction.OpenBag, enabled: run.Phase == NightPhase.Rest));
+            if (_trial.RosterEnabled)
+            {
+                string buckler = run.Offhand == NightOffhand.Buckler ? "卸下小圆盾" : "装备小圆盾";
+                Actions(Control(buckler, "compact", NightMenuAction.ToggleBuckler, enabled: _trial.CanToggleBuckler));
+            }
+            Actions(Control("重开试玩", "compact", NightMenuAction.Replay), Control("回标题", "compact", NightMenuAction.Home));
         }
 
         internal void Cycle(int step)

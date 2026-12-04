@@ -133,7 +133,7 @@ namespace NightTrial
         [SerializeField] private NightAttackSpec staffSlash = new(6, 1, 14, 16, 7, 290, .22, 2, 5, 0, 3, 2, .43, 3, 4);
         [Header("烟团扩散（60 步／秒）")]
         [SerializeField, Tooltip("左键普攻及冲刺追击。")] private NightSmokeSpec lightSmoke = new(54, 20, 48, .4f);
-        [SerializeField, Tooltip("右键重击。")] private NightSmokeSpec heavySmoke = new(108, 38, 116, .25f);
+        [SerializeField, Tooltip("法杖重击产生的烟团。")] private NightSmokeSpec heavySmoke = new(108, 38, 116, .25f);
 
         [Header("巡灯人（逻辑帧）")]
         [SerializeField, Min(1)] private int dashCooldown = 39;
@@ -150,6 +150,12 @@ namespace NightTrial
         [SerializeField, Min(1)] private int artSecondSlash = 36;
         [SerializeField, Min(1)] private int artDuration = 51;
         [SerializeField, Min(1)] private int drinkDuration = 42;
+
+        [Header("跳跃（60 步／秒，距离为场地逻辑单位）")]
+        [SerializeField, Min(1), Tooltip("平地起跳的顶点高度。")] private float jumpHeight = 50;
+        [SerializeField, Min(2), Tooltip("平地上从起跳到落地的逻辑步数。")] private int jumpDuration = 32;
+        [SerializeField, Range(0, 1), Tooltip("钩索跳脱钩后每步保留的水平速度比例。")]
+        private float grappleJumpVelocityRetention = .93f;
 
         [Header("骑士（60 步／秒，距离为场地逻辑单位）")]
         [SerializeField, Min(1)] private int parryStamina = 12;
@@ -184,6 +190,9 @@ namespace NightTrial
         [SerializeField, Min(1)] private int blastWeakenFrames = 240;
         [SerializeField, Range(0, 100)] private int blastWeakenPercent = 25;
 
+        internal double JumpGravity => 8 * Math.Max(1, (double)jumpHeight) / JumpDuration / JumpDuration;
+        internal int JumpDuration => Math.Max(2, jumpDuration);
+        internal double GrappleJumpVelocityRetention => Math.Clamp(grappleJumpVelocityRetention, 0, 1);
         internal int ParryStamina => parryStamina;
         internal int ParryStart => parryStart;
         internal int ParryFrames => parryFrames;

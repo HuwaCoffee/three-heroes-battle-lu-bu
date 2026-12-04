@@ -9,8 +9,8 @@ namespace NightTrial
     {
         private static readonly Key[] Keys =
         {
-            Key.W, Key.A, Key.S, Key.D, Key.E, Key.G, Key.H, Key.F, Key.R, Key.J, Key.K, Key.Q, Key.V, Key.B,
-            Key.Space, Key.Enter, Key.Escape, Key.UpArrow, Key.DownArrow, Key.LeftArrow, Key.RightArrow, Key.Tab
+            Key.W, Key.A, Key.S, Key.D, Key.F, Key.E, Key.R, Key.Q, Key.Digit1, Key.Space, Key.LeftShift,
+            Key.Enter, Key.Escape, Key.UpArrow, Key.DownArrow, Key.LeftArrow, Key.RightArrow
         };
 
         private readonly NightTrialSystem _trial;
@@ -19,7 +19,9 @@ namespace NightTrial
         private readonly Action<NightInputAction> _attack;
         private readonly Action<NightMenuAction, int> _menu;
         private readonly HashSet<Key> _down = new();
-        private int _inputRevision, _lastPadButtons;
+        private Gamepad _pad;
+        private int _inputRevision;
+        private bool _mouseLightHeld, _padArtHeld, _interactOnRelease;
 
         internal NightInputRouter(NightTrialSystem trial, NightInterface view, Action<NightControl> control,
             Action<NightInputAction> attack, Action<NightMenuAction, int> menu)
@@ -31,15 +33,15 @@ namespace NightTrial
             _menu = menu;
         }
 
-        internal void Poll()
+        internal void Poll(bool pointerOverArena)
         {
             SyncClearedInput();
-            var mouse = Mouse.current;
-            if (mouse != null && mouse.leftButton.wasReleasedThisFrame)
-                _trial.SetPointerLight(false);
-            PollKeyboard(Keyboard.current);
+            var keyboard = Keyboard.current;
+            PollKeyboard(keyboard);
             PollGamepad();
-            _trial.SetArtHeld(_down.Contains(Key.R) || (_lastPadButtons & (1 << 7)) != 0);
+            SyncClearedInput();
+            PollMouse(pointerOverArena, keyboard?.ctrlKey.isPressed ?? false);
+            _trial.SetArtHeld(_down.Contains(Key.R) || _padArtHeld);
         }
 
         private void PollKeyboard(Keyboard keyboard)
@@ -47,18 +49,19 @@ namespace NightTrial
             if (keyboard == null)
             {
                 _down.Clear();
-                _trial.SetKeyboard(default, false);
+                _trial.SetKeyboard(default);
                 return;
             }
 
-            bool modified = keyboard.altKey.isPressed || keyboard.ctrlKey.isPressed ||
-                            keyboard.leftMetaKey.isPressed || keyboard.rightMetaKey.isPressed;
+            bool systemModifier = keyboard.altKey.isPressed || keyboard.leftMetaKey.isPressed || keyboard.rightMetaKey.isPressed;
+            bool controlHeld = keyboard.ctrlKey.isPressed;
             foreach (var key in Keys)
             {
                 var button = keyboard[key];
-                if (button.wasPressedThisFrame && !modified)
+                bool movement = key is Key.W or Key.A or Key.S or Key.D;
+                if (button.wasPressedThisFrame && !systemModifier && (movement || !controlHeld))
                 {
-                    if (key is Key.W or Key.A or Key.S or Key.D or Key.J or Key.R)
+                    if (movement || key == Key.R)
                         _down.Add(key);
                     Press(key);
                     SyncClearedInput();
@@ -66,10 +69,11 @@ namespace NightTrial
                 if (!button.isPressed)
                     _down.Remove(key);
             }
-            _trial.SetKeyboard(new NightPoint(Axis(Key.D, Key.A), Axis(Key.S, Key.W)), _down.Contains(Key.J));
+            _trial.SetKeyboard(new NightPoint(Axis(Key.D, Key.A), Axis(Key.S, Key.W)));
         }
 
-        private int Axis(Key positive, Key negative) => (_down.Contains(positive) ? 1 : 0) - (_down.Contains(negative) ? 1 : 0);
+        private int Axis(Key positive, Key negative) =>
+            (_down.Contains(positive) ? 1 : 0) - (_down.Contains(negative) ? 1 : 0);
 
         private void SyncClearedInput()
         {
@@ -77,48 +81,129 @@ namespace NightTrial
                 return;
             _inputRevision = _trial.InputRevision;
             _down.Clear();
+            _interactOnRelease = _padArtHeld = _mouseLightHeld = false;
+        }
+
+        private void PollMouse(bool pointerOverArena, bool controlHeld)
+        {
+            var mouse = Mouse.current;
+            if (mouse == null || !_trial.InPlay || _trial.HelpOpen || _trial.MenuKind != NightMenuKind.None)
+            {
+                ClearMouseLight();
+                return;
+            }
+
+            if (!pointerOverArena || !mouse.leftButton.isPressed)
+                ClearMouseLight();
+            else if (mouse.leftButton.wasPressedThisFrame)
+            {
+                ClearMouseLight();
+                if (controlHeld)
+                    _attack(NightInputAction.Heavy);
+                else
+                {
+                    _mouseLightHeld = true;
+                    _trial.SetPointerLight(true);
+                }
+            }
+            float scroll = mouse.scroll.y.ReadValue();
+            if (!controlHeld && scroll != 0f)
+                _control(scroll < 0f ? NightControl.LeftGroup : NightControl.RightGroup);
+        }
+
+        private void ClearMouseLight()
+        {
+            if (!_mouseLightHeld)
+                return;
+            _mouseLightHeld = false;
+            _trial.SetPointerLight(false);
         }
 
         private void PollGamepad()
         {
             var pads = Gamepad.all;
-            if (pads.Count == 0)
+            var pad = pads.Count > 0 ? pads[0] : null;
+            if (_pad != pad)
+            {
+                _pad = pad;
+                _interactOnRelease = _padArtHeld = false;
+            }
+            if (pad == null)
             {
                 _trial.SetSticks(default, default);
-                _lastPadButtons = 0;
                 return;
             }
-            var pad = pads[0];
+
             var move = new NightPoint(DeadZone(pad.leftStick.x.ReadUnprocessedValue()), -DeadZone(pad.leftStick.y.ReadUnprocessedValue()));
             var aim = new NightPoint(DeadZone(pad.rightStick.x.ReadUnprocessedValue()), -DeadZone(pad.rightStick.y.ReadUnprocessedValue()));
             _trial.SetSticks(move, aim);
+            _padArtHeld &= pad.rightTrigger.isPressed;
 
-            int mask = Bit(pad.buttonSouth.isPressed, 0) | Bit(pad.buttonEast.isPressed, 1) |
-                       Bit(pad.buttonWest.isPressed, 2) | Bit(pad.buttonNorth.isPressed, 3) |
-                       Bit(pad.leftShoulder.isPressed, 4) | Bit(pad.rightShoulder.isPressed, 5) |
-                       Bit(pad.leftTrigger.isPressed, 6) |
-                       Bit(pad.rightTrigger.isPressed, 7) | Bit(pad.selectButton.isPressed, 8) |
-                       Bit(pad.startButton.isPressed, 9) | Bit(pad.dpad.up.isPressed, 12) |
-                       Bit(pad.dpad.down.isPressed, 13) | Bit(pad.dpad.left.isPressed, 14) | Bit(pad.dpad.right.isPressed, 15);
-            int pressed = mask & ~_lastPadButtons;
-            _lastPadButtons = mask;
-            bool dialog = _trial.MenuKind != NightMenuKind.None;
+            if (pad.startButton.wasPressedThisFrame)
+            {
+                Press(Key.Escape);
+                return;
+            }
+            if (_trial.HelpOpen || !_trial.InPlay || _trial.MenuKind != NightMenuKind.None)
+            {
+                _interactOnRelease = false;
+                PollGamepadMenu(pad);
+                return;
+            }
 
-            if ((pressed & (1 << 0)) != 0) Press(Key.E);
-            if ((pressed & (1 << 1)) != 0) Press(dialog ? Key.Escape : Key.Space);
-            if ((pressed & (1 << 2)) != 0) Press(Key.J);
-            if ((pressed & (1 << 3)) != 0) Press(Key.K);
-            if ((pressed & (1 << 4)) != 0) Press(Key.Q);
-            if ((pressed & (1 << 5)) != 0) Press(Key.F);
-            if ((pressed & (1 << 6)) != 0) Press(Key.V);
-            if ((pressed & (1 << 7)) != 0) Press(Key.R);
-            if ((pressed & (1 << 8)) != 0) Press(Key.Tab);
-            if ((pressed & (1 << 9)) != 0) Press(Key.Escape);
-            if ((pressed & (1 << 12)) != 0) Press(Key.UpArrow);
-            if ((pressed & (1 << 13)) != 0) Press(Key.DownArrow);
-            bool choosingRole = _trial.State.Phase == NightPhase.Title && _trial.RosterEnabled;
-            if ((pressed & (1 << 14)) != 0) Press(dialog || choosingRole ? Key.LeftArrow : Key.G);
-            if ((pressed & (1 << 15)) != 0) Press(dialog || choosingRole ? Key.RightArrow : Key.H);
+            bool modifier = pad.buttonNorth.isPressed;
+            if (pad.buttonNorth.wasPressedThisFrame)
+                _interactOnRelease = true;
+            if (pad.leftTrigger.wasPressedThisFrame)
+            {
+                if (modifier)
+                    _interactOnRelease = false;
+                _attack(modifier ? NightInputAction.Skill : NightInputAction.Parry);
+            }
+            if (pad.rightTrigger.wasPressedThisFrame)
+            {
+                if (modifier)
+                {
+                    _interactOnRelease = false;
+                    _padArtHeld = true;
+                }
+                _attack(modifier ? NightInputAction.Art : NightInputAction.Heavy);
+            }
+            if (pad.buttonSouth.wasPressedThisFrame)
+                _attack(NightInputAction.Jump);
+            if (pad.buttonEast.wasPressedThisFrame)
+                _attack(NightInputAction.Dash);
+            if (pad.buttonWest.wasPressedThisFrame)
+                _attack(NightInputAction.Drink);
+            if (!modifier)
+            {
+                if (pad.rightShoulder.wasPressedThisFrame)
+                    _attack(NightInputAction.Light);
+                if (pad.dpad.left.wasPressedThisFrame)
+                    _control(NightControl.LeftGroup);
+                if (pad.dpad.right.wasPressedThisFrame)
+                    _control(NightControl.RightGroup);
+            }
+            if (_interactOnRelease && pad.buttonNorth.wasReleasedThisFrame)
+            {
+                _interactOnRelease = false;
+                _control(NightControl.Interact);
+            }
+        }
+
+        private void PollGamepadMenu(Gamepad pad)
+        {
+            if (pad.buttonEast.wasPressedThisFrame)
+            {
+                Press(Key.Escape);
+                return;
+            }
+
+            if (pad.dpad.up.wasPressedThisFrame) Press(Key.UpArrow);
+            if (pad.dpad.down.wasPressedThisFrame) Press(Key.DownArrow);
+            if (pad.dpad.left.wasPressedThisFrame) Press(Key.LeftArrow);
+            if (pad.dpad.right.wasPressedThisFrame) Press(Key.RightArrow);
+            if (pad.buttonSouth.wasPressedThisFrame) Press(Key.Enter);
         }
 
         private void Press(Key key)
@@ -146,7 +231,6 @@ namespace NightTrial
                 switch (key)
                 {
                     case Key.Escape: _menu(NightMenuAction.Back, -1); break;
-                    case Key.Tab when _trial.MenuKind == NightMenuKind.Bag: _control(NightControl.Bag); break;
                     case Key.LeftArrow:
                     case Key.UpArrow: _view.FocusMenuItem(-1); break;
                     case Key.RightArrow:
@@ -161,30 +245,23 @@ namespace NightTrial
 
             switch (key)
             {
-                case Key.J: _attack(NightInputAction.Light); break;
-                case Key.K: _attack(NightInputAction.Heavy); break;
+                case Key.LeftShift: _attack(NightInputAction.Jump); break;
                 case Key.Space: _attack(NightInputAction.Dash); break;
-                case Key.F: _attack(NightInputAction.Skill); break;
+                case Key.E: _attack(NightInputAction.Skill); break;
                 case Key.R: _attack(NightInputAction.Art); break;
-                case Key.V: _attack(NightInputAction.Parry); break;
-                case Key.B: _control(NightControl.Buckler); break;
-                case Key.Q: _attack(NightInputAction.Drink); break;
-                case Key.G: _control(NightControl.LeftGroup); break;
-                case Key.H: _control(NightControl.RightGroup); break;
-                case Key.E: _control(NightControl.Interact); break;
-                case Key.Tab: _control(NightControl.Bag); break;
+                case Key.Q: _attack(NightInputAction.Parry); break;
+                case Key.Digit1: _attack(NightInputAction.Drink); break;
+                case Key.F: _control(NightControl.Interact); break;
                 case Key.Escape: _control(NightControl.Pause); break;
             }
         }
 
         internal static bool IsGameKey(KeyCode key) => key is KeyCode.W or KeyCode.A or KeyCode.S or KeyCode.D
-            or KeyCode.E or KeyCode.G or KeyCode.H or KeyCode.F or KeyCode.R or KeyCode.J or KeyCode.K or KeyCode.Q
-            or KeyCode.V or KeyCode.B
+            or KeyCode.E or KeyCode.F or KeyCode.R or KeyCode.Q or KeyCode.Alpha1 or KeyCode.LeftShift
             or KeyCode.Space or KeyCode.Return or KeyCode.Escape
-            or KeyCode.UpArrow or KeyCode.DownArrow or KeyCode.LeftArrow or KeyCode.RightArrow or KeyCode.Tab;
+            or KeyCode.UpArrow or KeyCode.DownArrow or KeyCode.LeftArrow or KeyCode.RightArrow;
 
-        private static bool IsSubmit(Key key) => key is Key.Enter or Key.E or Key.Space;
-        private static int Bit(bool pressed, int index) => pressed ? 1 << index : 0;
+        private static bool IsSubmit(Key key) => key is Key.Enter or Key.F;
         private static float DeadZone(float value) => Math.Abs(value) > .18f ? value : 0;
     }
 }
