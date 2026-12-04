@@ -10,14 +10,14 @@ namespace NightTrial
         private readonly NightTrialSystem _trial;
         private readonly VisualElement _hud, _title, _pause, _boss, _nearby, _bag, _next, _heldTier;
         private readonly VisualElement _health, _dash, _skill, _art, _bossHealth, _poise;
-        private readonly Label _hpText, _medicine, _roundTitle, _bossStatus, _banner, _toast, _nearbyLabel, _nearbyDetail, _heldName, _heldAffixes;
+        private readonly Label _medicine, _roundTitle, _bossStatus, _banner, _toast, _nearbyLabel, _nearbyDetail, _heldName, _heldAffixes;
         private readonly Button _nearbyAction;
         private readonly VisualElement[] _sparks = new VisualElement[NightRun.MaxFire];
         private readonly VisualElement[] _pips = new VisualElement[NightRun.RoundCount];
         private readonly VisualElement[] _slots = new VisualElement[NightRun.SlotCount];
         private readonly NightWeapon[] _lastSlots = new NightWeapon[NightRun.SlotCount];
         private readonly VisualElement _resources, _stamina, _fp;
-        private readonly Label _staminaValue, _fpValue;
+        private readonly VisualElement _staminaTrack, _fpTrack;
         private readonly Label _playerName, _skillName, _artName, _offhandStatus, _lastStandStatus;
         private int _lastStamina, _lastFp;
         private NightRun _currentRun;
@@ -45,8 +45,8 @@ namespace NightTrial
             _resources = root.Q("combat-resources");
             _stamina = root.Q("stamina-fill");
             _fp = root.Q("fp-fill");
-            _staminaValue = root.Q<Label>("stamina-value");
-            _fpValue = root.Q<Label>("fp-value");
+            _staminaTrack = root.Q("stamina-track");
+            _fpTrack = root.Q("fp-track");
             _playerName = root.Q<Label>("player-name");
             _skillName = root.Q<Label>("skill-name");
             _artName = root.Q<Label>("art-name");
@@ -59,7 +59,6 @@ namespace NightTrial
             _poise = root.Q("poise-fill");
             _health.style.backgroundImage = assets.PlayerHealth;
             _bossHealth.style.backgroundImage = assets.BossHealth;
-            _hpText = root.Q<Label>("hp-text");
             _medicine = root.Q<Label>("medicine");
             _roundTitle = root.Q<Label>("round-title");
             _bossStatus = root.Q<Label>("boss-status");
@@ -112,13 +111,13 @@ namespace NightTrial
                 _playerName.text = run.RosterEnabled ? NightRoster.Name(run.Role) : "巡灯人";
                 _skillName.text = run.RosterEnabled ? NightRoster.SkillName(run.Role) : "回灯步";
                 _artName.text = run.RosterEnabled ? NightRoster.ArtName(run.Role) : "断街";
-                Show(_offhandStatus, run.RosterEnabled);
                 Show(_lastStandStatus, knight);
             }
             if (reset || _offhand != run.Offhand)
             {
                 _offhand = run.Offhand;
-                _offhandStatus.text = _offhand == NightOffhand.Buckler ? "小圆盾 · Q 弹反" : "小圆盾 · 在主菜单装备";
+                Show(_offhandStatus, run.RosterEnabled && _offhand == NightOffhand.Buckler);
+                _offhandStatus.text = "小圆盾 · Q 弹反";
             }
             if (knight && (reset || _lastStandUsed != run.LastStandUsed))
             {
@@ -129,7 +128,6 @@ namespace NightTrial
             {
                 _hp = p.Hp;
                 _maxHp = run.Stats.Hp;
-                _hpText.text = $"{_hp} / {_maxHp}";
                 Fill(_health, (float)_hp / _maxHp);
             }
             if (run.RosterEnabled)
@@ -138,16 +136,14 @@ namespace NightTrial
                 {
                     _lastStamina = p.Stamina;
                     Fill(_stamina, (float)p.Stamina / run.Attributes.MaxStamina);
-                    _staminaValue.text = $"{p.Stamina} / {run.Attributes.MaxStamina}";
                 }
                 if (reset || _lastFp != p.Fp)
                 {
                     _lastFp = p.Fp;
                     Fill(_fp, (float)p.Fp / run.Attributes.MaxFp);
-                    _fpValue.text = $"{p.Fp} / {run.Attributes.MaxFp}";
                 }
-                _staminaValue.EnableInClassList("insufficient", p.StaminaWarning > 0);
-                _fpValue.EnableInClassList("insufficient", p.FpWarning > 0);
+                _staminaTrack.EnableInClassList("insufficient", p.StaminaWarning > 0);
+                _fpTrack.EnableInClassList("insufficient", p.FpWarning > 0);
             }
             if (reset || _round != run.Round)
             {

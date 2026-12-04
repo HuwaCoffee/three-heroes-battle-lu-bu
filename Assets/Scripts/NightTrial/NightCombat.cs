@@ -130,12 +130,12 @@ namespace NightTrial
             if (_run.Role == NightRole.Knight && _input.Has(NightInputAction.Skill) && player.SkillCooldown == 0 &&
                 !player.Air.Height.HasValue && BeginGrapple())
                 return;
+            if (_run.RosterEnabled && _run.Role != NightRole.Knight && _input.Has(NightInputAction.Skill) &&
+                player.SkillCooldown == 0 && BeginRoleSkill())
+                return;
 
             if (_run.Phase == NightPhase.Fight)
             {
-                if (_run.RosterEnabled && _run.Role != NightRole.Knight && _input.Has(NightInputAction.Skill) &&
-                    player.SkillCooldown == 0 && BeginRoleSkill())
-                    return;
                 if (!_run.RosterEnabled && _input.Has(NightInputAction.Skill) && player.SkillCooldown == 0 &&
                     Spend(0, _run.Attributes.Balance.skillFp))
                 {
@@ -162,7 +162,9 @@ namespace NightTrial
                 }
             }
 
-            if (_input.Has(NightInputAction.Drink) && player.Medicine > 0 && player.Hp < _run.Stats.Hp)
+            bool needsHealth = player.Hp < _run.Stats.Hp;
+            bool needsMana = _run.RosterEnabled && player.Fp < _run.Attributes.MaxFp;
+            if (_input.Has(NightInputAction.Drink) && player.Medicine > 0 && (needsHealth || needsMana))
             {
                 player.Action = new NightActionState { Kind = NightActionKind.Drink, Duration = _settings.DrinkDuration };
                 _input.Consume(NightInputAction.Drink);
@@ -184,6 +186,9 @@ namespace NightTrial
             ref var action = ref player.Action;
             if ((action.Kind is NightActionKind.Grapple or NightActionKind.GrappleLatch or NightActionKind.GrapplePull) &&
                 TryCancelGrapple(action))
+                return;
+            if (action.Kind == NightActionKind.BardConcert && action.Frame >= 12 &&
+                _input.Has(NightInputAction.Dash) && TryBeginDash(_input.Move))
                 return;
 
             var attack = _settings.Attack(action.Kind, action.Weapon?.Kind ?? NightWeaponKind.Greatsword);
@@ -224,11 +229,7 @@ namespace NightTrial
                     ArtStrike(player, ref action, .20);
             }
             if (action.Kind == NightActionKind.Drink && action.Frame == action.Duration)
-            {
-                player.Medicine--;
-                Heal(_run.Stats.Hp * .35);
-                _feedback.Play(NightSound.Heal);
-            }
+                FinishDrink(player);
             if (action.Frame >= action.Duration)
                 player.Action = default;
         }
@@ -279,7 +280,8 @@ namespace NightTrial
             player.Facing = Aim();
             player.Action = new NightActionState
             {
-                Kind = kind, Windup = windup, Angle = player.Facing, DashGuard = -1, Stats = _run.Stats, Weapon = weapon
+                Kind = kind, Windup = windup, Angle = player.Facing, DashGuard = -1, Stats = _run.Stats, Weapon = weapon,
+                StaffReverse = player.NextStaffReverse
             };
             _input.Consume(kind == NightActionKind.Heavy ? NightInputAction.Heavy : NightInputAction.Light);
             player.Moving = false;
@@ -335,6 +337,8 @@ namespace NightTrial
         {
             bool heavy = action.Kind == NightActionKind.Heavy;
             bool slash = action.Kind == NightActionKind.Slash;
+            if (NightRoster.IsStaff(action.Weapon.Kind))
+                player.NextStaffReverse = !action.StaffReverse;
             action.Fire = heavy && player.Fire > 0;
             if (action.Fire)
             {
@@ -364,7 +368,8 @@ namespace NightTrial
                 {
                     Position = player.Position, Direction = NightPoint.Unit(action.Angle),
                     Height = (player.FlightHeight ?? ArenaSpace.GroundHeight(player.Position)) + 42,
-                    Distance = attack.Reach, Attack = action, Spec = attack, Element = action.Weapon.Element
+                    Distance = heavy ? _settings.StaffBoltHeavyReach : attack.Reach + _settings.StaffBoltLightExtraReach,
+                    Attack = action, Spec = attack, Element = action.Weapon.Element
                 });
                 _feedback.Ring(player.Position, 30, ElementColor(action.Weapon.Element), 2, 12);
             }
@@ -439,6 +444,9 @@ namespace NightTrial
             if (action.Fire)
                 ClearWeaponBullets(player.Position, action, attack);
             if (action.Hit || enemy == null || !SectorHit(player.Position, enemy.Position, attack.Reach, action.Angle, attack.HalfArc))
+                return;
+            if (_run.RosterEnabled && !CanReachProjectileTarget(player.Position, enemy.Position,
+                (player.FlightHeight ?? ArenaSpace.GroundHeight(player.Position)) + 32))
                 return;
 
             action.Hit = true;
@@ -800,6 +808,23 @@ namespace NightTrial
                 _run.FirstRestUsed = true;
                 Heal(10);
             }
+        }
+
+        private void FinishDrink(NightPlayer player)
+        {
+            player.Medicine--;
+            Heal(_run.Stats.Hp * (_settings.DrinkHpPercent / 100.0));
+            if (_run.RosterEnabled)
+            {
+                int max = _run.Attributes.MaxFp;
+                int recovered = Math.Min(max - player.Fp, Round(max * (_settings.DrinkFpPercent / 100.0)));
+                if (recovered > 0)
+                {
+                    player.Fp += recovered;
+                    _feedback.Toast($"蓝量 +{recovered}");
+                }
+            }
+            _feedback.Play(NightSound.Heal);
         }
 
         private void Heal(double amount)

@@ -199,6 +199,19 @@ namespace NightTrial
                 return;
             }
 
+            if (_trial.MenuKind == NightMenuKind.Bag && !_trial.HelpOpen)
+            {
+                if (pad.leftShoulder.wasPressedThisFrame)
+                {
+                    _menu(NightMenuAction.BagEquipment, -1);
+                    return;
+                }
+                if (pad.rightShoulder.wasPressedThisFrame)
+                {
+                    _menu(NightMenuAction.BagStatus, -1);
+                    return;
+                }
+            }
             if (pad.dpad.up.wasPressedThisFrame) Press(Key.UpArrow);
             if (pad.dpad.down.wasPressedThisFrame) Press(Key.DownArrow);
             if (pad.dpad.left.wasPressedThisFrame) Press(Key.LeftArrow);

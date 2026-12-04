@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Reflection;
 using NightTrial;
@@ -226,8 +227,8 @@ public sealed class NightRosterTests
 
     [TestCase(150, 0)]
     [TestCase(250, 18)]
-    [TestCase(800, 18)]
-    [TestCase(851, 0)]
+    [TestCase(750, 18)]
+    [TestCase(751, 0)]
     public void KnightHookOnlyDamagesAnEnemyWithinItsCastRange(int distance, int damage)
     {
         Start(NightRole.Knight, distance, stationaryEnemy: true);
@@ -261,6 +262,47 @@ public sealed class NightRosterTests
         _trial.Step();
 
         Assert.That(Run.Player.ActionKind, Is.EqualTo(nextAction));
+    }
+
+    [TestCase(NightRole.Hunter, NightActionKind.HunterRush)]
+    [TestCase(NightRole.Bard, NightActionKind.RoleCast)]
+    [TestCase(NightRole.SmokeMage, NightActionKind.RoleCast)]
+    [TestCase(NightRole.Knight, NightActionKind.Grapple)]
+    [TestCase(NightRole.Rogue, NightActionKind.None)]
+    public void OnlyTheTargetRequiredSkillNeedsCombat(NightRole role, NightActionKind expected)
+    {
+        Start(role, 250, stationaryEnemy: true);
+        typeof(NightActor).GetProperty(nameof(NightActor.Hp)).SetValue(Run.Enemy, 0);
+        _trial.Step();
+        Assert.That(Run.Phase, Is.EqualTo(NightPhase.Rest));
+        int fp = Run.Player.Fp;
+        _trial.SetSticks(default, new NightPoint(1, 0));
+        _trial.PushAction(NightInputAction.Skill);
+        _trial.Step();
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(expected));
+        Assert.That(Run.Player.Fp, Is.EqualTo(fp));
+    }
+
+    [TestCase(NightRole.Knight, 60, 50)]
+    [TestCase(NightRole.SmokeMage, 0, 30)]
+    [TestCase(NightRole.Bard, 5, 3)]
+    [TestCase(NightRole.Hunter, 0, 0)]
+    public void MedicineRestoresHealthAndManaFromTheirMaximums(NightRole role, int missingHp, int missingFp)
+    {
+        Start(role, 10000, stationaryEnemy: true);
+        int maxHp = Run.Player.Hp;
+        int maxFp = Run.Player.Fp;
+        int medicine = Run.Player.Medicine;
+        typeof(NightActor).GetProperty(nameof(NightActor.Hp)).SetValue(Run.Player, maxHp - missingHp);
+        typeof(NightPlayer).GetProperty(nameof(NightPlayer.Fp)).SetValue(Run.Player, maxFp - missingFp);
+        _trial.PushAction(NightInputAction.Drink);
+        Advance(42);
+        Assert.That(Run.Player.Medicine, Is.EqualTo(medicine));
+        Assert.That(Run.Player.Fp, Is.EqualTo(maxFp - missingFp));
+        _trial.Step();
+        Assert.That(Run.Player.Hp, Is.EqualTo(maxHp - Math.Max(0, missingHp - (int)Math.Floor(maxHp * .35 + .5))));
+        Assert.That(Run.Player.Fp, Is.EqualTo(maxFp - Math.Max(0, missingFp - (int)Math.Floor(maxFp * .20 + .5))));
+        Assert.That(Run.Player.Medicine, Is.EqualTo(medicine - (missingHp + missingFp > 0 ? 1 : 0)));
     }
 
     [Test]
@@ -442,6 +484,22 @@ public sealed class NightRosterTests
     }
 
     [Test]
+    public void BardCanRepositionDuringConcertAndDodgeOutOfIt()
+    {
+        Start(NightRole.Bard, 10000, stationaryEnemy: true);
+        FillArt();
+        _trial.SetSticks(new NightPoint(1, 0), default);
+        _trial.PushAction(NightInputAction.Art);
+        Advance(14);
+
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.BardConcert));
+        Assert.That(Run.Player.Position.X, Is.EqualTo(13 * 4.25 * 1.10 * .55).Within(.01));
+        _trial.PushAction(NightInputAction.Dash);
+        _trial.Step();
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.Dash));
+    }
+
+    [Test]
     public void InstrumentLightCostsManaAndHitsBehindThePlayer()
     {
         Start(NightRole.Bard, -79, stationaryEnemy: true);
@@ -476,6 +534,67 @@ public sealed class NightRosterTests
         Assert.That(Run.Enemy.Hp, Is.EqualTo(enemyHp));
         Advance(480);
         Assert.That(ReadRoleEffect("Summon"), Is.Null);
+    }
+
+    [TestCase(0, false, true)]
+    [TestCase(10, false, false)]
+    [TestCase(0, true, false)]
+    public void MageFieldStaysInRangeAfterGroundSnapAndRejectsBlockedCasts(int groundSnap, bool blocked, bool cast)
+    {
+        Start(NightRole.SmokeMage, 10000, stationaryEnemy: true, groundSnap: groundSnap, blocked: blocked);
+        _trial.SetSticks(default, default);
+        _trial.SetWorldPointer(new NightPoint(500, 0), false);
+        int fp = Run.Player.Fp;
+        _trial.PushAction(NightInputAction.Skill);
+        _trial.Step();
+
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(cast ? NightActionKind.RoleCast : NightActionKind.None));
+        Assert.That(Run.Player.Fp < fp, Is.EqualTo(cast));
+    }
+
+    [TestCase(NightInputAction.Light, false)]
+    [TestCase(NightInputAction.Heavy, true)]
+    public void OrdinaryStaffHeavyCoversMoreWidthThanALightBolt(NightInputAction attack, bool hits)
+    {
+        Start(NightRole.SmokeMage, 240, 35, stationaryEnemy: true);
+        _trial.PushAction(attack);
+        Advance(45);
+        Assert.That(Run.Enemy.Hp < NightEnemy.MaxHp, Is.EqualTo(hits));
+    }
+
+    [TestCase(NightInputAction.Light, 370)]
+    [TestCase(NightInputAction.Heavy, 375)]
+    public void MagicBoltsReachTheExtendedRange(NightInputAction attack, int distance)
+    {
+        Start(NightRole.SmokeMage, distance, stationaryEnemy: true);
+        _trial.PushAction(attack);
+        Advance(50);
+        Assert.That(Run.Enemy.Hp, Is.LessThan(NightEnemy.MaxHp));
+    }
+
+    [Test]
+    public void StaffSwingsAlternateAfterTheLongerComboInterval()
+    {
+        Start(NightRole.SmokeMage, 10000, stationaryEnemy: true);
+        _trial.PushAction(NightInputAction.Light);
+        _trial.Step();
+        Assert.That(StaffReverse(), Is.False);
+        for (int i = 0; i < 19; i++)
+        {
+            _trial.PushAction(NightInputAction.Light);
+            _trial.Step();
+        }
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.Light1));
+        _trial.Step();
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.Light2));
+        Assert.That(StaffReverse(), Is.True);
+
+        bool StaffReverse()
+        {
+            const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+            var action = typeof(NightPlayer).GetField("Action", fields).GetValue(Run.Player);
+            return (bool)action.GetType().GetField("StaffReverse", fields).GetValue(action);
+        }
     }
 
     [Test]
@@ -540,6 +659,18 @@ public sealed class NightRosterTests
         Assert.That(traps.Count, Is.EqualTo(3));
     }
 
+    [Test]
+    public void HunterCanPlaceATrapAheadWithTheAimStick()
+    {
+        Start(NightRole.Hunter, 160, stationaryEnemy: true);
+        FillArt();
+        _trial.PushAction(NightInputAction.Art);
+        Advance(15);
+
+        Assert.That(Run.Enemy.Hp, Is.LessThan(NightEnemy.MaxHp));
+        Assert.That((int)ReadRoleEffect("TrapsLeft"), Is.EqualTo(3));
+    }
+
     private void FillArt() => typeof(NightPlayer).GetProperty(nameof(NightPlayer.Energy)).SetValue(Run.Player, NightRun.MaxEnergy);
 
     private object ReadRoleEffect(string name)
@@ -556,10 +687,11 @@ public sealed class NightRosterTests
         Assert.That(Run.HeldWeapon.Kind, Is.EqualTo(NightWeaponKind.SmokeStaff));
     }
 
-    private void Start(NightRole role, int distance = 77, int offset = 0, bool stationaryEnemy = false)
+    private void Start(NightRole role, int distance = 77, int offset = 0, bool stationaryEnemy = false,
+        int groundSnap = 0, bool blocked = false)
     {
         _trial.SelectRole(role);
-        _trial.SetArenaSpace(new TestArena(distance, offset, stationaryEnemy));
+        _trial.SetArenaSpace(new TestArena(distance, offset, stationaryEnemy, groundSnap, blocked));
         _trial.BeginRun(1634);
         _trial.SetSticks(default, new NightPoint(1, 0));
     }
@@ -570,19 +702,23 @@ public sealed class NightRosterTests
         public NightPoint EnemySpawn { get; }
         public NightPoint GatePosition => default;
         private readonly bool _stationaryEnemy;
+        private readonly int _groundSnap;
+        private readonly bool _blocked;
 
-        internal TestArena(int distance, int offset, bool stationaryEnemy)
+        internal TestArena(int distance, int offset, bool stationaryEnemy, int groundSnap, bool blocked)
         {
             EnemySpawn = new NightPoint(distance, offset);
             _stationaryEnemy = stationaryEnemy;
+            _groundSnap = groundSnap;
+            _blocked = blocked;
         }
 
         public NightPoint ResolveMove(NightPoint from, NightPoint delta) =>
             _stationaryEnemy && from.X == EnemySpawn.X && from.Y == EnemySpawn.Y ? from : from + delta;
-        public NightPoint ClampDropPosition(NightPoint preferred) => preferred;
+        public NightPoint ClampDropPosition(NightPoint preferred) => preferred + new NightPoint(_groundSnap, 0);
         public bool IsBulletInside(NightPoint position) => true;
         public double GroundHeight(NightPoint position) => 0;
-        public bool IsProjectilePathClear(NightPoint from, NightPoint to, double height) => true;
+        public bool IsProjectilePathClear(NightPoint from, NightPoint to, double height) => !_blocked;
         public bool TryGrappleGround(NightPoint from, NightPoint direction, double min, double max, out NightPoint target, double? preferred = null)
         {
             target = from + direction * min;

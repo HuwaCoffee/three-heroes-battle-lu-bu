@@ -22,6 +22,21 @@ namespace NightTrial.World3D
         private void DrawRoleEffects(NightRun run, NightTrialSettings settings)
         {
             var effects = run.RoleEffects;
+            var player = run.Player;
+            var action = player.Action;
+            if (action.Kind is NightActionKind.Grapple or NightActionKind.GrappleLatch or NightActionKind.GrapplePull &&
+                !action.HookEnemy)
+                DrawRoleCircle(action.Target, 27, 0xd2e3ecff, .78f);
+            if (action.Kind == NightActionKind.RoleCast && run.Role == NightRole.SmokeMage && action.Frame < action.Windup)
+            {
+                double radius = action.FollowUp ? (action.Element == NightElement.Poison ? settings.MagePoisonRadius : 35)
+                    : settings.MageFieldRadius;
+                DrawRoleCircle(action.Target, radius, NightCombat.ElementColor(action.Element), .75f);
+            }
+            if (action.Kind == NightActionKind.RogueShadow && action.Frame < action.Windup)
+                DrawRoleCircle(action.Target, 26, 0xc1afe7ff, .74f);
+            if (action.Kind == NightActionKind.RogueBarrage && action.Frame < 7)
+                DrawRoleCircle(action.Target, settings.RogueBarrageRadius, 0xc1afe7ff, .8f);
             if (run.Player.ActionKind == NightActionKind.BardConcert)
             {
                 DrawRoleCircle(run.Player.Position, settings.ConcertRadius, 0xe7b975ff, .38f);
@@ -33,8 +48,8 @@ namespace NightTrial.World3D
             {
                 var field = effects.Field;
                 uint color = NightCombat.ElementColor(field.Element);
-                DrawRoleCircle(field.Position, NightCombat.FieldRadius, color, .85f);
-                DrawRoleCircle(field.Position, NightCombat.FieldRadius - 19, color, .47f);
+                DrawRoleCircle(field.Position, settings.MageFieldRadius, color, .85f);
+                DrawRoleCircle(field.Position, Math.Max(4, settings.MageFieldRadius - 19), color, .47f);
                 for (int i = 0; i < 6; i++)
                 {
                     double angle = i * Math.PI / 3 + run.Frame * .005;
@@ -59,7 +74,8 @@ namespace NightTrial.World3D
                 var mesh = _magicBolts.Take();
                 var direction = new Vector3((float)bolt.Direction.X, 0f, -(float)bolt.Direction.Y);
                 mesh.transform.SetPositionAndRotation(terrain.ProjectileToWorld(bolt.Position, bolt.Height), Quaternion.LookRotation(direction));
-                mesh.transform.localScale = new Vector3(.19f, .19f, .47f) * _combatScale;
+                float weight = bolt.Attack.Kind == NightActionKind.Heavy ? 1.55f : 1f;
+                mesh.transform.localScale = new Vector3(.19f, .19f, .47f) * (_combatScale * weight);
                 RoleTint(mesh, Tint(NightCombat.ElementColor(bolt.Element)) * 1.6f);
             }
             foreach (var trace in effects.Traces)
@@ -86,16 +102,16 @@ namespace NightTrial.World3D
                 Transform marker = _traps.Take();
                 marker.position = terrain.LogicToWorld(trap.Position, .045f);
                 marker.localScale = Vector3.one * _combatScale;
-                DrawRoleCircle(trap.Position, NightCombat.TrapRadius, 0xf1b477ff, trap.ArmedAt > run.Frame ? .28f : .75f);
+                DrawRoleCircle(trap.Position, settings.HunterTrapRadius, 0xf1b477ff, trap.ArmedAt > run.Frame ? .28f : .75f);
             }
             _traps.End();
-            DrawSummon(run);
+            DrawSummon(run, settings);
         }
 
         private void DrawRoleCircle(NightPoint at, double radius, uint color, float opacity) =>
-            _ground.Band(at, radius - 3, radius, 0, 2 * Math.PI, Tint(color, opacity * .30f), Tint(color, opacity), .094f);
+            _ground.Band(at, Math.Max(0, radius - 3), radius, 0, 2 * Math.PI, Tint(color, opacity * .30f), Tint(color, opacity), .094f);
 
-        private void DrawSummon(NightRun run)
+        private void DrawSummon(NightRun run, NightTrialSettings settings)
         {
             var helper = run.RoleEffects.Summon;
             if (helper == null)
@@ -127,7 +143,7 @@ namespace NightTrial.World3D
             double angle = 2 * Math.PI * Math.Clamp((double)helper.Hp / helper.MaxHealth, 0, 1);
             _ground.Band(helper.Position, 33, 36, 0, angle, Tint(color, .37f), Tint(color, life), .105f);
             if (poison)
-                DrawRoleCircle(helper.Position, 88, color, .48f);
+                DrawRoleCircle(helper.Position, settings.MagePoisonRadius, color, .48f);
         }
 
         private void CreateSummon()

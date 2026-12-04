@@ -25,14 +25,26 @@ namespace NightTrial
         [SerializeField, Min(1)] private int concertFrames = 240;
         [SerializeField, Min(1)] private int concertRadius = 315;
         [SerializeField, Min(1)] private int audienceRadius = 105;
+        [SerializeField, Range(0, 1), Tooltip("演奏中移动速度相对平时的倍率。")] private float concertWalkScale = .55f;
 
         [Header("术士")]
+        [SerializeField, Min(0), Tooltip("普通、火、毒法杖的轻击飞弹额外射程。")] private int staffBoltLightExtraReach = 65;
+        [SerializeField, Min(1)] private int staffBoltHeavyReach = 350;
+        [SerializeField, Min(1)] private int staffBoltHeavyRadius = 40;
+        [SerializeField, Min(1)] private int staffBoltHeavySpeed = 15;
+        [SerializeField, Min(1)] private int mageFieldReach = 350;
+        [SerializeField, Min(1)] private int mageFieldRadius = 118;
+        [SerializeField, Min(1)] private int mageSummonReach = 300;
+        [SerializeField, Min(1)] private int magePoisonRadius = 110;
         [SerializeField, Min(1)] private int mageManaPulseFrames = 90;
         [SerializeField, Min(1)] private int mageFieldFrames = 180;
         [SerializeField, Min(1)] private int elementalSummonFrames = 480;
         [SerializeField, Min(1)] private int slimeHp = 55;
 
         [Header("盗贼与猎人")]
+        [SerializeField, Min(1)] private int rogueShadowReach = 345;
+        [SerializeField, Min(1)] private int rogueBarrageReach = 330;
+        [SerializeField, Min(1)] private int rogueBarrageRadius = 90;
         [SerializeField, Range(1, 2)] private float rogueBackDamage = 1.30f;
         [SerializeField, Range(1, 2)] private float rogueBackPoise = 1.30f;
         [SerializeField, Range(0, 1)] private float hunterUpgradeChance = .25f;
@@ -42,6 +54,10 @@ namespace NightTrial
         [SerializeField, Min(1)] private int hunterTrapLife = 1500;
         [SerializeField, Min(1)] private int hunterTrapInterval = 60;
         [SerializeField, Min(1)] private int hunterTrapRootFrames = 90;
+        [SerializeField, Min(1)] private int hunterTrapReach = 300;
+        [SerializeField, Min(1)] private int hunterTrapRadius = 52;
+        [SerializeField, Min(1)] private int hunterRushReach = 252;
+        [SerializeField, Min(1)] private int hunterRushRadius = 42;
 
         internal double BardWalkScale => bardWalkScale;
         internal int BardBoostFrames => bardBoostFrames;
@@ -49,10 +65,22 @@ namespace NightTrial
         internal int ConcertFrames => concertFrames;
         internal int ConcertRadius => concertRadius;
         internal int AudienceRadius => audienceRadius;
+        internal double ConcertWalkScale => concertWalkScale;
+        internal int StaffBoltHeavyReach => staffBoltHeavyReach;
+        internal int StaffBoltLightExtraReach => staffBoltLightExtraReach;
+        internal int StaffBoltHeavyRadius => staffBoltHeavyRadius;
+        internal int StaffBoltHeavySpeed => staffBoltHeavySpeed;
+        internal int MageFieldReach => mageFieldReach;
+        internal int MageFieldRadius => mageFieldRadius;
+        internal int MageSummonReach => mageSummonReach;
+        internal int MagePoisonRadius => magePoisonRadius;
         internal int MageManaPulseFrames => mageManaPulseFrames;
         internal int MageFieldFrames => mageFieldFrames;
         internal int ElementalSummonFrames => elementalSummonFrames;
         internal int SlimeHp => slimeHp;
+        internal int RogueShadowReach => rogueShadowReach;
+        internal int RogueBarrageReach => rogueBarrageReach;
+        internal int RogueBarrageRadius => rogueBarrageRadius;
         internal double RogueBackDamage => rogueBackDamage;
         internal double RogueBackPoise => rogueBackPoise;
         internal double HunterUpgradeChance => hunterUpgradeChance;
@@ -62,6 +90,10 @@ namespace NightTrial
         internal int HunterTrapLife => hunterTrapLife;
         internal int HunterTrapInterval => hunterTrapInterval;
         internal int HunterTrapRootFrames => hunterTrapRootFrames;
+        internal int HunterTrapReach => hunterTrapReach;
+        internal int HunterTrapRadius => hunterTrapRadius;
+        internal int HunterRushReach => hunterRushReach;
+        internal int HunterRushRadius => hunterRushRadius;
 
         private NightAttackSpec BladeAttack(NightActionKind action) => action switch
         {

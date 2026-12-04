@@ -5,14 +5,14 @@
             <ui:VisualElement name="player-hud" class="player-hud actor-hud">
                 <ui:VisualElement class="actor-caption row">
                     <ui:Label name="player-name" text="巡灯人" class="actor-name" />
-                    <ui:Label name="hp-text" class="actor-stat" />
                 </ui:VisualElement>
-                <ui:VisualElement class="meter-track health">
-                    <ui:VisualElement name="hp-fill" class="meter-fill" />
+                <ui:VisualElement class="resource-row row">
+                    <ui:Label text="生命" class="resource-name" />
+                    <ui:VisualElement class="meter-track resource-track health"><ui:VisualElement name="hp-fill" class="meter-fill" /></ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="combat-resources">
-                    <ui:VisualElement class="resource-row row"><ui:Label text="蓝量" class="resource-name" /><ui:VisualElement class="meter-track resource-track"><ui:VisualElement name="fp-fill" class="meter-fill fp-fill" /></ui:VisualElement><ui:Label name="fp-value" class="resource-value" /></ui:VisualElement>
-                    <ui:VisualElement class="resource-row row"><ui:Label text="精力" class="resource-name" /><ui:VisualElement class="meter-track resource-track"><ui:VisualElement name="stamina-fill" class="meter-fill stamina-fill" /></ui:VisualElement><ui:Label name="stamina-value" class="resource-value" /></ui:VisualElement>
+                    <ui:VisualElement class="resource-row row"><ui:Label text="蓝量" class="resource-name" /><ui:VisualElement name="fp-track" class="meter-track resource-track"><ui:VisualElement name="fp-fill" class="meter-fill fp-fill" /></ui:VisualElement></ui:VisualElement>
+                    <ui:VisualElement class="resource-row row"><ui:Label text="精力" class="resource-name" /><ui:VisualElement name="stamina-track" class="meter-track resource-track"><ui:VisualElement name="stamina-fill" class="meter-fill stamina-fill" /></ui:VisualElement></ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement class="meters row">
                     <ui:VisualElement class="cooldown">
@@ -116,7 +116,7 @@
                 <ui:VisualElement class="row"><ui:Label text="用药／交互" class="help-label" /><ui:Label text="1／F · X／Y" class="help-detail" /></ui:VisualElement>
                 <ui:VisualElement class="row"><ui:Label text="切换武器" class="help-label" /><ui:Label text="滚轮下／上 · 十字键左／右" class="help-detail" /></ui:VisualElement>
                 <ui:VisualElement class="row"><ui:Label text="小圆盾弹反" class="help-label" /><ui:Label text="Q · LT" class="help-detail" /></ui:VisualElement>
-                <ui:VisualElement class="row"><ui:Label text="主菜单" class="help-label" /><ui:Label text="Esc · Menu（含装备栏、小圆盾装卸）" class="help-detail" /></ui:VisualElement>
+                <ui:VisualElement class="row"><ui:Label text="主菜单" class="help-label" /><ui:Label text="Esc · Menu" class="help-detail" /></ui:VisualElement>
             </ui:VisualElement>
             <ui:Label text="冲刺时点普攻可衔接冲刺斩。鼠标指向掌闸人的身体即可瞄准。" class="help-tip" />
         </ui:VisualElement>

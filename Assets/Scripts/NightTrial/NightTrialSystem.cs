@@ -9,7 +9,7 @@ namespace NightTrial
     public enum NightMenuAction
     {
         Back, Option, Target, ToggleEquip, ConfirmWeapon, ConfirmTrait, BagSlot, Equip, Move, Discard,
-        ConfirmDiscard, Continue, Replay, Home, OpenBag, ToggleBuckler
+        ConfirmDiscard, Continue, Replay, Home, OpenBag, ToggleBuckler, BagEquipment, BagStatus
     }
 
     public sealed class NightTrialSystem : AbstractSystem
@@ -154,7 +154,7 @@ namespace NightTrial
             if (!frozen && run.Player.Hp > 0)
             {
                 _combat.StepSmokeShots();
-                if (battle)
+                if (battle || run.RosterEnabled)
                     _combat.StepRoleEffects();
             }
             if (battle && (run.Enemy.Hp <= 0 || run.Player.Hp <= 0))
@@ -172,7 +172,7 @@ namespace NightTrial
         public void SetArtHeld(bool held) => _input.ArtHeld = held && InPlay && _menu == null && !HelpOpen;
 
         internal bool CanToggleBuckler => RosterEnabled && InPlay && !HelpOpen &&
-            (MenuKind is NightMenuKind.None or NightMenuKind.Pause) && State.Player.ActionKind == NightActionKind.None &&
+            (MenuKind is NightMenuKind.None or NightMenuKind.Bag) && State.Player.ActionKind == NightActionKind.None &&
             State.Player.FlightHeight == null;
 
         public void ToggleBuckler()
@@ -183,7 +183,7 @@ namespace NightTrial
             var run = State;
             run.Offhand = run.Offhand == NightOffhand.None ? NightOffhand.Buckler : NightOffhand.None;
             Feedback.Toast(run.Offhand == NightOffhand.Buckler ? "已装备小圆盾" : "已卸下小圆盾");
-            if (MenuKind == NightMenuKind.Pause)
+            if (MenuKind == NightMenuKind.Bag)
                 FocusMenu(NightMenuAction.ToggleBuckler);
         }
 
@@ -615,8 +615,13 @@ namespace NightTrial
                 case NightMenuAction.OpenBag when menu.Kind == NightMenuKind.Pause:
                     OpenBag();
                     break;
-                case NightMenuAction.ToggleBuckler when menu.Kind == NightMenuKind.Pause:
+                case NightMenuAction.ToggleBuckler when menu.Kind == NightMenuKind.Bag && !menu.StatusPage:
                     ToggleBuckler();
+                    break;
+                case NightMenuAction.BagEquipment or NightMenuAction.BagStatus when menu.Kind == NightMenuKind.Bag:
+                    menu.StatusPage = action == NightMenuAction.BagStatus;
+                    menu.Moving = false;
+                    FocusMenu(action);
                     break;
                 case NightMenuAction.Continue when menu.Kind == NightMenuKind.Pause:
                     CloseMenu();
@@ -709,7 +714,7 @@ namespace NightTrial
         internal int FocusSlot, Slot = -1;
         internal NightLoot Source;
         internal NightWeapon Weapon, Old;
-        internal bool Moving, Equip, FromPause;
+        internal bool Moving, Equip, FromPause, StatusPage;
         internal NightTrait Trait;
 
         internal NightMenu(NightMenuKind kind) => Kind = kind;

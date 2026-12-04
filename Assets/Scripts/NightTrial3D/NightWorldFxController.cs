@@ -202,7 +202,8 @@ namespace NightTrial.World3D
             float progress = flyingHook ? (float)action.GrappleShotProgress : action.Frame / (float)action.Duration;
             float slack = flyingHook
                 ? .26f * Mathf.Sin(Mathf.PI * progress)
-                : action.Kind == NightActionKind.GrappleLatch ? .26f * Mathf.Clamp01(1f - 1.6f * progress) : 0f;
+                : action.Kind == NightActionKind.GrappleLatch
+                    ? .32f * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.18f, .78f, progress))) : 0f;
             for (int i = 0; i < RopePoints; i++)
             {
                 float t = i / (RopePoints - 1f);

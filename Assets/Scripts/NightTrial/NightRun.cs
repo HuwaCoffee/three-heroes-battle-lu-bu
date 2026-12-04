@@ -134,6 +134,7 @@ namespace NightTrial
         internal int SkillBuff;
         internal int LastEnergy = -1000;
         internal int LastPerfect = -1000;
+        internal bool NextStaffReverse;
 
         internal NightPlayer()
         {
@@ -218,6 +219,7 @@ namespace NightTrial
         internal bool CanPullEnemy;
         internal int ParryContactFrame;
         internal bool ParriedMelee;
+        internal bool StaffReverse;
         internal double GrappleShotProgress => System.Math.Clamp((double)(Frame - Windup) / System.Math.Max(1, Duration - Windup), 0, 1);
         internal double GrappleTravelProgress => GrappleProgressAt(Frame);
         internal NightPoint GrappleJumpVelocity

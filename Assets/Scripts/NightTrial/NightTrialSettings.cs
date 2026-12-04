@@ -126,10 +126,10 @@ namespace NightTrial
         [SerializeField] private NightAttackSpec daggerSlash = new(3, 3, 10, 16, 8, 95, .75, 2, 7, 30, 1, 1, .30, 2, 3);
 
         [Header("法杖动作（距离列为烟团中心的最大漂移距离）")]
-        [SerializeField] private NightAttackSpec staffLightOne = new(10, 1, 14, 18, 7, 310, .20, 2, 4, 0, 4, 2, .48, 3, 5);
-        [SerializeField] private NightAttackSpec staffLightTwo = new(11, 1, 14, 19, 8, 320, .23, 2, 6, 0, 4, 2, .48, 3, 5);
-        [SerializeField] private NightAttackSpec staffLightThree = new(14, 1, 16, 27, 12, 350, .27, 3, 11, 0, 7, 3, .39, 4, 6);
-        [SerializeField] private NightAttackSpec staffHeavy = new(23, 1, 23, 43, 25, 200, .37, 4, 21, 0, 0, 4, .21, 6, 8);
+        [SerializeField] private NightAttackSpec staffLightOne = new(10, 1, 18, 18, 7, 310, .20, 2, 4, 0, 9, 2, .48, 3, 5);
+        [SerializeField] private NightAttackSpec staffLightTwo = new(11, 1, 18, 19, 8, 320, .23, 2, 6, 0, 10, 2, .48, 3, 5);
+        [SerializeField] private NightAttackSpec staffLightThree = new(14, 1, 20, 27, 12, 350, .27, 3, 11, 0, 12, 3, .39, 4, 6);
+        [SerializeField] private NightAttackSpec staffHeavy = new(23, 1, 26, 43, 25, 200, .37, 4, 21, 0, 0, 4, .21, 6, 8);
         [SerializeField] private NightAttackSpec staffSlash = new(6, 1, 14, 16, 7, 290, .22, 2, 5, 0, 3, 2, .43, 3, 4);
         [Header("烟团扩散（60 步／秒）")]
         [SerializeField, Tooltip("左键普攻及冲刺追击。")] private NightSmokeSpec lightSmoke = new(54, 20, 48, .4f);
@@ -150,6 +150,8 @@ namespace NightTrial
         [SerializeField, Min(1)] private int artSecondSlash = 36;
         [SerializeField, Min(1)] private int artDuration = 51;
         [SerializeField, Min(1)] private int drinkDuration = 42;
+        [SerializeField, Range(1, 100), Tooltip("喝药完成时恢复的最大生命百分比。")] private int drinkHpPercent = 35;
+        [SerializeField, Range(1, 100), Tooltip("职业模式喝药完成时恢复的最大蓝量百分比。")] private int drinkFpPercent = 20;
 
         [Header("跳跃（60 步／秒，距离为场地逻辑单位）")]
         [SerializeField, Min(1), Tooltip("平地起跳的顶点高度。")] private float jumpHeight = 50;
@@ -168,12 +170,12 @@ namespace NightTrial
         [SerializeField, Min(1), Tooltip("挡住攻击到盾击弹开的间隔帧数。")] private int parryDeflectDelay = 4;
         [SerializeField, Min(1)] private int lastStandFrames = 45;
         [SerializeField, Min(1)] private int grappleMin = 180;
-        [SerializeField, Min(1)] private int grappleMax = 850;
-        [SerializeField, Min(1), Tooltip("无鼠标距离时，优先尝试的钩地距离。")] private int grappleDefaultGroundRange = 620;
+        [SerializeField, Min(1)] private int grappleMax = 750;
+        [SerializeField, Min(1), Tooltip("无鼠标距离时，优先尝试的钩地距离。")] private int grappleDefaultGroundRange = 550;
         [SerializeField, Min(1)] private int grappleLaunchFrames = 4;
-        [SerializeField, Min(1), Tooltip("钩住后到开始牵引的发力帧数。")] private int grappleBraceFrames = 6;
-        [SerializeField, Min(1), Tooltip("钩头每逻辑步的速度。")] private float grappleHookSpeed = 43;
-        [SerializeField, Min(1), Tooltip("角色飞越时的平均速度。")] private float grappleTravelSpeed = 31;
+        [SerializeField, Min(1), Tooltip("钩住后角色原地收绳发力的帧数。")] private int grappleBraceFrames = 12;
+        [SerializeField, Min(1), Tooltip("钩头每逻辑步的速度。")] private float grappleHookSpeed = 49;
+        [SerializeField, Min(1), Tooltip("角色飞越时的平均速度。")] private float grappleTravelSpeed = 34;
         [SerializeField, Min(1)] private int grappleCooldown = 360;
         [SerializeField, Min(0)] private int grappleFp = 8;
         [SerializeField, Min(0)] private int grappleDamage = 18;
@@ -262,6 +264,8 @@ namespace NightTrial
         internal int ArtSecondSlash => artSecondSlash;
         internal int ArtDuration => artDuration;
         internal int DrinkDuration => drinkDuration;
+        internal int DrinkHpPercent => drinkHpPercent;
+        internal int DrinkFpPercent => drinkFpPercent;
         internal int Intro => intro;
         internal int BreakDuration => breakDuration;
         internal int StaggerDuration => staggerDuration;

@@ -18,6 +18,7 @@ namespace NightTrial
         private readonly Label _traitTooltip;
         private IVisualElementScheduledItem _pendingTooltip;
         private NightMenu _lastMenu;
+        private bool _lastStatusPage;
         private readonly List<MenuControl> _controls = new();
         private int _revision = -1;
         private float _titleSize = 35;
@@ -69,8 +70,10 @@ namespace NightTrial
                 return;
             _revision = _trial.MenuRevision;
             var menu = _trial.Menu;
-            var scrollOffset = menu != null && menu == _lastMenu ? _scroll.scrollOffset : Vector2.zero;
+            var scrollOffset = menu != null && menu == _lastMenu && menu.StatusPage == _lastStatusPage
+                ? _scroll.scrollOffset : Vector2.zero;
             _lastMenu = menu;
+            _lastStatusPage = menu?.StatusPage ?? false;
             ResetDrag();
             Array.Clear(_bagSlots, 0, _bagSlots.Length);
             _sideDialog = menu?.Kind is NightMenuKind.Bag or NightMenuKind.Pick or NightMenuKind.Discard;
@@ -121,11 +124,6 @@ namespace NightTrial
             Title(_content, "已暂停");
             Actions(Control("继续", "primary", NightMenuAction.Continue),
                 Control("装备栏", "compact", NightMenuAction.OpenBag, enabled: run.Phase == NightPhase.Rest));
-            if (_trial.RosterEnabled)
-            {
-                string buckler = run.Offhand == NightOffhand.Buckler ? "卸下小圆盾" : "装备小圆盾";
-                Actions(Control(buckler, "compact", NightMenuAction.ToggleBuckler, enabled: _trial.CanToggleBuckler));
-            }
             Actions(Control("重开试玩", "compact", NightMenuAction.Replay), Control("回标题", "compact", NightMenuAction.Home));
         }
 
@@ -198,11 +196,92 @@ namespace NightTrial
 
         private void BuildBag(NightRun run, NightMenu menu)
         {
+            Head(menu.StatusPage ? "角色面板" : "装备栏");
+            var tabs = Group("bag-tabs", _content);
+            var equipment = Control("装备", "compact", NightMenuAction.BagEquipment);
+            equipment.name = "bag-equipment-tab";
+            equipment.EnableInClassList("selected", !menu.StatusPage);
+            var status = Control("角色面板", "compact", NightMenuAction.BagStatus);
+            status.name = "bag-status-tab";
+            status.EnableInClassList("selected", menu.StatusPage);
+            tabs.Add(equipment);
+            tabs.Add(status);
+            if (menu.StatusPage)
+            {
+                BuildCharacterStatus(run);
+                return;
+            }
+
             bool hasWeapon = menu.Slot >= 0 && run.Slots[menu.Slot] != null;
             int count = _trial.WeaponCount;
-            Head("装备栏");
             Describe(menu.Moving ? "选择目标槽以换位。" : $"{count} / 6 把武器 · 药品 {run.Player.Medicine} / {NightRun.MaxMedicine}");
             BuildInventorySlots(run, menu, NightMenuAction.BagSlot);
+            if (run.RosterEnabled)
+            {
+                bool armed = run.Offhand == NightOffhand.Buckler;
+                PanelStat(_content, "副手", armed ? "小圆盾" : "空置");
+                var buckler = Control(armed ? "卸下小圆盾" : "装备小圆盾", "compact",
+                    NightMenuAction.ToggleBuckler, enabled: _trial.CanToggleBuckler);
+                buckler.name = "bag-buckler";
+                Actions(buckler);
+            }
+            BuildTraits(run);
+            Actions(Control("设为手持", "primary", NightMenuAction.Equip, enabled: hasWeapon && menu.Slot != run.Held),
+                Control(menu.Moving ? "取消换位" : "换位", "compact", NightMenuAction.Move, enabled: hasWeapon),
+                Control("丢弃", "compact", NightMenuAction.Discard, enabled: hasWeapon && count > 1));
+        }
+
+        private void BuildCharacterStatus(NightRun run)
+        {
+            var stats = run.Stats;
+            var attributes = run.Attributes;
+            var player = run.Player;
+            var weapon = run.HeldWeapon;
+            Text(_content, run.RosterEnabled ? NightRoster.Name(run.Role) : "巡灯人", "trait-title");
+            PanelStat(_content, "生命", $"{player.Hp} / {stats.Hp}", "status-hp");
+            if (run.RosterEnabled)
+            {
+                PanelStat(_content, "蓝量", $"{player.Fp} / {attributes.MaxFp}", "status-fp");
+                PanelStat(_content, "精力", $"{player.Stamina} / {attributes.MaxStamina}", "status-stamina");
+                Text(_content, "基础属性", "trait-title");
+                var grid = Group("panel-stats", _content);
+                var left = Group("panel-column", grid);
+                var right = Group("panel-column", grid);
+                PanelStat(left, "生命力", attributes.vitality.ToString());
+                PanelStat(left, "集中力", attributes.focus.ToString());
+                PanelStat(left, "耐力", attributes.endurance.ToString());
+                PanelStat(left, "力量", attributes.strength.ToString());
+                PanelStat(right, "灵巧", attributes.dexterity.ToString());
+                PanelStat(right, "智力", attributes.intelligence.ToString());
+                PanelStat(right, "信仰", attributes.faith.ToString());
+                PanelStat(right, "感应", attributes.arcane.ToString());
+            }
+            Text(_content, "战斗能力", "trait-title");
+            PanelStat(_content, "手持武器", weapon.Name);
+            PanelStat(_content, "武器伤害补正", $"×{attributes.WeaponPower(weapon.Kind):F2}");
+            if (run.RosterEnabled)
+            {
+                PanelStat(_content, "副手", run.Offhand == NightOffhand.Buckler ? "小圆盾" : "空置");
+                PanelStat(_content, "技艺", NightRoster.SkillName(run.Role));
+                PanelStat(_content, "绝招", $"{NightRoster.ArtName(run.Role)} · {player.Energy} / {NightRun.MaxEnergy}");
+            }
+            PanelStat(_content, "伤害减免", $"{stats.Guard}%");
+            PanelStat(_content, "削韧倍率", $"×{stats.Shear:F2}");
+            PanelStat(_content, "闪避冷却", $"{stats.Dash / (double)NightGeometry.StepsPerSecond:F2} 秒");
+            if (run.RosterEnabled && run.Role == NightRole.Knight)
+                PanelStat(_content, "护命", run.LastStandUsed ? "已使用" : "就绪");
+            BuildTraits(run);
+        }
+
+        private static void PanelStat(VisualElement parent, string name, string value, string id = null)
+        {
+            var row = Group("panel-stat", parent);
+            Text(row, name, "panel-stat-name");
+            Text(row, value, "panel-stat-value").name = id;
+        }
+
+        private void BuildTraits(NightRun run)
+        {
             Text(_content, "本局锻体", "trait-title");
             var traits = Group("trait-row", _content);
             if (run.Traits.Count == 0)
@@ -215,9 +294,6 @@ namespace NightTrial
                 chip.RegisterCallback<PointerEnterEvent>(_ => ScheduleTooltip(chip, description));
                 chip.RegisterCallback<PointerLeaveEvent>(_ => HideTooltip());
             }
-            Actions(Control("设为手持", "primary", NightMenuAction.Equip, enabled: hasWeapon && menu.Slot != run.Held),
-                Control(menu.Moving ? "取消换位" : "换位", "compact", NightMenuAction.Move, enabled: hasWeapon),
-                Control("丢弃", "compact", NightMenuAction.Discard, enabled: hasWeapon && count > 1));
         }
 
         private void BuildInventorySlots(NightRun run, NightMenu menu, NightMenuAction action)

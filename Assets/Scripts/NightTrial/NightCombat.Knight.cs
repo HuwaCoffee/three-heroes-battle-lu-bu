@@ -266,6 +266,7 @@ namespace NightTrial
                 action.Kind = NightActionKind.GrapplePull;
                 action.Frame = 0;
                 action.Duration = (int)Math.Ceiling(NightPoint.Distance(action.Start, action.Target) / _settings.GrappleTravelSpeed);
+                _feedback.Ring(Player.Position, 35, 0xc1e1e8ff, 3, 12);
                 _feedback.Burst(Player.Position, 10, 0xd1b8a0ff, 10, .7);
                 return;
             }

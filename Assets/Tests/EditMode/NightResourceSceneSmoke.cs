@@ -55,9 +55,51 @@ public class NightResourceSceneSmoke
         for (int i = 0; i < 3; i++)
             yield return null;
         var root = Object.FindFirstObjectByType<UIDocument>().rootVisualElement;
-        Assert.That(root.Q<Label>("stamina-value").text, Is.EqualTo("36 / 54"));
-        Assert.That(root.Q<Label>("fp-value").text, Is.EqualTo("72 / 80"));
+        Assert.That(root.Q("stamina-fill").style.scale.value.value.x, Is.EqualTo(36f / 54f).Within(.0001f));
+        Assert.That(root.Q("fp-fill").style.scale.value.value.x, Is.EqualTo(72f / 80f).Within(.0001f));
+        Assert.That(root.Q("hp-text"), Is.Null);
+        Assert.That(root.Q("stamina-value"), Is.Null);
+        Assert.That(root.Q("fp-value"), Is.Null);
         Assert.That(root.Q("combat-resources").ClassListContains("hidden"), Is.False);
+        yield return new ExitPlayMode();
+    }
+
+    [UnityTest]
+    public IEnumerator BagTabsShowExactResourcesAndKeepTheBucklerOutOfPause()
+    {
+        EditorSceneManager.OpenScene("Assets/Scenes/NightTrial3D.unity");
+        yield return new EnterPlayMode();
+        var trial = GameArchitecture.Interface.GetSystem<NightTrialSystem>();
+        Assert.That(trial.SelectRole(NightRole.Knight), Is.True);
+        trial.BeginRun(1634);
+        typeof(NightActor).GetProperty(nameof(NightActor.Hp)).SetValue(trial.State.Enemy, 0);
+        trial.Step();
+        trial.TogglePause();
+        yield return null;
+        var root = Object.FindFirstObjectByType<UIDocument>().rootVisualElement;
+        foreach (var button in root.Q("dialog-content").Query<Button>().ToList())
+            Assert.That(button.text, Does.Not.Contain("小圆盾"));
+
+        trial.MenuAction(NightMenuAction.ToggleBuckler);
+        Assert.That(trial.State.Offhand, Is.EqualTo(NightOffhand.Buckler));
+        trial.OpenBag();
+        yield return null;
+        yield return null;
+        Assert.That(root.Q<Button>("bag-buckler"), Is.Not.Null);
+        ClickButton(root.Q<Button>("bag-status-tab"));
+        yield return null;
+        Assert.That(root.Q<Label>("status-hp").text, Is.EqualTo($"{trial.State.Player.Hp} / {trial.State.Player.Hp}"));
+        Assert.That(root.Q<Label>("status-fp").text, Is.EqualTo($"{trial.State.Player.Fp} / {trial.State.Player.Fp}"));
+        Assert.That(root.Q<Label>("status-stamina").text,
+            Is.EqualTo($"{trial.State.Player.Stamina} / {trial.State.Player.Stamina}"));
+        Assert.That(root.Q<Button>("bag-buckler"), Is.Null);
+
+        ClickButton(root.Q<Button>("bag-equipment-tab"));
+        yield return null;
+        trial.MenuAction(NightMenuAction.ToggleBuckler);
+        yield return null;
+        Assert.That(trial.State.Offhand, Is.EqualTo(NightOffhand.None));
+        Assert.That(root.Q<Button>("bag-buckler").text, Is.EqualTo("装备小圆盾"));
         yield return new ExitPlayMode();
     }
 
@@ -213,6 +255,26 @@ public class NightResourceSceneSmoke
         mouseEvent.type = EventType.MouseUp;
         using (var up = PointerUpEvent.GetPooled(mouseEvent))
             button.SendEvent(up);
+    }
+
+    [UnityTest]
+    public IEnumerator HunterStartsWithAContinuousCurvedSaberInNightTrial3D()
+    {
+        EditorSceneManager.OpenScene("Assets/Scenes/NightTrial3D.unity");
+        yield return new EnterPlayMode();
+        var trial = GameArchitecture.Interface.GetSystem<NightTrialSystem>();
+        Assert.That(trial.State.Role, Is.EqualTo(NightRole.Hunter));
+        trial.BeginRun(1634);
+        yield return null;
+
+        Assert.That(trial.State.HeldWeapon.Kind, Is.EqualTo(NightWeaponKind.Blade));
+        var hunter = GameObject.Find("猎人 · 低模").transform;
+        var saber = hunter.Find("Body/Weapon socket/猎行刀");
+        Assert.That(saber.gameObject.activeInHierarchy, Is.True);
+        var mesh = saber.Find("Saber blade").GetComponent<MeshFilter>().sharedMesh;
+        Assert.That(mesh.bounds.size.y, Is.GreaterThan(.85f));
+        Assert.That(mesh.bounds.max.x, Is.GreaterThan(.20f));
+        yield return new ExitPlayMode();
     }
 
     [UnityTest]

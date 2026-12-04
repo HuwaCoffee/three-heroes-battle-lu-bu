@@ -107,7 +107,7 @@ MonoBehaviour:
   staffHeavy:
     windup: 23
     active: 1
-    recovery: 23
+    recovery: 26
     damage: 43
     poise: 25
     reach: 200
@@ -144,6 +144,8 @@ MonoBehaviour:
   artSecondSlash: 36
   artDuration: 51
   drinkDuration: 42
+  drinkHpPercent: 35
+  drinkFpPercent: 20
   jumpHeight: 50
   jumpDuration: 32
   grappleLandingJumpFrames: 10
@@ -156,12 +158,12 @@ MonoBehaviour:
   parryDeflectDelay: 4
   lastStandFrames: 45
   grappleMin: 180
-  grappleMax: 850
-  grappleDefaultGroundRange: 620
+  grappleMax: 750
+  grappleDefaultGroundRange: 550
   grappleLaunchFrames: 4
-  grappleBraceFrames: 6
-  grappleHookSpeed: 43
-  grappleTravelSpeed: 31
+  grappleBraceFrames: 12
+  grappleHookSpeed: 49
+  grappleTravelSpeed: 34
   grappleCooldown: 360
   grappleFp: 8
   grappleDamage: 18
@@ -179,6 +181,22 @@ MonoBehaviour:
   blastMaxPoise: 45
   blastWeakenFrames: 240
   blastWeakenPercent: 25
+  concertWalkScale: 0.55
+  staffBoltLightExtraReach: 65
+  staffBoltHeavyReach: 350
+  staffBoltHeavyRadius: 40
+  staffBoltHeavySpeed: 15
+  mageFieldReach: 350
+  mageFieldRadius: 118
+  mageSummonReach: 300
+  magePoisonRadius: 110
+  rogueShadowReach: 345
+  rogueBarrageReach: 330
+  rogueBarrageRadius: 90
+  hunterTrapReach: 300
+  hunterTrapRadius: 52
+  hunterRushReach: 252
+  hunterRushRadius: 42
   intro: 36
   breakDuration: 108
   staggerDuration: 19

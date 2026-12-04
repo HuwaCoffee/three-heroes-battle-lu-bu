@@ -99,13 +99,14 @@
 .skill-fill { background-color: #de9468; }
 .art-fill { background-color: #efbd6d; }
 .resource-row { margin-top: 3px; align-items: center; }
-.resource-name, .resource-value { font-size: 11px; color: #e7d7c0; }
-.resource-name { width: 32px; }
-.resource-value { width: 56px; -unity-text-align: middle-right; }
-.resource-row .resource-track { flex-grow: 1; height: 7px; }
+.resource-name { width: 32px; flex-shrink: 0; font-size: 11px; color: #e7d7c0; }
+.resource-row .resource-track {
+    flex-grow: 1; height: 8px; border-width: 1px; border-color: rgba(178,155,127,0.34);
+}
+.resource-row .resource-track.health { height: 12px; border-color: rgba(242,202,147,0.44); }
 .fp-fill { background-color: #659add; }
 .stamina-fill { background-color: #89bd68; }
-.resource-value.insufficient { color: #ff946a; }
+.resource-row .resource-track.insufficient { border-color: #ff946a; background-color: #533330; }
 .meters { margin-top: 11px; }
 .cooldown { flex: 1; margin-right: 8px; }
 .cooldown.last { margin-right: 0; }
@@ -171,6 +172,20 @@
 .dialog { border-width: 1px; border-color: rgba(211,168,115,0.45); border-radius: 6px; overflow: hidden; }
 .dialog-content { flex-direction: column; align-items: stretch; }
 .dialog-head { flex-direction: row; justify-content: space-between; align-items: flex-start; }
+.bag-tabs {
+    flex-direction: row; margin-top: 12px; margin-bottom: 9px; padding-bottom: 7px;
+    border-bottom-width: 1px; border-bottom-color: rgba(211,168,115,0.35);
+}
+.night-trial .bag-tabs .compact { flex-grow: 1; flex-basis: 0; margin: 0 4px; }
+.night-trial .bag-tabs .selected { background-color: #40352e; border-color: #d7b07d; color: #ffe0a7; }
+.panel-stats { flex-direction: row; }
+.panel-stats > .panel-column { flex: 1; margin-right: 8px; }
+.panel-stat {
+    min-height: 23px; flex-direction: row; align-items: center; justify-content: space-between;
+    padding: 1px 3px; border-bottom-width: 1px; border-bottom-color: rgba(211,168,115,0.18);
+}
+.night-trial .panel-stat-name { color: #c2b39a; font-size: 12px; flex-shrink: 0; margin-right: 5px; }
+.night-trial .panel-stat-value { color: #f4e7ce; font-size: 13px; white-space: normal; -unity-text-align: middle-right; }
 .night-trial .dialog-title { font-size: 35px; -unity-font-style: bold; color: #f4e7ce; letter-spacing: 2.8px; }
 .night-trial .dialog-description { font-size: 14px; color: #c2b39a; margin: 8px 0 13px 0; white-space: normal; }
 .slot-row, .compare-row, .stats, .trait-row, .dialog-actions { flex-direction: row; align-items: stretch; }

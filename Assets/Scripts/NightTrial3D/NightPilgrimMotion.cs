@@ -102,28 +102,27 @@ namespace NightTrial.World3D
             Key(.02f, .68f, .30f, new(34f, -3f, 8f), new(.20f, 1.11f, .76f), 0f, 1f, 11f, .52f, -.33f),
             Key(-.02f, .67f, .23f, new(29f, -15f, 10f), new(.12f, .93f, .59f), -8f, -11f, 23f, .43f, -.30f));
 
-        private static readonly AttackMotion StaffBolt = StaffCast(34f, .41f, 81f, .08f);
-        private static readonly AttackMotion StaffSecond = StaffCast(-37f, .07f, 63f, .11f);
-        private static readonly AttackMotion StaffBurst = StaffCast(16f, .24f, 99f, .19f);
-        private static readonly AttackMotion StaffHeavy = StaffCast(-19f, .18f, 113f, .27f);
-        private static readonly AttackMotion StaffDash = StaffCast(46f, .39f, 51f, .25f);
+        private static readonly AttackMotion StaffSweepRight = StaffSweep(1f, false);
+        private static readonly AttackMotion StaffSweepLeft = StaffSweep(-1f, false);
+        private static readonly AttackMotion StaffHeavyRight = StaffSweep(1f, true);
+        private static readonly AttackMotion StaffHeavyLeft = StaffSweep(-1f, true);
 
-        private static AttackMotion StaffCast(float twist, float handX, float raise, float lean)
+        private static AttackMotion StaffSweep(float side, bool heavy)
         {
-            var winding = Key(.01f, .93f - lean * .4f, -lean * .4f, new(-9f, twist, 5f),
-                new(handX + .08f, 1.27f + lean, -.12f), 31f + twist, raise, -13f, -.13f, .23f);
-            winding.LeftHand = new Vector3(-.32f, 1.22f + lean, .24f);
-            var release = Key(.025f, .91f - lean * .54f, lean, new(10f + lean * 56f, -twist * .24f, -3f),
-                new(handX, 1.43f, .40f), twist * .10f, 26f - lean * 39f, 13f, .23f + lean, -.25f);
-            release.LeftHand = new Vector3(-.20f, 1.28f, .72f);
-            var finish = release;
-            finish.RightHand.z -= .11f;
-            finish.LeftHand.z -= .07f;
-            finish.BladePitch += 24f;
-            return new AttackMotion(winding, release, finish);
+            float lean = heavy ? .23f : .09f;
+            var winding = Key(.045f * side, .90f - lean, -.11f, new(-10f, side * 44f, side * -9f),
+                new(.22f + side * .36f, 1.26f + lean, .06f), side * 87f, heavy ? 43f : 21f, -12f, -.14f, .23f);
+            winding.LeftHand = new Vector3(-.31f, 1.18f, .26f);
+            var release = Key(0f, .86f - lean * .35f, lean, new(12f + lean * 47f, side * -6f, 0f),
+                new(.21f, 1.28f, .55f), 0f, 11f, side * 9f, .23f + lean, -.25f);
+            release.LeftHand = new Vector3(-.26f, 1.19f, .39f);
+            var finish = Key(-.055f * side, .86f - lean * .35f, lean, new(17f, side * -36f, side * 10f),
+                new(.20f - side * .38f, 1.13f, .32f), side * -83f, 14f, side * 16f, .23f + lean, -.25f);
+            finish.LeftHand = new Vector3(-.32f, 1.14f, .25f);
+            return new AttackMotion(winding, release, finish, heavy ? 7 : 5);
         }
 
-        private static AttackMotion AttackPose(NightWeaponKind weapon, NightActionKind action) => weapon switch
+        private static AttackMotion AttackPose(NightWeaponKind weapon, NightActionKind action, bool staffReverse = false) => weapon switch
         {
             NightWeaponKind.Instrument when action == NightActionKind.Heavy => HeavyCut,
             NightWeaponKind.Dagger => action switch
@@ -134,14 +133,9 @@ namespace NightTrial.World3D
                 NightActionKind.Heavy => DaggerHeavy,
                 _ => DaggerDash
             },
-            NightWeaponKind.SmokeStaff or NightWeaponKind.PlainStaff => action switch
-            {
-                NightActionKind.Light1 => StaffBolt,
-                NightActionKind.Light2 => StaffSecond,
-                NightActionKind.Light3 => StaffBurst,
-                NightActionKind.Heavy => StaffHeavy,
-                _ => StaffDash
-            },
+            NightWeaponKind.SmokeStaff or NightWeaponKind.PlainStaff => action == NightActionKind.Heavy
+                ? (staffReverse ? StaffHeavyLeft : StaffHeavyRight)
+                : (staffReverse ? StaffSweepLeft : StaffSweepRight),
             _ => action switch
             {
                 NightActionKind.Light1 => FirstCut,
@@ -177,11 +171,12 @@ namespace NightTrial.World3D
                 return Recoil;
             if (settings.Attack(kind, weapon) is { } attack)
             {
-                var motion = AttackPose(weapon, kind);
+                bool staffReverse = player.Action.StaffReverse;
+                var motion = AttackPose(weapon, kind, staffReverse);
                 var entry = kind switch
                 {
-                    NightActionKind.Light2 => AttackPose(weapon, NightActionKind.Light1).Finish,
-                    NightActionKind.Light3 => AttackPose(weapon, NightActionKind.Light2).Finish,
+                    NightActionKind.Light2 => AttackPose(weapon, NightActionKind.Light1, !staffReverse).Finish,
+                    NightActionKind.Light3 => AttackPose(weapon, NightActionKind.Light2, !staffReverse).Finish,
                     NightActionKind.Slash => Dash,
                     _ => ready
                 };
@@ -293,15 +288,22 @@ namespace NightTrial.World3D
             brace.LeftHand = new Vector3(-.30f, 1.03f, .32f);
             brace.LeftFoot.z += .26f;
             brace.RightFoot.z -= .17f;
+            var loaded = brace;
+            loaded.Hips += new Vector3(0f, -.10f, -.12f);
+            loaded.ChestAngles.x -= 9f;
+            loaded.LeftHand += new Vector3(.06f, -.08f, -.14f);
             float progress = action.Frame / (float)Mathf.Max(1, action.Duration);
             if (action.Kind == NightActionKind.GrappleLatch)
-                return NightPilgrimPose.Blend(launch, brace, Ease(progress * 1.5f));
+            {
+                var catchPose = NightPilgrimPose.Blend(launch, brace, Ease(progress / .32f));
+                return NightPilgrimPose.Blend(catchPose, loaded, Ease((progress - .42f) / .58f));
+            }
 
             var fly = Dash;
             fly.LeftHand = new Vector3(-.24f, 1.27f, .60f);
             fly.LeftFoot += new Vector3(0f, .17f, .12f);
             fly.RightFoot += new Vector3(0f, .15f, -.08f);
-            var leap = NightPilgrimPose.Blend(brace, fly, Ease(progress * 5f));
+            var leap = NightPilgrimPose.Blend(loaded, fly, Ease(progress * 5f));
             return NightPilgrimPose.Blend(leap, ready, Ease((progress - .72f) / .28f));
         }
 
@@ -398,12 +400,14 @@ namespace NightTrial.World3D
         private readonly struct AttackMotion
         {
             private readonly NightPilgrimPose _windup, _impact;
+            private readonly int _swingLead;
             internal readonly NightPilgrimPose Finish;
 
-            internal AttackMotion(NightPilgrimPose windup, NightPilgrimPose impact, NightPilgrimPose finish)
+            internal AttackMotion(NightPilgrimPose windup, NightPilgrimPose impact, NightPilgrimPose finish, int swingLead = 0)
             {
                 _windup = windup;
                 _impact = impact;
+                _swingLead = swingLead;
                 Finish = finish;
             }
 
@@ -411,7 +415,7 @@ namespace NightTrial.World3D
             {
                 if (frame <= windup)
                 {
-                    int releaseLead = Mathf.Clamp(active / 2, 1, Mathf.Max(1, windup - 1));
+                    int releaseLead = Mathf.Clamp(Mathf.Max(active / 2, _swingLead), 1, Mathf.Max(1, windup - 1));
                     int preparation = windup - releaseLead;
                     if (frame <= preparation)
                         return NightPilgrimPose.Blend(entry, _windup, Ease(frame / (float)Mathf.Max(1, preparation)));

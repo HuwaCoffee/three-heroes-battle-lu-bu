@@ -207,8 +207,7 @@ namespace NightTrial.World3D
             _weapons[(int)NightWeaponKind.Blade] = saber;
             Piece("Saber grip", saber, _block, new(0f, 0f, -.025f), new(.10f, .09f, .23f), leather);
             Piece("Saber guard", saber, _block, new(0f, 0f, .101f), new(.23f, .062f, .08f), bronze);
-            Piece("Saber edge", saber, _blade, new(.019f, 0f, .54f), new(.163f, .82f, .054f), steel, new(90f, -5f, 0f));
-            Piece("Saber point", saber, _blade, new(.102f, 0f, .86f), new(.119f, .24f, .046f), steel, new(90f, 22f, 0f));
+            Piece("Saber blade", saber, CurvedSaberBlade(), Vector3.zero, Vector3.one, steel, new(90f, 0f, 0f));
 
             var wand = Joint(NightRoster.WeaponName(NightWeaponKind.PlainStaff), _sword);
             _weapons[(int)NightWeaponKind.PlainStaff] = wand;
@@ -231,6 +230,23 @@ namespace NightTrial.World3D
                 Vector3 position = new(0f, Mathf.Cos(angle) * radius, .79f + Mathf.Sin(angle) * radius);
                 Piece("Censer arch", staff, _block, position, new(.047f, .05f, .20f), bronze, new(angle * Mathf.Rad2Deg, 0f, 0f));
             }
+        }
+
+        private Mesh CurvedSaberBlade()
+        {
+            var blade = Loft("Curved saber blade", 4, 45f,
+                new(.128f, .19f, .080f), new(.26f, .25f, .068f), new(.55f, .23f, .060f),
+                new(.77f, .20f, .049f), new(.90f, .14f, .032f), new(1.02f, .003f, .003f));
+            var vertices = blade.vertices;
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                float length = Mathf.InverseLerp(.128f, 1.02f, vertices[i].y);
+                vertices[i].x += .21f * length * length;
+            }
+            blade.vertices = vertices;
+            blade.RecalculateNormals();
+            blade.RecalculateBounds();
+            return blade;
         }
 
         internal void Apply(NightPilgrimPose pose, Vector3 facing, float flash, bool fallen, NightWeapon weapon,

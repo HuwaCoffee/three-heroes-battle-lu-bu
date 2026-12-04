@@ -201,7 +201,8 @@ namespace NightTrial
             _topbar.style.paddingLeft = _topbar.style.paddingRight = margin;
             _controls.style.paddingLeft = _controls.style.paddingRight = margin;
             _playerHud.style.left = _bossHud.style.right = margin;
-            _playerHud.style.width = _bossHud.style.width = Mathf.Min(255, width * .27f);
+            _playerHud.style.width = Mathf.Min(390, width * (compact ? .38f : .34f));
+            _bossHud.style.width = Mathf.Min(255, width * .27f);
             _hudBottom.style.left = _hudBottom.style.right = margin;
             _help.style.right = Mathf.Clamp(width * .03f, 12, 45);
             _help.style.width = Mathf.Min(398, Mathf.Max(0, width - 24));

@@ -96,7 +96,7 @@ public sealed class NightTrial3DArenaTests
         var from = Run.Player.Position;
         var direction = new NightPoint(-1, 0);
         var cursor = from + direction * 720;
-        Assert.That(arena.TryGrappleGround(from, direction, 180, 850, out var target, 720), Is.True);
+        Assert.That(arena.TryGrappleGround(from, direction, 180, 750, out var target, 720), Is.True);
         Assert.That(NightPoint.Distance(cursor, target), Is.LessThan(.01));
 
         _trial.SetSticks(default, default);
@@ -109,11 +109,13 @@ public sealed class NightTrial3DArenaTests
         for (int i = 0; i < 15 && Run.Player.ActionKind == NightActionKind.Grapple; i++)
             _trial.Step();
         Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.GrappleLatch));
-        Advance(4);
+        Advance(11);
         Assert.That(NightPoint.Distance(Run.Player.Position, from), Is.LessThan(.01));
         Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.GrappleLatch));
-
-        Advance(10);
+        _trial.Step();
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.GrapplePull));
+        Assert.That(NightPoint.Distance(Run.Player.Position, from), Is.LessThan(.01));
+        Advance(7);
         Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.GrapplePull));
         Assert.That(NightPoint.Distance(Run.Player.Position, from), Is.GreaterThan(15));
         Assert.That(NightPoint.Distance(Run.Player.Position, target), Is.GreaterThan(15));

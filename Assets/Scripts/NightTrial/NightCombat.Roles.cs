@@ -5,15 +5,15 @@ namespace NightTrial
 {
     internal sealed partial class NightCombat
     {
-        internal const int TrapRadius = 47;
-        internal const int FieldRadius = 110;
         private const int TrapLimit = 4;
-        private const double TrapReach = 275;
-        private readonly static double[] BarrageOffsets = { 0, -.33, .30, -.19, .16, 0 };
+        private const double GroundAimTolerance = 26;
+        private const double ShadowBackstep = 58;
+        private const int HunterRushFrames = 14;
+        private static readonly double[] BarrageOffsets = { 0, -.33, .30, -.19, .16, 0 };
 
         private NightRoleEffects Effects => _run.RoleEffects;
 
-        private NightPoint GroundAim(double reach, double fallback)
+        private bool TryGroundAim(double reach, double fallback, out NightPoint target)
         {
             double angle = Aim(false);
             var start = Player.Position;
@@ -21,7 +21,15 @@ namespace NightTrial
             var wish = pointer ? _input.Pointer : start + NightPoint.Unit(angle) * fallback;
             double distance = NightPoint.Distance(start, wish);
             var point = distance <= reach ? wish : start + (wish - start) * (reach / distance);
-            return ArenaSpace.ClampDropPosition(point);
+            target = ArenaSpace.ClampDropPosition(point);
+            double height = (Player.FlightHeight ?? ArenaSpace.GroundHeight(start)) + 50;
+            if (ArenaSpace.IsBulletInside(target) && NightPoint.Distance(target, start) <= reach + .01 &&
+                NightPoint.Distance(point, target) <= GroundAimTolerance &&
+                ArenaSpace.IsProjectilePathClear(start, target, height))
+                return true;
+
+            _feedback.Toast("目标地面超出范围或被遮挡");
+            return false;
         }
 
         private NightElement EquippedElement => NightRoster.IsStaff(_run.HeldWeapon.Kind)
@@ -36,34 +44,34 @@ namespace NightTrial
             switch (_run.Role)
             {
                 case NightRole.Rogue:
-                    if (Enemy is not { Hp: > 0 } enemy || NightPoint.Distance(enemy.Position, player.Position) > 325)
+                    if (_run.Phase != NightPhase.Fight || Enemy is not { Hp: > 0 } enemy ||
+                        NightPoint.Distance(enemy.Position, player.Position) > _settings.RogueShadowReach)
                     {
                         _feedback.Toast("影袭需要近处目标");
                         return false;
                     }
-                    var back = ShadowLanding(enemy);
-                    var desired = enemy.Position - NightPoint.Unit(enemy.Facing) * 58;
-                    if (NightPoint.Distance(back, desired) > 26 ||
-                        !ArenaSpace.IsProjectilePathClear(player.Position, back, ArenaSpace.GroundHeight(player.Position) + 42))
+                    if (!TryShadowLanding(enemy, out var back))
                     {
                         _feedback.Toast("阴影路径受阻");
                         return false;
                     }
-                    action = new NightActionState { Kind = NightActionKind.RogueShadow, Angle = angle, Duration = 22,
+                    action = new NightActionState { Kind = NightActionKind.RogueShadow, Angle = angle, Windup = 8, Duration = 18,
                         Start = player.Position, Target = back };
                     break;
 
                 case NightRole.Bard:
-                    action = new NightActionState { Kind = NightActionKind.RoleCast, Angle = angle, Duration = 17 };
+                    action = new NightActionState { Kind = NightActionKind.RoleCast, Angle = angle, Windup = 9, Duration = 17 };
                     break;
 
                 case NightRole.SmokeMage:
-                    action = new NightActionState { Kind = NightActionKind.RoleCast, Angle = angle, Duration = 20,
-                        Target = GroundAim(315, 180), Element = EquippedElement };
+                    if (!TryGroundAim(_settings.MageFieldReach, 180, out var field))
+                        return false;
+                    action = new NightActionState { Kind = NightActionKind.RoleCast, Angle = angle, Windup = 9, Duration = 18,
+                        Target = field, Element = EquippedElement };
                     break;
 
                 default:
-                    action = new NightActionState { Kind = NightActionKind.HunterRush, Angle = angle, Duration = 14,
+                    action = new NightActionState { Kind = NightActionKind.HunterRush, Angle = angle, Duration = HunterRushFrames,
                         Start = player.Position };
                     break;
             }
@@ -80,8 +88,16 @@ namespace NightTrial
             return true;
         }
 
-        private NightPoint ShadowLanding(NightEnemy enemy) =>
-            ArenaSpace.ClampDropPosition(enemy.Position - NightPoint.Unit(enemy.Facing) * 58);
+        private bool TryShadowLanding(NightEnemy enemy, out NightPoint landing)
+        {
+            var from = Player.Position;
+            var desired = enemy.Position - NightPoint.Unit(enemy.Facing) * ShadowBackstep;
+            landing = ArenaSpace.ClampDropPosition(desired);
+            return NightPoint.Distance(enemy.Position, from) <= _settings.RogueShadowReach &&
+                NightPoint.Distance(landing, desired) <= GroundAimTolerance &&
+                ArenaSpace.IsProjectilePathClear(from, landing, ArenaSpace.GroundHeight(from) + 42) &&
+                AbilityHits(landing, enemy, ShadowBackstep + GroundAimTolerance);
+        }
 
         private bool BeginRoleArt()
         {
@@ -101,13 +117,17 @@ namespace NightTrial
                     _feedback.Ring(player.Position, _settings.ConcertRadius, 0xf9cc85ff, 4, 22);
                     break;
                 case NightRole.Rogue:
+                    if (!TryGroundAim(_settings.RogueBarrageReach, 165, out var barrage))
+                        return false;
                     action = new NightActionState { Kind = NightActionKind.RogueBarrage, Angle = angle, Duration = 52,
-                        Target = GroundAim(315, 165), StartHeight = ArenaSpace.GroundHeight(player.Position) };
+                        Target = barrage, StartHeight = ArenaSpace.GroundHeight(player.Position) };
                     player.Air = default;
                     break;
                 default:
-                    action = new NightActionState { Kind = NightActionKind.RoleCast, Angle = angle, Duration = 24,
-                        Target = GroundAim(280, 95), Element = EquippedElement, FollowUp = true };
+                    if (!TryGroundAim(_settings.MageSummonReach, 125, out var summon))
+                        return false;
+                    action = new NightActionState { Kind = NightActionKind.RoleCast, Angle = angle, Windup = 9, Duration = 22,
+                        Target = summon, Element = EquippedElement, FollowUp = true };
                     break;
             }
             player.Facing = angle;
@@ -124,10 +144,12 @@ namespace NightTrial
             bool active = Effects.TrapWindowUntil > now;
             if (active ? now < Effects.NextTrap || Effects.TrapsLeft <= 0 : Player.Energy < NightRun.MaxEnergy)
                 return false;
-            var point = GroundAim(TrapReach, 0);
+            double fallback = _input.StickAim.Length > .18 ? 160 : 0;
+            if (!TryGroundAim(_settings.HunterTrapReach, fallback, out var point))
+                return false;
             foreach (var trap in Effects.Traps)
             {
-                if (trap.Expires > now && NightPoint.Distance(point, trap.Position) < TrapRadius)
+                if (trap.Expires > now && NightPoint.Distance(point, trap.Position) < _settings.HunterTrapRadius)
                 {
                     _feedback.Toast("陷阱之间需要留出距离");
                     return false;
@@ -153,7 +175,7 @@ namespace NightTrial
         {
             switch (action.Kind)
             {
-                case NightActionKind.RoleCast when action.Frame == 9 && !action.Hit:
+                case NightActionKind.RoleCast when action.Frame == action.Windup && !action.Hit:
                     if (_run.Role == NightRole.Bard)
                     {
                         Effects.BardBoostUntil = _run.Frame + _settings.BardBoostFrames;
@@ -174,20 +196,21 @@ namespace NightTrial
                     {
                         Effects.Field = new NightField { Position = action.Target, Element = action.Element,
                             Until = _run.Frame + _settings.MageFieldFrames, NextPulse = _run.Frame };
-                        _feedback.Ring(action.Target, FieldRadius, ElementColor(action.Element), 5, 22);
+                        _feedback.Ring(action.Target, _settings.MageFieldRadius, ElementColor(action.Element), 5, 22);
                     }
                     break;
 
-                case NightActionKind.BardConcert when action.Frame % 22 == 1:
-                    _feedback.Ring(Player.Position, _settings.AudienceRadius, 0xf8d59bff, 4, 18);
+                case NightActionKind.BardConcert:
+                    var movement = _input.Move;
+                    Player.Moving = movement.Length > MoveThreshold;
+                    if (Player.Moving)
+                        Move(Player, movement * (WalkSpeed * _settings.BardWalkScale * _settings.ConcertWalkScale));
+                    if (action.Frame % 22 == 1)
+                        _feedback.Ring(Player.Position, _settings.AudienceRadius, 0xf8d59bff, 4, 18);
                     break;
 
-                case NightActionKind.RogueShadow when action.Frame == 9:
-                    if (Enemy is not { Hp: > 0 } victim)
-                        break;
-                    var landing = ShadowLanding(victim);
-                    if (NightPoint.Distance(landing, victim.Position - NightPoint.Unit(victim.Facing) * 58) > 26 ||
-                        !ArenaSpace.IsProjectilePathClear(Player.Position, landing, ArenaSpace.GroundHeight(Player.Position) + 42))
+                case NightActionKind.RogueShadow when action.Frame == action.Windup:
+                    if (Enemy is not { Hp: > 0 } victim || !TryShadowLanding(victim, out var landing))
                         break;
                     Player.Position = landing;
                     Player.Facing = action.Angle = NightPoint.Angle(landing, victim.Position);
@@ -199,31 +222,31 @@ namespace NightTrial
                     int volley = (action.Frame - 7) / 7;
                     if (action.Frame >= 7 && (action.Frame - 7) % 7 == 0 && volley < BarrageOffsets.Length)
                     {
-                        var area = action.Target;
                         var side = NightPoint.Unit(action.Angle + Math.PI / 2);
-                        var point = area + side * (100 * BarrageOffsets[volley]);
+                        var point = action.Target + side * (100 * BarrageOffsets[volley]);
                         double height = (Player.FlightHeight ?? action.StartHeight) + 45;
+                        if (!ArenaSpace.IsBulletInside(point) || !ArenaSpace.IsProjectilePathClear(Player.Position, point, height))
+                            break;
                         for (int i = -1; i <= 1; i++)
                         {
                             var landingPoint = point + side * (23 * i) - NightPoint.Unit(action.Angle) * (i * i * 12);
                             Effects.Traces.Add(new NightStrikeTrace(Player.Position, landingPoint, height,
                                 _run.Frame + 7, 0xd5c9edff));
                         }
-                        _feedback.Ring(point, 78, 0xc1afe7ff, 3, 11);
+                        _feedback.Ring(point, _settings.RogueBarrageRadius, 0xc1afe7ff, 3, 11);
                         _feedback.Burst(point, 38, 0xddd5f3ff, 8, .66);
-                        if (Enemy is { Hp: > 0 } target && AbilityHits(point, target, 93))
+                        if (Enemy is { Hp: > 0 } target && AbilityHits(point, target, _settings.RogueBarrageRadius))
                             HitEnemy(13, 6, action.Angle, 0, 0, null, false);
                     }
                     break;
 
                 case NightActionKind.HunterRush:
                     var from = Player.Position;
-                    Move(Player, NightPoint.Unit(action.Angle) * 17);
+                    Move(Player, NightPoint.Unit(action.Angle) * ((double)_settings.HunterRushReach / HunterRushFrames));
                     if (action.Frame % 2 == 0)
                         _feedback.Trail(Player);
                     if (!action.Hit && Enemy is { Hp: > 0 } exposed &&
-                        PointSegmentDistance(exposed.Position, from, Player.Position) <= 48 &&
-                        Math.Abs(ArenaSpace.GroundHeight(from) - ArenaSpace.GroundHeight(exposed.Position)) < 60)
+                        AbilityHits(ClosestPointOnSegment(exposed.Position, from, Player.Position), exposed, _settings.HunterRushRadius))
                     {
                         action.Hit = true;
                         MarkEnemy(exposed);
@@ -239,21 +262,21 @@ namespace NightTrial
             _feedback.Ring(enemy.Position, 68, 0xffb36fff, 4, 16);
         }
 
-        private static double PointSegmentDistance(NightPoint point, NightPoint from, NightPoint to)
+        private static NightPoint ClosestPointOnSegment(NightPoint point, NightPoint from, NightPoint to)
         {
             var direction = to - from;
             var offset = point - from;
             double lengthSquared = direction.X * direction.X + direction.Y * direction.Y;
             if (lengthSquared < .001)
-                return offset.Length;
+                return from;
             double t = Math.Clamp((offset.X * direction.X + offset.Y * direction.Y) / lengthSquared, 0, 1);
-            return (offset - direction * t).Length;
+            return from + direction * t;
         }
 
         internal void StepRoleEffects()
         {
             int now = _run.Frame;
-            if (_run.Role == NightRole.SmokeMage && now >= Effects.NextManaPulse)
+            if (_run.Phase == NightPhase.Fight && _run.Role == NightRole.SmokeMage && now >= Effects.NextManaPulse)
             {
                 if (Effects.NextManaPulse > 0)
                     Player.Fp = Math.Min(_run.Attributes.MaxFp, Player.Fp + 1);
@@ -264,8 +287,8 @@ namespace NightTrial
             if (field.Until > now && field.NextPulse <= now)
             {
                 field.NextPulse = now + 30;
-                _feedback.Ring(field.Position, FieldRadius, ElementColor(field.Element), 3, 16);
-                if (Enemy is { Hp: > 0 } target && AbilityHits(field.Position, target, FieldRadius))
+                _feedback.Ring(field.Position, _settings.MageFieldRadius, ElementColor(field.Element), 3, 16);
+                if (Enemy is { Hp: > 0 } target && AbilityHits(field.Position, target, _settings.MageFieldRadius))
                     HitEnemy(field.Element == NightElement.Fire ? 9 : 7, 0,
                         NightPoint.Angle(field.Position, target.Position), 0, 0, null, false, damageOnly: true);
             }
@@ -301,7 +324,7 @@ namespace NightTrial
                     traps.RemoveAt(i);
                     continue;
                 }
-                if (now < trap.ArmedAt || Enemy is not { Hp: > 0 } prey || !AbilityHits(trap.Position, prey, TrapRadius))
+                if (now < trap.ArmedAt || Enemy is not { Hp: > 0 } prey || !AbilityHits(trap.Position, prey, _settings.HunterTrapRadius))
                     continue;
 
                 traps.RemoveAt(i);
@@ -369,7 +392,7 @@ namespace NightTrial
 
         private double EnemyMoveSpeed(NightEnemy enemy) =>
             Effects.Summon is { Element: NightElement.Poison, Hp: > 0 } summon &&
-            AbilityHits(summon.Position, enemy, 88) ? 1.10 : 2.35;
+            AbilityHits(summon.Position, enemy, _settings.MagePoisonRadius) ? 1.10 : 2.35;
 
         private void HitDecoy(NightSummon summon, int damage)
         {
@@ -393,12 +416,12 @@ namespace NightTrial
             for (int i = 0; i < bolts.Count; i++)
             {
                 var bolt = bolts[i];
-                double step = Math.Min(bolt.Distance, 18);
+                bool heavy = bolt.Attack.Kind == NightActionKind.Heavy;
+                double step = Math.Min(bolt.Distance, heavy ? _settings.StaffBoltHeavySpeed : 18);
                 var end = bolt.Position + bolt.Direction * step;
                 if (!ArenaSpace.IsBulletInside(end) || !ArenaSpace.IsProjectilePathClear(bolt.Position, end, bolt.Height))
                     continue;
-                if (Enemy is { Hp: > 0 } enemy && PointSegmentDistance(enemy.Position, bolt.Position, end) <= 27 &&
-                    CanReachProjectileTarget(bolt.Position, enemy.Position, bolt.Height))
+                if (Enemy is { Hp: > 0 } enemy && BoltHits(bolt, end, enemy, heavy ? _settings.StaffBoltHeavyRadius : 27))
                 {
                     if (bolt.CompanionDamage > 0)
                         HitEnemy(bolt.CompanionDamage, 2, Math.Atan2(bolt.Direction.Y, bolt.Direction.X), 0, 0, null, false);
@@ -414,6 +437,13 @@ namespace NightTrial
             }
             if (remaining < bolts.Count)
                 bolts.RemoveRange(remaining, bolts.Count - remaining);
+        }
+
+        private bool BoltHits(NightMagicBolt bolt, NightPoint end, NightEnemy enemy, int radius)
+        {
+            var closest = ClosestPointOnSegment(enemy.Position, bolt.Position, end);
+            return NightPoint.Distance(closest, enemy.Position) <= radius &&
+                CanReachProjectileTarget(closest, enemy.Position, bolt.Height);
         }
     }
 }
