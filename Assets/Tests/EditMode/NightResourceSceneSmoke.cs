@@ -89,4 +89,127 @@ public class NightResourceSceneSmoke
         Assert.That(shield.gameObject.activeInHierarchy, Is.False);
         yield return new ExitPlayMode();
     }
+
+    [UnityTest]
+    public IEnumerator GameplayButtonsStayUnfocusedInNightTrial3D()
+    {
+        EditorSceneManager.OpenScene("Assets/Scenes/NightTrial3D.unity");
+        yield return new EnterPlayMode();
+        var trial = GameArchitecture.Interface.GetSystem<NightTrialSystem>();
+        trial.BeginRun(1634);
+        yield return null;
+        yield return null;
+
+        var root = Object.FindFirstObjectByType<UIDocument>().rootVisualElement;
+        var panel = root.panel;
+        foreach (string name in new[] { "sound", "pause", "help-toggle", "open-bag", "next-round", "nearby-action", "start" })
+        {
+            var button = root.Q<Button>(name);
+            Assert.That(button, Is.Not.Null, name);
+            Assert.That(button.focusable, Is.False, name);
+        }
+
+        var roleButtons = root.Query<Button>(className: "role-option").ToList();
+        Assert.That(roleButtons, Is.Not.Empty);
+        foreach (var button in roleButtons)
+            Assert.That(button.focusable, Is.False, button.name);
+
+        var focus = panel.focusController;
+        Assert.That(focus.focusedElement, Is.Null);
+        foreach (var direction in new[] { NavigationMoveEvent.Direction.Up, NavigationMoveEvent.Direction.Down,
+                     NavigationMoveEvent.Direction.Left, NavigationMoveEvent.Direction.Right })
+        {
+            using var move = NavigationMoveEvent.GetPooled(direction);
+            move.target = panel.visualTree;
+            panel.visualTree.SendEvent(move);
+            Assert.That(move.isImmediatePropagationStopped, Is.True, direction.ToString());
+            Assert.That(focus.focusedElement, Is.Null, direction.ToString());
+        }
+
+        var sound = root.Q<Button>("sound");
+        string previousSoundLabel = sound.text;
+        ClickButton(sound);
+        Assert.That(sound.text, Is.Not.EqualTo(previousSoundLabel));
+        Assert.That(focus.focusedElement, Is.Null);
+        yield return new ExitPlayMode();
+    }
+
+    [UnityTest]
+    public IEnumerator PauseAndHelpRestoreUnfocusedGameplayInNightTrial3D()
+    {
+        EditorSceneManager.OpenScene("Assets/Scenes/NightTrial3D.unity");
+        yield return new EnterPlayMode();
+        var trial = GameArchitecture.Interface.GetSystem<NightTrialSystem>();
+        trial.BeginRun(1634);
+        yield return null;
+        yield return null;
+
+        var root = Object.FindFirstObjectByType<UIDocument>().rootVisualElement;
+        var focus = root.panel.focusController;
+        ClickButton(root.Q<Button>("pause"));
+        yield return null;
+        yield return null;
+
+        Assert.That(trial.MenuKind, Is.EqualTo(NightMenuKind.Pause));
+        var pauseFocus = focus.focusedElement as Button;
+        Assert.That(pauseFocus, Is.Not.Null);
+        Assert.That(root.Q("dialog-content").Contains(pauseFocus), Is.True);
+        using (var move = NavigationMoveEvent.GetPooled(NavigationMoveEvent.Direction.Down))
+        {
+            move.target = pauseFocus;
+            pauseFocus.SendEvent(move);
+        }
+        Assert.That(focus.focusedElement, Is.SameAs(pauseFocus));
+
+        trial.MenuAction(NightMenuAction.Continue);
+        yield return null;
+        Assert.That(trial.MenuKind, Is.EqualTo(NightMenuKind.None));
+        Assert.That(focus.focusedElement, Is.Null);
+
+        var helpToggle = root.Q<Button>("help-toggle");
+        var helpClose = root.Q<Button>("help-close");
+        Assert.That(helpClose, Is.Not.Null);
+        foreach (var key in new[] { KeyCode.Return, KeyCode.Space })
+        {
+            ClickButton(helpToggle);
+            yield return null;
+            Assert.That(trial.HelpOpen, Is.True);
+            Assert.That(focus.focusedElement, Is.SameAs(helpClose));
+
+            using (var keyDown = KeyDownEvent.GetPooled('\0', key, EventModifiers.None))
+            {
+                keyDown.target = helpClose;
+                helpClose.SendEvent(keyDown);
+            }
+            if (key == KeyCode.Return)
+            {
+                using var submit = NavigationSubmitEvent.GetPooled();
+                submit.target = helpClose;
+                helpClose.SendEvent(submit);
+            }
+            Assert.That(trial.HelpOpen, Is.False, key.ToString());
+            Assert.That(focus.focusedElement, Is.Null, key.ToString());
+            yield return null;
+        }
+        yield return new ExitPlayMode();
+    }
+
+    private static void ClickButton(Button button)
+    {
+        Assert.That(button, Is.Not.Null);
+        var mouseEvent = new Event
+        {
+            type = EventType.MouseDown,
+            button = (int)MouseButton.LeftMouse,
+            clickCount = 1,
+            mousePosition = button.worldBound.center
+        };
+
+        using (var down = PointerDownEvent.GetPooled(mouseEvent))
+            button.SendEvent(down);
+
+        mouseEvent.type = EventType.MouseUp;
+        using (var up = PointerUpEvent.GetPooled(mouseEvent))
+            button.SendEvent(up);
+    }
 }

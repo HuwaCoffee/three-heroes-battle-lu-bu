@@ -16,6 +16,7 @@ namespace NightTrial
         private readonly Label _titleName, _subtitle, _banner;
         private readonly Button _helpClose, _sound;
         private readonly Font _systemUi, _systemSerif;
+        private VisualElement _panelRoot;
         private bool _helpOpen;
         private readonly Button[] _roleButtons = new Button[NightRoster.Count];
         private NightRole? _shownRole;
@@ -56,7 +57,8 @@ namespace NightTrial
             _titleContent.pickingMode = PickingMode.Position;
 
             _sound = Connect("sound", NightControl.Sound);
-            _helpClose = Connect("help-close", NightControl.CloseHelp);
+            _helpClose = Connect("help-close", NightControl.CloseHelp, focusable: true);
+            _helpClose.RegisterCallback<KeyDownEvent, Action<NightControl>>(CloseHelpOnSpace, control);
             Connect("help-toggle", NightControl.Help);
             Connect("start", NightControl.Start);
             Connect("pause", NightControl.Pause);
@@ -79,22 +81,19 @@ namespace NightTrial
                 WorldLabels.AddToClassList("full-screen");
                 root.Insert(0, WorldLabels);
             }
-            root.RegisterCallback<KeyDownEvent>(TrapGameKeys, TrickleDown.TrickleDown);
-            root.RegisterCallback<NavigationMoveEvent>(evt => evt.StopImmediatePropagation(), TrickleDown.TrickleDown);
-            root.RegisterCallback<NavigationSubmitEvent>(evt =>
-            {
-                if (!_trial.HelpOpen)
-                    evt.StopImmediatePropagation();
-            }, TrickleDown.TrickleDown);
-            root.RegisterCallback<NavigationCancelEvent>(evt => evt.StopImmediatePropagation(), TrickleDown.TrickleDown);
             root.RegisterCallback<GeometryChangedEvent>(evt => Resize(evt.newRect.width, evt.newRect.height));
 
             _hud = new NightHud(root, trial, assets);
             _dialog = new NightDialogView(root, trial, assets, _systemSerif, menu);
 
-            Button Connect(string name, NightControl intent)
+            root.RegisterCallback<AttachToPanelEvent>(OnAttachToPanel);
+            root.RegisterCallback<DetachFromPanelEvent>(OnDetachFromPanel);
+            AttachPanel(root.panel);
+
+            Button Connect(string name, NightControl intent, bool focusable = false)
             {
                 var button = root.Q<Button>(name);
+                button.focusable = focusable;
                 button.clicked += () => control(intent);
                 return button;
             }
@@ -111,7 +110,11 @@ namespace NightTrial
             {
                 var role = (NightRole)i;
                 var weapon = NightRoster.StartingWeapon(role);
-                var button = new Button(() => _trial.SelectRole(role)) { name = "role-" + role };
+                var button = new Button(() => _trial.SelectRole(role))
+                {
+                    name = "role-" + role,
+                    focusable = false
+                };
                 button.AddToClassList("role-option");
                 var icon = new VisualElement { pickingMode = PickingMode.Ignore };
                 icon.AddToClassList("role-icon");
@@ -139,6 +142,9 @@ namespace NightTrial
 
         internal void Refresh()
         {
+            if (_trial.MenuKind == NightMenuKind.None && !_trial.HelpOpen)
+                _panelRoot?.focusController?.focusedElement?.Blur();
+
             if (_trial.RosterEnabled && _trial.State.Phase == NightPhase.Title && _trial.State.Role != _shownRole)
                 RefreshRoster(_trial.State.Role);
             _hud.Refresh();
@@ -207,6 +213,63 @@ namespace NightTrial
             _dialog.Resize(width, height);
         }
 
+        private void OnAttachToPanel(AttachToPanelEvent evt) => AttachPanel(evt.destinationPanel);
+
+        private void OnDetachFromPanel(DetachFromPanelEvent evt) => DetachPanel();
+
+        private void AttachPanel(IPanel panel)
+        {
+            var panelRoot = panel?.visualTree;
+            if (panelRoot == _panelRoot)
+                return;
+
+            DetachPanel();
+            if (panelRoot == null)
+                return;
+
+            // UI Toolkit 会把无焦点时的导航事件直接发给面板根节点。
+            _panelRoot = panelRoot;
+            panelRoot.RegisterCallback<KeyDownEvent>(TrapGameKeys, TrickleDown.TrickleDown);
+            panelRoot.RegisterCallback<NavigationMoveEvent>(TrapNavigation, TrickleDown.TrickleDown);
+            panelRoot.RegisterCallback<NavigationSubmitEvent>(TrapNavigationSubmit, TrickleDown.TrickleDown);
+            panelRoot.RegisterCallback<NavigationCancelEvent>(TrapNavigation, TrickleDown.TrickleDown);
+        }
+
+        private void DetachPanel()
+        {
+            if (_panelRoot == null)
+                return;
+
+            _panelRoot.UnregisterCallback<KeyDownEvent>(TrapGameKeys, TrickleDown.TrickleDown);
+            _panelRoot.UnregisterCallback<NavigationMoveEvent>(TrapNavigation, TrickleDown.TrickleDown);
+            _panelRoot.UnregisterCallback<NavigationSubmitEvent>(TrapNavigationSubmit, TrickleDown.TrickleDown);
+            _panelRoot.UnregisterCallback<NavigationCancelEvent>(TrapNavigation, TrickleDown.TrickleDown);
+            _panelRoot = null;
+        }
+
+        private void TrapNavigation(EventBase evt)
+        {
+            evt.StopImmediatePropagation();
+            IgnoreFocusEvent(evt);
+        }
+
+        private void TrapNavigationSubmit(NavigationSubmitEvent evt)
+        {
+            if (!_trial.HelpOpen)
+                TrapNavigation(evt);
+        }
+
+        private void IgnoreFocusEvent(EventBase evt) => _panelRoot?.focusController?.IgnoreEvent(evt);
+
+        private void CloseHelpOnSpace(KeyDownEvent evt, Action<NightControl> control)
+        {
+            if (evt.keyCode != KeyCode.Space || !_trial.HelpOpen || evt.altKey || evt.ctrlKey || evt.commandKey)
+                return;
+
+            evt.StopImmediatePropagation();
+            control(NightControl.CloseHelp);
+        }
+
         private void TrapGameKeys(KeyDownEvent evt)
         {
             if (evt.altKey || evt.ctrlKey || evt.commandKey)
@@ -217,7 +280,7 @@ namespace NightTrial
                 return;
 
             evt.StopImmediatePropagation();
-            _root.focusController?.IgnoreEvent(evt);
+            IgnoreFocusEvent(evt);
         }
 
         private static Font UseSystemFont(string name)
@@ -238,6 +301,10 @@ namespace NightTrial
 
         public void Dispose()
         {
+            _helpClose.UnregisterCallback<KeyDownEvent, Action<NightControl>>(CloseHelpOnSpace);
+            _root.UnregisterCallback<AttachToPanelEvent>(OnAttachToPanel);
+            _root.UnregisterCallback<DetachFromPanelEvent>(OnDetachFromPanel);
+            DetachPanel();
             _root.RemoveFromHierarchy();
             if (_systemUi)
                 UnityEngine.Object.Destroy(_systemUi);
