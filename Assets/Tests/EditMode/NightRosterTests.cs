@@ -291,6 +291,44 @@ public sealed class NightRosterTests
         Assert.That(Run.Player.FlightHeight, Is.Null);
     }
 
+    [TestCase(0)]
+    [TestCase(9)]
+    public void JumpAfterGrappleLandingStillCarriesForward(int stepsAfterLanding)
+    {
+        var landing = FinishGroundGrapple();
+        Advance(stepsAfterLanding);
+        Assert.That(Run.Player.Position.X, Is.EqualTo(landing.X).Within(.01));
+
+        _trial.PushAction(NightInputAction.Jump);
+        Advance(7);
+
+        Assert.That(Run.Player.FlightHeight, Is.GreaterThan(0));
+        Assert.That(Run.Player.Position.X - landing.X, Is.GreaterThan(100));
+    }
+
+    [Test]
+    public void JumpAfterGrappleLandingWindowExpiresUsesNormalMovement()
+    {
+        var landing = FinishGroundGrapple();
+        Advance(10);
+
+        _trial.PushAction(NightInputAction.Jump);
+        Advance(7);
+
+        Assert.That(Run.Player.FlightHeight, Is.GreaterThan(0));
+        Assert.That(Run.Player.Position.X, Is.EqualTo(landing.X).Within(.01));
+    }
+
+    private NightPoint FinishGroundGrapple()
+    {
+        StartGroundGrapple();
+        for (int i = 0; i < 30 && Run.Player.ActionKind == NightActionKind.GrapplePull; i++)
+            _trial.Step();
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.None));
+        Assert.That(Run.Player.Position.X, Is.EqualTo(180).Within(.01));
+        return Run.Player.Position;
+    }
+
     private void StartGroundGrapple()
     {
         Start(NightRole.Knight, 10000, stationaryEnemy: true);

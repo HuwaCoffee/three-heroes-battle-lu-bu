@@ -146,6 +146,7 @@ MonoBehaviour:
   drinkDuration: 42
   jumpHeight: 50
   jumpDuration: 32
+  grappleLandingJumpFrames: 10
   grappleJumpVelocityRetention: 0.93
   parryStamina: 12
   parryStart: 3

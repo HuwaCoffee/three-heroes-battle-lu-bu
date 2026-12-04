@@ -154,6 +154,8 @@ namespace NightTrial
         [Header("跳跃（60 步／秒，距离为场地逻辑单位）")]
         [SerializeField, Min(1), Tooltip("平地起跳的顶点高度。")] private float jumpHeight = 50;
         [SerializeField, Min(2), Tooltip("平地上从起跳到落地的逻辑步数。")] private int jumpDuration = 32;
+        [SerializeField, Min(0), Tooltip("钩索牵引到达落点后还能借力起跳的逻辑步数。")]
+        private int grappleLandingJumpFrames = 10;
         [SerializeField, Range(0, 1), Tooltip("钩索跳脱钩后每步保留的水平速度比例。")]
         private float grappleJumpVelocityRetention = .93f;
 
@@ -192,6 +194,7 @@ namespace NightTrial
 
         internal double JumpGravity => 8 * Math.Max(1, (double)jumpHeight) / JumpDuration / JumpDuration;
         internal int JumpDuration => Math.Max(2, jumpDuration);
+        internal int GrappleLandingJumpFrames => Math.Max(0, grappleLandingJumpFrames);
         internal double GrappleJumpVelocityRetention => Math.Clamp(grappleJumpVelocityRetention, 0, 1);
         internal int ParryStamina => parryStamina;
         internal int ParryStart => parryStart;

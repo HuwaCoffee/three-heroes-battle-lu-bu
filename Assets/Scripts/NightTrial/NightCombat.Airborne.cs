@@ -7,17 +7,18 @@ namespace NightTrial
         private const double AirTerrainClearance = 12;
         private const double NearbyLandingDistance = 40;
 
-        private void BeginJump(NightPlayer player, NightActionState grapple = default)
+        private void BeginJump(NightPlayer player, NightPoint? horizontalVelocity = null,
+            double? grappleHeight = null, NightPoint? grappleOrigin = null)
         {
             double ground = ArenaSpace.GroundHeight(player.Position);
-            double? grappleHeight = grapple.FlightHeight;
             player.Air = new NightAirMotion
             {
                 Height = Math.Max(ground, grappleHeight ?? ground),
                 VerticalSpeed = _settings.JumpGravity * _settings.JumpDuration * .5,
-                HorizontalVelocity = grappleHeight.HasValue ? grapple.GrappleVelocity : default,
-                GrappleOrigin = grappleHeight.HasValue ? grapple.Start : null
+                HorizontalVelocity = horizontalVelocity ?? default,
+                GrappleOrigin = grappleOrigin ?? (horizontalVelocity.HasValue ? player.Position : null)
             };
+            _grappleLandingJumpFramesLeft = 0;
             _input.Consume(NightInputAction.Jump);
         }
 
@@ -67,6 +68,7 @@ namespace NightTrial
                 player.Position = NightPoint.Distance(ground, player.Position) <= NearbyLandingDistance ? ground : origin;
             }
             player.Air = default;
+            _grappleLandingJumpFramesLeft = 0;
         }
     }
 }

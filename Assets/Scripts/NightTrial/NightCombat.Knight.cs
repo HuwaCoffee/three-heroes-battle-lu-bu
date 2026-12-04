@@ -8,6 +8,8 @@ namespace NightTrial
         private const double ParryHalfArc = Math.PI / 3;
         private const double GrappleHandHeight = 55;
         private const double HookHitRadius = 35;
+        private int _grappleLandingJumpFramesLeft;
+        private NightPoint _grappleLandingJumpVelocity;
 
         private bool BeginParry()
         {
@@ -181,6 +183,8 @@ namespace NightTrial
                     Player.Position = action.Start + (action.Target - action.Start) * action.GrappleTravelProgress;
                     if (action.Frame >= action.Duration)
                     {
+                        _grappleLandingJumpVelocity = action.GrappleJumpVelocity;
+                        _grappleLandingJumpFramesLeft = _settings.GrappleLandingJumpFrames;
                         _feedback.Burst(Player.Position, 6, 0xd1b8a0ff, 12, .56);
                         _feedback.Play(NightSound.Dodge);
                         action = default;
@@ -203,7 +207,10 @@ namespace NightTrial
             if (_input.Has(NightInputAction.Jump))
             {
                 player.Action = default;
-                BeginJump(player, grapple);
+                if (grapple.FlightHeight is { } jumpHeight)
+                    BeginJump(player, grapple.GrappleJumpVelocity, jumpHeight, grapple.Start);
+                else
+                    BeginJump(player);
                 return true;
             }
 

@@ -40,6 +40,7 @@ namespace NightTrial
             player.Facing = classic ? -.25 : NightPoint.Angle(player.Position, enemySpawn);
             player.Action = default;
             player.Air = default;
+            _grappleLandingJumpFramesLeft = 0;
             player.Moving = false;
             player.Fire = player.DashCooldown = player.SkillCooldown = player.SkillBuff = player.Immune = player.Flash = 0;
             player.LastEnergy = player.LastPerfect = -1000;
@@ -98,6 +99,8 @@ namespace NightTrial
             if (frozen || player.Hp <= 0)
                 return;
 
+            NightPoint? landingJumpVelocity = _grappleLandingJumpFramesLeft > 0 ? _grappleLandingJumpVelocity : null;
+            _grappleLandingJumpFramesLeft = TickDown(_grappleLandingJumpFramesLeft);
             RecoverResources(player);
             StepAirMotion(player);
             if (player.Action.End)
@@ -116,7 +119,7 @@ namespace NightTrial
             player.Moving = movement.Length > MoveThreshold;
             if (_input.Has(NightInputAction.Jump) && !player.Air.Height.HasValue)
             {
-                BeginJump(player);
+                BeginJump(player, landingJumpVelocity);
                 return;
             }
             if (_input.Has(NightInputAction.Dash) && TryBeginDash(movement))
@@ -643,6 +646,7 @@ namespace NightTrial
                 damage = Round(damage * (1 - _settings.BlastWeakenPercent / 100.0));
             if (TryLastStand(player, damage))
                 return;
+            _grappleLandingJumpFramesLeft = 0;
             if (action.Kind == NightActionKind.GrapplePull)
                 PlacePlayerOnGround();
             player.Hp = Math.Max(0, player.Hp - damage);

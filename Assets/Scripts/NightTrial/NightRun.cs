@@ -214,7 +214,17 @@ namespace NightTrial
         internal bool ParriedMelee;
         internal double GrappleShotProgress => System.Math.Clamp((double)(Frame - Windup) / System.Math.Max(1, Duration - Windup), 0, 1);
         internal double GrappleTravelProgress => GrappleProgressAt(Frame);
-        internal NightPoint GrappleVelocity => (Target - Start) * (GrappleTravelProgress - GrappleProgressAt(Frame - 1));
+        internal NightPoint GrappleJumpVelocity
+        {
+            get
+            {
+                double progressStep = GrappleTravelProgress - GrappleProgressAt(Frame - 1);
+                // 牵引末段减速时，借力起跳至少使用整段牵引的平均速度。
+                if (Frame > Duration / 2)
+                    progressStep = System.Math.Max(progressStep, 1d / Duration);
+                return (Target - Start) * progressStep;
+            }
+        }
 
         private double GrappleProgressAt(int frame)
         {
