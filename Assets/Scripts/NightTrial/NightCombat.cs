@@ -508,7 +508,7 @@ namespace NightTrial
 
             distance = NightPoint.Distance(enemy.Position, player.Position);
             if (distance < 37 && player.Hp > 0 && player.ActionKind is not
-                (NightActionKind.Dash or NightActionKind.Skill or NightActionKind.Grapple or NightActionKind.GrapplePull))
+                (NightActionKind.Dash or NightActionKind.Skill or NightActionKind.Grapple or NightActionKind.GrappleLatch or NightActionKind.GrapplePull))
                 Move(player, NightPoint.Unit(NightPoint.Angle(enemy.Position, player.Position)) * ((37 - distance) * .58));
         }
 
@@ -524,7 +524,7 @@ namespace NightTrial
                 _feedback.Play(NightSound.Heavy);
                 if (SectorHit(enemy.Position, Player.Position, SweepReach, enemy.Facing, SweepHalfArc))
                 {
-                    if (TryParry(NightPoint.Angle(Player.Position, enemy.Position)))
+                    if (TryParry(NightPoint.Angle(Player.Position, enemy.Position), melee: true))
                     {
                         ParryEnemy(enemy);
                         return true;
@@ -550,24 +550,34 @@ namespace NightTrial
             return true;
         }
 
-        internal void StepBullets()
+        internal void StepBullets(bool playerFrozen)
         {
             var bullets = _run.Bullets;
             int remaining = 0;
             for (int i = 0; i < bullets.Count; i++)
             {
                 var bullet = bullets[i];
+                if (bullet.DeflectDelay > 0 && (playerFrozen || --bullet.DeflectDelay > 0))
+                {
+                    bullets[remaining++] = bullet;
+                    continue;
+                }
                 var next = bullet.Position + bullet.Velocity;
                 if (!ArenaSpace.IsBulletInside(next) || !ArenaSpace.IsProjectilePathClear(bullet.Position, next, bullet.Height))
                     continue;
 
                 bullet.Position = next;
                 bullet.Ttl--;
-                if (NightPoint.Distance(Player.Position, next) < 24 &&
+                if (!bullet.Deflected && NightPoint.Distance(Player.Position, next) < 24 &&
                     CanReachProjectileTarget(next, Player.Position, bullet.Height, Player.Action.FlightHeight))
                 {
                     double angle = Direction(bullet.Velocity);
-                    if (!TryParry(angle + Math.PI))
+                    if (TryParry(angle + Math.PI))
+                    {
+                        DeflectBullet(ref bullet, angle + Math.PI);
+                        bullets[remaining++] = bullet;
+                    }
+                    else
                         HitPlayer(15, angle);
                 }
                 else if (bullet.Ttl > 0)

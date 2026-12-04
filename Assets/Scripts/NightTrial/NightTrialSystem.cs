@@ -146,7 +146,7 @@ namespace NightTrial
             if (battle)
             {
                 _combat.StepEnemy(enemyFrozen || run.EnemyStop > 0);
-                _combat.StepBullets();
+                _combat.StepBullets(frozen);
             }
             else
                 run.Nearby = FindNearby();

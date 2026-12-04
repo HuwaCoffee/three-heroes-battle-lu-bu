@@ -114,7 +114,7 @@ namespace NightTrial.World3D
                 enemyController.transform.position, snapCamera, deltaTime, clock);
             _framedRun = run;
             _framedRound = run.Round;
-            worldFxController.Render(run, _trial.Feedback, settings, clock);
+            worldFxController.Render(run, _trial.Feedback, settings, clock, playerController.GrappleHand);
         }
 
         private void PollWorldPointer()

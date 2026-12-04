@@ -158,6 +158,31 @@ public sealed class NightRosterTests
         Assert.That(Run.Enemy.Mode, Is.EqualTo(NightEnemyMode.Stagger));
         Assert.That(Run.Enemy.Poise, Is.EqualTo(80));
         Assert.That(Run.Player.Fire, Is.Zero);
+        var blockedAt = Run.Enemy.Position;
+        Advance(2);
+        Assert.That(NightPoint.Distance(Run.Enemy.Position, blockedAt), Is.LessThan(.01));
+        Advance(4);
+        Assert.That(NightPoint.Distance(Run.Enemy.Position, blockedAt), Is.GreaterThan(6));
+    }
+
+    [Test]
+    public void BucklerStopsTheIncomingBulletBeforeDeflectingIt()
+    {
+        Start(NightRole.Knight, 250, stationaryEnemy: true);
+        for (int i = 0; i < 170 && Run.BulletCount == 0; i++)
+            _trial.Step();
+        Assert.That(Run.BulletCount, Is.EqualTo(5));
+        Advance(32);
+        _trial.PushAction(NightInputAction.Parry);
+
+        Advance(4);
+        Assert.That(Run.Player.Hp, Is.EqualTo(100));
+        Assert.That(Run.BulletCount, Is.EqualTo(5));
+        Advance(5);
+        Assert.That(Run.Player.Hp, Is.EqualTo(100));
+        Assert.That(Run.BulletCount, Is.EqualTo(5));
+        Advance(25);
+        Assert.That(Run.BulletCount, Is.EqualTo(4));
     }
 
     [Test]
@@ -197,12 +222,13 @@ public sealed class NightRosterTests
 
     [TestCase(150, 0)]
     [TestCase(250, 18)]
-    [TestCase(505, 0)]
+    [TestCase(800, 18)]
+    [TestCase(851, 0)]
     public void KnightHookOnlyDamagesAnEnemyWithinItsCastRange(int distance, int damage)
     {
         Start(NightRole.Knight, distance, stationaryEnemy: true);
         _trial.PushAction(NightInputAction.Skill);
-        Advance(13);
+        Advance(29);
         Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp - damage));
     }
 
@@ -328,7 +354,7 @@ public sealed class NightRosterTests
         public bool IsBulletInside(NightPoint position) => true;
         public double GroundHeight(NightPoint position) => 0;
         public bool IsProjectilePathClear(NightPoint from, NightPoint to, double height) => true;
-        public bool TryGrappleGround(NightPoint from, NightPoint direction, double min, double max, out NightPoint target)
+        public bool TryGrappleGround(NightPoint from, NightPoint direction, double min, double max, out NightPoint target, double? preferred = null)
         {
             target = from + direction * min;
             return true;

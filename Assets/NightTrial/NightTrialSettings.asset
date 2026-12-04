@@ -149,9 +149,15 @@ MonoBehaviour:
   parryFrames: 6
   parryRecovery: 18
   parryPoise: 20
+  parryDeflectDelay: 4
   lastStandFrames: 45
   grappleMin: 180
-  grappleMax: 500
+  grappleMax: 850
+  grappleDefaultGroundRange: 620
+  grappleLaunchFrames: 4
+  grappleBraceFrames: 6
+  grappleHookSpeed: 43
+  grappleTravelSpeed: 31
   grappleCooldown: 360
   grappleFp: 8
   grappleDamage: 18

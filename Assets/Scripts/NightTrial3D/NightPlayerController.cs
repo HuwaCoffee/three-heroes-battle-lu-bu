@@ -16,6 +16,7 @@ namespace NightTrial.World3D
 
         public IArchitecture GetArchitecture() => GameArchitecture.Interface;
         internal bool IsReady => terrain && visualRenderer && pilgrimSurface && shadowTransform;
+        internal Vector3 GrappleHand => _model.LeftHandWorld;
 
         internal bool TryPointAtWorld(Camera camera, NightEnemyController enemy, Vector2 screenPosition,
             out NightPoint aim, out bool hoveringEnemy)

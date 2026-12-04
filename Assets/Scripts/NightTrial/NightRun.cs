@@ -5,7 +5,7 @@ using QFramework;
 namespace NightTrial
 {
     public enum NightPhase { Title, Fight, Rest, Lost, Won }
-    public enum NightActionKind { None, Light1, Light2, Light3, Heavy, Slash, Dash, Skill, Art, Drink, Hurt, Parry, Grapple, GrapplePull, BlastCharge, BlastRecovery }
+    public enum NightActionKind { None, Light1, Light2, Light3, Heavy, Slash, Dash, Skill, Art, Drink, Hurt, Parry, Grapple, GrapplePull, BlastCharge, BlastRecovery, GrappleLatch }
     public enum NightEnemyMode { Intro, Seek, Telegraph, Recover, Stagger, Broken }
     public enum NightEnemyIntent { None, Sweep, Fan }
     public enum NightLootKind { Orb, Weapon, Medicine, Gate }
@@ -199,8 +199,20 @@ namespace NightTrial
         internal double StartHeight;
         internal double TargetHeight;
         internal bool HookEnemy;
+        internal bool CanPullEnemy;
+        internal int ParryContactFrame;
+        internal bool ParriedMelee;
+        internal double GrappleShotProgress => System.Math.Clamp((double)(Frame - Windup) / System.Math.Max(1, Duration - Windup), 0, 1);
+        internal double GrappleTravelProgress
+        {
+            get
+            {
+                double t = System.Math.Clamp((double)Frame / Duration, 0, 1);
+                return t * t * (3 - 2 * t);
+            }
+        }
         internal double? FlightHeight => Kind == NightActionKind.GrapplePull
-            ? NightGeometry.GrappleFlightHeight(StartHeight, TargetHeight, (double)Frame / Duration) : null;
+            ? NightGeometry.GrappleFlightHeight(StartHeight, TargetHeight, GrappleTravelProgress) : null;
     }
 
     internal struct NightReaction
@@ -248,9 +260,11 @@ namespace NightTrial
     {
         internal const double LaunchHeight = 32.5;
         internal NightPoint Position;
-        internal readonly NightPoint Velocity;
+        internal NightPoint Velocity;
         internal readonly double Height;
         internal int Ttl;
+        internal bool Deflected;
+        internal int DeflectDelay;
 
         internal NightBullet(NightPoint position, NightPoint velocity, double height)
         {
@@ -258,6 +272,8 @@ namespace NightTrial
             Velocity = velocity;
             Height = height;
             Ttl = 155;
+            Deflected = false;
+            DeflectDelay = 0;
         }
     }
 }

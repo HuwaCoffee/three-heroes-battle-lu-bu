@@ -8,8 +8,6 @@ namespace NightTrial
         private const double ParryHalfArc = Math.PI / 3;
         private const double GrappleHandHeight = 55;
         private const double HookHitRadius = 35;
-        private const double HookSpeed = 48;
-        private const double GrappleTravelSpeed = 22;
 
         private bool BeginParry()
         {
@@ -21,24 +19,60 @@ namespace NightTrial
             Player.Action = new NightActionState
             {
                 Kind = NightActionKind.Parry, Angle = Player.Facing,
-                Duration = _settings.ParryStart + _settings.ParryFrames + _settings.ParryRecovery
+                Duration = _settings.ParryStart + _settings.ParryFrames + Math.Max(_settings.ParryRecovery, _settings.ParryDeflectDelay + 4)
             };
             return true;
         }
 
-        private bool TryParry(double incomingDirection)
+        private bool TryParry(double incomingDirection, bool melee = false)
         {
-            var action = Player.Action;
+            ref var action = ref Player.Action;
             if (action.Kind != NightActionKind.Parry ||
                 action.Frame < _settings.ParryStart || action.Frame >= _settings.ParryStart + _settings.ParryFrames ||
                 Math.Abs(AngleGap(incomingDirection, action.Angle)) > ParryHalfArc)
                 return false;
 
-            _feedback.Arc(Player.Position, 64, action.Angle, ParryHalfArc, 0xb7e8ffff, true, 12);
-            _feedback.Play(NightSound.Dodge);
-            _feedback.Banner("弹反", 24);
-            _feedback.Kick(3);
+            action.ParriedMelee |= melee;
+            if (action.ParryContactFrame == 0)
+            {
+                action.ParryContactFrame = action.Frame;
+                var contact = ShieldContact(action.Angle);
+                _feedback.Burst(contact, 57, 0xe6f0ffff, 8, .38);
+                _feedback.Ring(contact, 24, 0xd6eeffff, 3, 9);
+                _feedback.Play(NightSound.Hard);
+                _feedback.Kick(3, .025);
+            }
             return true;
+        }
+
+        private NightPoint ShieldContact(double angle) =>
+            Player.Position + NightPoint.Unit(angle) * 24 - NightPoint.Unit(angle + Math.PI / 2) * 11;
+
+        private void ReleaseParry(NightActionState action)
+        {
+            var contact = ShieldContact(action.Angle);
+            _feedback.Arc(contact, 80, action.Angle, 1.23, 0xffdab1ff, true, 14);
+            _feedback.Burst(contact + NightPoint.Unit(action.Angle) * 20, 64, 0xffca86ff, 15, .92);
+            _feedback.Play(NightSound.Slash);
+            _feedback.Banner("弹反", 24);
+            _feedback.Kick(6, .07);
+            if (action.ParriedMelee && Enemy is { Hp: > 0, Mode: NightEnemyMode.Stagger } enemy)
+            {
+                var heading = NightPoint.Angle(Player.Position, enemy.Position);
+                enemy.Reaction = new NightReaction(NightImpactKind.Finisher, heading, 12);
+                enemy.Velocity = NightPoint.Unit(heading) * 6;
+            }
+        }
+
+        private void DeflectBullet(ref NightBullet bullet, double incomingDirection)
+        {
+            var action = Player.Action;
+            double offset = AngleGap(incomingDirection, action.Angle);
+            double side = offset < 0 ? -1 : 1;
+            bullet.Velocity = NightPoint.Unit(action.Angle + side * (.43 + Math.Abs(offset) * .32)) * 9;
+            bullet.Ttl = 24;
+            bullet.DeflectDelay = Math.Max(1, _settings.ParryDeflectDelay - (action.Frame - action.ParryContactFrame));
+            bullet.Deflected = true;
         }
 
         private void ParryEnemy(NightEnemy enemy)
@@ -76,9 +110,11 @@ namespace NightTrial
             double angle = Aim();
             var direction = NightPoint.Unit(angle);
             double startHeight = ArenaSpace.GroundHeight(from);
+            bool mouseAim = _input.PointerActive && _input.UseWorldPointer && _input.StickAim.Length <= .18;
             bool hooksEnemy = false;
             NightPoint target = default;
-            if (_run.Phase == NightPhase.Fight && Enemy is { Hp: > 0 } enemy)
+            if (_run.Phase == NightPhase.Fight && Enemy is { Hp: > 0 } enemy &&
+                (!mouseAim || _input.WorldPointerHoveringEnemy || NightPoint.Distance(_input.Pointer, enemy.Position) <= HookHitRadius))
             {
                 double distance = NightPoint.Distance(from, enemy.Position);
                 double gap = Math.Abs(AngleGap(NightPoint.Angle(from, enemy.Position), angle));
@@ -94,7 +130,11 @@ namespace NightTrial
                         target = enemy.Position;
                 }
             }
-            if (!hooksEnemy && !ArenaSpace.TryGrappleGround(from, direction, _settings.GrappleMin, _settings.GrappleMax, out target))
+            double preferred = mouseAim
+                ? NightPoint.Distance(from, _input.Pointer)
+                : _settings.GrappleDefaultGroundRange;
+            if (!hooksEnemy && !ArenaSpace.TryGrappleGround(from, direction, _settings.GrappleMin, _settings.GrappleMax,
+                    out target, preferred))
             {
                 _feedback.Toast("钩索范围内没有可落脚地面");
                 return false;
@@ -108,9 +148,9 @@ namespace NightTrial
             {
                 Kind = NightActionKind.Grapple, Angle = angle, Start = from, Target = target,
                 StartHeight = startHeight, TargetHeight = ArenaSpace.GroundHeight(target),
-                HookEnemy = hooksEnemy, Duration = (int)Math.Ceiling(NightPoint.Distance(from, target) / HookSpeed)
+                HookEnemy = hooksEnemy, Windup = _settings.GrappleLaunchFrames,
+                Duration = _settings.GrappleLaunchFrames + (int)Math.Ceiling(NightPoint.Distance(from, target) / _settings.GrappleHookSpeed)
             };
-            _feedback.Play(NightSound.Slash);
             return true;
         }
 
@@ -119,18 +159,32 @@ namespace NightTrial
             switch (action.Kind)
             {
                 case NightActionKind.Parry:
-                    if (action.Frame == _settings.ParryStart)
-                        _feedback.Arc(Player.Position, 52, action.Angle, ParryHalfArc, 0xa9b8caff, false, _settings.ParryFrames);
+                    if (action.Frame == _settings.ParryStart && action.ParryContactFrame == 0)
+                        _feedback.Arc(Player.Position, 46, action.Angle, ParryHalfArc, 0xa9b8caff, false, _settings.ParryFrames);
+                    if (action.ParryContactFrame > 0 && action.Frame == action.ParryContactFrame + _settings.ParryDeflectDelay)
+                        ReleaseParry(action);
                     return false;
                 case NightActionKind.Grapple:
+                    if (action.Frame == action.Windup)
+                    {
+                        _feedback.Burst(Player.Position + NightPoint.Unit(action.Angle) * 20, 48, 0xdee9f0ff, 6, .59);
+                        _feedback.Play(NightSound.Slash);
+                    }
                     if (action.Frame >= action.Duration)
-                        ResolveGrapple(ref action);
+                        LatchGrapple(ref action);
+                    return true;
+                case NightActionKind.GrappleLatch:
+                    if (action.Frame >= action.Duration)
+                        PullGrapple(ref action);
                     return true;
                 case NightActionKind.GrapplePull:
-                    double progress = Math.Min(1, (double)action.Frame / action.Duration);
-                    Player.Position = action.Start + (action.Target - action.Start) * progress;
-                    if (progress == 1)
+                    Player.Position = action.Start + (action.Target - action.Start) * action.GrappleTravelProgress;
+                    if (action.Frame >= action.Duration)
+                    {
+                        _feedback.Burst(Player.Position, 6, 0xd1b8a0ff, 12, .56);
+                        _feedback.Play(NightSound.Dodge);
                         action = default;
+                    }
                     return true;
                 case NightActionKind.BlastCharge:
                     AimBlast(ref action);
@@ -143,31 +197,54 @@ namespace NightTrial
             }
         }
 
-        private void ResolveGrapple(ref NightActionState action)
+        private void LatchGrapple(ref NightActionState action)
         {
+            if (action.HookEnemy)
+            {
+                if (Enemy is not { Hp: > 0 } enemy || NightPoint.Distance(enemy.Position, action.Target) > HookHitRadius ||
+                    !CanReachProjectileTarget(Player.Position, enemy.Position, action.StartHeight + GrappleHandHeight))
+                {
+                    _feedback.Burst(action.Target, 29, 0xc4cad1ff, 5, .44);
+                    action = default;
+                    return;
+                }
+
+                action.CanPullEnemy = enemy.Mode is not (NightEnemyMode.Intro or NightEnemyMode.Telegraph);
+                var heading = NightPoint.Angle(Player.Position, enemy.Position);
+                HitEnemy(_settings.GrappleDamage, _settings.GrapplePoise, heading, 2, 0, _run.Stats, false);
+                action.Target = enemy.Position;
+                action.TargetHeight = ArenaSpace.GroundHeight(enemy.Position);
+            }
+
+            action.Kind = NightActionKind.GrappleLatch;
+            action.Frame = 0;
+            action.Duration = _settings.GrappleBraceFrames;
+            _feedback.Ring(action.Target, 31, 0xdbe9ebff, 3, 14);
+            _feedback.Burst(action.Target, action.HookEnemy ? 46 : 12, 0xffdaa6ff, 11, .65);
+            _feedback.Play(NightSound.Hard);
+        }
+
+        private void PullGrapple(ref NightActionState action)
+        {
+            _feedback.Play(NightSound.Dash);
             if (!action.HookEnemy)
             {
                 action.Kind = NightActionKind.GrapplePull;
                 action.Frame = 0;
-                action.Duration = (int)Math.Ceiling(NightPoint.Distance(action.Start, action.Target) / GrappleTravelSpeed);
-                _feedback.Ring(action.Target, 28, 0xccd8d6ff, 3, 12);
+                action.Duration = (int)Math.Ceiling(NightPoint.Distance(action.Start, action.Target) / _settings.GrappleTravelSpeed);
+                _feedback.Burst(Player.Position, 10, 0xd1b8a0ff, 10, .7);
                 return;
             }
 
-            if (Enemy is { Hp: > 0 } enemy && NightPoint.Distance(enemy.Position, action.Target) <= HookHitRadius &&
+            if (action.CanPullEnemy && Enemy is { Hp: > 0 } enemy &&
+                enemy.Mode is not (NightEnemyMode.Intro or NightEnemyMode.Telegraph) &&
                 CanReachProjectileTarget(Player.Position, enemy.Position, action.StartHeight + GrappleHandHeight))
             {
-                bool canPull = enemy.Mode is not (NightEnemyMode.Intro or NightEnemyMode.Telegraph);
-                double angle = NightPoint.Angle(Player.Position, enemy.Position);
-                HitEnemy(_settings.GrappleDamage, _settings.GrapplePoise, angle, 2, 0, _run.Stats, false);
-                if (canPull && enemy.Hp > 0)
-                {
-                    double maxPull = Math.Max(0, NightPoint.Distance(Player.Position, enemy.Position) - 40);
-                    double pull = Math.Min(maxPull, _settings.GrapplePull / Math.Max(1, enemy.GrappleWeight));
-                    // 敌人速度每步保留 72%，使总牵引距离贴近配置。
-                    enemy.Velocity = NightPoint.Unit(angle) * (-pull * (1 - .72));
-                }
-                _feedback.Ring(enemy.Position, 35, 0xccd8d6ff, 3, 15);
+                double maxPull = Math.Max(0, NightPoint.Distance(Player.Position, enemy.Position) - 40);
+                double pull = Math.Min(maxPull, _settings.GrapplePull / Math.Max(1, enemy.GrappleWeight));
+                double heading = NightPoint.Angle(Player.Position, enemy.Position);
+                // 敌人速度每步保留 72%，使总牵引距离贴近配置。
+                enemy.Velocity = NightPoint.Unit(heading) * (-pull * (1 - .72));
             }
             action = default;
         }

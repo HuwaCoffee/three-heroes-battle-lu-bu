@@ -28,11 +28,14 @@ public class NightResourceSceneSmoke
     }
 
     [UnityTest]
-    public IEnumerator KnightShowsTheSharedModelWithBucklerAndAbilityLabelsInNightTrial3D()
+    public IEnumerator KnightShowsItsOwnModelWithBucklerAndAbilityLabelsInNightTrial3D()
     {
         EditorSceneManager.OpenScene("Assets/Scenes/NightTrial3D.unity");
         yield return new EnterPlayMode();
         var trial = GameArchitecture.Interface.GetSystem<NightTrialSystem>();
+        yield return null;
+        Assert.That(GameObject.Find("Rounded helmet"), Is.Not.Null);
+        Assert.That(GameObject.Find("Knight hinged visor"), Is.Null);
         Assert.That(trial.SelectRole(NightRole.Knight), Is.True);
         trial.BeginRun(1634);
         yield return null;
@@ -43,12 +46,15 @@ public class NightResourceSceneSmoke
         Assert.That(root.Q<Label>("skill-name").text, Is.EqualTo("钩索"));
         Assert.That(root.Q<Label>("art-name").text, Is.EqualTo("火焰爆轰"));
         Assert.That(root.Q<Label>("last-stand-status").text, Is.EqualTo("护命就绪"));
-        Assert.That(GameObject.Find("Rounded helmet"), Is.Not.Null);
-        Assert.That(GameObject.Find("小圆盾"), Is.Not.Null);
+        Assert.That(GameObject.Find("Rounded helmet"), Is.Null);
+        var knight = GameObject.Find("骑士 · 低模").transform;
+        Assert.That(knight.Find("Body/Hips/Chest/Hood/Knight hinged visor").GetComponent<MeshFilter>().sharedMesh, Is.Not.Null);
+        var shield = knight.Find("Body/Left arm end/小圆盾");
+        Assert.That(shield.gameObject.activeInHierarchy, Is.True);
         trial.ToggleBuckler();
         yield return null;
         yield return null;
-        Assert.That(GameObject.Find("小圆盾"), Is.Null);
+        Assert.That(shield.gameObject.activeInHierarchy, Is.False);
         yield return new ExitPlayMode();
     }
 }

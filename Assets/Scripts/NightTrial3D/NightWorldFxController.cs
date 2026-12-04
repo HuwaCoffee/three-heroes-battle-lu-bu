@@ -11,6 +11,13 @@ namespace NightTrial.World3D
     {
         private const int BulletTailPoints = 7;
         private const int BulletLifetimeSteps = 155;
+        private const int RopePoints = 13;
+        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        private static readonly Vector3[] HookOutline =
+        {
+            new(-.14f, 0f, .03f), new(-.22f, 0f, -.16f), new(-.15f, 0f, -.21f),
+            new(0f, 0f, .20f), new(.15f, 0f, -.21f), new(.22f, 0f, -.16f), new(.14f, 0f, .03f)
+        };
         private const uint FireSweepColor = 0xff9e58ff;
         private static readonly uint[] _tierColors = { 0xc0b1a9ff, 0x83bfffff, 0xbc91fcff, 0xffd171ff };
 
@@ -35,8 +42,8 @@ namespace NightTrial.World3D
         private Pool<SpriteRenderer> _loot, _sparks, _smoke;
         private Texture2D _smokeTexture;
         private Sprite _smokeSprite;
-        private LineRenderer _hookLine;
-        private SpriteRenderer _hookTip;
+        private LineRenderer _hookLine, _hookTip;
+        private MaterialPropertyBlock _deflectedBulletTint;
         private float _combatScale;
 
         public IArchitecture GetArchitecture() => GameArchitecture.Interface;
@@ -50,17 +57,12 @@ namespace NightTrial.World3D
             _combatScale = terrain.Config.CombatScale;
             _poolRoot = new GameObject("Runtime Pools");
             _poolRoot.transform.SetParent(transform, false);
-            _hookTip = CreateSprite("Grappling hook", _poolRoot.transform, sparkSprite);
-            _hookTip.transform.localScale = Vector3.one * (.19f * _combatScale);
-            _hookTip.color = Tint(0xe4f7ffff);
-            var rope = new GameObject("Grapple rope");
-            rope.transform.SetParent(_poolRoot.transform, false);
-            _hookLine = rope.AddComponent<LineRenderer>();
-            _hookLine.sharedMaterial = groundRenderer.sharedMaterial;
-            _hookLine.positionCount = 2;
-            _hookLine.widthMultiplier = .046f * _combatScale;
-            _hookLine.startColor = _hookLine.endColor = Tint(0xb8bbcaff);
-            _hookLine.shadowCastingMode = ShadowCastingMode.Off;
+            _hookLine = CreateGrappleLine("Grapple rope", RopePoints, .055f, Tint(0xb8c4d1ff), true);
+            _hookTip = CreateGrappleLine("Grappling hook", HookOutline.Length, .074f, Tint(0xe4f0ffff), false);
+            _hookTip.transform.localScale = Vector3.one * _combatScale;
+            _hookTip.SetPositions(HookOutline);
+            _deflectedBulletTint = new MaterialPropertyBlock();
+            _deflectedBulletTint.SetColor(BaseColor, new Color(.66f, 2.0f, 2.5f));
             _bullets = new Pool<BulletView>(CreateBullet, view => view.Root);
             _loot = new Pool<SpriteRenderer>(() => CreateSprite("Loot", _poolRoot.transform), sprite => sprite.gameObject);
             _sparks = new Pool<SpriteRenderer>(() => CreateSprite("Spark", _poolRoot.transform, sparkSprite), sprite => sprite.gameObject);
@@ -70,7 +72,7 @@ namespace NightTrial.World3D
             groundMeshFilter.sharedMesh = _ground.Mesh;
         }
 
-        internal void Render(NightRun run, NightFeedback feedback, NightTrialSettings settings, float clock)
+        internal void Render(NightRun run, NightFeedback feedback, NightTrialSettings settings, float clock, Vector3 grappleHand)
         {
             if (_ground == null)
                 return;
@@ -79,7 +81,7 @@ namespace NightTrial.World3D
             DrawGroundBursts(feedback);
             DrawBullets(run.Bullets);
             DrawSmoke(run);
-            DrawGrapple(run);
+            DrawGrapple(run, grappleHand);
             DrawLoot(run, clock);
             DrawSparks(feedback);
             DrawTrails(feedback);
@@ -159,22 +161,58 @@ namespace NightTrial.World3D
             }
         }
 
-        private void DrawGrapple(NightRun run)
+        private LineRenderer CreateGrappleLine(string name, int points, float width, Color color, bool worldSpace)
+        {
+            var root = new GameObject(name);
+            root.transform.SetParent(_poolRoot.transform, false);
+            var line = root.AddComponent<LineRenderer>();
+            line.sharedMaterial = groundRenderer.sharedMaterial;
+            line.useWorldSpace = worldSpace;
+            line.positionCount = points;
+            line.widthMultiplier = width * (worldSpace ? _combatScale : 1f);
+            line.startColor = line.endColor = color;
+            line.shadowCastingMode = ShadowCastingMode.Off;
+            line.enabled = false;
+            return line;
+        }
+
+        private void DrawGrapple(NightRun run, Vector3 hand)
         {
             var action = run.Player.Action;
-            bool visible = action.Kind is NightActionKind.Grapple or NightActionKind.GrapplePull;
-            _hookLine.enabled = visible;
-            _hookTip.enabled = visible;
-            if (!visible)
+            bool flyingHook = action.Kind == NightActionKind.Grapple && action.Frame >= action.Windup;
+            bool attached = action.Kind is NightActionKind.GrappleLatch or NightActionKind.GrapplePull;
+            _hookLine.enabled = _hookTip.enabled = flyingHook || attached;
+            if (!flyingHook && !attached)
                 return;
 
-            var hand = terrain.ProjectileToWorld(run.Player.Position, (action.FlightHeight ?? action.StartHeight) + 55);
-            var target = terrain.ProjectileToWorld(action.Target, action.TargetHeight + (action.HookEnemy ? 45 : 10));
-            if (action.Kind == NightActionKind.Grapple)
-                target = Vector3.Lerp(hand, target, (action.Frame + 1f) / action.Duration);
-            _hookLine.SetPosition(0, hand);
-            _hookLine.SetPosition(1, target);
-            PlaceSprite(_hookTip, target, 45f);
+            var targetPoint = action.Target;
+            double targetHeight = action.TargetHeight;
+            if (attached && action.HookEnemy && run.Enemy is { Hp: > 0 } enemy)
+            {
+                targetPoint = enemy.Position;
+                targetHeight = terrain.LogicToWorld(targetPoint).y * terrain.Config.LogicUnitsPerMeter;
+            }
+            var anchor = terrain.ProjectileToWorld(targetPoint, targetHeight + (action.HookEnemy ? 45 : 12));
+            var tip = flyingHook ? Vector3.Lerp(hand, anchor, (float)action.GrappleShotProgress) : anchor;
+            var bearing = anchor - hand;
+            var flat = Vector3.ProjectOnPlane(bearing, Vector3.up);
+            var side = Vector3.Cross(Vector3.up, flat.normalized);
+            float progress = flyingHook ? (float)action.GrappleShotProgress : action.Frame / (float)action.Duration;
+            float slack = flyingHook
+                ? .26f * Mathf.Sin(Mathf.PI * progress)
+                : action.Kind == NightActionKind.GrappleLatch ? .26f * Mathf.Clamp01(1f - 1.6f * progress) : 0f;
+            for (int i = 0; i < RopePoints; i++)
+            {
+                float t = i / (RopePoints - 1f);
+                float wave = slack * Mathf.Sin(Mathf.PI * t) * _combatScale;
+                _hookLine.SetPosition(i, Vector3.Lerp(hand, tip, t) + side * (wave * Mathf.Cos(t * 9f - progress * 11f)) -
+                    Vector3.up * wave * .54f);
+            }
+
+            _hookLine.widthMultiplier = (slack < .03f ? .061f : .052f) * _combatScale;
+            if (bearing.sqrMagnitude > .0001f)
+                _hookTip.transform.rotation = Quaternion.LookRotation(bearing);
+            _hookTip.transform.position = tip;
         }
 
         private void DrawBullets(List<NightBullet> bullets)
@@ -184,10 +222,13 @@ namespace NightTrial.World3D
             {
                 BulletView view = _bullets.Take();
                 Vector3 ground = terrain.LogicToWorld(bullet.Position);
-                view.Head.position = terrain.ProjectileToWorld(bullet.Position, bullet.Height);
+                view.Head.transform.position = terrain.ProjectileToWorld(bullet.Position, bullet.Height);
+                view.Head.SetPropertyBlock(bullet.Deflected ? _deflectedBulletTint : null);
+                view.Tail.startColor = bullet.Deflected ? Tint(0xa4edffff, .95f) : Tint(0xffb358ff, .82f);
+                view.Tail.endColor = bullet.Deflected ? Tint(0x58b8fbff, 0f) : Tint(0xf05c37ff, 0f);
                 NightGroundVisuals.PlaceShadow(view.Shadow, terrain, ground);
                 // 用弹道速度还原拖尾，弹丸列表压缩时也不会留下跨弹幕的连线。
-                float length = Mathf.Min(10, BulletLifetimeSteps - bullet.Ttl);
+                float length = Mathf.Min(10, (bullet.Deflected ? 24 : BulletLifetimeSteps) - bullet.Ttl);
                 for (int i = 0; i < BulletTailPoints; i++)
                 {
                     double offset = length * i / (BulletTailPoints - 1);
@@ -373,11 +414,9 @@ namespace NightTrial.World3D
             tail.positionCount = BulletTailPoints;
             tail.startWidth = .18f * _combatScale;
             tail.endWidth = .025f * _combatScale;
-            tail.startColor = Tint(0xffb358ff, .82f);
-            tail.endColor = Tint(0xf05c37ff, 0f);
             var shadow = CreateSprite("Shadow", root.transform, shadowSprite);
             shadow.transform.localScale = Vector3.one * (.27f * _combatScale);
-            return new BulletView(root, head.transform, tail, shadow.transform);
+            return new BulletView(root, headRenderer, tail, shadow.transform);
         }
 
         private SpriteRenderer CreateSprite(string objectName, Transform parent, Sprite sprite = null)
@@ -419,6 +458,7 @@ namespace NightTrial.World3D
             _bullets = null;
             _hookLine = null;
             _hookTip = null;
+            _deflectedBulletTint = null;
             _loot = _sparks = _smoke = null;
             if (_smokeSprite)
                 Destroy(_smokeSprite);
@@ -444,10 +484,11 @@ namespace NightTrial.World3D
         private readonly struct BulletView
         {
             internal readonly GameObject Root;
-            internal readonly Transform Head, Shadow;
+            internal readonly MeshRenderer Head;
+            internal readonly Transform Shadow;
             internal readonly LineRenderer Tail;
 
-            internal BulletView(GameObject root, Transform head, LineRenderer tail, Transform shadow) =>
+            internal BulletView(GameObject root, MeshRenderer head, LineRenderer tail, Transform shadow) =>
                 (Root, Head, Tail, Shadow) = (root, head, tail, shadow);
         }
 

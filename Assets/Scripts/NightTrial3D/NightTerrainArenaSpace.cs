@@ -42,27 +42,34 @@ namespace NightTrial.World3D
         public bool IsProjectilePathClear(NightPoint from, NightPoint to, double height) =>
             _terrain.IsProjectilePathClear(_terrain.ProjectileToWorld(from, height), _terrain.ProjectileToWorld(to, height));
 
-        public bool TryGrappleGround(NightPoint from, NightPoint direction, double min, double max, out NightPoint target)
+        public bool TryGrappleGround(NightPoint from, NightPoint direction, double min, double max, out NightPoint target, double? preferred = null)
         {
             const double searchStep = 10;
             double startHeight = GroundHeight(from);
             var hand = _terrain.ProjectileToWorld(from, startHeight + 55);
             int samples = (int)Math.Ceiling((max - min) / searchStep);
+            double desired = Math.Clamp(preferred ?? min, min, max);
             for (int i = 0; i <= samples; i++)
             {
-                var candidate = from + direction * Math.Min(max, min + i * searchStep);
-                if (!_terrain.IsLogicWalkable(candidate, _footprintRadius))
-                    continue;
-                double endHeight = GroundHeight(candidate);
-                var anchor = _terrain.ProjectileToWorld(candidate, endHeight + 12);
-                if (_terrain.IsProjectilePathClear(hand, anchor) && CanFlyTo(from, candidate, startHeight, endHeight))
-                {
-                    target = candidate;
+                double farther = Math.Min(max, desired + i * searchStep);
+                if ((i == 0 || desired + (i - 1) * searchStep < max) && TryAnchor(farther, out target))
                     return true;
-                }
+                double nearer = Math.Max(min, desired - i * searchStep);
+                if (i > 0 && desired - (i - 1) * searchStep > min && TryAnchor(nearer, out target))
+                    return true;
             }
             target = default;
             return false;
+
+            bool TryAnchor(double distance, out NightPoint anchorPoint)
+            {
+                anchorPoint = from + direction * distance;
+                if (!_terrain.IsLogicWalkable(anchorPoint, _footprintRadius))
+                    return false;
+                double endHeight = GroundHeight(anchorPoint);
+                var anchor = _terrain.ProjectileToWorld(anchorPoint, endHeight + 12);
+                return _terrain.IsProjectilePathClear(hand, anchor) && CanFlyTo(from, anchorPoint, startHeight, endHeight);
+            }
         }
 
         private bool CanFlyTo(NightPoint from, NightPoint to, double startHeight, double endHeight)

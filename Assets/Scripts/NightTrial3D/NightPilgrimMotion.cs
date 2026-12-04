@@ -4,7 +4,7 @@ namespace NightTrial.World3D
 {
     internal struct NightPilgrimPose
     {
-        internal Vector3 Hips, ChestAngles, RightHand, LeftHand, RightFoot, LeftFoot;
+        internal Vector3 Hips, ChestAngles, RightHand, LeftHand, RightFoot, LeftFoot, OffhandAngles;
         internal float BladeYaw, BladePitch, BladeRoll, RightBootAngle, LeftBootAngle;
 
         internal static NightPilgrimPose Blend(NightPilgrimPose from, NightPilgrimPose to, float progress)
@@ -15,6 +15,7 @@ namespace NightTrial.World3D
                 ChestAngles = Vector3.Lerp(from.ChestAngles, to.ChestAngles, progress),
                 RightHand = Vector3.Lerp(from.RightHand, to.RightHand, progress),
                 LeftHand = Vector3.Lerp(from.LeftHand, to.LeftHand, progress),
+                OffhandAngles = Vector3.Lerp(from.OffhandAngles, to.OffhandAngles, progress),
                 RightFoot = Vector3.Lerp(from.RightFoot, to.RightFoot, progress),
                 LeftFoot = Vector3.Lerp(from.LeftFoot, to.LeftFoot, progress),
                 BladeYaw = Mathf.Lerp(from.BladeYaw, to.BladeYaw, progress),
@@ -203,15 +204,11 @@ namespace NightTrial.World3D
                 case NightActionKind.Art:
                     return TimedPose(ready, Cast, frame, player.Action.Duration);
                 case NightActionKind.Grapple:
+                case NightActionKind.GrappleLatch:
                 case NightActionKind.GrapplePull:
-                    var hook = Dash;
-                    hook.LeftHand = new Vector3(-.30f, 1.29f, .63f);
-                    return NightPilgrimPose.Blend(ready, hook, Ease((frame + 1f) / 4f));
+                    return GrapplePose(ready, player.Action);
                 case NightActionKind.Parry:
-                    var parry = ready;
-                    parry.LeftHand = new Vector3(-.15f, 1.24f, .56f);
-                    parry.ChestAngles.y = 20f;
-                    return TimedPose(ready, parry, frame, player.Action.Duration);
+                    return ParryPose(ready, player.Action, settings);
                 case NightActionKind.BlastCharge:
                     return NightPilgrimPose.Blend(ready, Cast, Ease(frame / (float)settings.BlastMinCharge));
                 case NightActionKind.BlastRecovery:
@@ -226,6 +223,65 @@ namespace NightTrial.World3D
                     idle.Hips.y += .014f * Mathf.Sin((title ? clock : run.Frame / (float)NightGeometry.StepsPerSecond) * 3.1f);
                     return _strideWeight > .001f ? NightPilgrimPose.Blend(idle, Gait(ready), _strideWeight) : idle;
             }
+        }
+
+        private static NightPilgrimPose ParryPose(NightPilgrimPose ready, NightActionState action, NightTrialSettings settings)
+        {
+            var guard = ready;
+            guard.Hips.y -= .08f;
+            guard.LeftHand = new Vector3(-.19f, 1.26f, .48f);
+            guard.ChestAngles = new Vector3(8f, 14f, -8f);
+            guard.OffhandAngles = new Vector3(20f, 17f, 0f);
+            if (action.ParryContactFrame == 0)
+                return NightPilgrimPose.Blend(ready, guard,
+                    Ease((action.Frame + 1f) / settings.ParryStart) *
+                    Ease((action.Duration - action.Frame) / (float)settings.ParryRecovery));
+
+            var contact = guard;
+            contact.Hips += new Vector3(-.02f, -.07f, -.10f);
+            contact.LeftHand = new Vector3(-.18f, 1.22f, .28f);
+            contact.ChestAngles = new Vector3(-13f, 18f, -12f);
+            var shove = contact;
+            shove.Hips += new Vector3(0f, .04f, .24f);
+            shove.LeftHand = new Vector3(-.28f, 1.23f, .72f);
+            shove.ChestAngles = new Vector3(18f, -24f, 5f);
+            shove.OffhandAngles = new Vector3(12f, -32f, -12f);
+            int since = action.Frame - action.ParryContactFrame;
+            var strike = NightPilgrimPose.Blend(contact, shove,
+                Ease((since - settings.ParryDeflectDelay + 2f) / 2f));
+            return NightPilgrimPose.Blend(strike, ready,
+                Ease((since - settings.ParryDeflectDelay - 2f) / Mathf.Max(1f, action.Duration - action.ParryContactFrame - settings.ParryDeflectDelay - 2f)));
+        }
+
+        private static NightPilgrimPose GrapplePose(NightPilgrimPose ready, NightActionState action)
+        {
+            var aim = ready;
+            aim.ChestAngles = new Vector3(-8f, 25f, -5f);
+            aim.LeftHand = new Vector3(-.38f, 1.30f, .16f);
+            var launch = aim;
+            launch.LeftHand = new Vector3(-.23f, 1.32f, .65f);
+            launch.ChestAngles = new Vector3(1f, 4f, -4f);
+            if (action.Kind == NightActionKind.Grapple)
+                return action.Frame < action.Windup
+                    ? NightPilgrimPose.Blend(ready, aim, Ease((action.Frame + 1f) / action.Windup))
+                    : NightPilgrimPose.Blend(aim, launch, Ease((action.Frame - action.Windup + 1f) / 3f));
+
+            var brace = ready;
+            brace.Hips += new Vector3(-.06f, -.17f, -.19f);
+            brace.ChestAngles = new Vector3(-21f, 28f, -8f);
+            brace.LeftHand = new Vector3(-.30f, 1.03f, .32f);
+            brace.LeftFoot.z += .26f;
+            brace.RightFoot.z -= .17f;
+            float progress = action.Frame / (float)Mathf.Max(1, action.Duration);
+            if (action.Kind == NightActionKind.GrappleLatch)
+                return NightPilgrimPose.Blend(launch, brace, Ease(progress * 1.5f));
+
+            var fly = Dash;
+            fly.LeftHand = new Vector3(-.24f, 1.27f, .60f);
+            fly.LeftFoot += new Vector3(0f, .17f, .12f);
+            fly.RightFoot += new Vector3(0f, .15f, -.08f);
+            var leap = NightPilgrimPose.Blend(brace, fly, Ease(progress * 5f));
+            return NightPilgrimPose.Blend(leap, ready, Ease((progress - .72f) / .28f));
         }
 
         private void UpdateGait(NightRun run, NightActionKind kind, Vector3 position, Vector3 facing, float scale)

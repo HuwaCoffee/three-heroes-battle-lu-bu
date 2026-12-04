@@ -88,19 +88,34 @@ public sealed class NightTrial3DArenaTests
     }
 
     [Test]
-    public void KnightHooksTheFirstWalkableGroundInsideTheCastRange()
+    public void KnightLaunchesLatchesAndCrossesToTheCursorLanding()
     {
         var arena = StartTrial((_, _) => 4f, role: NightRole.Knight);
         var from = Run.Player.Position;
         var direction = new NightPoint(-1, 0);
-        Assert.That(arena.TryGrappleGround(from, direction, 180, 500, out var target), Is.True);
-        Assert.That(NightPoint.Distance(from, target), Is.EqualTo(180).Within(.01));
+        var cursor = from + direction * 720;
+        Assert.That(arena.TryGrappleGround(from, direction, 180, 850, out var target, 720), Is.True);
+        Assert.That(NightPoint.Distance(cursor, target), Is.LessThan(.01));
 
-        _trial.SetSticks(default, direction);
+        _trial.SetSticks(default, default);
+        _trial.SetWorldPointer(cursor, false);
         _trial.PushAction(NightInputAction.Skill);
-        Advance(6);
+        Advance(18);
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.Grapple));
+        Assert.That(NightPoint.Distance(Run.Player.Position, from), Is.LessThan(.01));
+
+        for (int i = 0; i < 15 && Run.Player.ActionKind == NightActionKind.Grapple; i++)
+            _trial.Step();
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.GrappleLatch));
+        Advance(4);
+        Assert.That(NightPoint.Distance(Run.Player.Position, from), Is.LessThan(.01));
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.GrappleLatch));
+
+        Advance(10);
         Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.GrapplePull));
-        Advance(12);
+        Assert.That(NightPoint.Distance(Run.Player.Position, from), Is.GreaterThan(15));
+        Assert.That(NightPoint.Distance(Run.Player.Position, target), Is.GreaterThan(15));
+        Advance(22);
         Assert.That(NightPoint.Distance(Run.Player.Position, target), Is.LessThan(.01));
         Assert.That(Run.Player.Fp, Is.EqualTo(57));
     }

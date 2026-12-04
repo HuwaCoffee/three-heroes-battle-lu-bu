@@ -5,7 +5,7 @@ using Object = UnityEngine.Object;
 
 namespace NightTrial.World3D
 {
-    internal sealed class NightPilgrimModel : IDisposable
+    internal sealed partial class NightPilgrimModel : IDisposable
     {
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         private readonly List<Mesh> _meshes = new();
@@ -20,6 +20,7 @@ namespace NightTrial.World3D
         private float _lastFlash = -1f;
 
         internal NightRole Role { get; }
+        internal Vector3 LeftHandWorld => _leftArm.End.position;
 
         internal NightPilgrimModel(Transform parent, Material surface, NightRole role)
         {
@@ -49,6 +50,7 @@ namespace NightTrial.World3D
 
             var colors = role switch
             {
+                NightRole.Knight => (new Color32(54, 74, 121, 255), new Color32(149, 133, 99, 255), new Color32(29, 40, 65, 255)),
                 NightRole.Rogue => (new Color32(56, 69, 65, 255), new Color32(128, 152, 92, 255), new Color32(38, 48, 48, 255)),
                 NightRole.SmokeMage => (new Color32(83, 69, 90, 255), new Color32(177, 136, 139, 255), new Color32(53, 43, 58, 255)),
                 _ => (new Color32(82, 88, 99, 255), new Color32(171, 123, 84, 255), new Color32(57, 61, 71, 255))
@@ -66,32 +68,38 @@ namespace NightTrial.World3D
             Piece("Belt", _hips, _block, new(0f, .11f, 0f), new(.56f, .09f, .34f), leather);
             Piece("Buckle", _hips, _block, new(.02f, .11f, .173f), new(.11f, .08f, .036f), bronze);
             Piece("Tools", _hips, _block, new(.27f, .08f, -.058f), new(.13f, .18f, .17f), leather, new(0f, 0f, -14f));
-            CoatTail(_rightCoat, coat, coatEdge, 11f);
-            CoatTail(_leftCoat, hood, coatEdge, -11f);
 
-            Piece("Wrapped chest", _chest, _cloth, new(0f, .035f, 0f), new(.65f, .48f, .34f), coat);
-            Piece("Cross strap", _chest, _block, new(-.028f, .045f, .181f), new(.085f, .45f, .055f), leather, new(0f, 0f, 34f));
-            Piece("Neck", _chest, _rounded, new(0f, .278f, 0f), new(.24f, .21f, .22f), skin);
-            BuildSilhouette(coat, coatEdge, hood, dark, bronze, steel, skin);
+            if (role == NightRole.Knight)
+            {
+                BuildKnightBody(coat, coatEdge, hood, dark, leather, bronze);
+            }
+            else
+            {
+                CoatTail(_rightCoat, coat, coatEdge, 11f);
+                CoatTail(_leftCoat, hood, coatEdge, -11f);
+                Piece("Wrapped chest", _chest, _cloth, new(0f, .035f, 0f), new(.65f, .48f, .34f), coat);
+                Piece("Cross strap", _chest, _block, new(-.028f, .045f, .181f), new(.085f, .45f, .055f), leather, new(0f, 0f, 34f));
+                Piece("Neck", _chest, _rounded, new(0f, .278f, 0f), new(.24f, .21f, .22f), skin);
+                BuildSilhouette(coat, coatEdge, hood, dark, bronze, steel, skin);
+            }
 
             _rightArm = MakeArm("Right", coat, leather, dark, coatEdge);
             _leftArm = MakeArm("Left", hood, leather, dark, bronze);
             _rightLeg = MakeLeg("Right", dark, leather, coatEdge);
             _leftLeg = MakeLeg("Left", dark, leather, coatEdge);
 
+            if (role == NightRole.Knight)
+                BuildKnightLimbDetails(coatEdge, leather);
+
             _sword = Joint("Weapon socket", _body);
             BuildWeapons(leather, bronze, steel, hood);
-            _buckler = Joint("小圆盾", _leftArm.End, new Vector3(0f, 0f, .09f));
-            var disk = Loft("Buckler", 12, 0f, new(-.5f, .86f, .86f), new(-.18f, 1f, 1f), new(.5f, .93f, .93f));
-            Piece("铁箍", _buckler, disk, Vector3.zero, new(.49f, .10f, .49f), steel, new(90f, 0f, 0f));
-            Piece("盾面", _buckler, disk, new(0f, 0f, .05f), new(.41f, .06f, .41f), hood, new(90f, 0f, 0f));
-            Piece("盾脐", _buckler, _rounded, new(0f, 0f, .11f), new(.16f, .16f, .11f), bronze);
+            _buckler = BuildBuckler(steel, hood, bronze);
         }
 
         private void BuildSilhouette(Material coat, Material trim, Material hood, Material dark,
             Material bronze, Material steel, Material skin)
         {
-            if (NightRoster.BaseRole(Role) == NightRole.Hunter)
+            if (Role == NightRole.Hunter)
             {
                 Piece("Rounded helmet", _head, _rounded, new(0f, .065f, 0f), new(.41f, .42f, .39f), steel);
                 Piece("Open brow", _head, _block, new(0f, .076f, .172f), new(.32f, .082f, .105f), dark);
@@ -133,6 +141,27 @@ namespace NightTrial.World3D
             }
             Piece("Layered mantle", _chest, _cloth, new(-.009f, .10f, -.143f), new(.75f, .4f, .163f), hood, new(-8f, 0f, 15f));
             Piece("Collar clasp", _chest, _rounded, new(-.14f, .128f, .204f), new(.09f, .10f, .044f), bronze);
+        }
+
+        private Transform BuildBuckler(Material steel, Material face, Material bronze)
+        {
+            var buckler = Joint("小圆盾", _leftArm.End, new Vector3(0f, 0f, .09f));
+            bool knight = Role == NightRole.Knight;
+            var disk = Loft("Buckler", knight ? 8 : 12, knight ? 22.5f : 0f,
+                new(-.5f, .86f, .86f), new(-.18f, 1f, 1f), new(.5f, .93f, .93f));
+            Piece("铁箍", buckler, disk, Vector3.zero, new(.49f, .10f, .49f), knight ? bronze : steel, new(90f, 0f, 0f));
+            Piece("盾面", buckler, disk, new(0f, 0f, .05f), new(.41f, .06f, .41f), face, new(90f, 0f, 0f));
+            Piece("盾脐", buckler, _rounded, new(0f, 0f, .11f), new(.16f, .16f, .11f), bronze);
+            if (knight)
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    float angle = Mathf.PI * (.25f + i * .5f);
+                    Vector3 point = new(.150f * Mathf.Cos(angle), .150f * Mathf.Sin(angle), .081f);
+                    Piece("盾钉", buckler, _rounded, point, new(.036f, .036f, .021f), bronze);
+                }
+            }
+            return buckler;
         }
 
         private void BuildWeapons(Material leather, Material bronze, Material steel, Material hood)
@@ -191,7 +220,7 @@ namespace NightTrial.World3D
             var swordRotation = Quaternion.Euler(-pose.BladePitch, pose.BladeYaw, pose.BladeRoll);
             _rightArm.Place(shoulderRight, pose.RightHand, new Vector3(1f, -.30f, -.17f), swordRotation);
             _sword.SetLocalPositionAndRotation(_rightArm.End.localPosition, swordRotation);
-            _leftArm.Place(shoulderLeft, pose.LeftHand, new Vector3(-1f, -.30f, -.17f), Quaternion.Euler(-16f, -17f, 0f));
+            _leftArm.Place(shoulderLeft, pose.LeftHand, new Vector3(-1f, -.30f, -.17f), Quaternion.Euler(new Vector3(-16f, -17f, 0f) + pose.OffhandAngles));
             _rightLeg.Place(pose.Hips + new Vector3(.13f, -.04f, 0f), pose.RightFoot, Vector3.forward,
                 Quaternion.Euler(pose.RightBootAngle, 5f, 0f));
             _leftLeg.Place(pose.Hips + new Vector3(-.13f, -.04f, 0f), pose.LeftFoot, Vector3.forward,
