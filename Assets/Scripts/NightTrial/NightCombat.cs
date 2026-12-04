@@ -244,7 +244,7 @@ namespace NightTrial
             _run.Attributes.AttackCost(weapon.Kind, kind, out int stamina, out int fp);
             if (!Spend(stamina, fp))
                 return false;
-            int windup = _settings.Attack(kind, weapon.Kind).Windup;
+            int windup = _settings.Attack(kind, weapon.Kind).Timing(_run.RosterEnabled).Windup;
             if (kind == NightActionKind.Heavy && player.SkillBuff > 0)
             {
                 windup = Math.Max(8, windup - 4);
@@ -294,7 +294,8 @@ namespace NightTrial
                 else if (action.Fire)
                     ClearWeaponBullets(player.Position, action, FireSweepSpec(action, attack));
             }
-            if (attack.Chain > 0 && recovery >= attack.Chain && _input.Light)
+            var timing = attack.Timing(_run.RosterEnabled);
+            if (timing.Chain > 0 && recovery >= timing.Chain && _input.Light)
             {
                 if (BeginAttack(action.Kind switch
                 {
@@ -304,7 +305,7 @@ namespace NightTrial
                 }))
                     return;
             }
-            if (recovery >= attack.Recovery)
+            if (recovery >= timing.Recovery)
                 player.Action = default;
         }
 

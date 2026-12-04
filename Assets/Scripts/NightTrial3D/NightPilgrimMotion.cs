@@ -183,7 +183,8 @@ namespace NightTrial.World3D
                     NightActionKind.Slash => Dash,
                     _ => ready
                 };
-                return motion.Sample(entry, ready, player.ActionFrame, player.Action.Windup, attack.Active, attack.Recovery);
+                var timing = attack.Timing(run.RosterEnabled);
+                return motion.Sample(entry, ready, player.ActionFrame, player.Action.Windup, attack.Active, timing.Recovery);
             }
 
             int frame = player.ActionFrame;

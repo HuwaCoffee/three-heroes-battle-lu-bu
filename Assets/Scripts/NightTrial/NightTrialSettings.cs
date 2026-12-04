@@ -4,6 +4,25 @@ using UnityEngine;
 namespace NightTrial
 {
     [Serializable]
+    internal struct NightComboTiming
+    {
+        [SerializeField, Min(0), Tooltip("前摇逻辑帧数。0 表示沿用原型时序。")] private int windup;
+        [SerializeField, Min(1), Tooltip("完整收招的逻辑帧数。")] private int recovery;
+        [SerializeField, Min(0), Tooltip("可接普攻的首个恢复帧。0 表示无连段。")] private int chain;
+
+        internal int Windup => windup;
+        internal int Recovery => recovery;
+        internal int Chain => chain;
+
+        internal NightComboTiming(int windup, int recovery, int chain)
+        {
+            this.windup = windup;
+            this.recovery = recovery;
+            this.chain = chain;
+        }
+    }
+
+    [Serializable]
     internal sealed class NightAttackSpec
     {
         [SerializeField, Min(1)] private int windup;
@@ -21,8 +40,8 @@ namespace NightTrial
         [SerializeField, Tooltip("前摇时的移动速度倍率。")] private double steer;
         [SerializeField, Tooltip("恢复移动的首个恢复帧。")] private int release;
         [SerializeField, Tooltip("前摇中可取消冲刺的最后一帧。")] private int windupCancel;
+        [SerializeField, Tooltip("多职业试玩使用的时序。")] private NightComboTiming rosterTiming;
 
-        internal int Windup => windup;
         internal int Active => active;
         internal int Recovery => recovery;
         internal int Damage => damage;
@@ -32,15 +51,18 @@ namespace NightTrial
         internal int EnemyHitstop => enemyHitstop;
         internal int Knockback => knockback;
         internal int Lunge => lunge;
-        internal int Chain => chain;
         internal int Dodge => dodge;
         internal double Steer => steer;
         internal int Release => release;
         internal int WindupCancel => windupCancel;
 
+        internal NightComboTiming Timing(bool rosterEnabled) => rosterEnabled && rosterTiming.Windup > 0
+            ? rosterTiming
+            : new NightComboTiming(windup, recovery, chain);
+
         internal NightAttackSpec(int windup, int active, int recovery, int damage, int poise, int reach,
             double halfArc, int enemyHitstop, int knockback, int lunge, int chain, int dodge, double steer,
-            int release, int windupCancel = 0)
+            int release, int windupCancel = 0, NightComboTiming rosterTiming = default)
         {
             this.windup = windup;
             this.active = active;
@@ -57,6 +79,7 @@ namespace NightTrial
             this.steer = steer;
             this.release = release;
             this.windupCancel = windupCancel;
+            this.rosterTiming = rosterTiming;
         }
     }
 
@@ -86,16 +109,19 @@ namespace NightTrial
     public sealed class NightTrialSettings : ScriptableObject
     {
         [Header("武器动作（60 步／秒，距离按原版场地坐标）")]
-        [SerializeField] private NightAttackSpec lightOne = new(5, 3, 12, 20, 10, 118, 1.17, 3, 13, 14, 2, 1, .40, 3);
-        [SerializeField] private NightAttackSpec lightTwo = new(5, 3, 12, 20, 10, 118, 1.24, 3, 14, 17, 2, 1, .40, 3);
-        [SerializeField] private NightAttackSpec lightThree = new(8, 4, 15, 30, 20, 125, 1.36, 4, 20, 20, 9, 2, .24, 5);
+        [SerializeField] private NightAttackSpec lightOne = new(5, 3, 12, 20, 10, 118, 1.17, 3, 13, 14, 2, 1, .40, 3,
+            rosterTiming: new NightComboTiming(5, 12, 7));
+        [SerializeField] private NightAttackSpec lightTwo = new(5, 3, 12, 20, 10, 118, 1.24, 3, 14, 17, 2, 1, .40, 3,
+            rosterTiming: new NightComboTiming(9, 12, 8));
+        [SerializeField] private NightAttackSpec lightThree = new(8, 4, 15, 30, 20, 125, 1.36, 4, 20, 20, 9, 2, .24, 5,
+            rosterTiming: new NightComboTiming(14, 18, 15));
         [SerializeField] private NightAttackSpec heavy = new(15, 5, 20, 52, 38, 137, 1.23, 6, 32, 25, 0, 4, 0, 8, 8);
         [SerializeField] private NightAttackSpec dashSlash = new(3, 4, 12, 18, 10, 122, .94, 3, 13, 27, 2, 1, .23, 3);
 
         [Header("匕首动作（逻辑帧）")]
-        [SerializeField] private NightAttackSpec daggerLightOne = new(4, 3, 10, 16, 7, 85, .92, 2, 5, 19, 1, 1, .50, 2, 2);
-        [SerializeField] private NightAttackSpec daggerLightTwo = new(4, 3, 10, 17, 8, 86, 1.04, 2, 7, 17, 1, 1, .50, 2, 2);
-        [SerializeField] private NightAttackSpec daggerLightThree = new(6, 3, 12, 24, 13, 91, .68, 3, 11, 22, 5, 1, .42, 3, 3);
+        [SerializeField] private NightAttackSpec daggerLightOne = new(4, 3, 10, 16, 7, 85, .92, 2, 5, 19, 4, 1, .50, 2, 2);
+        [SerializeField] private NightAttackSpec daggerLightTwo = new(5, 3, 10, 17, 8, 86, 1.04, 2, 7, 17, 5, 1, .50, 2, 2);
+        [SerializeField] private NightAttackSpec daggerLightThree = new(8, 3, 13, 24, 13, 91, .68, 3, 11, 22, 8, 1, .42, 3, 3);
         [SerializeField] private NightAttackSpec daggerHeavy = new(10, 4, 15, 37, 25, 97, .85, 4, 18, 23, 0, 2, .24, 4, 4);
         [SerializeField] private NightAttackSpec daggerSlash = new(3, 3, 10, 16, 8, 95, .75, 2, 7, 30, 1, 1, .30, 2, 3);
 

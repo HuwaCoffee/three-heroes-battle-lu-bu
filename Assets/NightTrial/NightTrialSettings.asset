@@ -28,6 +28,10 @@ MonoBehaviour:
     steer: 0.4
     release: 3
     windupCancel: 0
+    rosterTiming:
+      windup: 5
+      recovery: 12
+      chain: 7
   lightTwo:
     windup: 5
     active: 3
@@ -44,6 +48,10 @@ MonoBehaviour:
     steer: 0.4
     release: 3
     windupCancel: 0
+    rosterTiming:
+      windup: 9
+      recovery: 12
+      chain: 8
   lightThree:
     windup: 8
     active: 4
@@ -60,6 +68,10 @@ MonoBehaviour:
     steer: 0.24
     release: 5
     windupCancel: 0
+    rosterTiming:
+      windup: 14
+      recovery: 18
+      chain: 15
   heavy:
     windup: 15
     active: 5
