@@ -84,7 +84,13 @@ namespace NightTrial
             root.RegisterCallback<GeometryChangedEvent>(evt => Resize(evt.newRect.width, evt.newRect.height));
 
             _hud = new NightHud(root, trial, assets);
-            _dialog = new NightDialogView(root, trial, assets, _systemSerif, menu);
+            _dialog = new NightDialogView(root, trial, assets, _systemSerif, (action, index) =>
+            {
+                if (action == NightMenuAction.ToggleSound && trial.MenuKind == NightMenuKind.Settings)
+                    control(NightControl.Sound);
+                else
+                    menu(action, index);
+            });
 
             root.RegisterCallback<AttachToPanelEvent>(OnAttachToPanel);
             root.RegisterCallback<DetachFromPanelEvent>(OnDetachFromPanel);
@@ -135,7 +141,9 @@ namespace NightTrial
             }
 
             _titleContent.Insert(_titleContent.IndexOf(_titleContent.Q("start")), roster);
-            _subtitle.text = "选一名角色进入街口。开局带齐三类武器，滚轮或十字键左右切换手持武器。";
+            _subtitle.text = _trial.ExpeditionByDefault
+                ? "白天探索废村与怪物群落，在灯台升级。暮潮收拢后迎战夜间首领。"
+                : "选一名角色进入街口。开局带齐三类武器，滚轮或十字键左右切换手持武器。";
         }
 
         private void RefreshRoster(NightRole role)
@@ -145,13 +153,14 @@ namespace NightTrial
                 _roleButtons[i].EnableInClassList("selected", i == (int)role);
         }
 
-        internal void Refresh()
+        internal void Refresh(bool overlayOpen = false)
         {
-            if (_trial.MenuKind == NightMenuKind.None && !_trial.HelpOpen)
+            if (!overlayOpen && _trial.MenuKind == NightMenuKind.None && !_trial.HelpOpen)
                 _panelRoot?.focusController?.focusedElement?.Blur();
 
             if (_trial.RosterEnabled && _trial.State.Phase == NightPhase.Title && _trial.State.Role != _shownRole)
                 RefreshRoster(_trial.State.Role);
+            _root.EnableInClassList("menu-open", _trial.MenuKind != NightMenuKind.None);
             _hud.Refresh();
             _dialog.Refresh();
             if (_helpOpen != _trial.HelpOpen)
@@ -163,7 +172,11 @@ namespace NightTrial
             }
         }
 
-        internal void SetSound(bool enabled) => _sound.text = enabled ? "声音 开" : "声音 关";
+        internal void SetSound(bool enabled)
+        {
+            _sound.text = enabled ? "声音 开" : "声音 关";
+            _dialog.SetSound(enabled);
+        }
         internal void FocusMenuItem(int direction) => _dialog.Cycle(direction);
         internal void ActivateMenuItem() => _dialog.ActivateFocused();
 
@@ -197,11 +210,12 @@ namespace NightTrial
         {
             bool compact = width <= 700 || height <= 560;
             _root.EnableInClassList("short-screen", compact);
+            _root.EnableInClassList("narrow-hud", width < 880);
             float margin = Mathf.Clamp(width * .031f, 16, 47);
             _topbar.style.paddingLeft = _topbar.style.paddingRight = margin;
             _controls.style.paddingLeft = _controls.style.paddingRight = margin;
             _playerHud.style.left = _bossHud.style.right = margin;
-            _playerHud.style.width = Mathf.Min(390, width * (compact ? .38f : .34f));
+            _playerHud.style.width = Mathf.Min(430, width * (compact ? .38f : .34f));
             _bossHud.style.width = Mathf.Min(255, width * .27f);
             _hudBottom.style.left = _hudBottom.style.right = margin;
             _help.style.right = Mathf.Clamp(width * .03f, 12, 45);
@@ -212,7 +226,7 @@ namespace NightTrial
                 : compact ? Mathf.Min(440, width * .70f) : Mathf.Min(527, width * .54f);
             _titleName.style.fontSize = Mathf.Clamp(width * .08f, 50, 120);
             _subtitle.style.fontSize = Mathf.Clamp(width * .0146f, 15, 19);
-            _banner.style.fontSize = Mathf.Clamp(width * .03f, 21, 44);
+            _banner.style.fontSize = Mathf.Clamp(width * .019f, 16, 27);
             float gap = compact ? 8 : Mathf.Clamp(width * .02f, 10, 28);
             foreach (var item in _controlHints)
                 item.style.marginRight = gap;

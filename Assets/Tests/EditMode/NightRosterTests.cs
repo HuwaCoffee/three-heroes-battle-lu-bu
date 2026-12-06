@@ -44,8 +44,7 @@ public sealed class NightRosterTests
         _trial.CycleWeapon(1);
         Assert.That(Run.HeldWeapon, Is.SameAs(starter));
 
-        _trial.TogglePause();
-        _trial.MenuAction(NightMenuAction.Replay);
+        _trial.BeginRun(1634);
         Assert.That(Run.Role, Is.EqualTo(role));
         Assert.That(Run.HeldWeapon.Kind, Is.EqualTo(kind));
     }
@@ -287,7 +286,7 @@ public sealed class NightRosterTests
     [TestCase(NightRole.SmokeMage, 0, 30)]
     [TestCase(NightRole.Bard, 5, 3)]
     [TestCase(NightRole.Hunter, 0, 0)]
-    public void MedicineRestoresHealthAndManaFromTheirMaximums(NightRole role, int missingHp, int missingFp)
+    public void MedicineRestoresOnlyHealthAndRequiresMissingHealth(NightRole role, int missingHp, int missingFp)
     {
         Start(role, 10000, stationaryEnemy: true);
         int maxHp = Run.Player.Hp;
@@ -296,13 +295,15 @@ public sealed class NightRosterTests
         typeof(NightActor).GetProperty(nameof(NightActor.Hp)).SetValue(Run.Player, maxHp - missingHp);
         typeof(NightPlayer).GetProperty(nameof(NightPlayer.Fp)).SetValue(Run.Player, maxFp - missingFp);
         _trial.PushAction(NightInputAction.Drink);
-        Advance(42);
+        _trial.Step();
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(missingHp > 0 ? NightActionKind.Drink : NightActionKind.None));
+        Advance(41);
         Assert.That(Run.Player.Medicine, Is.EqualTo(medicine));
         Assert.That(Run.Player.Fp, Is.EqualTo(maxFp - missingFp));
         _trial.Step();
         Assert.That(Run.Player.Hp, Is.EqualTo(maxHp - Math.Max(0, missingHp - (int)Math.Floor(maxHp * .35 + .5))));
-        Assert.That(Run.Player.Fp, Is.EqualTo(maxFp - Math.Max(0, missingFp - (int)Math.Floor(maxFp * .20 + .5))));
-        Assert.That(Run.Player.Medicine, Is.EqualTo(medicine - (missingHp + missingFp > 0 ? 1 : 0)));
+        Assert.That(Run.Player.Fp, Is.EqualTo(maxFp - missingFp));
+        Assert.That(Run.Player.Medicine, Is.EqualTo(medicine - (missingHp > 0 ? 1 : 0)));
     }
 
     [Test]

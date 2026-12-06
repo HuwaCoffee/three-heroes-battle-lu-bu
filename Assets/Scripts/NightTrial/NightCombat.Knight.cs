@@ -324,21 +324,31 @@ namespace NightTrial
             _feedback.Burst(center, 55, 0xff843bff, 34, 1.7);
             _feedback.Play(NightSound.Fan);
             _feedback.Kick(11, .16);
-            if (Enemy is { Hp: > 0 } enemy && NightPoint.Distance(center, enemy.Position) <= radius &&
-                Math.Abs(AngleGap(NightPoint.Angle(from, enemy.Position), action.Angle)) < Math.PI / 2 &&
-                CanReachProjectileTarget(from, enemy.Position, height))
-            {
-                int damage = Round(_settings.BlastMinDamage + (_settings.BlastMaxDamage - _settings.BlastMinDamage) * charge);
-                int poise = Round(_settings.BlastMinPoise + (_settings.BlastMaxPoise - _settings.BlastMinPoise) * charge);
-                HitEnemy(damage, poise, action.Angle, 6, 23, null, true);
-                if (charge >= 1 && enemy.Hp > 0)
-                {
-                    enemy.Weakened = _settings.BlastWeakenFrames;
-                    _feedback.Banner("灼伤 · 攻击下降", 40);
-                }
-            }
+            if (_run.Expedition == null)
+                BlastHit(Enemy, from, center, height, radius, charge, action.Angle);
+            else
+                foreach (var enemy in _run.AttackTargets)
+                    BlastHit(enemy, from, center, height, radius, charge, action.Angle);
             action = new NightActionState { Kind = NightActionKind.BlastRecovery, Angle = action.Angle,
                 Duration = _settings.BlastRecovery, RecoilScale = 1.15 + charge * 1.15 };
+        }
+
+        private void BlastHit(NightEnemy enemy, NightPoint from, NightPoint center,
+            double height, double radius, double charge, double angle)
+        {
+            if (enemy is not { Hp: > 0 } || NightPoint.Distance(center, enemy.Position) > radius ||
+                Math.Abs(AngleGap(NightPoint.Angle(from, enemy.Position), angle)) >= Math.PI / 2 ||
+                !CanReachProjectileTarget(from, enemy.Position, height))
+                return;
+
+            int damage = Round(_settings.BlastMinDamage + (_settings.BlastMaxDamage - _settings.BlastMinDamage) * charge);
+            int poise = Round(_settings.BlastMinPoise + (_settings.BlastMaxPoise - _settings.BlastMinPoise) * charge);
+            HitEnemy(damage, poise, angle, 6, 23, null, true, victim: enemy);
+            if (charge >= 1 && enemy.Hp > 0)
+            {
+                enemy.Weakened = _settings.BlastWeakenFrames;
+                _feedback.Banner("灼伤 · 攻击下降", 40);
+            }
         }
     }
 }

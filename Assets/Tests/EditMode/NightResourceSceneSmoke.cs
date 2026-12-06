@@ -9,6 +9,448 @@ using UnityEngine.UIElements;
 
 public class NightResourceSceneSmoke
 {
+
+    [UnityTest]
+    public IEnumerator HallCanChooseAHeroEquipARelicSetATargetAndReturnFromSettlement()
+    {
+        const string saveKey = "NightTrial.PilgrimHall.v1";
+        bool hadSave = PlayerPrefs.HasKey(saveKey);
+        string saved = PlayerPrefs.GetString(saveKey);
+        PlayerPrefs.DeleteKey(saveKey);
+        try
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/NightCampHall.unity");
+            yield return new EnterPlayMode();
+            yield return null;
+            var hall = Object.FindFirstObjectByType<NightCampHallController>();
+            Assert.That(hall, Is.Not.Null);
+            Assert.That(GameObject.Find("出征长案"), Is.Not.Null);
+            Assert.That(GameObject.Find("遗物格"), Is.Not.Null);
+            Assert.That(GameObject.Find("英魂壁"), Is.Not.Null);
+            var root = Object.FindFirstObjectByType<UIDocument>().rootVisualElement;
+            OpenHallStation(hall, "Heroes");
+            yield return null;
+            ClickButton(root.Query<Button>().ToList().Find(button => button.text.StartsWith("骑士")));
+            OpenHallStation(hall, "Relics");
+            yield return null;
+            ClickButton(root.Query<Button>().ToList().Find(button => button.text.StartsWith("护心铜叶")));
+            OpenHallStation(hall, "Targets");
+            yield return null;
+            ClickButton(root.Query<Button>().ToList().Find(button => button.text == "选择铁门掌闸人"));
+            yield return null;
+            ClickButton(root.Query<Button>().ToList().Find(button => button.text == "开始出征"));
+            yield return null;
+            yield return null;
+
+            Assert.That(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name, Is.EqualTo("NightTrial3D"));
+            var trial = GameArchitecture.Interface.GetSystem<NightTrialSystem>();
+            Assert.That(trial.State.Role, Is.EqualTo(NightRole.Knight));
+            Assert.That(trial.State.Expedition.Target, Is.EqualTo(NightTarget.IronGatekeeper));
+            Assert.That(trial.State.Player.Hp, Is.EqualTo(112));
+
+            var expedition = trial.State.Expedition;
+            var stage = typeof(NightExpedition).GetProperty(nameof(NightExpedition.Stage));
+            stage.SetValue(expedition, NightExpeditionStage.FinalGate);
+            var player = trial.State.Player;
+            typeof(NightActor).GetProperty(nameof(NightActor.Position)).SetValue(player, expedition.Gate);
+            trial.Interact();
+            Assert.That(trial.State.Enemy.Name, Is.EqualTo("铁门掌闸人"));
+            var hp = typeof(NightActor).GetProperty(nameof(NightActor.Hp));
+            hp.SetValue(player, 0);
+            trial.Step();
+            hp.SetValue(player, 0);
+            trial.Step();
+            Assert.That(trial.State.Phase, Is.EqualTo(NightPhase.Lost));
+            Assert.That(trial.State.SettlementMarks, Is.EqualTo(1));
+            Assert.That(PlayerPrefs.GetString(saveKey), Does.Contain("\"marks\":1"));
+
+            yield return null;
+            yield return null;
+            var expeditionRoot = Object.FindFirstObjectByType<UIDocument>().rootVisualElement;
+            var home = expeditionRoot.Query<Button>().ToList().Find(button => button.text == "回巡灯堂");
+            Assert.That(expeditionRoot.Q<ScrollView>("dialog").contentViewport.worldBound.Contains(home.worldBound.center), Is.True);
+            ClickButton(home);
+            yield return null;
+            Assert.That(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name, Is.EqualTo("NightCampHall"));
+            yield return new ExitPlayMode();
+        }
+        finally
+        {
+            if (hadSave)
+                PlayerPrefs.SetString(saveKey, saved);
+            else
+                PlayerPrefs.DeleteKey(saveKey);
+            PlayerPrefs.Save();
+        }
+    }
+
+    [UnityTest]
+    public IEnumerator DebugPanelAdvancesTheExpeditionAndKeepsSettlementOutOfTheProfile()
+    {
+        const string saveKey = "NightTrial.PilgrimHall.v1";
+        const string testProfile = "{\"marks\":6,\"role\":3,\"target\":1,\"equipped\":[-1,-1,-1,0,-1]}";
+        bool hadSave = PlayerPrefs.HasKey(saveKey);
+        string saved = PlayerPrefs.GetString(saveKey);
+        PlayerPrefs.SetString(saveKey, testProfile);
+        try
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/NightCampHall.unity");
+            yield return new EnterPlayMode();
+            yield return null;
+            var hall = Object.FindFirstObjectByType<NightCampHallController>();
+            OpenHallStation(hall, "Targets");
+            yield return null;
+            var root = Object.FindFirstObjectByType<UIDocument>().rootVisualElement;
+            ClickButton(root.Query<Button>().ToList().Find(button => button.text == "开始出征"));
+            yield return null;
+            yield return null;
+
+            var trial = GameArchitecture.Interface.GetSystem<NightTrialSystem>();
+            var run = trial.State;
+            var expedition = run.Expedition;
+            root = Object.FindFirstObjectByType<UIDocument>().rootVisualElement;
+            ClickButton(root.Q<Button>("debug-toggle"));
+            yield return null;
+            var overlay = root.Q("debug-overlay");
+            Assert.That(overlay.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+            var seedField = root.Q<TextField>("debug-seed");
+            var restart = root.Q<Button>("debug-restart");
+            string seed = seedField.value;
+            seedField.value = "4294967296";
+            Assert.That(restart.enabledSelf, Is.False);
+            seedField.value = seed;
+            Assert.That(restart.enabledSelf, Is.True);
+            ClickButton(restart);
+            yield return null;
+            Assert.That(trial.State, Is.Not.SameAs(run));
+            Assert.That(trial.State.Role, Is.EqualTo(NightRole.Knight));
+            Assert.That(trial.State.Player.Hp, Is.EqualTo(112));
+            Assert.That(trial.State.Expedition.Target, Is.EqualTo(NightTarget.IronGatekeeper));
+            Assert.That(trial.State.Expedition.Camps[0].Position, Is.EqualTo(expedition.Camps[0].Position));
+            run = trial.State;
+            expedition = run.Expedition;
+            ClickButton(root.Q<Button>("debug-toggle"));
+            yield return null;
+            Assert.That(seedField.value, Is.EqualTo(seed));
+            int frame = run.Frame;
+            yield return null;
+            Assert.That(run.Frame, Is.EqualTo(frame));
+            ClickButton(root.Q<Button>("debug-speed-4"));
+            yield return null;
+            Assert.That(overlay.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+            Assert.That(root.Q<Button>("debug-toggle").text, Does.EndWith("×4"));
+            ClickButton(root.Q<Button>("debug-toggle"));
+            yield return null;
+
+            ClickButton(root.Q<Button>("debug-max-level"));
+            Assert.That(run.Level, Is.EqualTo(NightExpedition.MaxLevel));
+            ClickButton(root.Q<Button>("debug-experience"));
+            Assert.That(run.Experience, Is.EqualTo(500));
+            var scroll = overlay.Q<ScrollView>(className: "debug-body");
+            var defeat = root.Q<Button>("debug-defeat");
+            scroll.ScrollTo(defeat);
+            yield return null;
+            ClickButton(defeat);
+            Assert.That(run.Level, Is.EqualTo(NightExpedition.MaxLevel - 1));
+            Assert.That(System.Linq.Enumerable.Any(run.Loot, item => item.Kind == NightLootKind.LostExperience), Is.True);
+            var reward = root.Q<Button>("debug-reward");
+            scroll.ScrollTo(reward);
+            yield return null;
+            ClickButton(reward);
+            Assert.That(System.Linq.Enumerable.Any(run.Loot, item => item.Kind == NightLootKind.Orb), Is.True);
+
+            var firstNight = root.Q<Button>("debug-night-one");
+            scroll.ScrollTo(firstNight);
+            yield return null;
+            ClickButton(firstNight);
+            Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.NightBoss));
+            Assert.That(expedition.Day, Is.EqualTo(1));
+            ClickButton(root.Q<Button>("debug-clear"));
+            Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.Daylight));
+            Assert.That(expedition.Day, Is.EqualTo(2));
+            ClickButton(root.Q<Button>("debug-night-two"));
+            Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.NightBoss));
+            ClickButton(root.Q<Button>("debug-clear"));
+            Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.FinalGate));
+            ClickButton(root.Q<Button>("debug-final"));
+            Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.FinalBoss));
+            yield return null;
+            var gate = Object.FindFirstObjectByType<NightGateController>(FindObjectsInactive.Include);
+            Assert.That(gate.gameObject.activeSelf, Is.False);
+            ClickButton(root.Q<Button>("debug-clear"));
+            Assert.That(run.Phase, Is.EqualTo(NightPhase.Won));
+            Assert.That(trial.MenuKind, Is.EqualTo(NightMenuKind.Result));
+            Assert.That(run.SettlementMarks, Is.Zero);
+            Assert.That(PlayerPrefs.GetString(saveKey), Is.EqualTo(testProfile));
+            yield return null;
+            Assert.That(overlay.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+            Assert.That(root.Q<Label>("result-settlement").text, Does.Contain("调试局"));
+            Assert.That(root.Q<Label>("result-seed").text, Does.EndWith(seed));
+            yield return new ExitPlayMode();
+        }
+        finally
+        {
+            if (hadSave)
+                PlayerPrefs.SetString(saveKey, saved);
+            else
+                PlayerPrefs.DeleteKey(saveKey);
+            PlayerPrefs.Save();
+        }
+    }
+
+    [UnityTest]
+    public IEnumerator ExpeditionMapKeepsTimeRunningAndTracksUnclaimedCampRewards()
+    {
+        EditorSceneManager.OpenScene("Assets/Scenes/NightTrial3D.unity");
+        yield return new EnterPlayMode();
+        var trial = GameArchitecture.Interface.GetSystem<NightTrialSystem>();
+        trial.BeginExpedition(1634);
+        yield return null;
+        yield return null;
+
+        var run = trial.State;
+        var root = Object.FindFirstObjectByType<UIDocument>().rootVisualElement;
+        var terrain = Object.FindFirstObjectByType<NightTerrainController>();
+        var overlay = root.Q("expedition-map-overlay");
+        var surface = root.Q("expedition-map-surface");
+        var mapButton = root.Q<Button>("expedition-map-toggle");
+        var camp = run.Expedition.Camps[0];
+        Assert.That(mapButton.enabledInHierarchy, Is.True);
+        ClickButton(mapButton);
+        yield return null;
+        Assert.That(overlay.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+        var nextCircle = root.Q<Label>("legend-next");
+        Assert.That(nextCircle.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+        int frame = run.Frame;
+        yield return null;
+        yield return null;
+        Assert.That(run.Frame, Is.GreaterThan(frame));
+
+        PointTo(camp.Position);
+        Assert.That(root.Q<Label>("expedition-map-status").text, Does.StartWith("废村"));
+        ClickButton(root.Q<Button>("expedition-map-close"));
+        yield return null;
+        Assert.That(root.Q<Label>("expedition-direction").text, Does.StartWith("废村"));
+
+        ClickButton(mapButton);
+        yield return null;
+        var position = typeof(NightActor).GetProperty(nameof(NightActor.Position));
+        position.SetValue(run.Player, camp.Position);
+        trial.Step();
+        yield return null;
+        Assert.That(run.Phase, Is.EqualTo(NightPhase.Fight));
+        Assert.That(overlay.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+        Assert.That(mapButton.enabledInHierarchy, Is.False);
+
+        var hp = typeof(NightActor).GetProperty(nameof(NightActor.Hp));
+        foreach (var enemy in camp.Enemies)
+            hp.SetValue(enemy, 0);
+        trial.Step();
+        yield return null;
+        Assert.That(camp.Cleared, Is.True);
+        Assert.That(root.Q<Label>("expedition-direction").text, Does.Contain("最近"));
+        var orb = System.Linq.Enumerable.Single(run.Loot, item => item.Kind == NightLootKind.Orb);
+        ClickButton(mapButton);
+        yield return null;
+        ClickButton(root.Q<Button>("expedition-find-supply"));
+        Assert.That(root.Q<Label>("expedition-map-status").text, Does.Contain("药瓶上限 +1"));
+        ClickButton(root.Q<Button>("expedition-find-elite"));
+        Assert.That(root.Q<Label>("expedition-map-status").text, Does.Contain("紫色奖励"));
+        PointTo(orb.Position);
+        Assert.That(root.Q<Label>("expedition-map-status").text, Does.StartWith("待领取的奖励"));
+        ClickButton(root.Q<Button>("expedition-map-clear"));
+        Assert.That(root.Q<Label>("expedition-map-status").text, Does.Contain("左键标记"));
+        ClickButton(root.Q<Button>("expedition-map-close"));
+        var stage = typeof(NightExpedition).GetProperty(nameof(NightExpedition.Stage));
+        stage.SetValue(run.Expedition, NightExpeditionStage.Closing);
+        position.SetValue(run.Player, run.Expedition.Center + new NightPoint(run.Expedition.Radius + 120, 0));
+        trial.Step();
+        yield return null;
+        Assert.That(root.Q<Label>("expedition-direction").text, Does.StartWith("返回安全区"));
+        ClickButton(mapButton);
+        yield return null;
+        Assert.That(nextCircle.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+        const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        var frames = typeof(NightExpedition).GetField("Frames", hidden);
+        int duration = (int)typeof(NightExpedition).GetProperty("PhaseFrames", hidden).GetValue(run.Expedition);
+        frames.SetValue(run.Expedition, (duration + 3) / 4);
+        yield return null;
+        Assert.That(nextCircle.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+        Assert.That(root.Q<Label>("expedition-direction").text, Does.StartWith("返回安全区"));
+        stage.SetValue(run.Expedition, NightExpeditionStage.Respite);
+        frames.SetValue(run.Expedition, 0);
+        yield return null;
+        Assert.That(nextCircle.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+
+        var elite = System.Linq.Enumerable.First(run.Expedition.Camps, site => site.Day == 1 && site.IsElite);
+        foreach (var remaining in new[] { run.Expedition.Camps[1], elite })
+            foreach (var enemy in remaining.Enemies)
+                hp.SetValue(enemy, 0);
+        trial.Step();
+        ClickButton(root.Q<Button>("expedition-map-close"));
+        yield return null;
+        Assert.That(root.Q<Button>("expedition-rally"), Is.Null);
+        trial.NextRound();
+        Assert.That(run.Expedition.Stage, Is.EqualTo(NightExpeditionStage.Respite));
+        yield return new ExitPlayMode();
+
+        void PointTo(NightPoint point)
+        {
+            var grid = terrain.Grid;
+            float scale = Mathf.Min(surface.worldBound.width / grid.Size.x, surface.worldBound.height / grid.Size.z);
+            var focus = terrain.WorldToLogic(grid.Origin + grid.Size * .5f);
+            var offset = point - focus;
+            var click = surface.worldBound.center +
+                new Vector2((float)offset.X, (float)offset.Y) * (scale / terrain.Config.LogicUnitsPerMeter);
+            var mouse = new Event { type = EventType.MouseDown, button = 0, mousePosition = click };
+            using var pointer = PointerDownEvent.GetPooled(mouse);
+            surface.SendEvent(pointer);
+        }
+    }
+
+    [UnityTest]
+    public IEnumerator ExpeditionChestsAndAnvilsLinkMapAndWeaponUpgrade()
+    {
+        EditorSceneManager.OpenScene("Assets/Scenes/NightTrial3D.unity");
+        yield return new EnterPlayMode();
+        var trial = GameArchitecture.Interface.GetSystem<NightTrialSystem>();
+        trial.BeginExpedition(1634);
+        yield return null;
+        yield return null;
+        var run = trial.State;
+        var root = Object.FindFirstObjectByType<UIDocument>().rootVisualElement;
+        Assert.That(GameObject.Find("废墟断柱"), Is.Not.Null);
+        Assert.That(GameObject.Find("锻造台"), Is.Not.Null);
+
+        ClickButton(root.Q<Button>("expedition-map-toggle"));
+        yield return null;
+        var tileMap = root.Q<Image>("expedition-terrain-image");
+        float originalWidth = tileMap.resolvedStyle.width;
+        ClickButton(root.Q<Button>("expedition-zoom-in"));
+        yield return null;
+        Assert.That(tileMap.resolvedStyle.width, Is.GreaterThan(originalWidth * 1.8f));
+        ClickButton(root.Q<Button>("expedition-zoom-out"));
+        yield return null;
+        Assert.That(tileMap.resolvedStyle.width, Is.EqualTo(originalWidth).Within(.5f));
+        ClickButton(root.Q<Button>("expedition-find-chest"));
+        Assert.That(root.Q<Label>("expedition-map-status").text, Does.Contain("废墟宝箱"));
+        ClickButton(root.Q<Button>("expedition-map-close"));
+        yield return null;
+
+        var chest = System.Linq.Enumerable.First(run.Loot, item => item.Kind == NightLootKind.StoneChest);
+        var anvil = System.Linq.Enumerable.First(run.Loot, item => item.Kind == NightLootKind.Anvil);
+        var position = typeof(NightActor).GetProperty(nameof(NightActor.Position));
+        position.SetValue(run.Player, anvil.Position);
+        trial.Step();
+        yield return null;
+        ClickButton(root.Q<Button>("nearby-action"));
+        yield return null;
+        Assert.That(trial.MenuKind, Is.EqualTo(NightMenuKind.Smithing));
+        Assert.That(root.Q<Button>("confirm-smithing").enabledSelf, Is.False);
+        trial.MenuAction(NightMenuAction.Back);
+
+        position.SetValue(run.Player, chest.Position);
+        trial.Step();
+        yield return null;
+        Assert.That(run.Phase, Is.EqualTo(NightPhase.Rest));
+        Assert.That(root.Q<Label>("nearby-label").text, Is.EqualTo("废墟宝箱"));
+        ClickButton(root.Q<Button>("nearby-action"));
+        yield return null;
+        Assert.That(chest.ChestOpened, Is.True);
+        ClickButton(root.Q<Button>("nearby-action"));
+        yield return null;
+        Assert.That(run.SmithingStones, Is.EqualTo(1));
+        Assert.That(System.Linq.Enumerable.Any(run.Loot, item => item.Kind == NightLootKind.SmithingStone), Is.False);
+
+        var original = run.HeldWeapon;
+        position.SetValue(run.Player, anvil.Position);
+        trial.Step();
+        yield return null;
+        ClickButton(root.Q<Button>("nearby-action"));
+        yield return null;
+        var confirm = root.Q<Button>("confirm-smithing");
+        Assert.That(confirm.enabledSelf, Is.True);
+        ClickButton(confirm);
+        Assert.That(run.HeldWeapon.Id, Is.EqualTo(original.Id));
+        Assert.That(run.HeldWeapon.Kind, Is.EqualTo(original.Kind));
+        Assert.That(run.HeldWeapon.Affixes, Is.EqualTo(original.Affixes));
+        Assert.That(run.HeldWeapon.Tier, Is.EqualTo(NightTier.Blue));
+        Assert.That(run.SmithingStones, Is.Zero);
+        Assert.That(trial.MenuKind, Is.EqualTo(NightMenuKind.None));
+        yield return new ExitPlayMode();
+    }
+
+    private static void OpenHallStation(NightCampHallController hall, string name)
+    {
+        const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        var open = typeof(NightCampHallController).GetMethod("Open", flags);
+        var station = System.Enum.Parse(open.GetParameters()[0].ParameterType, name);
+        open.Invoke(hall, new[] { station });
+    }
+
+    [UnityTest]
+    public IEnumerator NightTrial3DStartButtonOpensAnExpeditionOnTheActualTerrain()
+    {
+        EditorSceneManager.OpenScene("Assets/Scenes/NightTrial3D.unity");
+        yield return new EnterPlayMode();
+        var trial = GameArchitecture.Interface.GetSystem<NightTrialSystem>();
+        var root = Object.FindFirstObjectByType<UIDocument>().rootVisualElement;
+        ClickButton(root.Q<Button>("start"));
+        yield return null;
+        yield return null;
+
+        var expedition = trial.State.Expedition;
+        Assert.That(expedition, Is.Not.Null);
+        Assert.That(expedition.Camps.Count, Is.EqualTo(18));
+        Assert.That(trial.State.Phase, Is.EqualTo(NightPhase.Rest));
+        Assert.That(root.Q("expedition-panel").resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+        Assert.That(root.Q("expedition-map").resolvedStyle.height, Is.GreaterThan(30f));
+        Assert.That(GameObject.Find("废村棚屋"), Is.Not.Null);
+
+        var firstCamp = expedition.Camps[0];
+        var enemyView = GameObject.Find("营地敌人 1");
+        Assert.That(enemyView, Is.Not.Null);
+        Assert.That(trial.State.Enemies, Is.Empty);
+        Assert.That(firstCamp.Enemies[0].Mode, Is.EqualTo(NightEnemyMode.Guard));
+        Vector3 post = enemyView.transform.position;
+        var wallet = root.Q("expedition-wallet");
+        var balance = root.Q<Label>("expedition-experience");
+        Assert.That(wallet.ClassListContains("hidden"), Is.False);
+        Assert.That(balance.text, Is.EqualTo("0"));
+        Assert.That(root.Q("dash-state").ClassListContains("hidden"), Is.True);
+
+        var position = typeof(NightActor).GetProperty(nameof(NightActor.Position));
+        position.SetValue(trial.State.Player, firstCamp.Position);
+        trial.Step();
+        yield return null;
+        Assert.That(trial.State.Enemies.Count, Is.EqualTo(3));
+        Assert.That(trial.State.Enemies[0], Is.SameAs(firstCamp.Enemies[0]));
+        Assert.That(GameObject.Find("营地敌人 1"), Is.SameAs(enemyView));
+        Assert.That(Vector3.Distance(enemyView.transform.position, post), Is.LessThan(.02f));
+        Assert.That(GameObject.Find("营地敌人 3"), Is.Not.Null);
+
+        var hp = typeof(NightActor).GetProperty(nameof(NightActor.Hp));
+        hp.SetValue(firstCamp.Enemies[0], 0);
+        trial.Step();
+        yield return null;
+        Assert.That(balance.text, Is.EqualTo("42"));
+        Assert.That(root.Q("level-ready").ClassListContains("hidden"), Is.True);
+        for (int i = 1; i < firstCamp.Enemies.Count; i++)
+            hp.SetValue(firstCamp.Enemies[i], 0);
+        trial.Step();
+        yield return null;
+        Assert.That(balance.text, Is.EqualTo("126"));
+        Assert.That(root.Q("level-ready").ClassListContains("hidden"), Is.False);
+        Assert.That(root.Q<Label>("nearby-detail").text, Does.Contain("花费 100").And.Contain("持有 126"));
+
+        trial.Interact();
+        yield return null;
+        Assert.That(root.Q<Label>("player-level").text, Is.EqualTo("2"));
+        Assert.That(balance.text, Is.EqualTo("26"));
+        Assert.That(root.Q("level-ready").ClassListContains("hidden"), Is.True);
+        Assert.That(root.Q("dash-state").ClassListContains("hidden"), Is.True);
+        yield return new ExitPlayMode();
+    }
     [UnityTest]
     public IEnumerator JumpRaisesPlayerWithoutRaisingCameraInNightTrial3D()
     {
@@ -61,6 +503,41 @@ public class NightResourceSceneSmoke
         Assert.That(root.Q("stamina-value"), Is.Null);
         Assert.That(root.Q("fp-value"), Is.Null);
         Assert.That(root.Q("combat-resources").ClassListContains("hidden"), Is.False);
+        var healthTrack = root.Q("hp-track");
+        var manaTrack = root.Q("fp-track");
+        var staminaTrack = root.Q("stamina-track");
+        Assert.That(healthTrack.resolvedStyle.width, Is.GreaterThan(staminaTrack.resolvedStyle.width));
+        Assert.That(staminaTrack.resolvedStyle.width, Is.GreaterThan(manaTrack.resolvedStyle.width));
+        Assert.That(healthTrack.resolvedStyle.height, Is.EqualTo(manaTrack.resolvedStyle.height).Within(.01f));
+        Assert.That(healthTrack.resolvedStyle.height, Is.EqualTo(staminaTrack.resolvedStyle.height).Within(.01f));
+        Assert.That(root.Q<Label>("player-level").text, Is.EqualTo("1"));
+        Assert.That(root.Q("level-badge").worldBound.xMax, Is.LessThan(healthTrack.worldBound.xMin));
+        Assert.That(healthTrack.worldBound.xMin, Is.EqualTo(manaTrack.worldBound.xMin).Within(1f));
+        Assert.That(root.Q("pockets").worldBound.yMin, Is.GreaterThanOrEqualTo(staminaTrack.worldBound.yMax));
+        Assert.That(root.Q("player-hud").Contains(root.Q("round-title")), Is.True);
+        Assert.That(root.Q("equipment-hud").Contains(root.Q("open-bag")), Is.True);
+        Assert.That(root.Q("equipment-hud").Contains(root.Q("held-name")), Is.True);
+        Assert.That(root.Q("held-tier").style.backgroundImage.value.texture, Is.Not.Null);
+        var equippedSlot = root.Q($"slot-{trial.State.Held}");
+        Assert.That(equippedSlot.style.backgroundImage.value.texture, Is.SameAs(root.Q("held-tier").style.backgroundImage.value.texture));
+        Assert.That(equippedSlot.ClassListContains("active"), Is.True);
+        float centerX = root.Q("ability-hud").worldBound.center.x;
+        Assert.That(root.Q("skill-meter").worldBound.center.x, Is.LessThan(centerX));
+        Assert.That(root.Q("art-meter").worldBound.center.x, Is.GreaterThan(centerX));
+        foreach (string name in new[] { "skill-orb", "art-orb" })
+        {
+            var orb = root.Q(name);
+            Assert.That(orb.resolvedStyle.width, Is.EqualTo(orb.resolvedStyle.height).Within(.01f));
+            Assert.That(orb.resolvedStyle.width, Is.GreaterThan(40));
+        }
+
+        float fullTrackWidth = healthTrack.resolvedStyle.width;
+        int hp = trial.State.Player.Hp;
+        typeof(NightActor).GetProperty(nameof(NightActor.Hp)).SetValue(trial.State.Player, hp / 2);
+        yield return null;
+        yield return null;
+        Assert.That(healthTrack.resolvedStyle.width, Is.EqualTo(fullTrackWidth).Within(.01f));
+        Assert.That(root.Q("hp-fill").style.scale.value.value.x, Is.EqualTo(.5f).Within(.0001f));
         yield return new ExitPlayMode();
     }
 
@@ -83,6 +560,9 @@ public class NightResourceSceneSmoke
         trial.MenuAction(NightMenuAction.ToggleBuckler);
         Assert.That(trial.State.Offhand, Is.EqualTo(NightOffhand.Buckler));
         trial.OpenBag();
+        Assert.That(trial.MenuKind, Is.EqualTo(NightMenuKind.Pause));
+        trial.MenuAction(NightMenuAction.Continue);
+        trial.OpenBag();
         yield return null;
         yield return null;
         Assert.That(root.Q<Button>("bag-buckler"), Is.Not.Null);
@@ -100,6 +580,42 @@ public class NightResourceSceneSmoke
         yield return null;
         Assert.That(trial.State.Offhand, Is.EqualTo(NightOffhand.None));
         Assert.That(root.Q<Button>("bag-buckler").text, Is.EqualTo("装备小圆盾"));
+        yield return new ExitPlayMode();
+    }
+
+    [UnityTest]
+    public IEnumerator PauseOffersContinueEndGameAndWorkingSettings()
+    {
+        EditorSceneManager.OpenScene("Assets/Scenes/NightTrial3D.unity");
+        yield return new EnterPlayMode();
+        var trial = GameArchitecture.Interface.GetSystem<NightTrialSystem>();
+        trial.BeginRun(1634);
+        trial.TogglePause();
+        yield return null;
+        yield return null;
+
+        var root = Object.FindFirstObjectByType<UIDocument>().rootVisualElement;
+        var dialog = root.Q("dialog-content");
+        var buttons = dialog.Query<Button>().ToList();
+        Assert.That(buttons.ConvertAll(button => button.text), Is.EqualTo(new[] { "继续游戏", "结束游戏", "设置" }));
+        ClickButton(buttons[2]);
+        yield return null;
+        Assert.That(trial.MenuKind, Is.EqualTo(NightMenuKind.Settings));
+        var sound = dialog.Q<Button>("settings-sound");
+        string original = sound.text;
+        ClickButton(sound);
+        yield return null;
+        Assert.That(sound.text, Is.Not.EqualTo(original));
+        trial.MenuAction(NightMenuAction.Back);
+        yield return null;
+
+        ClickButton(dialog.Query<Button>().ToList().Find(button => button.text == "结束游戏"));
+        yield return null;
+        Assert.That(trial.MenuKind, Is.EqualTo(NightMenuKind.EndRun));
+        Assert.That(trial.State.Phase, Is.EqualTo(NightPhase.Fight));
+        ClickButton(dialog.Query<Button>().ToList().Find(button => button.text == "确认结束"));
+        yield return null;
+        Assert.That(trial.State.Phase, Is.EqualTo(NightPhase.Title));
         yield return new ExitPlayMode();
     }
 

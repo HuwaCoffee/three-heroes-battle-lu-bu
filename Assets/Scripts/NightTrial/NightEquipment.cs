@@ -34,6 +34,14 @@ namespace NightTrial
         public IReadOnlyList<NightWeaponAffix> Affixes { get; }
         internal bool IsTravelLute => Kind == NightWeaponKind.Instrument;
 
+        internal NightWeapon WithTier(NightTier tier)
+        {
+            var affixes = new NightWeaponAffix[Affixes.Count];
+            for (int i = 0; i < affixes.Length; i++)
+                affixes[i] = Affixes[i];
+            return new NightWeapon(Id, tier, affixes, Kind, Element);
+        }
+
         internal NightWeapon(int id, NightTier tier, NightWeaponAffix[] affixes,
             NightWeaponKind kind = NightWeaponKind.Greatsword, NightElement element = NightElement.Neutral)
         {

@@ -5,14 +5,15 @@ using static NightTrial.NightGeometry;
 
 namespace NightTrial
 {
-    public enum NightMenuKind { None, Reward, Trait, Pick, Bag, Discard, Result, Pause }
+    public enum NightMenuKind { None, Reward, Trait, Pick, Bag, Discard, Result, Pause, Settings, EndRun, Smithing }
     public enum NightMenuAction
     {
         Back, Option, Target, ToggleEquip, ConfirmWeapon, ConfirmTrait, BagSlot, Equip, Move, Discard,
-        ConfirmDiscard, Continue, Replay, Home, OpenBag, ToggleBuckler, BagEquipment, BagStatus
+        ConfirmDiscard, Continue, Replay, Home, ToggleBuckler, BagEquipment, BagStatus,
+        OpenSettings, OpenEndRun, ConfirmEndRun, ToggleSound, SmithingSlot, ConfirmSmithing
     }
 
-    public sealed class NightTrialSystem : AbstractSystem
+    public sealed partial class NightTrialSystem : AbstractSystem
     {
         private INightArenaSpace _arenaSpace = DefaultNightArenaSpace.Instance;
         private NightLoot _gate;
@@ -23,6 +24,7 @@ namespace NightTrial
         private NightMenu _menu;
         private NightRole _role;
         internal bool RosterEnabled { get; private set; }
+        internal bool ExpeditionByDefault => _expeditionByDefault;
 
         public NightRun State => _model.State;
         public NightMenuKind MenuKind => _menu?.Kind ?? NightMenuKind.None;
@@ -88,10 +90,19 @@ namespace NightTrial
 
         internal void BeginRun()
         {
+            uint value = NewSeed();
+            if (_expeditionByDefault)
+                BeginExpedition(value);
+            else
+                BeginRun(value);
+        }
+
+        private static uint NewSeed()
+        {
             using var random = RandomNumberGenerator.Create();
             var seed = new byte[sizeof(uint)];
             random.GetBytes(seed);
-            BeginRun(BitConverter.ToUInt32(seed, 0));
+            return BitConverter.ToUInt32(seed, 0);
         }
 
         private void ReturnToTitle()
@@ -101,9 +112,10 @@ namespace NightTrial
             CloseMenu();
         }
 
-        private void SetRun(uint seed, NightPhase phase)
+        private void SetRun(uint seed, NightPhase phase, bool trialKit = true)
         {
-            _model.State = new NightRun(seed, phase, Settings, _role, RosterEnabled, _balance.roles[(int)(RosterEnabled ? _role : NightRole.Knight)]);
+            var attributes = _balance.roles[(int)(RosterEnabled ? _role : NightRole.Knight)];
+            _model.State = new NightRun(seed, phase, Settings, _role, RosterEnabled, attributes, trialKit);
             _combat = new NightCombat(State, Settings, _input, Feedback, _arenaSpace);
             Feedback.ClearRun();
         }
@@ -129,10 +141,32 @@ namespace NightTrial
 
         public void Step()
         {
-            if (!InPlay || _menu != null || HelpOpen)
+            if (!InPlay || HelpOpen)
                 return;
+            if (_menu != null)
+            {
+                if (State.Expedition?.Exploring == true && _menu.Kind is NightMenuKind.Reward or NightMenuKind.Trait or
+                    NightMenuKind.Pick or NightMenuKind.Bag or NightMenuKind.Discard or NightMenuKind.Smithing)
+                {
+                    AdvanceExpedition();
+                    if (State.Phase == NightPhase.Fight || State.Player.Hp <= 0)
+                    {
+                        CloseMenu();
+                        if (State.Player.Hp <= 0)
+                            ResolveExpeditionFight();
+                    }
+                }
+                return;
+            }
 
             var run = State;
+            bool expedition = run.Expedition != null;
+            if (expedition)
+            {
+                AdvanceExpedition();
+                if (run.Phase == NightPhase.Fight)
+                    SelectExpeditionTarget();
+            }
             bool battle = run.Phase == NightPhase.Fight;
             run.Frame++;
             bool frozen = run.Stop > 0;
@@ -146,18 +180,27 @@ namespace NightTrial
             _combat.StepPlayer(frozen);
             if (battle)
             {
-                _combat.StepEnemy(enemyFrozen || run.EnemyStop > 0);
-                _combat.StepBullets(frozen);
+                bool stopEnemy = enemyFrozen || run.EnemyStop > 0;
+                if (expedition)
+                {
+                    foreach (var enemy in run.EncounterEnemies)
+                        _combat.StepEnemy(enemy, stopEnemy);
+                }
+                else
+                    _combat.StepEnemy(stopEnemy);
             }
-            else
-                run.Nearby = FindNearby();
+            run.Nearby = battle ? FindLostExperience() : FindNearby();
+            if (battle || expedition)
+                _combat.StepBullets(frozen);
             if (!frozen && run.Player.Hp > 0)
             {
                 _combat.StepSmokeShots();
                 if (battle || run.RosterEnabled)
                     _combat.StepRoleEffects();
             }
-            if (battle && (run.Enemy.Hp <= 0 || run.Player.Hp <= 0))
+            if (expedition)
+                ResolveExpeditionFight();
+            else if (battle && (run.Enemy.Hp <= 0 || run.Player.Hp <= 0))
                 FinishFight();
             if (!frozen)
                 _input.Step();
@@ -302,11 +345,15 @@ namespace NightTrial
         private NightLoot FindNearby()
         {
             const int pickupReach = 76;
+            if (FindLostExperience() is { } recovered)
+                return recovered;
             var player = State.Player.Position;
             NightLoot closest = null;
             double closestDistance = pickupReach;
             foreach (var item in State.Loot)
             {
+                if (item.ChestOpened)
+                    continue;
                 double distance = NightPoint.Distance(item.Position, player);
                 if (distance <= pickupReach && (closest == null || distance < closestDistance))
                 {
@@ -314,11 +361,13 @@ namespace NightTrial
                     closestDistance = distance;
                 }
             }
-            if (State.Claimed)
+            var expedition = State.Expedition;
+            if (expedition?.Stage == NightExpeditionStage.FinalGate || (expedition == null && State.Claimed))
             {
-                var gatePosition = _arenaSpace.GatePosition;
+                var gatePosition = expedition?.Gate ?? _arenaSpace.GatePosition;
                 double gateDistance = NightPoint.Distance(gatePosition, player);
-                if (gateDistance <= pickupReach && (closest == null || gateDistance < closestDistance))
+                bool atExpeditionGate = expedition != null && gateDistance <= 36;
+                if (gateDistance <= pickupReach && (atExpeditionGate || closest == null || gateDistance < closestDistance))
                 {
                     if (_gate == null || _gate.Position.X != gatePosition.X || _gate.Position.Y != gatePosition.Y)
                         _gate = new NightLoot(NightLootKind.Gate, gatePosition);
@@ -330,13 +379,25 @@ namespace NightTrial
 
         public void Interact()
         {
-            if (State.Phase != NightPhase.Rest || _menu != null || HelpOpen)
+            if (!InPlay || _menu != null || HelpOpen)
+                return;
+
+            if (FindLostExperience() is { } recovered)
+            {
+                State.Drops.Remove(recovered);
+                State.Nearby = null;
+                AwardExperience(recovered.ExperienceAmount);
+                Feedback.Play(NightSound.Pickup);
+                return;
+            }
+            if (State.Phase != NightPhase.Rest)
                 return;
 
             var item = FindNearby();
             if (item == null)
             {
-                Feedback.Toast(State.Claimed ? "可用界面上的「迎战」进入下一轮" : "靠近奖励球或掉落物，再交互");
+                Feedback.Toast(State.Expedition != null ? "靠近灯台、奖励或出征门，再交互"
+                    : State.Claimed ? "可用界面上的「迎战」进入下一轮" : "靠近奖励球或掉落物，再交互");
                 return;
             }
 
@@ -349,7 +410,7 @@ namespace NightTrial
                     ChooseWeapon(item, item.Weapon);
                     break;
                 case NightLootKind.Medicine:
-                    if (State.Player.Medicine < NightRun.MaxMedicine)
+                    if (State.Player.Medicine < State.MedicineCapacity)
                     {
                         State.Player.Medicine++;
                         State.Drops.Remove(item);
@@ -362,12 +423,42 @@ namespace NightTrial
                 case NightLootKind.Gate:
                     NextRound();
                     break;
+                case NightLootKind.Shrine:
+                    UseShrine(item);
+                    break;
+                case NightLootKind.Supply:
+                    UseSupply(item);
+                    break;
+                case NightLootKind.TreasureChest:
+                case NightLootKind.StoneChest:
+                    OpenTreasureChest(item);
+                    break;
+                case NightLootKind.SmithingStone:
+                    if (!State.Drops.Remove(item))
+                        break;
+                    State.SmithingStones++;
+                    State.Nearby = FindNearby();
+                    Feedback.Toast("锻造石【1】 +1");
+                    Feedback.Play(NightSound.Pickup);
+                    break;
+                case NightLootKind.Anvil:
+                    OpenMenu(new NightMenu(NightMenuKind.Smithing) { Source = item, Slot = State.Held },
+                        NightMenuAction.Back);
+                    break;
             }
         }
 
         public void NextRound()
         {
-            if (State.Phase == NightPhase.Rest && State.Claimed && _menu == null)
+            if (State.Phase != NightPhase.Rest || _menu != null)
+                return;
+            if (State.Expedition is { } expedition)
+            {
+                if (expedition.Stage == NightExpeditionStage.FinalGate &&
+                    NightPoint.Distance(State.Player.Position, expedition.Gate) <= 76)
+                    StartExpeditionBoss(final: true);
+            }
+            else if (State.Claimed)
                 EnterRound(State.Round + 1);
         }
 
@@ -547,6 +638,8 @@ namespace NightTrial
         {
             if (MenuKind == NightMenuKind.Pause)
                 CloseMenu();
+            else if (MenuKind is NightMenuKind.Settings or NightMenuKind.EndRun)
+                Back(_menu);
             else if (InPlay && _menu == null)
                 OpenMenu(new NightMenu(NightMenuKind.Pause));
         }
@@ -556,9 +649,9 @@ namespace NightTrial
             if (State.Phase != NightPhase.Rest)
                 return;
             if (MenuKind == NightMenuKind.Bag)
-                ReturnFromBag(_menu);
-            else if (MenuKind is NightMenuKind.None or NightMenuKind.Pause)
-                OpenMenu(new NightMenu(NightMenuKind.Bag) { Slot = State.Held, FromPause = MenuKind == NightMenuKind.Pause },
+                CloseMenu();
+            else if (MenuKind == NightMenuKind.None)
+                OpenMenu(new NightMenu(NightMenuKind.Bag) { Slot = State.Held },
                     NightMenuAction.BagSlot, State.Held);
         }
 
@@ -588,6 +681,14 @@ namespace NightTrial
                 case NightMenuAction.ConfirmWeapon when menu.Kind == NightMenuKind.Pick:
                     StoreWeapon(menu.Source, menu.Weapon, menu.Slot, menu.Old, menu.Equip);
                     break;
+                case NightMenuAction.SmithingSlot when menu.Kind == NightMenuKind.Smithing &&
+                    ValidSlot(slot) && State.Slots[slot]?.Tier == NightTier.Gray:
+                    menu.Slot = slot;
+                    FocusMenu(NightMenuAction.ConfirmSmithing);
+                    break;
+                case NightMenuAction.ConfirmSmithing when menu.Kind == NightMenuKind.Smithing:
+                    SmithWeapon(menu);
+                    break;
                 case NightMenuAction.ConfirmTrait when menu.Kind == NightMenuKind.Trait:
                     CommitTrait(menu);
                     break;
@@ -606,14 +707,11 @@ namespace NightTrial
                     FocusMenu(NightMenuAction.BagSlot, menu.Slot);
                     break;
                 case NightMenuAction.Discard when menu.Kind == NightMenuKind.Bag && SelectedWeapon(menu) && WeaponCount > 1:
-                    OpenMenu(new NightMenu(NightMenuKind.Discard) { Slot = menu.Slot, FromPause = menu.FromPause });
+                    OpenMenu(new NightMenu(NightMenuKind.Discard) { Slot = menu.Slot });
                     break;
                 case NightMenuAction.ConfirmDiscard when menu.Kind == NightMenuKind.Discard && SelectedWeapon(menu) && WeaponCount > 1:
                     Discard(menu.Slot);
-                    OpenMenu(new NightMenu(NightMenuKind.Bag) { Slot = State.Held, FromPause = menu.FromPause });
-                    break;
-                case NightMenuAction.OpenBag when menu.Kind == NightMenuKind.Pause:
-                    OpenBag();
+                    OpenMenu(new NightMenu(NightMenuKind.Bag) { Slot = State.Held });
                     break;
                 case NightMenuAction.ToggleBuckler when menu.Kind == NightMenuKind.Bag && !menu.StatusPage:
                     ToggleBuckler();
@@ -626,10 +724,19 @@ namespace NightTrial
                 case NightMenuAction.Continue when menu.Kind == NightMenuKind.Pause:
                     CloseMenu();
                     break;
-                case NightMenuAction.Replay when menu.Kind is NightMenuKind.Result or NightMenuKind.Pause:
+                case NightMenuAction.OpenSettings when menu.Kind == NightMenuKind.Pause:
+                    OpenMenu(new NightMenu(NightMenuKind.Settings), NightMenuAction.ToggleSound);
+                    break;
+                case NightMenuAction.OpenEndRun when menu.Kind == NightMenuKind.Pause:
+                    OpenMenu(new NightMenu(NightMenuKind.EndRun), NightMenuAction.Back);
+                    break;
+                case NightMenuAction.ConfirmEndRun when menu.Kind == NightMenuKind.EndRun:
+                    ReturnToTitle();
+                    break;
+                case NightMenuAction.Replay when menu.Kind == NightMenuKind.Result:
                     BeginRun();
                     break;
-                case NightMenuAction.Home when menu.Kind is NightMenuKind.Result or NightMenuKind.Pause:
+                case NightMenuAction.Home when menu.Kind == NightMenuKind.Result:
                     ReturnToTitle();
                     break;
             }
@@ -648,23 +755,16 @@ namespace NightTrial
             if (menu.Kind == NightMenuKind.Trait || (menu.Kind == NightMenuKind.Pick && menu.Source.Kind == NightLootKind.Orb))
                 OpenMenu(new NightMenu(NightMenuKind.Reward) { Source = menu.Source });
             else if (menu.Kind == NightMenuKind.Discard)
-                OpenMenu(new NightMenu(NightMenuKind.Bag) { Slot = menu.Slot, FromPause = menu.FromPause });
+                OpenMenu(new NightMenu(NightMenuKind.Bag) { Slot = menu.Slot });
             else if (menu.Kind == NightMenuKind.Bag && menu.Moving)
             {
                 menu.Moving = false;
                 FocusMenu();
             }
-            else if (menu.Kind == NightMenuKind.Bag)
-                ReturnFromBag(menu);
+            else if (menu.Kind is NightMenuKind.Settings or NightMenuKind.EndRun)
+                OpenMenu(new NightMenu(NightMenuKind.Pause),
+                    menu.Kind == NightMenuKind.Settings ? NightMenuAction.OpenSettings : NightMenuAction.OpenEndRun);
             else if (menu.Kind != NightMenuKind.Result)
-                CloseMenu();
-        }
-
-        private void ReturnFromBag(NightMenu menu)
-        {
-            if (menu.FromPause)
-                OpenMenu(new NightMenu(NightMenuKind.Pause), NightMenuAction.OpenBag);
-            else
                 CloseMenu();
         }
 
@@ -696,7 +796,7 @@ namespace NightTrial
                 NightMenuKind.Pick => _menu.Slot >= 0 ? NightMenuAction.ConfirmWeapon : NightMenuAction.Target,
                 NightMenuKind.Bag => NightMenuAction.BagSlot,
                 NightMenuKind.Discard => NightMenuAction.ConfirmDiscard,
-                NightMenuKind.Result => NightMenuAction.Replay,
+                NightMenuKind.Result => State.HallCampaign ? NightMenuAction.Home : NightMenuAction.Replay,
                 _ => NightMenuAction.Continue
             };
             _menu.FocusSlot = slot;
@@ -714,7 +814,7 @@ namespace NightTrial
         internal int FocusSlot, Slot = -1;
         internal NightLoot Source;
         internal NightWeapon Weapon, Old;
-        internal bool Moving, Equip, FromPause, StatusPage;
+        internal bool Moving, Equip, StatusPage;
         internal NightTrait Trait;
 
         internal NightMenu(NightMenuKind kind) => Kind = kind;

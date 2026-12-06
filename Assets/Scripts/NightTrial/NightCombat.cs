@@ -9,7 +9,6 @@ namespace NightTrial
         private const double MoveThreshold = .1;
         private const int PerfectEnergyInterval = 360;
         private const int HitEnergyInterval = 120;
-        private const int SweepReach = 155;
         private const double SweepHalfArc = 1.36;
 
         private readonly NightRun _run;
@@ -162,9 +161,7 @@ namespace NightTrial
                 }
             }
 
-            bool needsHealth = player.Hp < _run.Stats.Hp;
-            bool needsMana = _run.RosterEnabled && player.Fp < _run.Attributes.MaxFp;
-            if (_input.Has(NightInputAction.Drink) && player.Medicine > 0 && (needsHealth || needsMana))
+            if (_input.Has(NightInputAction.Drink) && player.Medicine > 0 && player.Hp < _run.Stats.Hp)
             {
                 player.Action = new NightActionState { Kind = NightActionKind.Drink, Duration = _settings.DrinkDuration };
                 _input.Consume(NightInputAction.Drink);
@@ -229,7 +226,11 @@ namespace NightTrial
                     ArtStrike(player, ref action, .20);
             }
             if (action.Kind == NightActionKind.Drink && action.Frame == action.Duration)
-                FinishDrink(player);
+            {
+                player.Medicine--;
+                Heal(_run.Stats.Hp * (_settings.DrinkHpPercent / 100.0));
+                _feedback.Play(NightSound.Heal);
+            }
             if (action.Frame >= action.Duration)
                 player.Action = default;
         }
@@ -412,17 +413,19 @@ namespace NightTrial
                 if (!ArenaSpace.IsProjectilePathClear(shot.Position, end, shot.Height))
                     continue;
 
-                if (!shot.Hit && enemy is { Hp: > 0 })
+                if (!shot.Hit)
                 {
-                    var offset = enemy.Position - shot.Position;
-                    double nearest = Math.Clamp(offset.X * direction.X + offset.Y * direction.Y, 0, step);
-                    if ((offset - direction * nearest).Length <= shot.Radius &&
-                        CanReachProjectileTarget(shot.Position + direction * nearest, enemy.Position, shot.Height))
+                    if (_run.Expedition != null)
                     {
-                        ResolveWeaponHit(enemy, shot.Attack, shot.Spec, shot.Density);
-                        _feedback.Ring(enemy.Position, 46, 0xc0afdfff, 3, 16);
-                        shot.Hit = true;
+                        foreach (var target in _run.AttackTargets)
+                            if (SmokeHits(shot, direction, step, target))
+                            {
+                                ResolveSmokeHit(ref shot, target);
+                                break;
+                            }
                     }
+                    else if (SmokeHits(shot, direction, step, enemy))
+                        ResolveSmokeHit(ref shot, enemy);
                 }
 
                 shot.Position = end;
@@ -431,6 +434,23 @@ namespace NightTrial
             }
             if (remaining < shots.Count)
                 shots.RemoveRange(remaining, shots.Count - remaining);
+        }
+
+        private bool SmokeHits(NightSmokeShot shot, NightPoint direction, double step, NightEnemy enemy)
+        {
+            if (enemy is not { Hp: > 0 })
+                return false;
+            var offset = enemy.Position - shot.Position;
+            double nearest = Math.Clamp(offset.X * direction.X + offset.Y * direction.Y, 0, step);
+            return (offset - direction * nearest).Length <= shot.Radius &&
+                CanReachProjectileTarget(shot.Position + direction * nearest, enemy.Position, shot.Height);
+        }
+
+        private void ResolveSmokeHit(ref NightSmokeShot shot, NightEnemy enemy)
+        {
+            ResolveWeaponHit(enemy, shot.Attack, shot.Spec, shot.Density);
+            _feedback.Ring(enemy.Position, 46, 0xc0afdfff, 3, 16);
+            shot.Hit = true;
         }
 
         private void ActiveWeapon(NightPlayer player, ref NightActionState action, NightAttackSpec attack)
@@ -443,7 +463,22 @@ namespace NightTrial
             Move(player, NightPoint.Unit(action.Angle) * step);
             if (action.Fire)
                 ClearWeaponBullets(player.Position, action, attack);
-            if (action.Hit || enemy == null || !SectorHit(player.Position, enemy.Position, attack.Reach, action.Angle, attack.HalfArc))
+            if (action.Hit)
+                return;
+            if (_run.Expedition != null)
+            {
+                foreach (var target in _run.AttackTargets)
+                {
+                    if (target.Hp <= 0 || !SectorHit(player.Position, target.Position, attack.Reach, action.Angle, attack.HalfArc) ||
+                        !CanReachProjectileTarget(player.Position, target.Position,
+                            (player.FlightHeight ?? ArenaSpace.GroundHeight(player.Position)) + 32))
+                        continue;
+                    action.Hit = true;
+                    ResolveWeaponHit(target, action, attack);
+                }
+                return;
+            }
+            if (enemy == null || !SectorHit(player.Position, enemy.Position, attack.Reach, action.Angle, attack.HalfArc))
                 return;
             if (_run.RosterEnabled && !CanReachProjectileTarget(player.Position, enemy.Position,
                 (player.FlightHeight ?? ArenaSpace.GroundHeight(player.Position)) + 32))
@@ -474,7 +509,7 @@ namespace NightTrial
             int damage = Round(attack.Damage * NightEquipment.TierPower(action.Weapon.Tier) * scaling *
                 (1 + multiplier / 100.0) * damageScale);
             int poise = attack.Poise + (action.Kind == NightActionKind.Slash ? stats.Step : 0) + (action.Fire ? 20 : 0);
-            HitEnemy(damage, Round(poise * poiseScale), action.Angle, attack.EnemyHitstop, attack.Knockback, stats, heavy);
+            HitEnemy(damage, Round(poise * poiseScale), action.Angle, attack.EnemyHitstop, attack.Knockback, stats, heavy, victim: enemy);
         }
 
         private void ArtStrike(NightPlayer player, ref NightActionState action, double offset)
@@ -483,7 +518,7 @@ namespace NightTrial
             double direction = action.Angle + offset;
             _feedback.Arc(player.Position, reach, direction, .16, 0xffc274ff, true, 24);
             ClearBullets(player.Position, reach, direction, .22);
-            if (!action.Hit && Enemy.Hp > 0 && SectorHit(player.Position, Enemy.Position, reach, direction, .25))
+            if (!action.Hit && Enemy is { Hp: > 0 } && SectorHit(player.Position, Enemy.Position, reach, direction, .25))
             {
                 action.Hit = true;
                 HitEnemy(90, 28, direction, 5, 27, null, true);
@@ -495,11 +530,17 @@ namespace NightTrial
             _feedback.Kick(8, .08);
         }
 
-        internal void StepEnemy(bool frozen)
+        internal void StepEnemy(bool frozen) => StepEnemy(Enemy, frozen);
+
+        internal void StepEnemy(NightEnemy enemy, bool frozen)
         {
-            var enemy = Enemy;
             if (enemy == null || enemy.Hp <= 0 || frozen)
                 return;
+            if (enemy.HitStop > 0)
+            {
+                enemy.HitStop--;
+                return;
+            }
 
             enemy.Flash = TickDown(enemy.Flash);
             enemy.Weakened = TickDown(enemy.Weakened);
@@ -530,7 +571,7 @@ namespace NightTrial
                 case NightEnemyMode.Broken:
                     if (enemy.Frame >= _settings.BreakDuration)
                     {
-                        enemy.Poise = NightEnemy.MaxPoise;
+                        enemy.Poise = enemy.PoiseLimit;
                         Seek(enemy);
                     }
                     break;
@@ -539,7 +580,13 @@ namespace NightTrial
                         Seek(enemy);
                     break;
                 case NightEnemyMode.Recover:
-                    if (enemy.Frame >= (enemy.Intent == NightEnemyIntent.Sweep ? _settings.SweepRecovery : _settings.FanRecovery))
+                    int recover = enemy.Intent switch
+                    {
+                        NightEnemyIntent.Sweep => _settings.SweepRecovery,
+                        NightEnemyIntent.Shockwave => _settings.ExpeditionShockwaveRecovery,
+                        _ => _settings.FanRecovery
+                    };
+                    if (enemy.Frame >= recover)
                         Seek(enemy);
                     break;
                 case NightEnemyMode.Telegraph:
@@ -548,16 +595,24 @@ namespace NightTrial
                     break;
                 case NightEnemyMode.Seek:
                     enemy.Facing = NightPoint.Angle(enemy.Position, targetPoint);
-                    if ((enemy.Frame >= 9 && distance < 151) || (enemy.Frame >= 33 && distance < 555) || enemy.Frame >= 80)
+                    bool inMelee = distance < enemy.SweepReach - (enemy.IsMinion ? 2 : 4);
+                    bool wantsShockwave = enemy.ShockwavePulses > 0 && enemy.AttacksStarted % 2 == 0 &&
+                        distance <= enemy.ShockwaveReach + 15;
+                    bool attack = wantsShockwave ? enemy.Frame >= 14 : (enemy.Frame >= 9 && inMelee) ||
+                        (enemy.UsesFan && ((enemy.Frame >= 33 && distance < 555) || enemy.Frame >= 80));
+                    if (attack)
                     {
                         enemy.Mode = NightEnemyMode.Telegraph;
-                        enemy.Intent = distance < 151 ? NightEnemyIntent.Sweep : NightEnemyIntent.Fan;
+                        enemy.Intent = wantsShockwave ? NightEnemyIntent.Shockwave :
+                            (inMelee ? NightEnemyIntent.Sweep : NightEnemyIntent.Fan);
+                        enemy.PendingShockwaves = wantsShockwave ? enemy.ShockwavePulses : 0;
+                        enemy.AttacksStarted++;
                         enemy.Frame = 0;
                         _feedback.Play(NightSound.Warn);
                     }
-                    else if (distance > 96)
+                    else if (distance > (enemy.IsMinion ? 62 : 96))
                     {
-                        Move(enemy, NightPoint.Unit(enemy.Facing) * EnemyMoveSpeed(enemy));
+                        Move(enemy, NightPoint.Unit(enemy.Facing) * EnemyMoveSpeed(enemy) * (enemy.IsMinion ? 1.16 : 1));
                         enemy.Moving = true;
                     }
                     break;
@@ -572,35 +627,49 @@ namespace NightTrial
 
         private bool StepTelegraph(NightEnemy enemy)
         {
-            bool sweep = enemy.Intent == NightEnemyIntent.Sweep;
-            if (enemy.Frame < (sweep ? _settings.SweepWindup : _settings.FanWindup))
+            if (enemy.Frame < enemy.Windup(_settings))
                 return false;
 
-            if (sweep)
+            if (enemy.Intent == NightEnemyIntent.Shockwave)
             {
-                _feedback.Arc(enemy.Position, SweepReach, enemy.Facing, SweepHalfArc, 0xff915eff, true, 16);
+                EmitShockwave(enemy);
+                if (--enemy.PendingShockwaves > 0)
+                {
+                    enemy.Frame = 0;
+                    _feedback.Play(NightSound.Warn);
+                    return true;
+                }
+            }
+            else if (enemy.Intent == NightEnemyIntent.Sweep)
+            {
+                double reach = enemy.SweepReach;
+                int damage = Round(24 * enemy.DamageScale);
+                _feedback.Arc(enemy.Position, reach, enemy.Facing, SweepHalfArc, 0xff915eff, true, 16);
                 _feedback.Play(NightSound.Heavy);
-                if (ActiveDecoy(enemy) is { } decoy && SectorHit(enemy.Position, decoy.Position, SweepReach, enemy.Facing, SweepHalfArc))
-                    HitDecoy(decoy, 24);
-                if (SectorHit(enemy.Position, Player.Position, SweepReach, enemy.Facing, SweepHalfArc))
+                if (ActiveDecoy(enemy) is { } decoy && SectorHit(enemy.Position, decoy.Position, reach, enemy.Facing, SweepHalfArc))
+                    HitDecoy(decoy, damage);
+                if (SectorHit(enemy.Position, Player.Position, reach, enemy.Facing, SweepHalfArc) &&
+                    (_run.Expedition == null || CanReachProjectileTarget(enemy.Position, Player.Position,
+                        ArenaSpace.GroundHeight(enemy.Position) + 32, Player.FlightHeight)))
                 {
                     if (TryParry(NightPoint.Angle(Player.Position, enemy.Position), melee: true))
                     {
                         ParryEnemy(enemy);
                         return true;
                     }
-                    HitPlayer(24, enemy.Facing);
+                    HitPlayer(damage, enemy.Facing, enemy);
                 }
             }
             else
             {
                 double height = ArenaSpace.GroundHeight(enemy.Position) + NightBullet.LaunchHeight;
-                for (int i = -2; i <= 2; i++)
+                int sideCount = enemy.CurrentFanProjectiles / 2;
+                for (int i = -sideCount; i <= sideCount; i++)
                 {
                     var ray = NightPoint.Unit(enemy.Facing + i * .25);
                     var muzzle = enemy.Position + ray * 38;
                     if (ArenaSpace.IsBulletInside(muzzle) && ArenaSpace.IsProjectilePathClear(enemy.Position, muzzle, height))
-                        _run.Bullets.Add(new NightBullet(muzzle, ray * 5.1, height));
+                        _run.Bullets.Add(new NightBullet(muzzle, ray * 5.1, height, enemy));
                 }
                 _feedback.Play(NightSound.Fan);
                 _feedback.Kick(2);
@@ -608,6 +677,23 @@ namespace NightTrial
             enemy.Mode = NightEnemyMode.Recover;
             enemy.Frame = 0;
             return true;
+        }
+
+        private void EmitShockwave(NightEnemy enemy)
+        {
+            double reach = enemy.ShockwaveReach;
+            double ground = ArenaSpace.GroundHeight(Player.Position);
+            int damage = Round(_settings.ExpeditionShockwaveDamage * enemy.DamageScale);
+            _feedback.Ring(enemy.Position, reach, 0xffa75fff, 8, 23);
+            _feedback.Play(NightSound.Heavy);
+            _feedback.Kick(3.4);
+            if (ActiveDecoy(enemy) is { } decoy && NightPoint.Distance(enemy.Position, decoy.Position) <= reach)
+                HitDecoy(decoy, damage);
+            if (NightPoint.Distance(enemy.Position, Player.Position) > reach ||
+                Player.FlightHeight is double height && height > ground + 32)
+                return;
+            if (CanReachProjectileTarget(enemy.Position, Player.Position, ArenaSpace.GroundHeight(enemy.Position) + 32))
+                HitPlayer(damage, NightPoint.Angle(enemy.Position, Player.Position), enemy);
         }
 
         internal void StepBullets(bool playerFrozen)
@@ -638,11 +724,11 @@ namespace NightTrial
                         bullets[remaining++] = bullet;
                     }
                     else
-                        HitPlayer(15, angle);
+                        HitPlayer(Round(15 * (bullet.Source?.DamageScale ?? 1)), angle, bullet.Source);
                 }
                 else if (!bullet.Deflected && Effects.Summon is { Element: NightElement.Neutral, Hp: > 0 } decoy &&
                     NightPoint.Distance(decoy.Position, next) < 25 && CanReachProjectileTarget(next, decoy.Position, bullet.Height))
-                    HitDecoy(decoy, 15);
+                    HitDecoy(decoy, Round(15 * (bullet.Source?.DamageScale ?? 1)));
                 else if (bullet.Ttl > 0)
                     bullets[remaining++] = bullet;
             }
@@ -673,8 +759,27 @@ namespace NightTrial
                 ArenaSpace.IsProjectilePathClear(from, target, height);
         }
 
-        private void HitPlayer(int raw, double angle)
+        internal void ApplyStormDamage(int damage)
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (_run.DebugImmortal)
+                return;
+#endif
+            if (Player.Hp <= 0 || Player.Immune > 0 || TryLastStand(Player, damage))
+                return;
+
+            Player.Hp = Math.Max(0, Player.Hp - damage);
+            Player.Flash = 9;
+            _run.DamageTaken += damage;
+            _feedback.Number(Player, $"−{damage}", 0xdca6efff, true);
+        }
+
+        private void HitPlayer(int raw, double angle, NightEnemy source = null)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (_run.DebugImmortal)
+                return;
+#endif
             var player = Player;
             if (player.Hp <= 0)
                 return;
@@ -691,7 +796,7 @@ namespace NightTrial
                 return;
 
             int damage = Round(raw * (1 - _run.Stats.Guard / 100.0));
-            if (Enemy.Weakened > 0)
+            if ((source ?? Enemy) is { Weakened: > 0 })
                 damage = Round(damage * (1 - _settings.BlastWeakenPercent / 100.0));
             if (TryLastStand(player, damage))
                 return;
@@ -735,16 +840,26 @@ namespace NightTrial
             _feedback.Play(NightSound.Dodge);
         }
 
-        private void HitEnemy(int damage, int poise, double angle, int stop, int knock, NightStats? charge, bool heavy, bool damageOnly = false)
+        private void HitEnemy(int damage, int poise, double angle, int stop, int knock, NightStats? charge, bool heavy,
+            bool damageOnly = false, NightEnemy victim = null)
         {
-            var enemy = Enemy;
+            var enemy = victim ?? Enemy;
             var player = Player;
             if (enemy == null || enemy.Hp <= 0)
                 return;
             bool wasBroken = enemy.Mode == NightEnemyMode.Broken;
-            if (Effects.MarkUntil > _run.Frame)
+            if (Effects.MarkUntil > _run.Frame && (_run.Expedition == null || Effects.MarkTarget == enemy))
                 damage = Round(damage * _settings.HunterMarkPower);
+            if (enemy.GuardsFront && !heavy && !damageOnly &&
+                Math.Abs(AngleGap(angle + Math.PI, enemy.Facing)) <= 1.18)
+            {
+                damage = Math.Max(1, Round(damage * _settings.FrontalLightDamage));
+                poise = Round(poise * .65);
+                stop = knock = 0;
+            }
             enemy.Hp = Math.Max(0, enemy.Hp - damage);
+            if (enemy.Camp is { Engaged: false } camp)
+                camp.Attacked = true;
             _run.BestDamage = Math.Max(_run.BestDamage, damage);
             _feedback.Number(enemy, damage.ToString(), heavy ? 0xffcf7fffu : 0xfff0ceffu, heavy);
             if (damageOnly)
@@ -755,7 +870,8 @@ namespace NightTrial
             enemy.Reaction = new NightReaction(impact, angle, recoil);
             enemy.Flash = heavy ? 8 : 5;
             var direction = NightPoint.Unit(angle);
-            enemy.Velocity = direction * (knock * .25);
+            if (!enemy.Bracing)
+                enemy.Velocity = direction * (knock * .25);
             if (!wasBroken)
                 enemy.Poise = Math.Max(0, enemy.Poise - poise);
 
@@ -765,7 +881,7 @@ namespace NightTrial
             if (heavy)
                 _feedback.Ring(enemy.Position, 72, 0xffc18aff, 3, 15);
             _run.Stop = Math.Max(_run.Stop, heavy ? 2 : 1);
-            _run.EnemyStop = Math.Max(_run.EnemyStop, stop);
+            StopEnemy(enemy, stop);
             _feedback.Kick(heavy ? 7 : 2.3, heavy ? .065 : 0);
             if (charge.HasValue && _run.Frame - player.LastEnergy >= HitEnergyInterval)
             {
@@ -788,6 +904,14 @@ namespace NightTrial
             _feedback.Play(heavy ? NightSound.Hard : NightSound.Hit);
         }
 
+        private void StopEnemy(NightEnemy enemy, int frames)
+        {
+            if (_run.Expedition == null)
+                _run.EnemyStop = Math.Max(_run.EnemyStop, frames);
+            else
+                enemy.HitStop = Math.Max(enemy.HitStop, frames);
+        }
+
         private void BreakEnemy(NightEnemy enemy)
         {
             enemy.Mode = NightEnemyMode.Broken;
@@ -796,7 +920,7 @@ namespace NightTrial
             enemy.Poise = 0;
             enemy.Reaction = new NightReaction(NightImpactKind.Break, enemy.Reaction.Angle, 23);
             _run.Stop = Math.Max(_run.Stop, 3);
-            _run.EnemyStop = Math.Max(_run.EnemyStop, 8);
+            StopEnemy(enemy, 8);
             _feedback.Ring(enemy.Position, 130, 0xffd17dff, 5, 25);
             _feedback.Ring(enemy.Position, 92, 0xff9770ff, 3, 21);
             _feedback.Burst(enemy.Position, 64, 0xfff0aaff, 32, 1.35);
@@ -808,23 +932,6 @@ namespace NightTrial
                 _run.FirstRestUsed = true;
                 Heal(10);
             }
-        }
-
-        private void FinishDrink(NightPlayer player)
-        {
-            player.Medicine--;
-            Heal(_run.Stats.Hp * (_settings.DrinkHpPercent / 100.0));
-            if (_run.RosterEnabled)
-            {
-                int max = _run.Attributes.MaxFp;
-                int recovered = Math.Min(max - player.Fp, Round(max * (_settings.DrinkFpPercent / 100.0)));
-                if (recovered > 0)
-                {
-                    player.Fp += recovered;
-                    _feedback.Toast($"蓝量 +{recovered}");
-                }
-            }
-            _feedback.Play(NightSound.Heal);
         }
 
         private void Heal(double amount)
@@ -841,13 +948,17 @@ namespace NightTrial
         private double Aim(bool snapToEnemy = true)
         {
             var player = Player;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (snapToEnemy && _run.DebugAim && DebugAimTarget() is { } debugTarget)
+                return NightPoint.Angle(player.Position, debugTarget.Position);
+#endif
             var enemy = Enemy;
             bool livingEnemy = enemy is { Hp: > 0 };
             if (_input.StickAim.Length > .18)
                 return Direction(_input.StickAim);
             if (_input.PointerActive)
             {
-                if (snapToEnemy && livingEnemy && (_input.UseWorldPointer
+                if (snapToEnemy && livingEnemy && _run.Expedition == null && (_input.UseWorldPointer
                         ? _input.WorldPointerHoveringEnemy : PointsAtEnemy(_input.PointerOnStage, enemy)))
                     return NightPoint.Angle(player.Position, enemy.Position);
                 if (NightPoint.Distance(_input.Pointer, player.Position) > (_input.UseWorldPointer ? 0 : 9))
@@ -865,9 +976,19 @@ namespace NightTrial
         private void Move(NightActor actor, NightPoint amount)
         {
             if (actor is NightPlayer player && player.Air.GrappleOrigin.HasValue && player.Air.Height is { } height)
+            {
                 TryMoveInGrappleAir(player, amount, height);
-            else
-                actor.Position = ArenaSpace.ResolveMove(actor.Position, amount);
+                return;
+            }
+            if (actor is NightEnemy { IsMinion: false } &&
+                _run.Expedition is { Stage: NightExpeditionStage.NightBoss } expedition)
+            {
+                double limit = expedition.Radius - 95;
+                var offset = actor.Position + amount - expedition.Center;
+                if (offset.Length > limit)
+                    amount = expedition.Center + offset * (limit / offset.Length) - actor.Position;
+            }
+            actor.Position = ArenaSpace.ResolveMove(actor.Position, amount);
         }
         private static int TickDown(int value) => Math.Max(0, value - 1);
         private static double Direction(NightPoint movement) => Math.Atan2(movement.Y, movement.X);

@@ -17,6 +17,401 @@ public sealed class NightTrial3DArenaTests
     private GameObject _terrainObject;
     private NightRun Run => _trial.State;
 
+
+    [Test]
+    public void ExpeditionClearsAVillageLevelsAtItsShrineAndReachesTheFinalBoss()
+    {
+        StartTrial((_, _) => 4f, role: NightRole.Knight);
+        _trial.BeginExpedition(Seed);
+        var expedition = Run.Expedition;
+        Assert.That(expedition.Camps.Count, Is.EqualTo(18));
+        Assert.That(Run.Level, Is.EqualTo(1));
+        Assert.That(Run.Enemy, Is.Null);
+
+        var village = System.Linq.Enumerable.First(expedition.Camps);
+        Approach(village.Position);
+        Assert.That(Run.Enemies.Count, Is.EqualTo(3));
+        foreach (var enemy in Run.Enemies)
+            Assert.That(enemy.IsMinion, Is.True);
+        DefeatGatekeeper();
+        Assert.That(village.Cleared, Is.True);
+        Assert.That(Run.Phase, Is.EqualTo(NightPhase.Rest));
+        Assert.That(Run.BestDamage, Is.GreaterThan(0));
+        int firstCost = expedition.ExperienceToNextLevel(1);
+        int firstXp = Run.Experience;
+        Assert.That(firstXp, Is.GreaterThanOrEqualTo(firstCost));
+        Approach(village.Position);
+        _trial.Interact();
+        Assert.That(Run.Level, Is.EqualTo(2));
+        Assert.That(Run.Experience, Is.EqualTo(firstXp - firstCost));
+        var keptWeapon = Run.HeldWeapon;
+
+        AdvanceToNight(expedition);
+        Assert.That(expedition.Day, Is.EqualTo(1));
+        int firstBossHp = Run.Enemy.HpLimit;
+        DuelExpeditionBoss();
+        Assert.That(expedition.Day, Is.EqualTo(2));
+        Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.Daylight));
+        Assert.That(Run.Level, Is.EqualTo(2));
+        Assert.That(Run.HeldWeapon, Is.SameAs(keptWeapon));
+        Assert.That(village.Cleared, Is.True);
+        UpgradeAtMostRecentShrine();
+
+        var dayTwoVillage = System.Linq.Enumerable.First(expedition.Camps, camp => camp.Day == 2 && camp.IsVillage);
+        SetExpeditionPosition(dayTwoVillage.Position);
+        _trial.Step();
+        DefeatGatekeeper();
+        Assert.That(dayTwoVillage.Cleared, Is.True);
+        UpgradeAtMostRecentShrine();
+
+        AdvanceToNight(expedition);
+        Assert.That(Run.Enemy.HpLimit, Is.GreaterThan(firstBossHp));
+        int secondBossHp = Run.Enemy.HpLimit;
+        DuelExpeditionBoss();
+        Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.FinalGate));
+        _trial.NextRound();
+        Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.FinalGate));
+        UpgradeAtMostRecentShrine();
+        SetExpeditionPosition(expedition.Gate);
+        _trial.Interact();
+        Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.FinalBoss));
+        Assert.That(Run.Enemy.HpLimit, Is.GreaterThan(secondBossHp));
+        DuelExpeditionBoss();
+        Assert.That(Run.Phase, Is.EqualTo(NightPhase.Won));
+        Assert.That(_trial.MenuKind, Is.EqualTo(NightMenuKind.Result));
+
+        _trial.BeginExpedition(Seed);
+        Assert.That(Run.Level, Is.EqualTo(1));
+        Assert.That(Run.Experience, Is.Zero);
+        Assert.That(System.Linq.Enumerable.First(Run.Expedition.Camps).Cleared, Is.False);
+    }
+
+    [Test]
+    public void ExpeditionLayoutUsesTheSeedAndClosingDamagesPlayersOutsideTheCircle()
+    {
+        StartTrial((_, _) => 4f, role: NightRole.Knight);
+        _trial.BeginExpedition(Seed);
+        var first = Run.Expedition;
+        _trial.BeginExpedition(Seed);
+        Assert.That(Run.Expedition.Camps[0].Position, Is.EqualTo(first.Camps[0].Position));
+
+        _trial.BeginExpedition(Seed + 1);
+        var expedition = Run.Expedition;
+        Assert.That(expedition.Camps[0].Position, Is.Not.EqualTo(first.Camps[0].Position));
+        Advance(270 * 60 - 1);
+        Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.Daylight));
+        Advance(1);
+        Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.Closing));
+        Assert.That(expedition.DaySecondsElapsed, Is.EqualTo(270));
+        double initialRadius = expedition.Radius;
+        SetExpeditionPosition(expedition.Center + new NightPoint(initialRadius + 40, 0));
+        int hp = Run.Player.Hp;
+        Advance(120);
+        Assert.That(expedition.Radius, Is.LessThan(initialRadius));
+        Assert.That(Run.Player.Hp, Is.LessThan(hp));
+        SetExpeditionPosition(expedition.NightCenter);
+        Advance(180 * 60 - 120);
+        Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.Respite));
+        Assert.That(expedition.DaySecondsElapsed, Is.EqualTo(450));
+        Advance(210 * 60);
+        Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.FinalClosing));
+        Assert.That(expedition.DaySecondsElapsed, Is.EqualTo(660));
+        Advance(180 * 60 - 1);
+        SetExpeditionPosition(expedition.NightCenter + new NightPoint(700, 0));
+        _trial.Step();
+        Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.NightBoss));
+        Assert.That(expedition.DaySecondsElapsed, Is.EqualTo(840));
+        Assert.That(NightPoint.Distance(Run.Enemy.Position, expedition.NightCenter), Is.LessThan(expedition.Radius));
+    }
+
+    [Test]
+    public void ClearingAllDaytimeCampsDoesNotSkipTheStorm()
+    {
+        StartTrial((_, _) => 4f, role: NightRole.Knight);
+        _trial.BeginExpedition(Seed);
+        var expedition = Run.Expedition;
+        var supply = System.Linq.Enumerable.Single(Run.Loot, item => item.Kind == NightLootKind.Supply);
+        int initialCapacity = Run.MedicineCapacity;
+        SetExpeditionPosition(supply.Position);
+        _trial.Interact();
+        Assert.That(Run.MedicineCapacity, Is.EqualTo(initialCapacity + 1));
+        _trial.Interact();
+        Assert.That(Run.MedicineCapacity, Is.EqualTo(initialCapacity + 1));
+        _trial.NextRound();
+        Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.Daylight));
+
+        var elite = System.Linq.Enumerable.First(expedition.Camps, camp => camp.Day == 1 && camp.IsElite);
+        Assert.That(elite.Enemies[0].IsElite, Is.True);
+        foreach (var target in expedition.Camps)
+        {
+            if (target.Day != expedition.Day)
+                continue;
+            SetExpeditionPosition(target.Position);
+            foreach (var enemy in target.Enemies)
+                typeof(NightActor).GetProperty(nameof(NightActor.Hp)).SetValue(enemy, 0);
+            _trial.Step();
+        }
+        Assert.That(Run.Loot, Has.Some.Property(nameof(NightLoot.Tier)).EqualTo(NightTier.Purple));
+        var chest = System.Linq.Enumerable.First(Run.Loot, item => item.Kind == NightLootKind.TreasureChest);
+        SetExpeditionPosition(chest.Position);
+        _trial.Interact();
+        Assert.That(chest.ChestOpened, Is.True);
+        var weapon = System.Linq.Enumerable.Last(Run.Loot, item => item.Kind == NightLootKind.Weapon);
+        int remaining = expedition.SecondsLeft;
+        _trial.NextRound();
+        Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.Daylight));
+        Assert.That(expedition.SecondsLeft, Is.EqualTo(remaining));
+        Assert.That(Run.Enemy, Is.Null);
+        AdvanceToNight(expedition);
+        typeof(NightActor).GetProperty(nameof(NightActor.Hp)).SetValue(Run.Enemy, 0);
+        _trial.Step();
+        Assert.That(expedition.Day, Is.EqualTo(2));
+        Assert.That(Run.Loot, Does.Contain(chest));
+        Assert.That(Run.Loot, Does.Contain(weapon));
+        Assert.That(chest.ChestOpened, Is.True);
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void NightBossShockwavePressuresStationaryPlayersAndCanBeJumped(bool jump)
+    {
+        StartTrial((_, _) => 4f, role: NightRole.Knight);
+        _trial.BeginExpedition(Seed);
+        AdvanceToNight(Run.Expedition);
+        var boss = Run.Enemy;
+        SetExpeditionPosition(boss.Position + new NightPoint(92, 0));
+        for (int frame = 0; frame < 240 && boss.Intent != NightEnemyIntent.Shockwave; frame++)
+            _trial.Step();
+        Assert.That(boss.Intent, Is.EqualTo(NightEnemyIntent.Shockwave));
+        int hp = Run.Player.Hp;
+        Advance(34);
+        if (jump)
+            _trial.PushAction(NightInputAction.Jump);
+        Advance(11);
+        if (jump)
+            Assert.That(Run.Player.Hp, Is.EqualTo(hp));
+        else
+            Assert.That(Run.Player.Hp, Is.LessThan(hp));
+    }
+
+    private void AdvanceToNight(NightExpedition expedition)
+    {
+        SetExpeditionPosition(expedition.NightCenter);
+        for (int i = 0; i < 15 * 60 * 60 && expedition.Stage != NightExpeditionStage.NightBoss; i++)
+            _trial.Step();
+        Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.NightBoss));
+    }
+
+    private void SetExpeditionPosition(NightPoint point)
+    {
+        _trial.SetSticks(default, default);
+        typeof(NightActor).GetProperty(nameof(NightActor.Position)).SetValue(Run.Player, point);
+    }
+
+    private void UpgradeAtMostRecentShrine()
+    {
+        var shrine = System.Linq.Enumerable.Last(Run.Loot, loot => loot.Kind == NightLootKind.Shrine);
+        SetExpeditionPosition(shrine.Position);
+        int cost = Run.Expedition.ExperienceToNextLevel(Run.Level);
+        while (cost > 0 && Run.Experience >= cost)
+        {
+            int level = Run.Level;
+            _trial.Interact();
+            Assert.That(Run.Level, Is.EqualTo(level + 1));
+            cost = Run.Expedition.ExperienceToNextLevel(Run.Level);
+        }
+    }
+
+    private void DuelExpeditionBoss()
+    {
+        var boss = Run.Enemy;
+        int lastDamage = Run.DamageTaken;
+        int damageOutside = 0;
+        int hitCount = 0;
+        for (int frame = 0; frame < 14400 && Run.Phase == NightPhase.Fight; frame++)
+        {
+            var p = Run.Player;
+            double heading = NightPoint.Angle(p.Position, boss.Position);
+            var aim = NightPoint.Unit(heading);
+            double distance = NightPoint.Distance(p.Position, boss.Position);
+            var move = distance > 74 ? aim : default;
+            bool telegraph = boss.Mode == NightEnemyMode.Telegraph;
+            bool sweep = boss.Intent == NightEnemyIntent.Sweep;
+            if (telegraph)
+            {
+                if (boss.Intent == NightEnemyIntent.Shockwave)
+                {
+                    move = default;
+                    if (boss.Frame is >= 32 and <= 36 && distance < 240 && p.FlightHeight == null)
+                        _trial.PushAction(NightInputAction.Jump);
+                }
+                else if (!sweep)
+                    move = NightPoint.Unit(heading + Math.PI / 2);
+                else
+                {
+                    move = p.Stamina < 12 ? aim * -1 : default;
+                    if (boss.Frame is >= 33 and <= 35 && p.Stamina >= 12 && distance < 175)
+                        _trial.PushAction(NightInputAction.Parry);
+                }
+            }
+            else if (p.ActionKind == NightActionKind.None)
+            {
+                if (p.Hp <= 74 && p.Medicine > 0 && boss.Mode is NightEnemyMode.Recover or NightEnemyMode.Broken && boss.Frame < 20)
+                    _trial.PushAction(NightInputAction.Drink);
+                else if (distance < 112 && p.Stamina >= 36 && boss.Mode is NightEnemyMode.Recover or NightEnemyMode.Broken && boss.Frame < 23)
+                    _trial.PushAction(NightInputAction.Heavy);
+                else if (distance < 107 && p.Stamina >= 28 &&
+                    boss.Mode is NightEnemyMode.Recover or NightEnemyMode.Broken or NightEnemyMode.Stagger)
+                    _trial.PushAction(NightInputAction.Light);
+            }
+            var expedition = Run.Expedition;
+            if (expedition.Stage == NightExpeditionStage.NightBoss &&
+                NightPoint.Distance(expedition.Center, p.Position) > expedition.Radius - 65)
+                move = NightPoint.Unit(NightPoint.Angle(p.Position, expedition.Center));
+            _trial.SetSticks(move, aim);
+            _trial.Step();
+            if (Run.DamageTaken > lastDamage)
+            {
+                hitCount++;
+                if (NightPoint.Distance(p.Position, Run.Expedition.Center) > Run.Expedition.Radius)
+                    damageOutside += Run.DamageTaken - lastDamage;
+                lastDamage = Run.DamageTaken;
+            }
+        }
+        Assert.That(boss.Hp, Is.Zero,
+            $"Boss {boss.Name}, player {Run.Player.Hp}, level {Run.Level}, hits {hitCount}, outside damage {damageOutside}.");
+        Assert.That(Run.Player.Hp, Is.GreaterThan(0));
+    }
+
+    [Test]
+    public void LeavingACampKeepsEnemyHealthAndDoesNotGrantDuplicateExperience()
+    {
+        StartTrial((_, _) => 4f, role: NightRole.Knight);
+        _trial.BeginExpedition(Seed);
+        var village = Run.Expedition.Camps[0];
+        SetExpeditionPosition(village.Position);
+        _trial.Step();
+        var dead = Run.Enemies[0];
+        var wounded = Run.Enemies[1];
+        var hp = typeof(NightActor).GetProperty(nameof(NightActor.Hp));
+        hp.SetValue(dead, 0);
+        hp.SetValue(wounded, 10);
+        var home = wounded.Position;
+        var chasePosition = home + new NightPoint(120, 0);
+        typeof(NightActor).GetProperty(nameof(NightActor.Position)).SetValue(wounded, chasePosition);
+        _trial.Step();
+        int experience = Run.Experience;
+
+        SetExpeditionPosition(Run.Expedition.Center + new NightPoint(2800, 2600));
+        _trial.Step();
+        Assert.That(Run.Phase, Is.EqualTo(NightPhase.Rest));
+        SetExpeditionPosition(village.Position);
+        _trial.Step();
+        Assert.That(Run.Enemies[0], Is.SameAs(dead));
+        Assert.That(Run.Enemies[0].Hp, Is.Zero);
+        Assert.That(Run.Enemies[1], Is.SameAs(wounded));
+        Assert.That(Run.Enemies[1].Hp, Is.EqualTo(10));
+        Assert.That(NightPoint.Distance(wounded.Position, chasePosition), Is.LessThan(15));
+        Assert.That(NightPoint.Distance(wounded.Position, home), Is.GreaterThan(100));
+        Assert.That(Run.Experience, Is.EqualTo(experience));
+    }
+
+    [Test]
+    public void ExpeditionSmokeCanHitAnEnemyBeforeCrossingTheCampAlertRadius()
+    {
+        StartTrial((_, _) => 4f, role: NightRole.SmokeMage);
+        _trial.BeginExpedition(Seed);
+        var target = Run.Expedition.Camps[0].Enemies[0];
+        var position = default(NightPoint);
+        bool located = false;
+        for (int i = 0; i < 16 && !located; i++)
+        {
+            position = target.Position + NightPoint.Unit(i * Math.PI / 8) * 240;
+            var candidate = position;
+            located = System.Linq.Enumerable.All(Run.Expedition.Camps,
+                camp => camp.Day != 1 || NightPoint.Distance(camp.Position, candidate) > 190);
+        }
+        Assert.That(located, Is.True);
+        SetExpeditionPosition(position);
+        _trial.Step();
+        Assert.That(Run.Phase, Is.EqualTo(NightPhase.Rest));
+        Assert.That(Run.FieldEnemies, Does.Contain(target));
+
+        _trial.SetSticks(default, NightPoint.Unit(NightPoint.Angle(position, target.Position)));
+        _trial.PushAction(NightInputAction.Light);
+        for (int i = 0; i < 130 && target.Hp == target.HpLimit; i++)
+            _trial.Step();
+
+        Assert.That(target.Hp, Is.LessThan(target.HpLimit));
+        _trial.Step();
+        Assert.That(Run.Enemies, Does.Contain(target));
+        Assert.That(Run.Phase, Is.EqualTo(NightPhase.Fight));
+    }
+
+
+    [Test]
+    public void DaytimeDeathKeepsTheRunDropsTheBalanceAndReclaimsItOnce()
+    {
+        StartTrial((_, _) => 4f, role: NightRole.Knight);
+        _trial.BeginExpedition(Seed);
+        var expedition = Run.Expedition;
+        var starter = Run.HeldWeapon;
+        var camp = expedition.Camps[0];
+        SetExpeditionPosition(camp.Position);
+        _trial.Step();
+        var hp = typeof(NightActor).GetProperty(nameof(NightActor.Hp));
+        foreach (var enemy in Run.Enemies)
+            hp.SetValue(enemy, 0);
+        _trial.Step();
+        _trial.Interact();
+        Assert.That(Run.Level, Is.EqualTo(2));
+        int unspent = Run.Experience;
+        var deathPoint = camp.Position + new NightPoint(85, 0);
+        SetExpeditionPosition(deathPoint);
+        hp.SetValue(Run.Player, 0);
+        _trial.Step();
+
+        Assert.That(Run.Expedition, Is.SameAs(expedition));
+        Assert.That(Run.Phase, Is.EqualTo(NightPhase.Rest));
+        Assert.That(Run.Level, Is.EqualTo(1));
+        Assert.That(Run.Experience, Is.Zero);
+        Assert.That(Run.HeldWeapon, Is.SameAs(starter));
+        Assert.That(camp.Cleared, Is.True);
+        Assert.That(Run.Player.Hp, Is.GreaterThan(0));
+        Assert.That(NightPoint.Distance(Run.Player.Position, camp.Position), Is.LessThan(1));
+        var recovery = System.Linq.Enumerable.Single(Run.Loot, item => item.Kind == NightLootKind.LostExperience);
+        Assert.That(recovery.ExperienceAmount, Is.EqualTo(unspent + expedition.ExperienceToNextLevel(1)));
+        SetExpeditionPosition(recovery.Position);
+        _trial.Interact();
+        Assert.That(Run.Experience, Is.EqualTo(recovery.ExperienceAmount));
+        Assert.That(System.Linq.Enumerable.Contains(Run.Loot, recovery), Is.False);
+    }
+
+    [Test]
+    public void NightDefeatRevivesOnceAndThenShowsTheResult()
+    {
+        StartTrial((_, _) => 4f, role: NightRole.Knight);
+        _trial.BeginExpedition(Seed);
+        AdvanceToNight(Run.Expedition);
+        var boss = Run.Enemy;
+        var hp = typeof(NightActor).GetProperty(nameof(NightActor.Hp));
+        hp.SetValue(boss, boss.HpLimit - 5);
+
+        hp.SetValue(Run.Player, 0);
+        _trial.Step();
+        Assert.That(Run.Phase, Is.EqualTo(NightPhase.Fight));
+        Assert.That(Run.Enemy, Is.SameAs(boss));
+        Assert.That(boss.Hp, Is.EqualTo(boss.HpLimit - 5));
+        Assert.That(Run.Player.Hp, Is.GreaterThan(0));
+        Assert.That(Run.Deaths, Is.EqualTo(1));
+
+        hp.SetValue(Run.Player, 0);
+        _trial.Step();
+        Assert.That(Run.Phase, Is.EqualTo(NightPhase.Lost));
+        Assert.That(_trial.MenuKind, Is.EqualTo(NightMenuKind.Result));
+        Assert.That(Run.Deaths, Is.EqualTo(2));
+    }
+
     [TearDown]
     public void TearDown()
     {

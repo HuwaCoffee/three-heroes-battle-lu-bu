@@ -6,9 +6,9 @@ namespace NightTrial
 {
     public enum NightPhase { Title, Fight, Rest, Lost, Won }
     public enum NightActionKind { None, Light1, Light2, Light3, Heavy, Slash, Dash, Skill, Art, Drink, Hurt, Parry, Grapple, GrapplePull, BlastCharge, BlastRecovery, GrappleLatch, BardConcert, RogueShadow, RogueBarrage, HunterRush, RoleCast }
-    public enum NightEnemyMode { Intro, Seek, Telegraph, Recover, Stagger, Broken }
-    public enum NightEnemyIntent { None, Sweep, Fan }
-    public enum NightLootKind { Orb, Weapon, Medicine, Gate }
+    public enum NightEnemyMode { Intro, Seek, Telegraph, Recover, Stagger, Broken, Guard }
+    public enum NightEnemyIntent { None, Sweep, Fan, Shockwave }
+    public enum NightLootKind { Orb, Weapon, Medicine, Gate, Shrine, LostExperience, Supply, TreasureChest, StoneChest, SmithingStone, Anvil }
     internal enum NightImpactKind { Light, Finisher, Heavy, Break }
 
     public sealed class NightTrialModel : AbstractModel
@@ -28,7 +28,24 @@ namespace NightTrial
         public const int MaxEnergy = 100;
 
         public NightPhase Phase { get; internal set; }
+        public int Level { get; internal set; } = 1;
         public int Round { get; internal set; } = 1;
+        public int Experience { get; internal set; }
+        public int Deaths { get; internal set; }
+        public int MedicineCapacity { get; internal set; } = MaxMedicine;
+        public int SmithingStones { get; internal set; }
+        public int SettlementMarks { get; internal set; }
+        internal bool HallCampaign;
+        internal bool SettlementRecorded;
+        internal bool NightRevivalUsed;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal bool DebugUsed, DebugImmortal, DebugAim;
+        internal int DebugSpeed = 1;
+#endif
+        public NightExpedition Expedition { get; internal set; }
+        public IReadOnlyList<NightEnemy> Enemies { get; }
+        public IReadOnlyList<NightEnemy> FieldEnemies { get; }
+        internal List<NightEnemy> AttackTargets => Expedition?.Exploring == true ? DayEnemies : EncounterEnemies;
         public int Frame { get; internal set; }
         public NightRole Role { get; }
         public NightWeapon HeldWeapon => Slots[Held];
@@ -53,6 +70,8 @@ namespace NightTrial
         internal readonly List<NightTrait> BodyTraits = new();
         internal readonly List<NightLoot> Drops = new();
         internal readonly List<NightBullet> Bullets = new();
+        internal readonly List<NightEnemy> EncounterEnemies = new();
+        internal readonly List<NightEnemy> DayEnemies = new();
         internal readonly List<NightSmokeShot> SmokeShots = new();
         internal readonly int[] RememberedSlots = { -1, GroupSize };
         internal NightStats Stats;
@@ -64,21 +83,24 @@ namespace NightTrial
         internal int Stop;
         internal int EnemyStop;
 
-        internal NightRun(uint seed, NightPhase phase, NightTrialSettings settings, NightRole role, bool rosterEnabled, NightAttributes attributes)
+        internal NightRun(uint seed, NightPhase phase, NightTrialSettings settings, NightRole role, bool rosterEnabled,
+            NightAttributes attributes, bool trialKit)
         {
             Random = new NightRandom(seed);
             Phase = phase;
             Role = role;
             Offhand = role == NightRole.Knight ? NightOffhand.Buckler : NightOffhand.None;
-            Attributes = attributes;
+            Attributes = attributes.Copy();
+            Enemies = EncounterEnemies.AsReadOnly();
+            FieldEnemies = DayEnemies.AsReadOnly();
             RosterEnabled = rosterEnabled;
             var starter = rosterEnabled ? NightRoster.StartingWeapon(role) : NightWeaponKind.Greatsword;
             Weapons[Held] = new NightWeapon(1, NightTier.Gray, System.Array.Empty<NightWeaponAffix>(), starter);
-            if (rosterEnabled)
+            if (rosterEnabled && trialKit)
             {
-                NightWeaponKind[] trialKit = { NightWeaponKind.Greatsword, NightWeaponKind.Dagger, NightWeaponKind.SmokeStaff };
+                NightWeaponKind[] trialWeapons = { NightWeaponKind.Greatsword, NightWeaponKind.Dagger, NightWeaponKind.SmokeStaff };
                 int slot = 0;
-                foreach (NightWeaponKind kind in trialKit)
+                foreach (NightWeaponKind kind in trialWeapons)
                 {
                     if (kind == starter || ((role is NightRole.Hunter or NightRole.Bard) && kind == NightWeaponKind.SmokeStaff) ||
                         (role == NightRole.SmokeMage && kind == NightWeaponKind.Dagger))
@@ -157,6 +179,32 @@ namespace NightTrial
         public const int MaxPoise = 100;
 
         public int Poise { get; internal set; } = MaxPoise;
+        public int HpLimit { get; internal set; } = MaxHp;
+        public int PoiseLimit { get; internal set; } = MaxPoise;
+        public bool IsMinion { get; internal set; }
+        public string Name { get; internal set; } = "掌闸人";
+        internal double DamageScale = 1;
+        internal int ExperienceReward;
+        internal NightCamp Camp;
+        internal NightPoint Home;
+        internal bool Rewarded;
+        internal bool UsesFan = true;
+        internal int FanProjectiles = 5;
+        internal bool IsFinalBoss;
+        public bool IsElite { get; internal set; }
+        internal int ShockwavePulses, PendingShockwaves, AttacksStarted, HitStop;
+        internal bool GuardsFront => ShockwavePulses > 0 &&
+            Mode is NightEnemyMode.Intro or NightEnemyMode.Seek or NightEnemyMode.Telegraph;
+        internal bool Bracing => Mode == NightEnemyMode.Telegraph && Intent == NightEnemyIntent.Shockwave;
+        internal double ShockwaveReach => IsElite ? 162 : IsFinalBoss ? 236 : 205;
+        internal int Windup(NightTrialSettings settings) => Intent switch
+        {
+            NightEnemyIntent.Sweep => settings.SweepWindup,
+            NightEnemyIntent.Shockwave => settings.ExpeditionShockwaveWindup,
+            _ => settings.FanWindup
+        };
+        internal double SweepReach => IsMinion ? 96 : IsFinalBoss ? 172 : 155;
+        internal int CurrentFanProjectiles => IsFinalBoss && Hp * 2 <= HpLimit ? FanProjectiles + 2 : FanProjectiles;
         public NightEnemyMode Mode { get; internal set; }
         public NightEnemyIntent Intent { get; internal set; }
         public int Frame { get; internal set; }
@@ -180,16 +228,21 @@ namespace NightTrial
         public NightLootKind Kind { get; }
         public NightPoint Position { get; }
         public NightTier Tier { get; }
+        public int ExperienceAmount { get; }
         public NightWeapon Weapon { get; }
+        internal bool ShrineUsed;
+        public bool ChestOpened { get; internal set; }
+        internal bool IsChest => Kind is NightLootKind.TreasureChest or NightLootKind.StoneChest;
         public IReadOnlyList<NightReward> Options { get; }
 
         internal NightLoot(NightLootKind kind, NightPoint position, NightTier tier = NightTier.Gray,
-            NightWeapon weapon = null, NightReward[] options = null)
+            NightWeapon weapon = null, NightReward[] options = null, int experienceAmount = 0)
         {
             Kind = kind;
             Position = position;
             Tier = tier;
             Weapon = weapon;
+            ExperienceAmount = experienceAmount;
             Options = options == null ? System.Array.Empty<NightReward>() : System.Array.AsReadOnly(options);
         }
     }
@@ -292,15 +345,17 @@ namespace NightTrial
         internal NightPoint Position;
         internal NightPoint Velocity;
         internal readonly double Height;
+        internal readonly NightEnemy Source;
         internal int Ttl;
         internal bool Deflected;
         internal int DeflectDelay;
 
-        internal NightBullet(NightPoint position, NightPoint velocity, double height)
+        internal NightBullet(NightPoint position, NightPoint velocity, double height, NightEnemy source = null)
         {
             Position = position;
             Velocity = velocity;
             Height = height;
+            Source = source;
             Ttl = 155;
             Deflected = false;
             DeflectDelay = 0;

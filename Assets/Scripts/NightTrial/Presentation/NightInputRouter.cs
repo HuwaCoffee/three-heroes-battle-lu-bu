@@ -106,6 +106,9 @@ namespace NightTrial
                     _trial.SetPointerLight(true);
                 }
             }
+            if (pointerOverArena && mouse.rightButton.wasPressedThisFrame)
+                _attack(NightInputAction.Heavy);
+
             float scroll = mouse.scroll.y.ReadValue();
             if (!controlHeld && scroll != 0f)
                 _control(scroll < 0f ? NightControl.LeftGroup : NightControl.RightGroup);

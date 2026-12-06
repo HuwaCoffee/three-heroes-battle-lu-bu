@@ -79,6 +79,9 @@ namespace NightTrial.World3D
                 return;
             _ground.Begin();
             DrawTelegraphs(run, settings);
+            if (run.Expedition is { StormActive: true } expedition)
+                _ground.Band(expedition.Center, expedition.Radius - 11, expedition.Radius + 26, 0, 2 * Math.PI,
+                    Tint(0xa680e8ff, .9f), Tint(0x9c4ddfff, .08f), .075f);
             DrawGroundBursts(feedback);
             DrawBullets(run.Bullets);
             DrawSmoke(run);
@@ -93,12 +96,34 @@ namespace NightTrial.World3D
 
         private void DrawTelegraphs(NightRun run, NightTrialSettings settings)
         {
-            if (run.Enemy is { Hp: > 0, Mode: NightEnemyMode.Telegraph } enemy)
+            if (run.Expedition == null)
+                DrawEnemyTelegraph(run.Enemy, settings);
+            else
+                foreach (var enemy in run.Enemies)
+                    DrawEnemyTelegraph(enemy, settings);
+            DrawPlayerTelegraph(run.Player, settings);
+        }
+
+        private void DrawEnemyTelegraph(NightEnemy target, NightTrialSettings settings)
+        {
+            if (target is { Hp: > 0, Mode: NightEnemyMode.Telegraph } enemy)
             {
+                if (enemy.Intent == NightEnemyIntent.Shockwave)
+                {
+                    double reach = enemy.ShockwaveReach;
+                    float charge = Mathf.Clamp01(enemy.Frame / (float)enemy.Windup(settings));
+                    _ground.Band(enemy.Position, 0, reach, 0, 2 * Math.PI,
+                        Tint(0xff7633ff, .05f), Tint(0xff7633ff, .12f), .08f);
+                    _ground.Band(enemy.Position, reach - 6, reach, 0, 2 * Math.PI,
+                        Tint(0xffbb6bff, .46f), Tint(0xffc875ff, .98f), .10f);
+                    _ground.Band(enemy.Position, 0, reach * charge, 0, 2 * Math.PI,
+                        Tint(0xff8c38ff, .12f), Tint(0xffb45fff, .26f), .115f);
+                    return;
+                }
                 bool sweep = enemy.Intent == NightEnemyIntent.Sweep;
-                double radius = sweep ? 155 : 250;
-                double arc = sweep ? 1.36 : .54;
-                float progress = Mathf.Clamp01(enemy.Frame / (float)(sweep ? settings.SweepWindup : settings.FanWindup));
+                double radius = sweep ? enemy.SweepReach : 250;
+                double arc = sweep ? 1.36 : enemy.CurrentFanProjectiles / 2 * .25 + .04;
+                float progress = Mathf.Clamp01(enemy.Frame / (float)enemy.Windup(settings));
                 Color warning = Tint(0xf04c35ff, .13f + progress * .20f);
                 Color edge = Tint(0xffa568ff, .75f + progress * .25f);
                 _ground.Band(enemy.Position, 0, radius, enemy.Facing - arc, enemy.Facing + arc,
@@ -114,12 +139,15 @@ namespace NightTrial.World3D
                 }
                 else
                 {
-                    for (int i = -2; i <= 2; i++)
+                    int sides = enemy.CurrentFanProjectiles / 2;
+                    for (int i = -sides; i <= sides; i++)
                         _ground.Guide(enemy.Position, enemy.Facing + i * .25, 205 + progress * 110, 2.5, edge, .10f);
                 }
             }
+        }
 
-            var player = run.Player;
+        private void DrawPlayerTelegraph(NightPlayer player, NightTrialSettings settings)
+        {
             if (player.ActionKind == NightActionKind.BlastCharge)
             {
                 var at = player.Action.Target;
@@ -299,14 +327,25 @@ namespace NightTrial.World3D
             _loot.Begin();
             foreach (NightLoot item in run.Loot)
             {
+                if (item.IsChest || item.Kind == NightLootKind.Anvil)
+                    continue;
                 SpriteRenderer sprite = _loot.Take();
                 sprite.sprite = item.Kind switch
                 {
-                    NightLootKind.Orb => orbSprite,
+                    NightLootKind.Orb or NightLootKind.Shrine or NightLootKind.LostExperience => orbSprite,
+                    NightLootKind.Supply => medicineSprite,
                     NightLootKind.Weapon => weaponSprite,
                     _ => medicineSprite
                 };
-                Color tint = item.Kind == NightLootKind.Medicine ? Tint(0xffa082ff) : Tint(_tierColors[(int)item.Tier]);
+                Color tint = item.Kind switch
+                {
+                    NightLootKind.Medicine => Tint(0xffa082ff),
+                    NightLootKind.Shrine => Tint(0x8cddf1ff),
+                    NightLootKind.Supply => Tint(0x9ceac0ff),
+                    NightLootKind.SmithingStone => Tint(0xd0b5ffff),
+                    NightLootKind.LostExperience => Tint(0xffc36eff),
+                    _ => Tint(_tierColors[(int)item.Tier])
+                };
                 bool nearby = item == run.Nearby;
                 float bob = Mathf.Sin(clock * 4f + (float)item.Position.X * .03f) * .08f;
                 sprite.color = Color.Lerp(tint, Color.white, nearby ? .63f : .35f);

@@ -145,7 +145,6 @@ MonoBehaviour:
   artDuration: 51
   drinkDuration: 42
   drinkHpPercent: 35
-  drinkFpPercent: 20
   jumpHeight: 50
   jumpDuration: 32
   grappleLandingJumpFrames: 10
@@ -213,3 +212,32 @@ MonoBehaviour:
   refundWeight: 1
   punishWeight: 1
   wideWeight: 1
+  expeditionDaylightSeconds: 270
+  expeditionClosingSeconds: 180
+  expeditionRespiteSeconds: 210
+  expeditionFinalClosingSeconds: 180
+  expeditionOuterRadius: 3400
+  expeditionInnerRadius: 490
+  expeditionEliteHp: 102
+  firstNightBossHp: 335
+  secondNightBossHp: 480
+  ironGatekeeperHp: 535
+  frontalLightDamagePercent: 34
+  expeditionShockwaveWindup: 44
+  expeditionShockwaveRecovery: 64
+  expeditionShockwaveDamage: 29
+  expeditionLevelCosts:
+  - 100
+  - 155
+  - 210
+  - 265
+  - 320
+  - 375
+  - 430
+  - 485
+  - 540
+  - 595
+  - 650
+  - 705
+  - 760
+  - 815

@@ -257,6 +257,7 @@ namespace NightTrial
 
         private void MarkEnemy(NightEnemy enemy)
         {
+            Effects.MarkTarget = enemy;
             Effects.MarkUntil = _run.Frame + _settings.HunterMarkFrames;
             _feedback.Number(enemy, "破绽", 0xffb36fff, true);
             _feedback.Ring(enemy.Position, 68, 0xffb36fff, 4, 16);
@@ -328,11 +329,12 @@ namespace NightTrial
                     continue;
 
                 traps.RemoveAt(i);
-                bool marked = Effects.MarkUntil > now;
+                bool marked = Effects.MarkUntil > now && (_run.Expedition == null || Effects.MarkTarget == prey);
                 HitEnemy(16, 8, NightPoint.Angle(trap.Position, prey.Position), 3, 0, null, false);
                 if (marked)
                 {
                     Effects.MarkUntil = 0;
+                    Effects.RootTarget = prey;
                     Effects.EnemyRootUntil = now + _settings.HunterTrapRootFrames;
                     _feedback.Number(prey, "困缚", 0xffc584ff, true);
                 }
@@ -354,7 +356,7 @@ namespace NightTrial
 
         private bool StepCrowdControl(NightEnemy enemy)
         {
-            if (Effects.EnemyRootUntil > _run.Frame)
+            if (Effects.EnemyRootUntil > _run.Frame && (_run.Expedition == null || Effects.RootTarget == enemy))
             {
                 AimAsAudience(enemy, enemy.Facing);
                 return true;
@@ -421,10 +423,11 @@ namespace NightTrial
                 var end = bolt.Position + bolt.Direction * step;
                 if (!ArenaSpace.IsBulletInside(end) || !ArenaSpace.IsProjectilePathClear(bolt.Position, end, bolt.Height))
                     continue;
-                if (Enemy is { Hp: > 0 } enemy && BoltHits(bolt, end, enemy, heavy ? _settings.StaffBoltHeavyRadius : 27))
+                var enemy = FindBoltTarget(bolt, end, heavy ? _settings.StaffBoltHeavyRadius : 27);
+                if (enemy != null)
                 {
                     if (bolt.CompanionDamage > 0)
-                        HitEnemy(bolt.CompanionDamage, 2, Math.Atan2(bolt.Direction.Y, bolt.Direction.X), 0, 0, null, false);
+                        HitEnemy(bolt.CompanionDamage, 2, Math.Atan2(bolt.Direction.Y, bolt.Direction.X), 0, 0, null, false, victim: enemy);
                     else
                         ResolveWeaponHit(enemy, bolt.Attack, bolt.Spec);
                     _feedback.Burst(end, 35, ElementColor(bolt.Element), 6, .53);
@@ -437,6 +440,27 @@ namespace NightTrial
             }
             if (remaining < bolts.Count)
                 bolts.RemoveRange(remaining, bolts.Count - remaining);
+        }
+
+        private NightEnemy FindBoltTarget(NightMagicBolt bolt, NightPoint end, int radius)
+        {
+            if (_run.Expedition == null)
+                return Enemy is { Hp: > 0 } enemy && BoltHits(bolt, end, enemy, radius) ? enemy : null;
+
+            NightEnemy closest = null;
+            double distance = double.PositiveInfinity;
+            foreach (var enemy in _run.AttackTargets)
+            {
+                if (enemy.Hp <= 0 || !BoltHits(bolt, end, enemy, radius))
+                    continue;
+                double gap = NightPoint.Distance(bolt.Position, enemy.Position);
+                if (gap < distance)
+                {
+                    closest = enemy;
+                    distance = gap;
+                }
+            }
+            return closest;
         }
 
         private bool BoltHits(NightMagicBolt bolt, NightPoint end, NightEnemy enemy, int radius)

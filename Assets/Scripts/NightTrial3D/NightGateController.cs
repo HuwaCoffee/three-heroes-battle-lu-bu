@@ -23,7 +23,8 @@ namespace NightTrial.World3D
 
         internal void Sync(NightRun run, float deltaTime, float clock)
         {
-            bool available = run.Phase == NightPhase.Rest && run.Claimed;
+            bool available = run.Phase == NightPhase.Rest && (run.Expedition == null ? run.Claimed :
+                run.Expedition.Stage == NightExpeditionStage.FinalGate);
             bool nearby = available && run.Nearby is { Kind: NightLootKind.Gate };
             _glow = Mathf.MoveTowards(_glow, nearby ? 1f : available ? .58f : 0f, deltaTime * 3f);
             float pulse = Mathf.Sin(clock * 4.5f) * .10f;

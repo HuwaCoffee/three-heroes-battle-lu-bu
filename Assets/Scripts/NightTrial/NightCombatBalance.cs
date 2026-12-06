@@ -38,9 +38,25 @@ namespace NightTrial
     {
         public int vitality, focus, endurance, strength, dexterity, intelligence, faith, arcane;
         internal NightCombatBalance Balance { get; set; }
-        internal int MaxHp => Balance.hpBase + vitality * Balance.hpPerVitality;
-        internal int MaxFp => Balance.fpBase + focus * Balance.fpPerFocus;
-        internal int MaxStamina => Balance.stBase + endurance * Balance.stPerEndurance;
+        internal NightRelic Relic;
+        internal NightAttributes Copy() => (NightAttributes)MemberwiseClone();
+
+        internal void ApplyLevel(NightAttributes baseline, NightRole role, int level)
+        {
+            int ranks = level - 1;
+            vitality = baseline.vitality + ranks / (role == NightRole.Knight ? 1 : 2);
+            focus = baseline.focus + ranks / (role is NightRole.Bard or NightRole.SmokeMage ? 2 : 4);
+            endurance = baseline.endurance + ranks / (role is NightRole.Hunter or NightRole.Knight ? 2 : 3);
+            strength = baseline.strength + ranks / (role == NightRole.Knight ? 2 : 5);
+            dexterity = baseline.dexterity + ranks / (role is NightRole.Hunter or NightRole.Rogue ? 2 : 5);
+            intelligence = baseline.intelligence + ranks / (role == NightRole.SmokeMage ? 2 : 6);
+            faith = baseline.faith + ranks / (role == NightRole.Bard ? 2 : 6);
+            arcane = baseline.arcane + ranks / 4;
+        }
+
+        internal int MaxHp => Balance.hpBase + vitality * Balance.hpPerVitality + Relic.Hp;
+        internal int MaxFp => Balance.fpBase + focus * Balance.fpPerFocus + Relic.Fp;
+        internal int MaxStamina => Balance.stBase + endurance * Balance.stPerEndurance + Relic.Stamina;
         internal int DashOffset => 3 - endurance;
         internal int HitEnergyBonus => Math.Max(0, (focus - 4) / 3);
 

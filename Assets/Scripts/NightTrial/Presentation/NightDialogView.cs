@@ -19,6 +19,7 @@ namespace NightTrial
         private IVisualElementScheduledItem _pendingTooltip;
         private NightMenu _lastMenu;
         private bool _lastStatusPage;
+        private bool _soundEnabled;
         private readonly List<MenuControl> _controls = new();
         private int _revision = -1;
         private float _titleSize = 35;
@@ -97,6 +98,7 @@ namespace NightTrial
                     break;
                 case NightMenuKind.Pick: BuildPick(run, menu); break;
                 case NightMenuKind.Bag: BuildBag(run, menu); break;
+                case NightMenuKind.Smithing: BuildSmithing(run, menu); break;
                 case NightMenuKind.Discard:
                     Head("放下武器", "返回");
                     _content.Add(WeaponCard(run.Slots[menu.Slot]));
@@ -104,8 +106,17 @@ namespace NightTrial
                     Actions(Control("确认放下", "primary", NightMenuAction.ConfirmDiscard));
                     break;
                 case NightMenuKind.Result: BuildResult(run); break;
-                case NightMenuKind.Pause:
-                    BuildPause(run);
+                case NightMenuKind.Pause: BuildPause(); break;
+                case NightMenuKind.Settings:
+                    Head("设置", "返回");
+                    var sound = Control(SoundText, "compact", NightMenuAction.ToggleSound);
+                    sound.name = "settings-sound";
+                    Actions(sound);
+                    break;
+                case NightMenuKind.EndRun:
+                    Head("结束本局", "取消");
+                    Describe(run.HallCampaign ? "确认后返回巡灯堂，本局进度会结束。" : "确认后回到标题，本局进度会结束。");
+                    Actions(Control("确认结束", "compact", NightMenuAction.ConfirmEndRun));
                     break;
             }
             _scroll.scrollOffset = scrollOffset;
@@ -119,12 +130,43 @@ namespace NightTrial
             }
         }
 
-        private void BuildPause(NightRun run)
+        private void BuildSmithing(NightRun run, NightMenu menu)
+        {
+            Head("锻造台");
+            Describe($"锻造石【1】 ×{run.SmithingStones} · 可将一把灰色武器强化至蓝色");
+            var choices = Group("reward-options", _content);
+            for (int i = 0; i < NightRun.SlotCount; i++)
+            {
+                if (run.Slots[i] is not { Tier: NightTier.Gray } weapon)
+                    continue;
+                var card = WeaponCard(weapon, NightEquipment.SlotName(i), NightMenuAction.SmithingSlot, i,
+                    current: i == run.Held, compact: true);
+                card.EnableInClassList("selected", i == menu.Slot);
+                choices.Add(card);
+            }
+            bool canSmith = run.SmithingStones > 0 && run.Slots[menu.Slot]?.Tier == NightTier.Gray;
+            if (choices.childCount == 0)
+                Describe("装备栏里没有灰色武器。");
+            var confirm = Control("消耗一枚锻造石强化", "primary", NightMenuAction.ConfirmSmithing, enabled: canSmith);
+            confirm.name = "confirm-smithing";
+            Actions(confirm);
+        }
+
+        private void BuildPause()
         {
             Title(_content, "已暂停");
-            Actions(Control("继续", "primary", NightMenuAction.Continue),
-                Control("装备栏", "compact", NightMenuAction.OpenBag, enabled: run.Phase == NightPhase.Rest));
-            Actions(Control("重开试玩", "compact", NightMenuAction.Replay), Control("回标题", "compact", NightMenuAction.Home));
+            Actions(Control("继续游戏", "primary", NightMenuAction.Continue),
+                Control("结束游戏", "compact", NightMenuAction.OpenEndRun),
+                Control("设置", "compact", NightMenuAction.OpenSettings));
+        }
+
+        private string SoundText => _soundEnabled ? "声音 开" : "声音 关";
+
+        internal void SetSound(bool enabled)
+        {
+            _soundEnabled = enabled;
+            if (_content.Q<Button>("settings-sound") is { } sound)
+                sound.text = SoundText;
         }
 
         internal void Cycle(int step)
@@ -173,7 +215,7 @@ namespace NightTrial
             bool valid = menu.Slot >= 0;
             Head("装备栏 · 替换", "返回");
             Describe("六个槽已满。选择一格比较，确认后旧武器会落到地上。");
-            BuildInventorySlots(run, menu, NightMenuAction.Target);
+            _content.Add(BuildInventorySlots(run, menu, NightMenuAction.Target));
             if (valid)
             {
                 var compare = Group("compare-row", _content);
@@ -214,8 +256,12 @@ namespace NightTrial
 
             bool hasWeapon = menu.Slot >= 0 && run.Slots[menu.Slot] != null;
             int count = _trial.WeaponCount;
-            Describe(menu.Moving ? "选择目标槽以换位。" : $"{count} / 6 把武器 · 药品 {run.Player.Medicine} / {NightRun.MaxMedicine}");
-            BuildInventorySlots(run, menu, NightMenuAction.BagSlot);
+            Describe(menu.Moving ? "选择目标槽以换位。" : $"{count} / 6 把武器 · 药品 {run.Player.Medicine} / {run.MedicineCapacity}");
+            var details = BuildInventorySlots(run, menu, NightMenuAction.BagSlot);
+            Actions(Control("设为手持", "primary", NightMenuAction.Equip, enabled: hasWeapon && menu.Slot != run.Held),
+                Control(menu.Moving ? "取消换位" : "换位", "compact", NightMenuAction.Move, enabled: hasWeapon),
+                Control("丢弃", "compact", NightMenuAction.Discard, enabled: hasWeapon && count > 1));
+            _content.Add(details);
             if (run.RosterEnabled)
             {
                 bool armed = run.Offhand == NightOffhand.Buckler;
@@ -226,9 +272,6 @@ namespace NightTrial
                 Actions(buckler);
             }
             BuildTraits(run);
-            Actions(Control("设为手持", "primary", NightMenuAction.Equip, enabled: hasWeapon && menu.Slot != run.Held),
-                Control(menu.Moving ? "取消换位" : "换位", "compact", NightMenuAction.Move, enabled: hasWeapon),
-                Control("丢弃", "compact", NightMenuAction.Discard, enabled: hasWeapon && count > 1));
         }
 
         private void BuildCharacterStatus(NightRun run)
@@ -238,6 +281,7 @@ namespace NightTrial
             var player = run.Player;
             var weapon = run.HeldWeapon;
             Text(_content, run.RosterEnabled ? NightRoster.Name(run.Role) : "巡灯人", "trait-title");
+            PanelStat(_content, "等级", run.Level.ToString());
             PanelStat(_content, "生命", $"{player.Hp} / {stats.Hp}", "status-hp");
             if (run.RosterEnabled)
             {
@@ -296,7 +340,7 @@ namespace NightTrial
             }
         }
 
-        private void BuildInventorySlots(NightRun run, NightMenu menu, NightMenuAction action)
+        private VisualElement BuildInventorySlots(NightRun run, NightMenu menu, NightMenuAction action)
         {
             var details = new VisualElement();
             details.AddToClassList("slot-details");
@@ -329,9 +373,9 @@ namespace NightTrial
                 if (action == NightMenuAction.BagSlot)
                     EnableDrag((Button)card, slot);
             });
-            _content.Add(details);
             if (menu.Slot >= 0)
                 Inspect(menu.Slot);
+            return details;
         }
 
         private int FocusedSlot(int selected)
@@ -448,17 +492,43 @@ namespace NightTrial
         private void BuildResult(NightRun run)
         {
             bool won = run.Phase == NightPhase.Won;
-            Title(_content, won ? "街口已清" : "巡灯熄灭");
-            Describe(won ? "撑过四轮掌闸人。" : $"在第 {run.Round} 轮倒下。");
+            var expedition = run.Expedition;
+            Title(_content, won ? expedition == null ? "街口已清" : "暮潮已退" : "巡灯熄灭");
+            if (expedition == null)
+                Describe(won ? "撑过四轮掌闸人。" : $"在第 {run.Round} 轮倒下。");
+            else
+                Describe(won ? $"击败{NightHallProfile.TargetName(expedition.Target)}，最终等级 {run.Level}。"
+                    : $"出征结束 · 第 {expedition.Day} 天 · 等级 {run.Level}。");
+            if (run.HallCampaign)
+            {
+                string settlement = $"巡灯印记 +{run.SettlementMarks}";
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                if (run.DebugUsed)
+                    settlement = "调试局 · 巡灯印记未计入";
+#endif
+                Text(_content, settlement, "result-overview").name = "result-settlement";
+                Actions(Control("回巡灯堂", "primary", NightMenuAction.Home));
+            }
+            else
+                Actions(Control("再战一局", "primary", NightMenuAction.Replay), Control("回标题", "compact", NightMenuAction.Home));
+
+            Text(_content, "本局记录", "result-detail");
             string traits = "";
             foreach (var trait in run.Traits)
                 traits += (traits.Length > 0 ? "、" : "") + NightEquipment.TraitName(trait);
             var stats = Group("stats", _content);
             Text(stats, $"单击最高伤害 {run.BestDamage}");
             Text(stats, $"累计受伤 {run.DamageTaken}");
+            if (expedition != null)
+            {
+                Text(stats, $"倒下 {run.Deaths} 次");
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                Text(stats, $"地图种子 {expedition.Seed}").name = "result-seed";
+#endif
+            }
             Text(stats, "本局锻体 " + (traits.Length > 0 ? traits : "暂无"));
+            Text(_content, "出征装备", "result-detail");
             SlotGrid(run, null, -1);
-            Actions(Control("再战一局", "primary", NightMenuAction.Replay), Control("回标题", "compact", NightMenuAction.Home));
         }
 
         private void SlotGrid(NightRun run, NightMenuAction? action, int selected, Action<VisualElement, int> configure = null)
@@ -472,7 +542,7 @@ namespace NightTrial
                 {
                     var weapon = run.Slots[i];
                     var card = WeaponCard(weapon, NightEquipment.SlotName(i), action, i,
-                        current: run.Held == i, compact: configure != null);
+                        current: run.Held == i, compact: true);
                     card.EnableInClassList("selected", selected == i);
                     configure?.Invoke(card, i);
                     if (i > first)
@@ -508,6 +578,14 @@ namespace NightTrial
             VisualElement card = Card(tier, action, index, true);
             card.EnableInClassList("current", current);
             card.EnableInClassList("slot-card", compact);
+            card.EnableInClassList("empty-card", weapon == null);
+            if (compact && weapon != null)
+            {
+                var icon = new VisualElement { pickingMode = PickingMode.Ignore };
+                icon.AddToClassList("slot-card-icon");
+                icon.style.backgroundImage = _assets.WeaponIcon(weapon.Kind);
+                card.Add(icon);
+            }
             Text(card, title ?? NightEquipment.TierName(tier) + "色武器", "card-tier");
             Text(card, weapon == null ? "空槽" : current ? weapon.Name + " · 手持" : weapon.Name, "card-name");
             if (weapon == null || compact)

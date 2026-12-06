@@ -19,9 +19,10 @@ namespace NightTrial.World3D
         public IArchitecture GetArchitecture() => GameArchitecture.Interface;
         internal bool IsReady => terrain && visualRenderer && visualRoot && shadowTransform && aimCollider && breakRing;
 
-        internal bool IsPointedAt(Ray ray, float groundDistance)
+        internal bool TryPointedAt(Ray ray, float groundDistance, out float contactDistance)
         {
-            if (!_livingEnemy)
+            contactDistance = 0;
+            if (!_livingEnemy || !gameObject.activeInHierarchy)
                 return false;
 
             // 用最新的场景位置做检测，即使物理系统还没有同步移动后的碰撞体。
@@ -33,12 +34,15 @@ namespace NightTrial.World3D
                 return false;
 
             var contact = aimCollider.transform.TransformPoint(localRay.GetPoint(distance));
-            return Vector3.Distance(ray.origin, contact) <= groundDistance;
+            contactDistance = Vector3.Distance(ray.origin, contact);
+            return contactDistance <= groundDistance;
         }
 
-        internal void Sync(NightRun run, NightTrialSettings settings, NightTerrainArenaSpace arena, float clock)
+        internal void Sync(NightRun run, NightEnemy enemy, NightTrialSettings settings, NightTerrainArenaSpace arena, float clock)
         {
-            var enemy = run.Enemy;
+            float size = enemy is { IsElite: true } ? .87f : enemy is { IsMinion: true } ? .63f :
+                run.Expedition?.Stage == NightExpeditionStage.FinalBoss ? 1.22f : 1f;
+            transform.localScale = Vector3.one * (size * terrain.Config.CombatScale);
             bool title = run.Phase == NightPhase.Title;
             _livingEnemy = enemy is { Hp: > 0 } && !title;
             aimCollider.enabled = _livingEnemy;
@@ -50,10 +54,10 @@ namespace NightTrial.World3D
             visualRenderer.flipX = side < 0f;
             bool broken = enemy is { Mode: NightEnemyMode.Broken, Hp: > 0 };
             bool dead = enemy is { Hp: <= 0 };
-            bool walking = enemy is { Moving: true, Mode: NightEnemyMode.Seek };
+            bool walking = enemy is { Moving: true, Mode: NightEnemyMode.Seek or NightEnemyMode.Guard };
             float idle = walking ? Mathf.Sin(run.Frame * .28f) : Mathf.Sin(clock * 1.8f) * .35f;
             float warn = enemy is { Mode: NightEnemyMode.Telegraph }
-                ? Mathf.Clamp01(enemy.Frame / (float)(enemy.Intent == NightEnemyIntent.Sweep ? settings.SweepWindup : settings.FanWindup))
+                ? Mathf.Clamp01(enemy.Frame / (float)enemy.Windup(settings))
                 : 0f;
             float recoil = enemy != null && enemy.Reaction.Length > 0 ? enemy.Reaction.Left / (float)enemy.Reaction.Length : 0f;
             float recoilSide = enemy != null && Math.Cos(enemy.Reaction.Angle) < 0 ? -1f : 1f;
@@ -65,7 +69,10 @@ namespace NightTrial.World3D
                 Mathf.Abs(idle) * (walking ? .15f : .10f) + flash * Mathf.Sin(clock * 67f) * .055f, 0f);
             visualRoot.localRotation = Quaternion.Euler(0f, 0f, lean * side - recoilSide * recoil * 14f);
             visualRoot.localScale = new Vector3(dead ? 1.17f : 1f, height, 1f);
-            var tint = Color.Lerp(new Color(.94f, .90f, .88f), new Color(1f, .48f, .34f), warn * .83f);
+            var baseTint = enemy is { IsElite: true } ? new Color(1f, .76f, .55f) :
+                enemy is { IsMinion: true } ? new Color(.84f, .91f, .72f)
+                : run.Expedition?.Stage == NightExpeditionStage.FinalBoss ? new Color(.84f, .71f, 1f) : new Color(.94f, .90f, .88f);
+            var tint = Color.Lerp(baseTint, new Color(1f, .48f, .34f), warn * .83f);
             tint.a = dead ? .48f : 1f;
             visualRenderer.color = tint;
             NightGroundVisuals.Flash(visualRenderer, ref _paperProperties, flash);

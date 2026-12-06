@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using QFramework;
 using UnityEngine;
 
@@ -19,7 +20,7 @@ namespace NightTrial.World3D
         internal Vector3 GrappleHand => _model.LeftHandWorld;
         internal Vector3 GroundPosition { get; private set; }
 
-        internal bool TryPointAtWorld(Camera camera, NightEnemyController enemy, Vector2 screenPosition,
+        internal bool TryPointAtWorld(Camera camera, IReadOnlyList<NightEnemyController> enemies, Vector2 screenPosition,
             out NightPoint aim, out bool hoveringEnemy)
         {
             aim = default;
@@ -31,7 +32,15 @@ namespace NightTrial.World3D
             if (!terrain.TryRaycastGround(ray, out Vector3 target))
                 return false;
 
-            hoveringEnemy = enemy.IsPointedAt(ray, Vector3.Distance(ray.origin, target));
+            float nearest = Vector3.Distance(ray.origin, target);
+            foreach (var enemy in enemies)
+            {
+                if (!enemy.TryPointedAt(ray, nearest, out float distance))
+                    continue;
+                nearest = distance;
+                hoveringEnemy = true;
+                target = enemy.transform.position;
+            }
             aim = terrain.WorldToLogic(target);
             return true;
         }

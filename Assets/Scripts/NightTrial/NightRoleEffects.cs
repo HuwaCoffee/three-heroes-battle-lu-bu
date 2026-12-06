@@ -6,6 +6,7 @@ namespace NightTrial
     {
         internal int BardBoostUntil, NextManaPulse;
         internal int MarkUntil, EnemyRootUntil, TrapWindowUntil, NextTrap, TrapsLeft;
+        internal NightEnemy MarkTarget, RootTarget;
         internal NightField Field;
         internal NightSummon Summon;
         internal readonly List<NightTrap> Traps = new();
@@ -15,6 +16,7 @@ namespace NightTrial
         internal void Clear()
         {
             BardBoostUntil = NextManaPulse = MarkUntil = EnemyRootUntil = TrapWindowUntil = NextTrap = TrapsLeft = 0;
+            MarkTarget = RootTarget = null;
             Field = default;
             Summon = null;
             Traps.Clear();

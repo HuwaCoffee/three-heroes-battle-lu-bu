@@ -108,6 +108,49 @@ namespace NightTrial
     [CreateAssetMenu(menuName = "渡夜/试玩参数")]
     public sealed partial class NightTrialSettings : ScriptableObject
     {
+        [Header("出征（秒与逻辑距离）")]
+        [SerializeField, Min(1)] private int expeditionDaylightSeconds = 270;
+        [SerializeField, Min(1)] private int expeditionClosingSeconds = 180;
+        [SerializeField, Min(1)] private int expeditionRespiteSeconds = 210;
+        [SerializeField, Min(1)] private int expeditionFinalClosingSeconds = 180;
+        [SerializeField, Min(500)] private float expeditionOuterRadius = 3400;
+        [SerializeField, Min(140)] private float expeditionInnerRadius = 490;
+        [SerializeField, Tooltip("依次为升到 2 至 15 级所需经验。")]
+        private int[] expeditionLevelCosts = { 100, 155, 210, 265, 320, 375, 430, 485, 540, 595, 650, 705, 760, 815 };
+
+        [Header("出征遭遇（血量与逻辑帧）")]
+        [SerializeField, Min(40)] private int expeditionEliteHp = 102;
+        [SerializeField, Min(1)] private int firstNightBossHp = 335;
+        [SerializeField, Min(1)] private int secondNightBossHp = 480;
+        [SerializeField, Min(1)] private int ironGatekeeperHp = 535;
+        [SerializeField, Range(1, 100)] private int frontalLightDamagePercent = 34;
+        [SerializeField, Min(24)] private int expeditionShockwaveWindup = 44;
+        [SerializeField, Min(20)] private int expeditionShockwaveRecovery = 64;
+        [SerializeField, Min(1)] private int expeditionShockwaveDamage = 29;
+        internal int FirstNightBossHp => Math.Max(1, firstNightBossHp);
+        internal int SecondNightBossHp => Math.Max(1, secondNightBossHp);
+        internal int IronGatekeeperHp => Math.Max(1, ironGatekeeperHp);
+        internal double FrontalLightDamage => Math.Clamp(frontalLightDamagePercent, 1, 100) / 100.0;
+        internal int ExpeditionEliteHp => Math.Max(40, expeditionEliteHp);
+        internal int ExpeditionShockwaveWindup => Math.Max(24, expeditionShockwaveWindup);
+        internal int ExpeditionShockwaveRecovery => Math.Max(20, expeditionShockwaveRecovery);
+        internal int ExpeditionShockwaveDamage => Math.Max(1, expeditionShockwaveDamage);
+
+        internal int ExpeditionDaylightFrames => Math.Max(1, expeditionDaylightSeconds) * NightGeometry.StepsPerSecond;
+        internal int ExpeditionClosingFrames => Math.Max(1, expeditionClosingSeconds) * NightGeometry.StepsPerSecond;
+        internal int ExpeditionRespiteFrames => Math.Max(1, expeditionRespiteSeconds) * NightGeometry.StepsPerSecond;
+        internal int ExpeditionFinalClosingFrames => Math.Max(1, expeditionFinalClosingSeconds) * NightGeometry.StepsPerSecond;
+        internal double ExpeditionOuterRadius => Math.Max(500, expeditionOuterRadius);
+        internal double ExpeditionInnerRadius => Math.Clamp(expeditionInnerRadius, 140, ExpeditionOuterRadius);
+
+        internal int ExpeditionLevelCost(int level)
+        {
+            if (level < 1 || level >= NightExpedition.MaxLevel)
+                return 0;
+            return expeditionLevelCosts != null && level <= expeditionLevelCosts.Length
+                ? Math.Max(1, expeditionLevelCosts[level - 1]) : 100 + 55 * (level - 1);
+        }
+
         [Header("武器动作（60 步／秒，距离按原版场地坐标）")]
         [SerializeField] private NightAttackSpec lightOne = new(5, 3, 12, 20, 10, 118, 1.17, 3, 13, 14, 2, 1, .40, 3,
             rosterTiming: new NightComboTiming(5, 12, 7));
@@ -151,7 +194,6 @@ namespace NightTrial
         [SerializeField, Min(1)] private int artDuration = 51;
         [SerializeField, Min(1)] private int drinkDuration = 42;
         [SerializeField, Range(1, 100), Tooltip("喝药完成时恢复的最大生命百分比。")] private int drinkHpPercent = 35;
-        [SerializeField, Range(1, 100), Tooltip("职业模式喝药完成时恢复的最大蓝量百分比。")] private int drinkFpPercent = 20;
 
         [Header("跳跃（60 步／秒，距离为场地逻辑单位）")]
         [SerializeField, Min(1), Tooltip("平地起跳的顶点高度。")] private float jumpHeight = 50;
@@ -265,7 +307,6 @@ namespace NightTrial
         internal int ArtDuration => artDuration;
         internal int DrinkDuration => drinkDuration;
         internal int DrinkHpPercent => drinkHpPercent;
-        internal int DrinkFpPercent => drinkFpPercent;
         internal int Intro => intro;
         internal int BreakDuration => breakDuration;
         internal int StaggerDuration => staggerDuration;
