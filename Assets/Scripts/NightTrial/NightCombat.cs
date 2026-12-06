@@ -975,6 +975,8 @@ namespace NightTrial
 
         private void Move(NightActor actor, NightPoint amount)
         {
+            if (actor is NightPlayer && _run.Expedition is { Stage: NightExpeditionStage.FinalGate } shelter)
+                amount = shelter.LimitToShelter(actor.Position + amount) - actor.Position;
             if (actor is NightPlayer player && player.Air.GrappleOrigin.HasValue && player.Air.Height is { } height)
             {
                 TryMoveInGrappleAir(player, amount, height);

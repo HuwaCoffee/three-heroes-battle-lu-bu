@@ -21,13 +21,19 @@ namespace NightTrial.World3D
         private static readonly Color Next = new(.80f, .88f, .86f);
 
         private readonly NightTerrainController _terrain;
+        private NightTerrainRoute _navigator;
+        private readonly List<NightPoint> _route = new();
+        private NightPoint _routeOrigin, _routeDestination;
+        private double _routeLength;
+        private bool _routeReady;
         private readonly VisualElement _mini, _overlay, _surface, _markings;
-        private readonly Button _open, _close, _clear, _findCamp, _findElite, _findSupply, _findChest, _zoomIn, _zoomOut;
+        private readonly Button _open, _close, _clear, _findCamp, _findElite, _findSupply, _findChest, _findStone, _findShrine, _zoomIn, _zoomOut;
         private readonly Label _direction, _overviewStatus, _stage, _nextCircleLegend, _progress, _overviewProgress;
         private readonly Image _terrainImage;
         private readonly List<MapSite> _sites = new();
         private NightRun _run;
         private int _day;
+        private bool _shelter;
         private MapSite? _pin;
         private string _message;
         private Texture2D _texture;
@@ -88,22 +94,26 @@ namespace NightTrial.World3D
             _stage = Label(sidebar, "expedition-map-stage", "");
             Label(sidebar, "expedition-map-north", "↑ 北");
             _overviewProgress = Label(sidebar, "expedition-progress", "");
-            _findCamp = RouteButton(sidebar, "expedition-find-camp", "最近战斗", MapTarget.Camp);
-            _findElite = RouteButton(sidebar, "expedition-find-elite", "精英营", MapTarget.Elite);
-            _findSupply = RouteButton(sidebar, "expedition-find-supply", "补给石龛", MapTarget.Supply);
-            _findChest = RouteButton(sidebar, "expedition-find-chest", "最近宝箱", MapTarget.Chest);
+            _findCamp = RouteButton(sidebar, "expedition-find-camp", "狩猎 · 经验", MapTarget.Camp);
+            _findElite = RouteButton(sidebar, "expedition-find-elite", "精英 · 稀有战利品", MapTarget.Elite);
+            _findSupply = RouteButton(sidebar, "expedition-find-supply", "石龛 · 药瓶扩容", MapTarget.Supply);
+            _findChest = RouteButton(sidebar, "expedition-find-chest", "废墟 · 武器", MapTarget.Chest);
+            _findStone = RouteButton(sidebar, "expedition-find-stone", "矿道 · 锻造石", MapTarget.Stone);
+            _findShrine = RouteButton(sidebar, "expedition-find-shrine", "灯台 · 整备", MapTarget.Shrine);
             var legend = Group(sidebar, "expedition-map-legend");
             Label(legend, "legend-village", "◆ 废村");
             Label(legend, "legend-camp", "● 群落");
             Label(legend, "legend-elite", "▲ 精英营");
+            Label(legend, "legend-elite", "■ 缚灯牢");
             Label(legend, "legend-supply", "✚ 补给石龛");
             Label(legend, "legend-shrine", "■ 灯台");
             Label(legend, "legend-loot", "◇ 待领奖励");
             Label(legend, "legend-treasure", "▰ 宝箱");
             Label(legend, "legend-smith", "◆ 锻造台");
-            Label(legend, "legend-current", "━ 当前安全区");
-            _nextCircleLegend = Label(legend, "legend-next", "┄ 下一安全区");
-            Label(sidebar, "expedition-map-terrain", "浅色地面可通行");
+            Label(legend, "legend-stone", "○ 矿道");
+            Label(legend, "legend-current", "━ 安全圈");
+            _nextCircleLegend = Label(legend, "legend-next", "┄ 下一圈");
+            Label(sidebar, "expedition-map-terrain", "WASD 移动 · 滚轮缩放");
             var foot = Group(window, "expedition-map-footer");
             _overviewStatus = Label(foot, "expedition-map-status", "");
             _clear = Button(foot, "expedition-map-clear", "取消标记", ClearPin);
@@ -129,26 +139,36 @@ namespace NightTrial.World3D
         internal void Refresh(NightRun run, bool canOpen, string stage)
         {
             var expedition = run.Expedition;
-            if (run != _run || _day != expedition?.Day)
+            if (run != _run)
+                _navigator = null;
+            bool shelter = expedition?.Stage == NightExpeditionStage.FinalGate;
+            if (run != _run || _day != expedition?.Day || _shelter != shelter)
             {
+                _shelter = shelter;
                 _run = run;
                 _day = expedition?.Day ?? 0;
                 _pin = null;
                 _message = null;
                 _zoom = 1;
+                _route.Clear();
+                _routeReady = false;
+                if (IsOpen)
+                    RefreshTerrainFrame();
             }
             _open.SetEnabled(canOpen);
             if (expedition == null)
                 return;
             BuildSites(run, expedition);
             RefreshPin();
-            var nearest = ClosestSite(MapTarget.Camp) ?? ClosestSite(MapTarget.Chest);
-            var guide = Guide(expedition) ?? (expedition.Exploring ? nearest : null);
-            RouteMarker = canOpen && !IsOpen && guide is { Source: NightCamp or NightLoot } worldTarget
-                ? (worldTarget.Position, worldTarget.Name) : null;
+            var guide = Guide(expedition);
+            var routeTarget = IsOpen ? _pin ?? guide : guide;
+            RefreshRoute(routeTarget);
+            var waypoint = _route.Count > 0 ? _route[0] : guide?.Position;
+            RouteMarker = canOpen && !IsOpen && guide is { } worldTarget && waypoint is { } next &&
+                _route.Count > 0 ? (next, worldTarget.Name) : null;
             int cleared = 0, total = 0;
             foreach (var camp in expedition.Camps)
-                if (camp.Day == expedition.Day)
+                if (camp.PresentOn(expedition.Day))
                 {
                     total++;
                     if (camp.Cleared)
@@ -157,25 +177,31 @@ namespace NightTrial.World3D
             _progress.style.display = expedition.Exploring ? DisplayStyle.Flex : DisplayStyle.None;
             _progress.text = cleared == total ? "今日遭遇已清" : $"今日清理 {cleared}/{total}";
             if (!guide.HasValue && expedition.Exploring)
-                _direction.text = cleared == total ? "可到灯台整备" : "圈内已无未清遭遇";
+                _direction.text = "在地图选择目的地";
             if (guide is { } target)
             {
-                int meters = DistanceInMeters(run.Player.Position, target.Position);
-                var bearing = Bearing(target.Position - run.Player.Position);
-                bool suggested = _pin == null && nearest.HasValue && ReferenceEquals(target.Source, nearest.Value.Source);
-                string name = suggested ? $"最近 · {target.Name}" : target.Name;
-                _direction.text = meters == 0 ? $"已到达 · {name}" : $"{name}  {bearing} {meters} 米";
+                if (_routeReady && double.IsPositiveInfinity(_routeLength))
+                    _direction.text = $"{target.Name} · 查看绕行";
+                else
+                {
+                    double distance = _route.Count > 1 ? _routeLength : NightPoint.Distance(run.Player.Position, target.Position);
+                    int meters = ToMeters(distance);
+                    var bearing = Bearing((_route.Count > 1 ? waypoint.Value : target.Position) - run.Player.Position);
+                    _direction.text = meters == 0 ? $"已到达 · {target.Name}" : $"{target.Name}  {bearing} {meters} 米";
+                }
             }
             _direction.style.display = guide.HasValue || expedition.Exploring ? DisplayStyle.Flex : DisplayStyle.None;
             _mini.MarkDirtyRepaint();
             if (IsOpen)
             {
-                _stage.text = $"第 {expedition.Day} 天\n{stage.TrimEnd()}";
+                _stage.text = shelter ? "最终整备\n归灯所" : $"第 {expedition.Day} 天\n{stage.TrimEnd()}";
                 _overviewProgress.text = expedition.Exploring ? _progress.text : "";
-                _findCamp.SetEnabled(ClosestSite(MapTarget.Camp).HasValue);
-                _findChest.SetEnabled(ClosestSite(MapTarget.Chest).HasValue);
-                _findElite.SetEnabled(ClosestSite(MapTarget.Elite).HasValue);
-                _findSupply.SetEnabled(ClosestSite(MapTarget.Supply).HasValue);
+                _findCamp.SetEnabled(HasSite(MapTarget.Camp));
+                _findChest.SetEnabled(HasSite(MapTarget.Chest));
+                _findElite.SetEnabled(HasSite(MapTarget.Elite));
+                _findSupply.SetEnabled(HasSite(MapTarget.Supply));
+                _findStone.SetEnabled(HasSite(MapTarget.Stone));
+                _findShrine.SetEnabled(HasSite(MapTarget.Shrine));
                 _nextCircleLegend.style.display = expedition.ShowsNextCircle ? DisplayStyle.Flex : DisplayStyle.None;
                 RefreshOverview();
             }
@@ -187,14 +213,16 @@ namespace NightTrial.World3D
             if (expedition.Exploring)
                 foreach (var camp in expedition.Camps)
                 {
-                    if (camp.Day != expedition.Day || camp.Cleared)
+                    if (!camp.PresentOn(expedition.Day) || camp.Cleared)
                         continue;
                     var color = camp.IsElite ? Elite : camp.IsVillage ? Village : Camp;
                     if (expedition.IsOutside(camp.Position))
                         color.a = .48f;
-                    var shape = camp.IsElite ? Symbol.Triangle : camp.IsVillage ? Symbol.Diamond : Symbol.Circle;
-                    var reward = camp.IsElite ? (camp.Day == 1 ? "紫色奖励" : "金色奖励") :
+                    var shape = camp.IsSealed ? Symbol.Square : camp.IsElite ? Symbol.Triangle : camp.IsVillage ? Symbol.Diamond : Symbol.Circle;
+                    var reward = camp.IsElite ? (expedition.Day == 1 ? "紫色奖励" : "金色奖励") :
                         camp.IsVillage ? "巡灯台与奖励" : "经验与武器";
+                    if (camp.IsSealed)
+                        reward += run.HasGaolKey ? " · 已持有石钥匙" : " · 需要石钥匙";
                     _sites.Add(new(camp.Position, camp.Name, shape, color, camp, reward));
                 }
             foreach (var item in run.Loot)
@@ -204,19 +232,26 @@ namespace NightTrial.World3D
                     case NightLootKind.Shrine:
                         var color = item.ShrineUsed ? new Color(.35f, .60f, .67f) : Shrine;
                         _sites.Add(new(item.Position, item.ShrineUsed ? "已点亮的巡灯台" : "可补给的巡灯台",
-                            Symbol.Square, color, item));
+                            Symbol.Square, color, item, item.ShrineUsed ? "花费经验升级" : "回复并花费经验升级"));
                         break;
                     case NightLootKind.Supply:
                         if (expedition.Exploring)
                             _sites.Add(new(item.Position, "补给石龛", Symbol.Cross, Supply, item, "药瓶上限 +1，同时补一瓶"));
                         break;
                     case NightLootKind.TreasureChest:
+                        if (!item.ChestOpened && expedition.Exploring)
+                            _sites.Add(new(item.Position, "废墟宝箱", Symbol.Chest, Treasure, item,
+                                $"{NightEquipment.TierName(item.Tier)}色武器{(item.ContainsGaolKey ? "与石钥匙" : "")}"));
+                        break;
                     case NightLootKind.StoneChest:
                         if (!item.ChestOpened && expedition.Exploring)
-                            _sites.Add(new(item.Position, "废墟宝箱", Symbol.Chest, Treasure, item, "可搜寻装备或锻造石"));
+                            _sites.Add(new(item.Position, "遗弃矿道", Symbol.Ring, Smith, item, "锻造石【1】"));
                         break;
                     case NightLootKind.SmithingStone:
                         _sites.Add(new(item.Position, "锻造石【1】", Symbol.Ring, Smith, item, "用于强化灰色武器"));
+                        break;
+                    case NightLootKind.Merchant:
+                        _sites.Add(new(item.Position, "归灯所商人", Symbol.Square, Smith, item, "购买锻造石【1】"));
                         break;
                     case NightLootKind.Anvil:
                         if (expedition.Exploring || expedition.Stage == NightExpeditionStage.FinalGate)
@@ -264,10 +299,12 @@ namespace NightTrial.World3D
             var player = _run.Player.Position;
             if (expedition.IsOutside(player))
                 return new MapSite(expedition.Center, "返回安全区", Symbol.Ring, Safe);
+            if (_pin is { } pin)
+                return pin;
             if (expedition.ShowsNextCircle &&
                 NightPoint.Distance(player, expedition.TargetCenter) > expedition.TargetRadius)
                 return new MapSite(expedition.TargetCenter, "前往下一安全区", Symbol.Ring, Next);
-            return _pin;
+            return null;
         }
 
         private Button RouteButton(VisualElement parent, string name, string title, MapTarget target) =>
@@ -277,28 +314,26 @@ namespace NightTrial.World3D
                 {
                     _pin = site;
                     _message = null;
-                    RefreshOverview();
                 }
+                else
+                    _message = "当前没有可推荐的步行路线";
+                RefreshOverview();
             });
 
         private MapSite? ClosestSite(MapTarget target)
         {
-            if (_run?.Expedition is not { Exploring: true } expedition)
+            if (_run?.Expedition is not { } expedition)
                 return null;
+            var player = _run.Player.Position;
+            var navigator = Navigator(expedition);
+            navigator.StartAt(player);
             MapSite? nearest = null;
             double bestDistance = double.PositiveInfinity;
             foreach (var site in _sites)
             {
-                bool matches = target switch
-                {
-                    MapTarget.Elite => site.Source is NightCamp { IsElite: true },
-                    MapTarget.Supply => site.Source is NightLoot { Kind: NightLootKind.Supply },
-                    MapTarget.Chest => site.Source is NightLoot { IsChest: true },
-                    _ => site.Source is NightCamp
-                };
-                if (!matches || expedition.IsOutside(site.Position))
+                if (!Matches(site, target) || expedition.IsOutside(site.Position))
                     continue;
-                double distance = NightPoint.Distance(_run.Player.Position, site.Position);
+                double distance = navigator.Measure(player, site.Position);
                 if (distance < bestDistance)
                 {
                     bestDistance = distance;
@@ -306,6 +341,61 @@ namespace NightTrial.World3D
                 }
             }
             return nearest;
+        }
+
+        private bool HasSite(MapTarget target)
+        {
+            foreach (var site in _sites)
+                if (Matches(site, target) && !_run.Expedition.IsOutside(site.Position))
+                    return true;
+            return false;
+        }
+
+        private bool Matches(MapSite site, MapTarget target) => target switch
+        {
+            MapTarget.Elite => site.Source is NightCamp { IsElite: true, IsSealed: false } ||
+                _run.HasGaolKey && site.Source is NightCamp { IsGaol: true },
+            MapTarget.Supply => site.Source is NightLoot { Kind: NightLootKind.Supply },
+            MapTarget.Chest => site.Source is NightLoot { Kind: NightLootKind.TreasureChest },
+            MapTarget.Stone => site.Source is NightLoot { Kind: NightLootKind.StoneChest or NightLootKind.SmithingStone },
+            MapTarget.Shrine => site.Source is NightLoot { Kind: NightLootKind.Shrine },
+            _ => site.Source is NightCamp { IsSealed: false }
+        };
+
+        private NightTerrainRoute Navigator(NightExpedition expedition) =>
+            _navigator ??= new NightTerrainRoute(new NightTerrainArenaSpace(_terrain), expedition.RouteNodes);
+
+        private void RefreshRoute(MapSite? target)
+        {
+            if (!target.HasValue)
+            {
+                _routeReady = false;
+                _route.Clear();
+                return;
+            }
+            var start = _run.Player.Position;
+            var destination = target.Value.Position;
+            if (_routeReady && NightPoint.Distance(start, _routeOrigin) < 55 &&
+                NightPoint.Distance(destination, _routeDestination) < 45 &&
+                (_route.Count <= 1 || NightPoint.Distance(start, _route[0]) > 24))
+                return;
+
+            _routeOrigin = start;
+            _routeDestination = destination;
+            _routeReady = true;
+            // The shelter has a short local route. Avoid building the field graph for it.
+            _route.Clear();
+            if (_run.Expedition.Stage == NightExpeditionStage.FinalGate ||
+                NightPoint.Distance(start, destination) < 75)
+            {
+                _route.Add(destination);
+                _routeLength = NightPoint.Distance(start, destination);
+                return;
+            }
+            var navigator = Navigator(_run.Expedition);
+            if (!navigator.IsClear(start, destination))
+                navigator.StartAt(start);
+            _routeLength = navigator.Trace(start, destination, _route);
         }
 
         private void PickLocation(PointerDownEvent evt)
@@ -331,6 +421,12 @@ namespace NightTrial.World3D
             else
             {
                 var point = frame.Unproject(position);
+                if (_shelter && NightPoint.Distance(point, _run.Expedition.ShelterCenter) > NightExpedition.ShelterRadius)
+                {
+                    _message = "最终战前可在归灯所范围内整备";
+                    RefreshOverview();
+                    return;
+                }
                 if (!_terrain.IsLogicWalkable(point, NightHeightGrid.DefaultFootprintRadius))
                 {
                     _message = "该处不可落脚 · 请选择浅色地面或地图标记";
@@ -375,9 +471,17 @@ namespace NightTrial.World3D
 
         private void RefreshOverview()
         {
-            _overviewStatus.text = _message ?? (_pin is { } pin
-                ? $"{pin.Name} · {DistanceInMeters(_run.Player.Position, pin.Position)} 米{(pin.Detail == null ? "" : " · " + pin.Detail)}"
-                : "左键标记地点 · 地图打开时出征继续");
+            string guidance = "左键标记地点 · 地图打开时出征继续";
+            if (_pin is { } pin)
+            {
+                RefreshRoute(pin);
+                double length = _route.Count <= 1 && !double.IsPositiveInfinity(_routeLength)
+                    ? NightPoint.Distance(_run.Player.Position, pin.Position) : _routeLength;
+                string distance = double.IsPositiveInfinity(length) ? "需自行寻找绕路" : $"步行约 {ToMeters(length)} 米";
+                string danger = _run.Expedition.IsOutside(pin.Position) ? " · 暮潮外" : "";
+                guidance = $"{pin.Name} · {distance}{danger}{(pin.Detail == null ? "" : " · " + pin.Detail)}";
+            }
+            _overviewStatus.text = _message ?? guidance;
             _clear.SetEnabled(_pin.HasValue);
             _markings.MarkDirtyRepaint();
         }
@@ -392,8 +496,7 @@ namespace NightTrial.World3D
             };
         }
 
-        private int DistanceInMeters(NightPoint from, NightPoint to) =>
-            Mathf.RoundToInt((float)NightPoint.Distance(from, to) / _terrain.Config.LogicUnitsPerMeter);
+        private int ToMeters(double distance) => Mathf.RoundToInt((float)distance / _terrain.Config.LogicUnitsPerMeter);
 
         private void DrawMini(MeshGenerationContext context)
         {
@@ -421,6 +524,8 @@ namespace NightTrial.World3D
 
         private void Draw(Painter2D painter, MapFrame frame, NightExpedition expedition, Rect viewport, bool large)
         {
+            if (_shelter)
+                Circle(painter, frame.Project(expedition.ShelterCenter), (float)NightExpedition.ShelterRadius * frame.Scale, Waypoint, 1.3f);
             if (expedition.Exploring || expedition.StormActive)
                 Circle(painter, frame.Project(expedition.Center), (float)expedition.Radius * frame.Scale, Safe, 1.5f);
             if (expedition.ShowsNextCircle)
@@ -434,7 +539,17 @@ namespace NightTrial.World3D
                     DrawSymbol(painter, site.Shape, point, large ? 5f : 2.8f, site.Color);
             }
             var player = ClampMarker(viewport, frame.Project(_run.Player.Position), 8);
-            if ((Guide(expedition) ?? (!large ? (ClosestSite(MapTarget.Camp) ?? ClosestSite(MapTarget.Chest)) : null)) is { } guide)
+            if (large && _route.Count > 0)
+            {
+                painter.strokeColor = new Color(.95f, .82f, .49f, .83f);
+                painter.lineWidth = 1.6f;
+                painter.BeginPath();
+                painter.MoveTo(frame.Project(_run.Player.Position));
+                foreach (var point in _route)
+                    painter.LineTo(frame.Project(point));
+                painter.Stroke();
+            }
+            if (Guide(expedition) is { } guide)
             {
                 var destination = ClampMarker(viewport, frame.Project(guide.Position), 7);
                 if (!large)
@@ -537,9 +652,12 @@ namespace NightTrial.World3D
             var grid = _terrain.Grid;
             var center = _terrain.WorldToLogic(grid.Origin + grid.Size * .5f);
             float scale = Mathf.Min(area.width / grid.Size.x, area.height / grid.Size.z) * _zoom;
+            if (_shelter)
+                scale = Mathf.Min(area.width, area.height) * _terrain.Config.LogicUnitsPerMeter /
+                    (float)(NightExpedition.ShelterRadius * 2.6) * _zoom;
             float logicScale = scale / _terrain.Config.LogicUnitsPerMeter;
             var size = new Vector2(grid.Size.x, grid.Size.z) * scale;
-            var offset = _zoom == 1 ? default : center - _zoomFocus;
+            var offset = _zoom > 1 ? center - _zoomFocus : _shelter ? center - _run.Expedition.ShelterCenter : default;
             var mapCenter = area.center + new Vector2((float)offset.X, (float)offset.Y) * logicScale;
             return new MapFrame(new Rect(mapCenter - size * .5f, size), center, logicScale);
         }
@@ -559,10 +677,14 @@ namespace NightTrial.World3D
                     float north = grid.Origin.z + grid.Size.z * (z + .5f) / height;
                     float elevation = (grid.SampleHeight(east, north) - grid.Origin.y) / grid.Size.y;
                     bool walkable = grid.IsWalkable(east, north);
-                    float light = Mathf.Floor(elevation * 12f) / 12f;
+                    float contour = elevation * 16f;
+                    float light = Mathf.Clamp01(elevation * .88f + .13f);
+                    Color land = Color.Lerp(new Color(.23f, .31f, .30f), new Color(.56f, .53f, .41f), light);
+                    if (contour - Mathf.Floor(contour) < .13f)
+                        land *= .87f;
                     pixels[z * width + x] = walkable
-                        ? Color.Lerp(new Color(.18f, .27f, .28f), new Color(.49f, .54f, .43f), light)
-                        : Color.Lerp(new Color(.07f, .09f, .13f), new Color(.20f, .18f, .18f), light);
+                        ? new Color(land.r, land.g, land.b)
+                        : Color.Lerp(new Color(.07f, .09f, .13f), new Color(.21f, .20f, .20f), light);
                 }
             _texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
             {
@@ -614,7 +736,7 @@ namespace NightTrial.World3D
         }
 
         private enum Symbol { Circle, Square, Diamond, Ring, Triangle, Cross, Chest }
-        private enum MapTarget { Camp, Elite, Supply, Chest }
+        private enum MapTarget { Camp, Elite, Supply, Chest, Stone, Shrine }
         private readonly struct MapSite
         {
             internal readonly NightPoint Position;

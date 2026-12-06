@@ -44,6 +44,19 @@ namespace NightTrial
             _trial.SetArtHeld(_down.Contains(Key.R) || _padArtHeld);
         }
 
+        internal void PollMapMovement()
+        {
+            var keyboard = Keyboard.current;
+            var pad = Gamepad.current;
+            _trial.SetKeyboard(keyboard == null ? default : ReadMovement(keyboard));
+            _trial.SetSticks(pad == null ? default : new NightPoint(
+                DeadZone(pad.leftStick.x.ReadUnprocessedValue()), -DeadZone(pad.leftStick.y.ReadUnprocessedValue())), default);
+        }
+
+        private static NightPoint ReadMovement(Keyboard keyboard) => new(
+            (keyboard.dKey.isPressed ? 1 : 0) - (keyboard.aKey.isPressed ? 1 : 0),
+            (keyboard.sKey.isPressed ? 1 : 0) - (keyboard.wKey.isPressed ? 1 : 0));
+
         private void PollKeyboard(Keyboard keyboard)
         {
             if (keyboard == null)
@@ -61,7 +74,7 @@ namespace NightTrial
                 bool movement = key is Key.W or Key.A or Key.S or Key.D;
                 if (button.wasPressedThisFrame && !systemModifier && (movement || !controlHeld))
                 {
-                    if (movement || key == Key.R)
+                    if (key == Key.R)
                         _down.Add(key);
                     Press(key);
                     SyncClearedInput();
@@ -69,11 +82,8 @@ namespace NightTrial
                 if (!button.isPressed)
                     _down.Remove(key);
             }
-            _trial.SetKeyboard(new NightPoint(Axis(Key.D, Key.A), Axis(Key.S, Key.W)));
+            _trial.SetKeyboard(systemModifier ? default : ReadMovement(keyboard));
         }
-
-        private int Axis(Key positive, Key negative) =>
-            (_down.Contains(positive) ? 1 : 0) - (_down.Contains(negative) ? 1 : 0);
 
         private void SyncClearedInput()
         {

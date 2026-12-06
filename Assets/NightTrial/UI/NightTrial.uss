@@ -340,7 +340,7 @@
 .night-trial .legend-elite { color: #ffa270; }
 .night-trial .legend-supply { color: #9ceac0; }
 .night-trial .legend-treasure { color: #e8ca7d; }
-.night-trial .legend-smith { color: #cfb9f9; }
+.night-trial .legend-smith, .night-trial .legend-stone { color: #cfb9f9; }
 .night-trial .expedition-progress {
     color: #f0e4ce; font-size: 12px; -unity-font-style: bold; margin: 1px 0 3px;
 }
@@ -373,23 +373,30 @@
     flex-grow: 1; flex-basis: 0; overflow: hidden; background-color: #0d121a;
     border-width: 1px; border-color: #49443c;
 }
-.expedition-map-sidebar { width: 138px; flex-shrink: 0; padding-left: 13px; }
+.expedition-map-sidebar { width: 160px; flex-shrink: 0; padding-left: 13px; }
 .night-trial .expedition-map-stage { color: #f2d29c; font-size: 13px; white-space: normal; margin-bottom: 10px; }
 .night-trial .expedition-map-north { color: #e8dac0; font-size: 14px; margin-bottom: 8px; }
 .night-trial .expedition-map-sidebar Button.quiet {
     min-height: 23px; font-size: 11px; padding: 3px 5px; margin-bottom: 4px;
 }
-.expedition-map-legend { margin: 0 0 5px; padding-top: 5px; border-top-width: 1px; border-top-color: #49443c; }
-.night-trial .expedition-map-legend > Label { font-size: 11px; margin: 0 0 3px; }
+.expedition-map-legend {
+    flex-direction: row; flex-wrap: wrap;
+    margin: 5px 0 7px; padding-top: 6px; border-top-width: 1px; border-top-color: #49443c;
+}
+.night-trial .expedition-map-legend > Label {
+    width: 49%; font-size: 11px; margin: 0 0 3px; white-space: normal;
+}
 .night-trial .expedition-map-terrain { font-size: 11px; color: #abbab2; white-space: normal; }
 .night-trial .expedition-map-legend .legend-village { color: #f9bb7a; }
 .night-trial .expedition-map-legend .legend-loot { color: #eccb8d; }
 .night-trial .expedition-map-legend .legend-current { color: #c8a3ff; }
 .night-trial .expedition-map-legend .legend-next { color: #ceded9; }
-.night-trial .expedition-map-status { font-size: 12px; color: #e0d0b4; white-space: normal; flex-shrink: 1; margin-right: 8px; }
+.night-trial .expedition-map-status {
+    font-size: 13px; color: #f0dfb9; white-space: normal; flex-shrink: 1; margin-right: 8px;
+}
 .night-trial #expedition-map-clear { min-height: 26px; padding: 4px 8px; }
 .short-screen .expedition-map-window { height: 94%; padding: 8px 10px; }
-.short-screen .expedition-map-sidebar { width: 112px; padding-left: 8px; }
+.short-screen .expedition-map-sidebar { width: 138px; padding-left: 8px; }
 .short-screen .expedition-map-legend > Label { margin-bottom: 1px; }
 .night-trial.short-screen .expedition-map-sidebar Button.quiet { margin-bottom: 2px; min-height: 21px; }
 .night-trial .expedition-world-goal {

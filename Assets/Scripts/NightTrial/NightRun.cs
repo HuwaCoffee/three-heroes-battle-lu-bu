@@ -8,7 +8,7 @@ namespace NightTrial
     public enum NightActionKind { None, Light1, Light2, Light3, Heavy, Slash, Dash, Skill, Art, Drink, Hurt, Parry, Grapple, GrapplePull, BlastCharge, BlastRecovery, GrappleLatch, BardConcert, RogueShadow, RogueBarrage, HunterRush, RoleCast }
     public enum NightEnemyMode { Intro, Seek, Telegraph, Recover, Stagger, Broken, Guard }
     public enum NightEnemyIntent { None, Sweep, Fan, Shockwave }
-    public enum NightLootKind { Orb, Weapon, Medicine, Gate, Shrine, LostExperience, Supply, TreasureChest, StoneChest, SmithingStone, Anvil }
+    public enum NightLootKind { Orb, Weapon, Medicine, Gate, Shrine, LostExperience, Supply, TreasureChest, StoneChest, SmithingStone, Anvil, Merchant, GaolSeal }
     internal enum NightImpactKind { Light, Finisher, Heavy, Break }
 
     public sealed class NightTrialModel : AbstractModel
@@ -34,6 +34,8 @@ namespace NightTrial
         public int Deaths { get; internal set; }
         public int MedicineCapacity { get; internal set; } = MaxMedicine;
         public int SmithingStones { get; internal set; }
+        internal bool HasGaolKey;
+        internal bool ShelterStoneBought;
         public int SettlementMarks { get; internal set; }
         internal bool HallCampaign;
         internal bool SettlementRecorded;
@@ -231,6 +233,7 @@ namespace NightTrial
         public int ExperienceAmount { get; }
         public NightWeapon Weapon { get; }
         internal bool ShrineUsed;
+        internal bool ContainsGaolKey;
         public bool ChestOpened { get; internal set; }
         internal bool IsChest => Kind is NightLootKind.TreasureChest or NightLootKind.StoneChest;
         public IReadOnlyList<NightReward> Options { get; }

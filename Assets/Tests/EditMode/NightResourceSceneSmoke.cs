@@ -239,8 +239,8 @@ public class NightResourceSceneSmoke
         trial.Step();
         yield return null;
         Assert.That(run.Phase, Is.EqualTo(NightPhase.Fight));
-        Assert.That(overlay.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
-        Assert.That(mapButton.enabledInHierarchy, Is.False);
+        Assert.That(overlay.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+        Assert.That(mapButton.enabledInHierarchy, Is.True);
 
         var hp = typeof(NightActor).GetProperty(nameof(NightActor.Hp));
         foreach (var enemy in camp.Enemies)
@@ -248,9 +248,8 @@ public class NightResourceSceneSmoke
         trial.Step();
         yield return null;
         Assert.That(camp.Cleared, Is.True);
-        Assert.That(root.Q<Label>("expedition-direction").text, Does.Contain("最近"));
+        Assert.That(root.Q<Label>("expedition-direction").text, Does.Contain("在地图选择目的地"));
         var orb = System.Linq.Enumerable.Single(run.Loot, item => item.Kind == NightLootKind.Orb);
-        ClickButton(mapButton);
         yield return null;
         ClickButton(root.Q<Button>("expedition-find-supply"));
         Assert.That(root.Q<Label>("expedition-map-status").text, Does.Contain("药瓶上限 +1"));
@@ -333,7 +332,9 @@ public class NightResourceSceneSmoke
         yield return null;
         Assert.That(tileMap.resolvedStyle.width, Is.EqualTo(originalWidth).Within(.5f));
         ClickButton(root.Q<Button>("expedition-find-chest"));
-        Assert.That(root.Q<Label>("expedition-map-status").text, Does.Contain("废墟宝箱"));
+        Assert.That(root.Q<Label>("expedition-map-status").text, Does.Contain("废墟宝箱").And.Contain("步行约"));
+        ClickButton(root.Q<Button>("expedition-find-stone"));
+        Assert.That(root.Q<Label>("expedition-map-status").text, Does.Contain("遗弃矿道").And.Contain("锻造石"));
         ClickButton(root.Q<Button>("expedition-map-close"));
         yield return null;
 
@@ -353,7 +354,7 @@ public class NightResourceSceneSmoke
         trial.Step();
         yield return null;
         Assert.That(run.Phase, Is.EqualTo(NightPhase.Rest));
-        Assert.That(root.Q<Label>("nearby-label").text, Is.EqualTo("废墟宝箱"));
+        Assert.That(root.Q<Label>("nearby-label").text, Is.EqualTo("遗弃矿道"));
         ClickButton(root.Q<Button>("nearby-action"));
         yield return null;
         Assert.That(chest.ChestOpened, Is.True);
@@ -377,6 +378,24 @@ public class NightResourceSceneSmoke
         Assert.That(run.HeldWeapon.Tier, Is.EqualTo(NightTier.Blue));
         Assert.That(run.SmithingStones, Is.Zero);
         Assert.That(trial.MenuKind, Is.EqualTo(NightMenuKind.None));
+
+        var gaol = System.Linq.Enumerable.Single(run.Expedition.Camps, site => site.IsGaol);
+        position.SetValue(run.Player, gaol.Position);
+        trial.Step();
+        trial.Interact();
+        Assert.That(gaol.IsSealed, Is.True);
+        Assert.That(run.Phase, Is.EqualTo(NightPhase.Rest));
+        var keyChest = System.Linq.Enumerable.First(run.Loot, item => item.Kind == NightLootKind.TreasureChest);
+        position.SetValue(run.Player, keyChest.Position);
+        trial.Step();
+        trial.Interact();
+        Assert.That(keyChest.ChestOpened, Is.True);
+        position.SetValue(run.Player, gaol.Position);
+        trial.Step();
+        trial.Interact();
+        Assert.That(gaol.IsSealed, Is.False);
+        Assert.That(run.Phase, Is.EqualTo(NightPhase.Fight));
+        Assert.That(System.Linq.Enumerable.Single(run.Enemies).Name, Is.EqualTo("缚灯狱卒"));
         yield return new ExitPlayMode();
     }
 
@@ -401,7 +420,7 @@ public class NightResourceSceneSmoke
 
         var expedition = trial.State.Expedition;
         Assert.That(expedition, Is.Not.Null);
-        Assert.That(expedition.Camps.Count, Is.EqualTo(18));
+        Assert.That(System.Linq.Enumerable.Count(expedition.Camps, camp => !camp.IsGaol), Is.EqualTo(18));
         Assert.That(trial.State.Phase, Is.EqualTo(NightPhase.Rest));
         Assert.That(root.Q("expedition-panel").resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
         Assert.That(root.Q("expedition-map").resolvedStyle.height, Is.GreaterThan(30f));
@@ -444,6 +463,11 @@ public class NightResourceSceneSmoke
         Assert.That(root.Q<Label>("nearby-detail").text, Does.Contain("花费 100").And.Contain("持有 126"));
 
         trial.Interact();
+        yield return null;
+        Assert.That(balance.text, Is.EqualTo("126"));
+        ClickButton(root.Q<Button>("confirm-level"));
+        yield return null;
+        trial.MenuAction(NightMenuAction.Back);
         yield return null;
         Assert.That(root.Q<Label>("player-level").text, Is.EqualTo("2"));
         Assert.That(balance.text, Is.EqualTo("26"));

@@ -42,6 +42,8 @@ namespace NightTrial
             ClearInput();
             AddDaySupply();
             run.Drops.AddRange(run.Expedition.Landmarks);
+            if (run.Expedition.Gaol is { } gaol)
+                run.Drops.Add(new NightLoot(NightLootKind.GaolSeal, gaol.Position));
             Feedback.Banner("第一天 · 探索据点，搜取装备与补给", 145);
         }
 
@@ -91,7 +93,7 @@ namespace NightTrial
         {
             foreach (var camp in expedition.Camps)
             {
-                int count = camp.IsVillage || camp.IsElite ? 3 : 2;
+                int count = camp.IsGaol ? 1 : camp.IsVillage || camp.IsElite ? 3 : 2;
                 for (int i = 0; i < count; i++)
                 {
                     double angle = i * Math.PI * 2 / count;
@@ -101,12 +103,12 @@ namespace NightTrial
                     bool leader = camp.IsElite && i == 0;
                     if (leader)
                     {
-                        hp = Settings.ExpeditionEliteHp + (camp.Day - 1) * 32;
+                        hp = Settings.ExpeditionEliteHp + (camp.Day - 1) * 32 + (camp.IsGaol ? 52 : 0);
                         xp += 55;
                     }
                     var enemy = ExpeditionEnemy(position, hp, leader ? 72 : 28,
                         leader ? .90 + .14 * (camp.Day - 1) : .45 + .13 * (camp.Day - 1), xp,
-                        leader ? "铁甲队长" : camp.IsVillage ? "荒村游卒" : "荒野游卒");
+                        camp.IsGaol ? "缚灯狱卒" : leader ? "铁甲队长" : camp.IsVillage ? "荒村游卒" : "荒野游卒");
                     enemy.Camp = camp;
                     enemy.Home = position;
                     enemy.Mode = NightEnemyMode.Guard;
@@ -115,7 +117,7 @@ namespace NightTrial
                     enemy.IsElite = leader;
                     enemy.UsesFan = camp.IsElite ? i == 1 : i == 0 && camp.Rank >= 2;
                     enemy.FanProjectiles = 3;
-                    enemy.ShockwavePulses = leader ? 1 : 0;
+                    enemy.ShockwavePulses = camp.IsGaol ? 2 : leader ? 1 : 0;
                     enemy.GrappleWeight = leader ? 2.6 : .35;
                     camp.Members.Add(enemy);
                 }
@@ -127,7 +129,7 @@ namespace NightTrial
             var run = State;
             run.DayEnemies.Clear();
             foreach (var camp in run.Expedition.Camps)
-                if (camp.Day == run.Expedition.Day)
+                if (camp.PresentOn(run.Expedition.Day) && !camp.IsSealed)
                     run.DayEnemies.AddRange(camp.Members);
         }
 
@@ -138,7 +140,7 @@ namespace NightTrial
             run.EncounterEnemies.Clear();
             foreach (var camp in expedition.Camps)
             {
-                if (camp.Day != expedition.Day || camp.Cleared)
+                if (!camp.PresentOn(expedition.Day) || camp.Cleared || camp.IsSealed)
                     continue;
 
                 double distance = NightPoint.Distance(camp.Position, run.Player.Position);
@@ -231,7 +233,12 @@ namespace NightTrial
             if (expedition.Exploring)
                 ResolveFieldCamps();
             expedition.Stage = final ? NightExpeditionStage.FinalBoss : NightExpeditionStage.NightBoss;
-            var center = final ? expedition.Gate : expedition.NightCenter;
+            var center = expedition.NightCenter;
+            if (final)
+            {
+                run.Drops.Clear();
+                ArriveAt(PlaceReachableDrop(center, new NightPoint(0, 145)), -Math.PI / 2);
+            }
             run.NightRevivalUsed = false;
             var direction = NightPoint.Unit(NightPoint.Angle(run.Player.Position, center));
             var position = PlaceReachableDrop(center, direction * 103);
@@ -316,7 +323,7 @@ namespace NightTrial
             bool cleared = false;
             foreach (var camp in run.Expedition.Camps)
             {
-                if (camp.Day != run.Expedition.Day || camp.Cleared)
+                if (!camp.PresentOn(run.Expedition.Day) || camp.Cleared || camp.IsSealed)
                     continue;
 
                 xp += CountNewDefeatRewards(camp.Enemies, out bool allDead);
@@ -347,7 +354,7 @@ namespace NightTrial
             {
                 if (camp.IsVillage)
                     AddShrine(camp.Position);
-                var tier = camp.IsElite ? (camp.Day == 1 ? NightTier.Purple : NightTier.Gold) :
+                var tier = camp.IsElite ? (run.Expedition.Day == 1 ? NightTier.Purple : NightTier.Gold) :
                     (camp.Day == 1 ? NightTier.Blue : NightTier.Purple);
                 var options = NightEquipment.RollRewards(run, Settings, tier);
                 run.Drops.Add(new NightLoot(NightLootKind.Orb, PlaceReachableDrop(camp.Position, new NightPoint(69, 0)),
@@ -388,15 +395,15 @@ namespace NightTrial
             run.Phase = NightPhase.Rest;
             if (expedition.Stage == NightExpeditionStage.NightBoss)
             {
-                MakeDrops(run, where);
                 run.Player.Hp = Math.Min(run.Stats.Hp, run.Player.Hp + run.Stats.Hp / 2);
                 run.Player.Medicine = Math.Min(run.MedicineCapacity, run.Player.Medicine + 1);
                 run.LastStandUsed = false;
                 run.RefillResources();
                 expedition.Frames = expedition.DayFrames = expedition.Exposure = 0;
-                AddShrine(PlaceReachableDrop(where, new NightPoint(0, -80)));
                 if (expedition.Day == 1)
                 {
+                    MakeDrops(run, where);
+                    AddShrine(PlaceReachableDrop(where, new NightPoint(0, -80)));
                     expedition.Day = 2;
                     expedition.Stage = NightExpeditionStage.Daylight;
                     SetDayEnemies();
@@ -406,22 +413,7 @@ namespace NightTrial
                 }
                 else
                 {
-                    expedition.Stage = NightExpeditionStage.FinalGate;
-                    run.Drops.RemoveAll(item => item.Kind == NightLootKind.Supply);
-                    run.Round = 3;
-                    var shrine = PlaceReachableDrop(expedition.Gate, new NightPoint(-120, 0));
-                    if (NightPoint.Distance(shrine, expedition.Gate) > 56)
-                        AddShrine(shrine);
-                    for (int direction = 0; direction < 8; direction++)
-                    {
-                        var anvil = PlaceReachableDrop(expedition.Gate, NightPoint.Unit(direction * Math.PI / 4) * 150);
-                        if (NightPoint.Distance(anvil, expedition.Gate) <= 76 ||
-                            NightPoint.Distance(anvil, shrine) <= 76)
-                            continue;
-                        run.Drops.Add(new NightLoot(NightLootKind.Anvil, anvil));
-                        break;
-                    }
-                    Feedback.Banner("最终战入口已开启 · 准备好后前往门前", 150);
+                    EnterFinalShelter();
                 }
             }
             else if (expedition.Stage == NightExpeditionStage.FinalBoss)
@@ -435,12 +427,77 @@ namespace NightTrial
             run.Nearby = FindNearby();
         }
 
+        private void EnterFinalShelter()
+        {
+            var run = State;
+            var expedition = run.Expedition;
+            var center = expedition.ShelterCenter;
+            expedition.Stage = NightExpeditionStage.FinalGate;
+            run.Drops.Clear();
+            run.HasGaolKey = false;
+            MakeDrops(run, center);
+            run.Round = 3;
+            AddShrine(PlaceReachableDrop(center, new NightPoint(-132, -40)));
+            run.Drops.Add(new NightLoot(NightLootKind.Anvil, PlaceReachableDrop(center, new NightPoint(130, -38))));
+            run.Drops.Add(new NightLoot(NightLootKind.Merchant, PlaceReachableDrop(center, new NightPoint(0, 155))));
+            expedition.Checkpoint = center;
+            ArriveAt(PlaceReachableDrop(center, new NightPoint(0, 78)), -Math.PI / 2);
+            Feedback.Banner("归灯所 · 领取战利品，整备后迈向暮潮之门", 175);
+        }
+
+        private void ArriveAt(NightPoint position, double facing)
+        {
+            var player = State.Player;
+            _combat.PlacePlayerOnGround();
+            player.Action = default;
+            player.Position = position;
+            player.Facing = facing;
+            player.Moving = false;
+            State.Nearby = null;
+            ClearInput();
+        }
+
+        private void BuyShelterStone(NightMenu menu)
+        {
+            var run = State;
+            if (run.Expedition?.Stage != NightExpeditionStage.FinalGate || run.ShelterStoneBought ||
+                run.Experience < NightExpedition.ShelterStonePrice || !ReferenceEquals(FindNearby(), menu.Source))
+                return;
+            run.Experience -= NightExpedition.ShelterStonePrice;
+            run.SmithingStones++;
+            run.ShelterStoneBought = true;
+            CloseMenu();
+            Feedback.Play(NightSound.Pickup);
+            Feedback.Toast("购入锻造石【1】");
+        }
+
+        private void UnsealGaol(NightLoot seal)
+        {
+            var run = State;
+            if (run.Expedition?.Gaol is not { IsSealed: true } gaol || !run.HasGaolKey)
+            {
+                Feedback.Toast("需要一枚石钥匙");
+                return;
+            }
+            run.HasGaolKey = false;
+            gaol.IsSealed = false;
+            run.Drops.Remove(seal);
+            run.DayEnemies.AddRange(gaol.Members);
+            UpdateCampAwareness();
+            Feedback.Banner("缚灯牢已开启 · 击败狱卒领取奖励", 100);
+        }
+
         private void OpenTreasureChest(NightLoot chest)
         {
             if (chest.ChestOpened)
                 return;
             chest.ChestOpened = true;
             var run = State;
+            if (chest.ContainsGaolKey)
+            {
+                run.HasGaolKey = true;
+                Feedback.Toast("取得石钥匙 · 可开启缚灯牢");
+            }
             var position = PlaceReachableDrop(chest.Position,
                 NightPoint.Unit(NightPoint.Angle(chest.Position, run.Player.Position)) * 38);
             if (chest.Kind == NightLootKind.StoneChest)
@@ -499,10 +556,19 @@ namespace NightTrial
             if (firstUse)
             {
                 run.RefillResources();
-                run.Player.Hp = Math.Min(run.Stats.Hp, run.Player.Hp + run.Stats.Hp / 5);
-                run.Player.Medicine = Math.Min(run.MedicineCapacity, run.Player.Medicine + 1);
+                run.Player.Hp = run.Stats.Hp;
+                run.Player.Medicine = run.MedicineCapacity;
+                Feedback.Toast("灯台已补满生命、魔力与药瓶");
                 run.LastStandUsed = false;
             }
+            OpenMenu(new NightMenu(NightMenuKind.LevelUp) { Source = shrine }, NightMenuAction.ConfirmLevel);
+        }
+
+        private void ConfirmLevel(NightMenu menu)
+        {
+            var run = State;
+            if (run.Phase != NightPhase.Rest || !ReferenceEquals(FindNearby(), menu.Source))
+                return;
             int cost = run.Expedition.ExperienceToNextLevel(run.Level);
             if (cost == 0)
             {
@@ -511,7 +577,7 @@ namespace NightTrial
             }
             if (run.Experience < cost)
             {
-                Feedback.Toast((firstUse ? "灯台已补给 · " : "") + $"升级还需 {cost - run.Experience} 经验");
+                Feedback.Toast($"升级还需 {cost - run.Experience} 经验");
                 return;
             }
 
@@ -521,6 +587,7 @@ namespace NightTrial
             RefreshEquipment();
             run.Player.Fp = run.Attributes.MaxFp;
             run.Player.Stamina = run.Attributes.MaxStamina;
+            OpenMenu(menu, NightMenuAction.ConfirmLevel);
             Feedback.Banner($"升至 {run.Level} 级", 65);
             Feedback.Play(NightSound.Reward);
         }

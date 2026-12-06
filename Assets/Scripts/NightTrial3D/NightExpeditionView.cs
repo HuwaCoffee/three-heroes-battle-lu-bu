@@ -16,8 +16,10 @@ namespace NightTrial.World3D
         private readonly Label _aimMarker;
 #endif
         private NightRun _run;
+        private bool _atShelter;
+        private Transform _gaolSeal;
         private GameObject _settlements;
-        private Material _stone, _roof, _iron;
+        private Material _stone, _roof, _iron, _ember, _ore;
         private readonly Dictionary<NightLoot, Transform> _landmarkLids = new();
 
         internal NightExpeditionView(NightTerrainController terrain, Transform parent, VisualElement root, Action toggleMap)
@@ -69,14 +71,19 @@ namespace NightTrial.World3D
         internal void Refresh(NightRun run, Camera camera, bool canOpenMap, NightEnemy aimTarget = null)
         {
             var expedition = run.Expedition;
-            if (_run != run)
+            bool atShelter = expedition?.Stage == NightExpeditionStage.FinalGate;
+            if (_run != run || _atShelter != atShelter)
             {
                 Destroy(_settlements);
                 _settlements = null;
                 _landmarkLids.Clear();
+                _supplyItem = null;
+                _supplyView = null;
+                _gaolSeal = null;
                 _run = run;
+                _atShelter = atShelter;
                 if (expedition != null)
-                    BuildVillages(expedition);
+                    BuildLocations(expedition);
             }
 
             bool show = expedition != null && run.Phase is not (NightPhase.Lost or NightPhase.Won);
@@ -102,7 +109,7 @@ namespace NightTrial.World3D
                 NightExpeditionStage.Respite => "圈内探索",
                 NightExpeditionStage.FinalClosing => "末次收圈",
                 NightExpeditionStage.NightBoss => $"第 {expedition.Day} 夜",
-                NightExpeditionStage.FinalGate => "前往暮潮之门",
+                NightExpeditionStage.FinalGate => "归灯所 · 最终整备",
                 _ => NightHallProfile.TargetName(expedition.Target)
             };
             _clock.text = expedition.Exploring ? $"{seconds / 60:00}:{seconds % 60:00}" : "";
@@ -111,6 +118,8 @@ namespace NightTrial.World3D
             _warning.text = expedition.IsOutside(run.Player.Position) ? "暮潮外 · 持续受伤" : "";
             _warning.style.display = string.IsNullOrEmpty(_warning.text) ? DisplayStyle.None : DisplayStyle.Flex;
             RefreshLandmarks(run);
+            if (_gaolSeal)
+                _gaolSeal.localScale = expedition.Gaol.IsSealed ? Vector3.one : new Vector3(1, .42f, 1);
             Map.Refresh(run, canOpenMap, $"{_phase.text}  {_clock.text}");
             var route = Map.RouteMarker;
             if (PlaceMarker(_routeMarker, route?.Position, camera, 53, 27, 2.15f))
@@ -137,7 +146,7 @@ namespace NightTrial.World3D
             return false;
         }
 
-        private void BuildVillages(NightExpedition expedition)
+        private void BuildLocations(NightExpedition expedition)
         {
             _settlements = new GameObject("出征废村");
             _settlements.transform.SetParent(_parent, false);
@@ -147,7 +156,24 @@ namespace NightTrial.World3D
             _stone ??= new Material(shader) { color = new Color(.24f, .20f, .17f) };
             _roof ??= new Material(shader) { color = new Color(.35f, .23f, .16f) };
             _iron ??= new Material(shader) { color = new Color(.43f, .38f, .28f) };
+            _ore ??= new Material(shader) { color = new Color(.38f, .48f, .49f) };
+            if (!_ember)
+            {
+                _ember = new Material(shader) { color = new Color(.87f, .63f, .29f) };
+                _ember.EnableKeyword("_EMISSION");
+                _ember.SetColor("_EmissionColor", new Color(.52f, .23f, .05f));
+            }
 
+            if (_atShelter)
+            {
+                BuildFinalShelter(expedition);
+                return;
+            }
+
+            if (expedition.Stage == NightExpeditionStage.FinalBoss)
+                return;
+            if (expedition.Gaol is { } gaol)
+                BuildGaol(gaol.Position);
             foreach (var camp in expedition.Camps)
             {
                 if (!camp.IsVillage)
@@ -155,6 +181,44 @@ namespace NightTrial.World3D
                 BuildShelter(camp.Position + new NightPoint(-121, -89), -18);
                 BuildShelter(camp.Position + new NightPoint(132, 84), 24);
             }
+        }
+
+        private void BuildGaol(NightPoint position)
+        {
+            var root = new GameObject("缚灯牢").transform;
+            root.SetParent(_settlements.transform, false);
+            root.position = _terrain.LogicToWorld(position);
+            foreach (float x in new[] { -1.22f, 1.22f })
+            {
+                LandmarkBlock(root, "封石", new Vector3(x, .86f, -.36f), new Vector3(.31f, 1.72f, .34f), _stone);
+                LandmarkBlock(root, "牢灯", new Vector3(x, 1.78f, -.36f), new Vector3(.20f, .18f, .28f), _ember);
+            }
+            LandmarkBlock(root, "石槛", new Vector3(0, .045f, 0), new Vector3(2.68f, .09f, .80f), _stone);
+            _gaolSeal = new GameObject("封牢铁栅").transform;
+            _gaolSeal.SetParent(root, false);
+            for (int i = -3; i <= 3; i++)
+                LandmarkBlock(_gaolSeal, "铁栅", new Vector3(i * .28f, .64f, -.36f), new Vector3(.07f, 1.28f, .10f), _iron);
+            LandmarkBlock(_gaolSeal, "封印", new Vector3(0, .65f, -.43f), new Vector3(.35f, .32f, .14f), _ore);
+        }
+
+        private void BuildFinalShelter(NightExpedition expedition)
+        {
+            for (int i = 0; i < 18; i++)
+            {
+                var offset = NightPoint.Unit(i * Math.PI / 9);
+                var position = expedition.ShelterCenter + offset * (NightExpedition.ShelterRadius - 17);
+                if (!_terrain.IsLogicWalkable(position, .35f))
+                    continue;
+                var root = new GameObject("归灯所界石").transform;
+                root.SetParent(_settlements.transform, false);
+                root.SetPositionAndRotation(_terrain.LogicToWorld(position), Quaternion.Euler(0, 90 + 20 * i, 0));
+                LandmarkBlock(root, "石座", new Vector3(0, .13f, 0), new Vector3(.83f, .26f, .48f), _stone);
+                LandmarkBlock(root, "界石", new Vector3(0, .50f, 0), new Vector3(.32f, .70f, .32f), _stone);
+                LandmarkBlock(root, "灯芯", new Vector3(0, .86f, 0), new Vector3(.17f, .13f, .17f), _ember);
+            }
+
+            BuildShelter(expedition.ShelterCenter + new NightPoint(-170, 32), -12);
+            BuildShelter(expedition.ShelterCenter + new NightPoint(170, 33), 18);
         }
 
         private void BuildShelter(NightPoint at, float heading)
@@ -187,9 +251,16 @@ namespace NightTrial.World3D
         {
             if (!_settlements || !_iron)
                 return;
+            if (_supplyView && !run.Drops.Contains(_supplyItem))
+            {
+                Destroy(_supplyView.gameObject);
+                _landmarkLids.Remove(_supplyItem);
+                _supplyItem = null;
+                _supplyView = null;
+            }
             foreach (var item in run.Loot)
             {
-                if (!item.IsChest && item.Kind != NightLootKind.Anvil)
+                if (!item.IsChest && item.Kind is not (NightLootKind.Anvil or NightLootKind.Merchant or NightLootKind.Supply))
                     continue;
                 if (!_landmarkLids.TryGetValue(item, out var lid))
                 {
@@ -201,11 +272,38 @@ namespace NightTrial.World3D
             }
         }
 
+        private NightLoot _supplyItem;
+        private Transform _supplyView;
+
         private Transform BuildLandmark(NightLoot item)
         {
-            var root = new GameObject(item.IsChest ? "废墟宝箱" : "锻造台").transform;
+            var root = new GameObject(item.Kind switch
+            {
+                NightLootKind.StoneChest => "遗弃矿道",
+                NightLootKind.TreasureChest => "废墟宝箱",
+                NightLootKind.Supply => "补给石龛",
+                NightLootKind.Merchant => "归灯所货摊",
+                _ => "锻造台"
+            }).transform;
             root.SetParent(_settlements.transform, false);
             root.position = _terrain.LogicToWorld(item.Position);
+            if (item.Kind == NightLootKind.Supply)
+            {
+                _supplyItem = item;
+                _supplyView = root;
+                LandmarkBlock(root, "祭座", new Vector3(0, .18f, 0), new Vector3(1.38f, .36f, .87f), _stone);
+                LandmarkBlock(root, "龛台", new Vector3(0, .53f, .13f), new Vector3(.68f, .48f, .58f), _stone);
+                LandmarkBlock(root, "龛顶", new Vector3(0, .89f, .26f), new Vector3(.96f, .18f, .72f), _iron);
+                LandmarkBlock(root, "龛灯", new Vector3(0, .72f, -.15f), new Vector3(.24f, .30f, .21f), _ember);
+                return null;
+            }
+            if (item.Kind == NightLootKind.Merchant)
+            {
+                LandmarkBlock(root, "货摊", new Vector3(0, .43f, 0), new Vector3(1.22f, .86f, .47f), _roof);
+                LandmarkBlock(root, "石匣", new Vector3(.20f, .98f, 0), new Vector3(.36f, .24f, .38f), _ore);
+                LandmarkBlock(root, "提灯", new Vector3(-.38f, .98f, 0), new Vector3(.20f, .24f, .21f), _ember);
+                return null;
+            }
             if (!item.IsChest)
             {
                 LandmarkBlock(root, "石座", new Vector3(0, .23f, 0), new Vector3(.85f, .46f, .55f), _stone);
@@ -222,6 +320,26 @@ namespace NightTrial.World3D
             LandmarkBlock(hinge, "箱盖", new Vector3(0, .06f, -.25f), new Vector3(.98f, .12f, .55f), _roof);
             foreach (float x in new[] { -.34f, .34f })
                 LandmarkBlock(hinge, "箱箍", new Vector3(x, .125f, -.25f), new Vector3(.073f, .02f, .56f), _iron);
+
+            if (item.Kind == NightLootKind.StoneChest)
+            {
+                foreach (float x in new[] { -.96f, .96f })
+                {
+                    LandmarkBlock(root, "坑道支架", new Vector3(x, .91f, .45f), new Vector3(.19f, 1.85f, .20f), _roof);
+                    LandmarkBlock(root, "矿石", new Vector3(x * 1.25f, .18f, -.28f), new Vector3(.49f, .38f, .48f), _ore);
+                }
+                LandmarkBlock(root, "坑道横梁", new Vector3(0, 1.84f, .45f), new Vector3(2.34f, .19f, .26f), _roof);
+                LandmarkBlock(root, "背岩", new Vector3(0, .91f, .76f), new Vector3(1.7f, 1.78f, .31f), _stone);
+                LandmarkBlock(root, "坑道顶石", new Vector3(0, 2f, .56f), new Vector3(1.65f, .20f, .47f), _stone);
+                LandmarkBlock(root, "矿灯", new Vector3(0, 1.58f, .41f), new Vector3(.21f, .30f, .19f), _ember);
+                for (int i = 0; i < 3; i++)
+                {
+                    float width = .33f + i * .08f;
+                    LandmarkBlock(root, "矿渣", new Vector3(1.36f + i * .12f, .12f, -.69f + i * .24f),
+                        new Vector3(width, .24f, width * .8f), _stone);
+                }
+                return hinge;
+            }
 
             // 断柱分列在经过宝箱的路线两侧，保留地形原有的通行宽度。
             foreach (var block in new[] { new Vector3(-1.9f, 0, 1.18f), new Vector3(1.82f, 0, 1.12f),
@@ -276,6 +394,8 @@ namespace NightTrial.World3D
             Destroy(_stone);
             Destroy(_roof);
             Destroy(_iron);
+            Destroy(_ore);
+            Destroy(_ember);
         }
     }
 }

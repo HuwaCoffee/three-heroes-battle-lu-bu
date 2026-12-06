@@ -99,6 +99,8 @@ namespace NightTrial
                 case NightMenuKind.Pick: BuildPick(run, menu); break;
                 case NightMenuKind.Bag: BuildBag(run, menu); break;
                 case NightMenuKind.Smithing: BuildSmithing(run, menu); break;
+                case NightMenuKind.LevelUp: BuildLevelUp(run); break;
+                case NightMenuKind.Shop: BuildShop(run); break;
                 case NightMenuKind.Discard:
                     Head("放下武器", "返回");
                     _content.Add(WeaponCard(run.Slots[menu.Slot]));
@@ -150,6 +152,36 @@ namespace NightTrial
             var confirm = Control("消耗一枚锻造石强化", "primary", NightMenuAction.ConfirmSmithing, enabled: canSmith);
             confirm.name = "confirm-smithing";
             Actions(confirm);
+        }
+
+        private void BuildLevelUp(NightRun run)
+        {
+            Head("巡灯台");
+            PanelStat(_content, "等级", run.Level.ToString());
+            PanelStat(_content, "持有经验", run.Experience.ToString("N0"));
+            int cost = run.Expedition.ExperienceToNextLevel(run.Level);
+            if (cost == 0)
+                Describe("已达最高等级。");
+            else
+            {
+                PanelStat(_content, "升级所需", cost.ToString("N0"));
+                var confirm = Control($"升到 {run.Level + 1} 级", "primary", NightMenuAction.ConfirmLevel,
+                    enabled: run.Experience >= cost);
+                confirm.name = "confirm-level";
+                Actions(confirm);
+            }
+        }
+
+        private void BuildShop(NightRun run)
+        {
+            Head("归灯所商人");
+            PanelStat(_content, "持有经验", run.Experience.ToString("N0"));
+            PanelStat(_content, "锻造石【1】", $"持有 {run.SmithingStones}");
+            var buy = Control(run.ShelterStoneBought ? "已售罄" : $"锻造石【1】 · {NightExpedition.ShelterStonePrice} 经验",
+                "primary", NightMenuAction.BuyShelterStone,
+                enabled: !run.ShelterStoneBought && run.Experience >= NightExpedition.ShelterStonePrice);
+            buy.name = "buy-shelter-stone";
+            Actions(buy);
         }
 
         private void BuildPause()
@@ -256,7 +288,11 @@ namespace NightTrial
 
             bool hasWeapon = menu.Slot >= 0 && run.Slots[menu.Slot] != null;
             int count = _trial.WeaponCount;
-            Describe(menu.Moving ? "选择目标槽以换位。" : $"{count} / 6 把武器 · 药品 {run.Player.Medicine} / {run.MedicineCapacity}");
+            string materials = run.Expedition == null ? "" : $" · 锻造石【1】×{run.SmithingStones}";
+            if (run.HasGaolKey)
+                materials += " · 石钥匙×1";
+            Describe(menu.Moving ? "选择目标槽以换位。" :
+                $"{count} / 6 把武器 · 药品 {run.Player.Medicine} / {run.MedicineCapacity}{materials}");
             var details = BuildInventorySlots(run, menu, NightMenuAction.BagSlot);
             Actions(Control("设为手持", "primary", NightMenuAction.Equip, enabled: hasWeapon && menu.Slot != run.Held),
                 Control(menu.Moving ? "取消换位" : "换位", "compact", NightMenuAction.Move, enabled: hasWeapon),

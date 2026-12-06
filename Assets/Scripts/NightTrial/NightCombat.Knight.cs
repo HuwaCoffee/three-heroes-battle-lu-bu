@@ -135,8 +135,9 @@ namespace NightTrial
             double preferred = mouseAim
                 ? NightPoint.Distance(from, _input.Pointer)
                 : _settings.GrappleDefaultGroundRange;
-            if (!hooksEnemy && !ArenaSpace.TryGrappleGround(from, direction, _settings.GrappleMin, _settings.GrappleMax,
-                    out target, preferred))
+            if (!hooksEnemy && (!ArenaSpace.TryGrappleGround(from, direction, _settings.GrappleMin, _settings.GrappleMax,
+                    out target, preferred) || _run.Expedition is { Stage: NightExpeditionStage.FinalGate } shelter &&
+                    NightPoint.Distance(target, shelter.ShelterCenter) > NightExpedition.ShelterRadius))
             {
                 _feedback.Toast("钩索范围内没有可落脚地面");
                 return false;

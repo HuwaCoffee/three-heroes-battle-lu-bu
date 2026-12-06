@@ -11,6 +11,8 @@ namespace NightTrial
         public int Day { get; }
         public NightPoint Position { get; }
         public bool IsVillage { get; }
+        public bool IsGaol { get; }
+        public bool IsSealed { get; internal set; }
         public bool IsElite { get; }
         public string Name { get; }
         public bool Cleared { get; internal set; }
@@ -20,14 +22,15 @@ namespace NightTrial
         internal bool Engaged;
         internal bool Attacked;
 
-        internal NightCamp(int day, NightPoint position, int rank)
+        internal NightCamp(int day, NightPoint position, int rank, bool gaol = false)
         {
             Day = day;
             Position = position;
             Rank = Math.Min(rank, 5);
-            IsVillage = rank % 3 == 0;
-            IsElite = rank is 4 or 8;
-            Name = rank switch
+            IsGaol = IsSealed = gaol;
+            IsVillage = !gaol && rank % 3 == 0;
+            IsElite = gaol || rank is 4 or 8;
+            Name = gaol ? "缚灯牢" : rank switch
             {
                 4 => day == 1 ? "断旗岗" : "铁卫营",
                 8 => day == 1 ? "望火哨" : "暮潮哨",
@@ -35,12 +38,15 @@ namespace NightTrial
             };
             Enemies = Members.AsReadOnly();
         }
+
+        internal bool PresentOn(int day) => IsGaol || Day == day;
     }
 
     public sealed class NightExpedition
     {
         public const int MaxLevel = 15;
         internal const int CampsPerDay = 9;
+        internal const int RouteStride = 140;
         private readonly NightTrialSettings _settings;
         private readonly NightPoint[] _nightCenters;
         private readonly NightPoint[] _dayStarts;
@@ -48,9 +54,14 @@ namespace NightTrial
 
         internal uint Seed { get; }
         public IReadOnlyList<NightCamp> Camps { get; }
+        internal NightCamp Gaol { get; }
         public IReadOnlyList<NightPoint> Shrines { get; }
         internal IReadOnlyList<NightLoot> Landmarks { get; }
+        internal IReadOnlyList<NightPoint> RouteNodes { get; }
         public NightPoint Gate { get; }
+        public NightPoint ShelterCenter { get; }
+        internal const double ShelterRadius = 218;
+        internal const int ShelterStonePrice = 210;
         public NightPoint? SupplySite => _supplySites[Day - 1];
         public NightPoint NightCenter => _nightCenters[Day - 1];
         public NightPoint Center => Stage switch
@@ -113,6 +124,7 @@ namespace NightTrial
             var random = new NightRandom(seed ^ 0x9e3779b9u ^ (uint)target * 0x85ebca6bu);
             var origin = arena.PlayerSpawn;
             var reachable = FindReachable(origin, arena);
+            RouteNodes = reachable.AsReadOnly();
             double maxShift = Math.Min(1500, (StartRadius - InnerRadius) * .75);
             var clearings = reachable.FindAll(point => IsClearing(arena, point));
             if (clearings.Count == 0)
@@ -141,6 +153,13 @@ namespace NightTrial
                     camps.Add(new NightCamp(day, PickPoint(candidates, random, anchor, min, max), rank));
                 }
             }
+            var prisonSites = clearings.FindAll(point => ClearOfCamps(camps, point, 385) &&
+                NightPoint.Distance(point, origin) > 830 && NightPoint.Distance(point, firstNight) > 360 &&
+                NightPoint.Distance(point, secondNight) > 455 && NightPoint.Distance(point, origin) < StartRadius * .75);
+            Gaol = prisonSites.Count == 0 ? null : new NightCamp(1, PickPoint(prisonSites,
+                new NightRandom(seed ^ 0x7ad5cf7bu), Lerp(origin, firstNight, .55), 900, 1730), 5, gaol: true);
+            if (Gaol != null)
+                camps.Add(Gaol);
             Camps = camps.AsReadOnly();
 
             var shrines = new List<NightPoint> { origin };
@@ -152,7 +171,9 @@ namespace NightTrial
                 AddShrineNear(_nightCenters[dayIndex], candidates);
             }
             Shrines = shrines.AsReadOnly();
-            Gate = PickPoint(reachable, random, secondNight, 265, 520);
+            ShelterCenter = PickPoint(clearings, random, secondNight, 440, 700);
+            var entrance = new NightPoint(0, -160);
+            Gate = arena.ResolveMove(ShelterCenter, entrance);
 
             for (int day = 0; day < _dayStarts.Length; day++)
             {
@@ -171,7 +192,8 @@ namespace NightTrial
             {
                 var start = _dayStarts[day];
                 var approach = Lerp(start, _nightCenters[day], .52);
-                AddLandmark(NightLootKind.TreasureChest, start, start, 520, 990, NightTier.Gray);
+                AddLandmark(NightLootKind.TreasureChest, start, start, 520, 990, NightTier.Gray,
+                    containsKey: day == 0 && Gaol != null);
                 AddLandmark(NightLootKind.TreasureChest, start, approach, 850, 1380, NightTier.Blue);
                 AddLandmark(NightLootKind.StoneChest, start, approach, 670, 1130);
                 AddLandmark(NightLootKind.Anvil, start, approach, 285, 770);
@@ -179,7 +201,7 @@ namespace NightTrial
             Landmarks = landmarks.AsReadOnly();
 
             void AddLandmark(NightLootKind kind, NightPoint start, NightPoint anchor, double min, double max,
-                NightTier tier = NightTier.Gray)
+                NightTier tier = NightTier.Gray, bool containsKey = false)
             {
                 var candidates = reachable.FindAll(point =>
                 {
@@ -190,7 +212,10 @@ namespace NightTrial
                         landmarks.TrueForAll(site => NightPoint.Distance(site.Position, point) > 310);
                 });
                 if (candidates.Count > 0)
-                    landmarks.Add(new NightLoot(kind, PickPoint(candidates, random, anchor, min, max), tier));
+                    landmarks.Add(new NightLoot(kind, PickPoint(candidates, random, anchor, min, max), tier)
+                    {
+                        ContainsGaolKey = containsKey
+                    });
             }
 
             void AddShrineNear(NightPoint center, List<NightPoint> candidates)
@@ -204,6 +229,12 @@ namespace NightTrial
         public int ExperienceToNextLevel(int level) => _settings.ExpeditionLevelCost(level);
 
         internal bool IsOutside(NightPoint point) => StormActive && NightPoint.Distance(point, Center) > Radius;
+
+        internal NightPoint LimitToShelter(NightPoint point)
+        {
+            var offset = point - ShelterCenter;
+            return offset.Length <= ShelterRadius ? point : ShelterCenter + offset * (ShelterRadius / offset.Length);
+        }
 
         private static bool FarFromShrines(List<NightPoint> shrines, NightPoint point)
         {
@@ -264,7 +295,6 @@ namespace NightTrial
 
         private static List<NightPoint> FindReachable(NightPoint origin, INightArenaSpace arena)
         {
-            const int stride = 140;
             const int extent = 26;
             var reachable = new List<NightPoint>();
             var visited = new HashSet<(int X, int Y)> { (0, 0) };
@@ -274,14 +304,14 @@ namespace NightTrial
             while (queue.Count != 0)
             {
                 var cell = queue.Dequeue();
-                var from = origin + new NightPoint(cell.X * stride, cell.Y * stride);
+                var from = origin + new NightPoint(cell.X * RouteStride, cell.Y * RouteStride);
                 reachable.Add(from);
                 foreach (var edge in edges)
                 {
                     var next = (X: cell.X + edge.X, Y: cell.Y + edge.Y);
                     if (Math.Abs(next.X) > extent || Math.Abs(next.Y) > extent || visited.Contains(next))
                         continue;
-                    var delta = new NightPoint(edge.X * stride, edge.Y * stride);
+                    var delta = new NightPoint(edge.X * RouteStride, edge.Y * RouteStride);
                     if (NightPoint.Distance(arena.ResolveMove(from, delta), from + delta) > 3)
                         continue;
                     visited.Add(next);

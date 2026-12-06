@@ -115,7 +115,8 @@ namespace NightTrial.World3D
                 SetExpeditionMap(false);
 
             bool mapKey = keyboard != null && (keyboard.mKey.wasPressedThisFrame ||
-                (map.IsOpen && keyboard.escapeKey.wasPressedThisFrame));
+                (map.IsOpen && keyboard.escapeKey.wasPressedThisFrame)) ||
+                Gamepad.current?.selectButton.wasPressedThisFrame == true;
             if (mapKey)
                 ToggleExpeditionMap();
 
@@ -133,7 +134,9 @@ namespace NightTrial.World3D
                 return;
             delta *= _trial.State.DebugSpeed;
 #endif
-            if (!map.IsOpen && !mapKey)
+            if (map.IsOpen)
+                _input.PollMapMovement();
+            else if (!mapKey)
                 _input.Poll(PollWorldPointer());
             _accumulator += delta;
             while (_accumulator >= StepDuration)
@@ -152,7 +155,8 @@ namespace NightTrial.World3D
             if (_debugView?.IsOpen == true)
                 return false;
 #endif
-            return _trial.State.Expedition != null && _trial.State.Phase == NightPhase.Rest &&
+            return _trial.State.Expedition is { } expedition &&
+                (_trial.State.Phase == NightPhase.Rest || expedition.Exploring && _trial.State.Phase == NightPhase.Fight) &&
                 _trial.MenuKind == NightMenuKind.None && !_trial.HelpOpen;
         }
 
@@ -200,7 +204,8 @@ namespace NightTrial.World3D
                     gateController.Place(expedition?.Gate ?? _arena.GatePosition);
                 gateController.Sync(run, deltaTime, clock);
             }
-            bool snapCamera = _framedRun != run || (_framedStage != stage && stage == NightExpeditionStage.NightBoss);
+            bool snapCamera = _framedRun != run || (_framedStage != stage &&
+                stage is NightExpeditionStage.NightBoss or NightExpeditionStage.FinalGate or NightExpeditionStage.FinalBoss);
             if (expedition == null)
                 snapCamera |= _framedRound != run.Round;
             var enemyPosition = run.Enemy == null ? enemyController.transform.position : terrain.LogicToWorld(run.Enemy.Position);

@@ -237,7 +237,7 @@ namespace NightTrial
             SetMessage(_banner, _trial.Feedback.BannerText);
             SetMessage(_toast, _trial.Feedback.ToastText);
             var near = _trial.MenuKind == NightMenuKind.None && !_trial.HelpOpen &&
-                (rest || fight && run.Nearby?.Kind == NightLootKind.LostExperience) ? run.Nearby : null;
+                (rest || fight) ? run.Nearby : null;
             if (reset || resourceCapsChanged || _nearItem != near || (experienceChanged && near?.Kind == NightLootKind.Shrine))
             {
                 _nearItem = near;
@@ -285,7 +285,10 @@ namespace NightTrial
                 NightLootKind.Medicine => "恢复药品",
                 NightLootKind.Shrine => "巡灯台",
                 NightLootKind.Supply => "补给石龛",
-                NightLootKind.TreasureChest or NightLootKind.StoneChest => "废墟宝箱",
+                NightLootKind.TreasureChest => "废墟宝箱",
+                NightLootKind.StoneChest => "遗弃矿道",
+                NightLootKind.Merchant => "归灯所商人",
+                NightLootKind.GaolSeal => "缚灯牢",
                 NightLootKind.SmithingStone => "锻造石【1】",
                 NightLootKind.Anvil => "锻造台",
                 NightLootKind.LostExperience => "散落经验",
@@ -300,7 +303,11 @@ namespace NightTrial
                 NightLootKind.LostExperience => $"可回收 {item.ExperienceAmount:N0}",
                 NightLootKind.Supply => "增加本局药瓶上限，同时补一瓶",
                 NightLootKind.SmithingStone => "在锻造台强化灰色武器",
-                NightLootKind.Anvil => "用锻造石【1】将灰色武器强化至蓝色",
+                NightLootKind.Anvil => $"锻造石【1】×{_trial.State.SmithingStones} · 可强化灰色武器",
+                NightLootKind.Merchant => "可用经验购买一枚锻造石【1】",
+                NightLootKind.StoneChest => "可取得锻造石【1】",
+                NightLootKind.TreasureChest => $"内有{NightEquipment.TierName(item.Tier)}色武器{(item.ContainsGaolKey ? "与石钥匙" : "")}",
+                NightLootKind.GaolSeal => _trial.State.HasGaolKey ? "消耗石钥匙，挑战狱卒" : "在废墟宝箱中寻找石钥匙",
                 NightLootKind.Shrine => _trial.State.Level < NightExpedition.MaxLevel
                     ? $"升级花费 {_trial.State.Expedition.ExperienceToNextLevel(_trial.State.Level):N0} · 持有 {_trial.State.Experience:N0}" : "已达最高等级",
                 _ => ""
@@ -310,7 +317,9 @@ namespace NightTrial
             {
                 NightLootKind.Orb => "F  查看奖励",
                 NightLootKind.Gate => "F  迎战",
-                NightLootKind.Shrine => "F  点灯 / 升级",
+                NightLootKind.Shrine => "F  整备 / 升级",
+                NightLootKind.Merchant => "F  查看货物",
+                NightLootKind.GaolSeal => "F  调查封印",
                 NightLootKind.Supply => "F  取用补给",
                 NightLootKind.TreasureChest or NightLootKind.StoneChest => "F  打开宝箱",
                 NightLootKind.Anvil => "F  选择武器",

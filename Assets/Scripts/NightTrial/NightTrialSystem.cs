@@ -5,12 +5,12 @@ using static NightTrial.NightGeometry;
 
 namespace NightTrial
 {
-    public enum NightMenuKind { None, Reward, Trait, Pick, Bag, Discard, Result, Pause, Settings, EndRun, Smithing }
+    public enum NightMenuKind { None, Reward, Trait, Pick, Bag, Discard, Result, Pause, Settings, EndRun, Smithing, LevelUp, Shop }
     public enum NightMenuAction
     {
         Back, Option, Target, ToggleEquip, ConfirmWeapon, ConfirmTrait, BagSlot, Equip, Move, Discard,
         ConfirmDiscard, Continue, Replay, Home, ToggleBuckler, BagEquipment, BagStatus,
-        OpenSettings, OpenEndRun, ConfirmEndRun, ToggleSound, SmithingSlot, ConfirmSmithing
+        OpenSettings, OpenEndRun, ConfirmEndRun, ToggleSound, SmithingSlot, ConfirmSmithing, ConfirmLevel, BuyShelterStone
     }
 
     public sealed partial class NightTrialSystem : AbstractSystem
@@ -146,7 +146,7 @@ namespace NightTrial
             if (_menu != null)
             {
                 if (State.Expedition?.Exploring == true && _menu.Kind is NightMenuKind.Reward or NightMenuKind.Trait or
-                    NightMenuKind.Pick or NightMenuKind.Bag or NightMenuKind.Discard or NightMenuKind.Smithing)
+                    NightMenuKind.Pick or NightMenuKind.Bag or NightMenuKind.Discard or NightMenuKind.Smithing or NightMenuKind.LevelUp)
                 {
                     AdvanceExpedition();
                     if (State.Phase == NightPhase.Fight || State.Player.Hp <= 0)
@@ -189,7 +189,7 @@ namespace NightTrial
                 else
                     _combat.StepEnemy(stopEnemy);
             }
-            run.Nearby = battle ? FindLostExperience() : FindNearby();
+            run.Nearby = FindNearby();
             if (battle || expedition)
                 _combat.StepBullets(frozen);
             if (!frozen && run.Player.Hp > 0)
@@ -347,16 +347,24 @@ namespace NightTrial
             const int pickupReach = 76;
             if (FindLostExperience() is { } recovered)
                 return recovered;
+            bool atRest = State.Phase == NightPhase.Rest;
+            if (!atRest && (State.Phase != NightPhase.Fight || State.Expedition?.Exploring != true))
+                return null;
             var player = State.Player.Position;
             NightLoot closest = null;
             double closestDistance = pickupReach;
             foreach (var item in State.Loot)
             {
-                if (item.ChestOpened)
+                if (item.ChestOpened || !atRest && item.Kind is not (NightLootKind.TreasureChest or
+                    NightLootKind.StoneChest or NightLootKind.SmithingStone or NightLootKind.Supply or NightLootKind.Medicine or
+                    NightLootKind.Weapon))
                     continue;
                 double distance = NightPoint.Distance(item.Position, player);
                 if (distance <= pickupReach && (closest == null || distance < closestDistance))
                 {
+                    if (State.Expedition != null &&
+                        NightPoint.Distance(_arenaSpace.ResolveMove(player, item.Position - player), item.Position) > 3)
+                        continue;
                     closest = item;
                     closestDistance = distance;
                 }
@@ -390,12 +398,11 @@ namespace NightTrial
                 Feedback.Play(NightSound.Pickup);
                 return;
             }
-            if (State.Phase != NightPhase.Rest)
-                return;
-
             var item = FindNearby();
             if (item == null)
             {
+                if (State.Phase != NightPhase.Rest)
+                    return;
                 Feedback.Toast(State.Expedition != null ? "靠近灯台、奖励或出征门，再交互"
                     : State.Claimed ? "可用界面上的「迎战」进入下一轮" : "靠近奖励球或掉落物，再交互");
                 return;
@@ -407,7 +414,10 @@ namespace NightTrial
                     OpenMenu(new NightMenu(NightMenuKind.Reward) { Source = item });
                     break;
                 case NightLootKind.Weapon:
-                    ChooseWeapon(item, item.Weapon);
+                    if (State.Phase == NightPhase.Fight && WeaponCount == NightRun.SlotCount)
+                        Feedback.Toast("装备栏已满 · 脱战后可替换");
+                    else
+                        ChooseWeapon(item, item.Weapon);
                     break;
                 case NightLootKind.Medicine:
                     if (State.Player.Medicine < State.MedicineCapacity)
@@ -440,6 +450,12 @@ namespace NightTrial
                     State.Nearby = FindNearby();
                     Feedback.Toast("锻造石【1】 +1");
                     Feedback.Play(NightSound.Pickup);
+                    break;
+                case NightLootKind.GaolSeal:
+                    UnsealGaol(item);
+                    break;
+                case NightLootKind.Merchant:
+                    OpenMenu(new NightMenu(NightMenuKind.Shop) { Source = item }, NightMenuAction.BuyShelterStone);
                     break;
                 case NightLootKind.Anvil:
                     OpenMenu(new NightMenu(NightMenuKind.Smithing) { Source = item, Slot = State.Held },
@@ -688,6 +704,12 @@ namespace NightTrial
                     break;
                 case NightMenuAction.ConfirmSmithing when menu.Kind == NightMenuKind.Smithing:
                     SmithWeapon(menu);
+                    break;
+                case NightMenuAction.ConfirmLevel when menu.Kind == NightMenuKind.LevelUp:
+                    ConfirmLevel(menu);
+                    break;
+                case NightMenuAction.BuyShelterStone when menu.Kind == NightMenuKind.Shop:
+                    BuyShelterStone(menu);
                     break;
                 case NightMenuAction.ConfirmTrait when menu.Kind == NightMenuKind.Trait:
                     CommitTrait(menu);

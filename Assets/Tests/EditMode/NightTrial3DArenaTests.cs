@@ -24,7 +24,7 @@ public sealed class NightTrial3DArenaTests
         StartTrial((_, _) => 4f, role: NightRole.Knight);
         _trial.BeginExpedition(Seed);
         var expedition = Run.Expedition;
-        Assert.That(expedition.Camps.Count, Is.EqualTo(18));
+        Assert.That(System.Linq.Enumerable.Count(expedition.Camps, camp => !camp.IsGaol), Is.EqualTo(18));
         Assert.That(Run.Level, Is.EqualTo(1));
         Assert.That(Run.Enemy, Is.Null);
 
@@ -42,8 +42,12 @@ public sealed class NightTrial3DArenaTests
         Assert.That(firstXp, Is.GreaterThanOrEqualTo(firstCost));
         Approach(village.Position);
         _trial.Interact();
+        Assert.That(_trial.MenuKind, Is.EqualTo(NightMenuKind.LevelUp));
+        Assert.That(Run.Experience, Is.EqualTo(firstXp));
+        _trial.MenuAction(NightMenuAction.ConfirmLevel);
         Assert.That(Run.Level, Is.EqualTo(2));
         Assert.That(Run.Experience, Is.EqualTo(firstXp - firstCost));
+        _trial.MenuAction(NightMenuAction.Back);
         var keptWeapon = Run.HeldWeapon;
 
         AdvanceToNight(expedition);
@@ -69,8 +73,24 @@ public sealed class NightTrial3DArenaTests
         int secondBossHp = Run.Enemy.HpLimit;
         DuelExpeditionBoss();
         Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.FinalGate));
+        Assert.That(System.Linq.Enumerable.Any(Run.Loot, item => item.Kind is
+            NightLootKind.TreasureChest or NightLootKind.StoneChest), Is.False);
+        Assert.That(NightPoint.Distance(Run.Player.Position, expedition.ShelterCenter), Is.LessThan(80));
+        Assert.That(System.Linq.Enumerable.Any(Run.Loot, item => item.Kind == NightLootKind.Orb), Is.True);
         _trial.NextRound();
         Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.FinalGate));
+        var merchant = System.Linq.Enumerable.Single(Run.Loot, item => item.Kind == NightLootKind.Merchant);
+        SetExpeditionPosition(merchant.Position);
+        _trial.Interact();
+        int coins = Run.Experience;
+        int stones = Run.SmithingStones;
+        _trial.MenuAction(NightMenuAction.BuyShelterStone);
+        Assert.That(Run.Experience, Is.EqualTo(coins - 210));
+        Assert.That(Run.SmithingStones, Is.EqualTo(stones + 1));
+        _trial.Interact();
+        _trial.MenuAction(NightMenuAction.BuyShelterStone);
+        Assert.That(Run.SmithingStones, Is.EqualTo(stones + 1));
+        _trial.MenuAction(NightMenuAction.Back);
         UpgradeAtMostRecentShrine();
         SetExpeditionPosition(expedition.Gate);
         _trial.Interact();
@@ -213,13 +233,15 @@ public sealed class NightTrial3DArenaTests
         var shrine = System.Linq.Enumerable.Last(Run.Loot, loot => loot.Kind == NightLootKind.Shrine);
         SetExpeditionPosition(shrine.Position);
         int cost = Run.Expedition.ExperienceToNextLevel(Run.Level);
+        _trial.Interact();
         while (cost > 0 && Run.Experience >= cost)
         {
             int level = Run.Level;
-            _trial.Interact();
+            _trial.MenuAction(NightMenuAction.ConfirmLevel);
             Assert.That(Run.Level, Is.EqualTo(level + 1));
             cost = Run.Expedition.ExperienceToNextLevel(Run.Level);
         }
+        _trial.MenuAction(NightMenuAction.Back);
     }
 
     private void DuelExpeditionBoss()
@@ -364,6 +386,8 @@ public sealed class NightTrial3DArenaTests
             hp.SetValue(enemy, 0);
         _trial.Step();
         _trial.Interact();
+        _trial.MenuAction(NightMenuAction.ConfirmLevel);
+        _trial.MenuAction(NightMenuAction.Back);
         Assert.That(Run.Level, Is.EqualTo(2));
         int unspent = Run.Experience;
         var deathPoint = camp.Position + new NightPoint(85, 0);

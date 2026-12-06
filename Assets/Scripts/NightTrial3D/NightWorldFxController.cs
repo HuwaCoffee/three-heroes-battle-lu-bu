@@ -327,7 +327,7 @@ namespace NightTrial.World3D
             _loot.Begin();
             foreach (NightLoot item in run.Loot)
             {
-                if (item.IsChest || item.Kind == NightLootKind.Anvil)
+                if (item.IsChest || item.Kind is NightLootKind.Anvil or NightLootKind.Merchant or NightLootKind.GaolSeal)
                     continue;
                 SpriteRenderer sprite = _loot.Take();
                 sprite.sprite = item.Kind switch
