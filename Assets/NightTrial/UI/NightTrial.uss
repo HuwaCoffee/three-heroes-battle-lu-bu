@@ -273,6 +273,8 @@
 .night-trial .result-overview { margin-top: 8px; color: #e5c68f; font-size: 13px; white-space: normal; }
 .night-trial .result-detail { margin: 16px 0 6px; padding-top: 10px; font-size: 14px; color: #e1c698; border-top-width: 1px; border-top-color: rgba(211,168,115,0.30); }
 .stats { margin: 9px 0; color: #c2b39a; font-size: 13px; }
+.result-loadout { flex-direction: row; flex-wrap: wrap; align-items: stretch; }
+.result-loadout > .slot-card { flex-basis: 30%; flex-grow: 0; margin-right: 8px; margin-bottom: 6px; }
 .stats > Label { margin-right: 11px; white-space: normal; }
 .night-trial .trait-title { -unity-font-style: bold; color: #e9c795; font-size: 15px; margin: 15px 0 7px 0; }
 .night-trial .trait-chip {

@@ -420,7 +420,7 @@ namespace NightTrial
             {
                 run.Phase = NightPhase.Won;
                 RecordHallOutcome(won: true);
-                Feedback.Banner("");
+                Feedback.ClearRound();
                 OpenMenu(new NightMenu(NightMenuKind.Result));
             }
             Feedback.Play(NightSound.Reward);

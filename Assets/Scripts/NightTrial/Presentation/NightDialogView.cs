@@ -558,13 +558,22 @@ namespace NightTrial
             if (expedition != null)
             {
                 Text(stats, $"倒下 {run.Deaths} 次");
+                int cleared = 0;
+                foreach (var camp in expedition.Camps)
+                    if (camp.Cleared)
+                        cleared++;
+                Text(stats, $"清理 {cleared} 处遭遇");
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                 Text(stats, $"地图种子 {expedition.Seed}").name = "result-seed";
 #endif
             }
-            Text(stats, "本局锻体 " + (traits.Length > 0 ? traits : "暂无"));
+            if (traits.Length > 0)
+                Text(stats, "本局锻体 " + traits);
             Text(_content, "出征装备", "result-detail");
-            SlotGrid(run, null, -1);
+            var loadout = Group("result-loadout", _content);
+            for (int slot = 0; slot < NightRun.SlotCount; slot++)
+                if (run.Slots[slot] is { } weapon)
+                    loadout.Add(WeaponCard(weapon, NightEquipment.SlotName(slot), current: run.Held == slot, compact: true));
         }
 
         private void SlotGrid(NightRun run, NightMenuAction? action, int selected, Action<VisualElement, int> configure = null)
