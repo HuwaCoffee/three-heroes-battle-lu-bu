@@ -8,7 +8,7 @@ namespace NightTrial
     public enum NightActionKind { None, Light1, Light2, Light3, Heavy, Slash, Dash, Skill, Art, Drink, Hurt, Parry, Grapple, GrapplePull, BlastCharge, BlastRecovery, GrappleLatch, BardConcert, RogueShadow, RogueBarrage, HunterRush, RoleCast }
     public enum NightEnemyMode { Intro, Seek, Telegraph, Recover, Stagger, Broken, Guard }
     public enum NightEnemyIntent { None, Sweep, Fan, Shockwave }
-    public enum NightLootKind { Orb, Weapon, Medicine, Gate, Shrine, LostExperience, Supply, TreasureChest, StoneChest, SmithingStone, Anvil, Merchant, GaolSeal }
+    public enum NightLootKind { Orb, Weapon, Medicine, Gate, Shrine, LostExperience, Supply, TreasureChest, StoneChest, SmithingStone, Anvil, Merchant, GaolSeal, Boon, Beacon, RestFlame }
     internal enum NightImpactKind { Light, Finisher, Heavy, Break }
 
     public sealed class NightTrialModel : AbstractModel
@@ -45,6 +45,11 @@ namespace NightTrial
         internal int DebugSpeed = 1;
 #endif
         public NightExpedition Expedition { get; internal set; }
+        public NightBoonLoadout Boons { get; } = new();
+        public bool BoonExpedition => Expedition?.UsesBoons == true;
+        public int GodGauge { get; internal set; }
+        public const int MaxGodGauge = 100;
+        internal int LastGodCharge = -60;
         public IReadOnlyList<NightEnemy> Enemies { get; }
         public IReadOnlyList<NightEnemy> FieldEnemies { get; }
         internal List<NightEnemy> AttackTargets => Expedition?.Exploring == true ? DayEnemies : EncounterEnemies;
@@ -186,6 +191,7 @@ namespace NightTrial
         public bool IsMinion { get; internal set; }
         public string Name { get; internal set; } = "掌闸人";
         internal double DamageScale = 1;
+        internal int BoonBurnFrames, BoonBurnDamage, BoonChill;
         internal int ExperienceReward;
         internal NightCamp Camp;
         internal NightPoint Home;
@@ -233,6 +239,8 @@ namespace NightTrial
         public int ExperienceAmount { get; }
         public NightWeapon Weapon { get; }
         internal bool ShrineUsed;
+        internal NightBoonReward BoonReward;
+        internal int BeaconDay;
         internal bool ContainsGaolKey;
         public bool ChestOpened { get; internal set; }
         internal bool IsChest => Kind is NightLootKind.TreasureChest or NightLootKind.StoneChest;

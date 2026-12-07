@@ -327,18 +327,23 @@ namespace NightTrial.World3D
             _loot.Begin();
             foreach (NightLoot item in run.Loot)
             {
+                if (item.BoonReward is { } reward && !reward.IsAvailable(0))
+                    continue;
                 if (item.IsChest || item.Kind is NightLootKind.Anvil or NightLootKind.Merchant or NightLootKind.GaolSeal)
                     continue;
                 SpriteRenderer sprite = _loot.Take();
                 sprite.sprite = item.Kind switch
                 {
-                    NightLootKind.Orb or NightLootKind.Shrine or NightLootKind.LostExperience => orbSprite,
+                    NightLootKind.Orb or NightLootKind.Shrine or NightLootKind.LostExperience or NightLootKind.Boon or NightLootKind.Beacon or NightLootKind.RestFlame => orbSprite,
                     NightLootKind.Supply => medicineSprite,
                     NightLootKind.Weapon => weaponSprite,
                     _ => medicineSprite
                 };
                 Color tint = item.Kind switch
                 {
+                    NightLootKind.Boon => Tint(NightBoonCatalog.GodColor(item.BoonReward.God)),
+                    NightLootKind.Beacon => Tint(item.ShrineUsed ? 0x7491bdff : 0x8fe8e0ff),
+                    NightLootKind.RestFlame => Tint(0xf4a460ff),
                     NightLootKind.Medicine => Tint(0xffa082ff),
                     NightLootKind.Shrine => Tint(0x8cddf1ff),
                     NightLootKind.Supply => Tint(0x9ceac0ff),
@@ -350,7 +355,7 @@ namespace NightTrial.World3D
                 float bob = Mathf.Sin(clock * 4f + (float)item.Position.X * .03f) * .08f;
                 sprite.color = Color.Lerp(tint, Color.white, nearby ? .63f : .35f);
                 sprite.transform.localScale = Vector3.one * (nearby ? .53f : .45f);
-                PlaceSprite(sprite, item.Position, (item.Kind == NightLootKind.Orb ? .72f : .44f) + bob);
+                PlaceSprite(sprite, item.Position, (item.Kind is NightLootKind.Orb or NightLootKind.Boon or NightLootKind.Beacon ? .72f : .44f) + bob);
                 double radius = nearby ? 35 : 26;
                 _ground.Band(item.Position, radius - 4, radius, 0, 2 * Math.PI, Tint(0x00000000),
                     Color.Lerp(tint, Tint(0xffe7aeff), nearby ? 1f : .15f), .085f);

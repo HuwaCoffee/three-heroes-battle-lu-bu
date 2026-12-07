@@ -16,6 +16,9 @@ namespace NightTrial
         public bool IsElite { get; }
         public string Name { get; }
         public bool Cleared { get; internal set; }
+        public NightBoonGod God { get; internal set; }
+        public bool GodRevealed { get; internal set; }
+        internal NightBoonReward BoonReward;
         public IReadOnlyList<NightEnemy> Enemies { get; }
         internal int Rank { get; }
         internal readonly List<NightEnemy> Members = new();
@@ -89,6 +92,7 @@ namespace NightTrial
         public int SecondsLeft => Math.Max(0, (PhaseFrames - Frames + StepsPerSecond - 1) / StepsPerSecond);
         public int DaySecondsElapsed => DayFrames / StepsPerSecond;
         public NightTarget Target { get; }
+        public bool UsesBoons { get; }
 
         internal double StartRadius => _settings.ExpeditionOuterRadius;
         private double MiddleRadius => .53 * StartRadius + .47 * InnerRadius;
@@ -116,11 +120,13 @@ namespace NightTrial
         internal int DayFrames;
         internal int Exposure;
 
-        internal NightExpedition(uint seed, INightArenaSpace arena, NightTrialSettings settings, NightTarget target)
+        internal NightExpedition(uint seed, INightArenaSpace arena, NightTrialSettings settings, NightTarget target,
+            bool usesBoons = false)
         {
             _settings = settings;
             Seed = seed;
             Target = target;
+            UsesBoons = usesBoons;
             var random = new NightRandom(seed ^ 0x9e3779b9u ^ (uint)target * 0x85ebca6bu);
             var origin = arena.PlayerSpawn;
             var reachable = FindReachable(origin, arena);
@@ -153,6 +159,16 @@ namespace NightTrial
                     camps.Add(new NightCamp(day, PickPoint(candidates, random, anchor, min, max), rank));
                 }
             }
+            if (usesBoons)
+            {
+                Camps = camps.AsReadOnly();
+                Shrines = Array.Empty<NightPoint>();
+                ShelterCenter = PickPoint(clearings, random, secondNight, 440, 700);
+                Gate = arena.ResolveMove(ShelterCenter, new NightPoint(0, -160));
+                Landmarks = MakeBoonLandmarks(camps, reachable, random).AsReadOnly();
+                return;
+            }
+
             var prisonSites = clearings.FindAll(point => ClearOfCamps(camps, point, 385) &&
                 NightPoint.Distance(point, origin) > 830 && NightPoint.Distance(point, firstNight) > 360 &&
                 NightPoint.Distance(point, secondNight) > 455 && NightPoint.Distance(point, origin) < StartRadius * .75);
@@ -224,6 +240,40 @@ namespace NightTrial
                 if (separated.Count > 0)
                     shrines.Add(PickPoint(separated, random, center, 60, 310));
             }
+        }
+
+        private List<NightLoot> MakeBoonLandmarks(List<NightCamp> camps, List<NightPoint> reachable, NightRandom random)
+        {
+            var landmarks = new List<NightLoot>();
+            for (int day = 1; day <= 2; day++)
+            {
+                var start = _dayStarts[day - 1];
+                var end = _nightCenters[day - 1];
+                int godOffset = (int)(random.Next() * NightBoonCatalog.GodCount);
+                int index = 0;
+                foreach (var camp in camps)
+                {
+                    if (camp.Day != day)
+                        continue;
+                    camp.God = (NightBoonGod)((godOffset + index) % NightBoonCatalog.GodCount);
+                    camp.GodRevealed = index is 0 or 2 or 4 or 7;
+                    index++;
+                }
+
+                for (int i = 0; i < 3; i++)
+                {
+                    var anchor = Lerp(start, end, .18 + i * .32) + new NightPoint(i % 2 == 0 ? 510 : -510, 0);
+                    var candidates = reachable.FindAll(point => NightPoint.Distance(point, start) < StartRadius * .85 &&
+                        NightPoint.Distance(point, start) > 200 && ClearOfCamps(camps, point, 220) &&
+                        landmarks.TrueForAll(site => site.BeaconDay != day || NightPoint.Distance(site.Position, point) > 565));
+                    if (candidates.Count > 0)
+                        landmarks.Add(new NightLoot(NightLootKind.Beacon, PickPoint(candidates, random, anchor, 0, 1000))
+                        {
+                            BeaconDay = day
+                        });
+                }
+            }
+            return landmarks;
         }
 
         public int ExperienceToNextLevel(int level) => _settings.ExpeditionLevelCost(level);

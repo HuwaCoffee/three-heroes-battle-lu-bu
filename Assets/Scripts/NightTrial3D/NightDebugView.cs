@@ -190,7 +190,8 @@ namespace NightTrial.World3D
                 10 => "暮潮之门",
                 _ => "最终首领"
             };
-            _status.text = $"第 {expedition.Day} 天  /  {phase}     等级 {run.Level}     速度 ×{run.DebugSpeed}";
+            string build = run.BoonExpedition ? $"赐福选择 {run.Boons.Revision}" : $"等级 {run.Level}";
+            _status.text = $"第 {expedition.Day} 天  /  {phase}     {build}     速度 ×{run.DebugSpeed}";
             foreach (var (speed, button) in _speeds)
                 button.EnableInClassList("selected", speed == run.DebugSpeed);
             _actions[NightDebugAction.FirstNight].SetEnabled(stage < 4);
@@ -198,8 +199,13 @@ namespace NightTrial.World3D
             _actions[NightDebugAction.SecondNight].SetEnabled(stage < 9);
             _actions[NightDebugAction.FinalBattle].SetEnabled(stage < 11);
             _actions[NightDebugAction.ClearEncounter].SetEnabled(!expedition.Exploring && run.EncounterEnemies.Count > 0);
+            var growth = run.BoonExpedition ? DisplayStyle.None : DisplayStyle.Flex;
+            _actions[NightDebugAction.Level].style.display = growth;
+            _actions[NightDebugAction.MaxLevel].style.display = growth;
+            _actions[NightDebugAction.Experience].style.display = growth;
             _actions[NightDebugAction.Level].SetEnabled(run.Level < NightExpedition.MaxLevel);
             _actions[NightDebugAction.MaxLevel].SetEnabled(run.Level < NightExpedition.MaxLevel);
+            _actions[NightDebugAction.Reward].text = run.BoonExpedition ? "掉落神明赐福" : "掉落紫色奖励";
             ToggleLabel(NightDebugAction.Immortal, "无敌", run.DebugImmortal);
             ToggleLabel(NightDebugAction.Aim, "最近敌人辅助瞄准", run.DebugAim);
         }

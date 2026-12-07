@@ -19,7 +19,7 @@ namespace NightTrial
             if (!DebugAvailable)
                 return false;
             var run = State;
-            BeginExpedition(seed, run.Expedition.Target, run.Attributes.Relic, run.HallCampaign);
+            BeginExpedition(seed, run.Expedition.Target, run.Attributes.Relic, run.HallCampaign, run.BoonExpedition);
             State.DebugUsed = true;
             return true;
         }
@@ -78,9 +78,9 @@ namespace NightTrial
             switch (action)
             {
                 case NightDebugAction.ClearEncounter: ClearDebugEncounter(); break;
-                case NightDebugAction.Level: SetDebugLevel(Math.Min(NightExpedition.MaxLevel, run.Level + 1)); break;
-                case NightDebugAction.MaxLevel: SetDebugLevel(NightExpedition.MaxLevel); break;
-                case NightDebugAction.Experience: AwardExperience(500); break;
+                case NightDebugAction.Level when !run.BoonExpedition: SetDebugLevel(Math.Min(NightExpedition.MaxLevel, run.Level + 1)); break;
+                case NightDebugAction.MaxLevel when !run.BoonExpedition: SetDebugLevel(NightExpedition.MaxLevel); break;
+                case NightDebugAction.Experience when !run.BoonExpedition: AwardExperience(500); break;
                 case NightDebugAction.Refill:
                     run.Player.Hp = run.Stats.Hp;
                     run.Player.Medicine = run.MedicineCapacity;
@@ -88,7 +88,12 @@ namespace NightTrial
                     break;
                 case NightDebugAction.Art:
                     run.Player.Energy = NightRun.MaxEnergy;
+                    run.GodGauge = NightRun.MaxGodGauge;
                     run.Player.SkillCooldown = 0;
+                    break;
+                case NightDebugAction.Reward when run.BoonExpedition:
+                    AddBoonReward((NightBoonGod)(run.NextId % NightBoonCatalog.GodCount),
+                        PlaceReachableDrop(run.Player.Position, new NightPoint(42, 0)), 2);
                     break;
                 case NightDebugAction.Reward:
                     var options = NightEquipment.RollRewards(run, Settings, NightTier.Purple);

@@ -506,3 +506,30 @@
 .night-trial .unity-scroller--vertical .unity-base-slider__dragger, .night-hall .unity-scroller--vertical .unity-base-slider__dragger {
     background-color: #907a5e; background-image: none; border-width: 0; border-radius: 2px;
 }
+
+.boon-loadout {
+    flex-direction: row;
+    flex-wrap: wrap;
+    max-width: 235px;
+    margin-top: 4px;
+    background-color: rgba(19, 21, 25, 0.82);
+    padding: 4px 6px;
+    border-radius: 4px;
+}
+
+.boon-loadout > Label {
+    color: #ebe4cf;
+    font-size: 11px;
+    padding: 3px 5px;
+    margin: 0;
+}
+
+.boon-loadout > .god-gauge { color: #f3cb80; }
+
+.boon-map-filters {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+}
+.night-trial .boon-map-filters > Button.quiet { width: 48%; }
+.night-trial .boon-map-filters > #expedition-find-beacon { width: 100%; }

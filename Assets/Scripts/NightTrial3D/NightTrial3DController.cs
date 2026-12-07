@@ -226,19 +226,24 @@ namespace NightTrial.World3D
         {
             var expedition = run.Expedition;
             int fieldCount = expedition?.Exploring == true ? run.FieldEnemies.Count : 0;
-            while (_enemyViews.Count <= fieldCount)
+            bool nightBattle = expedition?.Stage is NightExpeditionStage.NightBoss or NightExpeditionStage.FinalBoss;
+            int requiredViews = nightBattle ? run.Enemies.Count : fieldCount + 1;
+            while (_enemyViews.Count < requiredViews)
             {
                 var view = Instantiate(enemyController, enemyController.transform.parent);
                 view.name = $"营地敌人 {_enemyViews.Count}";
                 _enemyViews.Add(view);
             }
 
-            NightEnemy boss = expedition == null || expedition.Stage is NightExpeditionStage.NightBoss or NightExpeditionStage.FinalBoss
-                ? run.Enemy : null;
             for (int i = 0; i < _enemyViews.Count; i++)
             {
                 var view = _enemyViews[i];
-                var enemy = i == 0 ? boss : i <= fieldCount ? run.FieldEnemies[i - 1] : null;
+                NightEnemy enemy;
+                if (nightBattle)
+                    enemy = i < run.Enemies.Count ? run.Enemies[i] : null;
+                else
+                    enemy = i == 0 ? expedition == null ? run.Enemy : null :
+                        i <= fieldCount ? run.FieldEnemies[i - 1] : null;
                 bool show = enemy != null || (expedition == null && i == 0);
                 if (view.gameObject.activeSelf != show)
                     view.gameObject.SetActive(show);

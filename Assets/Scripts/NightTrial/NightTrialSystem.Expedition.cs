@@ -12,17 +12,19 @@ namespace NightTrial
 
         public void BeginExpedition(uint seed) => BeginExpedition(seed, NightTarget.TideWarden);
 
+        public void BeginBoonExpedition(uint seed) => BeginExpedition(seed, NightTarget.TideWarden, boons: true);
+
         internal void BeginHallExpedition(NightHallLaunch launch)
         {
             SelectRole(launch.Role);
-            BeginExpedition(NewSeed(), launch.Target, launch.Relic, hallCampaign: true);
+            BeginExpedition(NewSeed(), launch.Target, launch.Relic, hallCampaign: true, boons: true);
         }
 
-        private void BeginExpedition(uint seed, NightTarget target, NightRelic relic = default, bool hallCampaign = false)
+        private void BeginExpedition(uint seed, NightTarget target, NightRelic relic = default, bool hallCampaign = false, bool boons = false)
         {
             SetRun(seed, NightPhase.Rest, trialKit: false);
             var run = State;
-            run.Expedition = new NightExpedition(seed, _arenaSpace, Settings, target);
+            run.Expedition = new NightExpedition(seed, _arenaSpace, Settings, target, boons);
             if (hallCampaign)
             {
                 run.HallCampaign = true;
@@ -35,11 +37,18 @@ namespace NightTrial
             run.Player.Facing = NightPoint.Angle(run.Player.Position, _arenaSpace.EnemySpawn);
             PlaceCampEnemies(run.Expedition);
             SetDayEnemies();
-            foreach (var site in run.Expedition.Shrines)
-                AddShrine(site);
             HelpOpen = false;
             CloseMenu();
             ClearInput();
+            if (boons)
+            {
+                BeginBoonDay();
+                Feedback.Banner("第一天 · 查地图，挑战神明据点", 145);
+                return;
+            }
+
+            foreach (var site in run.Expedition.Shrines)
+                AddShrine(site);
             AddDaySupply();
             run.Drops.AddRange(run.Expedition.Landmarks);
             if (run.Expedition.Gaol is { } gaol)
@@ -86,7 +95,11 @@ namespace NightTrial
                 expedition.Exposure = 0;
 
             if (expedition.Exploring && run.Player.Hp > 0)
+            {
+                if (run.BoonExpedition)
+                    RevealNearbyFaction();
                 UpdateCampAwareness();
+            }
         }
 
         private void PlaceCampEnemies(NightExpedition expedition)
@@ -261,6 +274,16 @@ namespace NightTrial
             boss.FanProjectiles = final && expedition.Target == NightTarget.TideWarden ? 7 : first && !final ? 3 : 5;
             run.EncounterEnemies.Clear();
             run.EncounterEnemies.Add(boss);
+            if (run.BoonExpedition && !first && !final)
+            {
+                boss.Hp = boss.HpLimit = boss.HpLimit * 4 / 5;
+                var flank = PlaceReachableDrop(center, NightPoint.Unit(NightPoint.Angle(center, position)) * -200);
+                var herald = ExpeditionEnemy(flank, Settings.SecondNightBossHp / 2, 75, .8, 0, "暮潮鸣卫");
+                herald.FanProjectiles = 3;
+                herald.Frame = -65;
+                herald.IsElite = true;
+                run.EncounterEnemies.Add(herald);
+            }
             run.Enemy = boss;
             run.Phase = NightPhase.Fight;
             Feedback.Banner(final ? $"最终战 · {boss.Name}" : $"第 {expedition.Day} 夜 · {boss.Name}", 120);
@@ -310,7 +333,7 @@ namespace NightTrial
 
         private void AwardExperience(int amount)
         {
-            if (amount <= 0)
+            if (amount <= 0 || State.BoonExpedition)
                 return;
             State.Experience += amount;
             Feedback.Toast($"经验 +{amount}");
@@ -335,6 +358,11 @@ namespace NightTrial
                 cleared = true;
                 xp += camp.Day == 1 ? camp.Rank * 22 : 140 + camp.Rank * 55;
                 MakeCampDrops(camp);
+                if (run.BoonExpedition)
+                {
+                    Feedback.Banner($"{NightBoonCatalog.GodName(camp.God)}试炼完成 · 在据点领取赐福", 75);
+                    continue;
+                }
                 Feedback.Banner(camp.IsElite ? $"{camp.Name}已清理 · 领取战利品" : camp.IsVillage ? "废村已清理 · 灯台可用" : "群落已清理", 65);
             }
             AwardExperience(xp);
@@ -350,6 +378,12 @@ namespace NightTrial
         private void MakeCampDrops(NightCamp camp)
         {
             var run = State;
+            if (run.BoonExpedition)
+            {
+                camp.GodRevealed = true;
+                camp.BoonReward = AddBoonReward(camp.God, camp.Position, camp.IsElite ? camp.Day + 1 : camp.Day);
+                return;
+            }
             if (camp.IsVillage || camp.IsElite)
             {
                 if (camp.IsVillage)
@@ -402,14 +436,28 @@ namespace NightTrial
                 expedition.Frames = expedition.DayFrames = expedition.Exposure = 0;
                 if (expedition.Day == 1)
                 {
-                    MakeDrops(run, where);
-                    AddShrine(PlaceReachableDrop(where, new NightPoint(0, -80)));
+                    if (run.BoonExpedition)
+                        AddBoonReward(NightBoonGod.Thunder, where, 2);
+                    else
+                    {
+                        MakeDrops(run, where);
+                        AddShrine(PlaceReachableDrop(where, new NightPoint(0, -80)));
+                    }
                     expedition.Day = 2;
                     expedition.Stage = NightExpeditionStage.Daylight;
                     SetDayEnemies();
-                    AddDaySupply();
                     run.Round = 2;
-                    Feedback.Banner("第二天 · 找新补给，挑战精英营", 130);
+                    if (run.BoonExpedition)
+                    {
+                        expedition.Checkpoint = where;
+                        BeginBoonDay();
+                        Feedback.Banner("第二天 · 补齐赐福，迎战双首领", 130);
+                    }
+                    else
+                    {
+                        AddDaySupply();
+                        Feedback.Banner("第二天 · 找新补给，挑战精英营", 130);
+                    }
                 }
                 else
                 {
@@ -435,11 +483,19 @@ namespace NightTrial
             expedition.Stage = NightExpeditionStage.FinalGate;
             run.Drops.Clear();
             run.HasGaolKey = false;
-            MakeDrops(run, center);
             run.Round = 3;
-            AddShrine(PlaceReachableDrop(center, new NightPoint(-132, -40)));
-            run.Drops.Add(new NightLoot(NightLootKind.Anvil, PlaceReachableDrop(center, new NightPoint(130, -38))));
-            run.Drops.Add(new NightLoot(NightLootKind.Merchant, PlaceReachableDrop(center, new NightPoint(0, 155))));
+            if (run.BoonExpedition)
+            {
+                AddBoonReward(NightBoonGod.Tide, center, 3);
+                run.Drops.Add(new NightLoot(NightLootKind.RestFlame, PlaceReachableDrop(center, new NightPoint(-132, -40))));
+            }
+            else
+            {
+                MakeDrops(run, center);
+                AddShrine(PlaceReachableDrop(center, new NightPoint(-132, -40)));
+                run.Drops.Add(new NightLoot(NightLootKind.Anvil, PlaceReachableDrop(center, new NightPoint(130, -38))));
+                run.Drops.Add(new NightLoot(NightLootKind.Merchant, PlaceReachableDrop(center, new NightPoint(0, 155))));
+            }
             expedition.Checkpoint = center;
             ArriveAt(PlaceReachableDrop(center, new NightPoint(0, 78)), -Math.PI / 2);
             Feedback.Banner("归灯所 · 领取战利品，整备后迈向暮潮之门", 175);

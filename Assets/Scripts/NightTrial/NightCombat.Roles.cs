@@ -426,7 +426,9 @@ namespace NightTrial
                 var enemy = FindBoltTarget(bolt, end, heavy ? _settings.StaffBoltHeavyRadius : 27);
                 if (enemy != null)
                 {
-                    if (bolt.CompanionDamage > 0)
+                    if (bolt.CastBoon is { } boon)
+                        HitWithBoon(boon, enemy, Math.Atan2(bolt.Direction.Y, bolt.Direction.X), damage: bolt.CompanionDamage);
+                    else if (bolt.CompanionDamage > 0)
                         HitEnemy(bolt.CompanionDamage, 2, Math.Atan2(bolt.Direction.Y, bolt.Direction.X), 0, 0, null, false, victim: enemy);
                     else
                         ResolveWeaponHit(enemy, bolt.Attack, bolt.Spec);

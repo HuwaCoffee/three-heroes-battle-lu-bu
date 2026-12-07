@@ -100,7 +100,7 @@
                             <ui:VisualElement name="held-tier" class="held-icon" />
                             <ui:Label name="held-name" class="held-name" />
                         </ui:VisualElement>
-                        <ui:VisualElement class="hud-slots">
+                        <ui:VisualElement name="weapon-shortcuts" class="hud-slots">
                             <ui:VisualElement class="row"><ui:Label text="滚轮↓" class="keycap" /><ui:VisualElement name="slot-0" class="quick-slot" />
                                 <ui:VisualElement name="slot-1" class="quick-slot" /><ui:VisualElement name="slot-2" class="quick-slot" /></ui:VisualElement>
                             <ui:VisualElement class="row"><ui:Label text="滚轮↑" class="keycap" /><ui:VisualElement name="slot-3" class="quick-slot" />
@@ -161,7 +161,8 @@
                 <ui:VisualElement class="row"><ui:Label text="闪避／跳跃" class="help-label" /><ui:Label text="空格／左 Shift · B／A" class="help-detail" /></ui:VisualElement>
                 <ui:VisualElement class="row"><ui:Label text="技艺／绝招" class="help-label" /><ui:Label text="E／R · 按住 Y + LT／RT" class="help-detail" /></ui:VisualElement>
                 <ui:VisualElement class="row"><ui:Label text="用药／交互" class="help-label" /><ui:Label text="1／F · X／Y" class="help-detail" /></ui:VisualElement>
-                <ui:VisualElement class="row"><ui:Label text="切换武器" class="help-label" /><ui:Label text="滚轮下／上 · 十字键左／右" class="help-detail" /></ui:VisualElement>
+                <ui:VisualElement name="help-god-call" class="row hidden"><ui:Label text="神明援助" class="help-label" /><ui:Label text="T · 按住 Y + RB" class="help-detail" /></ui:VisualElement>
+                <ui:VisualElement name="help-weapon-switch" class="row"><ui:Label text="切换武器" class="help-label" /><ui:Label text="滚轮下／上 · 十字键左／右" class="help-detail" /></ui:VisualElement>
                 <ui:VisualElement class="row"><ui:Label text="小圆盾弹反" class="help-label" /><ui:Label text="Q · LT" class="help-detail" /></ui:VisualElement>
                 <ui:VisualElement class="row"><ui:Label text="主菜单" class="help-label" /><ui:Label text="Esc · Menu" class="help-detail" /></ui:VisualElement>
             </ui:VisualElement>

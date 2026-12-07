@@ -91,13 +91,22 @@ namespace NightTrial
             switch (menu.Kind)
             {
                 case NightMenuKind.Reward: BuildReward(menu); break;
+                case NightMenuKind.Boon: BuildBoonReward(run, menu); break;
                 case NightMenuKind.Trait:
                     Head("领取锻体", "返回");
                     _content.Add(TraitCard(menu.Trait));
                     Actions(Control("确认领取", "primary", NightMenuAction.ConfirmTrait));
                     break;
                 case NightMenuKind.Pick: BuildPick(run, menu); break;
-                case NightMenuKind.Bag: BuildBag(run, menu); break;
+                case NightMenuKind.Bag:
+                    if (run.BoonExpedition)
+                    {
+                        Head("本局赐福");
+                        BuildBoonLoadout(run, _content);
+                    }
+                    else
+                        BuildBag(run, menu);
+                    break;
                 case NightMenuKind.Smithing: BuildSmithing(run, menu); break;
                 case NightMenuKind.LevelUp: BuildLevelUp(run); break;
                 case NightMenuKind.Shop: BuildShop(run); break;
@@ -227,6 +236,39 @@ namespace NightTrial
                 _action(control.Action, control.Index);
                 return;
             }
+        }
+
+        private void BuildBoonReward(NightRun run, NightMenu menu)
+        {
+            Head($"{NightBoonCatalog.GodName(menu.Source.BoonReward.God)}的赐福");
+            Describe("在此据点领取一项赐福。");
+            var options = Group("reward-options", _content);
+            for (int i = 0; i < menu.BoonChoices.Length; i++)
+            {
+                var boon = menu.BoonChoices[i];
+                var card = Card((NightTier)boon.Rank, NightMenuAction.Option, i, true);
+                card.name = $"boon-choice-{i}";
+                Text(card, boon.Duo > 0 ? "双神赐福" : NightBoonCatalog.SlotName(boon.Slot), "card-tier");
+                Text(card, boon.Name, "card-name");
+                Text(card, boon.Description, "card-detail");
+                if (boon.Duo == 0 && run.Boons[boon.Slot] is { } oldBoon)
+                    Text(card, $"替换 {oldBoon.Name} · 强度 {oldBoon.Rank}", "card-detail");
+                options.Add(card);
+            }
+        }
+
+        private static void BuildBoonLoadout(NightRun run, VisualElement parent)
+        {
+            var list = Group("stats", parent);
+            for (int i = 0; i < NightBoonCatalog.SlotCount; i++)
+            {
+                var slot = (NightBoonSlot)i;
+                Text(list, run.Boons[slot] is { } boon ? $"{boon.Name} · 强度 {boon.Rank}" :
+                    $"{NightBoonCatalog.SlotName(slot)} · 空槽", "result-detail");
+            }
+            for (int duo = 1; duo <= NightBoonCatalog.DuoCount; duo++)
+                Text(list, run.Boons.HasDuo(duo) ? $"已获得 {NightBoonCatalog.DuoName(duo)}" :
+                    $"{NightBoonCatalog.DuoName(duo)} · {NightBoonCatalog.DuoRecipe(duo)}", "card-detail");
         }
 
         private void BuildReward(NightMenu menu)
@@ -532,6 +574,8 @@ namespace NightTrial
             Title(_content, won ? expedition == null ? "街口已清" : "暮潮已退" : "巡灯熄灭");
             if (expedition == null)
                 Describe(won ? "撑过四轮掌闸人。" : $"在第 {run.Round} 轮倒下。");
+            else if (run.BoonExpedition)
+                Describe(won ? $"击败{NightHallProfile.TargetName(expedition.Target)}。" : $"出征结束 · 第 {expedition.Day} 天。");
             else
                 Describe(won ? $"击败{NightHallProfile.TargetName(expedition.Target)}，最终等级 {run.Level}。"
                     : $"出征结束 · 第 {expedition.Day} 天 · 等级 {run.Level}。");
@@ -569,6 +613,12 @@ namespace NightTrial
             }
             if (traits.Length > 0)
                 Text(stats, "本局锻体 " + traits);
+            if (run.BoonExpedition)
+            {
+                Text(_content, "本局赐福", "result-detail");
+                BuildBoonLoadout(run, _content);
+                return;
+            }
             Text(_content, "出征装备", "result-detail");
             var loadout = Group("result-loadout", _content);
             for (int slot = 0; slot < NightRun.SlotCount; slot++)

@@ -2,7 +2,7 @@ using System;
 
 namespace NightTrial
 {
-    public enum NightInputAction { Light, Heavy, Dash, Skill, Art, Drink, Parry, Jump }
+    public enum NightInputAction { Light, Heavy, Dash, Skill, Art, Drink, Parry, Jump, GodCall }
 
     internal sealed class NightInputBuffer
     {

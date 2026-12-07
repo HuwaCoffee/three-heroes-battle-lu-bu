@@ -114,6 +114,9 @@ namespace NightTrial
                 return;
             }
 
+            if (_input.Has(NightInputAction.GodCall) && TryBoonCall())
+                return;
+
             var movement = _input.Move;
             player.Moving = movement.Length > MoveThreshold;
             if (_input.Has(NightInputAction.Jump) && !player.Air.Height.HasValue)
@@ -126,12 +129,20 @@ namespace NightTrial
 
             if (_input.Has(NightInputAction.Parry) && BeginParry())
                 return;
-            if (_run.Role == NightRole.Knight && _input.Has(NightInputAction.Skill) && player.SkillCooldown == 0 &&
-                !player.Air.Height.HasValue && BeginGrapple())
-                return;
-            if (_run.RosterEnabled && _run.Role != NightRole.Knight && _input.Has(NightInputAction.Skill) &&
-                player.SkillCooldown == 0 && BeginRoleSkill())
-                return;
+            if (_input.Has(NightInputAction.Skill) && player.SkillCooldown == 0)
+            {
+                double aim = Aim();
+                bool used = _run.Role == NightRole.Knight
+                    ? !player.Air.Height.HasValue && BeginGrapple()
+                    : _run.RosterEnabled && BeginRoleSkill();
+                if (used)
+                {
+                    FireBoonCast(aim);
+                    return;
+                }
+                if (TryBoonCast(aim))
+                    return;
+            }
 
             if (_run.Phase == NightPhase.Fight)
             {
@@ -261,6 +272,7 @@ namespace NightTrial
             _input.Consume(NightInputAction.Dash);
             _feedback.Play(NightSound.Dash);
             _feedback.Ring(player.Position, 34, 0x9ad6cdff, 2, 12);
+            ApplyBoonDash(angle);
             return true;
         }
 
@@ -509,7 +521,11 @@ namespace NightTrial
             int damage = Round(attack.Damage * NightEquipment.TierPower(action.Weapon.Tier) * scaling *
                 (1 + multiplier / 100.0) * damageScale);
             int poise = attack.Poise + (action.Kind == NightActionKind.Slash ? stats.Step : 0) + (action.Fire ? 20 : 0);
-            HitEnemy(damage, Round(poise * poiseScale), action.Angle, attack.EnemyHitstop, attack.Knockback, stats, heavy, victim: enemy);
+            int finalPoise = Round(poise * poiseScale);
+            if (_run.BoonExpedition && heavy && _run.Boons.HasDuo(2) && enemy.BoonChill > 0)
+                finalPoise += 18;
+            HitEnemy(damage, finalPoise, action.Angle, attack.EnemyHitstop, attack.Knockback, stats, heavy, victim: enemy);
+            ApplyWeaponBoons(enemy, action);
         }
 
         private void ArtStrike(NightPlayer player, ref NightActionState action, double offset)
@@ -549,7 +565,8 @@ namespace NightTrial
                 enemy.Reaction.Left--;
             enemy.StaggerLock = TickDown(enemy.StaggerLock);
             enemy.Frame++;
-            if (StepCrowdControl(enemy))
+            StepBoonStatus(enemy);
+            if (enemy.Hp <= 0 || StepCrowdControl(enemy))
                 return;
             if (enemy.Velocity.X != 0 || enemy.Velocity.Y != 0)
             {
@@ -612,7 +629,8 @@ namespace NightTrial
                     }
                     else if (distance > (enemy.IsMinion ? 62 : 96))
                     {
-                        Move(enemy, NightPoint.Unit(enemy.Facing) * EnemyMoveSpeed(enemy) * (enemy.IsMinion ? 1.16 : 1));
+                        Move(enemy, NightPoint.Unit(enemy.Facing) * EnemyMoveSpeed(enemy) * (enemy.IsMinion ? 1.16 : 1) *
+                            (enemy.BoonChill > 0 ? .60 : 1));
                         enemy.Moving = true;
                     }
                     break;
@@ -832,6 +850,7 @@ namespace NightTrial
             {
                 player.LastPerfect = _run.Frame;
                 AddEnergy(10);
+                ChargeGodGauge(10);
             }
             _feedback.Banner("完美闪避 · 火种 +1", 38);
             _feedback.Burst(player.Position, 32, 0xffe29aff, 15, 1.05);
@@ -862,6 +881,11 @@ namespace NightTrial
                 camp.Attacked = true;
             _run.BestDamage = Math.Max(_run.BestDamage, damage);
             _feedback.Number(enemy, damage.ToString(), heavy ? 0xffcf7fffu : 0xfff0ceffu, heavy);
+            if (charge.HasValue && _run.BoonExpedition && _run.Frame - _run.LastGodCharge >= 22)
+            {
+                _run.LastGodCharge = _run.Frame;
+                ChargeGodGauge(8);
+            }
             if (damageOnly)
                 return;
 

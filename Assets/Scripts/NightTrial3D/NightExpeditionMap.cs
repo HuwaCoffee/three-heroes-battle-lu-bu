@@ -30,6 +30,9 @@ namespace NightTrial.World3D
         private readonly Button _open, _close, _clear, _findCamp, _findElite, _findSupply, _findChest, _findStone, _findShrine, _zoomIn, _zoomOut;
         private readonly Label _direction, _overviewStatus, _stage, _nextCircleLegend, _progress, _overviewProgress;
         private readonly Image _terrainImage;
+        private readonly VisualElement _boonFilters, _legacyLegend;
+        private readonly Button _findBeacon;
+        private readonly Button[] _factionFilters = new Button[NightBoonCatalog.GodCount];
         private readonly List<MapSite> _sites = new();
         private NightRun _run;
         private int _day;
@@ -100,7 +103,16 @@ namespace NightTrial.World3D
             _findChest = RouteButton(sidebar, "expedition-find-chest", "废墟 · 武器", MapTarget.Chest);
             _findStone = RouteButton(sidebar, "expedition-find-stone", "矿道 · 锻造石", MapTarget.Stone);
             _findShrine = RouteButton(sidebar, "expedition-find-shrine", "灯台 · 整备", MapTarget.Shrine);
+            _boonFilters = Group(sidebar, "boon-map-filters");
+            _findBeacon = RouteButton(_boonFilters, "expedition-find-beacon", "信标 · 揭示阵营", MapTarget.Beacon);
+            for (int i = 0; i < _factionFilters.Length; i++)
+            {
+                var god = (NightBoonGod)i;
+                _factionFilters[i] = Button(_boonFilters, $"expedition-find-god-{i}", NightBoonCatalog.GodName(god), () =>
+                    PinDestination(ClosestSite(MapTarget.Camp, god)));
+            }
             var legend = Group(sidebar, "expedition-map-legend");
+            _legacyLegend = legend;
             Label(legend, "legend-village", "◆ 废村");
             Label(legend, "legend-camp", "● 群落");
             Label(legend, "legend-elite", "▲ 精英营");
@@ -111,8 +123,9 @@ namespace NightTrial.World3D
             Label(legend, "legend-treasure", "▰ 宝箱");
             Label(legend, "legend-smith", "◆ 锻造台");
             Label(legend, "legend-stone", "○ 矿道");
-            Label(legend, "legend-current", "━ 安全圈");
-            _nextCircleLegend = Label(legend, "legend-next", "┄ 下一圈");
+            var circles = Group(sidebar, "expedition-map-legend");
+            Label(circles, "legend-current", "━ 安全圈");
+            _nextCircleLegend = Label(circles, "legend-next", "┄ 下一圈");
             Label(sidebar, "expedition-map-terrain", "WASD 移动 · 滚轮缩放");
             var foot = Group(window, "expedition-map-footer");
             _overviewStatus = Label(foot, "expedition-map-status", "");
@@ -196,6 +209,20 @@ namespace NightTrial.World3D
             {
                 _stage.text = shelter ? "最终整备\n归灯所" : $"第 {expedition.Day} 天\n{stage.TrimEnd()}";
                 _overviewProgress.text = expedition.Exploring ? _progress.text : "";
+                bool boons = expedition.UsesBoons;
+                _findCamp.text = boons ? "最近神明据点" : "狩猎 · 经验";
+                _findElite.text = boons ? "精英试炼 · 强赐福" : "精英 · 稀有战利品";
+                _boonFilters.style.display = boons && expedition.Exploring ? DisplayStyle.Flex : DisplayStyle.None;
+                _legacyLegend.style.display = boons ? DisplayStyle.None : DisplayStyle.Flex;
+                var legacy = boons ? DisplayStyle.None : DisplayStyle.Flex;
+                _findSupply.style.display = legacy;
+                _findChest.style.display = legacy;
+                _findStone.style.display = legacy;
+                _findShrine.style.display = legacy;
+                _findBeacon.SetEnabled(HasSite(MapTarget.Beacon));
+                if (boons)
+                    for (int i = 0; i < _factionFilters.Length; i++)
+                        _factionFilters[i].SetEnabled(HasSite(MapTarget.Camp, (NightBoonGod)i));
                 _findCamp.SetEnabled(HasSite(MapTarget.Camp));
                 _findChest.SetEnabled(HasSite(MapTarget.Chest));
                 _findElite.SetEnabled(HasSite(MapTarget.Elite));
@@ -215,6 +242,11 @@ namespace NightTrial.World3D
                 {
                     if (!camp.PresentOn(expedition.Day) || camp.Cleared)
                         continue;
+                    if (expedition.UsesBoons)
+                    {
+                        AddBoonCampSite(expedition, camp);
+                        continue;
+                    }
                     var color = camp.IsElite ? Elite : camp.IsVillage ? Village : Camp;
                     if (expedition.IsOutside(camp.Position))
                         color.a = .48f;
@@ -229,6 +261,17 @@ namespace NightTrial.World3D
             {
                 switch (item.Kind)
                 {
+                    case NightLootKind.Boon when item.BoonReward.IsAvailable(0):
+                        _sites.Add(new(item.Position, $"{NightBoonCatalog.GodName(item.BoonReward.God)} · 待领取", Symbol.Ring,
+                            FactionColor(item.BoonReward.God), item, "到据点现场领取 · 三选一"));
+                        break;
+                    case NightLootKind.Beacon:
+                        _sites.Add(new(item.Position, item.ShrineUsed ? "已点亮信标" : "阵营信标", Symbol.Cross,
+                            item.ShrineUsed ? Safe : Shrine, item, "揭示附近未知据点的神明阵营"));
+                        break;
+                    case NightLootKind.RestFlame:
+                        _sites.Add(new(item.Position, "归灯所火盆", Symbol.Cross, Shrine, item, "恢复生命与药瓶"));
+                        break;
                     case NightLootKind.Shrine:
                         var color = item.ShrineUsed ? new Color(.35f, .60f, .67f) : Shrine;
                         _sites.Add(new(item.Position, item.ShrineUsed ? "已点亮的巡灯台" : "可补给的巡灯台",
@@ -275,8 +318,36 @@ namespace NightTrial.World3D
                 _sites.Add(new(expedition.Gate, "暮潮之门", Symbol.Diamond, Waypoint, expedition));
             if (expedition.ShowsNextCircle)
                 _sites.Add(new(expedition.TargetCenter, "下一安全区", Symbol.Ring, Next, expedition));
-            if (run.Enemy is { Hp: > 0, IsMinion: false } boss)
-                _sites.Add(new(boss.Position, boss.Name, Symbol.Diamond, Camp, boss));
+            if (expedition.Stage is NightExpeditionStage.NightBoss or NightExpeditionStage.FinalBoss)
+                foreach (var boss in run.Enemies)
+                    if (boss.Hp > 0 && !boss.IsMinion)
+                        _sites.Add(new(boss.Position, boss.Name, Symbol.Diamond, Camp, boss));
+        }
+
+        private void AddBoonCampSite(NightExpedition expedition, NightCamp camp)
+        {
+            var color = camp.GodRevealed ? FactionColor(camp.God) : new Color(.68f, .66f, .62f);
+            if (expedition.IsOutside(camp.Position))
+                color.a = .50f;
+            string name = camp.GodRevealed ? $"{NightBoonCatalog.GodName(camp.God)}试炼" : "未知阵营";
+            string reward = camp.GodRevealed ? $"{NightBoonCatalog.Theme(camp.God)} · 赐福三选一" : "靠近据点或点亮信标揭示阵营";
+            if (camp.IsElite)
+            {
+                name += " · 精英";
+                reward += $" · 强度 {camp.Day + 1}";
+            }
+            else
+                reward += $" · 强度 {camp.Day}";
+            int duo = camp.GodRevealed ? _run.Boons.EligibleDuo(camp.God) : 0;
+            if (duo > 0)
+                reward += $" · 可出现{NightBoonCatalog.DuoName(duo)}";
+            _sites.Add(new(camp.Position, name, camp.IsElite ? Symbol.Triangle : Symbol.Diamond, color, camp, reward));
+        }
+
+        private static Color FactionColor(NightBoonGod god)
+        {
+            uint rgba = NightBoonCatalog.GodColor(god);
+            return new Color32((byte)(rgba >> 24), (byte)(rgba >> 16), (byte)(rgba >> 8), (byte)rgba);
         }
 
         private void RefreshPin()
@@ -308,19 +379,17 @@ namespace NightTrial.World3D
         }
 
         private Button RouteButton(VisualElement parent, string name, string title, MapTarget target) =>
-            Button(parent, name, title, () =>
-            {
-                if (ClosestSite(target) is { } site)
-                {
-                    _pin = site;
-                    _message = null;
-                }
-                else
-                    _message = "当前没有可推荐的步行路线";
-                RefreshOverview();
-            });
+            Button(parent, name, title, () => PinDestination(ClosestSite(target)));
 
-        private MapSite? ClosestSite(MapTarget target)
+        private void PinDestination(MapSite? site)
+        {
+            if (site.HasValue)
+                _pin = site;
+            _message = site.HasValue ? null : "当前没有可推荐的步行路线";
+            RefreshOverview();
+        }
+
+        private MapSite? ClosestSite(MapTarget target, NightBoonGod? god = null)
         {
             if (_run?.Expedition is not { } expedition)
                 return null;
@@ -331,7 +400,7 @@ namespace NightTrial.World3D
             double bestDistance = double.PositiveInfinity;
             foreach (var site in _sites)
             {
-                if (!Matches(site, target) || expedition.IsOutside(site.Position))
+                if (!Matches(site, target, god) || expedition.IsOutside(site.Position))
                     continue;
                 double distance = navigator.Measure(player, site.Position);
                 if (distance < bestDistance)
@@ -343,15 +412,15 @@ namespace NightTrial.World3D
             return nearest;
         }
 
-        private bool HasSite(MapTarget target)
+        private bool HasSite(MapTarget target, NightBoonGod? god = null)
         {
             foreach (var site in _sites)
-                if (Matches(site, target) && !_run.Expedition.IsOutside(site.Position))
+                if (Matches(site, target, god) && !_run.Expedition.IsOutside(site.Position))
                     return true;
             return false;
         }
 
-        private bool Matches(MapSite site, MapTarget target) => target switch
+        private bool Matches(MapSite site, MapTarget target, NightBoonGod? god) => target switch
         {
             MapTarget.Elite => site.Source is NightCamp { IsElite: true, IsSealed: false } ||
                 _run.HasGaolKey && site.Source is NightCamp { IsGaol: true },
@@ -359,7 +428,8 @@ namespace NightTrial.World3D
             MapTarget.Chest => site.Source is NightLoot { Kind: NightLootKind.TreasureChest },
             MapTarget.Stone => site.Source is NightLoot { Kind: NightLootKind.StoneChest or NightLootKind.SmithingStone },
             MapTarget.Shrine => site.Source is NightLoot { Kind: NightLootKind.Shrine },
-            _ => site.Source is NightCamp { IsSealed: false }
+            MapTarget.Beacon => site.Source is NightLoot { Kind: NightLootKind.Beacon, ShrineUsed: false },
+            _ => site.Source is NightCamp { IsSealed: false } camp && (!god.HasValue || camp.GodRevealed && camp.God == god)
         };
 
         private NightTerrainRoute Navigator(NightExpedition expedition) =>
@@ -736,7 +806,7 @@ namespace NightTrial.World3D
         }
 
         private enum Symbol { Circle, Square, Diamond, Ring, Triangle, Cross, Chest }
-        private enum MapTarget { Camp, Elite, Supply, Chest, Stone, Shrine }
+        private enum MapTarget { Camp, Elite, Supply, Chest, Stone, Shrine, Beacon }
         private readonly struct MapSite
         {
             internal readonly NightPoint Position;

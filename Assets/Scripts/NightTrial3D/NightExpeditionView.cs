@@ -17,6 +17,8 @@ namespace NightTrial.World3D
 #endif
         private NightRun _run;
         private bool _atShelter;
+        private int _visibleDay;
+        private readonly Material[] _factionMaterials = new Material[NightBoonCatalog.GodCount];
         private Transform _gaolSeal;
         private GameObject _settlements;
         private Material _stone, _roof, _iron, _ember, _ore;
@@ -72,7 +74,8 @@ namespace NightTrial.World3D
         {
             var expedition = run.Expedition;
             bool atShelter = expedition?.Stage == NightExpeditionStage.FinalGate;
-            if (_run != run || _atShelter != atShelter)
+            int visibleDay = expedition?.UsesBoons == true ? expedition.Day : 0;
+            if (_run != run || _atShelter != atShelter || _visibleDay != visibleDay)
             {
                 Destroy(_settlements);
                 _settlements = null;
@@ -82,6 +85,7 @@ namespace NightTrial.World3D
                 _gaolSeal = null;
                 _run = run;
                 _atShelter = atShelter;
+                _visibleDay = visibleDay;
                 if (expedition != null)
                     BuildLocations(expedition);
             }
@@ -148,7 +152,7 @@ namespace NightTrial.World3D
 
         private void BuildLocations(NightExpedition expedition)
         {
-            _settlements = new GameObject("出征废村");
+            _settlements = new GameObject(expedition.UsesBoons ? "阵营据点" : "出征废村");
             _settlements.transform.SetParent(_parent, false);
             var shader = Shader.Find("Universal Render Pipeline/Lit");
             if (!shader)
@@ -172,6 +176,13 @@ namespace NightTrial.World3D
 
             if (expedition.Stage == NightExpeditionStage.FinalBoss)
                 return;
+            if (expedition.UsesBoons)
+            {
+                foreach (var camp in expedition.Camps)
+                    if (camp.Day == expedition.Day)
+                        BuildBoonTrial(camp, shader);
+                return;
+            }
             if (expedition.Gaol is { } gaol)
                 BuildGaol(gaol.Position);
             foreach (var camp in expedition.Camps)
@@ -181,6 +192,27 @@ namespace NightTrial.World3D
                 BuildShelter(camp.Position + new NightPoint(-121, -89), -18);
                 BuildShelter(camp.Position + new NightPoint(132, 84), 24);
             }
+        }
+
+        private void BuildBoonTrial(NightCamp camp, Shader shader)
+        {
+            uint rgba = NightBoonCatalog.GodColor(camp.God);
+            var color = new Color32((byte)(rgba >> 24), (byte)(rgba >> 16), (byte)(rgba >> 8), (byte)rgba);
+            var emblem = _factionMaterials[(int)camp.God];
+            if (!emblem)
+            {
+                emblem = new Material(shader) { color = color };
+                emblem.EnableKeyword("_EMISSION");
+                emblem.SetColor("_EmissionColor", (Color)color * .32f);
+                _factionMaterials[(int)camp.God] = emblem;
+            }
+            var root = new GameObject("神明试炼祭坛").transform;
+            root.SetParent(_settlements.transform, false);
+            root.position = _terrain.LogicToWorld(camp.Position);
+            float width = camp.IsElite ? 2f : 1.45f;
+            LandmarkBlock(root, "祭坛石基", new Vector3(0, .12f, 0), new Vector3(width, .24f, width), _stone);
+            LandmarkBlock(root, "阵营立柱", new Vector3(0, .68f, .45f), new Vector3(.26f, 1.15f, .26f), _iron);
+            LandmarkBlock(root, "阵营徽记", new Vector3(0, 1.26f, .45f), new Vector3(.57f, .36f, .22f), emblem);
         }
 
         private void BuildGaol(NightPoint position)
@@ -383,6 +415,8 @@ namespace NightTrial.World3D
 
         public void Dispose()
         {
+            foreach (var material in _factionMaterials)
+                Destroy(material);
             Map.Dispose();
             _panel.RemoveFromHierarchy();
             _enemyMeter.RemoveFromHierarchy();

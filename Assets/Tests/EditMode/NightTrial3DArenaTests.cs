@@ -19,6 +19,138 @@ public sealed class NightTrial3DArenaTests
 
 
     [Test]
+    public void BoonExpeditionDiscoversFactionsClaimsAtTheSiteAndCarriesBuildAcrossBothNights()
+    {
+        StartTrial((_, _) => 4f, role: NightRole.Knight);
+        _trial.BeginBoonExpedition(Seed);
+        var expedition = Run.Expedition;
+        var today = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Where(expedition.Camps, camp => camp.Day == 1));
+        Assert.That(today, Has.Length.EqualTo(9));
+        Assert.That(System.Linq.Enumerable.Count(today, camp => camp.GodRevealed), Is.InRange(1, 8));
+
+        var beacon = System.Linq.Enumerable.First(Run.Loot, loot => loot.Kind == NightLootKind.Beacon);
+        var scout = System.Linq.Enumerable.First(today, camp => !camp.GodRevealed);
+        SetExpeditionPosition(beacon.Position);
+        _trial.Interact();
+        Assert.That(beacon.ShrineUsed, Is.True);
+        if (!scout.GodRevealed)
+        {
+            SetExpeditionPosition(scout.Position);
+            _trial.Step();
+            Assert.That(scout.GodRevealed, Is.True);
+        }
+
+        SetExpeditionPosition(scout.Position);
+        _trial.Step();
+        foreach (var enemy in scout.Enemies)
+            enemy.Hp = 0;
+        _trial.Step();
+        Assert.That(scout.Cleared, Is.True);
+        Assert.That(Run.Experience, Is.Zero);
+        Assert.That(Run.Level, Is.EqualTo(1));
+        SetExpeditionPosition(scout.Position);
+        _trial.Interact();
+        Assert.That(_trial.MenuKind, Is.EqualTo(NightMenuKind.Boon));
+        var choices = _trial.Menu.BoonChoices;
+        Assert.That(choices, Has.Length.EqualTo(3));
+        _trial.MenuAction(NightMenuAction.Back);
+        _trial.Interact();
+        Assert.That(_trial.Menu.BoonChoices, Is.SameAs(choices));
+        _trial.MenuAction(NightMenuAction.Option, 0);
+        Assert.That(Run.Boons[choices[0].Slot]?.God, Is.EqualTo(scout.God));
+        _trial.Interact();
+        Assert.That(_trial.MenuKind, Is.EqualTo(NightMenuKind.None));
+
+        AdvanceToNight(expedition);
+        Assert.That(expedition.DaySecondsElapsed, Is.EqualTo(840));
+        Run.Enemy.Hp = 0;
+        _trial.Step();
+        Assert.That(expedition.Day, Is.EqualTo(2));
+        Assert.That(Run.Boons[choices[0].Slot]?.God, Is.EqualTo(scout.God));
+        AdvanceToNight(expedition);
+        Assert.That(Run.Enemies, Has.Count.EqualTo(2));
+        Run.Enemies[0].Hp = 0;
+        _trial.Step();
+        Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.NightBoss));
+        Run.Enemies[1].Hp = 0;
+        _trial.Step();
+        Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.FinalGate));
+        Assert.That(System.Linq.Enumerable.Any(Run.Loot, loot => loot.Kind == NightLootKind.Merchant), Is.False);
+        SetExpeditionPosition(expedition.Gate);
+        _trial.Interact();
+        Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.FinalBoss));
+        Run.Enemy.Hp = 0;
+        _trial.Step();
+        Assert.That(Run.Phase, Is.EqualTo(NightPhase.Won));
+
+        _trial.BeginBoonExpedition(Seed);
+        Assert.That(Run.Boons.Revision, Is.Zero);
+    }
+
+    [Test]
+    public void GodCallUsesItsOwnGaugeAndConsumesAFullGaugeForTheStrongerHit()
+    {
+        StartTrial((_, _) => 4f, role: NightRole.Knight);
+        _trial.BeginBoonExpedition(Seed);
+        var camp = System.Linq.Enumerable.First(Run.Expedition.Camps);
+        var enemy = camp.Enemies[0];
+        SetExpeditionPosition(enemy.Position + new NightPoint(48, 0));
+        _trial.Step();
+        Run.GodGauge = NightRun.MaxGodGauge;
+        Run.Player.Energy = 47;
+        int initialHp = enemy.Hp;
+        _trial.PushAction(NightInputAction.GodCall);
+        _trial.Step();
+        Assert.That(enemy.Hp, Is.EqualTo(initialHp), "A Call must be obtained before it can be used.");
+
+        Run.Boons.Take(new NightBoon(NightBoonGod.Tide, NightBoonSlot.Call, 1));
+        _trial.PushAction(NightInputAction.GodCall);
+        _trial.Step();
+        Assert.That(enemy.Hp, Is.Zero);
+        Assert.That(Run.GodGauge, Is.Zero);
+        Assert.That(Run.Player.Energy, Is.EqualTo(47));
+    }
+
+    [Test]
+    public void BoonRewardRequiresEachPlayerToVisitAndCanOnlyBeClaimedOncePerPlayer()
+    {
+        var loadouts = new[] { new NightBoonLoadout(), new NightBoonLoadout(), new NightBoonLoadout() };
+        var position = new NightPoint(175, 83);
+        var reward = new NightBoonReward(NightBoonGod.Ember, position, 2, Seed);
+        Assert.That(reward.Open(1, default, loadouts[1]), Is.Empty);
+        Assert.That(reward.TryClaim(0, position, 0, loadouts[0]), Is.True);
+        Assert.That(reward.TryClaim(0, position, 1, loadouts[0]), Is.False);
+        Assert.That(reward.TryClaim(1, default, 0, loadouts[1]), Is.False);
+        Assert.That(reward.TryClaim(1, position, 1, loadouts[1]), Is.True);
+        Assert.That(reward.TryClaim(2, position, 2, loadouts[2]), Is.True);
+        Assert.That(loadouts[0].Revision, Is.EqualTo(1));
+        Assert.That(loadouts[1].Revision, Is.EqualTo(1));
+        Assert.That(loadouts[2].Revision, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void SameSlotReplacesAndDuoRequiresBothPrerequisitesOnOneLoadout()
+    {
+        var first = new NightBoonLoadout();
+        var second = new NightBoonLoadout();
+        first.Take(new NightBoon(NightBoonGod.Thunder, NightBoonSlot.Attack, 1));
+        second.Take(new NightBoon(NightBoonGod.Wind, NightBoonSlot.Dash, 1));
+        Assert.That(first.EligibleDuo(NightBoonGod.Thunder), Is.Zero);
+        Assert.That(second.EligibleDuo(NightBoonGod.Wind), Is.Zero);
+
+        first.Take(new NightBoon(NightBoonGod.Wind, NightBoonSlot.Dash, 2));
+        Assert.That(first.EligibleDuo(NightBoonGod.Thunder), Is.EqualTo(1));
+        Assert.That(first.HasDuo(1), Is.False);
+        var reward = new NightBoonReward(NightBoonGod.Thunder, default, 3, Seed);
+        Assert.That(reward.Open(0, default, first)[2].Duo, Is.EqualTo(1));
+        Assert.That(reward.TryClaim(0, default, 2, first), Is.True);
+        Assert.That(first.HasDuo(1), Is.True);
+        first.Take(new NightBoon(NightBoonGod.Frost, NightBoonSlot.Attack, 3));
+        Assert.That(first[NightBoonSlot.Attack]?.God, Is.EqualTo(NightBoonGod.Frost));
+        Assert.That(first[NightBoonSlot.Dash]?.God, Is.EqualTo(NightBoonGod.Wind));
+    }
+
+    [Test]
     public void ExpeditionClearsAVillageLevelsAtItsShrineAndReachesTheFinalBoss()
     {
         StartTrial((_, _) => 4f, role: NightRole.Knight);

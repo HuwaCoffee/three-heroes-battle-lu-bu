@@ -9,7 +9,7 @@ namespace NightTrial
     {
         private static readonly Key[] Keys =
         {
-            Key.W, Key.A, Key.S, Key.D, Key.F, Key.E, Key.R, Key.Q, Key.Digit1, Key.Space, Key.LeftShift,
+            Key.W, Key.A, Key.S, Key.D, Key.F, Key.E, Key.R, Key.T, Key.Q, Key.Digit1, Key.Space, Key.LeftShift,
             Key.Enter, Key.Escape, Key.UpArrow, Key.DownArrow, Key.LeftArrow, Key.RightArrow
         };
 
@@ -165,6 +165,11 @@ namespace NightTrial
             }
 
             bool modifier = pad.buttonNorth.isPressed;
+            if (_trial.State.BoonExpedition && modifier && pad.rightShoulder.wasPressedThisFrame)
+            {
+                _interactOnRelease = false;
+                _attack(NightInputAction.GodCall);
+            }
             if (pad.buttonNorth.wasPressedThisFrame)
                 _interactOnRelease = true;
             if (pad.leftTrigger.wasPressedThisFrame)
@@ -275,6 +280,7 @@ namespace NightTrial
                 case Key.Space: _attack(NightInputAction.Dash); break;
                 case Key.E: _attack(NightInputAction.Skill); break;
                 case Key.R: _attack(NightInputAction.Art); break;
+                case Key.T: _attack(NightInputAction.GodCall); break;
                 case Key.Q: _attack(NightInputAction.Parry); break;
                 case Key.Digit1: _attack(NightInputAction.Drink); break;
                 case Key.F: _control(NightControl.Interact); break;
@@ -283,7 +289,7 @@ namespace NightTrial
         }
 
         internal static bool IsGameKey(KeyCode key) => key is KeyCode.W or KeyCode.A or KeyCode.S or KeyCode.D
-            or KeyCode.E or KeyCode.F or KeyCode.R or KeyCode.Q or KeyCode.Alpha1 or KeyCode.LeftShift
+            or KeyCode.E or KeyCode.F or KeyCode.R or KeyCode.T or KeyCode.Q or KeyCode.Alpha1 or KeyCode.LeftShift
             or KeyCode.Space or KeyCode.Return or KeyCode.Escape
             or KeyCode.UpArrow or KeyCode.DownArrow or KeyCode.LeftArrow or KeyCode.RightArrow;
 

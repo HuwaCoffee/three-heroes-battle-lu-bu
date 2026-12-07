@@ -5,7 +5,7 @@ using static NightTrial.NightGeometry;
 
 namespace NightTrial
 {
-    public enum NightMenuKind { None, Reward, Trait, Pick, Bag, Discard, Result, Pause, Settings, EndRun, Smithing, LevelUp, Shop }
+    public enum NightMenuKind { None, Reward, Trait, Pick, Bag, Discard, Result, Pause, Settings, EndRun, Smithing, LevelUp, Shop, Boon }
     public enum NightMenuAction
     {
         Back, Option, Target, ToggleEquip, ConfirmWeapon, ConfirmTrait, BagSlot, Equip, Move, Discard,
@@ -92,7 +92,7 @@ namespace NightTrial
         {
             uint value = NewSeed();
             if (_expeditionByDefault)
-                BeginExpedition(value);
+                BeginBoonExpedition(value);
             else
                 BeginRun(value);
         }
@@ -145,7 +145,7 @@ namespace NightTrial
                 return;
             if (_menu != null)
             {
-                if (State.Expedition?.Exploring == true && _menu.Kind is NightMenuKind.Reward or NightMenuKind.Trait or
+                if (State.Expedition?.Exploring == true && _menu.Kind is NightMenuKind.Boon or NightMenuKind.Reward or NightMenuKind.Trait or
                     NightMenuKind.Pick or NightMenuKind.Bag or NightMenuKind.Discard or NightMenuKind.Smithing or NightMenuKind.LevelUp)
                 {
                     AdvanceExpedition();
@@ -355,6 +355,8 @@ namespace NightTrial
             double closestDistance = pickupReach;
             foreach (var item in State.Loot)
             {
+                if (item.BoonReward is { } reward && !reward.IsAvailable(LocalBoonPlayer))
+                    continue;
                 if (item.ChestOpened || !atRest && item.Kind is not (NightLootKind.TreasureChest or
                     NightLootKind.StoneChest or NightLootKind.SmithingStone or NightLootKind.Supply or NightLootKind.Medicine or
                     NightLootKind.Weapon))
@@ -410,6 +412,15 @@ namespace NightTrial
 
             switch (item.Kind)
             {
+                case NightLootKind.Boon:
+                    OpenBoonReward(item);
+                    break;
+                case NightLootKind.Beacon:
+                    RevealBeacon(item);
+                    break;
+                case NightLootKind.RestFlame:
+                    RestAtFlame(item);
+                    break;
                 case NightLootKind.Orb:
                     OpenMenu(new NightMenu(NightMenuKind.Reward) { Source = item });
                     break;
@@ -480,6 +491,8 @@ namespace NightTrial
 
         public void CycleWeapon(int group)
         {
+            if (State.BoonExpedition)
+                return;
             if ((uint)group > 1 || !InPlay || _menu != null || HelpOpen || State.Player.ActionKind != NightActionKind.None)
                 return;
 
@@ -593,6 +606,8 @@ namespace NightTrial
 
         public void MoveBagWeapon(int from, int to)
         {
+            if (State.BoonExpedition)
+                return;
             if (_menu?.Kind != NightMenuKind.Bag || !ValidSlot(from) || !ValidSlot(to) || State.Slots[from] == null)
                 return;
 
@@ -679,6 +694,9 @@ namespace NightTrial
 
             switch (action)
             {
+                case NightMenuAction.Option when menu.Kind == NightMenuKind.Boon:
+                    ClaimBoon(menu, slot);
+                    break;
                 case NightMenuAction.Back:
                     Back(menu);
                     break;
@@ -835,6 +853,7 @@ namespace NightTrial
         internal NightMenuAction Focus;
         internal int FocusSlot, Slot = -1;
         internal NightLoot Source;
+        internal NightBoon[] BoonChoices;
         internal NightWeapon Weapon, Old;
         internal bool Moving, Equip, StatusPage;
         internal NightTrait Trait;

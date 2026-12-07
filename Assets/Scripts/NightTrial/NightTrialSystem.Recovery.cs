@@ -23,8 +23,8 @@ namespace NightTrial
             if (expedition.Exploring)
             {
                 ResolveFieldCamps();
-                int lostExperience = run.Experience;
-                if (run.Level > 1)
+                int lostExperience = run.BoonExpedition ? 0 : run.Experience;
+                if (!run.BoonExpedition && run.Level > 1)
                 {
                     run.Level--;
                     lostExperience += expedition.ExperienceToNextLevel(run.Level);
@@ -56,7 +56,7 @@ namespace NightTrial
                 run.Phase = NightPhase.Rest;
                 var checkpoint = FindSafeCheckpoint(expedition);
                 RecoverPlayer(checkpoint);
-                Feedback.Banner(lostExperience > 0 ? "重燃 · 可前往标记回收经验" : "重燃 · 返回巡灯台", 145);
+                Feedback.Banner(lostExperience > 0 ? "重燃 · 可前往标记回收经验" : run.BoonExpedition ? "重燃 · 已回到安全处" : "重燃 · 返回巡灯台", 145);
                 return;
             }
 

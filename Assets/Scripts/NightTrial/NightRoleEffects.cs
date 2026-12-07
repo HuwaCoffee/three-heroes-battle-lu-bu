@@ -65,5 +65,6 @@ namespace NightTrial
         internal NightAttackSpec Spec;
         internal NightElement Element;
         internal int CompanionDamage;
+        internal NightBoon? CastBoon;
     }
 }

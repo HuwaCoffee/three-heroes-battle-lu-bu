@@ -37,6 +37,11 @@ namespace NightTrial
         private NightOffhand _offhand;
         private bool _lastStandUsed, _weakened;
 
+        private readonly VisualElement _boonStrip, _levelBadge, _weaponShortcuts, _helpWeaponSwitch, _helpGodCall;
+        private readonly Label[] _boonSlots = new Label[NightBoonCatalog.SlotCount];
+        private readonly Label _godGauge;
+        private int _boonRevision = -1;
+
         internal NightHud(VisualElement root, NightTrialSystem trial, NightTrialPresentation assets)
         {
             _trial = trial;
@@ -66,6 +71,21 @@ namespace NightTrial
             _wallet = root.Q("expedition-wallet");
             _experience = root.Q<Label>("expedition-experience");
             _levelReady = root.Q("level-ready");
+            _levelBadge = root.Q("level-badge");
+            _weaponShortcuts = root.Q("weapon-shortcuts");
+            _helpWeaponSwitch = root.Q("help-weapon-switch");
+            _helpGodCall = root.Q("help-god-call");
+            _boonStrip = new VisualElement { name = "boon-loadout", pickingMode = PickingMode.Ignore };
+            _boonStrip.AddToClassList("boon-loadout");
+            for (int i = 0; i < _boonSlots.Length; i++)
+            {
+                _boonSlots[i] = new Label();
+                _boonStrip.Add(_boonSlots[i]);
+            }
+            _godGauge = new Label { name = "god-gauge" };
+            _godGauge.AddToClassList("god-gauge");
+            _boonStrip.Add(_godGauge);
+            root.Q("player-hud").Add(_boonStrip);
             _skill = new AbilityOrb(root.Q("skill-orb"), 0x8fc5ceff);
             _art = new AbilityOrb(root.Q("art-orb"), 0xeeb86eff);
             _bossHealth = root.Q("boss-fill");
@@ -109,12 +129,35 @@ namespace NightTrial
                 Show(_pause, fight || rest);
                 Show(_bag, rest);
                 Show(_next, run.Expedition == null && rest && run.Claimed);
-                Show(_wallet, run.Expedition != null && (rest || fight));
+                Show(_wallet, run.Expedition != null && !run.BoonExpedition && (rest || fight));
+                Show(_levelBadge, !run.BoonExpedition);
+                Show(_weaponShortcuts, !run.BoonExpedition);
+                Show(_helpWeaponSwitch, !run.BoonExpedition);
+                Show(_helpGodCall, run.BoonExpedition);
+                Show(_boonStrip, run.BoonExpedition && (rest || fight));
+                if (_bag is Button bagButton)
+                    bagButton.text = run.BoonExpedition ? "本局赐福" : "装备 / 状态";
                 Show(_dashState, run.Expedition == null);
                 _phase = run.Phase;
                 _claimed = run.Claimed;
             }
             _currentRun = run;
+            if (run.BoonExpedition)
+            {
+                if (reset || _boonRevision != run.Boons.Revision)
+                {
+                    _boonRevision = run.Boons.Revision;
+                    for (int i = 0; i < _boonSlots.Length; i++)
+                    {
+                        var slot = (NightBoonSlot)i;
+                        _boonSlots[i].text = run.Boons[slot] is { } boon
+                            ? $"{NightBoonCatalog.SlotName(slot)}  {NightBoonCatalog.GodName(boon.God)}"
+                            : $"{NightBoonCatalog.SlotName(slot)}  —";
+                    }
+                }
+                SetMessage(_godGauge, run.Boons[NightBoonSlot.Call].HasValue
+                    ? $"T · 神力 {run.GodGauge}/100" : "神明援助 · 待获得");
+            }
             bool bossVisible = fight && enemy is { Hp: > 0 } && (run.Expedition == null || !enemy.IsMinion);
             Show(_boss, bossVisible);
             if (run.Expedition is { } expedition)
@@ -256,7 +299,7 @@ namespace NightTrial
                 _heldWeapon = weapon;
                 SetTier(_heldTier, weapon.Tier);
                 _heldTier.style.backgroundImage = _assets.WeaponIcon(weapon.Kind);
-                _heldName.text = weapon.Name + " · " + NightEquipment.TierName(weapon.Tier);
+                _heldName.text = run.BoonExpedition ? weapon.Name : weapon.Name + " · " + NightEquipment.TierName(weapon.Tier);
             }
             for (int i = 0; i < _slots.Length; i++)
             {
@@ -280,6 +323,9 @@ namespace NightTrial
         {
             _nearbyLabel.text = item.Kind switch
             {
+                NightLootKind.Boon => $"{NightBoonCatalog.GodName(item.BoonReward.God)}的赐福",
+                NightLootKind.Beacon => item.ShrineUsed ? "已点亮的信标" : "阵营信标",
+                NightLootKind.RestFlame => "归灯所火盆",
                 NightLootKind.Orb => NightEquipment.TierName(item.Tier) + "色奖励球",
                 NightLootKind.Weapon => NightEquipment.TierName(item.Tier) + "色" + item.Weapon.Name,
                 NightLootKind.Medicine => "恢复药品",
@@ -299,6 +345,9 @@ namespace NightTrial
                 NightLootKind.Weapon => $"基础伤害 ×{NightEquipment.TierPower(item.Tier):F2}\n" +
                     (_trial.RosterEnabled ? $"角色补正 ×{_trial.State.Attributes.WeaponPower(item.Weapon.Kind):F2}\n" : "") +
                     NightEquipment.DescribeAffixes(item.Weapon),
+                NightLootKind.Boon => "在此选择一项赐福",
+                NightLootKind.Beacon => item.ShrineUsed ? "附近阵营已揭示" : "揭示附近据点的神明阵营",
+                NightLootKind.RestFlame => item.ShrineUsed ? "已完成补给" : "回复生命、精力、魔力与药瓶",
                 NightLootKind.Medicine => "使用后恢复 35% 最大生命",
                 NightLootKind.LostExperience => $"可回收 {item.ExperienceAmount:N0}",
                 NightLootKind.Supply => "增加本局药瓶上限，同时补一瓶",
@@ -315,6 +364,9 @@ namespace NightTrial
             SetMessage(_nearbyDetail, details.TrimEnd());
             _nearbyAction.text = item.Kind switch
             {
+                NightLootKind.Boon => "F  选择赐福",
+                NightLootKind.Beacon => "F  点亮信标",
+                NightLootKind.RestFlame => "F  休整",
                 NightLootKind.Orb => "F  查看奖励",
                 NightLootKind.Gate => "F  迎战",
                 NightLootKind.Shrine => "F  整备 / 升级",

@@ -47,6 +47,10 @@ public class NightResourceSceneSmoke
             Assert.That(trial.State.Role, Is.EqualTo(NightRole.Knight));
             Assert.That(trial.State.Expedition.Target, Is.EqualTo(NightTarget.IronGatekeeper));
             Assert.That(trial.State.Player.Hp, Is.EqualTo(112));
+            Assert.That(trial.State.BoonExpedition, Is.True);
+            Assert.That(trial.State.Expedition.Camps.Count, Is.GreaterThan(1));
+            var ui = Object.FindFirstObjectByType<UIDocument>().rootVisualElement;
+            Assert.That(ui.Q("boon-loadout").resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
 
             var expedition = trial.State.Expedition;
             var stage = typeof(NightExpedition).GetProperty(nameof(NightExpedition.Stage));
@@ -142,22 +146,23 @@ public class NightResourceSceneSmoke
             ClickButton(root.Q<Button>("debug-toggle"));
             yield return null;
 
-            ClickButton(root.Q<Button>("debug-max-level"));
-            Assert.That(run.Level, Is.EqualTo(NightExpedition.MaxLevel));
-            ClickButton(root.Q<Button>("debug-experience"));
-            Assert.That(run.Experience, Is.EqualTo(500));
+            Assert.That(run.BoonExpedition, Is.True);
+            Assert.That(root.Q<Button>("debug-max-level").resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+            Assert.That(root.Q<Button>("debug-experience").resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+            Assert.That(run.Level, Is.EqualTo(1));
+            Assert.That(run.Experience, Is.Zero);
             var scroll = overlay.Q<ScrollView>(className: "debug-body");
             var defeat = root.Q<Button>("debug-defeat");
             scroll.ScrollTo(defeat);
             yield return null;
             ClickButton(defeat);
-            Assert.That(run.Level, Is.EqualTo(NightExpedition.MaxLevel - 1));
-            Assert.That(System.Linq.Enumerable.Any(run.Loot, item => item.Kind == NightLootKind.LostExperience), Is.True);
+            Assert.That(run.Level, Is.EqualTo(1));
+            Assert.That(System.Linq.Enumerable.Any(run.Loot, item => item.Kind == NightLootKind.LostExperience), Is.False);
             var reward = root.Q<Button>("debug-reward");
             scroll.ScrollTo(reward);
             yield return null;
             ClickButton(reward);
-            Assert.That(System.Linq.Enumerable.Any(run.Loot, item => item.Kind == NightLootKind.Orb), Is.True);
+            Assert.That(System.Linq.Enumerable.Any(run.Loot, item => item.Kind == NightLootKind.Boon), Is.True);
 
             var firstNight = root.Q<Button>("debug-night-one");
             scroll.ScrollTo(firstNight);
@@ -170,6 +175,9 @@ public class NightResourceSceneSmoke
             Assert.That(expedition.Day, Is.EqualTo(2));
             ClickButton(root.Q<Button>("debug-night-two"));
             Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.NightBoss));
+            yield return null;
+            Assert.That(Object.FindObjectsByType<NightEnemyController>(FindObjectsInactive.Exclude,
+                FindObjectsSortMode.None), Has.Length.EqualTo(2));
             ClickButton(root.Q<Button>("debug-clear"));
             Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.FinalGate));
             ClickButton(root.Q<Button>("debug-final"));
@@ -424,7 +432,7 @@ public class NightResourceSceneSmoke
         Assert.That(trial.State.Phase, Is.EqualTo(NightPhase.Rest));
         Assert.That(root.Q("expedition-panel").resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
         Assert.That(root.Q("expedition-map").resolvedStyle.height, Is.GreaterThan(30f));
-        Assert.That(GameObject.Find("废村棚屋"), Is.Not.Null);
+        Assert.That(GameObject.Find("神明试炼祭坛"), Is.Not.Null);
 
         var firstCamp = expedition.Camps[0];
         var enemyView = GameObject.Find("营地敌人 1");
@@ -432,11 +440,17 @@ public class NightResourceSceneSmoke
         Assert.That(trial.State.Enemies, Is.Empty);
         Assert.That(firstCamp.Enemies[0].Mode, Is.EqualTo(NightEnemyMode.Guard));
         Vector3 post = enemyView.transform.position;
-        var wallet = root.Q("expedition-wallet");
-        var balance = root.Q<Label>("expedition-experience");
-        Assert.That(wallet.ClassListContains("hidden"), Is.False);
-        Assert.That(balance.text, Is.EqualTo("0"));
+        Assert.That(root.Q("expedition-wallet").ClassListContains("hidden"), Is.True);
+        Assert.That(trial.State.Experience, Is.Zero);
         Assert.That(root.Q("dash-state").ClassListContains("hidden"), Is.True);
+        ClickButton(root.Q<Button>("expedition-map-toggle"));
+        yield return null;
+        Assert.That(root.Q("expedition-map-overlay").resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+        Assert.That(root.Q<Button>("expedition-find-god-0"), Is.Not.Null);
+        Assert.That(root.Q<Button>("expedition-find-beacon").enabledSelf, Is.True);
+        Assert.That(root.Q<Button>("expedition-find-chest").resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+        ClickButton(root.Q<Button>("expedition-map-toggle"));
+        yield return null;
 
         var position = typeof(NightActor).GetProperty(nameof(NightActor.Position));
         position.SetValue(trial.State.Player, firstCamp.Position);
@@ -452,27 +466,23 @@ public class NightResourceSceneSmoke
         hp.SetValue(firstCamp.Enemies[0], 0);
         trial.Step();
         yield return null;
-        Assert.That(balance.text, Is.EqualTo("42"));
-        Assert.That(root.Q("level-ready").ClassListContains("hidden"), Is.True);
+        Assert.That(trial.State.Experience, Is.Zero);
         for (int i = 1; i < firstCamp.Enemies.Count; i++)
             hp.SetValue(firstCamp.Enemies[i], 0);
         trial.Step();
         yield return null;
-        Assert.That(balance.text, Is.EqualTo("126"));
-        Assert.That(root.Q("level-ready").ClassListContains("hidden"), Is.False);
-        Assert.That(root.Q<Label>("nearby-detail").text, Does.Contain("花费 100").And.Contain("持有 126"));
+        Assert.That(trial.State.Experience, Is.Zero);
+        Assert.That(root.Q<Label>("nearby-detail").text, Does.Contain("选择一项赐福"));
 
         trial.Interact();
         yield return null;
-        Assert.That(balance.text, Is.EqualTo("126"));
-        ClickButton(root.Q<Button>("confirm-level"));
+        Assert.That(trial.MenuKind, Is.EqualTo(NightMenuKind.Boon));
+        Assert.That(root.Q<Button>("boon-choice-2"), Is.Not.Null);
+        ClickButton(root.Q<Button>("boon-choice-0"));
         yield return null;
-        trial.MenuAction(NightMenuAction.Back);
-        yield return null;
-        Assert.That(root.Q<Label>("player-level").text, Is.EqualTo("2"));
-        Assert.That(balance.text, Is.EqualTo("26"));
-        Assert.That(root.Q("level-ready").ClassListContains("hidden"), Is.True);
-        Assert.That(root.Q("dash-state").ClassListContains("hidden"), Is.True);
+        Assert.That(trial.State.Boons.Revision, Is.EqualTo(1));
+        Assert.That(trial.State.Level, Is.EqualTo(1));
+        Assert.That(trial.MenuKind, Is.EqualTo(NightMenuKind.None));
         yield return new ExitPlayMode();
     }
     [UnityTest]
