@@ -1,0 +1,1284 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Obstacles>
+	<Obstacle
+		 Name="HealthFountain"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HealthFountainFull"
+			 ClearPoints="true" Scale="0.35"
+			>
+			<Interact
+				 AirborneMaxZ="9999"
+				 Distance="300"
+				 DistanceZ="120"
+				 MaxZ="9999"
+				 OffsetX="-30"
+				 OffsetY="30"
+				 UsedFrontFx="Heal"
+				 />
+			<Offset X="0" Y="-461" />
+			<Point X="99" Y="784" />
+			<Point X="899" Y="357" />
+			<Point X="-342" Y="-264" />
+			<Point X="-1160" Y="150" />
+			<Using Name="HealthFountainEmpty" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="GiftRack"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Shelf_03"
+			 Grip="999999"
+			 Tallness="1345"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Interact
+				 Distance="220"
+				 />
+			<Offset X="0" Y="-702" />
+			<Point X="-616" Y="86" />
+			<Point X="-172" Y="299" />
+			<Point X="657" Y="-110" />
+			<Point X="220" Y="-333" />
+			<Using Name="GiftRackGlean" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="BaseLoot"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		 MaxMagnetismZ="132"
+		>
+		<Thing
+			 AmbientSound="/Leftovers/Object Ambiences/ChimesAmbientLoop_StarMap"
+			 AttachedAnim="LootShadowStatic"
+			 BounceMultiplier="1E-05"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="PowerUp01"
+			 Gravity="1500"
+			 Grip="2500"
+			 ImmuneToForce="true"
+			 OcclusionOutlineBlue="0.71"
+			 OcclusionOutlineFadeSpeed="0.1"
+			 OcclusionOutlineGreen="1"
+			 OcclusionOutlineOpacity="1"
+			 OcclusionOutlineRed="0.29"
+			 OcclusionOutlineThickness="1"
+			 OcclusionOutlineThreshold="0.5"
+			 OffsetZ="130"
+			 OnTouchdownFxAnim="BallDropPuff"
+			 ClearPoints="true">
+			<Interact
+				 Distance="140"
+				 MaxZ="230"
+				 ShowInfo="false"
+				 />
+			<Point X="0" Y="24" />
+			<Point X="48" Y="0" />
+			<Point X="0" Y="-24" />
+			<Point X="-48" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="BaseBoon"
+		 InheritFrom="BaseLoot"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 />
+		<Thing
+			 AttachedAnim="LootShadowBoon"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="BoonOrbBack"
+			 ClearPoints="true" Tallness="62"
+			 SortBoundsScale="10"
+			 UseBoundsForSortDrawArea="true"
+			>
+			<Point X="0" Y="55" />
+			<Point X="46" Y="32" />
+			<Point X="0" Y="8" />
+			<Point X="-46" Y="32" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HadesUpgrade"
+		 InheritFrom="BaseBoon"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="ZeusUpgrade"
+		 InheritFrom="BaseBoon"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="BoonOrbZeusBack"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="PoseidonUpgrade"
+		 InheritFrom="BaseBoon"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="BoonOrbPoseidonBack"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="ArtemisUpgrade"
+		 InheritFrom="BaseBoon"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="BoonOrbArtemisBack"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="DionysusUpgrade"
+		 InheritFrom="BaseBoon"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="BoonOrbDionysusBack"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="AphroditeUpgrade"
+		 InheritFrom="BaseBoon"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="BoonOrbAphroditeBack"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="AresUpgrade"
+		 InheritFrom="BaseBoon"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="BoonOrbAresBack"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="AthenaUpgrade"
+		 InheritFrom="BaseBoon"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="BoonOrbAthenaBack"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="HermesUpgrade"
+		 InheritFrom="BaseBoon"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="BoonOrbHermesBack"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="ApolloUpgrade"
+		 InheritFrom="BaseBoon"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="DemeterUpgrade"
+		 InheritFrom="BaseBoon"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="BoonOrbDemeterBack"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="TrialUpgrade"
+		 InheritFrom="BaseBoon"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="DarkPowerUp01"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="HeraUpgrade"
+		 InheritFrom="BaseBoon"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="Money"
+		 InheritFrom="1_BaseInvulnerablePassableObstacle"
+		 DisplayInEditor="true"
+		 MaxMagnetismZ="100"
+		>
+		<Life
+			 DeathFx="MoneyPileC-Out"
+			 />
+		<Thing
+			 BounceMultiplier="1E-05"
+			 EditorOutlineDrawBounds="false"
+			 Gravity="1500"
+			 Grip="2500"
+			 OcclusionOutlineBlue="0.71"
+			 OcclusionOutlineFadeSpeed="0.1"
+			 OcclusionOutlineGreen="1"
+			 OcclusionOutlineOpacity="1"
+			 OcclusionOutlineRed="0.29"
+			 OcclusionOutlineThickness="2"
+			 OcclusionOutlineThreshold="0.5"
+			 ClearPoints="true" Tallness="10"
+			 TouchdownGraphic="MoneyPileC"
+			 TouchdownSound="/Leftovers/Menu Sounds/CoinLand"
+			>
+			<Interact
+				 AutoActivate="true"
+				 Cooldown="0.8"
+				 DestroyOnUse="true"
+				 Distance="9999"
+				 MaxZ="0"
+				 ShowInfo="false"
+				 StartsCoolingDown="true"
+				 />
+			<Point X="-57" Y="8" />
+			<Point X="-1" Y="35" />
+			<Point X="58" Y="3" />
+			<Point X="-2" Y="-28" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="MoneySmall"
+		 InheritFrom="Money"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="MoneyPileA-Out"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="MoneyPileA"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="MoneyMedium"
+		 InheritFrom="Money"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="MoneyPileB-Out"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="MoneyPileB"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="MoneyLarge"
+		 InheritFrom="Money"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="MoneyPileC"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="HealDropRange"
+		 InheritFrom="BaseLoot"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HealthDrop1"
+			>
+			<Interact
+				 AutoActivate="true"
+				 AutoUseFailedAnimation="ConsumableCannotUse"
+				 DestroyOnUse="true"
+				 OffsetY="-60"
+				 RequiresMissingHealth="true"
+				 UsedFrontFx="Heal"
+				 />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HealDrop1"
+		 InheritFrom="BaseLoot"
+		 DisplayInEditor="true"
+		 Magnetism="1"
+		 RequiresUsable="true"
+		>
+		<Life
+			 DeathFx="HealthSparkleBurst"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HealthDrop1"
+			>
+			<Interact
+				 AutoActivate="true"
+				 AutoUseFailedAnimation="ConsumableCannotUse"
+				 OffsetY="-60"
+				 RequiresMissingHealth="true"
+				 UsedFrontFx="Heal"
+				 />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HealDropMinor"
+		 InheritFrom="HealDrop1"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Scale="0.8"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="BaseBoonDrop"
+		 InheritFrom="BaseLoot"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="InfernalContractIdle"
+			>
+			<Interact
+				 AutoActivate="true"
+				 DestroyOnUse="true"
+				 />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="BoatUnlockDrop"
+		 InheritFrom="BaseBoonDrop"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HealthDrop2"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="ShopSkipDrop"
+		 InheritFrom="BaseBoonDrop"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HealthDrop2"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="BiomeSkipDrop"
+		 InheritFrom="BaseBoonDrop"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HealthDrop2"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="BoonHealDrop"
+		 InheritFrom="BaseBoonDrop"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HealthDrop2"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="VariableHealDrop"
+		 InheritFrom="BaseBoonDrop"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="LastStandDrop"
+		 InheritFrom="BaseBoonDrop"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="RandomLoot"
+		 InheritFrom="BaseBoonDrop"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="MythDrop"
+		 InheritFrom="BaseLoot"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="InfernalContractIdle"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="GiftDrop"
+		 InheritFrom="BaseLoot"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="GiftDropPickup"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="GiftDrop"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="LockKeyDrop"
+		 InheritFrom="BaseLoot"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="LockKeyPickup"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="LockKeyDrop"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="RoomRewardMetaPointDrop"
+		 InheritFrom="BaseLoot"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="MetaPointPickup"
+			 />
+		<Thing
+			 AttachedAnim="LootShadowMetapoint"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="MetaPointObjectFx"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="RoomRewardMetaPointDropHard"
+		 InheritFrom="RoomRewardMetaPointDrop"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Scale="1.25"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="RoomRewardMoneyDrop"
+		 InheritFrom="BaseLoot"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RoomRewardMoneyDropCoinPickup"
+			 />
+		<Thing
+			 AttachedAnim="LootShadowCoin"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="RoomRewardMoneyDropCoin"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="RoomRewardMoneyDropHard"
+		 InheritFrom="RoomRewardMoneyDrop"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Scale="1.25"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="RoomRewardHealDrop"
+		 InheritFrom="BaseLoot"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="HealthSparkleBurst"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HealthDropMajor"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="RoomRewardMaxHealthDrop"
+		 InheritFrom="BaseLoot"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RoomRewardMaxHealthDropPickupFx"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="RoomRewardMaxHealthDrop"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="StackUpgrade"
+		 InheritFrom="BaseLoot"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="StackUpgrade"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="StackUpgradeDrop"
+		 InheritFrom="BaseBoonDrop"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="StackUpgrade"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="WeaponUpgrade"
+		 InheritFrom="BaseLoot"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="WeaponUpgrade"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="WeaponUpgradeDrop"
+		 InheritFrom="BaseBoonDrop"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="WeaponUpgrade"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="MythDrop1"
+		 InheritFrom="BaseBoonDrop"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="MythDrop3"
+		 InheritFrom="BaseBoonDrop"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="MoneyDrop"
+		 InheritFrom="Money"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="FallbackMoneyDrop"
+		 InheritFrom="Money"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="MetaPointDrop"
+		 InheritFrom="BaseBoonDrop"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="MetaPointPickup"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="MetaPointObjectFx"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="MetaDropRange"
+		 InheritFrom="BaseLoot"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="MetaPointIcon"
+			>
+			<Interact
+				 AutoActivate="true"
+				 DestroyOnUse="true"
+				 />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="RandomMinorLootDrop"
+		 InheritFrom="BaseLoot"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="null"
+			>
+			<Interact
+				 AutoActivate="true"
+				 DestroyOnUse="true"
+				 />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AthenaShieldObstacle"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		 VelocityAbsorbtionFraction="0.35"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="AthenaSingleShield"
+			 Grip="200"
+			 MaxImpactForce="800"
+			 ClearPoints="true" Tallness="120"
+			>
+			<Offset X="0" Y="-40" />
+			<Point X="24" Y="33" />
+			<Point X="72" Y="9" />
+			<Point X="72" Y="-15" />
+			<Point X="24" Y="-39" />
+			<Point X="-24" Y="-39" />
+			<Point X="-72" Y="-15" />
+			<Point X="-72" Y="9" />
+			<Point X="-24" Y="33" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="MinorMetaPointDrop"
+		 InheritFrom="MetaPointDrop"
+		 CollidesWithObstacles="false"
+		 DisplayInEditor="false"
+		 Magnetism="1000"
+		 MagnetismSpeedMax="900"
+		 MagnetismSpeedMin="200"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="MinorMetaPointObjectFx"
+			 Scale="0.5"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			 Tallness="120"
+			>
+			<Interact
+				 Cooldown="0.5"
+				 Distance="80"
+				 StartsCoolingDown="true"
+				 />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="MinorMoneyDrop"
+		 InheritFrom="RoomRewardMoneyDrop"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Tallness="120"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="MythDropSpecial"
+		 InheritFrom="BaseLoot"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/Leftovers/Object Ambiences/LavaAmbience_Campaign"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="InfernalContractIdle"
+			 Tallness="120"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="AmmoPack"
+		 InheritFrom="BaseLoot"
+		 DisplayInEditor="true"
+		 Magnetism="200"
+		 MagnetismSpeedMax="1000"
+		 RequiresUsable="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="AmmoPack"
+			 OffsetZ="60"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			 Tallness="100"
+			 TouchdownSound="/SFX/BloodstoneAmmoDrop"
+			>
+			<Interact
+				 AutoActivate="true"
+				 AutoUseFailedAnimation="ConsumableCannotUse"
+				 Cooldown="0.5"
+				 Distance="50"
+				 StartsCoolingDown="true"
+				 UseableWhileInputDisabled="true"
+				 />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AmmoPackSpecial"
+		 InheritFrom="BaseLoot"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="AmmoPack"
+			 Tallness="120"
+			>
+			<Interact
+				 OffsetY="-50"
+				 />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="SpearReturnPoint"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="SpearReturnPoint"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			 Tallness="120"
+			>
+			<Interact
+				 AutoActivate="true"
+				 Distance="100"
+				 UserFireWeapon="SpearWeaponThrowReturn"
+				 />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="EnemyJavelin"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="SpearReturnPoint"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			 Tallness="120"
+			>
+			<Color Red="0.00" Green="0.00" Blue="1.00" />
+			<Interact
+				 AutoActivate="true"
+				 Distance="100"
+				 />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="EnemyHealthBuffer"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="ProjectileShieldSilent"
+			 Scale="1.5"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			 Tallness="120"
+			>
+			<Interact
+				 AutoActivate="true"
+				 Distance="100"
+				 />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="BaseMetaUpgrade"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Tallness="120"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="HealthMetaUpgrade"
+		 InheritFrom="BaseMetaUpgrade"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="UpgradeHealth"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="WeaponDamageMetaUpgrade"
+		 InheritFrom="BaseMetaUpgrade"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="UpgradeDamage"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="MagicDamageMetaUpgrade"
+		 InheritFrom="BaseMetaUpgrade"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="UpgradeMagicDamage"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="AmmoMetaUpgrade"
+		 InheritFrom="BaseMetaUpgrade"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="UpgradeAmmo"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="DashMetaUpgrade"
+		 InheritFrom="BaseMetaUpgrade"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="UpgradeDash"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="StaminaMetaUpgrade"
+		 InheritFrom="BaseMetaUpgrade"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="UpgradeStamina"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="SpeedMetaUpgrade"
+		 InheritFrom="BaseMetaUpgrade"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="UpgradeSpeed"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="LimitMetaUpgrade"
+		 InheritFrom="BaseMetaUpgrade"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="UpgradeSuper"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="BackstabMetaUpgrade"
+		 InheritFrom="BaseMetaUpgrade"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="UpgradeCunning"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="MythPointMetaUpgrade"
+		 InheritFrom="BaseMetaUpgrade"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="UpgradeMythPoint"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="WeaponKit01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 ActivateGraphic="WeaponBowFloatingIdle"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="WeaponBowFloatingIdleOff"
+			 ClearPoints="true" Scale="7"
+			 Tallness="120"
+			>
+			<Interact
+				 Distance="170"
+				 />
+			<Offset X="0" Y="-16" />
+			<Point X="10" Y="18" />
+			<Point X="81" Y="-13" />
+			<Point X="7" Y="-50" />
+			<Point X="-55" Y="-16" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ChallengeSwitchBase"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 DrawEmbeddedBehind="true"
+			 DrawVfxOnTop="true"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="ChallengeSwitchBase"
+			 Material="Unlit"
+			 ClearPoints="true" StopsProjectiles="false"
+			 Tallness="90"
+			 UseBoundsForSortDrawArea="true"
+			>
+			<Interact
+				 Distance="250"
+				 OffsetX="-30"
+				 OffsetY="-30"
+				 StartsUseable="false"
+				 />
+			<Offset X="0" Y="-69" />
+			<Point X="-4" Y="-49" />
+			<Point X="-104" Y="1" />
+			<Point X="20" Y="63" />
+			<Point X="120" Y="13" />
+			<Point X="-4" Y="-49" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="GameplayChallengeSwitchBase01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 DrawEmbeddedBehind="true"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Gameplay\Gameplay_ChallengeSwitchBase_01"
+			 Material="Unlit"
+			 ClearPoints="true" Scale="0.45"
+			 StopsProjectiles="false"
+			 Tallness="70"
+			>
+			<Interact
+				 Distance="250"
+				 OffsetX="-30"
+				 OffsetY="-30"
+				 StartsUseable="false"
+				 />
+			<Offset X="0" Y="-157" />
+			<Point X="-38" Y="185" />
+			<Point X="54" Y="183" />
+			<Point X="319" Y="36" />
+			<Point X="316" Y="-47" />
+			<Point X="23" Y="-191" />
+			<Point X="-102" Y="-213" />
+			<Point X="-429" Y="-69" />
+			<Point X="-424" Y="1" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="GameplayTreasure01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Gameplay\Gameplay_Treasure_01"
+			 Material="Unlit"
+			 ClearPoints="true" Scale="0.45"
+			 StopsProjectiles="false"
+			 Tallness="70"
+			>
+			<Interact
+				 Distance="250"
+				 OffsetX="-30"
+				 OffsetY="-30"
+				 StartsUseable="false"
+				 />
+			<Offset X="0" Y="-89" />
+			<Point X="23" Y="179" />
+			<Point X="78" Y="180" />
+			<Point X="341" Y="45" />
+			<Point X="340" Y="-40" />
+			<Point X="23" Y="-191" />
+			<Point X="-102" Y="-213" />
+			<Point X="-336" Y="-60" />
+			<Point X="-309" Y="14" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="GameplayTreasureLid01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Gameplay\Gameplay_TreasureLid_01"
+			 Material="Unlit"
+			 ClearPoints="true" Scale="0.45"
+			 StopsProjectiles="false"
+			 Tallness="70"
+			>
+			<Interact
+				 Distance="250"
+				 OffsetX="-30"
+				 OffsetY="-30"
+				 StartsUseable="false"
+				 />
+			<Offset X="0" Y="-54" />
+			<Point X="34" Y="173" />
+			<Point X="76" Y="171" />
+			<Point X="331" Y="49" />
+			<Point X="326" Y="-41" />
+			<Point X="23" Y="-191" />
+			<Point X="-102" Y="-213" />
+			<Point X="-338" Y="-82" />
+			<Point X="-322" Y="-3" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="GameplayChallengeSwitchGateBack01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Gameplay\Gameplay_ChallengeSwitchGateBack_01"
+			 Material="Unlit"
+			 ClearPoints="true" Scale="0.45"
+			 StopsProjectiles="false"
+			 Tallness="70"
+			>
+			<Interact
+				 Distance="250"
+				 OffsetX="-30"
+				 OffsetY="-30"
+				 StartsUseable="false"
+				 />
+			<Offset X="0" Y="-257" />
+			<Point X="492" Y="33" />
+			<Point X="-40" Y="-240" />
+			<Point X="-450" Y="-19" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="GameplayChallengeSwitchGateFront01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Gameplay\Gameplay_ChallengeSwitchGateFront_01"
+			 Material="Unlit"
+			 ClearPoints="true" Scale="0.45"
+			 StopsProjectiles="false"
+			 Tallness="70"
+			>
+			<Interact
+				 Distance="250"
+				 OffsetX="-30"
+				 OffsetY="-30"
+				 StartsUseable="false"
+				 />
+			<Offset X="0" Y="-71" />
+			<Point X="503" Y="-216" />
+			<Point X="-249" Y="-181" />
+			<Point X="-507" Y="-35" />
+			<Point X="58" Y="257" />
+			<Point X="524" Y="6" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="GameplayChallengeSwitchGateLaurel01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Gameplay\Gameplay_ChallengeSwitchGateLaurel_01"
+			 Material="Unlit"
+			 ClearPoints="true" Scale="0.45"
+			 StopsProjectiles="false"
+			 Tallness="70"
+			>
+			<Interact
+				 Distance="250"
+				 OffsetX="-30"
+				 OffsetY="-30"
+				 StartsUseable="false"
+				 />
+			<Offset X="0" Y="-35" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="BiomeMap"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Desk_01"
+			 ClearPoints="true" Scale="0.25"
+			 Tallness="70"
+			>
+			<Interact
+				 Distance="350"
+				 OffsetX="50"
+				 OffsetY="-175"
+				 />
+			<Offset X="0" Y="-154" />
+			<Point X="116" Y="339" />
+			<Point X="458" Y="156" />
+			<Point X="-64" Y="-118" />
+			<Point X="-432" Y="68" />
+		</Thing>
+	</Obstacle>
+
+</Obstacles>

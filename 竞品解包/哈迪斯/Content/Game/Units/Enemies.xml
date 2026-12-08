@@ -1,0 +1,1866 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Units>
+	<Unit
+		 Name="SmallEnemy"
+		 CollisionDamagePerVelocity="0.01"
+		 CollisionWeapon="BaseCollisionWeapon"
+		 CollisionWeaponRequiredVelocity="1000"
+		 CosmeticRotationSpeed="470.00"
+		 DefaultAngle="270"
+		 DisplayInEditor="true"
+		 OnStunWeapon="SwarmerOnHit"
+		 PhaseInSound="/EmptyCue"
+		 RotationSpeed="1200.00"
+		 Speed="800"
+		>
+		<Life
+			 ArmorCoverage="170.00"
+			 DamagedFx="HitSparkEnemyDamaged"
+			 DeathSound="/Leftovers/SFX/HowlerImpDeath"
+			 HitFxInvulnerable="InvincibleHitSpark"
+			 HitSound="/SFX/StabSplatter"
+			 VulnerabilityDamageMultiplier="2"
+			 />
+		<MoveAI
+			 Name="Pathfind"
+			 LookAheadDistance="512"
+			 SuccessDistance="100"
+			 />
+		<Thing
+			 ActivateFx="EnemySummonRune"
+			 ImpulsedFx="KnockbackLinesSmall"
+			 ActivateGraphic="EnemyActivate"
+			 CausesOcclusion="true"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="EnemyWretchSwarmerIdle"
+			 Grip="2500"
+			 SelectionHeight="300"
+			 SelectionWidth="300"
+			>
+			<Point X="0" Y="32" />
+			<Point X="64" Y="0" />
+			<Point X="0" Y="-32" />
+			<Point X="-64" Y="0" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="BaseSupport"
+		 CollisionDamagePerVelocity="0.01"
+		 CollisionWeapon="BaseCollisionWeapon"
+		 CollisionWeaponRequiredVelocity="1000"
+		 DisplayInEditor="true"
+		 ImmuneToStun="true"
+		>
+		<Life
+			 DamagedFx="HitSparkEnemyDamaged"
+			 DeathSound="/Leftovers/Menu Sounds/TitanToggleLong"
+			 HitFxInvulnerable="InvincibleHitSpark"
+			 />
+		<Thing
+			 CausesOcclusion="true"
+			 EditorOutlineDrawBounds="false"
+			ImpulsedFx="KnockbackLines"
+			 Graphic="GhostSupportIdleAnim"
+			 OffsetZ="40"
+			 SelectionHeight="250"
+			 SelectionShiftY="50"
+			 SelectionWidth="250"
+			>
+			<Point X="0" Y="32" />
+			<Point X="64" Y="0" />
+			<Point X="0" Y="-32" />
+			<Point X="-64" Y="0" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="BaseSkeleton"
+		 CollisionDamagePerVelocity="0.01"
+		 CollisionWeapon="BaseCollisionWeapon"
+		 CollisionWeaponRequiredVelocity="1000"
+		 DisplayInEditor="true"
+		 MoveGraphic="EnemySkellyWalk"
+		 OnStunWeapon="SkeletonOnHit"
+		 PhaseInSound="/EmptyCue"
+		 RotationSpeed="800.00"
+		 CosmeticRotationSpeed="400"
+		 Speed="800"
+		 StartGraphic="EnemySkellyStart"
+		 StopGraphic="EnemySkellyStop"
+		>
+		<Life
+			 ArmorCoverage="220.00"
+			 DeathFx="ExplosionBone"
+			 DeathGraphic="EnemySkeletonDead"
+			 DeathSound="/SFX/Enemy Sounds/Bloodless01/EmoteDying"
+			 HitFx="HitSparkEnemyDamagedSkeleton"
+			 HitFxInvulnerable="InvincibleHitSpark"
+			 VulnerabilityDamageMultiplier="2"
+			 />
+		<MoveAI
+			 Name="Pathfind"
+			 AvoidLocationDistance="120"
+			 DisengageTime="1"
+			 FlankDistanceWhenDisengaged="550"
+			 LookAheadDistance="512"
+			 MaxChasers="1"
+			 StopToAttack="true"
+			 SuccessDistance="100"
+			 />
+		<Thing
+			 ActivateFx="EnemySummonRune"
+			 ImpulsedFx="KnockbackLines"
+			 ActivateGraphic="EnemyActivate"
+			 CausesOcclusion="true"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="EnemySkellyIdle"
+			 Grip="5000"
+			 SelectionHeight="350"
+			 SelectionShiftY="50"
+			 SelectionWidth="320"
+			 Tallness="300"
+			>
+			<Point X="0" Y="64" />
+			<Point X="128" Y="0" />
+			<Point X="0" Y="-64" />
+			<Point X="-128" Y="0" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="BaseThief"
+		 CosmeticRotationSpeed="470.00"
+		 DisplayInEditor="true"
+		 MoveGraphic="EnemyWretchThiefWalk"
+		 PhaseInSound="/EmptyCue"
+		 RagDollOnDeath="false"
+		 RotationSpeed="1200.00"
+		 Speed="800"
+		>
+		<Life
+			 DamagedFx="HitSparkEnemyDamaged"
+			 DeathFx="BaseThiefDeath"
+			 DeathSound="/SFX/Enemy Sounds/Swarmer/EmoteDying"
+			 HitFxInvulnerable="InvincibleHitSpark"
+			 HitGraphic="EnemyWretchThiefOnHit"
+			 HitSound="/SFX/StabSplatter"
+			 VulnerabilityDamageMultiplier="2"
+			 />
+		<MoveAI
+			 Name="Pathfind"
+			 AvoidLocationDistance="120"
+			 LookAheadDistance="512"
+			 NodeDistance="16"
+			 SuccessDistance="100"
+			 />
+		<Thing
+			 ActivateFx="EnemySummonRune"
+			 ActivateGraphic="EnemyActivate"
+			 ImpulsedFx="KnockbackLines"
+			 CausesOcclusion="true"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="EnemyWretchThiefIdle"
+			 Grip="4500"
+			 SelectionShiftY="50"
+			 SelectionHeight="200"
+			 SelectionWidth="200"
+			>
+			<Point X="0" Y="10" />
+			<Point X="20" Y="0" />
+			<Point X="0" Y="-10" />
+			<Point X="-20" Y="0" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="Swarmer"
+		 InheritFrom="SmallEnemy"
+		 DisplayInEditor="true"
+		 Speed="300"
+		>
+		<Life
+			 DeathFx="EnemyDeathFx"
+			 DeathGraphic="EnemyWretchSwarmerDeathVFX"
+			 DeathSound="/SFX/Enemy Sounds/Swarmer/EmoteDying"
+			 HitSound="/SFX/Enemy Sounds/Swarmer/EmoteHurt"
+			 MaxHealth="30"
+			 />
+		<Thing
+			 AttachedAnim="MedusaShadow"
+			 ImpulsedFx="KnockbackLinesWithBloodSmall"
+			 EditorOutlineDrawBounds="false"
+			 Grip="6000"
+			 OffsetZ="50"
+			 Scale="0.7"
+			 SelectionHeight="200"
+			 SelectionShiftY="-10"
+			 SelectionWidth="200"
+			 Tallness="100"
+			 UseBoundsForSortDrawArea="true"
+			>
+			<Using Name="EnemyWretchSwarmerAlert" />
+			<Using Name="EnemyWretchSwarmerAttackCharge" />
+			<Using Name="EnemyWretchSwarmerAttackFire" />
+			<Using Name="EnemyWretchSwarmerPostAttack" />
+			<Using Name="EnemyWretchSwarmerDeathVFX" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="SwarmerElite"
+		 InheritFrom="Swarmer"
+		 DisplayInEditor="true"
+		 Speed="600"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="SwarmerSelfDestruct"
+		 InheritFrom="Swarmer"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="TreasureImp"
+		 InheritFrom="BaseThief"
+		 DisplayInEditor="true"
+		 Speed="400"
+		>
+		<Life
+			 MaxHealth="200"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="SimpleSwarmer"
+		 InheritFrom="Swarmer"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="BaseThug"
+		 CollisionDamagePerVelocity="0.01"
+		 CollisionWeapon="BaseCollisionWeapon"
+		 CollisionWeaponRequiredVelocity="1000"
+		 CosmeticRotationSpeed="200.00"
+		 DisplayInEditor="true"
+		 MoveGraphic="EnemyWretchThugStart"
+		 OnStunWeapon="ThugOnHit"
+		 PhaseInSound="/EmptyCue"
+		 RotationSpeed="1000.00"
+		 Speed="400"
+		>
+		<Life
+			 ArmorCoverage="120.00"
+			 DamagedFx="HitSparkEnemyDamaged"
+			 DeathFx="EnemyDeathFx"
+			 DeathGraphic="EnemyWretchThugDeath"
+			 DeathSound="/SFX/Enemy Sounds/HeavyMelee/EmoteDying"
+			 HitFxInvulnerable="InvincibleHitSpark"
+			 HitSound="/SFX/Enemy Sounds/HeavyMelee/EmoteHurt"
+			 MaxHealth="160"
+			 VulnerabilityDamageMultiplier="2"
+			 />
+		<MoveAI
+			 Name="Pathfind"
+			 AvoidLocationDistance="120"
+			 DisengageTime="1"
+			 FlankDistanceWhenDisengaged="550"
+			 LookAheadDistance="512"
+			 MaxChasers="1"
+			 StopToAttack="true"
+			 SuccessDistance="100"
+			 />
+		<Thing
+			 ActivateFx="EnemySummonRune"
+			 ImpulsedFx="KnockbackLinesWithBlood"
+			 ActivateGraphic="EnemyActivationFadeInWretchThugContainer"
+			 CausesOcclusion="true"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="EnemyWretchThugIdle"
+			 Grip="8000"
+			 Scale="0.6"
+			 SelectionHeight="500"
+			 SelectionShiftY="50"
+			 SelectionWidth="500"
+			 Tallness="380"
+			>
+			<Point X="0" Y="64" />
+			<Point X="128" Y="0" />
+			<Point X="0" Y="-64" />
+			<Point X="-128" Y="0" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="HeavyMelee"
+		 InheritFrom="BaseThug"
+		 DisplayInEditor="true"
+		 Speed="250"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="HeavyMeleeElite"
+		 InheritFrom="BaseThug"
+		 DisplayInEditor="true"
+		 Speed="360"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="HeavyLunger"
+		 InheritFrom="BaseThug"
+		 DisplayInEditor="true"
+		 Speed="200"
+		>
+		<Life
+			 MaxHealth="70"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="Berserker"
+		 InheritFrom="BaseThug"
+		 DisplayInEditor="true"
+		 Speed="200"
+		>
+		<Life
+			 MaxHealth="450"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="SimpleMelee"
+		 InheritFrom="HeavyMelee"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="SimpleMelee2"
+		 InheritFrom="SimpleMelee"
+		 DisplayInEditor="true"
+		 ClearMoveAIs="true">
+		<MoveAI
+			 Name="Pathfind"
+			 DisengageTime="1"
+			 FlankDistanceWhenDisengaged="550"
+			 LookAheadDistance="512"
+			 MaxChasers="1"
+			 StopToAttack="true"
+			 SuccessDistance="100"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="BaseGlutton"
+		 DisplayInEditor="true"
+		 OnStunWeapon="GluttonOnHit"
+		 PhaseInSound="/EmptyCue"
+		 RagDollOnDeath="false"
+		 RotationSpeed="360.00"
+		 Speed="800"
+		>
+		<Life
+			 ArmorCoverage="220.00"
+			 DamagedFx="HitSparkEnemyDamaged"
+			 DeathFx="EnemyDeathFx"
+			 DeathGraphic="EnemyWretchGluttonDeathVFX"
+			 DeathSound="/SFX/Enemy Sounds/PunchingBag/EmoteDying"
+			 HitFxInvulnerable="InvincibleHitSpark"
+			 HitSound="/SFX/Enemy Sounds/PunchingBag/EmoteHurt"
+			 VulnerabilityDamageMultiplier="2"
+			 />
+		<MoveAI
+			 Name="Pathfind"
+			 AvoidLocationDistance="120"
+			 LookAheadDistance="512"
+			 SuccessDistance="100"
+			 />
+		<Thing
+			 ActivateFx="EnemySummonRune"
+			 ImpulsedFx="KnockbackLinesWithBlood"
+			 ActivateGraphic="EnemyActivate"
+			 CausesOcclusion="true"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="EnemyWretchGluttonIdle"
+			 Grip="12000"
+			 SelectionHeight="260"
+			 SelectionShiftY="50"
+			 SelectionWidth="280"
+			 SpinDeceleration="0"
+			>
+			<Point X="0" Y="32" />
+			<Point X="64" Y="0" />
+			<Point X="0" Y="-32" />
+			<Point X="-64" Y="0" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="PunchingBagUnit"
+		 InheritFrom="BaseGlutton"
+		 DisplayInEditor="true"
+		 Speed="320"
+		>
+		<Life
+			 MaxHealth="190"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="PunchingBagUnitElite"
+		 InheritFrom="BaseGlutton"
+		 DisplayInEditor="true"
+		 Speed="400"
+		>
+		<Life
+			 MaxHealth="190"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="ThiefMineLayer"
+		 InheritFrom="BaseThief"
+		 DisplayInEditor="true"
+		 Speed="400"
+		>
+		<Life
+			 DeathSound="/SFX/Enemy Sounds/ThiefMineLayer/EmoteDying"
+			 HitSound="/SFX/Enemy Sounds/ThiefMineLayer/EmoteHurt"
+			 MaxHealth="40"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="ThiefMineLayerElite"
+		 InheritFrom="ThiefMineLayer"
+		 DisplayInEditor="true"
+		 Speed="425"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="ThiefPoisonLayer"
+		 InheritFrom="BaseThief"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="ThiefArmorer"
+		 InheritFrom="BaseThief"
+		 DisplayInEditor="true"
+		 Speed="400"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="BaseBloodless"
+		 InheritFrom="BaseSkeleton"
+		 DisplayInEditor="true"
+		 Speed="400"
+		>
+		<Life
+			 HitSound="/SFX/Enemy Sounds/Bloodless01/EmoteHurt"
+			 DeathGraphic="Enemy_SkellyDeathVFX"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Scale="1.0"
+			 TouchdownSound="/Leftovers/SFX/DemonLand"
+			 >
+			<Point X="0" Y="45" />
+			<Point X="90" Y="0" />
+			<Point X="0" Y="-45" />
+			<Point X="-90" Y="0" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="BloodlessNaked"
+		 InheritFrom="BaseBloodless"
+		 DisplayInEditor="true"
+		 OnStunWeapon="BloodlessNakedOnHit"
+		 Speed="350"
+		>
+		<Life
+			 MaxHealth="200"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 ImpulsedFx="KnockbackLinesBloodlessMedium"
+			 SelectionHeight="250"
+			 SelectionShiftY="50"
+			 SelectionWidth="200"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="BloodlessNakedElite"
+		 InheritFrom="BloodlessNaked"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="BloodlessArcher"
+		 InheritFrom="BaseBloodless"
+		 DisplayInEditor="true"
+		 OnStunWeapon="BloodlessArcherOnHit"
+		>
+		<Life
+			 DeathSound="/SFX/Enemy Sounds/Bloodless02/EmoteDying"
+			 HitSound="/SFX/Enemy Sounds/Bloodless02/EmoteHurt"
+			 MaxHealth="300"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="BloodlessArcherElite"
+		 InheritFrom="BloodlessArcher"
+		 DisplayInEditor="true"
+		 Speed="600"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Scale="0.75"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="BloodlessLancer"
+		 InheritFrom="BaseBloodless"
+		 DisplayInEditor="true"
+		 OnStunWeapon="BloodlessLancerOnHit"
+		 Speed="600"
+		>
+		<Life
+			 DeathSound="/SFX/Enemy Sounds/Bloodless02/EmoteDying"
+			 HitSound="/SFX/Enemy Sounds/Bloodless02/EmoteHurt"
+			 MaxHealth="300"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="BloodlessLancerElite"
+		 InheritFrom="BloodlessLancer"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Scale="0.75"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="BloodlessBlademaster"
+		 InheritFrom="BaseBloodless"
+		 DisplayInEditor="true"
+		 OnStunWeapon="BloodlessBlademasterOnHit"
+		 Speed="600"
+		>
+		<Life
+			 MaxHealth="500"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="BloodlessBlademasterElite"
+		 InheritFrom="BloodlessBlademaster"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Scale="0.75"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="BloodlessRogue"
+		 InheritFrom="BaseBloodless"
+		 DisplayInEditor="true"
+		 OnStunWeapon="BloodlessRogueOnHit"
+		>
+		<Life
+			 DeathSound="/SFX/Enemy Sounds/Bloodless02/EmoteDying"
+			 HitSound="/SFX/Enemy Sounds/Bloodless02/EmoteHurt"
+			 MaxHealth="300"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Scale="0.5"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="BloodlessRogueElite"
+		 InheritFrom="BloodlessRogue"
+		 DisplayInEditor="true"
+		 Speed="600"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Scale="0.7"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="BloodlessHeavy"
+		 InheritFrom="BaseBloodless"
+		 DisplayInEditor="true"
+		 OnStunWeapon="BloodlessHeavyOnHit"
+		 RotationSpeed="2000.00"
+		>
+		<Life
+			 ArmorCoverage="180.00"
+			 ArmorDamageMultiplier="0"
+			 MaxHealth="300"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Grip="20000"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="BloodlessHeavyElite"
+		 InheritFrom="BloodlessHeavy"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 ImmuneToForce="true"
+			 Scale="0.75"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="BloodlessGrenadier"
+		 InheritFrom="BaseBloodless"
+		 CosmeticRotationSpeed="200.00"
+		 DisplayInEditor="true"
+		 MoveGraphic="Enemy_BloodlessGrenadierWalk"
+		 OnDeathWeapon="BloodlessGrenadierCluster"
+		 OnStunWeapon="BloodlessGrenadierOnHit"
+		 RotationSpeed="1000.00"
+		 StartGraphic="null"
+		 StopGraphic="null"
+		>
+		<Life
+			 DeathFx="EnemyDeathFx"
+			 DeathGraphic="Enemy_BloodlessGrenadierDeathVFX"
+			 DeathSound="/SFX/Enemy Sounds/Bloodless02/EmoteDying"
+			 HitSound="/SFX/Enemy Sounds/Bloodless02/EmoteHurt"
+			 MaxHealth="400"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Enemy_BloodlessGrenadierIdle"
+			 Grip="8000"
+			 Scale="1.0"
+			>
+			<Using Name="Projectile_BloodlessGrenadier" />
+			<Using Name="Projectile_BloodlessGrenadierActivate" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="BloodlessGrenadierElite"
+		 InheritFrom="BloodlessGrenadier"
+		 DisplayInEditor="true"
+		 Speed="550"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="BloodlessSelfDestruct"
+		 InheritFrom="BloodlessGrenadier"
+		 DisplayInEditor="true"
+		 OnDeathWeapon="null"
+		 Speed="600"
+		 RotationSpeed="800.00"
+		 CosmeticRotationSpeed="800.00"
+		>
+		<Life
+			 MaxHealth="400"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Hue="0.75"
+			 Scale="0.775"
+			>
+			<Using Name="Projectile_BloodlessGrenadierToss" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="BloodlessSelfDestructElite"
+		 InheritFrom="BloodlessSelfDestruct"
+		 DisplayInEditor="true"
+		 Speed="700"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="BloodlessSkullTosser"
+		 InheritFrom="BloodlessGrenadier"
+		 DisplayInEditor="true"
+		 OnDeathWeapon="null"
+		 Speed="600"
+		>
+		<Life
+			 MaxHealth="400"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Hue="0.25"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="BloodlessSkullTosserElite"
+		 InheritFrom="BloodlessSkullTosser"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="TrainingMelee"
+		 InheritFrom="BaseSkeleton"
+		 DefaultAngle="235"
+		 DisplayInEditor="true"
+		 MoveGraphic="EnemySkeletonRun"
+		 OnStunWeapon="TrainingSkeletonOnHit"
+		 Speed="500"
+		>
+		<Life
+			 HitSound="/SFX/SkellyEmoteOnHit"
+			 MaxHealth="600"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="EnemySkeletonIdle"
+			 Grip="20000"
+			 ClearPoints="true" Scale="0.7"
+			 SelectionHeight="250"
+			 SelectionWidth="250"
+			>
+			<Interact
+				 Cooldown="2"
+				 Distance="250"
+				 />
+			<Point X="0" Y="54" />
+			<Point X="108" Y="0" />
+			<Point X="0" Y="-54" />
+			<Point X="-108" Y="0" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="HighMeterMelee"
+		 InheritFrom="BaseSkeleton"
+		 DisplayInEditor="true"
+		 Speed="150"
+		>
+		<Life
+			 HitSound="/SFX/SkellyEmoteOnHit"
+			 MaxHealth="150"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			>
+			<Color Red="0.30" Green="0.25" Blue="0.60" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="BaseCaster"
+		 CosmeticRotationSpeed="800.00"
+		 DisplayInEditor="true"
+		 MoveGraphic="EnemyWretchCasterMove"
+		 OnStunWeapon="CasterOnHit"
+		 CollisionDamagePerVelocity="0.01"
+		 CollisionWeapon="BaseCollisionWeapon"
+		 CollisionWeaponRequiredVelocity="1000"
+		 PhaseInSound="/EmptyCue"
+		 RotationSpeed="1200.00"
+		 Speed="380"
+		 StartGraphic="EnemyWretchCasterStart"
+		 StopGraphic="EnemyWretchCasterStop"
+		>
+		<Life
+			 ArmorCoverage="170.00"
+			 DamagedFx="HitSparkEnemyDamaged"
+			 DeathFx="EnemyDeathFx"
+			 DeathGraphic="EnemyWretchCasterDeath"
+			 DeathSound="/SFX/Enemy Sounds/Caster/EmoteDying"
+			 HitFxInvulnerable="InvincibleHitSpark"
+			 HitSound="/SFX/Enemy Sounds/Caster/EmoteHurt"
+			 MaxHealth="80"
+			 VulnerabilityDamageMultiplier="2"
+			 />
+		<MoveAI
+			 Name="Pathfind"
+			 LookAheadDistance="512"
+			 OnFailBehavior="GOTO_NEAREST_TO_GOAL"
+			 SuccessDistance="100"
+			 />
+		<Thing
+			 ActivateFx="EnemySummonRune"
+			 ImpulsedFx="KnockbackLinesWithBloodMedium"
+			 ActivateGraphic="EnemyActivationFadeInWretchCasterContainer"
+			 CausesOcclusion="true"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="EnemyWretchCasterIdle"
+			 Grip="6100"
+			 OffsetZ="2"
+			 SelectionHeight="220"
+			 SelectionShiftY="30"
+			 SelectionWidth="200"
+			 Tallness="150"
+			 UseBoundsForSortDrawArea="true"
+			>
+			<Point X="0" Y="32" />
+			<Point X="64" Y="0" />
+			<Point X="0" Y="-32" />
+			<Point X="-64" Y="0" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="LightRanged"
+		 InheritFrom="BaseCaster"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="LightRangedElite"
+		 InheritFrom="BaseCaster"
+		 DisplayInEditor="true"
+		 Speed="520"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="Grenadier"
+		 InheritFrom="BaseCaster"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="HeavyRanged"
+		 InheritFrom="BaseCaster"
+		 DisplayInEditor="true"
+		 MoveGraphic="null"
+		 OnStunWeapon="HeavyRangedOnHit"
+		 RotationSpeed="999999.00"
+		 StopGraphic="null"
+		>
+		<Life
+			 ArmorCoverage="360.00"
+			 DeathGraphic="HeavyRangedCrystal4Shatter"
+			 DeathSound="/SFX/Enemy Sounds/Brimstone/CrystalDestroyed"
+			 HitSound="/SFX/Enemy Sounds/HeavyMelee/EmoteHurt"
+			 MaxHealth="60"
+			 VulnerabilityDamageMultiplier="1"
+			 />
+		<Thing
+			 ActivateGraphic="EnemyActivationFadeInHeavyRangedContainer"
+			 AttachedAnim="LootShadowStatic"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HeavyRangedCrystal4"
+			 OffsetZ="84"
+			 ClearPoints="true" Tallness="120"
+			 SelectionHeight="240"
+			 SelectionShiftY="25"
+			 SelectionWidth="200"
+			>
+			<Point X="0" Y="20" />
+			<Point X="40" Y="0" />
+			<Point X="0" Y="-20" />
+			<Point X="-40" Y="0" />
+			<Using Name="HeavyRangedCrystal1" />
+			<Using Name="HeavyRangedCrystal2" />
+			<Using Name="HeavyRangedCrystal3" />
+			<Using Name="HeavyRangedCrystal4" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="HeavyRangedElite"
+		 InheritFrom="HeavyRanged"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="HealRanged"
+		 InheritFrom="HeavyRanged"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 MaxHealth="100"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HealRangedCrystal4"
+			>
+			<Using Name="HealRangedCrystal1" />
+			<Using Name="HealRangedCrystal2" />
+			<Using Name="HealRangedCrystal3" />
+			<Using Name="HealRangedCrystal4" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="HealRangedElite"
+		 InheritFrom="HealRanged"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="ShieldRanged"
+		 InheritFrom="HeavyRanged"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 MaxHealth="200"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HealRangedCrystal4"
+			>
+			<Using Name="HealRangedCrystal1" />
+			<Using Name="HealRangedCrystal2" />
+			<Using Name="HealRangedCrystal3" />
+			<Using Name="HealRangedCrystal4" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="ShieldRangedElite"
+		 InheritFrom="ShieldRanged"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="SeekingShotUnit"
+		 InheritFrom="BaseCaster"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="SpreadShotUnit"
+		 InheritFrom="BaseCaster"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 MaxHealth="150"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="SpreadShotUnitElite"
+		 InheritFrom="SpreadShotUnit"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="FriendUnit"
+		 InheritFrom="BaseThief"
+		 DisplayInEditor="true"
+		 MoveGraphic="SummonWalking"
+		>
+		<Life
+			 DeathFx="null"
+			 DeathSound="/EmptyCue"
+			 MaxHealth="100"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="SummonStatic"
+			 Scale="0.5"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="WallUnit"
+		 InheritFrom="BaseThief"
+		 DisplayInEditor="true"
+		 MoveGraphic="Wall"
+		>
+		<Life
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Wall"
+			 Grip="999999"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="LightningStorm"
+		 CollideWithUnits="false"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Invisible="true"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="LightningStrikePassive"
+		 CollideWithUnits="false"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="RadialNovaPersisting"
+			 Scale="0.6"
+			>
+			<Color Red="0.00" Green="0.00" Blue="1.00" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="BloodlessGrenadierChampion"
+		 InheritFrom="BloodlessGrenadier"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="1_BaseBoss"
+		 InheritFrom="SmallEnemy"
+		 DisplayInEditor="true"
+		 ImmuneToStun="true"
+		 OnStunWeapon="null"
+		>
+		<Life
+			 DeathFx="BloodImpactA"
+			 />
+		<Thing
+			 ActivateGraphic="null"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="null"
+			 Grip="5000"
+			 ImmuneToForce="true"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="Harpy"
+		 InheritFrom="1_BaseBoss"
+		 CollisionDamagePerVelocity="0"
+		 CollisionWeapon="HarpyCollisionWeapon"
+		 CollisionWeaponRequiredVelocity="500"
+		 CosmeticRotationSpeed="360.00"
+		 DisplayInEditor="true"
+		 ImmuneToStun="false"
+		 MoveFidgetChance="0.9"
+		 MoveGraphic="FuryRun"
+		 RotationSpeed="900.00"
+		 Speed="600"
+		 StunBreakModifier="100"
+		>
+		<Life
+			 DeathFx="null"
+			 DeathGraphic="FuryDead"
+			 DeathSound="/SFX/Enemy Sounds/Megaera/EmoteDying"
+			 HitSound="/SFX/Enemy Sounds/Megaera/EmoteHurt"
+			 MaxHealth="5000"
+			 />
+		<Thing
+			 AttachedAnim="MedusaShadow"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="FuryIdle"
+			 ClearPoints="true"
+			 SelectionShiftY="40"
+			 SelectionHeight="350"
+			 SelectionWidth="300"
+			 Tallness="154"
+			>
+			<Point X="0" Y="8" />
+			<Point X="51" Y="-17" />
+			<Point X="-1" Y="-44" />
+			<Point X="-52" Y="-18" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="HydraHeadImmortal"
+		 InheritFrom="1_BaseBoss"
+		 CollisionWeaponRequiredVelocity="300"
+		 CosmeticRotationSpeed="720.00"
+		 CosmeticallyTargetPlayerUnit="true"
+		 DisplayInEditor="true"
+		 ClearMoveAIs="true" MoveGraphic="EnemyHydraMove"
+		 OnTouchdownWeapon="HydraTouchdown"
+		 RotationSpeed="1800.00"
+		 Speed="1500"
+		>
+		<Life
+			 ArmorCoverage="220.00"
+			 DeathFx="ExplosionBone"
+			 DeathGraphic="EnemyHydraDeath"
+			 DeathSound="/SFX/Enemy Sounds/HydraHead/EmoteFinalDying2"
+			 HitFx="HitSparkEnemyDamagedSkeleton"
+			 HitSound="/SFX/Enemy Sounds/HydraHead/EmoteHurt"
+			 MaxHealth="5500"
+			 />
+		<MoveAI
+			 Name="Pathfind"
+			 LookAheadDistance="512"
+			 NodeSuccessDistance="32"
+			 />
+		<Thing
+			 ActivateFx="null"
+			 AttachedAnim="MedusaShadow"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="EnemyHydraIdle"
+			 Grip="10000"
+			 OffsetZ="180"
+			 ClearPoints="true"
+			 SelectionShiftY="-10"
+			 SelectionHeight="350"
+			 SelectionWidth="300"
+			 Tallness="135"
+			 Scale="1.2"
+			>
+			<Point X="0" Y="50" />
+			<Point X="100" Y="0" />
+			<Point X="0" Y="-50" />
+			<Point X="-100" Y="0" />
+			<Using Name="HydraNeck" />
+			<Using Name="HydraBase" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="BaseHydraHead"
+		 InheritFrom="HydraHeadImmortal"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 MaxHealth="700"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Scale="1.0"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="HydraHeadRanged"
+		 InheritFrom="BaseHydraHead"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Hue="-0.25"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="HydraHeadSupport"
+		 InheritFrom="BaseHydraHead"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Hue="0.25"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="HydraHeadMelee"
+		 InheritFrom="BaseHydraHead"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Hue="0.9"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="Fiend"
+		 InheritFrom="1_BaseBoss"
+		 DisplayInEditor="true"
+		 Speed="600"
+		>
+		<Life
+			 DeathFx="null"
+			 MaxHealth="5000"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Scale="1.2"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="Trap"
+		 DisplayInEditor="true"
+		 PathfindersPreferAvoid="true"
+		>
+		<Life
+			 HomingEligible="false"
+			 JumpTargetEligible="false"
+			 RequiresDamageToAffect="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="TrapPadDisabled"
+		 InheritFrom="Trap"
+		 AutoLockable="false"
+		 CollideWithUnits="false"
+		 DisplayInEditor="true"
+		 ImmuneToStun="true"
+		 PathfindersPreferAvoid="false"
+		>
+		<Life
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="tilesets\tartarus\tartarus_traptile_01"
+			 Grip="999999"
+			 Scale="0.24"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			>
+			<Point X="151" Y="-11" />
+			<Point X="6" Y="-82" />
+			<Point X="-151" Y="-6" />
+			<Point X="0" Y="68" />
+			<Point X="151" Y="-11" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="SpikeTrap"
+		 InheritFrom="TrapPadDisabled"
+		 DisplayInEditor="true"
+		 PathfindersPreferAvoid="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="SpikeTrapIdle"
+			 Scale="1"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="TrapFissureDisabled"
+		 InheritFrom="TrapPadDisabled"
+		 DisplayInEditor="true"
+		 PathfindersPreferAvoid="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="TrapFissureDisabled"
+			 ClearPoints="true" Scale="1"
+			>
+			<Point X="-122" Y="26" />
+			<Point X="-63" Y="70" />
+			<Point X="80" Y="75" />
+			<Point X="136" Y="3" />
+			<Point X="-37" Y="-19" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="GasTrapPassive"
+		 InheritFrom="TrapFissureDisabled"
+		 DebugDraw="false"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="GasTrapIdle"
+			 ClearPoints="true" Tallness="9"
+			>
+			<Point X="-109" Y="-2" />
+			<Point X="-67" Y="36" />
+			<Point X="19" Y="35" />
+			<Point X="95" Y="5" />
+			<Point X="78" Y="-29" />
+			<Point X="-32" Y="-47" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="SpikeCube"
+		 InheritFrom="Trap"
+		 AutoLockable="false"
+		 DisplayInEditor="true"
+		 ImmuneToStun="true"
+		>
+		<Life
+			 HitFxInvulnerable="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="SpikeCubeIdle"
+			 Grip="99999"
+			>
+			<Point X="32" Y="48" />
+			<Point X="96" Y="16" />
+			<Point X="96" Y="-16" />
+			<Point X="32" Y="-48" />
+			<Point X="-32" Y="-48" />
+			<Point X="-96" Y="-16" />
+			<Point X="-96" Y="16" />
+			<Point X="-32" Y="48" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="SupportShields"
+		 InheritFrom="BaseSupport"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="BreakableDeath"
+			 MaxHealth="300"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 SelectionHeight="240"
+			 SelectionShiftY="30"
+			 SelectionWidth="200"
+			>
+			<Color Red="0.00" Green="1.00" Blue="1.00" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="LightSpawner"
+		 DisplayInEditor="true"
+		 ImmuneToStun="true"
+		 OnStunWeapon="SpawnerOnHit"
+		>
+		<Life
+			 DamagedAnimation="SpawnerAttackAnim"
+			 DamagedFx="HitSparkEnemyDamaged"
+			 DeathFx="BreakableDeath"
+			 DeathGraphic="SpawnerDeath"
+			 DeathSound="/SFX/Enemy Sounds/LightSpawner/EmoteDying"
+			 HitFxInvulnerable="InvincibleHitSpark"
+			 HitSound="/SFX/Enemy Sounds/LightSpawner/EmoteHurt"
+			 MaxHealth="90"
+			 />
+		<Thing
+			 ActivateFx="EnemySummonRune"
+			 ImpulsedFx="KnockbackLines"
+			 ActivateGraphic="EnemyActivate"
+			 CausesOcclusion="true"
+			 EditorOutlineDrawBounds="false"
+			 ExtentScale="7"
+			 Graphic="SpawnerIdleAnim"
+			 Scale="0.23"
+			 SelectionHeight="950"
+			 SelectionShiftY="250"
+			 SelectionWidth="1050"
+			 Tallness="350"
+			 UseBoundsForSortDrawArea="true"
+			>
+			<Point X="16" Y="24" />
+			<Point X="48" Y="8" />
+			<Point X="48" Y="-8" />
+			<Point X="16" Y="-24" />
+			<Point X="-16" Y="-24" />
+			<Point X="-48" Y="-8" />
+			<Point X="-48" Y="8" />
+			<Point X="-16" Y="24" />
+			<Using Name="SpawnerPopingSkulls" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="LightSpawnerElite"
+		 InheritFrom="LightSpawner"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="SelfDestructSpawner"
+		 InheritFrom="LightSpawner"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			>
+			<Color Red="1.00" Green="0.00" Blue="0.00" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="Breakable"
+		 AutoLockable="false"
+		 AllDamageAffects="true"
+		 DebugDraw="false"
+		 DisplayInEditor="true"
+		 ImmuneToStun="true"
+		>
+		<Life
+			 CanBeCrit="false"
+			 DeathFx="BreakableDeath"
+			 DeathSound="/SFX/CeramicPotSmash"
+			 HitSound="/EmptyCue"
+			 HomingEligible="false"
+			 JumpTargetEligible="false"
+			 ProjectilesAlwaysPenetrate="true"
+			 RequiresDamageToAffect="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="BreakableIdle1"
+			 StopsLight="true"
+			 Tallness="114"
+			>
+			<Point X="0" Y="16" />
+			<Point X="32" Y="0" />
+			<Point X="0" Y="-16" />
+			<Point X="-32" Y="0" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="Breakable2"
+		 InheritFrom="Breakable"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="BreakableIdle2"
+			 Tallness="106"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="Breakable3"
+		 InheritFrom="Breakable"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="BreakableIdle3"
+			 Tallness="67"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="BreakableAsphodel"
+		 InheritFrom="Breakable"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="BreakableAsphodelIdle"
+			 ClearPoints="true" Tallness="262"
+			>
+			<Offset X="0" Y="-28" />
+			<Point X="-0" Y="32" />
+			<Point X="64" Y="0" />
+			<Point X="0" Y="-32" />
+			<Point X="-64" Y="0" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="BreakableAsphodelHeal"
+		 InheritFrom="BreakableAsphodel"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="BreakableAsphodelHeal"
+			>
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="BreakableHighValue"
+		 InheritFrom="Breakable"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathSound="/SFX/GoldCoinJackpotUrnDeath"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="BreakableHighValueIdle"
+			 Tallness="85"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="BlastCubeFused"
+		 InheritFrom="Trap"
+		 AutoLockable="false"
+		 DisplayInEditor="true"
+		 ImmuneToStun="true"
+		 ImmuneToDoTs="true"
+		 OnDeathWeapon="BlastCubeExplosion"
+		 CollisionDamagePerVelocity="0.01"
+		 CollisionWeapon="BaseCollisionWeapon"
+		 CollisionWeaponRequiredVelocity="1000"
+		>
+		<Life
+			 DeathSound="/SFX/Explosion1"
+			 HitSound="/SFX/Player Sounds/ClubImpactHit"
+			 MaxHealth="9999"
+			 />
+		<Thing
+			 ActivateGraphic="BlastCubeOnSpawn"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="BlastCubeIdle"
+			 Grip="99999"
+			 Scale="0.55"
+			 SelectionHeight="300"
+			 SelectionShiftY="30"
+			 SelectionWidth="250"
+			>
+			<Point X="0" Y="52" />
+			<Point X="100" Y="0" />
+			<Point X="0" Y="-52" />
+			<Point X="-100" Y="0" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="HydraTooth"
+		 InheritFrom="Trap"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathGraphic="HydraToothDeath"
+			 HitSound="/SFX/Player Sounds/ClubImpactHit"
+			 MaxHealth="50"
+			 />
+		<Thing
+			 AttachedAnim="LootShadowHydraTooth"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HydraToothLanded"
+			 Grip="6000"
+			 OnTouchdownFxAnim="DoorCloseDust"
+			>
+			<Point X="0" Y="16" />
+			<Point X="32" Y="0" />
+			<Point X="0" Y="-16" />
+			<Point X="-32" Y="0" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="BloodMine"
+		 InheritFrom="SmallEnemy"
+		 AutoLockable="false"
+		 CollideWithUnits="false"
+		 DefaultAngle="0"
+		 DisplayInEditor="true"
+		 ImmuneToStun="true"
+		 OnDeathWeapon="BloodMineBlast2"
+		 PhaseInSound="/Leftovers/SFX/BallLand"
+		>
+		<Life
+			 CanBeCrit="false"
+			 DeathSound="/Leftovers/SFX/AuraThrow"
+			 MaxHealth="9999"
+			 ProjectilesAlwaysPenetrate="true"
+			 HomingEligible="false"
+			 JumpTargetEligible="false"
+			 />
+		<Thing
+			 ActivateFx="null"
+			 ActivateGraphic="null"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="BloodMineDeployed"
+			 Grip="6000"
+			 OnTouchdownFxAnim="DoorCloseDust"
+			 ClearPoints="true" Scale="0.3"
+			 StopsProjectiles="false"
+			>
+			<Point X="0" Y="52" />
+			<Point X="100" Y="0" />
+			<Point X="0" Y="-52" />
+			<Point X="-100" Y="0" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="DartTrap"
+		 InheritFrom="SpikeTrap"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="DartTrapIdle"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="DartTrapEmitter"
+		 InheritFrom="SpikeCube"
+		 DisplayInEditor="true"
+		 CollideWithUnits="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="DartTrapEmitterIdle"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="HazardPoint"
+		 InheritFrom="Trap"
+		 AutoLockable="false"
+		 CollideWithUnits="false"
+		 DisplayInEditor="true"
+		 ImmuneToStun="true"
+		 PathfindersPreferAvoid="false"
+		>
+		<Life
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="CandleFlame"
+			 Grip="999999"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="LavaWave"
+		 InheritFrom="SpikeCube"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="CandleFlame"
+			 Grip="999999"
+			 ClearPoints="true" Scale="3"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			>
+			<Point X="0" Y="10" />
+			<Point X="10" Y="0" />
+			<Point X="0" Y="-10" />
+			<Point X="-10" Y="0" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="LavaSplash"
+		 InheritFrom="SpikeCube"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="LavaProjectileBubbling"
+			 Grip="999999"
+			 ClearPoints="true" StopsProjectiles="false"
+			 StopsUnits="false"
+			>
+			<Point X="0" Y="10" />
+			<Point X="10" Y="0" />
+			<Point X="0" Y="-10" />
+			<Point X="-10" Y="0" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="LavaTile"
+		 InheritFrom="Trap"
+		 AutoLockable="false"
+		 BlockSpawns="true"
+		 CollideWithUnits="false"
+		 DebugDraw="false"
+		 DisplayInEditor="true"
+		 ImmuneToStun="true"
+		>
+		<Life
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 FootstepFxL="LavaRippleStepL"
+			 FootstepFxR="LavaRippleStepR"
+			 FootstepSound="/Leftovers/SFX/FootstepsSand"
+			 Graphic="Tilesets\Graybox\_Impassable_Tile64Iso"
+			 Grip="999999"
+			 Invisible="true"
+			 Material="Unlit"
+			 MeshType="Flat"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			>
+			<Color Red="1.00" Green="0.00" Blue="0.00" />
+			<Point X="0" Y="32" />
+			<Point X="64" Y="0" />
+			<Point X="0" Y="-32" />
+			<Point X="-64" Y="0" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="LavaTileTriangle01"
+		 InheritFrom="LavaTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Graybox\_Impassable_Tile64Iso_Half_01"
+			 ClearPoints="true">
+			<Point X="-32" Y="32" />
+			<Point X="32" Y="0" />
+			<Point X="-32" Y="-32" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="LavaTileTriangle02"
+		 InheritFrom="LavaTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Graybox\_Impassable_Tile64Iso_Half_02"
+			 ClearPoints="true">
+			<Point X="0" Y="16" />
+			<Point X="64" Y="-16" />
+			<Point X="-64" Y="-16" />
+		</Thing>
+	</Unit>
+
+</Units>

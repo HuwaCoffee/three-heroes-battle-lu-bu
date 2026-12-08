@@ -1,0 +1,2354 @@
+[
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Default"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 20001,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 1203.57336,
+      "Y": 3422.44263
+    },
+    "Material": null,
+    "Name": "BlankObstacle",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 3,
+      "G": 0,
+      "B": 0,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Default"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 20002,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4083.05029,
+      "Y": 7412.32666
+    },
+    "Material": null,
+    "Name": "rectangle01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 8.225269,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 274.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Art_Standing"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40000,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5688.372,
+      "Y": 4109.76465
+    },
+    "Material": null,
+    "Name": "_PlayerUnit",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Scripting"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40001,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4892.0127,
+      "Y": 4276.68359
+    },
+    "Material": null,
+    "Name": "CameraIntroEnd",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 66,
+      "G": 43,
+      "B": 43,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Art_Terrain"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40002,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 15290.6777,
+      "Y": 6504.279
+    },
+    "Material": {
+      "Ambient": 0.0,
+      "Diffuse": 1.0,
+      "Directionality": 0.5
+    },
+    "Name": "HighriseGlow01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.193710208,
+    "SkewAngle": 132.0,
+    "SkewScale": 3.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 189,
+      "G": 64,
+      "B": 64,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "VisualTriggers"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40005,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 12934.3672,
+      "Y": 7526.91357
+    },
+    "Material": null,
+    "Name": "Test-Tile64-Iso",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 4.85694265,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Scripting"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40006,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 12929.623,
+      "Y": 7515.10449
+    },
+    "Material": null,
+    "Name": "InvisibleTarget",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 169,
+      "B": 166,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Art_Foreground"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40007,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 11782.8525,
+      "Y": 1047.001
+    },
+    "Material": null,
+    "Name": "LightTorchDarken",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 17.1970024,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Art_Foreground"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40008,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 11950.5508,
+      "Y": 2922.66968
+    },
+    "Material": {
+      "Ambient": 0.0,
+      "Diffuse": 1.0,
+      "Directionality": 0.5
+    },
+    "Name": "HighriseGlow01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 17.1970177,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Scripting"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40009,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4824.03174,
+      "Y": 4324.91357
+    },
+    "Material": null,
+    "Name": "HeroStart",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "RoomNumbers"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40010,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 14068.6133,
+      "Y": 7607.0
+    },
+    "Material": {
+      "Ambient": 0.0,
+      "Diffuse": 1.0,
+      "Directionality": 0.5
+    },
+    "Name": "Number0",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Art_Standing"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40011,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 12064.7842,
+      "Y": 8541.184
+    },
+    "Material": null,
+    "Name": "3DWall45",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Scripting"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40012,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4941.18457,
+      "Y": 4264.174
+    },
+    "Material": null,
+    "Name": "HeroEnd",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Scripting"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40013,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4732.68066,
+      "Y": 4400.6084
+    },
+    "Material": null,
+    "Name": "CameraIntroStart",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Scripting"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40014,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3350.00879,
+      "Y": 2787.35156
+    },
+    "Material": null,
+    "Name": "CameraClamp",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "RoomNumbers"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40015,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 14399.7188,
+      "Y": 7607.0
+    },
+    "Material": {
+      "Ambient": 0.0,
+      "Diffuse": 1.0,
+      "Directionality": 0.5
+    },
+    "Name": "Number1",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "RoomNumbers"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40016,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 14730.8242,
+      "Y": 7607.0
+    },
+    "Material": {
+      "Ambient": 0.0,
+      "Diffuse": 1.0,
+      "Directionality": 0.5
+    },
+    "Name": "Number2",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "RoomNumbers"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40017,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 15061.93,
+      "Y": 7607.0
+    },
+    "Material": {
+      "Ambient": 0.0,
+      "Diffuse": 1.0,
+      "Directionality": 0.5
+    },
+    "Name": "Number3",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "RoomNumbers"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40018,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 15393.0352,
+      "Y": 7607.0
+    },
+    "Material": {
+      "Ambient": 0.0,
+      "Diffuse": 1.0,
+      "Directionality": 0.5
+    },
+    "Name": "Number4",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "RoomNumbers"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40019,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 15724.1406,
+      "Y": 7607.0
+    },
+    "Material": {
+      "Ambient": 0.0,
+      "Diffuse": 1.0,
+      "Directionality": 0.5
+    },
+    "Name": "Number5",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Scripting"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40020,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 6674.211,
+      "Y": 3933.601
+    },
+    "Material": null,
+    "Name": "HeroExit",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.00477684,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Scripting"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40021,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 7700.311,
+      "Y": 5764.35059
+    },
+    "Material": null,
+    "Name": "CameraClamp",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "RoomNumbers"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40022,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 16055.2461,
+      "Y": 7607.0
+    },
+    "Material": {
+      "Ambient": 0.0,
+      "Diffuse": 1.0,
+      "Directionality": 0.5
+    },
+    "Name": "Number6",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "RoomNumbers"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40024,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 16386.3516,
+      "Y": 7607.0
+    },
+    "Material": {
+      "Ambient": 0.0,
+      "Diffuse": 1.0,
+      "Directionality": 0.5
+    },
+    "Name": "Number7",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "RoomNumbers"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40032,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 16717.457,
+      "Y": 7607.0
+    },
+    "Material": {
+      "Ambient": 0.0,
+      "Diffuse": 1.0,
+      "Directionality": 0.5
+    },
+    "Name": "Number8",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "RoomNumbers"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40033,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 17048.5625,
+      "Y": 7607.0
+    },
+    "Material": {
+      "Ambient": 0.0,
+      "Diffuse": 1.0,
+      "Directionality": 0.5
+    },
+    "Name": "Number9",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Scripting"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40034,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 13393.7705,
+      "Y": 8596.022
+    },
+    "Material": {
+      "Ambient": 0.0,
+      "Diffuse": 1.0,
+      "Directionality": 0.5
+    },
+    "Name": "rectangle01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Art_Standing"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40035,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 11658.2988,
+      "Y": 8557.525
+    },
+    "Material": null,
+    "Name": "3DBarrier0",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Art_Standing"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40036,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 11788.8213,
+      "Y": 8554.799
+    },
+    "Material": null,
+    "Name": "3DBarrier45",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 38.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Art_Foreground"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40037,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 15804.97,
+      "Y": 6550.81348
+    },
+    "Material": {
+      "Ambient": 0.0,
+      "Diffuse": 1.0,
+      "Directionality": 0.5
+    },
+    "Name": "LightTorch",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.38,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Art_Standing"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40038,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 11925.334,
+      "Y": 8539.406
+    },
+    "Material": null,
+    "Name": "3DWall0",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Art_Standing"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40039,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 12226.9463,
+      "Y": 8543.257
+    },
+    "Material": null,
+    "Name": "3DWall45",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Art_Terrain"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40040,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 12516.7686,
+      "Y": 7978.48535
+    },
+    "Material": {
+      "Ambient": 0.0,
+      "Diffuse": 1.0,
+      "Directionality": 0.5
+    },
+    "Name": "Prototype_Tile_01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 2,
+      "B": 0,
+      "A": 255
+    },
+    "Comments": "Spawner",
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "SpawnPoints"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40107,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5813.709,
+      "Y": 4710.0
+    },
+    "Material": null,
+    "Name": "EnemyPoint",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 2,
+      "B": 0,
+      "A": 255
+    },
+    "Comments": "Spawner",
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "SpawnPoints"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40117,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5040.09766,
+      "Y": 4710.0
+    },
+    "Material": null,
+    "Name": "EnemyPoint",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Scripting"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40128,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5588.26367,
+      "Y": 4380.831
+    },
+    "Material": null,
+    "Name": "LootPoint",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 2,
+      "B": 0,
+      "A": 255
+    },
+    "Comments": "Spawner",
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "SpawnPoints"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 50000,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5426.90332,
+      "Y": 4710.0
+    },
+    "Material": null,
+    "Name": "EnemyPoint",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "Comments": "for death sequence",
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": true,
+    "GroupNames": [
+      "Art_Terrain"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 50001,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 14296.1475,
+      "Y": 6137.128
+    },
+    "Material": null,
+    "Name": "WatercolorSplat01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 206.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Impassable"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 50019,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 17373.18,
+      "Y": 1823.07617
+    },
+    "Material": null,
+    "Name": "_Impassable_Long_Tall",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 60.8895569,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Impassable"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 50024,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 14718.0264,
+      "Y": 2926.99
+    },
+    "Material": null,
+    "Name": "_Impassable_Oval_TallnessInfinite",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 4.371245,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "Art_Terrain"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 190000,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5588.64063,
+      "Y": 4409.665
+    },
+    "Material": null,
+    "Name": "Test-Tile64-Iso",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 49.32055,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "FX_Terrain"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 190001,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 6003.8667,
+      "Y": 4176.218
+    },
+    "Material": null,
+    "Name": "SpikeTrap",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "ExitDoors"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 190002,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 6512.84,
+      "Y": 4063.70459
+    },
+    "Material": null,
+    "Name": "ExitDoor",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Friendly": false,
+    "Frozen": false,
+    "GroupNames": [
+      "FX_Terrain"
+    ],
+    "HealthFraction": 1.0,
+    "Id": 190003,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5214.45,
+      "Y": 4136.163
+    },
+    "Material": null,
+    "Name": "SpikeTrap",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0,
+    "UseAttackAI": true,
+    "UseMoveAI": true,
+    "UseTargetAI": true
+  }
+]

@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+
+<Audio
+	DistantOcclusionLevel="0.9"
+	DistantOcclusionMinDist="150"
+	DistantOcclusionMaxDist="1700"
+	VoiceOutputVolumeScale="8.0"
+	ListenerHeight="500.0"
+	>
+	<Bank Name="Tartarus.bank">
+		<Map Name="A_*"/>
+		<Map Name="RoomSimple01"/>
+		<Map Name="RoomOpening"/>
+	</Bank>
+	<Bank Name="DeathArea.bank">
+		<Map Name="DeathArea*"/>
+		<Map Name="RoomPreRun"/>
+	</Bank>
+	<Bank Name="Asphodel.bank">
+		<Map Name="B_*"/>
+	</Bank>
+	<Bank Name="Elysium.bank">
+		<Map Name="C_*"/>
+	</Bank>
+	<Bank Name="ChaosRealm.bank">
+		<Map Name="RoomSecret*"/>
+		<Map Name="RoomTreasure*"/>
+	</Bank>
+</Audio>

@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Animations>
+
+	<!-- Deprecated -->
+
+	<Animation
+		 Name="FacetsLightAnim"
+		 Type="Book"
+		 FilePath="Fx\FacetsLight\FacetsLight"
+		 NumFrames="80"
+		 Loop="true"
+		 RandomPlaySpeedMax="30"
+		 RandomPlaySpeedMin="24"
+		 EndFrame="80"
+		 AngleFromOwner="Maintain"
+		 Material="Emissive"
+		 />
+
+</Animations>

@@ -1,0 +1,110 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+
+<FlyerData>
+	
+	<FlyerSettings
+		Name="Dust"
+		MaxFlyers="250"
+		MinSpeed="10"
+		MaxSpeed="15"
+		MinAngle="260"
+		MaxAngle="280"
+		MinRotation="-5"
+		MaxRotation="5"
+		MinLifetime="5"
+		MaxLifetime="10.0"
+		UseLightEffect="false"
+		FadeInTime="1"
+		FadeOutTime="1"
+		RandomFlipHorizontal="true"
+		RandomFlipVertical="true"
+		UseWorldLocation="true"
+		SpawnAtScreenEdges="false"
+		SnapOrthogonal="false"
+		>
+		<Layer Opacity="0.1" Scale="3.00" Speed="2.0"/>
+		<Layer Opacity="0.3" Scale="2.00" Speed="1.0"/>
+		<Layer Opacity="0.2" Scale="1.5" Speed="0.8"/>
+		<Layer Opacity="0.15" Scale="1" Speed="0.6"/>
+		<Layer Opacity="1" Scale="1" Speed="1"/>
+
+		<Texture Path="Fx\DustFlyers\DustA" Ambient="0"/>
+		<Texture Path="Fx\DustFlyers\DustB" Ambient="0"/>
+		<Texture Path="Fx\DustFlyers\DustC" Ambient="0"/>
+		<Texture Path="Fx\DustFlyers\DustD" Ambient="0"/>
+		<Texture Path="Fx\DustFlyers\DustE" Ambient="0"/>
+		<Texture Path="Fx\DustFlyers\DustF" Ambient="0"/>
+		<Texture Path="Fx\DustFlyers\DustG" Ambient="0"/>
+	</FlyerSettings>
+	
+
+	<FlyerSettings
+		Name="AscensionParticles"
+		MaxFlyers="24"
+		Speed="1800"
+		MinAngle="90"
+		MaxAngle="90"
+		MinLifetime="2.75"
+		MaxLifetime="5.0"
+		UseLightEffect="false"
+		FadeInTime="0.25"
+		RandomFlipHorizontal="true"
+		RandomFlipVertical="true"
+		UseWorldLocation="true"
+		SpawnAtScreenEdges="false"
+		>
+		<Layer Opacity="1.0" Scale="1.00" Speed="2.5"/>
+		<Layer Opacity="1.0" Scale="0.95" Speed="1.5"/>
+		<Layer Opacity="1.0" Scale="0.90" Speed="0.80"/>
+		<Layer Opacity="1.0" Scale="0.85" Speed="0.75"/>
+		<Layer Opacity="1.0" Scale="0.80" Speed="0.65"/>
+		<Layer Opacity="1.0" Scale="0.75" Speed="0.60"/>
+		<Layer Opacity="1.0" Scale="0.70" Speed="0.50"/>
+		<Layer Opacity="1.0" Scale="0.65" Speed="0.45"/>
+		<Layer Opacity="1.0" Scale="0.60" Speed="0.40"/>
+		<Layer Opacity="1.0" Scale="0.55" Speed="0.35"/>
+		<Layer Opacity="1.0" Scale="0.50" Speed="0.30"/>
+		<Layer Opacity="1.0" Scale="0.45" Speed="0.25"/>
+		<Layer Opacity="1.0" Scale="0.40" Speed="0.20"/>
+		<Texture Path="Particles\particle_ascension_01" Ambient="0"/>
+		<Texture Path="Particles\particle_ascension_02" Ambient="0"/>
+		<Texture Path="Particles\particle_ascension_03" Ambient="0"/>
+
+	</FlyerSettings>
+
+	<FlyerSettings
+		Name="Leaves"
+		MaxFlyers="12"
+		Speed="100"
+		MinAngle="235"
+		MaxAngle="260"
+		MinRotation="3"
+		MaxRotation="12"
+		MinLifetime="2.75"
+		MaxLifetime="5.0"
+		UseLightEffect="false"
+		FadeInTime="0.25"
+		RandomFlipHorizontal="true"
+		RandomFlipVertical="true"
+		UseWorldLocation="true"
+		SpawnAtScreenEdges="true"
+		>
+		<Layer Opacity="1.0" Scale="1.00" Speed="1.5"/>
+		<Layer Opacity="1.0" Scale="0.95" Speed="1.25"/>
+		<Layer Opacity="1.0" Scale="0.90" Speed="0.80"/>
+		<Layer Opacity="1.0" Scale="0.85" Speed="0.75"/>
+		<Layer Opacity="1.0" Scale="0.80" Speed="0.65"/>
+		<Layer Opacity="1.0" Scale="0.75" Speed="0.60"/>
+		<Layer Opacity="1.0" Scale="0.70" Speed="0.50"/>
+		<Layer Opacity="1.0" Scale="0.65" Speed="0.45"/>
+		<Layer Opacity="1.0" Scale="0.60" Speed="0.40"/>
+		<Layer Opacity="1.0" Scale="0.55" Speed="0.35"/>
+		<Layer Opacity="1.0" Scale="0.50" Speed="0.30"/>
+		<Layer Opacity="1.0" Scale="0.45" Speed="0.25"/>
+		<Layer Opacity="1.0" Scale="0.40" Speed="0.20"/>
+		<Texture Path="Particles\particle_circle_05"/>
+
+	</FlyerSettings>
+
+
+</FlyerData>

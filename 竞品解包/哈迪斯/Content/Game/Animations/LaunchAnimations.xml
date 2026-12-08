@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+
+<Animations>
+
+	<Animation
+		Name="BootImage" Type="CONSTANT" FilePath="Launch\\load_bg"
+		Material="Unlit"
+		ChainTo="BootFade">
+	</Animation>
+
+	<Animation
+		Name="BootFade" Type="CONSTANT" FilePath="Launch\\load_bg"
+		Duration="0.325" StartAlpha="1.0" EndAlpha="0"
+		StartRed="1"
+		EndRed="0.5"
+		Material="Unlit">
+	</Animation>
+
+	<Animation
+		 Name="MainMenuBG_Static"
+		 Type="CONSTANT"
+		 FilePath="Launch\\load_bg_blank"
+		 StartAlpha="0"
+		 EndAlpha="1"
+		 Duration="2.0"
+		 HoldLastFrame="true"
+		>
+	</Animation>
+
+	<Animation
+		 Name="MainMenuBG_Announcement"
+		 Type="CONSTANT"
+		 FilePath="Launch\\load_bg_blank"
+		 HoldLastFrame="true"
+		 ChildAnimation="AnnouncementBox"
+		 Material="Unlit"
+		>
+	</Animation>
+	
+	<Animation
+		 Name="AnnouncementBox"
+		 Type="CONSTANT"
+		 FilePath="GUI\Shell\Box_HalfScreen"
+		 Material="Unlit"
+		>
+	</Animation>
+
+</Animations>

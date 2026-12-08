@@ -1,0 +1,1050 @@
+{e8500995-4fe5-4b3b-824c-9289e2ae7dab} event:/Ambience/RemembranceScreenAmbience
+{6d491cac-be7e-4aa9-9e26-3658e39ee367} event:/Ambience/RemembranceScreenAmbience2
+{8069e372-afe4-4d98-b4b8-2bd913804ec6} event:/Control/MixingControl
+{3283a662-6439-4299-9679-cf3816d60f4f} event:/Leftovers/Ambience/Ambience1
+{99d9ba3c-4f73-41d9-8f94-0d77a3b8fd14} event:/Leftovers/Ambience/BoatRainyAmbience
+{c8c57039-dc3c-45f9-9e51-541846a9b185} event:/Leftovers/Ambience/BurningAmbience
+{b597e1cf-e381-4741-995f-245b371451dd} event:/Leftovers/Ambience/CalmBoatWaterAmbience
+{256a48c8-3c2a-4425-b9bd-3159239ffeef} event:/Leftovers/Ambience/CountryAmbience
+{54516f79-4779-4b6b-ad78-ad1e4c882f38} event:/Leftovers/Ambience/CreepyForestAmbience
+{34530617-d03c-4642-a529-35c1dc832ae7} event:/Leftovers/Ambience/CreepyHauntedDrone
+{f4be5e65-8609-431e-a692-f50597e599b2} event:/Leftovers/Ambience/CreepyHauntedWindLoop
+{f3dc98a9-7237-42d5-952e-607d4618eee2} event:/Leftovers/Ambience/GentleWavesBeachAmbience2D
+{2e4fdbcb-2c9b-471c-b502-5751d2b0acf3} event:/Leftovers/Ambience/HeavyWindFieldBirdsAmbience
+{01415692-5649-4b9a-9195-d83e9972d37d} event:/Leftovers/Ambience/IntenseWindFieldAmbience
+{8f42472f-fbea-4edf-b53d-254b7a22fc7e} event:/Leftovers/Ambience/LavaEruptRumbleLoop_2D
+{a299ea26-59ea-49d8-a34d-bf00e086638d} event:/Leftovers/Ambience/MatchSiteAAmbience
+{f125e421-283a-403c-8676-80c971f34e90} event:/Leftovers/Ambience/MatchSiteIPoolAmbience
+{b05acc9c-15d3-4d79-acf0-a0e894f50515} event:/Leftovers/Ambience/MatchSiteJWindyPandownAmbience
+{50323064-7568-46c3-a969-d09a9b38e0c0} event:/Leftovers/Ambience/MediumWindFieldLeavesAmbience
+{3770c5b3-0536-474f-ada3-aebf2930d271} event:/Leftovers/Ambience/MediumWindFieldLeavesAmbience_3d
+{1547f3c7-834a-4ea3-8d81-aacf2bb0648c} event:/Leftovers/Ambience/MediumWindFieldLeavesAmbience_BigRadius
+{15693530-907c-4229-b64c-5a936ef0f53c} event:/Leftovers/Ambience/MountainAmbience
+{ff9feef4-9a33-4c38-869a-8e8bb02e36c4} event:/Leftovers/Ambience/NightBugs2D
+{7749af2d-c48d-4842-9a84-2f35b824b3f4} event:/Leftovers/Ambience/NightCrickets2D
+{dcd0c86c-cc5b-4749-82e3-c40a2a881b37} event:/Leftovers/Ambience/OceanWavesWaterAmbience
+{dd813b24-6fbf-44f0-9682-afb56662afbf} event:/Leftovers/Ambience/PrairieAmbience
+{7c977fd5-28c0-4f9f-9a1c-10912def1241} event:/Leftovers/Ambience/RainAmbience
+{72e54bbf-752f-4a73-a011-9cbbbfb4c0e9} event:/Leftovers/Ambience/RiverAmbience
+{0a6023be-abc1-4eb9-9a30-d065a9f66bbe} event:/Leftovers/Ambience/ShopAmbientLoop
+{d2798663-fb96-47e9-bb2e-c89c94f540f4} event:/Leftovers/Ambience/StarPickerAmbienceLoop
+{75e74670-b92d-444f-b893-59896b949d65} event:/Leftovers/Ambience/StarPickerAmbienceLoopEpilogue
+{ae6468d9-eef7-432d-a635-7834fa0bd27c} event:/Leftovers/Ambience/StarPickerAmbienceLoopQuiet
+{bbab8c0b-79fd-4f09-ad60-8f7ddf2cbc08} event:/Leftovers/Ambience/StillWaterAmbience
+{a628721c-c92b-4aa4-906c-935761ea9306} event:/Leftovers/Ambience/StillWaterLocalAmbienceBloodPool
+{5691d787-b625-44ec-b76f-95e7b3ba895c} event:/Leftovers/Ambience/StormSwathAmbience
+{c3105ee5-091d-4e07-b1d2-9bdb2825cbca} event:/Leftovers/Ambience/StormyBoatWaterAmbience
+{4c11ada2-1142-4099-8e2b-02389aaf1979} event:/Leftovers/Ambience/SwampAmbience
+{a3df8d8b-cccc-4e63-b6e0-95ba7685b0ec} event:/Leftovers/Ambience/Swath1Ambience
+{5eafebbd-c16c-4285-9805-6cb587534a0c} event:/Leftovers/Ambience/ValleyAmbience
+{ac8afc74-44ef-4c6b-9475-a46dfd77fa49} event:/Leftovers/Ambience/WagonInteriorStormAmbience
+{8b878ef2-eaf5-4a04-9f95-4b24df72b78a} event:/Leftovers/Ambience/WastelandAmbienceQuieter
+{fde90dca-7f21-4fe8-a281-53e79ed77c10} event:/Leftovers/Ambience/WhippingWindLoop
+{07e832c2-e885-4d9a-81f5-d338ed4c0b75} event:/Leftovers/Ambience/WindyForestAmbience
+{2651c345-041b-4283-b589-1f01bc2ca677} event:/Leftovers/Ambience/WindyRooftopAmbience
+{02c8319e-174f-43c8-b19c-e7f8bbf9a4d3} event:/Leftovers/Menu Sounds/AscensionConfirm
+{ea4a2dd9-1965-4a6f-af4e-bfc2f1f101a5} event:/Leftovers/Menu Sounds/BookInteract
+{325c0ef2-8846-4612-9d5a-92dab6a075f9} event:/Leftovers/Menu Sounds/ChoirLoop
+{ff9d4264-e4fa-4a74-9287-be82f04c49f0} event:/Leftovers/Menu Sounds/CoinFlash
+{8b5208a3-56ce-4da4-bb8f-e1e0f008c477} event:/Leftovers/Menu Sounds/CoinLand
+{ec82fd56-0f6b-4af5-a24d-0875500c9752} event:/Leftovers/Menu Sounds/DialogueLoop3
+{a358e7ab-8547-48d3-94ff-643665b9f2e0} event:/Leftovers/Menu Sounds/DialogueLoop4
+{684ea9eb-b82d-4558-ab90-cf5fd3c928b1} event:/Leftovers/Menu Sounds/DialogueLoop5
+{444003ed-8370-48ac-973c-7384584395c1} event:/Leftovers/Menu Sounds/EmoteAffection
+{e3a98534-5979-4073-a336-626e66fd1906} event:/Leftovers/Menu Sounds/EmoteAnger
+{a037045c-fe28-4d64-ae52-10f8d06019fa} event:/Leftovers/Menu Sounds/EmoteAscended
+{08f8ac62-996f-4210-a5c6-7501469fccc6} event:/Leftovers/Menu Sounds/EmoteDepressed
+{e310d1d0-8578-4c0c-82d6-4306d2d78360} event:/Leftovers/Menu Sounds/EmoteExcitement
+{f582df20-30f1-4a03-9f71-9eddf97f5a17} event:/Leftovers/Menu Sounds/EmoteShocked
+{44ecffb4-f402-4be2-ab36-2358708e15b2} event:/Leftovers/Menu Sounds/EmoteThoughtful
+{12305b38-9ba0-4c2e-8382-cd7dfc5a4a1b} event:/Leftovers/Menu Sounds/GetBallMenu
+{1d107f61-5881-4d1b-b8d7-39ab10f84092} event:/Leftovers/Menu Sounds/InfoPanelInURSA
+{c29574e7-1613-4602-8e98-e1fb8346b3f2} event:/Leftovers/Menu Sounds/InfoPanelOutURSA
+{8b5d1ccd-1118-42de-b1fe-f4edfff8fa72} event:/Leftovers/Menu Sounds/LevelUpFlash
+{149ebe09-3f1d-4d2d-9baa-03e0c1633080} event:/Leftovers/Menu Sounds/MakingMoneyChaChing
+{9b23e6c4-c3c3-4f04-bc30-c429d402e928} event:/Leftovers/Menu Sounds/MenuButtonOn
+{a9373f18-d446-4952-a96e-d13262958e1e} event:/Leftovers/Menu Sounds/PageFlip
+{7bf3716c-84dd-4ed3-b93d-6828afb9163e} event:/Leftovers/Menu Sounds/PlayerKilledLong_Large
+{03f517a5-4d05-4216-9112-e3f49a917509} event:/Leftovers/Menu Sounds/PlayerKilledLong_Medium
+{a54353ae-aaa6-4d0c-a197-76ce641297b1} event:/Leftovers/Menu Sounds/PlayerKilledLong_Small
+{cc0bd18c-56b4-42b9-a820-06386803de15} event:/Leftovers/Menu Sounds/RobesInteract
+{1d4dc1e0-3d92-4802-a5b3-417fd5ef0122} event:/Leftovers/Menu Sounds/RosterPickup
+{edf9a49f-3c3a-4e5d-80bd-f9ce75cc8842} event:/Leftovers/Menu Sounds/RosterSelection
+{66a7f57b-3339-4e3d-b1cc-0b9ddd1a4f09} event:/Leftovers/Menu Sounds/SkillUpgradeConfirm
+{37c3ac48-25fb-42be-9b60-90833d552bdb} event:/Leftovers/Menu Sounds/StarSelectConfirm
+{4d222ce4-3684-45d5-85b4-745cbecc0eb3} event:/Leftovers/Menu Sounds/StarSelectConfirmReverseShort
+{67bfa275-f6e4-40bb-8d92-26ea95c282cb} event:/Leftovers/Menu Sounds/StoreBuyingItem
+{5b6ac8ff-834c-43ce-9661-f364c1fe900d} event:/Leftovers/Menu Sounds/StoreSellingItem
+{751452f1-bc41-4831-b53b-90ab451790a6} event:/Leftovers/Menu Sounds/StoryRecapTextAppear
+{0e2463a8-74ef-4677-a2b7-90b79d30397f} event:/Leftovers/Menu Sounds/TalismanGlassDown
+{8715b660-c1eb-4f61-9d60-4076953229ff} event:/Leftovers/Menu Sounds/TalismanJewelDown
+{d825396c-308d-4080-9116-905e9f6f6f20} event:/Leftovers/Menu Sounds/TalismanMetalClankDown
+{cf1208fe-ee2f-4412-a6ff-2c8707169654} event:/Leftovers/Menu Sounds/TalismanPaperEquipLEGENDARY
+{ea9a3291-8f75-4511-8c57-86942b89a480} event:/Leftovers/Menu Sounds/TalismanPowderDownLEGENDARY
+{ee56ad22-608c-4ffb-92db-092c0ddc66d2} event:/Leftovers/Menu Sounds/TalismanPowderUpLEGENDARY
+{40b0e3ec-4a6a-42f1-8643-02e52a339e79} event:/Leftovers/Menu Sounds/TalismanRockUpLEGENDARY
+{d10ac9c6-02f8-4754-8ea9-5fddb3147711} event:/Leftovers/Menu Sounds/TeamWipe
+{0ce69587-507b-41de-a92a-f8698ebb7766} event:/Leftovers/Menu Sounds/TextReveal2
+{90e94c79-2cfe-40a0-bb37-d5c08e8258ec} event:/Leftovers/Menu Sounds/TextReveal3
+{3b4f66ea-e6a5-455d-a68f-14099fd0844f} event:/Leftovers/Menu Sounds/TitanToggleLong
+{342205e8-3ec9-4e1c-84fb-0857393e32fd} event:/Leftovers/Menu Sounds/TitanToggleShort
+{0e9aabd9-cdc8-49c1-b727-affc0f016444} event:/Leftovers/Menu Sounds/WaxUp
+{7cf3d53f-21ff-46cc-92b9-bc712d097818} event:/Leftovers/Object Ambiences/BogAmbience
+{571aadc2-bb1f-46d8-a5a2-e908330e3203} event:/Leftovers/Object Ambiences/BoilingBubbleAmbience
+{3fd56835-7b5d-456d-9683-81515ad94e10} event:/Leftovers/Object Ambiences/ChimesAmbientLoop
+{68d0bba2-2416-4488-90ea-e38788be33cf} event:/Leftovers/Object Ambiences/ChimesAmbientLoop_StarMap
+{a799f4dd-55fb-4985-9995-03c28912bb99} event:/Leftovers/Object Ambiences/CommonwealthAmbience
+{424f20f2-da82-4776-8018-9c9830b7e138} event:/Leftovers/Object Ambiences/CreepyHauntedWindLoop_MatchSiteD
+{2a6e7d8b-450c-4633-80bd-f9b41411c71e} event:/Leftovers/Object Ambiences/CreepyHauntedWindLoop_MatchSiteDNODE
+{d5fef4d5-8927-4720-ad3d-e32fbb42a81d} event:/Leftovers/Object Ambiences/CreepyHauntedWindLoopMatchSiteGenerator
+{7377b12b-edf9-45b1-a03b-8581ca162e22} event:/Leftovers/Object Ambiences/CreepyIslandAmbience
+{3d9d91bb-58d4-4642-a0a3-ab54a10fa475} event:/Leftovers/Object Ambiences/CroakingFrogsAmbience
+{689d2535-149b-4359-8a55-b6d7c14b8e73} event:/Leftovers/Object Ambiences/DrippingWaterAmbience
+{33f5d63a-1308-42ae-84c8-80c37d784861} event:/Leftovers/Object Ambiences/EnchantedGladeAmbienceMatchSiteH
+{543e2f0e-58c2-426e-833b-5562bea8430b} event:/Leftovers/Object Ambiences/EnchantedGladeAmbienceMatchSiteHNODE
+{592a6987-42cf-4c59-92a6-6c94afa0aaa3} event:/Leftovers/Object Ambiences/EnchantedGladeAmbienceMatchSiteHTREE
+{48369fed-601b-4604-b9e6-fa4bbbbafc1c} event:/Leftovers/Object Ambiences/EvilLairAmbienceMatchSiteE
+{0f564801-edc4-4982-a0f2-75adaa64ea66} event:/Leftovers/Object Ambiences/EvilLairAmbienceMatchSiteENODE
+{d0279b01-f48f-4fa4-abfb-7e01cb5ca66f} event:/Leftovers/Object Ambiences/FireAmbientLoop
+{246fa32f-4486-49b8-a866-874ccad980b5} event:/Leftovers/Object Ambiences/FireAmbientLoopMENU
+{432c47ba-6ff0-438e-a583-d06891c5e94e} event:/Leftovers/Object Ambiences/FireAmbientLoopQuiet
+{42f94fb0-3b20-4afc-9773-f088828890a1} event:/Leftovers/Object Ambiences/FireAmbientLoopTORCHES
+{63052c19-f5c3-41e9-a8b1-9fe5e1a003ef} event:/Leftovers/Object Ambiences/FishJumpSplash
+{a96239ef-212d-44a3-9e51-871a10d01b8a} event:/Leftovers/Object Ambiences/GentleWavesBeachAmbience
+{0a542c15-d8cc-4421-adee-813960736b3e} event:/Leftovers/Object Ambiences/HandAmbience
+{47a455c5-488b-46be-9afe-fa21029f48b0} event:/Leftovers/Object Ambiences/InsectBuzzLoop
+{1b0d136c-c6e2-4417-86c8-72d2e1053d0d} event:/Leftovers/Object Ambiences/LavaAmbience
+{5eecc0f6-d3e1-4f48-8f42-1530182ab142} event:/Leftovers/Object Ambiences/LavaAmbience_Campaign
+{5a24a981-77f5-4c14-9c9b-df211bc408b0} event:/Leftovers/Object Ambiences/LavaAmbience_MatchSiteB
+{4554c04b-b50f-4906-a1fe-88452be42763} event:/Leftovers/Object Ambiences/LavaAmbience_MatchSiteBNODE
+{2c550f80-8edc-48bc-8433-988e9fa49314} event:/Leftovers/Object Ambiences/LavaBubbleLoop1
+{b7443c86-2dd8-4a06-ac84-db679933dd00} event:/Leftovers/Object Ambiences/LavaBubbleLoop1_Campaign
+{b53a69c7-095f-4ea4-a957-4ec7c8453736} event:/Leftovers/Object Ambiences/LavaBubbleLoop2
+{3a334aef-bda3-4e42-8496-40a561f44b6d} event:/Leftovers/Object Ambiences/LavaEruptRumbleLoop
+{1e6cd48a-c00a-41e0-b8be-5600c61af9dc} event:/Leftovers/Object Ambiences/LavaMuffledRumbleLoop
+{5c075bdb-5b99-4c61-9f61-8d7a7c34e257} event:/Leftovers/Object Ambiences/LavaSplash
+{f9c90dcc-4b45-4b1d-997c-69fc78d5ba07} event:/Leftovers/Object Ambiences/MagneticHolyRingsAmbience
+{ae775a5e-2c3e-4a9b-8484-d358f8d93a79} event:/Leftovers/Object Ambiences/MatchSiteAmbience
+{d8cb7036-6f5c-48c1-9694-96a603f0d3b6} event:/Leftovers/Object Ambiences/NightBugs3D
+{766c7cf8-6522-4b52-a6ce-942f74bf7ed4} event:/Leftovers/Object Ambiences/NightCrickets3D
+{bf739ddf-6628-4c5c-ac23-15a6c17cc1a9} event:/Leftovers/Object Ambiences/NightmareSteedAmbienceMatchSiteG
+{c985adc6-e47a-47c9-846e-8970ebfbb919} event:/Leftovers/Object Ambiences/NightmareSteedAmbienceMatchSiteGNODE
+{175944d2-6a97-4679-846e-28cfecc6522f} event:/Leftovers/Object Ambiences/OccultAmbience
+{60c268c7-afe4-4339-90ad-c8004d30711c} event:/Leftovers/Object Ambiences/OccultAmbience_Campaign
+{4f309170-70be-44f5-bafc-4057f3622711} event:/Leftovers/Object Ambiences/OccultAmbience_StarMap
+{a5a94f66-d98a-4aaa-b3fd-7ecfe6482c32} event:/Leftovers/Object Ambiences/OrganChoirASCENSION
+{45fda9cf-1b43-4e9a-bc13-48b767fb192f} event:/Leftovers/Object Ambiences/PawingInSandAmbience
+{2a4239f7-735e-4922-8b7b-d2e6ca4a855b} event:/Leftovers/Object Ambiences/RiverWaterAmbience1
+{95bd5a61-dff3-4418-bb00-afed4502cdfa} event:/Leftovers/Object Ambiences/RiverWaterAmbience2
+{4347a4d7-5839-4778-84f0-c2b29b3c7b47} event:/Leftovers/Object Ambiences/RiverWaterAmbience3
+{3edb2157-0ca9-467b-bc2d-cc7ae9d1f32c} event:/Leftovers/Object Ambiences/RocksFallingLoop
+{bc0c2066-8897-4621-bfba-87a069cfe278} event:/Leftovers/Object Ambiences/ScamperingAmbience
+{2526fa23-60aa-413a-8986-402522ac18a2} event:/Leftovers/Object Ambiences/ScummyTownAmbience
+{1b21fda6-c9fb-4576-982b-2939410f79a5} event:/Leftovers/Object Ambiences/ShimmeringCrystalAmbience_1
+{6b585812-a278-4bf6-a8f6-072f91554483} event:/Leftovers/Object Ambiences/ShimmeringCrystalAmbience_2
+{48104989-4e2b-48e6-97d9-f2362f218949} event:/Leftovers/Object Ambiences/ShimmeringCrystalAmbience_3
+{94e5963d-62b7-43ea-8721-58687d49eba8} event:/Leftovers/Object Ambiences/ShimmeringCrystalAmbience_4
+{e33cda1a-feb6-4e96-9c11-674a1f0423ef} event:/Leftovers/Object Ambiences/ShipwreckAmbience
+{698e52ac-733a-4a91-91e7-b97ac1e6fe70} event:/Leftovers/Object Ambiences/SkeletonBonesAmbience
+{fb1c038f-d2d4-4f92-ab98-6a5fa8da81fd} event:/Leftovers/Object Ambiences/SteamLoop1
+{0b68bc16-a73d-4b6a-aaf7-53c3c49d1aa1} event:/Leftovers/Object Ambiences/SteamLoop2
+{00e4003a-5dbb-4f35-8384-a71d94ddcdd6} event:/Leftovers/Object Ambiences/SteamLoop3
+{2b2e6def-67a2-4e94-b447-2fadde030f5f} event:/Leftovers/Object Ambiences/SteamLoop4
+{d030ba22-7ddc-48bc-811c-228d83136465} event:/Leftovers/Object Ambiences/ThunderLoop
+{870c9caa-c000-47ea-b3d7-827e173decf4} event:/Leftovers/Object Ambiences/TreeCreakingAmbience
+{c694be46-5c94-466a-8fac-9623518f3c87} event:/Leftovers/Object Ambiences/WastelandAmbience
+{3a7a3457-734c-4a06-be8e-4ea8e6abab65} event:/Leftovers/Object Ambiences/WaterBubblesAmbience
+{89a7dfc2-8209-430d-90b5-29b04c0c753c} event:/Leftovers/Object Ambiences/WaterfallAmbience1
+{f715912d-c286-4154-95cd-3827d8b6ee71} event:/Leftovers/Object Ambiences/WaterfallAmbience1_MATCHSITE
+{0d254f7c-8b86-44d4-b284-e5200f5d1dc7} event:/Leftovers/Object Ambiences/WaterfallAmbience2
+{944652a0-e874-4c55-91ba-81c40538a402} event:/Leftovers/Object Ambiences/WaterfallAmbience2_MATCHSITE
+{28474f83-309b-4ce4-bed5-4b8cda9abc5b} event:/Leftovers/Object Ambiences/WaterfallAmbience3_MATCHSITE
+{ca680bc7-f8b1-4580-8313-e844071f24ca} event:/Leftovers/Object Ambiences/WaterfallAmbienceASCENSION
+{7c5c4f7c-6a0c-4d72-947d-255879290e26} event:/Leftovers/Object Ambiences/WaterRushing
+{dea69db0-c430-4fd4-a94f-60d870a73cf5} event:/Leftovers/Object Ambiences/WaterRushingBloodFall
+{5a7fd703-4d4b-42f4-9b7c-f30551fd4120} event:/Leftovers/Object Ambiences/WaterRushingBloodRiver
+{989a4aef-eb0f-4fc9-96b1-4595243d9d85} event:/Leftovers/Object Ambiences/WaterRushingLarge
+{83239053-60cd-45fd-bdbb-d6827cc0e909} event:/Leftovers/SFX/AcidSizzle
+{f8122edf-a483-4af9-852c-cb179c21d50d} event:/Leftovers/SFX/AnnouncementPing
+{e3d557da-023a-4975-b7d9-4f49ec721763} event:/Leftovers/SFX/AnnouncementPing2
+{4e5f70d0-81c8-424d-8756-6125e333ac33} event:/Leftovers/SFX/AnnouncementPing3
+{91836d86-6e32-4ade-bcec-98933baf7b50} event:/Leftovers/SFX/AnnouncementPing4
+{eb54842f-5d79-422b-a2e4-e9061ce17f20} event:/Leftovers/SFX/AnnouncementPing6
+{fa441165-4488-4579-8d9c-6a4584813f27} event:/Leftovers/SFX/AnnouncementPing7
+{1b84e96c-83ac-4c45-8ebf-6f0c79fb770b} event:/Leftovers/SFX/AnnouncementThunder
+{e0ed7424-ad91-4702-bebc-c4d1bb30c3ec} event:/Leftovers/SFX/AscensionUpTheWaterfallSFX
+{332e1760-dbdf-4539-bfc7-830ae9c05a03} event:/Leftovers/SFX/AuraAmbientLoop
+{5da0284e-4bed-47fd-9bfd-f6610d1a488f} event:/Leftovers/SFX/AuraCharge
+{7bc323a7-eec0-410a-b707-1795631fb17f} event:/Leftovers/SFX/AuraContract
+{e8445fb8-3e43-4d8e-b1ff-5359a377ccfe} event:/Leftovers/SFX/AuraContractBEAM
+{bc6a05cd-73bb-4685-a02b-14a49b51b03c} event:/Leftovers/SFX/AuraExpand
+{989cabb4-a4e6-47fe-af34-f9f9918403df} event:/Leftovers/SFX/AuraOff
+{8119e789-4efa-4248-b449-fee8c2e6e703} event:/Leftovers/SFX/AuraOn
+{0c87a0a5-1593-4ec0-a29f-4942bb9c564d} event:/Leftovers/SFX/AuraOnLoud
+{c6ead332-91ad-45bc-9e0c-fbd5591607b2} event:/Leftovers/SFX/AuraPerfectThrow
+{ed12e3bc-cf29-4b74-bd29-8ae40da478fe} event:/Leftovers/SFX/AuraThrow
+{fd9acf19-60b1-4741-8c2a-44ecc82ebd12} event:/Leftovers/SFX/AuraThrowLarge
+{c84ebbd6-84dd-4df4-a8b5-c2e52f59916b} event:/Leftovers/SFX/AuraThrowSmall
+{7eda6c56-5e09-4c0f-a8eb-f80ab52f18c9} event:/Leftovers/SFX/AuraThrowSmallASCENSION
+{06e2c4b3-36d0-4a50-8478-ac58178c2d51} event:/Leftovers/SFX/BallHoldingAmbience
+{59d80646-82c2-43a2-b98c-e00d465445b9} event:/Leftovers/SFX/BallImpact
+{09d72cfc-9cee-47b1-8259-3c2ec358fa1f} event:/Leftovers/SFX/BallLand
+{6ee0456a-bfae-42f9-832e-9aba8805da64} event:/Leftovers/SFX/BallLandWet
+{25ae3037-8976-41ed-9c1a-5666ba1145ce} event:/Leftovers/SFX/BallTossLarge
+{d031089f-3195-430d-8ba6-52134f5cac79} event:/Leftovers/SFX/BallTossMedium
+{60ae393a-4d74-489a-8675-d467da388fec} event:/Leftovers/SFX/BallTossSmall
+{ed7939a1-9e9c-4a23-a257-639eb100af27} event:/Leftovers/SFX/BallTossWyrm
+{2f79798c-7051-4593-8a22-cb0141c58dfc} event:/Leftovers/SFX/BeaconTeleportSFX
+{09905f0e-8456-4d03-a9d9-6cff5d7c622d} event:/Leftovers/SFX/BigSplashRing
+{81e1661c-b15e-4975-aa7c-af98f8f69bed} event:/Leftovers/SFX/BirdAmbience
+{83468d6a-0d88-43dc-b7f1-4f743886c44f} event:/Leftovers/SFX/BirdFlutter
+{2ee968f9-2935-4cbf-b97b-4b1df0ed33f4} event:/Leftovers/SFX/BlackBars
+{efaa4252-4d5c-4184-8d54-6c9ca51d1682} event:/Leftovers/SFX/CaravanDamage
+{8771e431-7d52-4e22-8118-e37004cf6be6} event:/Leftovers/SFX/CombatModeInitiatedAlt
+{3303e7ce-c197-429c-b1fd-94c8f624d294} event:/Leftovers/SFX/CroneHiss
+{9d5cb1d4-ea7f-4da5-aaeb-635c133f2921} event:/Leftovers/SFX/CroneIntenseHiss
+{b22b8cea-eee9-47f9-b282-ab49f24596c6} event:/Leftovers/SFX/CroneSlither
+{c751d3f1-eabc-47b5-a93a-aa8c1aa8d054} event:/Leftovers/SFX/CroneSlitherIntense
+{63fa68e7-af6c-4ed8-ba0a-4054ddf52e65} event:/Leftovers/SFX/CroneSlowHiss
+{28062452-2c77-4ab5-82e6-6f79161c4564} event:/Leftovers/SFX/CurHowl
+{f827aac3-28aa-47e2-a145-cc9f5f679034} event:/Leftovers/SFX/CurLand
+{ea73d6a0-6fe7-4ef6-92bc-28eec0c2fc6a} event:/Leftovers/SFX/CurLandSlime
+{3d2db315-3735-4a6f-8bf1-1a04ea606c92} event:/Leftovers/SFX/CurLandWet
+{845e017a-ebe9-4445-9987-b9e44797c7a4} event:/Leftovers/SFX/CurScorePoseSFX
+{90b22fa5-cf1e-46e6-b262-99beb87f4634} event:/Leftovers/SFX/CurSprint
+{4e210103-3257-4453-8009-7509d1789e5d} event:/Leftovers/SFX/CylinderImpact
+{e722a538-6680-4f4f-9c8d-39442e12d25b} event:/Leftovers/SFX/DemonLand
+{24a08626-87f0-4c1a-9688-9d12a43c2c27} event:/Leftovers/SFX/DemonLandWet
+{6450332a-d01d-473d-8d8f-75db5348a467} event:/Leftovers/SFX/DemonScorePoseSFX
+{74a27782-049e-4504-abae-8befe3c4d245} event:/Leftovers/SFX/DemonSprint
+{d9401450-3445-4157-8b2e-d727c196c614} event:/Leftovers/SFX/DoorClose
+{281973e8-d85e-4ed9-b503-20ab1af54189} event:/Leftovers/SFX/DoorStateChangeRewardAppearance
+{fca0361a-5ca0-490c-abe0-70b431af7e5d} event:/Leftovers/SFX/DressRip
+{f6cc74ba-1f2d-43d8-a648-d2775b62be3d} event:/Leftovers/SFX/EggCollect2
+{c06d836f-22ae-415b-b837-a81072c03306} event:/Leftovers/SFX/EnergyShieldOnHit
+{16282c8d-aa52-4cb9-b571-dbb8ec6fda01} event:/Leftovers/SFX/FastMoveWhoosh
+{881e70d8-9f2b-421f-b5ed-e3558784a21e} event:/Leftovers/SFX/FieldRevivePog
+{c425c032-51db-4931-be7d-346b3886f9dd} event:/Leftovers/SFX/FieldReviveSFX
+{5468b277-44d2-44d7-aeb0-0a35b5d1348b} event:/Leftovers/SFX/FireAmbientLoopMATCH
+{4d027649-f61a-4247-921e-70e6999f39aa} event:/Leftovers/SFX/FireAmbientLoopMATCH_2
+{64e10600-f428-43b0-9c6c-e1288b50e58e} event:/Leftovers/SFX/FootstepsConcrete
+{a1d465a6-fad6-47df-9ca6-dafff953a23a} event:/Leftovers/SFX/FootstepsConcreteMedium
+{0f28030d-cf7f-4852-861f-674fc0582902} event:/Leftovers/SFX/FootstepsHuge
+{fdae6517-f75b-467d-ba27-5c5d61c755d4} event:/Leftovers/SFX/FootstepsMetal
+{8f22f82a-23cf-43cd-bbe9-b17071ea16bc} event:/Leftovers/SFX/FootstepsRug
+{893f7c16-b8cd-4b3b-a344-5198959b3623} event:/Leftovers/SFX/FootstepsSand
+{286c3649-814f-4865-b948-51f30f2fc115} event:/Leftovers/SFX/FootstepsSandTemp
+{8b54b68f-5db4-43aa-b7e0-171d06b7d6f2} event:/Leftovers/SFX/FootstepsSlime
+{4dcce33e-b883-4d98-ab3b-d2d099beace1} event:/Leftovers/SFX/FootstepsSlimeHuge
+{3d1a7ca9-8139-4de7-be6a-4c1e93924829} event:/Leftovers/SFX/FootstepsSlimeSmall
+{1d789ed5-b76f-4ddb-ba32-369de084bfed} event:/Leftovers/SFX/FootstepsWetLarge
+{1fc19d5c-5ed8-4930-a224-1cef3766349b} event:/Leftovers/SFX/FootstepsWetMedium
+{f5f812d7-6b5b-45ed-a28c-e3b524088fca} event:/Leftovers/SFX/FootstepsWetSmall
+{de95238c-c19e-4320-9c8f-d6b5603d87b1} event:/Leftovers/SFX/FootstepsWheat
+{5802ce86-036e-4ba5-b623-3a9776c0908b} event:/Leftovers/SFX/FootstepsWheat2
+{45c83163-2755-4cde-9ee4-ba8a032aa474} event:/Leftovers/SFX/FootstepsWheat2Small
+{f2838248-5ea0-4212-aa7d-17d199a3a948} event:/Leftovers/SFX/FootstepsWheatHeavy2
+{67797c41-091c-4631-8f74-17a0bbf8dea7} event:/Leftovers/SFX/FootstepsWheatHeavy3
+{f9aac3d3-a558-41ad-97a1-544e873cfb75} event:/Leftovers/SFX/FootstepsWheatHeavyTemp
+{e7ebc29a-1518-45b4-b72f-d6d50838c712} event:/Leftovers/SFX/FootstepsWheatTemp
+{2f74f2a7-90cb-40d9-9980-2d4545d148c1} event:/Leftovers/SFX/FootstepsWood
+{e5eb4841-0e10-4351-888b-48ea0e1367be} event:/Leftovers/SFX/FootstepsWoodRun
+{18d3ca13-cd2f-4aa3-8675-5eb7e46ff875} event:/Leftovers/SFX/FootstepsWoodSmall
+{d651c197-3169-4f2b-b63d-d4f3103ed6ff} event:/Leftovers/SFX/GeneralWhoosh
+{f6a14245-dab5-4ef1-a6f9-a5bbb401ee23} event:/Leftovers/SFX/GeneralWhooshReverse
+{1777a632-a7a9-46a5-a997-1d859aa5670c} event:/Leftovers/SFX/GetBall
+{b2d28a3f-685e-42c5-83cb-5f461d160b97} event:/Leftovers/SFX/GeyserSplash
+{8571b2c4-2021-4c6a-be89-469e0c3d5770} event:/Leftovers/SFX/GoalScored
+{5d8d8107-b1a3-43bd-9118-ffb7c130bd0b} event:/Leftovers/SFX/GoalScoredNEW
+{46760908-b160-4284-86fd-07d542afb4e9} event:/Leftovers/SFX/HarpDash
+{de5ff794-6640-4b85-9c14-9b61d3a53b73} event:/Leftovers/SFX/HowlerImpAttack
+{8bd02908-476f-40b0-8bfc-37302c9673ba} event:/Leftovers/SFX/HowlerImpAttackLOW
+{e12f2ea4-6bd5-469f-8994-e8fb991b6b0f} event:/Leftovers/SFX/HowlerImpAttackMEDIUM
+{2bf9d459-b670-46e7-8ec8-b3c537cd53d6} event:/Leftovers/SFX/HowlerImpDeath
+{a3c42a85-f729-4cd3-8c94-2564ce361ea6} event:/Leftovers/SFX/HowlerImpFlyingLoop
+{a0c685e6-28aa-477d-84c3-64483beb1915} event:/Leftovers/SFX/HowlerImpHowl_1
+{eeef8ed5-f964-4ecd-907c-f7453f94558f} event:/Leftovers/SFX/HowlerImpHowl_2
+{3b9c0b69-61dc-4e5c-bf9a-78c2ebbd4de5} event:/Leftovers/SFX/HowlerImpRollLoop
+{70841018-ec9d-47e9-9a8b-abe081ee190b} event:/Leftovers/SFX/HowlerImpSnarlGroupLoop
+{a7451dfe-75c6-47bd-a3c4-201965708224} event:/Leftovers/SFX/HowlerImpSnarlGroupLoop_3D
+{6520ddb4-0e44-46c6-851b-21741ab119e5} event:/Leftovers/SFX/HowlerImpSnarlSoloLoop
+{af342908-1ef5-4f67-aa0a-9be7b38234de} event:/Leftovers/SFX/ImpCrowdBigLaugh
+{07f7041a-cb0f-49c5-bf1f-39a1b8124e05} event:/Leftovers/SFX/ImpCrowdChantLoop_1
+{0be89835-4cf6-4a14-8a2b-ad79127ab6c1} event:/Leftovers/SFX/ImpCrowdChantLoop_2
+{717ffab4-cafe-43f0-aa69-6926cb0333d4} event:/Leftovers/SFX/ImpCrowdChantLoop_3
+{6cd2852d-1f7e-48eb-a8a4-b23fc5df551e} event:/Leftovers/SFX/ImpCrowdChantLoop_4
+{5488349c-add6-4856-8f19-a239eaefa2b5} event:/Leftovers/SFX/ImpCrowdChantSpeedUpCheer
+{f465ec19-c298-4a6e-8ada-667d94dbeb8f} event:/Leftovers/SFX/ImpCrowdCheer
+{c39c149b-66fe-4007-ac17-1751b65a0a6c} event:/Leftovers/SFX/ImpCrowdDisappointed
+{d8c1bde5-3867-4a96-a2e6-8d4e64abc27c} event:/Leftovers/SFX/ImpCrowdImpressed
+{c376749b-e48d-4ad4-a4e2-a2267cacc58b} event:/Leftovers/SFX/ImpCrowdJeer
+{3b1e5787-a5ad-4e8a-8e29-a8a6913fc875} event:/Leftovers/SFX/ImpCrowdLaugh
+{16d40b63-5a45-43ff-8739-efcdbb33351c} event:/Leftovers/SFX/ImpCrowdLoop
+{f5e4df8a-88bb-4cd9-84ea-1709778ac954} event:/Leftovers/SFX/ImpCrowdLoopIntense
+{299bdb7a-9440-4a18-a6a7-76db8827724d} event:/Leftovers/SFX/ImpFlutterLoop
+{961fe990-f0f8-49e3-bf8d-b74cc38227e7} event:/Leftovers/SFX/ImpRef01_Bumped
+{a3289437-6d39-47dc-870e-93863bb802b8} event:/Leftovers/SFX/ImpRef01_GoDown
+{1543762b-871e-4854-98f4-f1b3275a4545} event:/Leftovers/SFX/ImpRef01_MovementLoop
+{033a6ab3-e069-450b-a070-1a14b71612c5} event:/Leftovers/SFX/ImpRef01_PopUp
+{e4b2eac0-9acb-4ef2-9cb1-624991dc3a70} event:/Leftovers/SFX/ImpRef02_Bumped
+{a0271c1e-89fb-416f-8451-e9d03ae541b3} event:/Leftovers/SFX/ImpRef02_GoDown
+{1f70d18b-d6d7-4572-a43b-1cf68a08d097} event:/Leftovers/SFX/ImpRef02_MovementLoop
+{c2c41075-6eb2-4287-9664-809840c02cf3} event:/Leftovers/SFX/ImpRef02_PopUp
+{b4f8cd60-5d31-4adc-bad9-c42a9369df90} event:/Leftovers/SFX/InfoPanelLeave
+{0c0e7188-9829-4f8a-867e-6eca39d8e5d6} event:/Leftovers/SFX/InfoTextAppear
+{18b84ceb-136e-4627-babf-9c0af4da6274} event:/Leftovers/SFX/InvincibleOnHit
+{17b9ec08-5caa-4e53-b42c-0169fa656435} event:/Leftovers/SFX/JacketFlutter
+{f023b11e-6b2c-45b2-a40c-607b8d57fabd} event:/Leftovers/SFX/JacketPutOn
+{9f08e3bf-5d6a-4bbf-bb1e-955edb35cf82} event:/Leftovers/SFX/LavaDeath
+{387f6591-45c5-4384-a67a-b7e22d165cdb} event:/Leftovers/SFX/LightOn
+{a1cbe087-916a-4677-b592-66976e69f06d} event:/Leftovers/SFX/LobberDetonate
+{4dbb4e21-7ea8-45e5-9d34-5643af230f37} event:/Leftovers/SFX/LowHealth
+{620f6b8a-fc46-4f4f-8d1c-7993bda85e7e} event:/Leftovers/SFX/MagicBarrierLoop
+{899d1f47-62e7-426c-a821-587a548e359b} event:/Leftovers/SFX/MagicBarrierStart
+{af4c4077-40c9-444a-be2b-43eae347e391} event:/Leftovers/SFX/MatchPass
+{2367a0e9-212f-4c36-835d-5486812b8c45} event:/Leftovers/SFX/MatchStart
+{86780532-de43-4cc4-94d7-535bbb5d9c0b} event:/Leftovers/SFX/MenuSelect
+{0924e147-5283-4635-a11e-936ce396c932} event:/Leftovers/SFX/MeteorStrike
+{44aaef08-ced0-4ffb-9b1b-297bb683b392} event:/Leftovers/SFX/MeteorStrikeQuiet
+{bd54a335-6391-4cf5-ba3c-79c139e004b7} event:/Leftovers/SFX/MeteorStrikeShort
+{0893d539-ced3-4795-a666-8f3bd1815748} event:/Leftovers/SFX/MeteorStrikeShortWet
+{6ec5b88f-3358-4a8a-bc00-e3de56f0ccc0} event:/Leftovers/SFX/MidAirCollision
+{a850919a-2f24-450f-90c6-932cbe2e0832} event:/Leftovers/SFX/MovableObjectSlide
+{556784cc-1b70-42af-a69a-b07f9e30707f} event:/Leftovers/SFX/Muse_Attack_QuickMove
+{9b3cbc41-b561-4627-b0b7-34529c748f50} event:/Leftovers/SFX/NomadLand
+{e7bdc7c6-c084-4231-a563-4068e8f418b6} event:/Leftovers/SFX/NomadLandSlime
+{3c06528b-f39f-4d7b-b5aa-07aaf11a5926} event:/Leftovers/SFX/NomadLandWet
+{3c412cd2-9353-48fa-b0e3-47f2a8180e98} event:/Leftovers/SFX/NomadScorePoseSFX
+{be74c007-33ac-471e-9d50-c94e13286b5c} event:/Leftovers/SFX/NomadSprint
+{57b58ee5-89cb-4da5-86f7-40629999d7ba} event:/Leftovers/SFX/ObjectImpact
+{5f5216b5-7d60-43c0-90c1-87124964efd9} event:/Leftovers/SFX/OutOfAmmo
+{07654e0a-4aa1-47d7-991f-7de0cf5cfd4e} event:/Leftovers/SFX/OutOfAmmo2
+{8e4b03e0-e20a-4743-8c30-6686c601b690} event:/Leftovers/SFX/PanelSlide
+{164d2449-82cf-4e61-9809-c9f1e54317a0} event:/Leftovers/SFX/PassTEMPfwoosh
+{020b0717-c520-412b-8863-535a0ec6fada} event:/Leftovers/SFX/PerfectTiming
+{4f68056c-fc90-4649-a673-b8f06bdf419e} event:/Leftovers/SFX/PlayerFullWipe
+{6e642c97-7468-4111-a139-f0654a11431e} event:/Leftovers/SFX/PlayerJump
+{f13d8144-aeb0-44c2-85e4-ce8317521a89} event:/Leftovers/SFX/PlayerJumpMedium
+{efd7cc48-0507-4535-abd7-96d0a91d0c99} event:/Leftovers/SFX/PlayerJumpSmall
+{15c32ec4-f637-449d-b263-91f4bfb0cf5d} event:/Leftovers/SFX/PlayerKilled
+{71c657b5-290c-4c79-8d7f-d58d1e9e55f4} event:/Leftovers/SFX/PlayerKilled_Large
+{0731b526-5020-4588-b8ad-912df0403844} event:/Leftovers/SFX/PlayerKilled_Small
+{fc4fdf2c-54e9-41c0-a5b3-0fda035617ee} event:/Leftovers/SFX/PlayerKilledNEW
+{7609d438-320e-4dea-8ac5-5f0ecc8de4ff} event:/Leftovers/SFX/PlayerMovementPower
+{aa878cd6-a535-4704-b300-310720a8692c} event:/Leftovers/SFX/PlayerOnHit
+{dedc228d-6504-4447-9af3-058b41e3675b} event:/Leftovers/SFX/PlayerPreRespawn
+{590acba7-5a7e-4b61-897a-784aade85cbb} event:/Leftovers/SFX/PlayerProjectile
+{3b5501ea-b5a8-4340-a77f-c78629300baa} event:/Leftovers/SFX/PlayerProjectileDeflect
+{c7283485-6694-4ee8-b2b5-b2fa78f73b76} event:/Leftovers/SFX/PlayerRespawn
+{d55c5979-4ee7-45a7-87c7-d54c4cdfb573} event:/Leftovers/SFX/PlayerRespawnNEW
+{2665b0c6-6b22-40a6-916e-cf877e012eab} event:/Leftovers/SFX/PlayerScoreLarge
+{d3c540e3-ada5-494c-8cf5-043f144aa0dd} event:/Leftovers/SFX/PlayerScoreMedium
+{16da754e-415a-4631-8f7a-589f5daea62f} event:/Leftovers/SFX/PlayerScoreSmall
+{9fbbf12c-fbaf-4c7f-8450-363325e33440} event:/Leftovers/SFX/PlayerSkid
+{7c107f0c-ba08-4bba-8522-65de59cd8670} event:/Leftovers/SFX/PlayerSkidWet
+{2d288b69-cf35-4f50-bc23-a1003d059b1e} event:/Leftovers/SFX/PositiveTalismanProc_1
+{47ea15b0-2c89-4b60-8af6-7adf732abca5} event:/Leftovers/SFX/PositiveTalismanProc_2
+{30083dcd-d951-4177-a79b-1f704f31dc04} event:/Leftovers/SFX/PositiveTalismanProc_3
+{588f3721-82ef-4cac-b0af-11d34ef47a54} event:/Leftovers/SFX/PowerFallOut2
+{2f5c2f70-c11c-4173-a661-3846850aa0ab} event:/Leftovers/SFX/PowerToggleNew
+{88046e22-b26b-45b4-9843-0aeff4891f87} event:/Leftovers/SFX/PowerUpFwoosh
+{41f25ec6-8f44-4e9e-897e-38805f56414c} event:/Leftovers/SFX/PyreTickUp
+{bca3a6df-3e57-435d-8204-95e9dd9d9988} event:/Leftovers/SFX/PyreTickUpREDO
+{c2a11f8f-c5d6-46dd-b92a-c11d0b720840} event:/Leftovers/SFX/PyreTickUpREDO2choir
+{a9c36379-3462-453a-925e-5290ed07913b} event:/Leftovers/SFX/RobeFlutter
+{24d23adc-d989-490f-ad44-b098b0a21b13} event:/Leftovers/SFX/RobeFlutterInScene
+{7bc731b1-10ec-4296-82b1-a5c5ae6bf287} event:/Leftovers/SFX/RobeFlutterLoop
+{9acb766b-8f72-4c0e-8147-2a70088a8cc4} event:/Leftovers/SFX/RobeFlutterQuiet
+{f852786f-7ee5-47ef-a573-503a3eefd577} event:/Leftovers/SFX/RootsGrow
+{bb253649-c6ca-4d77-9bf5-90edead254c2} event:/Leftovers/SFX/SaplingDeath
+{df8dda59-7590-4879-8065-f5afaea2acc9} event:/Leftovers/SFX/SaplingGibber
+{5516154b-a44d-4793-a101-5783031e62c4} event:/Leftovers/SFX/SaplingGrow
+{aed9b98e-be47-463a-a1ca-164259eae9e6} event:/Leftovers/SFX/SaplingKilling
+{9091d444-6f33-4692-ba9d-24e5a58dd7e5} event:/Leftovers/SFX/SaplingLinking
+{4486d3bd-647a-44f6-88a6-02e80130aa36} event:/Leftovers/SFX/SaplingSpawnIn
+{f07d5871-5a40-42c6-b1df-1e50f574a00f} event:/Leftovers/SFX/SapWormhole
+{0eb1f8f5-09a0-4a0c-bd2a-b7946d06bfe9} event:/Leftovers/SFX/SapWormholeEndSound
+{bdf699c3-1bfd-4e34-883f-3ddb6c4f25f5} event:/Leftovers/SFX/ScorePyreDousePoof
+{fd028f9c-26b7-42cb-b27d-14166f46dcf7} event:/Leftovers/SFX/Sidearm
+{593e6794-8b01-4720-aac3-0fa6051f1585} event:/Leftovers/SFX/SocketInteract
+{021acdd3-5d18-444a-acde-82ffda7cd298} event:/Leftovers/SFX/SpellFireAttack
+{addc4dda-4c48-44c3-9b51-19f24b3c64b0} event:/Leftovers/SFX/SpellFireAttackLarge
+{d6800cbd-ae3f-419f-878b-d46eaf339331} event:/Leftovers/SFX/SpellFireAttackSmall
+{30de1f34-17cc-4050-ba8a-a77cb67ad847} event:/Leftovers/SFX/SprintChargeUp
+{eed140d8-71e5-44a1-a8e3-f604618b5d0f} event:/Leftovers/SFX/StaminaRefilled
+{a0ee9920-9154-4fa6-bcfb-9aefde94034d} event:/Leftovers/SFX/StaminaSkillProc
+{fcc84574-ad8d-4f94-9a51-f46993582b18} event:/Leftovers/SFX/StandardAscensionSFX
+{3a702841-386d-40f2-b514-cd5174c0535b} event:/Leftovers/SFX/TeamWipedPulse
+{9b2a522c-12d5-4037-95de-fbed6ecf1a9d} event:/Leftovers/SFX/TeamWipedPulseAlt
+{f6c49eee-de4e-442a-ab0c-55ae4d5f1248} event:/Leftovers/SFX/TextFlyIn
+{14467b74-0834-4329-acac-33599af7bcc3} event:/Leftovers/SFX/TextReveal
+{df11b965-a2f3-4e45-8d00-60c4870fe678} event:/Leftovers/SFX/TransistorRepaired
+{86af71e7-32de-4789-b292-691cc3aab83c} event:/Leftovers/SFX/TreeWalkLoop
+{6fe57cfb-ebc9-4a69-8e5e-3864aabf2bb4} event:/Leftovers/SFX/VictoryScreenUpdateSFX
+{4ea9fbe1-a2ad-4409-a081-79ede7ab59b3} event:/Leftovers/SFX/Weapon_Blink_FireAlt
+{6473361f-0940-4c44-8e7f-d68e52337bcc} event:/Leftovers/SFX/WindAmbienceFlying
+{6fa7bcb9-b07a-4d0a-8ad0-37caa415af7f} event:/Leftovers/SFX/WindAmbienceLocal
+{4321a57f-acda-4cec-9956-e22ceafd7172} event:/Leftovers/SFX/WindBlowing
+{2f98f0e4-b2da-4a25-a7ae-72dd0154c87f} event:/Leftovers/SFX/WingFlapLarge
+{547255ab-782a-4ff6-a9fa-328fb6bab91f} event:/Leftovers/SFX/WingFlapMedium
+{161e1753-f7b8-4c31-a08e-0b1b56bda804} event:/Leftovers/SFX/WingFlapSmallQUICK
+{c8d89109-5f35-4496-a5d2-e7d43778924e} event:/Leftovers/SFX/WingFlapSmallQUICKpitched
+{ab9a16ee-411c-43e8-8a9b-c91bc0eed90c} event:/Leftovers/SFX/WingFlapSmallSLOW
+{d0bfa83f-8f86-4813-8892-7a59ab4ef73e} event:/Leftovers/SFX/WyrmCastAttack
+{ac9f58b7-a1ad-4134-856d-aca4c20bdbc5} event:/Leftovers/SFX/WyrmJump
+{e5156d7d-65f8-46b1-8a43-b40e4ef15512} event:/Leftovers/SFX/WyrmSprintBurrowLoop
+{23425515-79f2-4fa2-b6ea-524022fa54f4} event:/Leftovers/SFX/WyrmWalkBurrow
+{980f8999-e122-442b-b650-5520d35757f8} event:/Leftovers/Vocalizations/Demon_M_02/EmoteAttacking
+{4a027441-a891-451b-bbbb-fd7f294d8582} event:/Leftovers/Vocalizations/Demon_M_02/EmoteCharging
+{c7cbbe3e-2b1a-4024-97c4-d201a6505d99} event:/Leftovers/Vocalizations/Demon_M_02/EmoteDefeat
+{c78d2d32-83bc-48b5-a8d4-d8ddbad0bcb4} event:/Leftovers/Vocalizations/Demon_M_02/EmoteDrafted
+{e0178964-494a-4ed3-8b66-13783039f251} event:/Leftovers/Vocalizations/Demon_M_02/EmoteDying
+{5db03f9a-a7db-4e48-aca1-ea3a88e776aa} event:/Leftovers/Vocalizations/Demon_M_02/EmoteEvading
+{ff8ebc7d-d39a-426a-9a36-c883a774d25e} event:/Leftovers/Vocalizations/Demon_M_02/EmoteGetting
+{eea3b9ea-a763-4b71-81e1-cb7d4e4dd10e} event:/Leftovers/Vocalizations/Demon_M_02/EmoteKilling
+{f76bed69-28c6-4e9f-a3b3-46bc16820074} event:/Leftovers/Vocalizations/Demon_M_02/EmoteLanding
+{66716a1c-7773-4411-bf36-454e28b947e3} event:/Leftovers/Vocalizations/Demon_M_02/EmoteLosing
+{64c92b62-23a3-4306-8839-6083dc59e1bb} event:/Leftovers/Vocalizations/Demon_M_02/EmotePassing
+{55e7393d-ee7a-4c68-92c6-ac65f50039ec} event:/Leftovers/Vocalizations/Demon_M_02/EmotePowerAttacking
+{55582aa8-f2b8-4594-8a59-187cc62cff1a} event:/Leftovers/Vocalizations/Demon_M_02/EmoteRespawning
+{175acc68-a647-4885-a39f-6ec2c7bcac36} event:/Leftovers/Vocalizations/Demon_M_02/EmoteScoring
+{896d3624-9cd1-4889-b3fb-08862a27943a} event:/Leftovers/Vocalizations/Demon_M_02/EmoteSprinting
+{55be2631-5e09-4cd0-87db-7b3448ba9704} event:/Leftovers/Vocalizations/Demon_M_02/EmoteTaunting
+{37c27500-d18f-4f66-b152-9d6fca203e1b} event:/Leftovers/Vocalizations/Demon_M_02/EmoteTossing
+{8f5b3f2c-e54c-4203-a14e-b274b75a50e9} event:/Leftovers/Vocalizations/Demon_M_02/EmoteVictory
+{2321e3a4-679b-4645-9a39-f8eef17e7434} event:/Leftovers/Vocalizations/Demon_M_02/EmoteWinning_01
+{c0e1d918-509f-4734-976c-34ca67bcdf4b} event:/Leftovers/Vocalizations/Demon_M_02/EmoteWinning_02
+{10a951d9-77b4-474c-9fad-4557faa943c7} event:/Leftovers/Vocalizations/Demon_M_02/EmoteWinning_03
+{3dd9b6fd-6b55-49b3-aa15-92afc6c0c1bb} event:/Leftovers/Vocalizations/Demon_M_02/EmoteWinning_04
+{18acd38c-3bf3-4c53-bf59-f2654846a182} event:/Leftovers/Vocalizations/Demon_M_02/EmoteWinning_05
+{a35eae58-da07-4b65-a474-28aece2b0dfa} event:/Leftovers/Vocalizations/Demon_M_02/EmoteWinning_06
+{867034bd-470e-4981-82e7-a2f64533bcb0} event:/Leftovers/Vocalizations/Demon_M_02/EmoteWinning_07
+{9491eb26-de7d-406b-b53c-0be937fc5709} event:/Leftovers/Vocalizations/Demon_M_02/EmoteWinning_08
+{bb3c329a-b66b-4aad-aa56-f5e049d57c6f} event:/Leftovers/Vocalizations/Demon_M_02/EmoteWinning_09
+{23083ed1-d293-4000-9093-4f214fb32ada} event:/Leftovers/Vocalizations/Demon_M_02/EmoteWinning_10
+{bde09e08-8b80-4500-807f-5d5000e9093d} event:/Leftovers/Vocalizations/Demon_M_02/EmoteWinningAlt
+{c98bb733-d35e-4d2a-bd7b-120231ae1ec8} event:/Leftovers/World Sounds/Caravan Interior/BooksInteract
+{d33e85b7-b4c5-4919-8aaf-e29f398f9f27} event:/Leftovers/World Sounds/Caravan Interior/CandleBlow
+{0bb3c81f-fee6-4d04-a9f7-758af7393896} event:/Leftovers/World Sounds/Caravan Interior/CardsInteract
+{6aa348d6-fd21-482d-92f2-96c014bf22e4} event:/Leftovers/World Sounds/Caravan Interior/CeramicTap
+{6d8f1468-c31a-450e-8881-e8dbfe0c7682} event:/Leftovers/World Sounds/Caravan Interior/ChainInteract
+{ed7de3bb-9b61-4738-a14e-c9ce2f837b77} event:/Leftovers/World Sounds/Caravan Interior/ChestClose
+{5612f638-70b3-448b-854d-a2a62064b796} event:/Leftovers/World Sounds/Caravan Interior/ChestOpen
+{89bd1e2c-6ca8-4005-a9d8-b7c543021e4c} event:/Leftovers/World Sounds/Caravan Interior/ClothInteract
+{29ee4d9e-b3e8-4469-97a8-fae9125780be} event:/Leftovers/World Sounds/Caravan Interior/ClothInteract2
+{4f771229-73c0-44d6-addc-f2bca6d75495} event:/Leftovers/World Sounds/Caravan Interior/CobwebClear
+{6bb8c574-b9ab-487f-9253-a5aeba28a09b} event:/Leftovers/World Sounds/Caravan Interior/DishesInteract
+{1bc862e3-95c0-4f20-8bab-716ea6bee446} event:/Leftovers/World Sounds/Caravan Interior/FloatingRockInteract
+{e08500af-bbd9-4aad-9177-d699e07fc904} event:/Leftovers/World Sounds/Caravan Interior/FruitPick
+{560e5b81-2f53-4fa8-ab7a-99b48123733c} event:/Leftovers/World Sounds/Caravan Interior/LightningJarThunder
+{b908fe5c-f000-443a-8505-7a10a93f3b30} event:/Leftovers/World Sounds/Caravan Interior/MagmaMugInteract
+{b8442481-fa37-448a-aead-4c96610c09a7} event:/Leftovers/World Sounds/Caravan Interior/MushroomLogInteract
+{fd65bee0-c6e3-4caa-a094-70fa91131db5} event:/Leftovers/World Sounds/Caravan Interior/NauticalBell
+{b17c97e0-8627-4611-a7eb-bac9a5ff5b38} event:/Leftovers/World Sounds/Caravan Interior/NauticalBellBroken
+{c6a8342e-2205-440c-970d-2a13f7a45a5e} event:/Leftovers/World Sounds/Caravan Interior/ObjectHover
+{a911f18d-1a27-4d1f-a8cd-6a56690cc491} event:/Leftovers/World Sounds/Caravan Interior/RugInteract
+{4169be91-705b-4f5b-9969-5a781c9876f3} event:/Leftovers/World Sounds/Caravan Interior/SmallGlassTap
+{cdc7a60c-305c-44ff-9d62-08e38b91bf0b} event:/Leftovers/World Sounds/Caravan Interior/SpiderSkitter
+{89433cea-1424-408a-9cd0-ad9f0db9b17d} event:/Leftovers/World Sounds/Caravan Interior/SteamAcidForage
+{310c6d74-55f6-419b-ba0a-1298e1d016bd} event:/Leftovers/World Sounds/Caravan Interior/StickInteract
+{3a7aba6a-3f79-4fe0-a180-422a896c05b7} event:/Leftovers/World Sounds/Caravan Interior/SwallowDrink
+{1eee4784-2f3c-45cb-9c25-f60ec0ac7c42} event:/Leftovers/World Sounds/Caravan Interior/TarotCardSpecialInteract
+{d241f8be-a43a-4b19-9085-ab557be05178} event:/Leftovers/World Sounds/Caravan Interior/WagonBoneXylophone
+{ce257dc2-b199-4eca-aca3-4fcd8d61acc0} event:/Leftovers/World Sounds/Caravan Interior/WagonBoneXylophone_1
+{06a1d715-f58a-4744-9c7f-11461882f150} event:/Leftovers/World Sounds/Caravan Interior/WagonBoneXylophone_2
+{fe6b5d98-29f1-4517-b7cf-6d3bde78b213} event:/Leftovers/World Sounds/Caravan Interior/WagonBoneXylophone_3
+{9adc52d3-0ba6-48a9-a887-73fe2d7111e5} event:/Leftovers/World Sounds/Caravan Interior/WagonBoneXylophone_4
+{747a8ecf-d401-4445-be21-37be7c6050cc} event:/Leftovers/World Sounds/Caravan Interior/WagonBoneXylophone_5
+{a65a0506-91cd-4417-8a7d-7a0b3345617f} event:/Leftovers/World Sounds/Caravan Interior/WagonBoneXylophone_6
+{e3488e29-6f38-4d83-bb78-251efb8055f3} event:/Leftovers/World Sounds/Caravan Interior/WindowTap
+{bd72cedb-cada-4250-a5b9-49eeaf7bc7ab} event:/Leftovers/World Sounds/Caravan Interior/WoodKnockLarge
+{6909521a-ef28-4090-a83a-b82b147ce2b1} event:/Leftovers/World Sounds/Caravan Interior/WoodKnockSmall
+{737c86de-db0e-4a97-9f40-d769bed54cbb} event:/Leftovers/World Sounds/AirshipCannotSprint
+{b8cdbd65-9f26-4d70-a6b8-417d47c19289} event:/Leftovers/World Sounds/AirshipIdleLoop
+{59be1599-a669-4475-ad54-743a83a4bfea} event:/Leftovers/World Sounds/AirshipIgnitionStart
+{b4e1dfae-4995-4a64-8b2e-0252fe1581d5} event:/Leftovers/World Sounds/AirshipRev
+{0b954a0b-1f88-42b2-8c6a-947cc2ee6795} event:/Leftovers/World Sounds/AirshipSprint
+{bdc37b67-0e49-4d16-b2f5-a38b61fc1138} event:/Leftovers/World Sounds/BigSplash
+{6ffc67f2-b488-49bb-92a2-696dd3c763ac} event:/Leftovers/World Sounds/CaravanAmbience1
+{aeaa4765-6bbd-43ea-9dc2-7c5959a7bbd0} event:/Leftovers/World Sounds/CaravanBump
+{85d0b6a7-612c-4ad7-a575-cd87eacdf994} event:/Leftovers/World Sounds/CaravanBumpHard
+{b8284142-23e9-46c9-9114-3c2af3af1fdd} event:/Leftovers/World Sounds/CaravanCreak
+{1862e067-d724-4e6a-9b9f-c708a7caf57d} event:/Leftovers/World Sounds/CaravanDoorClose
+{7703f945-740d-4889-8a7f-5c5006dec265} event:/Leftovers/World Sounds/CaravanDoorOpen
+{9d6ef449-081f-43e8-b20b-0350c0927932} event:/Leftovers/World Sounds/CaravanFallWhoosh
+{af58a7c0-c06c-457b-b8ce-cc6604cbaa16} event:/Leftovers/World Sounds/CaravanHop
+{16327924-d2b4-412e-b480-4531121d80f9} event:/Leftovers/World Sounds/CaravanInteract
+{84ba4c14-bf66-4901-bfdd-e7abfdc699ea} event:/Leftovers/World Sounds/CaravanInteriorLoop1
+{6143eef2-f182-4e6a-955b-fe3e95fcdfa1} event:/Leftovers/World Sounds/CaravanInteriorLoop1OLD
+{fb035f72-7a9f-4037-a1d4-261b47999259} event:/Leftovers/World Sounds/CaravanJostle1
+{8e7df1b6-b5b9-480c-b162-257789e0c547} event:/Leftovers/World Sounds/CaravanJostle2
+{636d0f48-30c3-41a4-bad5-b531683ee37a} event:/Leftovers/World Sounds/CaravanJump
+{192f3279-5aa2-4cd6-b5fb-661047b28fcd} event:/Leftovers/World Sounds/CaravanLanding
+{b30b0a19-409d-493e-a8af-66186381e2a8} event:/Leftovers/World Sounds/CaravanPack
+{e2f0e8ef-6092-4a6e-8691-697e26ffdfcf} event:/Leftovers/World Sounds/CaravanPackLandTransition
+{8d4bea2d-1add-4a26-993f-8fe182984fcc} event:/Leftovers/World Sounds/CaravanRiverFording
+{a99ca8f0-f5ed-43b8-a5b5-4a43787f8f1f} event:/Leftovers/World Sounds/CaravanRiverFordingQUIET
+{5a16f29e-7b4b-48be-bced-29a6a0910fa4} event:/Leftovers/World Sounds/CaravanStop
+{98fff860-799c-4099-ad43-1ae67783fe8c} event:/Leftovers/World Sounds/CaravanStopNEW
+{3917db3f-46db-4c67-8e9c-5b5f936c2a60} event:/Leftovers/World Sounds/CaravanUnpack
+{239f9038-6151-4cda-b3fc-8bdac003a4ef} event:/Leftovers/World Sounds/CaravanWaterBuck1
+{20483f7d-8702-492a-98f7-134a99294e39} event:/Leftovers/World Sounds/CaravanWaterBuck2
+{d22efa9c-e271-4052-9347-1c7ec1d5147f} event:/Leftovers/World Sounds/CaravanWaterJump
+{0b5a06b3-3614-4f00-8fed-73524811c61e} event:/Leftovers/World Sounds/CaravanWaterLand
+{65992c8e-3847-49fb-bac1-578bb4694b49} event:/Leftovers/World Sounds/CaravanWaterMoveStart
+{c344c4cc-f53f-46c4-a6f8-02c016e0cdb8} event:/Leftovers/World Sounds/CaravanWaterMovingLoop
+{e3c2860b-5182-454a-b9d1-da88fb261e6d} event:/Leftovers/World Sounds/CaravanWaterTransform
+{2310bad0-aeb5-409d-92da-737aea468c5a} event:/Leftovers/World Sounds/CaravanWoodJostle
+{a5e5c646-d6ad-4fd0-a3cd-34f6983edb15} event:/Leftovers/World Sounds/ChainRattle
+{bba982e1-cdab-4e1e-8dbc-10fa2fceeb56} event:/Leftovers/World Sounds/ChoirZoomIn
+{ab8dcba7-35d8-4a40-b433-824426d0ea53} event:/Leftovers/World Sounds/ChoirZoomInTight
+{cb9952ec-9878-4b5f-8c25-a203141ef012} event:/Leftovers/World Sounds/ChoirZoomOut
+{d4851478-3530-4233-bbbe-f034df51d464} event:/Leftovers/World Sounds/ClickSplash
+{ed3bb033-f57b-40ed-8452-a93c0dea3c02} event:/Leftovers/World Sounds/ClickSplashSoft
+{538cdd2d-abbd-4d1b-bc38-fb2f41f7e80f} event:/Leftovers/World Sounds/CroneEnter
+{286ef68e-1cf5-490a-a2cb-0f6479dbc467} event:/Leftovers/World Sounds/CrystalHit
+{1ac52057-9aef-445c-b4ef-dd8b2644cedc} event:/Leftovers/World Sounds/DayRoosterTransition
+{551390df-831a-47eb-a494-7c58749d665b} event:/Leftovers/World Sounds/DemonEnter
+{82c92227-8395-45d7-86e1-56bb4e2994c7} event:/Leftovers/World Sounds/Disappearance
+{8da3fd81-dbdf-4acc-9966-ed46c9b60347} event:/Leftovers/World Sounds/HighMetalSqueak
+{c40f8350-a231-452e-9f74-b64334553a54} event:/Leftovers/World Sounds/ImpSFX
+{2a85563d-7a83-4499-8568-f4947a6ff316} event:/Leftovers/World Sounds/ImpSFXLoop
+{ad9cc3df-9d2f-4036-ae0d-dc5392fb3924} event:/Leftovers/World Sounds/JumpLanding
+{51ada2a4-23a4-4d4f-88d2-a2a40d7df026} event:/Leftovers/World Sounds/LeavesRustle
+{bc4d2fb2-79e4-44a0-b608-c94ceeef9861} event:/Leftovers/World Sounds/LeavesRustleSap
+{81aa02fa-7c52-4013-85e4-07290c52cf98} event:/Leftovers/World Sounds/LeavesRustleSoft
+{aadb9a6f-447a-4276-9d25-c22ee3a9e9c6} event:/Leftovers/World Sounds/LowMetalSqueak
+{e9d6fa04-730a-4653-9ded-aab43426815d} event:/Leftovers/World Sounds/MapText
+{567e6b2e-b423-4603-a4bc-c23b26c1c080} event:/Leftovers/World Sounds/MapZoomIn
+{647ad0f6-0f43-45da-b9c2-c4269dc50350} event:/Leftovers/World Sounds/MapZoomInShort
+{f922fb4d-c9bc-4ee1-9846-165192a4c01e} event:/Leftovers/World Sounds/MapZoomInShortHigh
+{6a2e4b8a-a76c-47c0-92a2-5ffdd344819c} event:/Leftovers/World Sounds/MapZoomInTight
+{de9c75ff-427a-416f-82f9-804e26eb2a97} event:/Leftovers/World Sounds/MapZoomOut
+{d5b7abe3-3f3c-4934-ab35-8391e5f218e4} event:/Leftovers/World Sounds/MapZoomSlow
+{f0f5ee56-1ad0-429e-baca-18f4b6e3a487} event:/Leftovers/World Sounds/MaskUnlatch1
+{40714a93-f918-411b-a170-536320db41a3} event:/Leftovers/World Sounds/MaskUnlatch2
+{b841e0dc-7d24-4fd3-adaa-1513006b7b0e} event:/Leftovers/World Sounds/MediumMetalSqueak
+{aa59eb34-1606-49ba-8dec-4fc1f1438193} event:/Leftovers/World Sounds/MiscMetalSqueakLoud
+{53665ec5-fa09-4fd4-a8d4-80154ffdaf21} event:/Leftovers/World Sounds/NightOwlTransition
+{531b6651-23e3-4a44-833d-4b44cf86aeae} event:/Leftovers/World Sounds/NomadIdlePageFlip
+{630edc36-c0e6-4f70-9b4c-99b6eda7f8c9} event:/Leftovers/World Sounds/OvermapArriveAtMatch
+{13aa4477-9a6a-47f0-9be1-1f1c81842877} event:/Leftovers/World Sounds/PhysicalImpact
+{344c37e7-3474-41e9-8278-5ad5f4384655} event:/Leftovers/World Sounds/PhysicalImpactPunch
+{25ab6371-0ca8-4f44-be1b-a02bb9cd9428} event:/Leftovers/World Sounds/PickUpFlyAwayLEFT
+{f4c0ae27-241d-475e-b5ff-4e6501037728} event:/Leftovers/World Sounds/PickUpFlyAwayRIGHT
+{e10bd2d3-6767-4f03-9c90-d6b03ce198cd} event:/Leftovers/World Sounds/QuickSnap
+{3841fb0b-de50-427f-afbc-635f3644b4a8} event:/Leftovers/World Sounds/QuickSnap2
+{fa5e1684-24ea-45c8-9328-fd415c6b7d1a} event:/Leftovers/World Sounds/RockHit
+{ec370aa7-6b2d-492b-9755-d992eee4ca3b} event:/Leftovers/World Sounds/RonEnter
+{a9ae8a91-8184-4ef3-9bce-c5ab224175a3} event:/Leftovers/World Sounds/SandForage
+{96279788-34d8-4c2c-b285-e90945cea1aa} event:/Leftovers/World Sounds/SapEnter
+{b81af9c8-284f-4b96-82e9-9717e6e52675} event:/Leftovers/World Sounds/ScribeGateDown
+{a29a3158-6d15-4580-ba84-0843ca00bf58} event:/Leftovers/World Sounds/ScribeGateUp
+{4db1a555-44ad-4e1e-9f0d-779a80ef6c50} event:/Leftovers/World Sounds/SwampBubblePop
+{f71e1b84-d529-4b1a-8bac-3144e0f68e56} event:/Leftovers/World Sounds/SwampBubblePopForage
+{aedb2cdf-b08b-4696-a1f7-c8c0af7b3f09} event:/Leftovers/World Sounds/SwathPageFlip
+{9fac84c3-0165-44ee-9b40-1f0191708bb4} event:/Leftovers/World Sounds/SwathTransistionLoop
+{8dbda1ef-65c7-4af1-9b6c-fc9dbe5b6996} event:/Leftovers/World Sounds/SwoopingLargeFlaps
+{aac299b1-5981-4b56-a53a-5ac52ea0ef45} event:/Leftovers/World Sounds/Thunder
+{cf567e02-3c5a-420b-96ba-0affa30e3c0a} event:/Leftovers/World Sounds/ThunderHuge
+{7b2d4f29-988d-4b74-859b-898ffb52ae26} event:/Leftovers/World Sounds/TrainingMontageWhoosh
+{f7b558ca-63ff-49ab-9d53-c0d77820e081} event:/Leftovers/World Sounds/Unmask
+{3355fefe-6400-467c-8610-b9801da6467d} event:/Leftovers/World Sounds/WagonLifeRoommatesBumping
+{b936e4bf-7383-416a-b509-5e6dae1e3a7d} event:/Leftovers/World Sounds/WyrmEnter
+{5f7b47e1-afac-44b7-8c94-f43fabd900e5} event:/Music/BlankMusicCue
+{98bd67f6-8513-4b42-b97a-432a81e3138c} event:/Music/CharonShopTheme
+{12f68b26-0a81-40c6-a5cf-cd2718a89bd2} event:/Music/DemoEndAmbience
+{a24a64c6-f85d-4ecb-ae38-689ae71d1cbd} event:/Music/HadesTheme
+{6b5d47d4-1615-471c-8650-7614fc2fe38f} event:/Music/HadesThemeStinger
+{dba2b1bf-9ae3-4e1f-bb0e-0804e08e4e61} event:/Music/HadesThemeStingerINTENSE
+{f2e4eb41-377c-4fc4-ab25-27950ea8738c} event:/Music/MainTheme
+{70b1486f-2096-42c9-8f41-d63045ad4fba} event:/Music/MusicAsphodel1_MC
+{beeb13cd-a4b5-4065-8f48-f5996c8469be} event:/Music/MusicAsphodel2_MC
+{7abaed46-29b0-4d63-8eb0-8a581cd9d7bd} event:/Music/MusicExploration1_MC
+{b7cc4733-46e3-450b-8cd2-c2c7ef229ae3} event:/Music/MusicExploration2_MC
+{5a7f805e-432d-4998-8bda-4b5cd5871d07} event:/Music/MusicExploration3_MC
+{9c400d47-b56c-4a54-b4a5-2d64ff2876d8} event:/Music/MusicExploration4_MC
+{de0b60be-39e1-4320-b9ea-39459cf6750a} event:/Music/MusicHadesReset2_MC
+{ab4b0bfc-00cd-4280-8aa9-fd604dae4a0b} event:/Music/MusicHadesReset3_MC
+{e180ac97-7d1a-47ea-9b53-b0f333ac96f5} event:/Music/MusicHadesReset_MC
+{b5dd8115-0d3f-4cb5-b442-64c43099e15d} event:/Music/OrpheusSong1
+{6e8abb9d-725d-4407-933b-0b399a1060b8} event:/Music/OrpheusSong1VACOUSTIC
+{c55dcf6f-19bc-4b2a-9083-ada4bec25ba5} event:/Music/OrpheusSong1VACOUSTICmenu
+{c764b51d-31cd-4037-af1c-19b12cc5de74} event:/Music/OrpheusSong1VOXALWAYSON
+{57070411-9d0b-45be-8df1-94e1c93485b2} event:/Music/OrpheusSongSoloHumming
+{dfa655dd-a095-4d0f-bd1f-76dcee0dded3} event:/Music/OvermapTemplate
+{a7384309-9521-4792-802a-f473a6859650} event:/Music/VictoryStinger
+{62f71dc4-e412-43dc-9e29-4a0195d95132} event:/SFX/Enemy Sounds/Bloodless01/EmoteAlerted
+{03eb1f49-ff5f-4c1a-8358-bd71b3d7d16a} event:/SFX/Enemy Sounds/Bloodless01/EmoteAttacking
+{e8e15521-f266-4c2e-a8ee-b044ad2327e3} event:/SFX/Enemy Sounds/Bloodless01/EmoteCharging
+{fff185eb-4030-4477-be3f-de14e81896e1} event:/SFX/Enemy Sounds/Bloodless01/EmoteDying
+{3d894563-64ea-4779-98f8-99c3e4107125} event:/SFX/Enemy Sounds/Bloodless01/EmoteHurt
+{c56897b9-2528-4457-9494-3a23e0f7d611} event:/SFX/Enemy Sounds/Bloodless01/EmoteLaughing
+{615828d3-d56e-4576-982c-92747e0c650c} event:/SFX/Enemy Sounds/Bloodless01/EmoteRangedAttacking
+{0540ced7-a203-4e95-a4fb-67f45fc6cef0} event:/SFX/Enemy Sounds/Bloodless01/EmoteTaunting
+{cc99331a-061d-4cc1-9bc4-2e84d2965b82} event:/SFX/Enemy Sounds/Bloodless01/EmoteThrustAttacking
+{c7820a8f-6675-4b47-8f3f-3342900337b1} event:/SFX/Enemy Sounds/Bloodless02/EmoteAlerted
+{829f3858-d777-450e-91ce-a0968a0b93ae} event:/SFX/Enemy Sounds/Bloodless02/EmoteAttacking
+{cddb3048-f8fa-4930-a60a-6edeced95302} event:/SFX/Enemy Sounds/Bloodless02/EmoteAttackingMultiMortars
+{59a17ed8-b409-4175-8dae-bf4f7446bea2} event:/SFX/Enemy Sounds/Bloodless02/EmoteCharging
+{70b6b433-36a2-43df-a1c4-80861b79ccb9} event:/SFX/Enemy Sounds/Bloodless02/EmoteDying
+{56a14a22-c853-4f59-aaf6-dd55046325f4} event:/SFX/Enemy Sounds/Bloodless02/EmoteHurt
+{03e60101-7125-4457-8831-805ca98cb448} event:/SFX/Enemy Sounds/Bloodless02/EmoteLaughing
+{085403a1-3694-43cc-9c91-1801a3dac969} event:/SFX/Enemy Sounds/Bloodless02/EmoteRangedAttacking
+{1099392d-59a3-47a2-8e44-3ebdde3ea4b2} event:/SFX/Enemy Sounds/Bloodless02/EmoteTaunting
+{a0ef9135-2542-4012-abc5-b62b0ace6453} event:/SFX/Enemy Sounds/Bloodless02/EmoteThrustAttacking
+{63ec8a0d-2a24-4866-a4b4-dada42544e77} event:/SFX/Enemy Sounds/Brimstone/CrystalAggro
+{44084637-957f-43be-a587-ab5f070d890a} event:/SFX/Enemy Sounds/Brimstone/CrystalBeamAttackLoop
+{ff88fb75-81c0-4016-99c6-34099776d157} event:/SFX/Enemy Sounds/Brimstone/CrystalBeamFireStart
+{a4f0aaf8-6ce7-4190-bfdb-d70276021d3f} event:/SFX/Enemy Sounds/Brimstone/CrystalBeamPreAttack
+{9df7ec1a-bc59-4c6d-b713-c761007b785c} event:/SFX/Enemy Sounds/Brimstone/CrystalDestroyed
+{e026bb57-46cf-43a6-8b73-38425518e9fc} event:/SFX/Enemy Sounds/Brimstone/CrystalTargetAcquired
+{0fbdc83c-6764-49cd-80c7-48c1a6411e1f} event:/SFX/Enemy Sounds/Brimstone/ShieldCrystalAggro
+{2fe0c6a9-efea-4c23-9e30-8083db2ebea9} event:/SFX/Enemy Sounds/Caster/EmoteAlerted
+{ea9ffb30-389f-4b45-a97a-ac29fac2225d} event:/SFX/Enemy Sounds/Caster/EmoteAttacking
+{5826919d-0435-420a-bf3a-e5b299ce42a7} event:/SFX/Enemy Sounds/Caster/EmoteCharging
+{1e25bbdc-4ab3-4873-8f92-2e61238d4c15} event:/SFX/Enemy Sounds/Caster/EmoteDying
+{c9ba861b-041f-4ded-afcb-8ba2cb2bc37b} event:/SFX/Enemy Sounds/Caster/EmoteGrenadeAttacking
+{3096246a-3459-40ca-b273-233c77977c1e} event:/SFX/Enemy Sounds/Caster/EmoteHurt
+{c3d78f45-03d2-43f1-a787-a117ac8b13f6} event:/SFX/Enemy Sounds/Caster/EmoteTaunting
+{afc95fc1-632e-4026-b3af-c613966b52df} event:/SFX/Enemy Sounds/HeavyMelee/EmoteAlerted
+{f57f6f35-8490-46ea-a5d2-230d6238030b} event:/SFX/Enemy Sounds/HeavyMelee/EmoteAttacking
+{2e9c97dd-1cf7-4320-a194-49bfc7766192} event:/SFX/Enemy Sounds/HeavyMelee/EmoteCharging
+{089d3ec2-7dbf-46a1-9078-715c604fa2b0} event:/SFX/Enemy Sounds/HeavyMelee/EmoteDying
+{7adde05e-af45-477c-ae3c-a5184621529a} event:/SFX/Enemy Sounds/HeavyMelee/EmoteHurt
+{374ea52d-c3ac-417e-906e-424a9769fb61} event:/SFX/Enemy Sounds/HeavyMelee/EmoteTaunting
+{711f1a21-c278-4fb8-829d-7394ebefccb9} event:/SFX/Enemy Sounds/HydraHead/EmoteAlerted
+{271f5c9c-c576-40ec-b040-ceb14dd2c254} event:/SFX/Enemy Sounds/HydraHead/EmoteAttacking
+{9395769e-09fd-4f08-b298-0db09c42a4e0} event:/SFX/Enemy Sounds/HydraHead/EmoteDying
+{085afd55-e388-48df-890f-4e9cfa748a01} event:/SFX/Enemy Sounds/HydraHead/EmoteFinalDying1
+{db449023-d5e7-47b5-a75e-e4ba995894ee} event:/SFX/Enemy Sounds/HydraHead/EmoteFinalDying2
+{41395e0b-cd9e-455e-9bc4-1e8b66b92641} event:/SFX/Enemy Sounds/HydraHead/EmoteHurt
+{104ac8d1-ea33-4f86-ba3c-6ba85b276af3} event:/SFX/Enemy Sounds/HydraHead/EmoteRangedAttacking
+{d7155fe0-73a8-49a7-8682-112dbc68933a} event:/SFX/Enemy Sounds/LightSpawner/EmoteAttacking
+{f5e3c004-884c-4654-8ab1-daf92803fdcd} event:/SFX/Enemy Sounds/LightSpawner/EmoteCharging
+{ba9ada78-0d7e-45b6-b8db-8f67f85e2eba} event:/SFX/Enemy Sounds/LightSpawner/EmoteDying
+{6d9dfb70-72c8-403d-96b8-247a1b3540ba} event:/SFX/Enemy Sounds/LightSpawner/EmoteHurt
+{8d6ad16e-58cd-4d45-92c6-742573822237} event:/SFX/Enemy Sounds/Megaera/EmoteAttacking
+{817935b2-9e9f-480a-ba14-47cf4ab10386} event:/SFX/Enemy Sounds/Megaera/EmoteCharging
+{2113b6d1-756f-4d5c-af45-19d703b96378} event:/SFX/Enemy Sounds/Megaera/EmoteChuckle
+{a89eef91-cad6-48fc-a58a-ed33883bdbfd} event:/SFX/Enemy Sounds/Megaera/EmoteDying
+{beba9b6d-2693-490b-8599-1cc226b9b9af} event:/SFX/Enemy Sounds/Megaera/EmoteEvading
+{4328b4a6-1db2-4852-827f-57a2ab2d92fe} event:/SFX/Enemy Sounds/Megaera/EmoteHurt
+{78dc2cf5-f7ce-4e4c-92c6-6ab993caa2c5} event:/SFX/Enemy Sounds/Megaera/EmoteLaugh
+{e394c92a-2e9e-40cc-aca4-8a10071a9f44} event:/SFX/Enemy Sounds/Megaera/EmotePowerAttacking
+{621008b3-9337-406d-b1a3-a54e09d04f2c} event:/SFX/Enemy Sounds/Megaera/EmoteSustainedAttacking
+{f654ae8a-e14e-402e-a4cb-5e4666450586} event:/SFX/Enemy Sounds/Megaera/MegaeraFlameBurst
+{be2608d8-9973-47da-aa2b-54ac84322817} event:/SFX/Enemy Sounds/Megaera/MegaeraFlamePreBurst
+{f9ef29ce-170c-459d-b559-1be3395f1737} event:/SFX/Enemy Sounds/Megaera/MegaeraFlipChargeup
+{daa86631-27a0-444a-b1d2-5b17206a3168} event:/SFX/Enemy Sounds/Megaera/MegaeraHealthFillUp
+{23f6457d-06a1-4278-9e7c-508c689677e3} event:/SFX/Enemy Sounds/Megaera/MegaeraPowerUp
+{1a25bde6-527c-4c9e-9aa6-8b4b6acd63f1} event:/SFX/Enemy Sounds/Megaera/MegaeraRapidEnergyBlastFire
+{9aca1f1f-4790-4281-b394-d87c213329c6} event:/SFX/Enemy Sounds/Megaera/MegaeraRapidEnergyBlastStartup
+{0a3f06c5-5657-4f44-af12-02997d1f823a} event:/SFX/Enemy Sounds/Megaera/MegaeraRushAttack
+{ca6e9203-6d59-4d95-9296-5c704d350da0} event:/SFX/Enemy Sounds/Megaera/MegaeraWhipFlurryAttack
+{b21d77c0-eb2d-4cb1-b2f7-5605276ea10a} event:/SFX/Enemy Sounds/Megaera/MegaeraWingFlap
+{eb0bfcfb-e4fa-4c22-8d63-90bf712d1428} event:/SFX/Enemy Sounds/Megaera/MegDeathExplode
+{2c115493-9517-4d4f-bedd-0720f86021a9} event:/SFX/Enemy Sounds/Megaera/MegDeathFinish
+{d834b942-f345-4885-8c2d-51810dd198f2} event:/SFX/Enemy Sounds/Megaera/MegDeathSplash
+{b3447bd1-d174-4ec0-9241-e6f9d0134f13} event:/SFX/Enemy Sounds/PunchingBag/EmoteAlerted
+{687b7c14-54f3-4e44-b636-69cb2544945b} event:/SFX/Enemy Sounds/PunchingBag/EmoteAttacking
+{af0e16ab-06ce-41cb-8766-a3fe5cf5db1a} event:/SFX/Enemy Sounds/PunchingBag/EmoteCharging
+{5e986794-4596-4812-ba15-26a2b2c28789} event:/SFX/Enemy Sounds/PunchingBag/EmoteDizzy
+{ab7ae666-478d-4bdc-8404-cc922ccfb51f} event:/SFX/Enemy Sounds/PunchingBag/EmoteDying
+{da72d9e2-4538-4a2b-af83-008232b3afd1} event:/SFX/Enemy Sounds/PunchingBag/EmoteHurt
+{f8c35bb3-2942-42d6-9036-c31bd411de23} event:/SFX/Enemy Sounds/PunchingBag/EmoteTaunting
+{e20d06d3-e1a9-4c2d-b71b-795a74bb88e8} event:/SFX/Enemy Sounds/Swarmer/EmoteAlerted
+{050455a0-62dd-4182-b44b-ea63d5268350} event:/SFX/Enemy Sounds/Swarmer/EmoteAttacking
+{e3695b1f-d62c-4f5e-a8d8-f0af99510f31} event:/SFX/Enemy Sounds/Swarmer/EmoteCharging
+{7d4a3357-b396-4a17-9311-cd9d68bb2512} event:/SFX/Enemy Sounds/Swarmer/EmoteDying
+{5fd139d5-b377-4b07-a013-0fc353802ede} event:/SFX/Enemy Sounds/Swarmer/EmoteHurt
+{a6408631-788c-4032-9307-6d19e8afac5e} event:/SFX/Enemy Sounds/ThiefMineLayer/EmoteAlerted
+{b70c2557-ab70-44ee-afd4-d283799f617f} event:/SFX/Enemy Sounds/ThiefMineLayer/EmoteAttacking
+{838b1a98-840f-43ef-bad3-b982e273411f} event:/SFX/Enemy Sounds/ThiefMineLayer/EmoteCharging
+{c7138bce-56c7-432a-9f60-ece6eb3e51e4} event:/SFX/Enemy Sounds/ThiefMineLayer/EmoteDying
+{ef2bfb05-d952-465e-bc46-6beb478996f2} event:/SFX/Enemy Sounds/ThiefMineLayer/EmoteHurt
+{ea72739a-bda8-4cd9-9507-b0e8d69aa772} event:/SFX/Enemy Sounds/ThiefMineLayer/EmoteStealing
+{a0ab4c2a-bb73-49af-814c-bf798db02659} event:/SFX/Enemy Sounds/BloodWhirlpool
+{5fa02574-0be2-4a70-b968-dd50e376e541} event:/SFX/Enemy Sounds/EnemyActivationSpawnSeal
+{8afe4708-9285-40e9-827c-c4d05bce1912} event:/SFX/Enemy Sounds/EnemyDeathExplode
+{400427c0-869b-4bc4-b2ef-30b53896a1ec} event:/SFX/Enemy Sounds/EnemyGrenadeMortarLand
+{4c650815-7510-491a-810f-444575c90a1b} event:/SFX/Enemy Sounds/EnemyGrenadeMortarLaunch
+{802e79f1-0d53-4db1-b0b2-382a6e2e4ed1} event:/SFX/Enemy Sounds/EnemyProjectileAmbientLoop
+{d77ec8bb-908b-4396-8dee-6a31e81a622b} event:/SFX/Enemy Sounds/EnemyProjectileDetonateExplode
+{8f460c03-6b97-490f-bd2c-0d94de853dc9} event:/SFX/Enemy Sounds/WrechPunchSwing
+{4b5275c0-cfe8-4a98-9218-f8d305918c1f} event:/SFX/Menu Sounds/CameraZoom
+{ced9ac6e-d885-4924-a54a-374ca7a2b40c} event:/SFX/Menu Sounds/CodexUpdatedShk
+{bf004abd-3cad-490c-9f3b-c2b9dba2161e} event:/SFX/Menu Sounds/DialoguePanelIn
+{81fdd331-54a6-41dd-b184-f0a59d9f7509} event:/SFX/Menu Sounds/DialoguePanelOut
+{a24ef7f5-0495-4854-b896-354037858f2d} event:/SFX/Menu Sounds/DialoguePanelOutMenu
+{9d70467c-d97c-4514-867f-d88261f4a805} event:/SFX/Menu Sounds/GeneralWhooshMENU
+{08e225b4-829f-4466-b827-96611bb9d3a3} event:/SFX/Menu Sounds/GeneralWhooshMENULoud
+{12d637cf-e17c-4ce2-9e01-60cfae0e2564} event:/SFX/Menu Sounds/GeneralWhooshMENULoudLow
+{94be559c-1356-4c5e-8d77-37e0b7252cf6} event:/SFX/Menu Sounds/GodBoonChoiceConfirm
+{9791c4b5-cdca-4719-bfe0-aacde096035b} event:/SFX/Menu Sounds/GodBoonInteract
+{572b0d85-a331-464e-9988-84d0496d8a05} event:/SFX/Menu Sounds/GodBoonMenuClose
+{8046dfd0-561d-4d38-9b98-30165346f777} event:/SFX/Menu Sounds/GodBoonMenuOpen
+{f1786e10-57c4-4ea5-8053-7d2ea3492192} event:/SFX/Menu Sounds/GodBoonMenuToggle
+{ac7c7d9c-2ddc-4c10-b2c0-a62f9c724fb5} event:/SFX/Menu Sounds/GodBoonSlotHighlightShimmerSFX
+{dfb3750b-844f-487d-8366-e604219f0ae4} event:/SFX/Menu Sounds/HadesLocationTextAppear
+{4274436a-faa4-45c1-b2ed-76a98140d583} event:/SFX/Menu Sounds/HadesLocationTextDisappear
+{8db19aec-88e8-43d4-ad18-b57a597222a3} event:/SFX/Menu Sounds/HadesMainMenuWhoosh
+{2e1915c0-1ff9-421b-8c63-9f4e27951c2d} event:/SFX/Menu Sounds/HadesTextDisappearFade
+{a23b6964-9c5a-4027-a5da-12c21a01d287} event:/SFX/Menu Sounds/HadesTextDisappearFadeLOCATION
+{fa66999a-d65d-4d97-aa1f-302e18b8e7a8} event:/SFX/Menu Sounds/MenuSoundTemplate
+{415956e6-cf4a-4e76-ab3c-18220d2a3fd4} event:/SFX/Menu Sounds/MirrorAmbienceLoop
+{49c51cc1-eb94-4618-84bd-e9766204e2db} event:/SFX/Menu Sounds/MirrorCannotUpgrade
+{12f55d9c-5701-4c33-a0df-476c38b20b7b} event:/SFX/Menu Sounds/MirrorCloseNoUpgrade
+{0be1a8ce-1527-486d-b783-18605b6039cf} event:/SFX/Menu Sounds/MirrorCloseWithUpgrade
+{505bcb78-912d-4419-8346-eef611b19efd} event:/SFX/Menu Sounds/MirrorFlash
+{f8b408eb-eeb5-479c-9357-ce35c418d2e9} event:/SFX/Menu Sounds/MirrorMenuOpen
+{2103972d-0ea2-4509-a451-eb4b77e3c13a} event:/SFX/Menu Sounds/MirrorMenuOpenREMEMBRANCE
+{f6a26b5d-08ea-4ba0-bd90-28e4853aa83d} event:/SFX/Menu Sounds/MirrorMenuStatIncrease
+{b68e276f-a36a-477a-86bb-7207b407d764} event:/SFX/Menu Sounds/MirrorMenuStatLower
+{47e10292-0abd-48b9-bb1b-596b5cf1a439} event:/SFX/Menu Sounds/MirrorMenuToggle
+{2f929ae5-2d97-4da6-925d-5cb9882c03de} event:/SFX/Menu Sounds/ObjectiveActivateShk
+{8151d89e-78d7-4e58-b21b-186299ae7e49} event:/SFX/Menu Sounds/ObjectiveActivateShk2
+{4c5446b3-2ea3-48dc-9b5c-49dfa1a72480} event:/SFX/Menu Sounds/ObjectiveCompletedSparkles
+{45061724-5742-4df5-8cf6-35545d8cb54a} event:/SFX/Menu Sounds/RemembranceFlitLoud
+{f8251f3b-2126-4ac4-be50-56113020eb94} event:/SFX/Menu Sounds/RemembranceFlitQuiet
+{c308a942-c4c8-44de-94ec-be5820549af2} event:/SFX/Menu Sounds/TextReveal4
+{c1263524-a92e-4c78-b2f6-2153689733bf} event:/SFX/Menu Sounds/WeaponEquipChunk
+{c7c9e7ea-e795-4c79-8ca1-1f1707cafeb5} event:/SFX/Menu Sounds/WeaponUnlockBoom
+{f99869fe-6d57-4bc4-b857-5fdff3d25621} event:/SFX/Menu Sounds/WeaponUnlockPoof
+{bacbf427-3da2-426d-9180-dbfb994032b7} event:/SFX/Player Sounds/AmmoPickup
+{4813e0bf-b7c1-4a90-aa9e-148a87afc4a9} event:/SFX/Player Sounds/AphroditeLoveDash
+{6155f2ca-b4a9-4e1a-ae85-48e48ad7d0e4} event:/SFX/Player Sounds/AphroditeLoveDashHeart
+{59400109-f33d-4d6b-b744-6b51d38ba13d} event:/SFX/Player Sounds/AphroditeLoveImpact
+{d2d42e61-0787-4634-b5f8-9b3b078976df} event:/SFX/Player Sounds/AphroditeLoveShieldRush
+{5b8a4895-9d31-41e2-8273-be3edb55c45d} event:/SFX/Player Sounds/AphroditeLoveShotgunBlast
+{7766c2b8-c10d-460d-8360-597584cbe8f6} event:/SFX/Player Sounds/AphroditeLoveSwipe
+{3f7cb2fc-b23b-427c-b673-93a175006c32} event:/SFX/Player Sounds/AresBladesShieldRush
+{ee06b825-3c0e-41c4-a609-5f18cf209eca} event:/SFX/Player Sounds/AresBladesSpinLoop
+{7b7f9e6d-d2c5-4833-b128-95898bbfccd6} event:/SFX/Player Sounds/AresBladeSwipe
+{37876489-937a-4b70-b0e3-b8e3f928883d} event:/SFX/Player Sounds/AresDelayedDamageHit
+{1b0063e1-8812-4f62-a4ff-abe7f041e7b7} event:/SFX/Player Sounds/AresDelayedDamageLoop
+{43c423c6-304f-4d44-9938-554e41eb19ae} event:/SFX/Player Sounds/ArtemisLeavesDashUpgrade
+{f4ad6b74-4aa9-415a-951c-e1848e308434} event:/SFX/Player Sounds/ArtemisLeavesImpactDetonate
+{5bd513ba-ae83-419d-84ae-548c04ff6181} event:/SFX/Player Sounds/ArtemisLeavesRangedAttack
+{6b40925c-e08c-4e9e-bb3b-c656ed28eb58} event:/SFX/Player Sounds/ArtemisLeavesShieldRush
+{06158948-074f-4337-ad07-9a6eb40895d8} event:/SFX/Player Sounds/ArtemisLeavesWeaponSlashUpgrade
+{b0089b0f-4340-42d1-9157-d35a1bb6f704} event:/SFX/Player Sounds/AthenaShieldImpactDetonate
+{c788a837-1f01-4ff4-b2ac-18c437643fa5} event:/SFX/Player Sounds/AthenaShieldRangedAttack
+{1ad7c9f2-d037-4bf8-8f3e-33fc2b15ec6a} event:/SFX/Player Sounds/AthenaShieldSpecialSpin
+{20d506dc-1212-418f-82ff-2d67ea30fe29} event:/SFX/Player Sounds/AthenaWeaponFlash1
+{a59354e9-2437-4c62-851f-eedc0d662d26} event:/SFX/Player Sounds/AthenaWeaponFlash2
+{a51bbddd-4a24-4f86-af1e-9e5f743c7071} event:/SFX/Player Sounds/AthenaWeaponFlash3
+{1ca85812-5b97-4cf9-b579-897c4b344036} event:/SFX/Player Sounds/BowDrawChargeup
+{bb48aa8d-f85e-4303-b949-53d85c77752e} event:/SFX/Player Sounds/BowFire
+{3f15c3c5-2882-4f77-8cb3-d588e17e4b6f} event:/SFX/Player Sounds/BurningFootsteps
+{1b44a6c6-7dda-4a26-8108-171c07017f7e} event:/SFX/Player Sounds/BurningWetFootsteps
+{99b83a01-3d81-41f3-9716-80c3a067841c} event:/SFX/Player Sounds/ClubImpactHit
+{6f1c92cb-4964-48a3-8db5-8c7cd26694bd} event:/SFX/Player Sounds/DarknessCollectionPickup
+{b3f2a725-e36e-406a-b63a-c78b4f9545eb} event:/SFX/Player Sounds/DarknessCollectionPickupSMALL
+{01c513b5-fc5d-4edf-9e8e-0b809f0f7649} event:/SFX/Player Sounds/DarknessRewardDrop
+{7902281c-a069-4f86-9c1b-8dee80eb6116} event:/SFX/Player Sounds/DartFireFwip
+{b0986642-a0c3-4fa1-bc3a-66926b13e4ee} event:/SFX/Player Sounds/DashCrack
+{d0e97ec6-dc31-4ddc-8676-ebe10bdd0d35} event:/SFX/Player Sounds/ElectricZapLarge
+{78922385-59a5-490d-8f6b-687545054849} event:/SFX/Player Sounds/ElectricZapSmall
+{aa0d5731-1739-472d-8177-52c5553c89fb} event:/SFX/Player Sounds/FootstepsHardSurface
+{128560a1-f515-4c8f-a2b9-c7cc88c19836} event:/SFX/Player Sounds/FootstepsHardSurfaceRun
+{0ff1d6e3-38b8-4bc5-a610-5cf5ecf15a89} event:/SFX/Player Sounds/FootstepsSandMEDIUM
+{c1f234dc-7d97-4626-88b3-6c9a54afcd0d} event:/SFX/Player Sounds/FootstepsSandMEDIUMRun
+{d27658bc-88bf-4792-afae-ac98b24783a6} event:/SFX/Player Sounds/PlayerDeath
+{403675ef-a635-4f63-bc0f-3c7c368d83bb} event:/SFX/Player Sounds/PlayerDeathBloodComponents
+{4e90101b-6df6-40b9-b81b-73ced893d119} event:/SFX/Player Sounds/PlayerSoundTEMPLATE
+{781dcdd4-e9e1-48b9-9e99-889e83fb2461} event:/SFX/Player Sounds/PoseidonWaterArrowFire
+{313e1489-7c7b-4fc5-a91a-39b246c1ddfd} event:/SFX/Player Sounds/PoseidonWaterDashUpgrade
+{65807702-f049-4011-a40f-2ab7cc696079} event:/SFX/Player Sounds/PoseidonWaterImpactDetonate
+{5366c84f-ba7a-469e-b059-165f479df7a3} event:/SFX/Player Sounds/PoseidonWaterRangedAttack
+{19028e73-a44a-4edf-8c67-befe45fbd49b} event:/SFX/Player Sounds/ShieldObstacleHit
+{190f03d8-4bd4-4ae9-966b-520971e3e08b} event:/SFX/Player Sounds/SlingChargeupLoop
+{e96395b6-adb5-49ce-95e1-8e5463129873} event:/SFX/Player Sounds/WeaponSwing
+{a187dd47-4c88-4644-9a6b-85a1b11bc9e2} event:/SFX/Player Sounds/ZagreusBloodshotFire
+{f720b2d0-d7a0-42e5-8c78-302855f73b60} event:/SFX/Player Sounds/ZagreusBloodshotImpact
+{7531bebb-d323-452f-9999-4837ac46aa7a} event:/SFX/Player Sounds/ZagreusBowCharge
+{1022ccff-a0ff-4dc3-9ce4-68c3d0bc9dab} event:/SFX/Player Sounds/ZagreusBowChargeup
+{1a0838b7-652e-463e-b413-f1bd8cba296a} event:/SFX/Player Sounds/ZagreusBowCriticalTimingFlash
+{d3b116c7-a3b2-46a4-a011-32f0b32c6e11} event:/SFX/Player Sounds/ZagreusBowFire
+{dbd9a3ff-33d9-440b-b8f5-fb60d85ebbb3} event:/SFX/Player Sounds/ZagreusBowRapidFire
+{d1d1fd66-97fa-4a47-8d10-60cb7ef5051f} event:/SFX/Player Sounds/ZagreusCriticalFire
+{26254281-ffd5-487a-9641-439e23e1642b} event:/SFX/Player Sounds/ZagreusDash
+{60f4acd9-c0fd-48ee-92b6-bc56182cd23a} event:/SFX/Player Sounds/ZagreusShieldCatch
+{2892dbca-7091-4ccd-a43a-ac0f50e6363d} event:/SFX/Player Sounds/ZagreusShieldMonsterEmote
+{6e06d0ce-b9d1-44f7-8cb8-0ccf63b94ec7} event:/SFX/Player Sounds/ZagreusShieldProjectileLoop
+{85f79900-793a-468f-ae28-4c198e547eb8} event:/SFX/Player Sounds/ZagreusShieldReturn
+{52e82c2f-4ba0-411f-b0ef-e343857c6e3e} event:/SFX/Player Sounds/ZagreusShieldRicochet
+{8ffe0d89-6465-48ba-9070-155a552ceb63} event:/SFX/Player Sounds/ZagreusShieldRush
+{deee3a68-5e55-4410-83bb-60eb3d746313} event:/SFX/Player Sounds/ZagreusShieldSwipe
+{ac592cdd-3c3e-475e-a62e-98dd508cb306} event:/SFX/Player Sounds/ZagreusShieldThrow
+{83cd4cb2-3899-40a9-b297-75943bf795ba} event:/SFX/Player Sounds/ZagreusSpearReturn
+{8d8e8b97-7690-4287-8c20-59f290a40a91} event:/SFX/Player Sounds/ZagreusSpearSwipe
+{88b518d7-4138-4b59-8d94-5279fd755875} event:/SFX/Player Sounds/ZagreusSpearThrow
+{870b59b2-66b1-4f04-8218-8a9ab44f73de} event:/SFX/Player Sounds/ZagreusSpearThrust
+{b117f793-591b-4986-a4d3-b0403c911d7a} event:/SFX/Player Sounds/ZagreusSwordLunge
+{f96c9580-92db-421e-b925-2afa5802bcac} event:/SFX/Player Sounds/ZagreusSwordOverhead
+{0aa0b9ac-f7c7-4de1-9d31-a4b4354560ce} event:/SFX/Player Sounds/ZagreusSwordParry
+{8980b78e-8304-4dfd-a2ea-43a8c6e5fbff} event:/SFX/Player Sounds/ZagreusSwordSpearChargeChoirLoop
+{65d9d29a-c603-4ec1-ae02-197d459130c8} event:/SFX/Player Sounds/ZagreusSwordSwipe
+{0ca0701e-35f1-4b85-b62e-0b0a3d1afcdf} event:/SFX/Player Sounds/ZagreusWeaponChargeup
+{cf50b6de-7133-4802-ba84-8790ad050f08} event:/SFX/Player Sounds/ZagreusWetHairShake
+{eb6f4fd8-4708-4028-8d2d-6443d40e5bc8} event:/SFX/Player Sounds/ZagreusWhooshDropIn
+{da055748-9945-49c0-a04a-1425942b5998} event:/SFX/Player Sounds/ZeusLightningDashAttack
+{65eba1a0-0984-4878-8c04-aead74cdc613} event:/SFX/Player Sounds/ZeusLightningImpact
+{f3d4ceea-b802-40f4-958c-7a58a3d75fe4} event:/SFX/Player Sounds/ZeusLightningRangedAttack
+{b9c7cf77-30bf-4741-86d2-48697e4a60ac} event:/SFX/Player Sounds/ZeusLightningShieldRush
+{f0fa27ba-2d76-4912-b6b1-222a78627a62} event:/SFX/Player Sounds/ZeusLightningSlash
+{a212c254-b07a-45cf-b773-b85c24628bbd} event:/SFX/AmbrosiaDrop
+{1fb131ae-d865-48da-8a1c-581ff6a2997d} event:/SFX/AmbrosiaDropSpawn
+{ce888c5d-8475-46b1-b399-48ec4befe8ac} event:/SFX/AmbrosiaPickup
+{61995366-d80d-46f6-b9c7-4b355a4506f9} event:/SFX/AphroditeBoonLoveChimes
+{c9dc39fe-ebbb-44ca-93e8-f918ff01ced4} event:/SFX/AresBladeSlice
+{5807ef26-f418-46c9-ad38-30fd07ca4ed6} event:/SFX/AresBoonBattle
+{7eb91c69-7be8-4890-b137-f606b96c7bb0} event:/SFX/ArrowImpactSplatter
+{a44f2d2a-cfc1-4145-89ef-44485815e31e} event:/SFX/ArrowMetalBoneSmash
+{087763e4-2460-43e5-bc81-923016e1bee9} event:/SFX/ArrowMetalStoneClang
+{8b576b63-0491-48aa-9262-3e5143928ff0} event:/SFX/ArrowWallHitClankSmall
+{35fd43ef-e22f-4cdd-bc1c-3704603f39ec} event:/SFX/ArtemisBoonArrow
+{7d6865eb-e1df-4e76-98ab-bdada3b2270f} event:/SFX/AthenaBoonHolyShield
+{ecdf3960-7cb6-42e8-87f7-1d8668d92894} event:/SFX/BatGroupLoop
+{ef51186b-ba17-4489-a523-aa441cc772d6} event:/SFX/BatGroupSFX
+{e3b3180d-a8a0-4ab1-abb1-c4a2c1cc42c5} event:/SFX/BatSingleSFX
+{d13ef1eb-a12e-46e4-a764-9ee846224877} event:/SFX/BigDoorOpenQuick
+{f19fc63e-44b4-427b-b608-91a807ba1b1f} event:/SFX/BloodMineBeepBasic
+{d20ff9e7-8f09-4772-a62a-755fa17f8d5a} event:/SFX/BloodMineBeepRising
+{90fb611d-03b0-44da-babf-768ccd957e8a} event:/SFX/BloodshotAmmoAmbienceLoop
+{c5ee1e73-7707-4c18-a959-f2417bbb1fd1} event:/SFX/BloodstoneAmmoDrop
+{45f652bb-1b0f-452e-901a-5251bce01504} event:/SFX/BloodstoneAmmoPickup
+{5e9f3edb-506d-49a7-b0b8-947e2c773a59} event:/SFX/BombFusePreExplode
+{84c1cea2-f4db-4cc0-a819-9646d2b01fe2} event:/SFX/CeramicPotSmash
+{24bbee93-4a25-416f-b8e8-7dd72579239b} event:/SFX/ChainRattleQuiet
+{aa2b3bd2-a862-4599-ab99-70af9ac4ad50} event:/SFX/CriticalHit
+{7107dd01-fd1f-4228-9e1f-78cc065f318a} event:/SFX/DartTrapEmitterActivateSlide
+{e09091c7-6df8-45ef-8cc0-3a2e40b27ffc} event:/SFX/DartTrapEmitterDeactivateSlam
+{5df3fd46-24f5-47b4-b717-799638719248} event:/SFX/DionysusBoonWineLaugh
+{cea488ba-2d56-432a-9adc-d150a888447b} event:/SFX/DoorCloseSlamDown
+{1b2d5e22-6a64-4a6e-bef1-a5f92b1ba2e5} event:/SFX/DoorCrystalGlassBallBreak
+{c1d391bc-4c0d-48ba-802a-87971f17f04c} event:/SFX/DusaHiss
+{051641e2-3027-4c21-afc5-9fecf6fd088d} event:/SFX/DusaRattle
+{50b2ecc7-2d1f-46d8-b0e1-040095b975ec} event:/SFX/DusaRattleIntense
+{8b4532b3-a411-41a5-bda0-b101078ae8c9} event:/SFX/Explosion1
+{4e71d18f-10c4-4adc-87c8-8f8a888227b0} event:/SFX/FlameTrapFire
+{afe53229-6efc-4215-8b33-ccb96b312426} event:/SFX/GasBomb
+{3f7a4ed8-19b9-427a-ac76-b2441ff153ae} event:/SFX/GhostEvaporate
+{e87f7011-1d10-4430-9df8-318471bdcedf} event:/SFX/GiftAmbrosiaBottleDrop
+{b7ef5e1f-1593-40fe-87e3-e335109ec3a2} event:/SFX/GiftAmbrosiaBottlePickup
+{30a0b973-f54a-4568-b6ce-c8bb86146eec} event:/SFX/GlassBreak
+{9918334b-1cf5-4e0b-b9b1-bce9e2499eb3} event:/SFX/GoldCoinJackpotUrnDeath
+{b628b414-a1ac-4778-a026-8c652c5e7002} event:/SFX/GoldCoinPickup
+{ee7f308b-c814-49fa-8b91-8ddcebb62a7d} event:/SFX/GoldCoinRewardDrop
+{1f074b6c-e437-4076-a66c-31bb8c08c1c6} event:/SFX/GoldCoinRewardUse
+{9d9824db-71f2-49cf-b358-69dd84a0c441} event:/SFX/GyroHealthPickupMunch
+{72e080e8-207d-47ce-8e40-a3854faa94d7} event:/SFX/HealthIncreaseDrop
+{f275f36e-2ba9-4bbc-99c2-c6a2ac6a50df} event:/SFX/HealthIncreasePickup
+{61368ef9-682a-4359-83f4-407599a88530} event:/SFX/HeartPulsate1
+{46dc7368-433c-47d8-86a8-b8c730740931} event:/SFX/HeartPulsate2
+{115f3dae-ec88-4d2b-b33b-d12d67b839bd} event:/SFX/HellFireImpact
+{8486ca8a-6e6b-40f0-b511-e1eb894a3d21} event:/SFX/HellFireImpactQuiet
+{cd970e4e-98c9-416c-909c-cde4ceeca381} event:/SFX/HellFireShoot
+{df223da4-7261-4e65-a6ca-a5c88195f529} event:/SFX/KeyDrop
+{46931269-b6e3-4e4e-8a8d-b38dd3db83e7} event:/SFX/KeyPickup
+{afec36f9-aaa4-404d-9fe0-3a0623021f2d} event:/SFX/LavaBubbleBurst
+{d40185e6-272f-4d33-9d35-a36bc0455ce4} event:/SFX/LowHealthShroudAppear
+{ab0ce74e-8b4a-41e6-9264-ff62a49445ee} event:/SFX/MetalBoneSmash
+{de96894f-77bb-4248-908b-cd1d74e0e9d8} event:/SFX/MetalBoneSmashSHIELD
+{2beedaa5-5958-473c-8b95-c8c0ab91b5b6} event:/SFX/MetalOrganicHitSHIELD
+{255c2620-231d-4b5e-bfa6-2f29c038d054} event:/SFX/MetalStoneClang
+{29d07605-1d4c-4cc6-a1ae-52febe871b1c} event:/SFX/MetalStoneClangSHIELD
+{de6934b0-5d90-4dfe-9d67-0b49106292e3} event:/SFX/PillarBoulderDestroyed
+{fd76f6dc-7286-4d99-af5d-c2e6cfc09253} event:/SFX/PillarBoulderDestroyedSmall
+{7180298a-2ca0-4ead-a769-c20812dfeb09} event:/SFX/PillarBoulderImpact
+{6605679e-03fb-4ead-9da3-800dc926e829} event:/SFX/PillarCrack
+{2d82d0ce-5e07-4a6b-b000-d05733e1bbe2} event:/SFX/PillarDestroyed
+{5b8f0b9f-1356-444d-a4bd-b4112393e86b} event:/SFX/PomegranatePowerUpDrop
+{c72b2ab0-1428-4fb5-bb0b-96a7779d9871} event:/SFX/PomegranatePowerUpPickup
+{f8f0b5af-f906-4d5d-83bb-a6f12bcba68f} event:/SFX/PoseidonBoonWaveCrash
+{b0f89538-fc7b-4e06-a000-f3771a1ac065} event:/SFX/QuickSnap
+{44b95c54-3e63-4fa7-9601-cc115e8ffe5d} event:/SFX/Shout1
+{3491fa90-7a8b-42fa-82da-899756b58c9d} event:/SFX/SkellyEmoteOnHit
+{08277f00-7d0f-4e3a-a0da-7d6722de2311} event:/SFX/SlowMovingWaterLocalAmbience
+{2d1f1168-2949-4e5f-97dd-34ffe845b10f} event:/SFX/SmallWhooshShieldSpin
+{abd49bc8-7eb0-4153-912a-b7c419475f1a} event:/SFX/SmallWhooshShieldSpinFast
+{b1e46160-2747-4116-94f3-f3bd6e215399} event:/SFX/SpikeTrapFire
+{3f7cdb0f-3d22-4874-9af0-bf3521dcac73} event:/SFX/SpikeTrapFireSPEARRETRACT
+{ba8984ce-7f9b-4b1f-9e77-e11563859906} event:/SFX/SpikeTrapSetWithShake
+{5c0ae1a4-99e9-4018-94e2-3473acb466b4} event:/SFX/SpikeTrapShake
+{11a5f5a0-3205-4318-9af1-ccdf147166cf} event:/SFX/StabSplatter
+{d7bd9c5d-3319-4b80-a94d-7600b48d5d24} event:/SFX/StabSplatterEndSequence
+{ea60683b-c476-40e3-b6ff-4bc74d87de24} event:/SFX/StabSplatterMenu
+{4c373da6-7e25-4efa-8213-a75c70deb384} event:/SFX/SurvivalChallengeStart
+{6055c530-fd66-4599-b854-95da9e736db8} event:/SFX/SwordWallHitClank
+{941b75ae-b6e2-4a19-b812-459f67ddc653} event:/SFX/SwordWallHitClankSmall
+{b981102d-9166-4593-b29a-58b176bf864f} event:/SFX/TrapSet
+{1f48dbcb-2e45-4ae6-92f0-5ebb8c0589d2} event:/SFX/TrapSettingLoop
+{ffaa7598-581e-4255-bea1-dedaeb7a207c} event:/SFX/WallSlamMeatyRocks
+{90e6fe8b-73ee-4f8f-ac9e-d1d8d0b150e6} event:/SFX/WeaponUnlock
+{54d27534-afec-4930-850c-e2f3b4a3454f} event:/SFX/WeaponUpgradeHammerDrop
+{f7b3ef6b-07de-40d1-9aa9-b06e97969116} event:/SFX/WeaponUpgradeHammerDrop2
+{bb45928c-e155-426f-9365-21ff93e1a29c} event:/SFX/WeaponUpgradeHammerPickup
+{701dd116-4528-40ad-ab28-5f9cc9598695} event:/SFX/ZeusBoonThunder
+{59c8287f-1f6d-4f21-8883-2ae83f29d6cb} event:/VO/Gods/Aphrodite Template
+{923e975b-3b3a-499f-8430-13fb234facde} event:/VO/Gods/Ares Template
+{37c20ca0-abeb-4f89-a43e-dd5e26b11ff0} event:/VO/Gods/Artemis Template
+{d6d14985-471f-47d4-ad03-d3cd98b87e5c} event:/VO/Gods/Athena Template
+{7821ff9e-c262-47c7-8c5a-ae24df4f0ec5} event:/VO/Gods/Dionysus Template
+{3d8a39e4-00e5-4b6d-b531-8e5ae79d52f9} event:/VO/Gods/Poseidon Template
+{79dbd137-5277-4c24-abeb-462a629d872d} event:/VO/Gods/Zeus Template
+{987e1ad3-1ac5-4215-a642-6d0bb965486d} event:/VO/NPCs/Achilles Template
+{c1917c44-e5fa-4089-8919-7e38c562c320} event:/VO/NPCs/Chaos Template
+{2f8be5a9-14bc-4690-abed-db41ac3e08cd} event:/VO/NPCs/Charon Template
+{b2f4bdd3-2990-417c-8fd2-f0a5297a59a6} event:/VO/NPCs/Dusa Template
+{c8041a0f-9efa-49b0-8787-4271511241e3} event:/VO/NPCs/Hypnos Template
+{ff4107e3-bfa9-4a4f-a45a-9aa8bce72819} event:/VO/NPCs/Megaera Template
+{702478bf-62d1-4626-9029-d7015dec79ee} event:/VO/NPCs/Nyx Template
+{56df1201-36a1-466b-9ba6-11b95d90fa1c} event:/VO/NPCs/Orpheus Template
+{44e43ee3-8912-45d8-988c-9abf41400e7c} event:/VO/NPCs/Sisyphus Template
+{e2f86eac-c139-411a-8c1e-46ff4dbd7c38} event:/VO/NPCs/Skelly Template
+{ecc04ba5-481e-414b-a4a6-63263e5d37c2} event:/VO/NPCs/Storyteller Template
+{8c23c65f-1911-4ad8-81b5-5b0490a74c78} event:/VO/NPCs/Thanatos Template
+{07eebd03-c210-4110-acb9-a05db7f108b6} event:/VO/ZagreusEmotes/EmoteAttacking
+{c4a4d9fd-0836-4ce0-8a10-578f45884ca4} event:/VO/ZagreusEmotes/EmoteAttacking_Bow
+{b50b187a-dc23-4cb1-bd5d-1e7695032b07} event:/VO/ZagreusEmotes/EmoteAttacking_BowPowerShot
+{5643e0b0-4e9a-4e39-afba-7a8ca7326f14} event:/VO/ZagreusEmotes/EmoteAttacking_BowRapidShot
+{5eed8b79-b45b-48d9-a4cf-dc705420cb89} event:/VO/ZagreusEmotes/EmoteAttacking_Shield
+{f344d814-942d-4c0a-a4b9-30818275e7a5} event:/VO/ZagreusEmotes/EmoteAttacking_ShieldCatch
+{052bd14d-fc29-44a7-9795-6641b58443ea} event:/VO/ZagreusEmotes/EmoteAttacking_ShieldCharge
+{a74c50e5-0814-4b4f-8834-e527ea49d514} event:/VO/ZagreusEmotes/EmoteAttacking_ShieldThrow
+{2c9b55bb-3e63-43b5-9650-bbd4618468a5} event:/VO/ZagreusEmotes/EmoteAttacking_Spear
+{0968515e-dacf-45b2-a65b-74134722f367} event:/VO/ZagreusEmotes/EmoteAttacking_Sword
+{7b436782-42ba-4be8-a898-f94005c7cfcf} event:/VO/ZagreusEmotes/EmoteCharging
+{cb4dad7e-d44b-450c-b2e8-6d6335e1e1df} event:/VO/ZagreusEmotes/EmoteCharging_Bow
+{40d43a4e-af29-4c91-9704-83a7652017de} event:/VO/ZagreusEmotes/EmoteChoking
+{4d07f394-5fa8-4852-822c-4a6e9202b106} event:/VO/ZagreusEmotes/EmoteEvading
+{c5b51b1a-9523-4b41-9932-e1dcc72d449a} event:/VO/ZagreusEmotes/EmoteHurt
+{5493f8a7-8795-49ff-9ce0-c2e8b3564cf3} event:/VO/ZagreusEmotes/EmoteParry_Sword
+{95a2748f-f4ce-4bba-88fd-fef3793931be} event:/VO/ZagreusEmotes/EmoteParrying
+{963cb075-c026-45f2-b029-6da18c240748} event:/VO/ZagreusEmotes/EmotePowerAttacking
+{4b79b97c-12d6-4ac8-80e4-8ccac383efca} event:/VO/ZagreusEmotes/EmotePowerAttacking_Spear
+{29625378-1582-41b8-92a8-0175213248d0} event:/VO/ZagreusEmotes/EmotePowerAttacking_Sword
+{dce45495-49b6-4ef8-9fee-de1e2fdca44d} event:/VO/ZagreusEmotes/EmotePoweringUp
+{5ee7b1f1-171d-4c72-b295-923eb6fdb801} event:/VO/ZagreusEmotes/EmoteRanged
+{495956ef-a625-4c06-910e-c65ec70f6201} event:/VO/ZagreusEmotes/EmoteRangedALT2
+{0730e6b5-5614-46f9-a7dd-73a7dd8acaf7} event:/VO/ZagreusEmotes/EmoteRangedALT3
+{d3397d7b-b904-4b12-9874-fbaab9d9e67d} event:/VO/ZagreusEmotes/EmoteRangedALT4
+{5138df4b-9843-42ac-91e8-b6e4f57e2263} event:/VO/ZagreusEmotes/EmoteRangedALT5
+{c71a994f-9686-45cc-8a89-708a6e5ef719} event:/VO/ZagreusEmotes/EmoteRangedALT6
+{6f1cd878-14d7-45ee-8ea7-c89743aa2139} event:/VO/ZagreusEmotes/EmoteRangedALT7
+{c09ec6df-45fc-4764-82f1-e0327fceac92} event:/VO/ZagreusEmotes/EmoteRangedALT8
+{26e05b09-9f21-4e72-9160-9c0d7b0dd3fa} event:/VO/ZagreusEmotes/EmoteRangedCharging
+{1b435981-8271-420d-bfd7-2a294af31d92} event:/VO/ZagreusEmotes/EmoteRangedFOO
+{fc74bedf-1ae7-44db-b9f4-fd73dff698e5} event:/VO/ZagreusEmotes/EmoteRangedNew
+{d4ba0e21-b1cc-4156-8f6d-4fd5b675fd51} event:/VO/ZagreusEmotes/EmoteSpearThrow
+{d6b698ef-5ad0-4ef7-bc17-3f65cfcc1538} event:/VO/AltVO
+{2b30dcc5-4cf8-4a92-97e7-77dd73c4097a} event:/VO/AnnouncerVO
+{bd87560d-14b3-47f5-b6c1-2cdd704d1afc} event:/VO/CerberusGrowlLoop
+{3641edd2-20fc-487f-982e-103a89e3dc57} event:/VO/CerberusWhine
+{63f40d3d-df43-485d-9bef-b29882a7fdf9} event:/VO/CerberusWhineHappy
+{47656820-77f2-4315-9acb-7442a520194f} event:/VO/CerberusWhineSad
+{d0518b76-113e-4d5c-8635-f40bed86864d} event:/VO/Charon_0008Loop
+{4d1565a0-3336-45aa-bcf1-a30425f178b9} event:/VO/Charon_0009Loop
+{02475f39-16f6-4f3d-806d-072f4d40121e} event:/VO/Dusa_0062
+{cc9d1951-3482-45d4-9ce7-9ea38abe39a0} event:/VO/Dusa_0063
+{84b94fdf-b3df-4fd7-b657-68b5153cf5bf} event:/VO/Hades Template
+{6e54cd8b-5dff-4d7c-912c-4479d6c8de29} event:/VO/Hades_0071SpeechLoop
+{a8a5c6ff-8bcd-4f76-9e1d-b3921e937127} event:/VO/Hades_0086SnoringLoop
+{1826a9a3-8bee-498d-b87f-23c8177a6bb6} event:/VO/HadesLaughMenu
+{7f39f345-016e-4fd4-9530-fe9e6915bee3} event:/VO/HadesLaughSingle
+{9e90fa62-1f69-4739-b787-e82b266a4dd0} event:/VO/Hypnos_0006
+{1b804f3d-65ce-4444-b07c-55a1170656c3} event:/VO/Hypnos_0007
+{3f96d636-1ae6-4d47-b68b-06ea593ee725} event:/VO/Hypnos_0008
+{166008ad-0bef-4391-ba5d-a35531115d17} event:/VO/Intercom Template
+{7ea2545e-26d9-4901-950a-da176ca014d3} event:/VO/Nyx_0057
+{c25d2876-bb78-455f-94f9-8bd7c72036c6} event:/VO/SettingsVO
+{3ea6afbb-2e94-448f-a061-134a94aa0806} event:/VO/VO TEMPLATE
+{c26f9be9-f103-4b87-a666-8f77751f72bf} event:/VO/Zagreus Template
+{623b5843-3d2e-4644-b4b6-cb8c8859f6ab} event:/Blank
+{a531b196-bb6e-4cd0-b5b3-420e81b5af19} bus:/
+{19aa3403-20f9-441c-8e50-fc7cc900981f} bus:/EMOTES
+{4867c4c3-dc13-465a-ab11-b42c7ad98aa9} bus:/EMOTES/PlayerEmotes
+{9b320436-fb96-4de1-8229-63da4b1d52af} bus:/Game
+{c1dcb592-22be-4983-9a0f-c2c94eba1a09} bus:/Game/In World
+{7030c0dc-5dcc-4ad7-93a7-0bd20262ced4} bus:/Game/In World/Ambience
+{a86c4b3e-1163-4342-a980-94bac9283684} bus:/Game/In World/Ambience/Mutable Ambience
+{40fcab48-1498-47a2-b03b-b625295a64b9} bus:/Game/In World/Ambience/MutesMusic
+{bc86ed44-03dd-4edc-947a-d1ad9549f9c6} bus:/Game/In World/Ambience/WagonLowPass
+{9401f343-350e-48da-a9d7-cab8ccc2e179} bus:/Game/In World/Ambience/WagonLowPass/PAUSE2
+{3b6af292-59a2-40e7-8dab-8b60523b1846} bus:/Game/In World/Ambience/WagonLowPass/PAUSE2/MUTED BY MUSIC
+{78615009-1233-4fb2-a260-f918caa71f45} bus:/Game/In World/Ambience/WagonLowPass/PAUSE2/Muted by UrsaIdea4
+{9755ebf0-ea53-460a-8079-44f42ede0ffe} bus:/Game/In World/Ambience/WagonLowPass/PAUSE2/MutesStarPickerAmbienceEpilogue
+{5daff66e-e13f-4da4-9b05-e7a813940097} bus:/Game/In World/CerberusLoop
+{cf759208-dffa-463c-9ede-add9d4ea5c8a} bus:/Game/In World/DuckedByAmbience
+{631b5b2d-96ce-49e3-959d-0dfbe9b72eec} bus:/Game/In World/Ducks Music INWORLD
+{a0c48a76-c2bc-49b6-a263-148ccf292e12} bus:/Game/In World/Enemy SFX
+{a0e1b150-4caf-4eb0-bd27-d77a50c4459f} bus:/Game/In World/Match SFX
+{de79694a-93ee-4b3f-9772-49f12984a0d6} bus:/Game/In World/Match SFX/DuckedByBardVocals
+{3c0192ae-b6f0-412a-811a-37208ee38ae3} bus:/Game/In World/Match SFX/Meteors
+{35caf305-62a3-43f6-b594-a8f9742c52e4} bus:/Game/In World/Match SFX/PAUSE4
+{ea273194-8a50-414a-b21a-b8a84919268b} bus:/Game/In World/Misc World
+{f8c00563-4180-4191-8063-6c28ff34d23d} bus:/Game/In World/MUTED BY VO
+{b13039cb-1284-4910-8a4b-2edf6324f131} bus:/Game/In World/Old Sounds
+{f108a160-4856-45a5-a1b2-345e8240a191} bus:/Game/In World/PAUSE3
+{1d7436ca-3442-4e6d-bf43-f6998366410e} bus:/Game/In World/Player SFX
+{127f0453-9bea-48a6-a9a9-7684bb2faaf2} bus:/Game/Music 3D
+{c9722d32-1d79-4355-9a03-4b9d0a82a23b} bus:/Game/Stingers
+{fd1875f0-5e9a-406d-baec-19baa7e19191} bus:/Game/ReverbSFX
+{764b5aef-b84a-486a-8484-b80b26a6cfb7} bus:/Music
+{896fdb8f-b50d-46b8-8221-89533fc123ca} bus:/Music/Ducks MusicNonVocals and Pause
+{fefb1c69-535f-47fe-8510-dfe87fc31e6c} bus:/Music/Ducks Other Music
+{a5565b77-a8e8-44da-8cc3-bbe97c659c77} bus:/Music/MenuMusic
+{68f316dd-bb1e-4cfb-8697-16d3b0d7d211} bus:/Music/MusicNonVocals
+{8f411184-ff7d-458d-8140-b27084ea2c0e} bus:/Music/MusicNonVocals/Bass
+{b3bcdeca-da0b-467e-9c2f-7329c2d5f12f} bus:/Music/MusicNonVocals/Drums
+{a6b99a35-83ae-463c-bbb0-c1a2f5697e98} bus:/Music/MusicNonVocals/Guitars
+{80ab6b32-1b85-4bd7-b2da-ccf6d1e3fcd7} bus:/Music/MusicNonVocals/Keys 2
+{c4b4d9a6-59b8-4873-9643-25d9a54d9949} bus:/Music/MusicNonVocals/Keys
+{fc03dfa4-0728-4579-8470-60305a61f52a} bus:/Music/Orpheus Music
+{5ad285c3-bc41-46ee-a9f9-b6980b70d8ce} bus:/Music/PAUSE
+{778a08fb-1158-4638-abc1-5a95086a3ab3} bus:/Music/PAUSE/Mutes StarPickerAmbience
+{8091b5d2-1f79-423f-a751-2d5dcaa5b8e7} bus:/Music/PAUSE/Mutes StarPickerAmbience/MutedByOtherMusic
+{a25fa3aa-51db-49ca-866d-bfad4f5772ab} bus:/Music/PAUSE/MutesOvermapIntro
+{cf56fd42-8f01-4ee1-9ab6-8aa5fb1d6f84} bus:/Music/PAUSE/MutesOvermapIntro/Ducks Ambience a bit
+{566f73af-62c0-4b14-8a2e-e2433c939f39} bus:/Music/BardVocals
+{96d660b3-c30c-4cef-8941-32d8a27a8e08} bus:/Music/RivalBardVocals
+{d8d76cd6-e6e0-467a-8cbd-6d4935404f30} bus:/Music/Vocals
+{ef475135-7928-4bfe-b8ea-552dd34bad17} bus:/Music/VocalsFocus
+{950111af-cd1c-4db4-9a15-5558c1072bb0} bus:/Silent
+{65ee33ee-ce7d-4e78-a8dd-5af11b8a3a66} bus:/Silent/VisualVOcontrol
+{65f090a4-916f-4b5e-9d0b-474cad7e2273} bus:/Silent/VisualVOcontrol/ZagreusVO
+{5fad7c0d-8ada-4d65-b7c6-649f1b143d81} bus:/Silent/Controller
+{88dd0b07-cd53-4a93-9812-72f643e15169} bus:/Silent/Lighting
+{30b6f7ba-1ed3-4994-9f31-fe8554991a2e} bus:/UI
+{6ab49b70-ea75-4841-95db-2f5283fa3439} bus:/UI/Ducked By Emotes
+{f4e06288-8acd-4639-8b86-1bd54b9e7e09} bus:/UI/DuckedByBardVox
+{5d71cc87-1343-483c-94af-5578e1908b8d} bus:/UI/Ducks Music a little
+{454b1ce5-0429-4545-90e3-698a758d2c9b} bus:/UI/Pause5
+{029a988e-8e1c-4f5c-a239-30ad2201d324} bus:/VO
+{92cf11f9-ce28-4a75-9ef8-37e497092dbb} bus:/VO/AltVO
+{e9bb3b8d-e28e-4145-864e-5e2b5c20a5d3} bus:/VO/AltVO/NPCs
+{d606ad9c-0c5d-4de9-9e48-7a15598cf9cb} bus:/VO/AltVO/NPCs/CerberusWhine
+{d4ff8f28-d952-4c1c-9dd7-48ef7a31d4cc} bus:/VO/AltVO/NPCs/HADES GROUP
+{311f1435-329a-4a1d-af77-93073ec1c24e} bus:/VO/AltVO/NPCs/Skelly
+{98d3ec21-d067-4790-9b35-4d605c0fc378} bus:/VO/AltVO/NPCs/SkellyOnHit
+{28c11500-dbf2-41e7-846d-a013c944b15a} bus:/VO/AltVO/PlayerQuips
+{74a19501-d08e-4418-a6ec-81f6f9260e80} bus:/VO/AltVO/PlayerQuips/ShopKeeper
+{eda2b092-2eb3-4248-b196-ea921e2cb81b} bus:/VO/AltVO/PlayerQuips/ShopKeeperAmbience
+{1d782c11-ee28-4777-a22f-15e60f473639} bus:/VO/INTERCOM Ducks Game Group
+{8b3c53b3-f676-421d-85c6-33dd684ca492} bus:/VO/ZagreusEmotes
+{67e93886-cbb6-47df-bffa-5702173430ed} bus:/VO/AnnouncerVOreturn
+{63919314-61d4-4ad2-9098-b00b6e19e008} bus:/VO/Reverb
+{ac3cc5f7-7db8-4d31-b6a1-e298731d458c} bus:/SilentBardVocals
+{38472610-ad7d-419b-b7d5-00f86e820ecd} snapshot:/Primary
+{63690ddb-6b10-41fe-a49e-fb8dee9b19d7} bank:/Ambience
+{18a6137a-41f8-480d-b815-f7b137a07e54} bank:/Asphodel
+{e2f8ce3c-83a5-45ff-a784-1bc3966e048c} bank:/ChaosRealm
+{336b717d-2b40-4341-9718-5f3c67efea06} bank:/DeathArea
+{2c1b1ffc-d94e-4dc9-a690-41fef4c984cc} bank:/Elysium
+{be54ad73-4165-4edb-b4b4-4a3199b5f253} bank:/Enemies
+{3aad05a9-0bc5-4876-a362-4cd67400bf56} bank:/Music
+{4e4fc79f-f5f3-48d9-8c66-54b9926c100c} bank:/Sounds
+{d32c31ba-4a55-428f-9229-eb8cfa101865} bank:/Tartarus
+{0fd8d684-a02f-4151-851b-426ba5d94c1c} bank:/MasterBank

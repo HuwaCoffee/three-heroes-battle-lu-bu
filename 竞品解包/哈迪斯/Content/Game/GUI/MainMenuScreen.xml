@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<MainMenuScreens>
+
+	<MainMenuScreen
+		Platform="default"
+		OpenSound="null"
+		CloseSound="null"
+		SelectionSound="/SFX/Menu Sounds/DialoguePanelOutMenu"
+		UseSelectionSoundWithMouse="false"
+		GamepadCursorControl="true"
+		TransitionOnTime="0.1"
+		TransitionOffTime="0.1"
+		ShowControls="false"
+		ForceShowCursor="true"
+		FreeFormSelectSuccessDistanceStep="3.0"
+		>
+
+		<Back Justification="Left"  VerticalJustification="Top" Red="0" Green="0" Blue="0" Alpha="0.85"/>
+		<AnimatedBackground X="960" Y="540" Graphic="MainMenuBG_Static" Justification="Center" VerticalJustification="Center"/>
+		<Logo
+			X="960" Y="540" Graphic="MainMenuIn" Justification="Center" VerticalJustification="Center"
+			FadeOpacity="0.0" FadeTarget="1.0" FadeDelayMin="0.77" FadeDelayMax="0.77" FadeSpeed="99.0"
+			/>
+		<Character
+			X="960" Y="540" Graphic="null" Justification="Center" VerticalJustification="Center"
+			FadeOpacity="0.0" FadeTarget="1.0" FadeDelayMin="0.02" FadeDelayMax="0.02" FadeSpeed="99.0"
+			/>
+		<NextUpdateBox
+			X="1680" Y="955" Graphic="MainMenuNextUpdateBox" Justification="Center" VerticalJustification="Center"
+			FadeOpacity="0.0" FadeTarget="1.0" FadeDelayMin="1.4" FadeDelayMax="1.5" FadeSpeed="99.0"
+			/>
+		<FullScreenFade
+			X="960" Y="540" Graphic="RoomTransitionIn" Justification="Center" VerticalJustification="Center"
+			FadeOpacity="0.0" FadeTarget="0.0"
+			/>
+
+		<PlayGameButton
+			X="120" Y="480"
+			Justification="Left"
+			HelpTextId="MainMenuScreen_PlayGame"
+			TextOffsetX="0"
+			Graphic="null" SelectedOnAnimation="null"
+			SelectOnMouseOver="true" DeselectOnMouseOff="true"
+			UseTextArea="true"
+			Font="AlegreyaSansSCExtraBold"
+			TextRed="0.8" TextGreen="0.8" TextBlue="0.8"
+			FontSize="40"
+			SelectedTextRed="0.1" SelectedTextGreen="1" SelectedTextBlue="0.7"
+			SelectedGraphic="GUI\\Shell\\selector"
+			SelectedAnimationIsOverlay="true"
+			HighlightOffsetX="-80"
+			AlwaysUpperCase="false"
+			TextJustification="Left"
+			SelectedTextScale="1.0"
+			NonEnglishScaleModifier="0.85"
+			TextOutlineRed="0" TextOutlineGreen="0" TextOutlineBlue="0"
+			OutlineThickness="3"
+			ShadowRed="0" ShadowGreen="0" ShadowBlue="0"
+			ShadowOffsetY="3"
+			ShadowOffsetX="3"
+			ShadowAlpha="1"
+			ShadowBlur="2"
+			PressSound="/SFX/Menu Sounds/GodBoonMenuClose"
+			FadeOpacity="0.0" FadeTarget="1.0" FadeDelayMin="1.0" FadeDelayMax="1.1" FadeSpeed="4.0"
+			/>
+
+		<!-- Options -->
+
+		<SettingsButton
+			InheritFrom="PlayGameButton"
+			AttachTo="PlayGameButton" OffsetY="70"
+			PressSound="/SFX/Menu Sounds/GodBoonMenuClose"
+			HelpTextId="MainMenuScreen_Settings"
+		/>
+
+		<AnnouncementButton
+			InheritFrom="PlayGameButton"
+			AttachTo="SettingsButton" OffsetY="70"
+			PressSound="null"
+			HelpTextId="MainMenuScreen_Announcement"
+		/>
+
+		<LastUpdateText
+			AttachTo="SettingsButton" OffsetY="110"
+			HelpTextId="LastUpdate"
+			Justification="Left" VerticalJustification="Center"
+			Font="AlegreyaSansSCMedium" FontSize="18"
+			AlwaysUpperCase="false"
+			TextRed="0.5" TextGreen="0.5" TextBlue="0.5"
+			TextOutlineRed="0" TextOutlineGreen="0" TextOutlineBlue="0"
+			OutlineThickness="0"
+			ShadowRed="0.176" ShadowGreen="0.184" ShadowBlue="0.180"
+			ShadowOffsetY="2"
+			ShadowAlpha="1"
+			ShadowBlur="2"
+			FadeOpacity="0.0" FadeTarget="1.0" FadeDelayMin="1.5" FadeDelayMax="1.6" FadeSpeed="4.0"
+			/>
+
+		<NextUpdateText
+			AttachTo="NextUpdateBox" OffsetY="5" OffsetX="4"
+			HelpTextId="NextUpdateCountdown"
+			Justification="Center" VerticalJustification="Center"
+			Font="AlegreyaSansSCRegular" FontSize="21"
+			NonEnglishScaleModifier="0.7"
+			AlwaysUpperCase="false"
+			TextRed="0.812" TextGreen="0.792" TextBlue="0.290"
+			TextOutlineRed="0" TextOutlineGreen="0" TextOutlineBlue="0"
+			OutlineThickness="0"
+			ShadowRed="0" ShadowGreen="0" ShadowBlue="0"
+			ShadowOffsetY="3"
+			ShadowAlpha="1"
+			ShadowBlur="0"
+			FadeOpacity="0.0" FadeTarget="1.0" FadeDelayMin="1.5" FadeDelayMax="1.6" FadeSpeed="4.0"
+			Width="250"
+			Height="125"
+			/>
+
+
+		<!-- Quit -->
+
+		<ExitButton
+			InheritFrom="PlayGameButton"
+			AttachTo="AnnouncementButton" OffsetY="140"
+			PressSound="/SFX/Menu Sounds/GodBoonMenuClose"
+			HelpTextId="MainMenuScreen_Quit"
+		/>
+
+		<!-- Misc Buttons -->
+
+		<FeedbackButton
+			Justification="Center" VerticalJustification="Center"
+			OffsetX="350"
+			OffsetY="900"
+			Graphic="GUI\\Shell\\MainMenu_Discord" MouseGraphicHover="GUI\\Shell\\MainMenu_Discord_Highlight"
+			HelpTextId="MainMenuScreen_Feedback"
+			Font="AlegreyaSansSCBold" FontSize="16"
+			TextJustification="Center"
+			TextRed="1" TextGreen="1" TextBlue="1" TextAlpha="0.0" TextOffsetY="60"
+			SelectedTextRed="1" SelectedTextGreen="1" SelectedTextBlue="1" SelectedTextAlpha="1.0"
+			SelectedTextScale="1.0"
+			SelectOnMouseOver="true" DeselectOnMouseOff="true"
+			PressSound="/SFX/Menu Sounds/GodBoonMenuClose"
+			FadeOpacity="0.0" FadeTarget="1.0" FadeDelayMin="1.5" FadeDelayMax="1.6" FadeSpeed="4.0"
+			TextOutlineRed="0" TextOutlineGreen="0" TextOutlineBlue="0"
+			OutlineThickness="0"
+			Scale="0.5"
+			/>
+
+		<MailingListButton
+			InheritFrom="FeedbackButton"
+			AttachTo="FeedbackButton" OffsetX="128" OffsetY="0"
+			Graphic="GUI\\Shell\\MainMenu_MailingList" MouseGraphicHover="GUI\\Shell\\MainMenu_MailingList_Highlight"
+			HelpTextId="MainMenuScreen_MailingList"
+			/>
+
+		<SoundtrackButton
+			InheritFrom="FeedbackButton"
+			AttachTo="MailingListButton" OffsetX="128" OffsetY="0"
+			Graphic="GUI\\Shell\\MainMenu_Soundtrack" MouseGraphicHover="GUI\\Shell\\MainMenu_Soundtrack_Highlight"
+			HelpTextId="MainMenuScreen_Soundtrack"
+			/>
+
+		<StoreButton
+			InheritFrom="FeedbackButton"
+			AttachTo="SoundtrackButton" OffsetX="128" OffsetY="0"
+			Graphic="GUI\\Shell\\MainMenu_Shop" MouseGraphicHover="GUI\\Shell\\MainMenu_Shop_Highlight"
+			HelpTextId="MainMenuScreen_Store"
+			/>
+
+		<WebsiteButton
+			InheritFrom="FeedbackButton"
+			AttachTo="FeedbackButton" OffsetX="-160" OffsetY="0"
+			Graphic="GUI\\Shell\\MainMenu_Supergiant" MouseGraphicHover="GUI\\Shell\\MainMenu_Supergiant_Highlight"
+			HelpTextId="MainMenuScreen_Website"
+			/>
+
+		<ControllerWarningText
+			AttachTo="WebsiteButton"
+			OffsetY="120" OffsetX="-70"
+			HelpTextId="ControllerWarning"
+			Justification="Left" VerticalJustification="Center"
+			Font="AlegreyaSansRegular" FontSize="21"
+			NonEnglishScaleModifier="0.7"
+			AlwaysUpperCase="false"
+			TextRed="0.094" TextGreen="0.757" TextBlue="0.337" TextAlpha="1.0"
+			TextOutlineRed="0" TextOutlineGreen="0" TextOutlineBlue="0"
+			OutlineThickness="0"
+			ShadowRed="0" ShadowGreen="0" ShadowBlue="0"
+			ShadowOffsetY="3"
+			ShadowAlpha="1"
+			ShadowBlur="0"
+			FadeOpacity="0.0" FadeTarget="1.0" FadeDelayMin="1.5" FadeDelayMax="1.6" FadeSpeed="4.0"
+			/>
+
+
+	</MainMenuScreen>
+
+</MainMenuScreens>

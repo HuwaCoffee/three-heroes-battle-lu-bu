@@ -1,0 +1,22 @@
+﻿哈迪斯一代 PC 资源
+
+本机来源为 2018 年抢先体验版，游戏内 build 11706，以 Content/buildinfo.txt 为准。
+Content 保留完整的游戏数据目录结构。本目录用于查看游戏数据，游戏的启动程序与引擎文件在原安装目录。
+
+逻辑
+- Content/Scripts/Combat.lua、CombatPresentation.lua：战斗逻辑与表现。
+- Content/Scripts/EnemyAI.lua、EnemyData.lua、EnemySets.lua：敌人行为与配置。
+- Content/Scripts/EncounterData.lua、EncounterSets.lua、RoomData*.lua：遭遇与房间逻辑。
+- Content/Scripts/WeaponData.lua、WeaponSets.lua：武器逻辑及配置。
+
+数值
+- Content/Game/Weapons/PlayerWeapons.xml、EnemyWeapons.xml：玩家及敌人武器、投射物和效果配置。
+- Content/Game/Units/PlayerUnits.xml、Enemies.xml：玩家及敌人单位数据。
+- 游戏内数值还会由 Content/Scripts 下的 Lua 覆盖或组合，阅读时请对照两处。
+
+资源
+- Content/Movies/：角色、怪物及界面的 Bink 预渲染动画和配套 atlas。
+- Content/Game/Animations/：动画配置与 .sga 帧数据。
+- Content/Win/Packages/：贴图包及配套 manifest。
+- Content/Audio/：音效、语音和音乐数据。
+- Content/Maps/、Content/Subtitles/、Content/Game/Text/：地图、字幕及本地化文本。

@@ -1,0 +1,334 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Obstacles>
+	<Obstacle
+		 Name="WallSegment"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="WallSegmentIdle"
+			 Grip="99999"
+			 ClearPoints="true">
+			<Point X="0" Y="52" />
+			<Point X="100" Y="0" />
+			<Point X="0" Y="-52" />
+			<Point X="-100" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TempleCubeMarble01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Temple\Temple_Cube_Marble_01"
+			 ClearPoints="true">
+			<Offset X="0" Y="-320" />
+			<Point X="526" Y="-14" />
+			<Point X="-6" Y="-263" />
+			<Point X="-520" Y="-11" />
+			<Point X="-21" Y="241" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TemplePillarBase01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Temple\Temple_Pillar_Base_01"
+			 ClearPoints="true">
+			<Offset X="0" Y="-320" />
+			<Point X="808" Y="-82" />
+			<Point X="616" Y="-257" />
+			<Point X="341" Y="-320" />
+			<Point X="-54" Y="-370" />
+			<Point X="-558" Y="-290" />
+			<Point X="-800" Y="-90" />
+			<Point X="-808" Y="142" />
+			<Point X="-604" Y="363" />
+			<Point X="-295" Y="475" />
+			<Point X="329" Y="467" />
+			<Point X="654" Y="317" />
+			<Point X="816" Y="150" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TemplePillarSection01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Temple\Temple_Pillar_Section_01"
+			 ClearPoints="true">
+			<Offset X="0" Y="-320" />
+			<Point X="601" Y="-168" />
+			<Point X="276" Y="-333" />
+			<Point X="-56" Y="-349" />
+			<Point X="-391" Y="-304" />
+			<Point X="-631" Y="-152" />
+			<Point X="-619" Y="12" />
+			<Point X="-255" Y="189" />
+			<Point X="144" Y="211" />
+			<Point X="475" Y="121" />
+			<Point X="601" Y="-1" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TemplePillar02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Temple\Temple_Pillar_02"
+			 ClearPoints="true">
+			<Offset X="0" Y="-307" />
+			<Point X="184" Y="-224" />
+			<Point X="-119" Y="-234" />
+			<Point X="-434" Y="-71" />
+			<Point X="-442" Y="230" />
+			<Point X="-170" Y="295" />
+			<Point X="318" Y="295" />
+			<Point X="422" Y="210" />
+			<Point X="413" Y="-20" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TempleDoor01A"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Temple\Temple_Door_01A"
+			 ClearPoints="true">
+			<Offset X="0" Y="-1103" />
+			<Point X="-478" Y="-349" />
+			<Point X="-669" Y="-260" />
+			<Point X="573" Y="409" />
+			<Point X="747" Y="307" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TempleDoor01B"
+		 InheritFrom="TempleDoor01A"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Temple\Temple_Door_01B"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="TempleUrn01"
+		 InheritFrom="TempleDoor01A"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Temple\Temple_Urn_01"
+			 ClearPoints="true" Tallness="595"
+			>
+			<Offset X="0" Y="-255" />
+			<Point X="106" Y="-23" />
+			<Point X="1" Y="-51" />
+			<Point X="-103" Y="-26" />
+			<Point X="-124" Y="26" />
+			<Point X="-13" Y="79" />
+			<Point X="89" Y="42" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TempleSpawnTile01"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Temple\Temple_SpawnTile_01"
+			 MeshType="Vertical"
+			 ClearPoints="true">
+			<Offset X="0" Y="-14" />
+			<Point X="501" Y="-191" />
+			<Point X="37" Y="-301" />
+			<Point X="-436" Y="-209" />
+			<Point X="-572" Y="47" />
+			<Point X="-265" Y="243" />
+			<Point X="227" Y="257" />
+			<Point X="554" Y="76" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TempleTrapTile01"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Temple\Temple_TrapTile_01"
+			 MeshType="Vertical"
+			 ClearPoints="true">
+			<Offset X="0" Y="-14" />
+			<Point X="463" Y="-295" />
+			<Point X="-9" Y="-391" />
+			<Point X="-442" Y="-282" />
+			<Point X="-628" Y="-56" />
+			<Point X="-445" Y="192" />
+			<Point X="-3" Y="280" />
+			<Point X="445" Y="192" />
+			<Point X="626" Y="-33" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TempleStairs01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="ExplosionFastSmall"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Temple\Temple_Stairs_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-59" />
+			<Point X="695" Y="825" />
+			<Point X="1371" Y="431" />
+			<Point X="-637" Y="-590" />
+			<Point X="-1381" Y="-237" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TemplePedastal01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Temple\Temple_Pedastal_01"
+			 ClearPoints="true">
+			<Offset X="0" Y="-165" />
+			<Point X="219" Y="-72" />
+			<Point X="-207" Y="-82" />
+			<Point X="-204" Y="128" />
+			<Point X="232" Y="133" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TempleTerrainBrick01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="ExplosionFastSmall"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Temple\Temple_TerrainBrick_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-32" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TempleWallBrick01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="ExplosionFastSmall"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Temple\Temple_WallBrick_01"
+			 Grip="3.402823E+38"
+			 ClearPoints="true">
+			<Offset X="0" Y="-566" />
+			<Point X="499" Y="-187" />
+			<Point X="313" Y="-282" />
+			<Point X="-521" Y="161" />
+			<Point X="-339" Y="252" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="WallSegmentNarrow01"
+		 InheritFrom="WallSegment"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="WallSegmentNarrow01Idle"
+			 ClearPoints="true">
+			<Offset X="0" Y="-566" />
+			<Point X="512" Y="-213" />
+			<Point X="303" Y="-291" />
+			<Point X="-544" Y="171" />
+			<Point X="-319" Y="252" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TempleStairs02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="ExplosionFastSmall"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Temple\Temple_Stairs_02"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-59" />
+			<Point X="274" Y="349" />
+			<Point X="742" Y="95" />
+			<Point X="-283" Y="-434" />
+			<Point X="-743" Y="-196" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TempleTrapTile01B"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Temple\Temple_TrapTile_01B"
+			 MeshType="Vertical"
+			 ClearPoints="true">
+			<Offset X="0" Y="61" />
+		</Thing>
+	</Obstacle>
+
+</Obstacles>

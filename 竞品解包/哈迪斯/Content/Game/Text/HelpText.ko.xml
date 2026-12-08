@@ -1,0 +1,349 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<HelpText lang="ko">
+
+	<!-- Game Cleared / Runs Cleared -->
+	<Text Id="RunCleared_Message01" DisplayName="다음번에 \n 계속!" Description="{#AlertHeaderFormat}축하합니다!! {#PreviousFormat} 수많은 적을 무찔러, 지금까지 도달할수 있은 Underworld의 가장 높은 위치에 도달했습니다. \n \n 얼리 액세스 기간에 게임이 계속 확장되므로 Prince Zagreus의 모험은 앞으로 계속됩니다. 플레이해 주셔서 감사힙니다. {#AlertHeaderFormat}Hades{#PreviousFormat}를 앞으로도 계속 즐기세요! \n \n {#AlertBoldFormat}전체 완료 실행 횟수: {$TimesCleared}"/>
+
+	<!-- Shell Screens -->
+	<!-- Main Menu / Start Screen -->
+	<Text Id="MainMenuScreen_BootAnnouncement" DisplayName="얼리 액세스" Description="{#AlertItalicFormat}2018. 12 -- 출시 축하 업데이트! \n \n {#AlertHeaderFormat}Hades{#PreviousFormat}에 오신 걸 환영합니다!! 이 게임은 {#AlertHighlightFormat}얼리 액세스{#PreviousFormat} 단계이며, 당사의 계획과 여러분의 의견에 따라 계속 작업이 진행되고 있습니다. 앞으로 스토리 확장과 함께 게임 경험의 모든 요소가 세부 조정되고 새로운 기능과 캐릭터, 무기, 적, 파워, 환경 등이 추가될 것입니다. 앞으로 게임 경험의 모든 요소가 세부 조정되고 새로운 기능과 이벤트, 캐릭터, 무기, 파워, 환경 등이 추가될 것입니다. \n \n {#AlertHighlightFormat}참고: {#PreviousFormat}게임 내 콘텐츠는 현재 영어로만 제공됩니다. 콘텐츠의 현지화 방안은 검토 중입니다. \n \n 최근 변동 사항은 주 메뉴의 최신 {#AlertHighlightFormat}패치 노트{#PreviousFormat}에서 확인하실 수 있습니다. 당사는 언제나 여러분의 의견을 환영하며, 지옥 탈출의 여정에 행운이 함께하길 빌겠습니다. \n \n \Column 430 {#AlertBoldFormat}~Supergiant Games"/>
+
+	<Text Id="MainMenuScreen_Announcement" DisplayName="패치 노트" Description="{#AlertHeaderFormat}Early Access Patch 002 - December 8, 2018 \n This patch contains fixes and balance changes based on initial reports and observations since launch. The Shield of Chaos had a little too much bite, and we'd like to see Cast attacks used more often. \n \n {#AlertItalicFormat}Gameplay &amp; Balance{#PreviousFormat} \n + {#AlertHighlightFormat}Shield of Chaos{#PreviousFormat}: reduced base damage slightly; removed Deflect as an innate property (Athena's Boons still can give it Deflect) \n + {#AlertHighlightFormat}Pulverizing Blow (Daedalus - Shield){#PreviousFormat}: reduced damage \n + {#AlertHighlightFormat}Peerless Parry (Daedalus - Shield){#PreviousFormat}: removed entirely; replaced with... \n + {#AlertHighlightFormat}Assault Flight (Daedalus - Shield){#PreviousFormat}: NEW upgrade added \n + {#AlertHighlightFormat}Phalanx Shot (Athena){#PreviousFormat}: increased base damage \n + {#AlertHighlightFormat}Storm Shot (Poseidon){#PreviousFormat}: increased damage radius and base damage \n + {#AlertHighlightFormat}Bolt Shot (Zeus){#PreviousFormat}: increased chain radius and base damage \n + {#AlertHighlightFormat}True Shot (Artemis){#PreviousFormat}: increased base damage \n + Reduced healing in the Asphodel guardian battle \n\n {#AlertItalicFormat}Presentation &amp; UI{#PreviousFormat} \n + Death Defiance presentation includes healing numbers \n + Improved death VFX for Bloodless \n + Added God Boon VFX to some Special attacks \n + Updated 'Codex Updated' indicator \n + Minor graphical improvements to some Tartarus chambers \n + Various cosmetic fixes \n\n {#AlertItalicFormat}Bug Fixes{#PreviousFormat} \n + Fix to a progression blocker when entering Blood Gates \n + Fix for a rare crash on start-up based on Windows language setting \n + Fixes for several rare gameplay crashes \n + Fix to an issue where in-game menus could become unresponsive \n + Fix to a rare visual issue with falling rubble from pillars \n + Removed vestigial click-to-move controls affecting some players \n + Reduced the max scale of damage VFX (it could get silly...) \n + Fix to an issue where gamepad controls appeared using mouse \n + Minor UI fixes in some languages \n + Minor text fixes \n\n {#AlertItalicFormat}Quote of the Patch{#PreviousFormat} \n 'But by this earth, and by the sky above, \n and by the waters of the Styx below, \n which is the strongest oath for blessed gods, \n I swear I will not plot more pain for you.' \n ~ The Odyssey (Homer; E. Wilson translation) \n\n\n {#AlertHeaderFormat}Early Access Patch 001 - December 7, 2018 \n Our first patch focuses on major issues reported by our players. \n\n {#AlertItalicFormat}Bug Fixes{#PreviousFormat} \n + Fixes for startup crashes for some users \n + Fixes for several rare crashes during gameplay \n + Fix for Mirror of Night tooltips sometimes not appearing \n + Fix for possible client lock-up in the Controls menu \n + Fix for Alt+F4 not working in some contexts \n + Various text fixes for non-English languages \n + Various cosmetic fixes \n\n {#AlertItalicFormat}Quote of the Patch{#PreviousFormat} \n 'And there, all in their order, are the sources and ends of gloomy earth and misty Tartarus and the unfruitful sea and starry heaven, loathsome and dank, which even the gods abhor.' \n ~ Theogony (Hesiod; E. Evelyn-White translation) \n\n\n {#AlertHeaderFormat}Hades: 얼리 액세스 출시 빌드(2018. 12. 6) \n \n 드디어 시작되었습니다!! 저희는 이번 {#AlertHighlightFormat}얼리 액세스{#PreviousFormat}를 통해 {#AlertHeaderFormat}Hades{#PreviousFormat}를 적극 지원 및 개선해나가고 있습니다. 최신 변경 사항에 대한 패치 노트는 여기를 클릭하여 확인하세요. \n \n {#AlertHighlightFormat}참고: {#PreviousFormat}초기 패치 노트는 영어로만 제공됩니다. \n \n 대규모 업데이트는 몇 주마다, 소규모 업데이트는 그보다 더 자주, 특히 출시 직전에 진행될 예정입니다. 지하 세계를 더 깊이 탐색하기 위해 와주신 플레이어 여러분께 감사드립니다! \n \n \Column 430 {#AlertBoldFormat}~Supergiant Games"/>
+
+	<!-- Main Menu - Additional Content -->
+	<Text Id="LastUpdate" DisplayName="최신 업데이트: 2018. 12. 8"/>
+
+	<Text Id="DevBuildWatermark" DisplayName="v0."/>
+	<Text Id="NextUpdateCountdown" DisplayName="다음 주요 업데이트 \n 남은 시간: {#NextUpdateCountFormat}"/>
+	<Text Id="NextUpdateCountdownPassed" DisplayName="다음 주요 업데이트 \n 임박!"/>
+	<Text Id="NextUpdateCountdownSingular" DisplayName=" {#NextUpdateCountFormat}일{#NextUpdateBaseFormat}!"/>
+	<Text Id="NextUpdateCountdownPlural" DisplayName=" {#NextUpdateCountFormat}일{#NextUpdateBaseFormat}!"/>
+
+	<!-- Main Menu - Main Selections -->
+	<Text Id="MainMenuScreen_PlayGame" DisplayName="플레이"/>
+	<Text Id="MainMenuScreen_Settings" DisplayName="옵션"/>
+	<Text Id="MainMenuScreen_Controls" DisplayName="컨트롤"/>
+	<Text Id="MainMenuScreen_Quit" DisplayName="종료"/>
+
+	<!-- Main Menu - External Links -->
+	<Text Id="MainMenuScreen_Feedback" DisplayName="의견"/>
+	<Text Id="MainMenuScreen_Discuss" DisplayName="토론"/>
+	<Text Id="MainMenuScreen_Website" DisplayName="웹사이트"/>
+	<Text Id="MainMenuScreen_Soundtrack" DisplayName="사운드트랙"/>
+	<Text Id="MainMenuScreen_Store" DisplayName="스토어"/>
+	<Text Id="MainMenuScreen_Store_Alt" DisplayName="상품"/>
+	<Text Id="MainMenuScreen_MailingList" DisplayName="메일 수신"/>
+	<Text Id="MainMenuScreen_MailingList_Alt" DisplayName="뉴스레터"/>
+	<Text Id="MainMenuScreen_Discord" DisplayName="디스코드"/>
+	<Text Id="MainMenuScreen_Twitter" DisplayName="트위터"/>
+
+	<!-- Profile Screen -->
+	<Text Id="ProfileScreen_ContinueGame" DisplayName="계속"/>
+	<Text Id="ProfileScreen_StartNewGame" DisplayName="새 게임"/>
+	<Text Id="ProfileScreen_ResetGame" DisplayName="새 게임" Description="처음부터 다시 시작할까요?  저장 칸에 저장된 진행 상황이 사라집니다."/>
+	<Text Id="ProfileScreen_SaveSlotsHeader" DisplayName="저장 칸"/>
+	<Text Id="ProfileScreen_InProgressSave_LastPlayed" DisplayName="최종 플레이: \Column 220 {#NameHighlightFormat}"/>
+	<Text Id="ProfileScreen_InProgressSave_Location" DisplayName="위치: \Column 220 {#NameHighlightFormat}"/>
+	<Text Id="ProfileScreen_InProgressSave_CompletedRuns" DisplayName="탈출 시도: \Column 220 {#NameHighlightFormat}"/>
+	<Text Id="ProfileScreen_InProgressSave_TotalDarkness" DisplayName="전체 암흑: \Column 220 {#NameHighlightFormat}"/>
+	<Text Id="ProfileScreen_EmptySave" DisplayName="(빈 칸)"/>
+	<Text Id="ProfileScreen_Hint" DisplayName="참고: @GUI\\Icons\\Hades_Symbol_01 출현 시 진행 상황이 자동 저장되었습니다."/>
+
+	<!-- SettingsMenuScreen -->
+
+	<Text Id="SettingsMenuScreen_Settings" DisplayName="설정"/>
+	<Text Id="SettingsMenuScreen_DisplaySettings" DisplayName="디스플레이"/>
+	<Text Id="SettingsMenuScreen_KeyMapping" DisplayName="컨트롤"/>
+	<Text Id="SettingsMenuScreen_AboutUs" DisplayName="제작진"/>
+
+	<!-- CreditsScreen / AboutScreen -->
+	<Text Id="AboutScreen_Title" DisplayName="제작진"/>
+
+	<Text Id="AboutScreen_Credits" DisplayName="{#CreditH1}Supergiant Games \n\n\n {#CreditName} Amir Rao \Column 400 {#CreditName} Gavin Simon \n {#CreditTitle} 디자인 \Column 400 {#CreditTitle} 엔지니어링  &amp; 디자인 \n\n {#CreditName} Greg Kasavin \Column 400 {#CreditName} Andrew Wang \n {#CreditTitle} 디자인 &amp; 각본 \Column 400 {#CreditTitle} 엔지니어링 \n\n {#CreditName} Darren Korb \Column 400 {#CreditName} Jen Zee \n {#CreditTitle} 음악 &amp; 사운드 \Column 400 {#CreditTitle} 미술 \n\n {#CreditName} Logan Cunningham \Column 400 {#CreditName} Michael Ailshie \n {#CreditTitle} 음성 해설 \Column 400 {#CreditTitle} 운영 \n\n {#CreditName} Camilo Vanegas \Column 400 {#CreditName} Josh Barnett \n {#CreditTitle} 3D 모델링 &amp; 애니메이션 \Column 400 {#CreditTitle} UI &amp; 시각 효과 \n\n {#CreditName} Morgan Wren \Column 400 {#CreditName} John-Paul Gabler \n {#CreditTitle} 품질 보증 &amp; 외주 프로덕션 \Column 400 {#CreditTitle} 스튜디오 \n\n {#CreditName} Dexter Friedman \Column 400 {#CreditName} Eduardo Gorinstein \n {#CreditTitle} 플랫폼 엔지니어링 \Column 400 {#CreditTitle} 디자인 \n\n {#CreditName} Alice Lai \Column 400 {#CreditName} Joanne Tran \n {#CreditTitle} 엔지니어링 &amp; 디자인 \Column 400 {#CreditTitle} 환경 미술 \n\n {#CreditName} Caitlin Sales \Column 400 {#CreditName}Paige Carter \n {#CreditTitle} 스토어 &amp; 지원 \Column 400 {#CreditTitle}3D 모델링 \n\n\n {#CreditH2}Additional Credits \n\n\n {#CreditTitle}부가 미술 \n {#CreditName} Andre Mina \n\n{#CreditTitle}부가 애니메이션 \n {#CreditName} Hans Kristian Andersen \n\n {#CreditTitle}부가 사운드 편집 \n {#CreditName} Brad Hagmann \n\n {#CreditTitle}부가 품질 보증(Plastic Fern Studios) \n {#CreditName} Jay Fernandes \n {#CreditName}Margot Michaud \n {#CreditName}Mason Zedaker \n\n\n {#CreditH2}음성 출연\n\n\n {#CreditTitle}Lord Hades, Poseidon, Achilles, Charon 및 the Storyteller \n {#CreditName}Logan Cunningham \n\n {#CreditTitle} Zagreus, Skelly, &amp; 부가 음성 \n {#CreditName}Darren Korb \n\n {#CreditTitle} Athena \n {#CreditName}Marianne Miller \n\n {#CreditTitle} Zeus \n {#CreditName}Peter Canavese \n\n {#CreditTitle} Ares \n {#CreditName}Cyrus Nemati \n\n {#CreditTitle} Artemis &amp; Nyx \n {#CreditName}Jamie Landrum \n\n {#CreditTitle} Aphrodite &amp; Dusa \n {#CreditName}Courtney Vineys \n\n {#CreditTitle} Megaera \n {#CreditName}Avalon Penrose \n\n {#CreditTitle} Sisyphus \n {#CreditName}Andrew Marks \n\n {#CreditTitle} Persephone \n {#CreditName}Kelly Moore \n\n {#CreditTitle} Hypnos &amp; 추가 음성 \n {#CreditName}Greg Kasavin \n\n {#CreditTitle}Cerberus \n {#CreditName}Solo \n\n\n {#CreditH2}도움을 주신 분들 \n\n\n {#CreditName}Steve Allison \n {#CreditName}Ashley Barrett \n {#CreditName}Danny Block \n {#CreditName}Greg Boyd \n {#CreditName}Stacey Dell \n {#CreditName}Sergey Galyonkin \n {#CreditName}Kassidy Gerber \n {#CreditName}Steve Goldstein \n {#CreditName}Mark Griffin \n {#CreditName}Tal Grinblat \n {#CreditName}Mac Ishanov \n {#CreditName}Geoff Keighley \n {#CreditName}Joe Kreiner \n {#CreditName}Marshall McNiven \n {#CreditName}Zak Phelps \n {#CreditName}James Unglesbee \n {#CreditName}Ann Wicks \n\n\n {#CreditH2}특별한 감사의 인사 \n\n\n {#CreditName}여러분 그리고 얼리 액세스에 참여해주신 모든 분!! \n\n\n {#CreditH2}Stuff at the End \n\n\n FMOD Studio, © Firelight Technologies 1994-2014 \n\n Xamarin의 고성능 런타임 엔진 Mono로 제작되었습니다. \n Copyright © 2011-2017, Xamarin Inc., Copyright © 2001-2010, Novell Inc. \n\n Hades는 2018 © Supergiant Games의 상품입니다. \n 모든 코드, 미술, 음악, 음성, 게임 디자인의 저작권은 Supergiant Games에 있습니다. \n\n\n\n 여러분의 플레이와 따뜻한 관심에 감사드립니다!"/>
+
+	<!-- Pause Screen -->
+	<Text Id="PauseScreen_Title" DisplayName="일시 정지됨"/>
+	<Text Id="PauseScreen_Resume" DisplayName="계속"/>
+	<Text Id="PauseScreen_LoadCheckpoint" DisplayName="체크포인트 불러오기" Description="진행 상황이 최종 저장된 지점으로 돌아갈까요?"/>
+	<Text Id="PauseScreen_Settings" DisplayName="설정"/>
+	<Text Id="PauseScreen_DisplaySettings" DisplayName="디스플레이"/>
+	<Text Id="PauseScreen_Controls" DisplayName="컨트롤"/>
+	<Text Id="PauseScreen_Exit" DisplayName="종료"/>
+	<Text Id="PauseScreen_Exit_Alt" DisplayName="주 메뉴로 나가기"/>
+	<Text Id="PauseScreen_Abandon" DisplayName="포기"/>
+	<Text Id="PauseScreen_ExitConfirm_ValidCheckpoint_Recent" DisplayName="주 메뉴로 나가기" Description="주 메뉴로 돌아갈까요? \n \n 진행 상황이 1분 전에 저장되었습니다."/>
+	<Text Id="PauseScreen_ExitConfirm_ValidCheckpoint" DisplayName="주 메뉴로 나가기" Description="주 메뉴로 돌아갈까요? \n \n 진행 상황 저장: "/>
+	<Text Id="PauseScreen_ExitConfirm_LastSaveSingular" DisplayName=" 분 전" />
+	<Text Id="PauseScreen_ExitConfirm_LastSavePlural" DisplayName=" 분 전" />
+	<Text Id="PauseScreen_ExitConfirm_InvalidCheckpoint" DisplayName="포기하고 주 메뉴로 돌아가기" Description="이 탈출 시도를 포기하고 주 메뉴로 돌아가시겠습니까? \n \n {#ExitConfirmWarningFormat}주의: {#PreviousFormat}{#ExitConfirmItalicFormat}집을 떠난 이후의 진행 상황이 사라집니다! {#PreviousFormat} 각 체임버를 완료한 후 안전하게 종료할 수 있습니다."/>
+	<Text Id="PauseScreen_ExitConfirm_InvalidCheckpointFirstRun" DisplayName="포기하고 주 메뉴로 돌아가기" Description="이 탈출 시도를 포기하고 주 메뉴로 돌아가시겠습니까? \n \n {#ExitConfirmWarningFormat}주의: {#PreviousFormat}{#ExitConfirmItalicFormat}현재 진행 상황이 사라집니다! {#PreviousFormat} 각 체임버를 완료한 후 안전하게 종료할 수 있습니다."/>
+
+	<!-- Key Mappings Screen / Controls Screen -->
+	<Text Id="KeyMappingScreen_Title" DisplayName="컨트롤"/>
+
+	<Text Id="ControlScheme_Mouse" DisplayName="마우스 설정"/>
+	<Text Id="ControlScheme_WASD" DisplayName="키보드 설정"/>
+	<Text Id="ControlScheme_GamePad" DisplayName="컨트롤러 설정"/>
+
+	<Text Id="KeyMappingScreen_MouseMoveDefaults" DisplayName="마우스 기본 설정"/>
+	<Text Id="KeyMappingScreen_KeyboardMoveDefaults" DisplayName="WASD 기본 설정"/>
+	<Text Id="KeyMappingScreen_GamePadDefaults" DisplayName="기본 설정"/>
+
+	<Text Id="KeyMappingScreen_UnmappedControl" DisplayName="컨트롤 매핑 미완료" Description="매핑되지 않은 컨트롤이 있습니다. 계속 진행할까요?"/>
+
+	<Text Id="MoveUp" DisplayName="위로 이동"/>
+	<Text Id="MoveDown" DisplayName="아래로 이동"/>
+	<Text Id="MoveLeft" DisplayName="왼쪽으로 이동"/>
+	<Text Id="MoveRight" DisplayName="오른쪽으로 이동"/>
+
+	<Text Id="Attack2" DisplayName="공격"/>
+	<Text Id="Attack1" DisplayName="마법"/>
+	<Text Id="Attack3" DisplayName="특별"/>
+	<Text Id="Rush" DisplayName="질주"/>
+	<Text Id="Use" DisplayName="상호작용"/>
+	<Text Id="Codex" DisplayName="고서 열기"/>
+	<Text Id="AdvancedTooltip" DisplayName="요긴한 정보"/>
+	<Text Id="Emote" DisplayName="재미있는 이야기"/>
+
+	<Text Id="Menu_PressAnyKey" DisplayName="키 누르기"/>
+	<Text Id="Menu_PressAnyButton" DisplayName="버튼 누르기"/>
+
+	<!-- Misc. Settings Screen -->
+	<Text Id="SettingsScreen_Options" DisplayName="설정"/>
+	<Text Id="MiscSettingsScreen_Brightness" DisplayName="밝기"/>
+	<Text Id="MiscSettingsScreen_MusicVolume" DisplayName="음악 볼륨"/>
+	<Text Id="MiscSettingsScreen_SfxVolume" DisplayName="효과음 볼륨"/>
+	<Text Id="MiscSettingsScreen_DialogueVolume" DisplayName="음성 볼륨"/>
+
+	<Text Id="MiscSettingsScreen_SubtitlesLabel" DisplayName="자막" Description="대화 중 텍스트 자막을 표시합니다."/>
+	<Text Id="MiscSettingsScreen_VibrationLabel" DisplayName="진동" Description="컨트롤러 진동을 활성화합니다(호환 컨트롤러 사용)."/>
+	<Text Id="MiscSettingsScreen_BlinkKeyboardAimLabel" DisplayName="목표 질주" Description="커서를 향해 질주합니다(마우스 및 키보드 컨트롤 사용)."/>
+	<Text Id="MiscSettingsScreen_DamageNumbersLabel" DisplayName="피해 수치" Description="수치로 표현되는 스릴과 격렬함을 경험하세요."/>
+	<Text Id="MiscSettingsScreen_AnalyticsLabel" DisplayName="데이터 전송" Description="게이머 신원을 식별하지 않는 게임플레이 데이터가 게임 조정을 위해 Supergiant로 전송됩니다."/>
+	<Text Id="MiscSettingsScreen_TwtichLabel" DisplayName="스트리밍 모드" Description="라이브 스트리밍 기능을 켜고 끕니다(트위치 계정 연결 필요)."/>
+	<Text Id="MiscSettingsScreen_RestoreDefaults" DisplayName="재설정"/>
+
+	<!-- Display Screen / ResolutionScreen -->
+	<Text Id="ResolutionScreen_Fullscreen" DisplayName="전체 화면" Description="전체 화면 또는 창 표시 모드 간을 전환합니다(호환성 향상 가능)."/>
+	<Text Id="ResolutionScreen_NoBorder" DisplayName="테두리 없음" Description="창 표시 모드에서 창 테두리를 없앱니다."/>
+
+	<!-- Exit Confirmation -->
+	<Text Id="Shell_Confirm" DisplayName="확인"/>
+	<Text Id="Shell_Back" DisplayName="뒤로"/>
+
+	<Text Id="On" DisplayName="On"/>
+	<Text Id="Off" DisplayName="Off"/>
+	<Text Id="Restore Defaults" DisplayName="기본 설정 복원"/>
+
+	<Text Id="ExitConfirm_Confirm" DisplayName="확인"/>
+	<Text Id="ExitConfim_Cancel" DisplayName="취소"/>
+
+	<!-- Save/Load & EasyStorage Messages -->
+
+	<Text Id="forceCanceledReselection" DisplayName="저장 장치를 선택하지 않았습니다. 계속하려면 저장 장치가 필요합니다."/>
+	<Text Id="forceDisconnectedReselectionMessage" DisplayName="저장 장치가 연결 해제되었습니다. 계속하려면 저장 장치가 필요합니다."/>
+	<Text Id="No_Continue_without_device" DisplayName="저장하지 않고 계속하기"/>
+	<Text Id="promptForCancelledMessage" DisplayName="저장 장치를 선택하지 않았습니다. 진행 상황이 저장되지 않습니다. 장치를 선택하세요. 저장하지 않고 진행할까요?"/>
+	<Text Id="promptForDisconnectedMessage" DisplayName="저장 장치가 연결 해제되었습니다. 장치를 선택하세요. 저장하지 않고 진행할까요?"/>
+	<Text Id="Reselect_Storage_Device" DisplayName="저장 장치를 다시 선택할까요?"/>
+	<Text Id="Storage_Device_Required" DisplayName="저장 장치가 필요합니다."/>
+	<Text Id="StorageDevice_is_not_valid" DisplayName="저장 장치가 잘못되었습니다."/>
+	<Text Id="Yes_Select_new_device" DisplayName="장치 선택"/>
+	<Text Id="WarningSaveOverwrite" DisplayName="장치에 저장된 진행 상황을 덮어씁니다."/>
+	<Text Id="ErrorFailedToSave" DisplayName="장치에 게임을 저장할 수 없습니다."/>
+
+	<!-- TCR Strings -->
+	<Text Id="Downloading" DisplayName="다운로드 중"/>
+
+	<Text Id="SignedInAsGuest" DisplayName="현재 게스트로 이용 중입니다. 게이머 프로필로 로그인하세요."/>
+	<Text Id="SignInChangeOccured" DisplayName="로그인이 변경되었습니다. 타이틀 화면으로 돌아갑니다."/>
+	<Text Id="NoStorageDeviceSelected" DisplayName="저장 장치를 선택하지 않았습니다. 진행 상황이 저장되지 않습니다. 장치를 선택하세요. 저장하지 않고 진행할까요?"/>
+	<Text Id="SelectDevice" DisplayName="장치 선택"/>
+	<Text Id="ResumeGame" DisplayName="게임 재개"/>
+	<Text Id="SaveFileOverwriteWarning" DisplayName="알림" Description="진행 상황 데이터가 손상되어 더 이상 읽을 수 없습니다. 진행 상황 데이터를 삭제할까요?"/>
+	<Text Id="SaveFileOverwriteWarningRestoreFailed" DisplayName="알림" Description="진행 상황 데이터가 손상되었으며 백업을 통한 복원이 불가능합니다. 진행 상황 데이터를 삭제할까요?"/>
+	<Text Id="SaveFileRestoreBackup" DisplayName="알림" Description="진행 상황 데이터가 손상되어 더 이상 읽을 수 없습니다. 백업을 이용해 복원할까요?"/>
+	<Text Id="ProfileErrorCorrupt" DisplayName="알림" Description="현재 프로필의 설정이 손상되어 읽을 수 없습니다. 기본 설정으로 복원되었습니다."/>
+
+	<Text Id="Loading" DisplayName="진행 상황 데이터 확인 중" Description="\n 진행 상황 데이터 정보를 가져오는 동안 기다려주세요..."/>
+
+	<Text Id="ErrorOfflineProfile" DisplayName="이 기능을 사용하려면 로그인해야 합니다."/>
+	<Text Id="ErrorMissingStorageDevice" DisplayName="저장 장치가 감지되지 않습니다. 저장 장치를 확인하세요."/>
+	<Text Id="ErrorAchievementFailed" DisplayName="이용 가능한 사용자 프로필이 없으므로 트로피를 수여할 수 없습니다."/>
+
+	<!-- PC Specific -->
+	<Text Id="ResChangeWarning" DisplayName="현재 설정을 유지할까요? 10초 후 이전 설정이 복원됩니다."/>
+
+	<Text Id="Graphics" DisplayName="그래픽 설정"/>
+
+	<Text Id="Display" DisplayName="디스플레이"/>
+
+	<Text Id="2x" DisplayName="2X"/>
+	<Text Id="4x" DisplayName="4X"/>
+	<Text Id="Vsync" DisplayName="수직 동기화"/>
+
+	<Text Id="Gamepad" DisplayName="게임 패드"/>
+
+	<Text Id="MissingGamepad" DisplayName="감지된 게임 패드 없음"/>
+
+	<Text Id="SoundtrackAvailable" DisplayName="오리지널 사운드 트랙:"/>
+
+	<!-- Gamepad Controls -->
+
+	<Text Id="START" DisplayName="시작"/>
+	<Text Id="BACK" DisplayName="뒤로"/>
+	<Text Id="OPTIONS" DisplayName="옵션"/>
+	<Text Id="SHARE" DisplayName="공유"/>
+	<Text Id="DPadUp" DisplayName="D-Up"/>
+	<Text Id="DPadDown" DisplayName="D-Dn"/>
+	<Text Id="DPadLeft" DisplayName="D-Lt"/>
+	<Text Id="DPadRight" DisplayName="D-Rt"/>
+	<Text Id="LeftStick" DisplayName="LS"/>
+	<Text Id="RightStick" DisplayName="RS"/>
+	<Text Id="LeftStickButton" DisplayName="LSB"/>
+	<Text Id="RightStickButton" DisplayName="RSB"/>
+	<Text Id="LeftTrigger" DisplayName="LT"/>
+	<Text Id="RightTrigger" DisplayName="RT"/>
+	<Text Id="LeftShoulder" DisplayName="LB"/>
+	<Text Id="RightShoulder" DisplayName="RB"/>
+
+	<!-- Mouse Controls -->
+
+	<Text Id="MouseButtonLeft" DisplayName="LMB"/>
+	<Text Id="MouseButtonRight" DisplayName="RMB"/>
+	<Text Id="MouseButtonMiddle" DisplayName="MB3"/>
+	<Text Id="XButton1" DisplayName="MB4"/>
+	<Text Id="XButton2" DisplayName="MB5"/>
+	<Text Id="WheelUp" DisplayName="MW-Up"/>
+	<Text Id="WheelDown" DisplayName="MW-Dn"/>
+
+	<!-- Keyboard Controls -->
+
+	<Text Id="Escape" DisplayName="Esc"/>
+	<Text Id="Space" DisplayName="Spc"/>
+	<Text Id="PrintScreen" DisplayName="Prnt"/>
+	<Text Id="CapsLock" DisplayName="Caps"/>
+	<Text Id="Enter" DisplayName="Entr"/>
+
+	<Text Id="D0" DisplayName="0"/>
+	<Text Id="D1" DisplayName="1"/>
+	<Text Id="D2" DisplayName="2"/>
+	<Text Id="D3" DisplayName="3"/>
+	<Text Id="D4" DisplayName="4"/>
+	<Text Id="D5" DisplayName="5"/>
+	<Text Id="D6" DisplayName="6"/>
+	<Text Id="D7" DisplayName="7"/>
+	<Text Id="D8" DisplayName="8"/>
+	<Text Id="D9" DisplayName="9"/>
+
+	<Text Id="Text_Infinity_Symbol" DisplayName="∞"/>
+
+	<Text Id="NumPad0" DisplayName="P0"/>
+	<Text Id="NumPad1" DisplayName="P1"/>
+	<Text Id="NumPad2" DisplayName="P2"/>
+	<Text Id="NumPad3" DisplayName="P3"/>
+	<Text Id="NumPad4" DisplayName="P4"/>
+	<Text Id="NumPad5" DisplayName="P5"/>
+	<Text Id="NumPad6" DisplayName="P6"/>
+	<Text Id="NumPad7" DisplayName="P7"/>
+	<Text Id="NumPad8" DisplayName="P8"/>
+	<Text Id="NumPad9" DisplayName="P9"/>
+
+	<Text Id="F1" DisplayName="F1"/>
+	<Text Id="F2" DisplayName="F2"/>
+	<Text Id="F3" DisplayName="F3"/>
+	<Text Id="F4" DisplayName="F4"/>
+	<Text Id="F5" DisplayName="F5"/>
+	<Text Id="F6" DisplayName="F6"/>
+	<Text Id="F7" DisplayName="F7"/>
+	<Text Id="F8" DisplayName="F8"/>
+	<Text Id="F9" DisplayName="F9"/>
+	<Text Id="F10" DisplayName="F10"/>
+	<Text Id="F11" DisplayName="F11"/>
+	<Text Id="F12" DisplayName="F12"/>
+
+	<Text Id="LeftAlt" DisplayName="Alt"/>
+	<Text Id="RightAlt" DisplayName="Alt"/>
+	<Text Id="LeftShift" DisplayName="Shft"/>
+	<Text Id="RightShift" DisplayName="Shft"/>
+	<Text Id="LeftControl" DisplayName="Ctrl"/>
+	<Text Id="RightControl" DisplayName="Ctrl"/>
+	<Text Id="Tab" DisplayName="Tab"/>
+
+	<Text Id="Insert" DisplayName="Ins"/>
+	<Text Id="Delete" DisplayName="Del"/>
+	<Text Id="Home" DisplayName="Home"/>
+	<Text Id="End" DisplayName="End"/>
+	<Text Id="PageUp" DisplayName="Pg Up"/>
+	<Text Id="PageDown" DisplayName="Pg Dn"/>
+
+	<Text Id="OemBackslash" DisplayName="/"/>
+	<Text Id="OemCloseBrackets" DisplayName="]"/>
+	<Text Id="OemComma" DisplayName=","/>
+	<Text Id="OemMinus" DisplayName="-"/>
+	<Text Id="OemOpenBrackets" DisplayName="["/>
+	<Text Id="OemPeriod" DisplayName="."/>
+	<Text Id="OemPipe" DisplayName="|"/>
+	<Text Id="OemPlus" DisplayName="+"/>
+	<Text Id="OemQuestion" DisplayName="?"/>
+	<Text Id="OemQuotes" DisplayName="“"/>
+	<Text Id="OemSemicolon" DisplayName=";"/>
+	<Text Id="OemTilde" DisplayName="~"/>
+
+	<Text Id="SingleQuoteLeft" DisplayName="‘"/>
+
+	<Text Id="Add" DisplayName="+"/>
+	<Text Id="Subtract" DisplayName="-"/>
+	<Text Id="Divide" DisplayName="/"/>
+	<Text Id="Multiply" DisplayName="*"/>
+	<Text Id="Decimal" DisplayName="."/>
+	<Text Id="Blank" DisplayName="" Description=""/>
+
+	<Text Id="A" DisplayName="A"/>
+	<Text Id="B" DisplayName="B"/>
+	<Text Id="C" DisplayName="C"/>
+	<Text Id="D" DisplayName="D"/>
+	<Text Id="E" DisplayName="E"/>
+	<Text Id="F" DisplayName="F"/>
+	<Text Id="G" DisplayName="G"/>
+	<Text Id="H" DisplayName="H"/>
+	<Text Id="I" DisplayName="I"/>
+	<Text Id="J" DisplayName="J"/>
+	<Text Id="K" DisplayName="K"/>
+	<Text Id="L" DisplayName="L"/>
+	<Text Id="M" DisplayName="M"/>
+	<Text Id="N" DisplayName="N"/>
+	<Text Id="O" DisplayName="O"/>
+	<Text Id="P" DisplayName="P"/>
+	<Text Id="Q" DisplayName="Q"/>
+	<Text Id="R" DisplayName="R"/>
+	<Text Id="S" DisplayName="S"/>
+	<Text Id="T" DisplayName="T"/>
+	<Text Id="U" DisplayName="U"/>
+	<Text Id="V" DisplayName="V"/>
+	<Text Id="W" DisplayName="W"/>
+	<Text Id="X" DisplayName="X"/>
+	<Text Id="Y" DisplayName="Y"/>
+	<Text Id="Z" DisplayName="Z"/>
+	<Text Id="speciale" DisplayName="ë"/>
+	<Text Id="specialo" DisplayName="ó"/>
+
+	<!-- Debug Save/Load / Save Screen -->
+	<Text Id="LoadSaveScreen_SortAlphabetical" DisplayName="이름으로 정렬"/>
+	<Text Id="LoadSaveScreen_SortChronological" DisplayName="날짜로 정렬"/>
+	<Text Id="LoadMapScreen_SortAlphabetical" DisplayName="이름으로 정렬"/>
+	<Text Id="LoadMapScreen_SortChronological" DisplayName="불러오기 시간으로 정렬"/>
+
+	<!-- Misc. Error Messages That May Still Be in Use -->
+	<Text Id="InGameUI_Saving" DisplayName="저장 중..."/>
+	<Text Id="WaitingForDownload" DisplayName="다운로드 대기 중"/>
+	<Text Id="Supergiant" DisplayName="Supergiant"/>
+	<Text Id="SaveErrorNoSpace" DisplayName="알림" Description="저장 장치의 공간이 부족합니다. \n \n 다시 시도할까요?"/>
+	<Text Id="SaveErrorCorrupt" DisplayName="진행 상황 데이터가 손상되어 더 이상 읽을 수 없습니다."/>
+	<Text Id="SaveErrorInvalidUserLogin" DisplayName="사용자가 로그아웃하여 저장 장치에 저장할 수 없습니다."/>
+	<Text Id="SaveErrorGeneric" DisplayName="알림" Description="저장 장치에 진행 상황을 저장할 수 없습니다. \n \n 다시 시도할까요?"/>
+	<Text Id="Sign Out" DisplayName="로그아웃"/>
+	<Text Id="ConfirmResolution" DisplayName="알림" Description="이 디스플레이 설정을 유지하시겠습니까?"/>
+	<Text Id="RevertResolutionCountdown" DisplayName="이전 디스플레이 설정으로 되돌리기, 다음 이후 {ParamValue}..."/>
+
+</HelpText>

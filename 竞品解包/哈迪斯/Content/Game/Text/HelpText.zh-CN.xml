@@ -1,0 +1,349 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<HelpText lang="zh-CN">
+
+	<!-- Game Cleared / Runs Cleared -->
+	<Text Id="RunCleared_Message01" DisplayName="未完\n待续！" Description="{#AlertHeaderFormat}恭喜！！{#PreviousFormat}您消灭了数之不尽的敌人并登上了地下世界的最高处...至少，我们目前的最高纪录。 \n \n 随着我们在“抢鲜体验”期间不断扩大游戏，Zagreus 王子的冒险将会继续。感谢您的支持，祝您在 {#AlertHeaderFormat}Hades{#PreviousFormat} 中玩得畅快！ \n \n {#AlertBoldFormat}完成的奔跑总数：{$TimesCleared}"/>
+
+	<!-- Shell Screens -->
+	<!-- Main Menu / Start Screen -->
+	<Text Id="MainMenuScreen_BootAnnouncement" DisplayName="抢鲜体验" Description="{#AlertItalicFormat}2018.10 -- 喜迎发售更新！ \n \n 欢迎来到 {#AlertHeaderFormat}Hades{#PreviousFormat}！！本游戏仍处在{#AlertHighlightFormat}抢鲜体验{#PreviousFormat}阶段，也就是说我们正在按计划以及根据您的反馈来积极地完善这款游戏。我们希望加入更多新的特性、角色、武器、敌人、能力、环境等等，从而延展游戏剧情和全面优化游戏体验。我们希望加入更多新的特性、事件、角色、武器、能力、环境等等，从而全面优化游戏体验。 \n \n {#AlertHighlightFormat}说明：{#PreviousFormat}游戏内容目前只有英语版。我们考虑在将来制作更多的语言版本。 \n \n 在主菜单查看最近的{#AlertHighlightFormat}更新说明{#PreviousFormat}来了解游戏更新后的变化。我们期待您的反馈，同时也祝您早日逃出鬼门关，\n \n \Column 430 {#AlertBoldFormat}~Supergiant Games"/>
+
+	<Text Id="MainMenuScreen_Announcement" DisplayName="更新说明" Description="{#AlertHeaderFormat}Early Access Patch 002 - December 8, 2018 \n This patch contains fixes and balance changes based on initial reports and observations since launch. The Shield of Chaos had a little too much bite, and we'd like to see Cast attacks used more often. \n \n {#AlertItalicFormat}Gameplay &amp; Balance{#PreviousFormat} \n + {#AlertHighlightFormat}Shield of Chaos{#PreviousFormat}: reduced base damage slightly; removed Deflect as an innate property (Athena's Boons still can give it Deflect) \n + {#AlertHighlightFormat}Pulverizing Blow (Daedalus - Shield){#PreviousFormat}: reduced damage \n + {#AlertHighlightFormat}Peerless Parry (Daedalus - Shield){#PreviousFormat}: removed entirely; replaced with... \n + {#AlertHighlightFormat}Assault Flight (Daedalus - Shield){#PreviousFormat}: NEW upgrade added \n + {#AlertHighlightFormat}Phalanx Shot (Athena){#PreviousFormat}: increased base damage \n + {#AlertHighlightFormat}Storm Shot (Poseidon){#PreviousFormat}: increased damage radius and base damage \n + {#AlertHighlightFormat}Bolt Shot (Zeus){#PreviousFormat}: increased chain radius and base damage \n + {#AlertHighlightFormat}True Shot (Artemis){#PreviousFormat}: increased base damage \n + Reduced healing in the Asphodel guardian battle \n\n {#AlertItalicFormat}Presentation &amp; UI{#PreviousFormat} \n + Death Defiance presentation includes healing numbers \n + Improved death VFX for Bloodless \n + Added God Boon VFX to some Special attacks \n + Updated 'Codex Updated' indicator \n + Minor graphical improvements to some Tartarus chambers \n + Various cosmetic fixes \n\n {#AlertItalicFormat}Bug Fixes{#PreviousFormat} \n + Fix to a progression blocker when entering Blood Gates \n + Fix for a rare crash on start-up based on Windows language setting \n + Fixes for several rare gameplay crashes \n + Fix to an issue where in-game menus could become unresponsive \n + Fix to a rare visual issue with falling rubble from pillars \n + Removed vestigial click-to-move controls affecting some players \n + Reduced the max scale of damage VFX (it could get silly...) \n + Fix to an issue where gamepad controls appeared using mouse \n + Minor UI fixes in some languages \n + Minor text fixes \n\n {#AlertItalicFormat}Quote of the Patch{#PreviousFormat} \n 'But by this earth, and by the sky above, \n and by the waters of the Styx below, \n which is the strongest oath for blessed gods, \n I swear I will not plot more pain for you.' \n ~ The Odyssey (Homer; E. Wilson translation) \n\n\n {#AlertHeaderFormat}Early Access Patch 001 - December 7, 2018 \n Our first patch focuses on major issues reported by our players. \n\n {#AlertItalicFormat}Bug Fixes{#PreviousFormat} \n + Fixes for startup crashes for some users \n + Fixes for several rare crashes during gameplay \n + Fix for Mirror of Night tooltips sometimes not appearing \n + Fix for possible client lock-up in the Controls menu \n + Fix for Alt+F4 not working in some contexts \n + Various text fixes for non-English languages \n + Various cosmetic fixes \n\n {#AlertItalicFormat}Quote of the Patch{#PreviousFormat} \n 'And there, all in their order, are the sources and ends of gloomy earth and misty Tartarus and the unfruitful sea and starry heaven, loathsome and dank, which even the gods abhor.' \n ~ Theogony (Hesiod; E. Evelyn-White translation) \n\n\n {#AlertHeaderFormat}Hades：抢鲜体验发售版本（2018.12.06）\n \n 我们来了！！我们在整个{#AlertHighlightFormat}抢鲜体验{#PreviousFormat}阶段中致力于支持与优化 {#AlertHeaderFormat}Hades{#PreviousFormat} 的游戏体验。在这里查看最新更新的说明。 \n \n {#AlertHighlightFormat}说明：{#PreviousFormat}更新说明一开始只有英语版本。 \n \n 每隔几周游戏就会有一次重大更新，而小规模更新要更频繁一些，特别是发售前后。感谢您成为第一批勇闯地下世界的玩家之一！ \n \n \Column 430 {#AlertBoldFormat}~Supergiant Games"/>
+
+	<!-- Main Menu - Additional Content -->
+	<Text Id="LastUpdate" DisplayName="最近更新：2018.12.08"/>
+
+	<Text Id="DevBuildWatermark" DisplayName="v0."/>
+	<Text Id="NextUpdateCountdown" DisplayName="下一次重大更新\n还剩：{#NextUpdateCountFormat}"/>
+	<Text Id="NextUpdateCountdownPassed" DisplayName="下一次重大更新\n即将到来！"/>
+	<Text Id="NextUpdateCountdownSingular" DisplayName=" {#NextUpdateCountFormat}天{#NextUpdateBaseFormat}！"/>
+	<Text Id="NextUpdateCountdownPlural" DisplayName=" {#NextUpdateCountFormat}天{#NextUpdateBaseFormat}！"/>
+
+	<!-- Main Menu - Main Selections -->
+	<Text Id="MainMenuScreen_PlayGame" DisplayName="开始游戏"/>
+	<Text Id="MainMenuScreen_Settings" DisplayName="选项"/>
+	<Text Id="MainMenuScreen_Controls" DisplayName="控制"/>
+	<Text Id="MainMenuScreen_Quit" DisplayName="退出游戏"/>
+
+	<!-- Main Menu - External Links -->
+	<Text Id="MainMenuScreen_Feedback" DisplayName="反馈"/>
+	<Text Id="MainMenuScreen_Discuss" DisplayName="讨论"/>
+	<Text Id="MainMenuScreen_Website" DisplayName="网页"/>
+	<Text Id="MainMenuScreen_Soundtrack" DisplayName="原声"/>
+	<Text Id="MainMenuScreen_Store" DisplayName="商店"/>
+	<Text Id="MainMenuScreen_Store_Alt" DisplayName="商品"/>
+	<Text Id="MainMenuScreen_MailingList" DisplayName="邮寄名单"/>
+	<Text Id="MainMenuScreen_MailingList_Alt" DisplayName="时事通讯"/>
+	<Text Id="MainMenuScreen_Discord" DisplayName="Discord"/>
+	<Text Id="MainMenuScreen_Twitter" DisplayName="Twitter"/>
+
+	<!-- Profile Screen -->
+	<Text Id="ProfileScreen_ContinueGame" DisplayName="继续游戏"/>
+	<Text Id="ProfileScreen_StartNewGame" DisplayName="新游戏"/>
+	<Text Id="ProfileScreen_ResetGame" DisplayName="新游戏" Description="要从头开始吗？  此存档位的进度将会丢失。"/>
+	<Text Id="ProfileScreen_SaveSlotsHeader" DisplayName="存档位"/>
+	<Text Id="ProfileScreen_InProgressSave_LastPlayed" DisplayName="上一次游玩：\Column 220 {#NameHighlightFormat}"/>
+	<Text Id="ProfileScreen_InProgressSave_Location" DisplayName="地点: \Column 220 {#NameHighlightFormat}"/>
+	<Text Id="ProfileScreen_InProgressSave_CompletedRuns" DisplayName="逃脱计划：\Column 220 {#NameHighlightFormat}"/>
+	<Text Id="ProfileScreen_InProgressSave_TotalDarkness" DisplayName="完全黑暗：\Column 220 {#NameHighlightFormat}"/>
+	<Text Id="ProfileScreen_EmptySave" DisplayName="（空档位）"/>
+	<Text Id="ProfileScreen_Hint" DisplayName="说明：当 @GUI\\Icons\\Hades_Symbol_01 出现时，进度会自动保存。"/>
+
+	<!-- SettingsMenuScreen -->
+
+	<Text Id="SettingsMenuScreen_Settings" DisplayName="设置"/>
+	<Text Id="SettingsMenuScreen_DisplaySettings" DisplayName="显示"/>
+	<Text Id="SettingsMenuScreen_KeyMapping" DisplayName="控制"/>
+	<Text Id="SettingsMenuScreen_AboutUs" DisplayName="开发人员名单"/>
+
+	<!-- CreditsScreen / AboutScreen -->
+	<Text Id="AboutScreen_Title" DisplayName="开发人员名单"/>
+
+	<Text Id="AboutScreen_Credits" DisplayName="{#CreditH1}Supergiant Games \n\n\n {#CreditName} Amir Rao \Column 400 {#CreditName} Gavin Simon \n {#CreditTitle} 设计 \Column 400 {#CreditTitle} 工程和设计 \n\n {#CreditName} Greg Kasavin \Column 400 {#CreditName} Andrew Wang \n {#CreditTitle} 设计和编写 \Column 400 {#CreditTitle} 工程 \n\n {#CreditName} Darren Korb \Column 400 {#CreditName} Jen Zee \n {#CreditTitle} 音乐和声音 \Column 400 {#CreditTitle} 美术 \n\n {#CreditName} Logan Cunningham \Column 400 {#CreditName} Michael Ailshie \n {#CreditTitle} 旁白 \Column 400 {#CreditTitle} 运营 \n\n {#CreditName} Camilo Vanegas \Column 400 {#CreditName} Josh Barnett \n {#CreditTitle} 3D 建模和动画 \Column 400 {#CreditTitle} UI 和视觉特效 \n\n {#CreditName} Morgan Wren \Column 400 {#CreditName} John-Paul Gabler \n {#CreditTitle} QA 和 Ext.制作 \Column 400 {#CreditTitle} 工作室 \n\n {#CreditName} Dexter Friedman \Column 400 {#CreditName} Eduardo Gorinstein \n {#CreditTitle} 平台工程 \Column 400 {#CreditTitle} 设计 \n\n {#CreditName} Alice Lai \Column 400 {#CreditName} Joanne Tran \n {#CreditTitle} 工程和设计 \Column 400 {#CreditTitle} 环境艺术 \n\n {#CreditName} Caitlin Sales \Column 400 {#CreditName}Paige Carter \n {#CreditTitle} 商店和支持 \Column 400 {#CreditTitle}3D 建模 \n\n\n {#CreditH2}其他开发人员名单 \n\n\n {#CreditTitle}附加美术 \n {#CreditName} Andre Mina \n\n{#CreditTitle}附加动画 \n {#CreditName} Hans Kristian Andersen \n\n {#CreditTitle}附加声音编辑 \n {#CreditName} Brad Hagmann \n\n {#CreditTitle}附加质量保证 (Plastic Fern Studios) \n {#CreditName} Jay Fernandes \n {#CreditName}Margot Michaud \n {#CreditName}Mason Zedaker \n\n\n {#CreditH2}配音员 \n\n\n {#CreditTitle}Lord Hades、Poseidon、Achilles、Charon 和 Storyteller \n {#CreditName}Logan Cunningham \n\n {#CreditTitle} Zagreus、Skelly 和 add'l voices \n {#CreditName}Darren Korb \n\n {#CreditTitle} Athena \n {#CreditName}Marianne Miller \n\n {#CreditTitle} Zeus \n {#CreditName}Peter Canavese \n\n {#CreditTitle} Ares \n {#CreditName}Cyrus Nemati \n\n {#CreditTitle} Artemis 和 Nyx \n {#CreditName}Jamie Landrum \n\n {#CreditTitle} Aphrodite 和 Dusa \n {#CreditName}Courtney Vineys \n\n {#CreditTitle} Megaera \n {#CreditName}Avalon Penrose \n\n {#CreditTitle} Sisyphus \n {#CreditName}Andrew Marks \n\n {#CreditTitle} Persephone \n {#CreditName}Kelly Moore \n\n {#CreditTitle} Hypnos 和 add'l voices \n {#CreditName}Greg Kasavin \n\n {#CreditTitle}Cerberus \n {#CreditName}独唱 \n\n\n {#CreditH2}特别鸣谢 \n\n\n {#CreditName}Steve Allison \n {#CreditName}Ashley Barrett \n {#CreditName}Danny Block \n {#CreditName}Greg Boyd \n {#CreditName}Stacey Dell \n {#CreditName}Sergey Galyonkin \n {#CreditName}Kassidy Gerber \n {#CreditName}Steve Goldstein \n {#CreditName}Mark Griffin \n {#CreditName}Tal Grinblat \n {#CreditName}Mac Ishanov \n {#CreditName}Geoff Keighley \n {#CreditName}Joe Kreiner \n {#CreditName}Marshall McNiven \n {#CreditName}Zak Phelps \n {#CreditName}James Unglesbee \n {#CreditName}Ann Wicks \n\n\n {#CreditH2}非常感谢\n\n\n {#CreditName}您和我们的抢先体验支持者！！ \n\n\n {#CreditH2}Stuff at the End \n\n\n FMOD Studio, © Firelight Technologies 1994-2014 \n\n 由 Xamarin 的高性能运行时引擎 Mono 提供支持。 \n 版权 © 2011-2017 归 Xamarin Inc 所有，版权 © 2001-2010 归 Novell Inc 所有。\n\n Hades 的版权归 © Supergiant Games 2018 所有。 \n 所有代码、美术、音乐、游戏设计的版权归 Supergiant Games 所有。 \n\n\n\n Supergiant 全体工作人员对您的游玩和支持表示感谢！"/>
+
+	<!-- Pause Screen -->
+	<Text Id="PauseScreen_Title" DisplayName="暂停"/>
+	<Text Id="PauseScreen_Resume" DisplayName="继续游戏"/>
+	<Text Id="PauseScreen_LoadCheckpoint" DisplayName="载入检查点" Description="回到上一个已保存的进度点吗？"/>
+	<Text Id="PauseScreen_Settings" DisplayName="设置"/>
+	<Text Id="PauseScreen_DisplaySettings" DisplayName="显示"/>
+	<Text Id="PauseScreen_Controls" DisplayName="控制"/>
+	<Text Id="PauseScreen_Exit" DisplayName="退出游戏"/>
+	<Text Id="PauseScreen_Exit_Alt" DisplayName="退出至主菜单"/>
+	<Text Id="PauseScreen_Abandon" DisplayName="放弃"/>
+	<Text Id="PauseScreen_ExitConfirm_ValidCheckpoint_Recent" DisplayName="退出至主菜单" Description="要回到主菜单吗？ \n \n 不到一分钟前保存了进度。"/>
+	<Text Id="PauseScreen_ExitConfirm_ValidCheckpoint" DisplayName="退出至主菜单" Description="要回到主菜单吗？ \n \n 进度已保存 "/>
+	<Text Id="PauseScreen_ExitConfirm_LastSaveSingular" DisplayName=" 分钟以前。" />
+	<Text Id="PauseScreen_ExitConfirm_LastSavePlural" DisplayName=" 分钟以前。" />
+	<Text Id="PauseScreen_ExitConfirm_InvalidCheckpoint" DisplayName="放弃并返回主菜单" Description="要放弃这个逃脱计划并返回主菜单吗？ \n \n {#ExitConfirmWarningFormat}注意：{#PreviousFormat}{#ExitConfirmItalicFormat}您离开 House 后的进度不会保存！！{#PreviousFormat}您可以在通过每个牢房后安全退出。"/>
+	<Text Id="PauseScreen_ExitConfirm_InvalidCheckpointFirstRun" DisplayName="放弃并返回主菜单" Description="要放弃这个逃脱计划并返回主菜单吗？ \n \n {#ExitConfirmWarningFormat}注意：{#PreviousFormat}{#ExitConfirmItalicFormat}您目前的进度不会保存！！{#PreviousFormat}您可以在通过每个牢房后安全退出。"/>
+
+	<!-- Key Mappings Screen / Controls Screen -->
+	<Text Id="KeyMappingScreen_Title" DisplayName="控制"/>
+
+	<Text Id="ControlScheme_Mouse" DisplayName="鼠标设置"/>
+	<Text Id="ControlScheme_WASD" DisplayName="键盘设置"/>
+	<Text Id="ControlScheme_GamePad" DisplayName="手柄设置"/>
+
+	<Text Id="KeyMappingScreen_MouseMoveDefaults" DisplayName="鼠标初始设置"/>
+	<Text Id="KeyMappingScreen_KeyboardMoveDefaults" DisplayName="WASD 初始设置"/>
+	<Text Id="KeyMappingScreen_GamePadDefaults" DisplayName="初始设置"/>
+
+	<Text Id="KeyMappingScreen_UnmappedControl" DisplayName="未设置按键" Description="一个或多个动作未设置按键。仍要继续吗？"/>
+
+	<Text Id="MoveUp" DisplayName="向上移动"/>
+	<Text Id="MoveDown" DisplayName="向下移动"/>
+	<Text Id="MoveLeft" DisplayName="向左移动"/>
+	<Text Id="MoveRight" DisplayName="向右移动"/>
+
+	<Text Id="Attack2" DisplayName="攻击"/>
+	<Text Id="Attack1" DisplayName="投掷"/>
+	<Text Id="Attack3" DisplayName="特殊"/>
+	<Text Id="Rush" DisplayName="冲刺"/>
+	<Text Id="Use" DisplayName="互动"/>
+	<Text Id="Codex" DisplayName="打开手稿"/>
+	<Text Id="AdvancedTooltip" DisplayName="奖励信息"/>
+	<Text Id="Emote" DisplayName="嘲讽"/>
+
+	<Text Id="Menu_PressAnyKey" DisplayName="按任意键"/>
+	<Text Id="Menu_PressAnyButton" DisplayName="按任意按钮"/>
+
+	<!-- Misc. Settings Screen -->
+	<Text Id="SettingsScreen_Options" DisplayName="设置"/>
+	<Text Id="MiscSettingsScreen_Brightness" DisplayName="亮度"/>
+	<Text Id="MiscSettingsScreen_MusicVolume" DisplayName="音量"/>
+	<Text Id="MiscSettingsScreen_SfxVolume" DisplayName="音效大小"/>
+	<Text Id="MiscSettingsScreen_DialogueVolume" DisplayName="语音大小"/>
+
+	<Text Id="MiscSettingsScreen_SubtitlesLabel" DisplayName="字幕" Description="在说话期间显示文本字幕。"/>
+	<Text Id="MiscSettingsScreen_VibrationLabel" DisplayName="震动" Description="启用手柄震动功能（手柄需支持）。"/>
+	<Text Id="MiscSettingsScreen_BlinkKeyboardAimLabel" DisplayName="瞄准冲刺" Description="朝鼠标所示位置冲刺（使用鼠标及键盘控制）。"/>
+	<Text Id="MiscSettingsScreen_DamageNumbersLabel" DisplayName="伤害数字" Description="以数值的形式来感受恐惧和暴力。"/>
+	<Text Id="MiscSettingsScreen_AnalyticsLabel" DisplayName="数据传送" Description="不识别身份的游戏数据将会传送给 Supergiant 来进行优化工作。"/>
+	<Text Id="MiscSettingsScreen_TwtichLabel" DisplayName="直播模式" Description="开启游戏直播（需要链接 Twitch 账号）。"/>
+	<Text Id="MiscSettingsScreen_RestoreDefaults" DisplayName="重设"/>
+
+	<!-- Display Screen / ResolutionScreen -->
+	<Text Id="ResolutionScreen_Fullscreen" DisplayName="全屏幕" Description="切换全屏幕或窗口化显示模式（可以改善兼容性）。"/>
+	<Text Id="ResolutionScreen_NoBorder" DisplayName="无边框" Description="删除窗口化显示模式中的窗口边框。"/>
+
+	<!-- Exit Confirmation -->
+	<Text Id="Shell_Confirm" DisplayName="确认"/>
+	<Text Id="Shell_Back" DisplayName="返回"/>
+
+	<Text Id="On" DisplayName="开"/>
+	<Text Id="Off" DisplayName="关"/>
+	<Text Id="Restore Defaults" DisplayName="恢复初始设置"/>
+
+	<Text Id="ExitConfirm_Confirm" DisplayName="确定"/>
+	<Text Id="ExitConfim_Cancel" DisplayName="取消"/>
+
+	<!-- Save/Load & EasyStorage Messages -->
+
+	<Text Id="forceCanceledReselection" DisplayName="未选择存储设备。需要存储设备才可继续。"/>
+	<Text Id="forceDisconnectedReselectionMessage" DisplayName="存储设备失去连接。需要存储设备才可继续。"/>
+	<Text Id="No_Continue_without_device" DisplayName="不保存并继续"/>
+	<Text Id="promptForCancelledMessage" DisplayName="未选择存储设备。之后不会保存您的进度。选择一个设备还是不存档继续？"/>
+	<Text Id="promptForDisconnectedMessage" DisplayName="存储设备失去连接。选择一个设备还是不存档继续？"/>
+	<Text Id="Reselect_Storage_Device" DisplayName="重新选择存储设备?"/>
+	<Text Id="Storage_Device_Required" DisplayName="需要存储设备。"/>
+	<Text Id="StorageDevice_is_not_valid" DisplayName="存储设备无效。"/>
+	<Text Id="Yes_Select_new_device" DisplayName="选择设备"/>
+	<Text Id="WarningSaveOverwrite" DisplayName="该设备上所有存档都会被覆盖。"/>
+	<Text Id="ErrorFailedToSave" DisplayName="无法保存游戏至存储设备。"/>
+
+	<!-- TCR Strings -->
+	<Text Id="Downloading" DisplayName="下载中"/>
+
+	<Text Id="SignedInAsGuest" DisplayName="目前以游客身份登录。请以非游客用户登录。"/>
+	<Text Id="SignInChangeOccured" DisplayName="已发生登录改变。您将回到标题画面。"/>
+	<Text Id="NoStorageDeviceSelected" DisplayName="未选择存储设备。之后不会保存您的进度。选择一个设备还是不存档继续？"/>
+	<Text Id="SelectDevice" DisplayName="选择设备"/>
+	<Text Id="ResumeGame" DisplayName="继续游戏"/>
+	<Text Id="SaveFileOverwriteWarning" DisplayName="注意" Description="您的存档已损坏，无法读取。要删除吗？"/>
+	<Text Id="SaveFileOverwriteWarningRestoreFailed" DisplayName="注意" Description="您的存档已损坏，无法从备份恢复。要删除吗？"/>
+	<Text Id="SaveFileRestoreBackup" DisplayName="注意" Description="您的存档已损坏，无法读取。要从备份恢复吗？"/>
+	<Text Id="ProfileErrorCorrupt" DisplayName="注意" Description="当前用户的设置已损坏，无法读取。已恢复初始设置。"/>
+
+	<Text Id="Loading" DisplayName="存档检查中" Description="\n 存档信息检索中，请稍候…"/>
+
+	<Text Id="ErrorOfflineProfile" DisplayName="您需要登录才能使用此功能。"/>
+	<Text Id="ErrorMissingStorageDevice" DisplayName="未检测到存储设备。检查您的存储设备。"/>
+	<Text Id="ErrorAchievementFailed" DisplayName="无法获得奖杯，因为当前用户信息无法使用。"/>
+
+	<!-- PC Specific -->
+	<Text Id="ResChangeWarning" DisplayName="您想要保存此设置吗？即将在 10 秒后恢复为之前的设置。"/>
+
+	<Text Id="Graphics" DisplayName="画面设置"/>
+
+	<Text Id="Display" DisplayName="显示"/>
+
+	<Text Id="2x" DisplayName="2X"/>
+	<Text Id="4x" DisplayName="4X"/>
+	<Text Id="Vsync" DisplayName="垂直同步"/>
+
+	<Text Id="Gamepad" DisplayName="游戏手柄"/>
+
+	<Text Id="MissingGamepad" DisplayName="未检测到游戏手柄"/>
+
+	<Text Id="SoundtrackAvailable" DisplayName="游戏原声："/>
+
+	<!-- Gamepad Controls -->
+
+	<Text Id="START" DisplayName="START"/>
+	<Text Id="BACK" DisplayName="BACK"/>
+	<Text Id="OPTIONS" DisplayName="OPTIONS"/>
+	<Text Id="SHARE" DisplayName="SHARE"/>
+	<Text Id="DPadUp" DisplayName="D-Up"/>
+	<Text Id="DPadDown" DisplayName="D-Dn"/>
+	<Text Id="DPadLeft" DisplayName="D-Lt"/>
+	<Text Id="DPadRight" DisplayName="D-Rt"/>
+	<Text Id="LeftStick" DisplayName="LS"/>
+	<Text Id="RightStick" DisplayName="RS"/>
+	<Text Id="LeftStickButton" DisplayName="LSB"/>
+	<Text Id="RightStickButton" DisplayName="RSB"/>
+	<Text Id="LeftTrigger" DisplayName="LT"/>
+	<Text Id="RightTrigger" DisplayName="RT"/>
+	<Text Id="LeftShoulder" DisplayName="LB"/>
+	<Text Id="RightShoulder" DisplayName="RB"/>
+
+	<!-- Mouse Controls -->
+
+	<Text Id="MouseButtonLeft" DisplayName="鼠标左键"/>
+	<Text Id="MouseButtonRight" DisplayName="鼠标右键"/>
+	<Text Id="MouseButtonMiddle" DisplayName="MB3"/>
+	<Text Id="XButton1" DisplayName="MB4"/>
+	<Text Id="XButton2" DisplayName="MB5"/>
+	<Text Id="WheelUp" DisplayName="鼠标滚轮上"/>
+	<Text Id="WheelDown" DisplayName="鼠标滚轮下"/>
+
+	<!-- Keyboard Controls -->
+
+	<Text Id="Escape" DisplayName="Esc"/>
+	<Text Id="Space" DisplayName="空格"/>
+	<Text Id="PrintScreen" DisplayName="Prnt"/>
+	<Text Id="CapsLock" DisplayName="Caps"/>
+	<Text Id="Enter" DisplayName="回车"/>
+
+	<Text Id="D0" DisplayName="0"/>
+	<Text Id="D1" DisplayName="1"/>
+	<Text Id="D2" DisplayName="2"/>
+	<Text Id="D3" DisplayName="3"/>
+	<Text Id="D4" DisplayName="4"/>
+	<Text Id="D5" DisplayName="5"/>
+	<Text Id="D6" DisplayName="6"/>
+	<Text Id="D7" DisplayName="7"/>
+	<Text Id="D8" DisplayName="8"/>
+	<Text Id="D9" DisplayName="9"/>
+
+	<Text Id="Text_Infinity_Symbol" DisplayName="∞"/>
+
+	<Text Id="NumPad0" DisplayName="P0"/>
+	<Text Id="NumPad1" DisplayName="P1"/>
+	<Text Id="NumPad2" DisplayName="P2"/>
+	<Text Id="NumPad3" DisplayName="P3"/>
+	<Text Id="NumPad4" DisplayName="P4"/>
+	<Text Id="NumPad5" DisplayName="P5"/>
+	<Text Id="NumPad6" DisplayName="P6"/>
+	<Text Id="NumPad7" DisplayName="P7"/>
+	<Text Id="NumPad8" DisplayName="P8"/>
+	<Text Id="NumPad9" DisplayName="P9"/>
+
+	<Text Id="F1" DisplayName="F1"/>
+	<Text Id="F2" DisplayName="F2"/>
+	<Text Id="F3" DisplayName="F3"/>
+	<Text Id="F4" DisplayName="F4"/>
+	<Text Id="F5" DisplayName="F5"/>
+	<Text Id="F6" DisplayName="F6"/>
+	<Text Id="F7" DisplayName="F7"/>
+	<Text Id="F8" DisplayName="F8"/>
+	<Text Id="F9" DisplayName="F9"/>
+	<Text Id="F10" DisplayName="F10"/>
+	<Text Id="F11" DisplayName="F11"/>
+	<Text Id="F12" DisplayName="F12"/>
+
+	<Text Id="LeftAlt" DisplayName="Alt"/>
+	<Text Id="RightAlt" DisplayName="Alt"/>
+	<Text Id="LeftShift" DisplayName="Shft"/>
+	<Text Id="RightShift" DisplayName="Shft"/>
+	<Text Id="LeftControl" DisplayName="Ctrl"/>
+	<Text Id="RightControl" DisplayName="Ctrl"/>
+	<Text Id="Tab" DisplayName="Tab"/>
+
+	<Text Id="Insert" DisplayName="Ins"/>
+	<Text Id="Delete" DisplayName="Del"/>
+	<Text Id="Home" DisplayName="Home"/>
+	<Text Id="End" DisplayName="End"/>
+	<Text Id="PageUp" DisplayName="Pg Up"/>
+	<Text Id="PageDown" DisplayName="Pg Dn"/>
+
+	<Text Id="OemBackslash" DisplayName="/"/>
+	<Text Id="OemCloseBrackets" DisplayName="]"/>
+	<Text Id="OemComma" DisplayName=","/>
+	<Text Id="OemMinus" DisplayName="-"/>
+	<Text Id="OemOpenBrackets" DisplayName="["/>
+	<Text Id="OemPeriod" DisplayName="."/>
+	<Text Id="OemPipe" DisplayName="|"/>
+	<Text Id="OemPlus" DisplayName="+"/>
+	<Text Id="OemQuestion" DisplayName="?"/>
+	<Text Id="OemQuotes" DisplayName="“"/>
+	<Text Id="OemSemicolon" DisplayName=";"/>
+	<Text Id="OemTilde" DisplayName="~"/>
+
+	<Text Id="SingleQuoteLeft" DisplayName="‘"/>
+
+	<Text Id="Add" DisplayName="+"/>
+	<Text Id="Subtract" DisplayName="-"/>
+	<Text Id="Divide" DisplayName="/"/>
+	<Text Id="Multiply" DisplayName="*"/>
+	<Text Id="Decimal" DisplayName="."/>
+	<Text Id="Blank" DisplayName="" Description=""/>
+
+	<Text Id="A" DisplayName="A"/>
+	<Text Id="B" DisplayName="B"/>
+	<Text Id="C" DisplayName="C"/>
+	<Text Id="D" DisplayName="D"/>
+	<Text Id="E" DisplayName="E"/>
+	<Text Id="F" DisplayName="F"/>
+	<Text Id="G" DisplayName="G"/>
+	<Text Id="H" DisplayName="H"/>
+	<Text Id="I" DisplayName="I"/>
+	<Text Id="J" DisplayName="J"/>
+	<Text Id="K" DisplayName="K"/>
+	<Text Id="L" DisplayName="L"/>
+	<Text Id="M" DisplayName="M"/>
+	<Text Id="N" DisplayName="N"/>
+	<Text Id="O" DisplayName="O"/>
+	<Text Id="P" DisplayName="P"/>
+	<Text Id="Q" DisplayName="Q"/>
+	<Text Id="R" DisplayName="R"/>
+	<Text Id="S" DisplayName="S"/>
+	<Text Id="T" DisplayName="T"/>
+	<Text Id="U" DisplayName="U"/>
+	<Text Id="V" DisplayName="V"/>
+	<Text Id="W" DisplayName="W"/>
+	<Text Id="X" DisplayName="X"/>
+	<Text Id="Y" DisplayName="Y"/>
+	<Text Id="Z" DisplayName="Z"/>
+	<Text Id="speciale" DisplayName="ë"/>
+	<Text Id="specialo" DisplayName="ó"/>
+
+	<!-- Debug Save/Load / Save Screen -->
+	<Text Id="LoadSaveScreen_SortAlphabetical" DisplayName="按名称排列"/>
+	<Text Id="LoadSaveScreen_SortChronological" DisplayName="按日期排列"/>
+	<Text Id="LoadMapScreen_SortAlphabetical" DisplayName="按名称排列"/>
+	<Text Id="LoadMapScreen_SortChronological" DisplayName="按载入时间排列"/>
+
+	<!-- Misc. Error Messages That May Still Be in Use -->
+	<Text Id="InGameUI_Saving" DisplayName="存储中…"/>
+	<Text Id="WaitingForDownload" DisplayName="等待下载"/>
+	<Text Id="Supergiant" DisplayName="Supergiant"/>
+	<Text Id="SaveErrorNoSpace" DisplayName="注意" Description="存储设备可用空间不足。 \n \n 重试？"/>
+	<Text Id="SaveErrorCorrupt" DisplayName="存档已损坏，无法读取。"/>
+	<Text Id="SaveErrorInvalidUserLogin" DisplayName="用户已登出，无法存入存储设备。"/>
+	<Text Id="SaveErrorGeneric" DisplayName="注意" Description="无法保存进度至存储设备。 \n \n 重试？"/>
+	<Text Id="Sign Out" DisplayName="登出"/>
+	<Text Id="ConfirmResolution" DisplayName="注意" Description="您想要保存这些显示设置吗？"/>
+	<Text Id="RevertResolutionCountdown" DisplayName="即将在 {ParamValue} 秒后恢复先前的显示设置..."/>
+
+</HelpText>

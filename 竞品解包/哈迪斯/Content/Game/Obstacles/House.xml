@@ -1,0 +1,2315 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Obstacles>
+	<Obstacle
+		 Name="HouseCerberus01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Cerberus_01"
+			 ClearPoints="true">
+			<Offset X="0" Y="-154" />
+			<Point X="116" Y="339" />
+			<Point X="493" Y="156" />
+			<Point X="-64" Y="-118" />
+			<Point X="-525" Y="51" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseBloodPool01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_BloodPool_01"
+			>
+			<Offset X="0" Y="-38" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseChair01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Chair_01"
+			 ClearPoints="true">
+			<Offset X="0" Y="-174" />
+			<Point X="-19" Y="-66" />
+			<Point X="-149" Y="-6" />
+			<Point X="38" Y="89" />
+			<Point X="157" Y="24" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseDecorativePanel01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_DecorativePanel_01"
+			>
+			<Offset X="0" Y="-492" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseDesk01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Desk_01"
+			 ClearPoints="true">
+			<Offset X="0" Y="-154" />
+			<Point X="116" Y="339" />
+			<Point X="458" Y="156" />
+			<Point X="-64" Y="-118" />
+			<Point X="-432" Y="68" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseInkwell01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Inkwell_01"
+			 ClearPoints="true">
+			<Offset X="0" Y="-174" />
+			<Point X="-61" Y="25" />
+			<Point X="-34" Y="41" />
+			<Point X="-2" Y="27" />
+			<Point X="-29" Y="9" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HousePapers02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Papers_02"
+			 ClearPoints="true" Tallness="309"
+			>
+			<Offset X="0" Y="-196" />
+			<Point X="80" Y="-204" />
+			<Point X="-301" Y="-19" />
+			<Point X="-105" Y="90" />
+			<Point X="280" Y="-106" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseFlourish01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Flourish_01"
+			 ClearPoints="true">
+			<Offset X="0" Y="-631" />
+			<Point X="207" Y="101" />
+			<Point X="5" Y="-9" />
+			<Point X="-195" Y="104" />
+			<Point X="-8" Y="227" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseDogBowl01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_DogBowl_01"
+			 ClearPoints="true">
+			<Offset X="0" Y="-13" />
+			<Point X="-103" Y="62" />
+			<Point X="-8" Y="96" />
+			<Point X="101" Y="61" />
+			<Point X="108" Y="-1" />
+			<Point X="-1" Y="-23" />
+			<Point X="-95" Y="4" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseDoor01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Door_01"
+			 ClearPoints="true" Tallness="1639"
+			>
+			<Offset X="0" Y="-659" />
+			<Point X="-357" Y="299" />
+			<Point X="422" Y="-129" />
+			<Point X="231" Y="-153" />
+			<Point X="-360" Y="146" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseThroneBack01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_ThroneBack_01"
+			 ClearPoints="true" Tallness="1036"
+			>
+			<Offset X="0" Y="-390" />
+			<Point X="265" Y="108" />
+			<Point X="-106" Y="-75" />
+			<Point X="-189" Y="-33" />
+			<Point X="174" Y="155" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseThroneSeat01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_ThroneSeat_01"
+			 ClearPoints="true" Tallness="285"
+			>
+			<Offset X="0" Y="-67" />
+			<Point X="331" Y="77" />
+			<Point X="-24" Y="-99" />
+			<Point X="-286" Y="27" />
+			<Point X="114" Y="206" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseCapitalCone01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_CapitalCone_01"
+			 ClearPoints="true">
+			<Offset X="0" Y="-443" />
+			<Point X="197" Y="-7" />
+			<Point X="40" Y="-104" />
+			<Point X="-145" Y="-106" />
+			<Point X="-220" Y="2" />
+			<Point X="-119" Y="83" />
+			<Point X="100" Y="89" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseCorniceRound01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_CorniceRound_01"
+			 ClearPoints="true" Tallness="543"
+			>
+			<Offset X="0" Y="-260" />
+			<Point X="1139" Y="482" />
+			<Point X="-839" Y="-692" />
+			<Point X="-1128" Y="-319" />
+			<Point X="-1002" Y="282" />
+			<Point X="-648" Y="479" />
+			<Point X="346" Y="657" />
+			<Point X="714" Y="647" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseCornice03"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Cornice_03"
+			 ClearPoints="true">
+			<Offset X="0" Y="83" />
+			<Point X="1034" Y="-272" />
+			<Point X="863" Y="-347" />
+			<Point X="-1013" Y="572" />
+			<Point X="-837" Y="679" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseDoor02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Door_02"
+			 ClearPoints="true">
+			<Offset X="0" Y="-1169" />
+			<Point X="710" Y="149" />
+			<Point X="-442" Y="-401" />
+			<Point X="-710" Y="-216" />
+			<Point X="-607" Y="-46" />
+			<Point X="102" Y="283" />
+			<Point X="463" Y="319" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseFiles01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Files_01"
+			 ClearPoints="true" Tallness="488"
+			>
+			<Offset X="0" Y="-204" />
+			<Point X="5" Y="91" />
+			<Point X="196" Y="9" />
+			<Point X="14" Y="-71" />
+			<Point X="-162" Y="-3" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseFiles02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Files_02"
+			 ClearPoints="true" Tallness="152"
+			>
+			<Offset X="0" Y="-93" />
+			<Point X="17" Y="99" />
+			<Point X="245" Y="-14" />
+			<Point X="-33" Y="-136" />
+			<Point X="-246" Y="-42" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseFiles03"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Files_03"
+			 ClearPoints="true" Tallness="1077"
+			>
+			<Offset X="0" Y="-533" />
+			<Point X="154" Y="-84" />
+			<Point X="54" Y="-124" />
+			<Point X="-79" Y="-136" />
+			<Point X="-188" Y="-96" />
+			<Point X="-192" Y="-19" />
+			<Point X="-99" Y="39" />
+			<Point X="58" Y="45" />
+			<Point X="148" Y="2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HousePapers01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Papers_01"
+			 ClearPoints="true" Tallness="945"
+			>
+			<Offset X="0" Y="-474" />
+			<Point X="434" Y="-158" />
+			<Point X="-346" Y="-245" />
+			<Point X="-409" Y="-17" />
+			<Point X="-76" Y="163" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseHades01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Hades_01"
+			 ClearPoints="true">
+			<Offset X="0" Y="-256" />
+			<Point X="50" Y="-40" />
+			<Point X="-327" Y="129" />
+			<Point X="3" Y="320" />
+			<Point X="394" Y="107" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HousePortraitPersephone01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_PortraitPersephone_01"
+			>
+			<Offset X="0" Y="-372" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseStyx01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Styx_01"
+			 ClearPoints="true">
+			<Offset X="0" Y="-878" />
+			<Point X="360" Y="-173" />
+			<Point X="-690" Y="62" />
+			<Point X="-797" Y="255" />
+			<Point X="-439" Y="395" />
+			<Point X="-105" Y="412" />
+			<Point X="300" Y="292" />
+			<Point X="600" Y="97" />
+			<Point X="620" Y="-208" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseHecaton01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Hecaton_01"
+			 ClearPoints="true">
+			<Offset X="0" Y="-1480" />
+			<Point X="611" Y="60" />
+			<Point X="143" Y="-227" />
+			<Point X="-311" Y="42" />
+			<Point X="383" Y="258" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseCornice01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Cornice_01"
+			 ClearPoints="true" StopsLight="false"
+			>
+			<Offset X="0" Y="-77" />
+			<Point X="1287" Y="551" />
+			<Point X="-1039" Y="-627" />
+			<Point X="-1251" Y="-542" />
+			<Point X="1082" Y="666" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseCornice02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Cornice_02"
+			 ClearPoints="true" StopsLight="false"
+			>
+			<Offset X="0" Y="-202" />
+			<Point X="759" Y="-377" />
+			<Point X="-825" Y="360" />
+			<Point X="-778" Y="376" />
+			<Point X="450" Y="163" />
+			<Point X="796" Y="-339" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseWindow01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Window_01"
+			 ClearPoints="true">
+			<Offset X="0" Y="-894" />
+			<Point X="560" Y="168" />
+			<Point X="-173" Y="-189" />
+			<Point X="-432" Y="-65" />
+			<Point X="317" Y="284" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseBident01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Bident_01"
+			 ClearPoints="true">
+			<Offset X="0" Y="-480" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseRug01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 FootstepSound="/Leftovers/SFX/FootstepsSand"
+			 Graphic="Tilesets\House\House_Rug_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="21" />
+			<Point X="-332" Y="-553" />
+			<Point X="-1138" Y="-156" />
+			<Point X="329" Y="615" />
+			<Point X="1160" Y="181" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseTorch01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Torch_01"
+			 ClearPoints="true">
+			<Offset X="0" Y="-1139" />
+			<Point X="173" Y="-143" />
+			<Point X="-220" Y="42" />
+			<Point X="42" Y="124" />
+			<Point X="352" Y="-54" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseTreeTop01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_TreeTop_01"
+			 ClearPoints="true" StopsProjectiles="false"
+			 StopsUnits="false"
+			>
+			<Offset X="0" Y="-43" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseBarrel01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Barrel_01"
+			 ClearPoints="true" Tallness="635"
+			>
+			<Offset X="0" Y="-214" />
+			<Point X="438" Y="89" />
+			<Point X="-98" Y="-181" />
+			<Point X="-470" Y="-30" />
+			<Point X="40" Y="279" />
+			<Point X="298" Y="224" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseBrazier01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Brazier_01"
+			 ClearPoints="true" Tallness="288"
+			>
+			<Offset X="0" Y="-134" />
+			<Point X="296" Y="-13" />
+			<Point X="203" Y="-101" />
+			<Point X="28" Y="-137" />
+			<Point X="-178" Y="-105" />
+			<Point X="-281" Y="-18" />
+			<Point X="-44" Y="88" />
+			<Point X="89" Y="83" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HousePortrait01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Portrait_01"
+			 ClearPoints="true">
+			<Offset X="0" Y="-361" />
+			<Point X="152" Y="-124" />
+			<Point X="-252" Y="93" />
+			<Point X="-153" Y="128" />
+			<Point X="243" Y="-77" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HousePortraitSkelly01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_PortraitSkelly_01"
+			 ClearPoints="true">
+			<Offset X="0" Y="-248" />
+			<Point X="311" Y="-107" />
+			<Point X="248" Y="-136" />
+			<Point X="-344" Y="165" />
+			<Point X="-255" Y="194" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseTableRound01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_TableRound_01"
+			 ClearPoints="true" Tallness="460"
+			>
+			<Offset X="0" Y="-415" />
+			<Point X="845" Y="-269" />
+			<Point X="67" Y="-643" />
+			<Point X="-752" Y="-260" />
+			<Point X="-752" Y="-81" />
+			<Point X="55" Y="291" />
+			<Point X="860" Y="-91" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseRug02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Rug_02"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="21" />
+			<Point X="-113" Y="-423" />
+			<Point X="-909" Y="-34" />
+			<Point X="82" Y="470" />
+			<Point X="925" Y="74" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseLionSkin01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_LionSkin_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="68" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseTerrainTrim01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_TerrainTrim_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="21" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseTerrainTrim02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_TerrainTrim_02"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-37" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseTerrainTrim02b"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_TerrainTrim_02b"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-37" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HousePoster01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Poster_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="21" />
+			<Point X="-113" Y="-423" />
+			<Point X="-909" Y="-34" />
+			<Point X="82" Y="470" />
+			<Point X="925" Y="74" />
+			<Using Name="GenericSparkles" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HousePosterRunCounter"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Poster_Blank"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="21" />
+			<Point X="-113" Y="-423" />
+			<Point X="-909" Y="-34" />
+			<Point X="82" Y="470" />
+			<Point X="925" Y="74" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HousePoster02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Poster_02"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="21" />
+			<Point X="-113" Y="-423" />
+			<Point X="-909" Y="-34" />
+			<Point X="82" Y="470" />
+			<Point X="925" Y="74" />
+			<Using Name="GenericSparkles" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseBed01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Bed_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Interact
+				 Distance="250"
+				 OffsetX="-100"
+				 OffsetY="-25"
+				 />
+			<Offset X="0" Y="-310" />
+			<Point X="733" Y="-19" />
+			<Point X="45" Y="-352" />
+			<Point X="-784" Y="31" />
+			<Point X="-56" Y="361" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseWallFlourish02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 CollisionBounce="0"
+		 CollisionDamagePerVelocity="0"
+		 CollisionReactionRequiredTag="null"
+		 CollisionReactionRequiredVelocity="0"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_WallFlourish_02"
+			 OcclusionInterpolateDuration="0"
+			 OcclusionOpacity="0"
+			 ClearPoints="true" StopsLight="false"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			>
+			<Offset X="0" Y="-276" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseWallFlourish01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 CollisionBounce="0"
+		 CollisionDamagePerVelocity="0"
+		 CollisionReactionRequiredTag="null"
+		 CollisionReactionRequiredVelocity="0"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_WallFlourish_01"
+			 OcclusionInterpolateDuration="0"
+			 OcclusionOpacity="0"
+			 ClearPoints="true" StopsLight="false"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			>
+			<Offset X="0" Y="-256" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseWallFlourish03"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 CollisionBounce="0"
+		 CollisionDamagePerVelocity="0"
+		 CollisionReactionRequiredTag="null"
+		 CollisionReactionRequiredVelocity="0"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_WallFlourish_03"
+			 OcclusionInterpolateDuration="0"
+			 OcclusionOpacity="0"
+			 ClearPoints="true" StopsLight="false"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			>
+			<Offset X="0" Y="-256" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseTerrainTrim03"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 CollisionBounce="0"
+		 CollisionDamagePerVelocity="0"
+		 CollisionReactionRequiredTag="null"
+		 CollisionReactionRequiredVelocity="0"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_TerrainTrim_03"
+			 OcclusionInterpolateDuration="0"
+			 OcclusionOpacity="0"
+			 ClearPoints="true" StopsLight="false"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			>
+			<Offset X="0" Y="-27" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseCanopy01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Canopy_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-431" />
+			<Point X="113" Y="-411" />
+			<Point X="-903" Y="44" />
+			<Point X="64" Y="469" />
+			<Point X="900" Y="-19" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseWall01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Wall_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-974" />
+			<Point X="917" Y="338" />
+			<Point X="-533" Y="-399" />
+			<Point X="-912" Y="-225" />
+			<Point X="533" Y="512" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseWall02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Wall_02"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-684" />
+			<Point X="1005" Y="381" />
+			<Point X="-391" Y="-374" />
+			<Point X="-782" Y="-205" />
+			<Point X="706" Y="582" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseWall03"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Wall_03"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 Tallness="2225"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-932" />
+			<Point X="898" Y="299" />
+			<Point X="-541" Y="-419" />
+			<Point X="-912" Y="-265" />
+			<Point X="574" Y="468" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseWall04"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Wall_04"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-1060" />
+			<Point X="579" Y="205" />
+			<Point X="-359" Y="-275" />
+			<Point X="-579" Y="-163" />
+			<Point X="387" Y="303" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HousePillar01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Pillar_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-595" />
+			<Point X="-50" Y="106" />
+			<Point X="152" Y="87" />
+			<Point X="222" Y="-9" />
+			<Point X="106" Y="-77" />
+			<Point X="-174" Y="48" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HousePillar02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Pillar_02"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 Tallness="1749"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-778" />
+			<Point X="230" Y="-41" />
+			<Point X="58" Y="-108" />
+			<Point X="-115" Y="-58" />
+			<Point X="-171" Y="31" />
+			<Point X="-11" Y="88" />
+			<Point X="179" Y="54" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HousePillar03"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Pillar_03"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 Tallness="3499"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-1494" />
+			<Point X="153" Y="21" />
+			<Point X="98" Y="-54" />
+			<Point X="-76" Y="-49" />
+			<Point X="-147" Y="21" />
+			<Point X="-54" Y="87" />
+			<Point X="109" Y="82" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseFence01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Fence_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 Tallness="584"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-232" />
+			<Point X="311" Y="219" />
+			<Point X="424" Y="158" />
+			<Point X="-340" Y="-230" />
+			<Point X="-462" Y="-178" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseFence01A"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Fence_01A"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 Tallness="628"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-232" />
+			<Point X="358" Y="151" />
+			<Point X="-342" Y="-206" />
+			<Point X="-458" Y="-162" />
+			<Point X="259" Y="200" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseDrapes01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 CollisionBounce="0"
+		 CollisionDamagePerVelocity="0"
+		 CollisionReactionRequiredTag="null"
+		 CollisionReactionRequiredVelocity="0"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Drapes_01"
+			 OcclusionInterpolateDuration="0"
+			 OcclusionOpacity="0"
+			 ClearPoints="true" StopsLight="false"
+			>
+			<Offset X="0" Y="-975" />
+			<Point X="787" Y="310" />
+			<Point X="-492" Y="-428" />
+			<Point X="-822" Y="-265" />
+			<Point X="551" Y="428" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseDrapes01A"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 CollisionBounce="0"
+		 CollisionDamagePerVelocity="0"
+		 CollisionReactionRequiredTag="null"
+		 CollisionReactionRequiredVelocity="0"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Drapes_01A"
+			 OcclusionInterpolateDuration="0"
+			 OcclusionOpacity="0"
+			 ClearPoints="true" StopsLight="false"
+			 Tallness="2137"
+			>
+			<Offset X="0" Y="-900" />
+			<Point X="228" Y="70" />
+			<Point X="-44" Y="-88" />
+			<Point X="-173" Y="-29" />
+			<Point X="-7" Y="181" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseDrapes01B"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 CollisionBounce="0"
+		 CollisionDamagePerVelocity="0"
+		 CollisionReactionRequiredTag="null"
+		 CollisionReactionRequiredVelocity="0"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Drapes_01B"
+			 OcclusionInterpolateDuration="0"
+			 OcclusionOpacity="0"
+			 ClearPoints="true" StopsLight="false"
+			 Tallness="2254"
+			>
+			<Offset X="0" Y="-975" />
+			<Point X="237" Y="46" />
+			<Point X="-89" Y="-171" />
+			<Point X="-202" Y="-78" />
+			<Point X="105" Y="186" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseDrapes01C"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 CollisionBounce="0"
+		 CollisionDamagePerVelocity="0"
+		 CollisionReactionRequiredTag="null"
+		 CollisionReactionRequiredVelocity="0"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Drapes_01C"
+			 OcclusionInterpolateDuration="0"
+			 OcclusionOpacity="0"
+			 ClearPoints="true" StopsLight="false"
+			>
+			<Offset X="0" Y="-331" />
+			<Point X="700" Y="-92" />
+			<Point X="-764" Y="-660" />
+			<Point X="-429" Y="39" />
+			<Point X="-206" Y="320" />
+			<Point X="59" Y="332" />
+			<Point X="59" Y="332" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseWaterFall01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 CollisionBounce="0"
+		 CollisionDamagePerVelocity="0"
+		 CollisionReactionRequiredTag="null"
+		 CollisionReactionRequiredVelocity="0"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_WaterFall_01"
+			 OcclusionInterpolateDuration="0"
+			 OcclusionOpacity="0"
+			 ClearPoints="true" StopsLight="false"
+			>
+			<Offset X="0" Y="-523" />
+			<Point X="55" Y="-50" />
+			<Point X="-70" Y="15" />
+			<Point X="-36" Y="23" />
+			<Point X="72" Y="-33" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseWaterFall02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 CollisionBounce="0"
+		 CollisionDamagePerVelocity="0"
+		 CollisionReactionRequiredTag="null"
+		 CollisionReactionRequiredVelocity="0"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_WaterFall_02"
+			 OcclusionInterpolateDuration="0"
+			 OcclusionOpacity="0"
+			 ClearPoints="true" StopsLight="false"
+			>
+			<Offset X="0" Y="-820" />
+			<Point X="137" Y="-51" />
+			<Point X="76" Y="-69" />
+			<Point X="-112" Y="55" />
+			<Point X="-85" Y="79" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseChucks01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Chucks_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-12" />
+			<Using Name="GenericSparkles" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseDagger01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Dagger_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-210" />
+			<Using Name="GenericSparkles" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseShield01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Shield_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-192" />
+			<Using Name="GenericSparkles" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseDais01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 CollisionBounce="0"
+		 CollisionDamagePerVelocity="0"
+		 CollisionReactionRequiredTag="null"
+		 CollisionReactionRequiredVelocity="0"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Dais_01"
+			 OcclusionInterpolateDuration="0"
+			 OcclusionOpacity="0"
+			 ClearPoints="true" StopsLight="false"
+			>
+			<Offset X="0" Y="39" />
+			<Point X="1318" Y="190" />
+			<Point X="-187" Y="-552" />
+			<Point X="-1321" Y="65" />
+			<Point X="187" Y="810" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseDais02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 CollisionBounce="0"
+		 CollisionDamagePerVelocity="0"
+		 CollisionReactionRequiredTag="null"
+		 CollisionReactionRequiredVelocity="0"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Dais_02"
+			 OcclusionInterpolateDuration="0"
+			 OcclusionOpacity="0"
+			 ClearPoints="true" StopsLight="false"
+			>
+			<Offset X="0" Y="-424" />
+			<Point X="1346" Y="-24" />
+			<Point X="-28" Y="-742" />
+			<Point X="-1219" Y="-144" />
+			<Point X="190" Y="611" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseTerrainTile01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_TerrainTile_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="65" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseTerrainSemiCircle01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_TerrainSemiCircle_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="65" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseWall05"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Wall_05"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 Tallness="945"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-459" />
+			<Point X="-296" Y="-391" />
+			<Point X="-296" Y="-391" />
+			<Point X="-672" Y="-199" />
+			<Point X="293" Y="289" />
+			<Point X="677" Y="96" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseWallGrated01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_WallGrated_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 Tallness="964"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-564" />
+			<Point X="187" Y="77" />
+			<Point X="-137" Y="-86" />
+			<Point X="-178" Y="-66" />
+			<Point X="132" Y="100" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseLaundry01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Laundry_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="32" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseLaundry02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Laundry_02"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-30" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseTerrainTile02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_TerrainTile_02"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="13" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseTerrainTile03"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_TerrainTile_03"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="13" />
+			<Point X="905" Y="182" />
+			<Point X="-297" Y="-414" />
+			<Point X="-913" Y="-99" />
+			<Point X="297" Y="510" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseTerrainInset01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_TerrainInset_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-119" />
+			<Point X="682" Y="-111" />
+			<Point X="7" Y="-464" />
+			<Point X="-664" Y="-129" />
+			<Point X="28" Y="221" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseTerrainMosaic01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_TerrainMosaic_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="55" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseShelf01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Shelf_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-432" />
+			<Point X="-576" Y="199" />
+			<Point X="-187" Y="364" />
+			<Point X="540" Y="-20" />
+			<Point X="200" Y="-179" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseShelf02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Shelf_02"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 Tallness="1223"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-542" />
+			<Point X="550" Y="-137" />
+			<Point X="221" Y="-280" />
+			<Point X="-542" Y="107" />
+			<Point X="-239" Y="250" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseShelf03"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Shelf_03"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 Tallness="1345"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-702" />
+			<Point X="-616" Y="86" />
+			<Point X="-172" Y="299" />
+			<Point X="657" Y="-110" />
+			<Point X="220" Y="-333" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseMirror01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Mirror_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-927" />
+			<Point X="700" Y="-19" />
+			<Point X="-597" Y="-617" />
+			<Point X="-808" Y="-365" />
+			<Point X="691" Y="263" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseMirror02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HouseMirror02"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-438" />
+			<Point X="338" Y="-110" />
+			<Point X="243" Y="-152" />
+			<Point X="-329" Y="132" />
+			<Point X="-254" Y="188" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseBooks01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Books_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 Tallness="874"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-291" />
+			<Point X="837" Y="154" />
+			<Point X="-124" Y="-240" />
+			<Point X="-871" Y="29" />
+			<Point X="-198" Y="424" />
+			<Point X="768" Y="389" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseAlcove01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Alcove_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 Tallness="2994"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-1153" />
+			<Point X="640" Y="536" />
+			<Point X="629" Y="88" />
+			<Point X="-139" Y="-284" />
+			<Point X="-629" Y="-109" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseChest01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 CollisionBounce="0"
+		 CollisionDamagePerVelocity="0"
+		 CollisionReactionRequiredTag="null"
+		 CollisionReactionRequiredVelocity="0"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Chest_01"
+			 OcclusionInterpolateDuration="0"
+			 OcclusionOpacity="0"
+			 ClearPoints="true" StopsLight="false"
+			>
+			<Offset X="0" Y="-230" />
+			<Point X="810" Y="186" />
+			<Point X="-76" Y="-239" />
+			<Point X="-561" Y="-37" />
+			<Point X="366" Y="415" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseHelmet01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 CollisionBounce="0"
+		 CollisionDamagePerVelocity="0"
+		 CollisionReactionRequiredTag="null"
+		 CollisionReactionRequiredVelocity="0"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Helmet_01"
+			 OcclusionInterpolateDuration="0"
+			 OcclusionOpacity="0"
+			 ClearPoints="true" StopsLight="false"
+			>
+			<Offset X="0" Y="-112" />
+			<Point X="95" Y="17" />
+			<Point X="-15" Y="-34" />
+			<Point X="-106" Y="1" />
+			<Point X="-78" Y="49" />
+			<Point X="98" Y="49" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HousePottedPlant01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 CollisionBounce="0"
+		 CollisionDamagePerVelocity="0"
+		 CollisionReactionRequiredTag="null"
+		 CollisionReactionRequiredVelocity="0"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_PottedPlant_01"
+			 OcclusionInterpolateDuration="0"
+			 OcclusionOpacity="0"
+			 ClearPoints="true" StopsLight="false"
+			>
+			<Offset X="0" Y="-769" />
+			<Point X="190" Y="-13" />
+			<Point X="97" Y="-88" />
+			<Point X="-115" Y="-60" />
+			<Point X="-118" Y="26" />
+			<Point X="86" Y="72" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseWaterBowl01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_WaterBowl_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Interact
+				 Distance="160"
+				 />
+			<Offset X="0" Y="-172" />
+			<Point X="-18" Y="-179" />
+			<Point X="-238" Y="-127" />
+			<Point X="-478" Y="88" />
+			<Point X="-259" Y="188" />
+			<Point X="212" Y="189" />
+			<Point X="435" Y="128" />
+			<Point X="270" Y="-107" />
+			<Using Name="GenericSparkles" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseSkullChimera01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_SkullChimera_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-291" />
+			<Point X="167" Y="0" />
+			<Point X="-25" Y="-67" />
+			<Point X="-211" Y="35" />
+			<Point X="25" Y="118" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseSkullCyclops01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_SkullCyclops_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-291" />
+			<Point X="167" Y="0" />
+			<Point X="-25" Y="-67" />
+			<Point X="-211" Y="35" />
+			<Point X="25" Y="118" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseSkullMedusa01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_SkullMedusa_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-238" />
+			<Point X="167" Y="0" />
+			<Point X="-25" Y="-67" />
+			<Point X="-211" Y="35" />
+			<Point X="25" Y="118" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseCounter01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Counter_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 Tallness="50"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-6" />
+			<Point X="879" Y="306" />
+			<Point X="-601" Y="-441" />
+			<Point X="-883" Y="-294" />
+			<Point X="607" Y="459" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseBasket01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Basket_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-182" />
+			<Point X="-23" Y="-102" />
+			<Point X="-214" Y="-11" />
+			<Point X="41" Y="104" />
+			<Point X="220" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseCup01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Cup_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-78" />
+			<Point X="-6" Y="-28" />
+			<Point X="-77" Y="-6" />
+			<Point X="-59" Y="23" />
+			<Point X="43" Y="29" />
+			<Point X="71" Y="3" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseVase01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Vase_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-257" />
+			<Point X="130" Y="-64" />
+			<Point X="-33" Y="-95" />
+			<Point X="-161" Y="-42" />
+			<Point X="-99" Y="21" />
+			<Point X="53" Y="39" />
+			<Point X="124" Y="-11" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseVase02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Vase_02"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-257" />
+			<Point X="130" Y="-64" />
+			<Point X="-33" Y="-95" />
+			<Point X="-161" Y="-42" />
+			<Point X="-99" Y="21" />
+			<Point X="53" Y="39" />
+			<Point X="124" Y="-11" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseBasketLettuce01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_BasketLettuce_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 Tallness="561"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-343" />
+			<Point X="168" Y="-82" />
+			<Point X="-82" Y="-112" />
+			<Point X="-192" Y="-43" />
+			<Point X="-99" Y="21" />
+			<Point X="53" Y="39" />
+			<Point X="178" Y="-19" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HouseOnions01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Onions_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 Tallness="561"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-85" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HousePlate01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Plate_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-62" />
+			<Point X="130" Y="-64" />
+			<Point X="-33" Y="-95" />
+			<Point X="-161" Y="-42" />
+			<Point X="-99" Y="21" />
+			<Point X="53" Y="39" />
+			<Point X="124" Y="-11" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HousePlates01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\House\House_Plates_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-185" />
+			<Point X="212" Y="-33" />
+			<Point X="174" Y="-71" />
+			<Point X="-105" Y="-72" />
+			<Point X="-139" Y="-16" />
+			<Point X="-49" Y="41" />
+			<Point X="128" Y="39" />
+		</Thing>
+	</Obstacle>
+
+</Obstacles>

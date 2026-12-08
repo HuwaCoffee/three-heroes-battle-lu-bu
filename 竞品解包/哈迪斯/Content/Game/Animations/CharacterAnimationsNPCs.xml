@@ -1,0 +1,1821 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Animations>
+
+
+
+
+	<Animation
+		Name="NPCKidCrouched" Type="SLIDE" FilePath="Animations\NPCKid\Crouched\\NPCKidCrouched"
+		OffsetZ="0"
+		Scale="1.0" OffsetY="-50"
+		NumFrames="150" NumAngles="1" Loop="true"
+		ChildAnimation="null"
+		ChainTo="null"
+		VideoTexture="NPCKidCrouched"
+		CancelOnOwnerMove="true"
+
+		>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>	<!-- frm60 -->
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>	<!-- frm120 -->
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>	<!-- frm150 -->
+
+
+		<Material Ambient="0.5" Diffuse="0.5" Directionality="0.5"/>
+
+	</Animation>
+
+
+
+
+
+
+	<Animation
+		Name="NPCCthonicIdle" Type="BOOK" FilePath="Animations\NPCCthonic\Idle\\CthonicIdle"
+		OffsetZ="0"
+		Scale="1.0" OffsetY="-50"
+		NumFrames="60" NumAngles="16" Loop="true"
+		ChildAnimation="null"
+		ChainTo="null"
+		CancelOnOwnerMove="true"
+		PlaySpeed="30"
+		>
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+
+
+
+	<Animation
+		Name="HypnosIdle" Type="BOOK" FilePath="Animations\Hypnos\Idle\\HypnosIdle"
+		OffsetZ="0"
+		Scale="1.0" OffsetY="-50"
+		NumFrames="250" NumAngles="1" Loop="true"
+		ChildAnimation="null"
+		ChainTo="null"
+		CancelOnOwnerMove="true"
+		PlaySpeed="30"
+		>
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+	  <Animation
+	    Name="HypnosSleepingLoop"
+	    InheritFrom="HypnosIdle"
+	    ChainTo="null"
+	    Type="Book"
+	    Loop="true"
+	    NumFrames="250"
+	    StartFrame="1"
+	    EndFrame="60"
+	    TimeModifierFraction="0"
+	    DisableOwnerRotation="true"
+		SoundAllowedAfterFrame="-1"
+		Sound="/VO/Hypnos_0006"
+		StopSoundOnFinishFade="0.2"
+		/>
+
+	  <Animation
+	    Name="HypnosWakeUp"
+	    InheritFrom="HypnosIdle"
+	    ChainTo="HypnosAwakeLoop"
+	    Type="Book"
+	    Loop="false"
+	    NumFrames="250"
+	    StartFrame="61"
+	    EndFrame="140"
+	    TimeModifierFraction="0"
+	    DisableOwnerRotation="true"
+		/>
+
+	  <Animation
+	    Name="HypnosAwakeLoop"
+	    InheritFrom="HypnosIdle"
+	    ChainTo="null"
+	    Type="Book"
+	    Loop="true"
+	    NumFrames="250"
+	    StartFrame="141"
+	    EndFrame="200"
+		EditorFrame="141"
+	    TimeModifierFraction="0"
+	    DisableOwnerRotation="true"
+		/>
+
+	  <Animation
+	    Name="HypnosReturnToSleeping"
+	    InheritFrom="HypnosIdle"
+	    ChainTo="HypnosSleepingLoop"
+	    Type="Book"
+	    Loop="false"
+	    NumFrames="250"
+	    StartFrame="201"
+	    EndFrame="250"
+	    TimeModifierFraction="0"
+	    DisableOwnerRotation="true"
+		/>
+
+
+
+
+
+	<Animation
+		Name="NPCBoatManIdle" Type="BOOK" FilePath="Animations\NPCCthonic\Idle\CthonicIdle"
+		OffsetZ="0"
+		Scale="1.0" OffsetY="-50"
+		NumFrames="60" NumAngles="16" Loop="true"
+		ChildAnimation="null"
+		PlaySpeed="30"
+		ChainTo="null"
+		CancelOnOwnerMove="true"
+		Hue="0"
+		Saturation="-1.0"
+		Value="-0.5"
+		>
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+
+
+
+	<Animation
+		Name="NyxIdle" Type="BOOK" FilePath="Animations\NPCCthonic\Idle\\CthonicIdle"
+		OffsetZ="0"
+		Scale="1.0" OffsetY="-50"
+		NumFrames="60" NumAngles="16" Loop="true"
+		ChildAnimation="null"
+		PlaySpeed="30"
+		ChainTo="null"
+		CancelOnOwnerMove="true"
+
+		>
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+
+
+	<Animation
+		Name="ThanatosIdle" Type="CONSTANT" FilePath="Animations\NPCCthonic\Idle\\CthonicIdle0007"
+		OffsetZ="0"
+		Scale="1.0" OffsetY="-50"
+		NumFrames="1" NumAngles="1" Loop="true"
+		ChildAnimation="null"
+		ChainTo="null"
+		CancelOnOwnerMove="true"
+
+		>
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+
+
+	<Animation
+		Name="AchillesIdle" Type="BOOK" FilePath="Animations\Achilles\Idle\\AchillesIdle"
+		OffsetZ="0"
+		Scale="1.0" OffsetY="-55"
+		NumFrames="60" NumAngles="1" Loop="true"
+		ChildAnimation="null"
+		ChainTo="null"
+		CancelOnOwnerMove="true"
+		PlaySpeed="30"
+		>
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+
+
+
+
+
+	<Animation
+		Name="OrpheusIdle" Type="BOOK" FilePath="Animations\Orpheus\Idle\\OrpheusIdle"
+		OffsetZ="0"
+		Scale="1.0" OffsetY="-55"
+		NumFrames="120" NumAngles="16" Loop="true"
+		ChildAnimation="null"
+		ChainTo="null"
+		CancelOnOwnerMove="true"
+		PlaySpeed="30"
+		StartFrame="1"
+		EndFrame="60"
+		VideoTexture="OrpheusPlaying_Bink"
+		>
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+	<Animation
+		Name="OrpheusPlaying" Type="BOOK" FilePath="Animations\Orpheus\Idle\\OrpheusIdle"
+		OffsetZ="0"
+		Scale="1.0" OffsetY="-55"
+		NumFrames="120" NumAngles="16" Loop="true"
+		ChildAnimation="null"
+		ChainTo="null"
+		CancelOnOwnerMove="true"
+		PlaySpeed="30"
+		StartFrame="61"
+		EndFrame="120"
+		VideoTexture="OrpheusPlaying_Bink"
+		>
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+
+	<Animation
+		Name="SisyphusIdle" Type="BOOK" FilePath="Animations\Sisyphus\Idle\\SisyphusIdle"
+		OffsetZ="0"
+		Scale="1.0" OffsetY="-55"
+		NumFrames="60" NumAngles="1" Loop="true"
+		ChildAnimation="null"
+		ChainTo="null"
+		CancelOnOwnerMove="true"
+		AngleFromOwner="Ignore"
+		PlaySpeed="30"
+		>
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+
+
+
+
+	<Animation
+		Name="3DGhostIdle" Type="SLIDE" FilePath="Animations\3DGhost\Idle\\GhostIdle"
+		OffsetZ="0"
+		Scale="1.0" OffsetY="-55"
+		NumFrames="5" NumAngles="32" Loop="false"
+		ChildAnimation="null"
+		ChainTo="3DGhostIdleReturn"
+		CancelOnOwnerMove="false"
+		UseAttachedSpriteEffects="false"
+		AddColor="false"
+		PingPongShiftOverDuration="true"
+		SmoothStep="true"
+		StartOffsetZ="0.0"
+		EndOffsetZ="15.0"
+		ShiftSpeedMin="0.2"
+		ShiftSpeedMax="0.4"
+		>
+		<Slide RandomDurationFramesMin="500" RandomDurationFramesMax="1000"/>
+		<Slide DurationFrames="3"/>
+		<Slide DurationFrames="3"/>
+		<Slide DurationFrames="3"/>
+		<Slide RandomDurationFramesMin="30" RandomDurationFramesMax="150"/>
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+	<Animation
+		Name="3DGhostIdleReturn" Type="SLIDE" FilePath="Animations\3DGhost\Idle\\GhostIdle"
+		InheritFrom="3DGhostIdle"
+		PlayBackwards="true"
+		>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+	</Animation>
+
+
+
+		<Animation
+			Name="3DGhostFidget"
+			Type="Random"
+
+		>
+			<Random Name="3DGhostFidget1"/>
+			<Random Name="3DGhostFidget2"/>
+			<Random Name="3DGhostFidget3"/>
+			<Random Name="3DGhostFidget4"/>
+
+		</Animation>
+
+
+
+
+
+	<Animation
+		Name="3DGhostFidget1" Type="SLIDE" FilePath="Animations\3DGhost\Fidget\\GhostFidget"
+		OffsetZ="0"
+		Scale="1.0" OffsetY="-55"
+		NumFrames="180" NumAngles="1" Loop="false"
+		ChildAnimation="null"
+		ChainTo="3DGhostFidget2"
+		CancelOnOwnerMove="false"
+		UseAttachedSpriteEffects="false"
+		AddColor="false"
+		PingPongShiftOverDuration="true"
+		SmoothStep="true"
+		StartOffsetZ="0.0"
+		EndOffsetZ="15.0"
+		ShiftSpeedMin="0.2"
+		ShiftSpeedMax="0.4"
+		AngleFromOwner="Ignore"
+
+		>
+		<Slide RandomDurationFramesMin="2" RandomDurationFramesMax="60"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/><!-- Frm 36 END of First Fidget-->
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/><!-- Frm 50 -->
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/><!-- Frm 81 END of Second Fidget-->
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/><!-- Frm 100 -->
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/><!-- Frm 141 END of Third Fidget-->
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/><!-- Frm 150 -->
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/><!-- Frm 180 END of Fourth Fidget-->
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+
+
+	<Animation
+		Name="3DGhostFidget2" Type="SLIDE" FilePath="Animations\3DGhost\Fidget\\GhostFidget"
+		OffsetZ="0"
+		Scale="1.0" OffsetY="-55"
+		NumFrames="180" NumAngles="1" Loop="false"
+		ChildAnimation="null"
+		ChainTo="3DGhostFidget3"
+		CancelOnOwnerMove="false"
+		UseAttachedSpriteEffects="false"
+		AddColor="false"
+		PingPongShiftOverDuration="true"
+		SmoothStep="true"
+		StartOffsetZ="0.0"
+		EndOffsetZ="15.0"
+		ShiftSpeedMin="0.2"
+		ShiftSpeedMax="0.4"
+		AngleFromOwner="Ignore"
+
+		>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/><!-- Frm 36 END of First Fidget-->
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/><!-- Frm 50 -->
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/><!-- Frm 81 END of Second Fidget-->
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/><!-- Frm 100 -->
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/><!-- Frm 141 END of Third Fidget-->
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/><!-- Frm 150 -->
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/><!-- Frm 180 END of Fourth Fidget-->
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+
+	<Animation
+		Name="3DGhostFidget3" Type="SLIDE" FilePath="Animations\3DGhost\Fidget\\GhostFidget"
+		OffsetZ="0"
+		Scale="1.0" OffsetY="-55"
+		NumFrames="180" NumAngles="1" Loop="false"
+		ChildAnimation="null"
+		ChainTo="3DGhostFidget4"
+		CancelOnOwnerMove="false"
+		UseAttachedSpriteEffects="false"
+		AddColor="false"
+		PingPongShiftOverDuration="true"
+		SmoothStep="true"
+		StartOffsetZ="0.0"
+		EndOffsetZ="15.0"
+		ShiftSpeedMin="0.2"
+		ShiftSpeedMax="0.4"
+		AngleFromOwner="Ignore"
+
+
+		>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/><!-- Frm 36 END of First Fidget-->
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/><!-- Frm 50 -->
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/><!-- Frm 81 END of Second Fidget-->
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/><!-- Frm 100 -->
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/><!-- Frm 141 END of Third Fidget-->
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/><!-- Frm 150 -->
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/><!-- Frm 180 END of Fourth Fidget-->
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+
+	<Animation
+		Name="3DGhostFidget4" Type="SLIDE" FilePath="Animations\3DGhost\Fidget\\GhostFidget"
+		OffsetZ="0"
+		Scale="1.0" OffsetY="-55"
+		NumFrames="180" NumAngles="1" Loop="false"
+		ChildAnimation="null"
+		ChainTo="3DGhostFidget1"
+		CancelOnOwnerMove="false"
+		UseAttachedSpriteEffects="false"
+		AddColor="false"
+		PingPongShiftOverDuration="true"
+		SmoothStep="true"
+		StartOffsetZ="0.0"
+		EndOffsetZ="15.0"
+		ShiftSpeedMin="0.2"
+		ShiftSpeedMax="0.4"
+		AngleFromOwner="Ignore"
+
+		>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/><!-- Frm 36 END of First Fidget-->
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/><!-- Frm 50 -->
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/><!-- Frm 81 END of Second Fidget-->
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/><!-- Frm 100 -->
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/><!-- Frm 141 END of Third Fidget-->
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/><!-- Frm 150 -->
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/><!-- Frm 180 END of Fourth Fidget-->
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+
+
+
+
+
+
+
+
+
+
+
+
+	<!-- GHOST ALT -->
+
+
+	<Animation
+		Name="3DGhostAltIdle" Type="SLIDE" FilePath="Animations\3DGhostAlt\Idle\\GhostAltIdle"
+		OffsetZ="0"
+		Scale="1.0" OffsetY="-55"
+		NumFrames="40" NumAngles="32" Loop="true"
+		ChildAnimation="null"
+		ChainTo="null"
+		CancelOnOwnerMove="true"
+		UseAttachedSpriteEffects="false"
+		AddColor="false"
+ 		VideoTexture="NPC_3DGhostAltIdle_Bink"
+		>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/><!-- Frm 40 -->
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+
+
+	<Animation
+		Name="3DGhostAltMove" Type="SLIDE" FilePath="Animations\3DGhostAlt\Move\\GhostAltMove"
+		OffsetZ="0"
+		Scale="1.0" OffsetY="-55"
+		NumFrames="40" NumAngles="32" Loop="true"
+		ChildAnimation="null"
+		ChainTo="null"
+		CancelOnOwnerMove="true"
+		UseAttachedSpriteEffects="false"
+		AddColor="false"
+ 		VideoTexture="NPC_3DGhostAltMove_Bink"
+		>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/><!-- Frm 40 -->
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+
+	<Animation
+		Name="3DGhostAltStart" Type="SLIDE" FilePath="Animations\3DGhostAlt\StartStop\\GhostAltStartStop"
+		OffsetZ="0"
+		Scale="1.0" OffsetY="-55"
+		NumFrames="40" NumAngles="32" Loop="false"
+		ChildAnimation="null"
+		ChainTo="3DGhostAltMove"
+		CancelOnOwnerMove="false"
+		UseAttachedSpriteEffects="false"
+		AddColor="false"
+ 		VideoTexture="NPC_3DGhostAltStartStop_Bink"
+		>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/><!-- Frm 40 -->
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+
+
+	<Animation
+		Name="3DGhostAltStop" Type="SLIDE" FilePath="Animations\3DGhostAlt\StartStop\\GhostAltStartStop"
+		OffsetZ="0"
+		Scale="1.0" OffsetY="-55"
+		NumFrames="40" NumAngles="32" Loop="false"
+		ChildAnimation="null"
+		ChainTo="3DGhostAltIdle"
+		CancelOnOwnerMove="false"
+		UseAttachedSpriteEffects="false"
+		AddColor="false"
+ 		VideoTexture="NPC_3DGhostAltStartStop_Bink"
+		>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/>
+		<Slide DurationFrames="0"/><!-- Frm 40 -->
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+
+
+	<Animation
+		Name="3DGhostAltFidget" Type="BOOK" FilePath="Animations\3DGhostAlt\Fidget\\GhostAltFidget"
+		OffsetZ="0"
+		Scale="1.0" OffsetY="-55"
+		NumFrames="280" NumAngles="8" Loop="false"
+		ChildAnimation="null"
+		ChainTo="3DGhostAltIdle"
+		CancelOnOwnerMove="true"
+		UseAttachedSpriteEffects="false"
+		AddColor="false"
+		PlaySpeed="30"
+ 		VideoTexture="NPC_3DGhostAltFidget_Bink"
+		>
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+
+
+
+	<Animation
+		Name="NPCDusaIdle" Type="BOOK" FilePath="Animations\Dusa\Idle\\DusaIdle"
+		ZWobbleDistance="10"
+		ZWobbleSpeed="8"
+		Scale="1.0" OffsetY="-25"
+		NumFrames="1" NumAngles="32"
+		HoldLastFrame="true"
+		ChildAnimation="null"
+		ChainTo="null"
+		CancelOnOwnerMove="true"
+		>
+		<Material Ambient="0" Diffuse="0" Directionality="0"/>
+	</Animation>
+
+
+
+	<Animation
+		Name="NPCMedusaIdle" Type="SLIDE" FilePath="Animations\MedusaHead\Idle\\MedusaHeadIdle"
+		ZWobbleDistance="30"
+		ZWobbleSpeed="25"
+		Scale="0.4" OffsetY="-80"
+		NumFrames="30" NumAngles="32" Loop="true"
+		ChildAnimation="null"
+		ChainTo="null"
+		CancelOnOwnerMove="true"
+		>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Material Ambient="0" Diffuse="0" Directionality="0"/>
+
+	</Animation>
+
+	<Animation
+		 Name="NPCMedusaIdle_Humming"
+		 InheritFrom="NPCDusaIdle"
+		 Sound="/VO/Dusa_0062"
+		 StopSoundOnFinishFade="0.25"
+		 SoundAllowedAfterFrame="-1"
+		 VisualFx="MusicNotes"
+		 VisualFxOffsetY="20"
+		 VisualFxOffsetX="20"
+		 VisualFxIntervalMax="0.5"
+		 VisualFxIntervalMin="0.6"
+		 />
+
+	<Animation
+		 Name="NPCMedusaEmbarrassed"
+		 InheritFrom="NPCDusaIdle"
+		 ChildAnimation="StatusIconNPCCharmedSpawner"
+		 Sound="/Leftovers/Menu Sounds/EmoteAffection"
+		 Duration="2"
+		 ShakeDistance="2"
+		 ShakeDuration="1"
+		 ShakeFalloffSpeed="100"
+		 ShakeSpeed="200"
+		 />
+
+	<Animation
+		 Name="NPCMedusaHiding"
+		 InheritFrom="NPCDusaIdle"
+		 ChildAnimation="BoneDust"
+		 ChainTo="NPCMedusaHidden"
+		 Sound="/SFX/DusaRattleIntense"
+		 StopSoundOnFinishFade="0.25"
+		 Duration="2.0"
+		 EndOffsetZ="2160"
+		 EaseOut="1.0"
+		 ShakeDistance="2"
+		 ShakeDuration="1"
+		 ShakeFalloffSpeed="100"
+		 ShakeSpeed="200"
+		 Loop="false"
+		 HoldLastFrame="false"
+		 OwnerHasNoCollision="true"
+		 />
+
+	<Animation
+		Name="NPCMedusaHidden"
+		InheritFrom="NPCMedusaHiding"
+		Alpha="0.0"
+		HoldLastFrame="true"
+		OwnerHasNoCollision="true"
+		Sound="null"
+		/>
+
+
+
+
+
+
+
+
+	<Animation
+		Name="Hades_HouseIdle" Type="Book" FilePath="Animations\Hades\HouseIdle\HadesHouseIdle"
+		OffsetZ="0"
+		Scale="1" OffsetY="-100"
+		NumFrames="60" NumAngles="1" Loop="true"
+		ChildAnimation="null"
+		ChainTo="null"
+		CancelOnOwnerMove="false"
+		AngleFromOwner="Ignore"
+		PlaySpeed="30"
+
+		>
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+	</Animation>
+
+
+
+
+	<Animation
+		Name="Cerberus_HouseIdle" Type="Book" FilePath="Animations\Cerberus\HouseIdle\CerberusHouseIdle"
+		OffsetZ="0"
+		Scale="1" OffsetY="-64"
+		NumFrames="60" NumAngles="1" Loop="true"
+		ChildAnimation="null"
+		ChainTo="null"
+		CancelOnOwnerMove="false"
+		AngleFromOwner="Ignore"
+		PlaySpeed="30"
+
+		>
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+	</Animation>
+
+
+
+
+
+
+
+
+
+
+
+</Animations>

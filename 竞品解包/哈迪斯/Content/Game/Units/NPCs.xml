@@ -1,0 +1,278 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Units>
+	<Unit
+		 Name="BaseNPC"
+		 AutoLockable="false"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathSound="/EmptyCue"
+			 HitFx="HitSparkB"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="NPCFemaleThinking"
+			 Grip="99999"
+			 SelectionHeight="240"
+			 SelectionShiftY="-30"
+			 SelectionWidth="180"
+			 SpeechCapable="true"
+			 UseBoundsForSortDrawArea="true"
+			>
+			<Interact
+				 Cooldown="2"
+				 Distance="250"
+				 OffsetY="-50"
+				 />
+			<Point X="0" Y="32" />
+			<Point X="64" Y="0" />
+			<Point X="0" Y="-32" />
+			<Point X="-64" Y="0" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="NPC_3DGhostAlt"
+		 InheritFrom="BaseNPC"
+		 CosmeticRotationSpeed="360.00"
+		 DefaultAngle="270"
+		 DisplayInEditor="true"
+		 MoveGraphic="3DGhostAltMove"
+		 RotationSpeed="216000.00"
+		 Speed="120"
+		 StartGraphic="3DGhostAltStart"
+		 StopGraphic="3DGhostAltStop"
+		>
+		<MoveAI
+			 Name="Pathfind"
+			 LookAheadDistance="512"
+			 SuccessDistance="100"
+			 />
+		<Thing
+			 AttachedAnim="MedusaShadow"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="3DGhostAltIdle"
+			 Grip="1000"
+			 ClearPoints="true" SpeechCapable="false"
+			 Tallness="124"
+			>
+			<Point X="4" Y="5" />
+			<Point X="21" Y="-4" />
+			<Point X="4" Y="-12" />
+			<Point X="-13" Y="-4" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="NPC_Achilles_01"
+		 InheritFrom="BaseNPC"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AttachedAnim="MedusaShadow"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="AchillesIdle"
+			 ClearPoints="true" Tallness="221"
+			>
+			<Point X="-4" Y="8" />
+			<Point X="25" Y="-6" />
+			<Point X="-21" Y="-28" />
+			<Point X="-49" Y="-15" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="NPC_Hypnos_01"
+		 InheritFrom="BaseNPC"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HypnosAwakeLoop"
+			 ClearPoints="true" Tallness="150"
+			>
+			<Point X="9" Y="20" />
+			<Point X="41" Y="3" />
+			<Point X="10" Y="-12" />
+			<Point X="-22" Y="4" />
+			<Using Name="HypnosIdle" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="NPC_Thanatos_01"
+		 InheritFrom="BaseNPC"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AttachedAnim="MedusaShadow"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="ThanatosIdle"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="NPC_Thanatos_Field_01"
+		 InheritFrom="NPC_Thanatos_01"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="NPC_FurySister_01"
+		 InheritFrom="BaseNPC"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AttachedAnim="MedusaShadow"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="FuryIdle"
+			 Grip="5000"
+			 Tallness="175"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="NPC_Nyx_01"
+		 InheritFrom="BaseNPC"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="NyxIdle"
+			 ClearPoints="true" Tallness="149"
+			>
+			<Point X="-2" Y="14" />
+			<Point X="29" Y="-1" />
+			<Point X="-4" Y="-18" />
+			<Point X="-35" Y="-2" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="NPC_Hades_01"
+		 InheritFrom="BaseNPC"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Hades_HouseIdle"
+			 ClearPoints="true">
+			<Interact
+				 Distance="360"
+				 OffsetX="-50"
+				 OffsetY="250"
+				 />
+			<Point X="-23" Y="129" />
+			<Point X="157" Y="33" />
+			<Point X="-5" Y="-43" />
+			<Point X="-197" Y="48" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="NPC_Cerberus_01"
+		 InheritFrom="BaseNPC"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/VO/CerberusGrowlLoop"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Cerberus_HouseIdle"
+			 ClearPoints="true">
+			<Interact
+				 Distance="220"
+				 OffsetX="-200"
+				 OffsetY="100"
+				 />
+			<Offset X="0" Y="-111" />
+			<Point X="195" Y="-81" />
+			<Point X="122" Y="-114" />
+			<Point X="-17" Y="-126" />
+			<Point X="-271" Y="-36" />
+			<Point X="-289" Y="23" />
+			<Point X="-160" Y="78" />
+			<Point X="-48" Y="76" />
+			<Point X="106" Y="7" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="NPC_Skelly_01"
+		 InheritFrom="BaseNPC"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="NPCSkeletonIdle"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="NPC_Dusa_01"
+		 InheritFrom="BaseNPC"
+		 DisplayInEditor="true"
+		 RotationSpeed="800.00"
+		>
+		<Thing
+			 AttachedAnim="MedusaShadow"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="NPCDusaIdle"
+			 OffsetZ="80"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="NPC_Charon_01"
+		 InheritFrom="BaseNPC"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/VO/Charon_0008Loop"
+			 AttachedAnim="MedusaShadow"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="NPCBoatManIdle"
+			 Tallness="193"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="NPC_Orpheus_01"
+		 InheritFrom="BaseNPC"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="OrpheusIdle"
+			 />
+	</Unit>
+
+	<Unit
+		 Name="NPC_NymphGhost_01"
+		 InheritFrom="BaseNPC"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="NPCFemaleCrouched"
+			>
+			<Color Red="0.00" Green="0.80" Blue="0.10" />
+		</Thing>
+	</Unit>
+
+	<Unit
+		 Name="NPC_Sisyphus_01"
+		 InheritFrom="BaseNPC"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="SisyphusIdle"
+			 />
+	</Unit>
+
+</Units>

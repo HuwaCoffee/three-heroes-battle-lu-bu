@@ -1,0 +1,5488 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Animations>
+	<!-- Minos UI Graybox -->
+
+
+	<Animation
+		Name="LockedIconNoKey"
+		Type="Book"
+		FilePath="GUI\LockIcon\LockIcon"
+		NumFrames="10"
+		Material="Unlit"
+		Loop="true"
+		PlaySpeed="30"
+	/>
+
+	<Animation
+		Name="LockedIcon"
+		Type="Constant"
+		FilePath="GUI\Icons\Locked"
+		Material="Unlit"
+		Red="0.6"
+		Green="0.6"
+		Blue="0.6"
+		Scale="0.55"
+	/>
+
+	<Animation
+		Name="LockedKeepsakeIcon"
+		Type="Constant"
+		FilePath="GUI\LockIcon\LockIcon0001"
+		Material="Unlit"
+	/>
+	<Animation
+		Name="LockedIconHasKey"
+		InheritFrom="LockedIconNoKey"
+		FlashMin="0.2"
+		FlashMax="0.6"
+		FlashSpeed="4.0"
+	/>
+
+	<Animation
+		Name="LockedIconRelease"
+		Type="Book"
+		FilePath="GUI\LockIconRelease\LockIconRelease"
+		NumFrames="28"
+		Material="Unlit"
+		Loop="false"
+		PlaySpeed="30"
+		Sound="/SFX/WeaponUnlock"
+	/>
+
+	<Animation
+		Name="LocationPinPath"
+		Type="Constant"
+		FilePath="GUI\BiomeMap\LocationPin"
+		Material="Unlit"
+		VisualFx="LocationPinPathDot"
+		VisualFxDistanceMin="20"
+		VisualFxDistanceMax="21"
+	/>
+
+	<Animation
+		Name="LocationPinPathDot"
+		Type="Constant"
+		FilePath="GUI\BiomeMap\PathDotA"
+		Material="Unlit"
+		AngleFromOwner="Take"
+		GroupName="MapPin"
+		LocationFromOwner="Take"
+	/>
+
+	<Animation
+		 Name="HealthExtra"
+		 FilePath="GUI\Icons\HealthExtra"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 SortMode="Id"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="HealthArmored"
+		 FilePath="GUI\Icons\HealthArmored"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 SortMode="Id"
+		 Material="Unlit"
+		 />
+	<Animation
+		 Name="HealthElite"
+		 FilePath="GUI\Icons\Elite_Badge_01"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 SortMode="Id"
+		 Material="Unlit"
+		 ScaleX="0.5"
+		 ScaleY="0.5"
+		 />
+
+	<Animation
+		 Name="HealthEliteIn"
+		 InheritFrom="HealthElite"
+		 ChainTo="HealthElite"
+		 Duration="1.5"
+		 EndAlpha="1"
+		 StartAlpha="0"
+		 StartScale="2"
+		 EndScale="1"
+	     StartOffsetZ="-50"
+		 EndOffsetZ="0"
+
+		 />
+
+	<Animation
+		 Name="BoonIconAphrodite"
+		 FilePath="GUI\HUD\BoonIconAphrodite"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 SortMode="Id"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="BoonIconAres"
+		 FilePath="GUI\HUD\BoonIconAres"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 SortMode="Id"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="BoonIconArtemis"
+		 FilePath="GUI\HUD\BoonIconArtemis"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 SortMode="Id"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="BoonIconAthena"
+		 FilePath="GUI\HUD\BoonIconAthena"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 SortMode="Id"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="BoonIconDemeter"
+		 FilePath="GUI\HUD\BoonIconDemeter"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 SortMode="Id"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="BoonIconDionysus"
+		 FilePath="GUI\HUD\BoonIconDionysus"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 SortMode="Id"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="BoonIconHades"
+		 FilePath="GUI\HUD\BoonIconHades"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 SortMode="Id"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="BoonIconPoseidon"
+		 FilePath="GUI\HUD\BoonIconPoseidon"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 SortMode="Id"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="BoonIconZeus"
+		 FilePath="GUI\HUD\BoonIconZeus"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 SortMode="Id"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="BoonIconBlessing"
+		 FilePath="GUI\HUD\BoonIconBlessing"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="BoonIconBlessingTemporary"
+		 FilePath="GUI\HUD\BoonIconBlessingTemporary"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="BoonIconDash"
+		 FilePath="GUI\HUD\BoonIconDash"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="BoonIconMelee"
+		 FilePath="GUI\HUD\BoonIconMelee"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="BoonIconOffering"
+		 FilePath="GUI\HUD\BoonIconOffering"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="BoonIconRanged"
+		 FilePath="GUI\HUD\BoonIconRanged"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="BoonIconWrath"
+		 FilePath="GUI\HUD\BoonIconWrath"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="EnemyHealthBar"
+		 FilePath="GUI\HUD\EnemyHealthBar"
+		 Type="Constant"
+		 ColorFromOwner="Ignore"
+		 EndFrame="1"
+		 NumFrames="1"
+		 DieWithOwner="true"
+		 SortMode="Id"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="EnemyHealthBarBoss"
+		 InheritFrom="EnemyHealthBar"
+		 FilePath="GUI\HUD\EnemyHealthBarBoss"
+		 Scale="0.5"
+	 />
+
+	<Animation
+		 Name="HealthBarArmorIcon"
+		 FilePath="GUI\Icons\Status\Invincible"
+		 Type="Constant"
+		 Material="Unlit"
+		 DieWithOwner="true"
+		 SortMode="Id"
+		 ScaleFromOwner="Ignore"
+		 ColorFromOwner="Ignore"
+		 AngleFromOwner="Ignore"
+		 EndFrame="1"
+		 NumFrames="1"
+	 />
+
+	<Animation
+		Name="HealthBarArmorShatter"
+		FilePath="GUI\ItemConsume\ItemConsume"
+		Type="Book"
+		EndFrame="37"
+		NumFrames="37"
+		PlaySpeed="30"
+		 Material="Unlit"
+		 DieWithOwner="true"
+		 SortMode="Id"
+		 ScaleFromOwner="Ignore"
+		 ColorFromOwner="Ignore"
+		 AngleFromOwner="Ignore"
+		LocationFromOwner="Take"
+		LocationZFromOwner="Take"
+        Scale="1.5"
+	/>
+
+	<Animation
+		 Name="AmmoIndicatorIcon"
+		 FilePath="GUI\HUD\AmmoIcon"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 DieWithOwner="true"
+		 SortMode="Id"
+		 ScaleFromOwner="Ignore"
+		 ColorFromOwner="Ignore"
+		 AngleFromOwner="Ignore"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="DashPipEmpty"
+		 FilePath="GUI\HUD\DashPipEmpty"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 OffsetY="9"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="DashPipFilled"
+		 FilePath="GUI\HUD\DashPipFilled"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 OffsetY="9"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		Name="RushFailedSpawner"
+		Type="Constant"
+		FilePath="Dev\blank_invisible"
+		VisualFx="RushFailed"
+		VisualFxIntervalMin="0.001"
+		VisualFxIntervalMax="0.0011"
+		VisualFxCap="1"
+	/>
+
+	<Animation
+		Name="RushFailed"
+		FilePath="GUI\HUD\DashPipFilled"
+		Red="1"
+		Green="0"
+		Blue="0"
+		ScaleX="3.2"
+		StartScaleY="1.5"
+		EndScaleY="0"
+		StartAlpha="1"
+		EndAlpha="0.5"
+		Duration="0.3"
+		OffsetX="12"
+		OffsetY="28"
+		EaseIn="0.9"
+		EaseOut="1.0"
+		GroupName="Combat_UI"
+	/>
+
+	<Animation
+		 Name="DashPipGained"
+		 InheritFrom="DashPipFilled"
+		 StartScaleY="3"
+		 EndScaleY="1"
+		 Duration="0.2"
+		 AddColor="true"
+		 StartRed="1"
+		 EndRed="0"
+		 StartGreen="1"
+		 EndGreen="0"
+		 StartBlue="1"
+		 EndBlue="0"
+		 EaseIn="0.5"
+		 EaseOut="1.0"
+		 />
+
+	<Animation
+		 Name="DashBar"
+		 FilePath="GUI\HUD\DashBar"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 OffsetY="28"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="WrathPipEmpty"
+		 FilePath="GUI\HUD\WrathPipEmpty"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Scale="0.5"
+		 Material="Unlit"
+		 SortMode="Id"
+		OriginX="0"
+		OriginY="2"
+		 />
+
+	<Animation
+		 Name="WrathPipFull"
+		 FilePath="GUI\HUD\WrathPipFull"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Scale="0.5"
+		 Material="Unlit"
+		 SortMode="Id"
+		OriginX="0"
+		OriginY="2"
+		 />
+
+	<Animation
+		 Name="WrathBar"
+		 FilePath="GUI\HUD\WrathBar"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 OffsetX="183"
+		 OffsetY="-19"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="HealthBar"
+		 FilePath="GUI\HUD\HealthBar"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 PlaySpeed="999"
+		 OffsetX="183"
+		 OffsetY="-21"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		Name="HealthBarFlash"
+		Type="Book"
+		FilePath="GUI\HUD\HealthBarFlash\HealthBarFlash"
+		NumFrames="13"
+		Material="Unlit"
+		PlaySpeed="60"
+		GroupName="Overlay"
+		OriginX="0"
+		OriginY="15"
+	/>
+
+	<Animation
+		 Name="BarShadow"
+		 FilePath="GUI\HUD\BarShadow"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 OffsetX="247"
+		 OffsetY="-82"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="HealthBarFill"
+		 FilePath="GUI\HUD\HealthBarFill\HealthBarFill"
+		 Type="Book"
+		 EndFrame="629"
+		 NumFrames="629"
+		 PlaySpeed="999"
+		 OffsetX="189"
+		 OffsetY="-15"
+		 Material="Unlit"
+ 		 AddColor="true"
+		 SortMode="Id"
+		 />
+
+	<Animation
+		 Name="HealthBarFillWhite"
+		 FilePath="GUI\HUD\HealthBarFillTemp\HealthBarFill"
+		 Type="Book"
+		 EndFrame="629"
+		 NumFrames="629"
+		 PlaySpeed="999"
+		 OffsetX="189"
+		 OffsetY="-15"
+		 Material="Unlit"
+		 SortMode="Id"
+		 />
+
+	<Animation
+		Name="HealthBarLowPulseA"
+		Type="Constant"
+		FilePath="GUI\HUD\HealthBarFull"
+		Material="Unlit"
+		Red="1"
+		Green="0"
+		Blue="0"
+		Duration="0.4"
+		StartAlpha="1"
+		EndAlpha="0"
+		EaseIn="0.9"
+		EaseOut="1.0"
+		OffsetX="189"
+		OffsetY="-15"
+	/>
+
+	<Animation
+		Name="HealthBarLowPulseB"
+		InheritFrom="HealthBarLowPulseA"
+		Duration="0.5"
+		StartAlpha="0.5"
+		ChainTo="null"
+	/>
+
+	<Animation
+		 Name="EnemyHealthBarFill"
+		 FilePath="GUI\HUD\EnemyHealthBarFill\EnemyHealthBarFill"
+		 Type="Book"
+		 EndFrame="97"
+		 NumFrames="97"
+		 PlaySpeed="999"
+		 DieWithOwner="true"
+		 SortMode="Id"
+		 Material="Unlit"
+		 />
+
+
+	<Animation
+		 Name="EnemyHealthBarFillBoss"
+		 InheritFrom="EnemyHealthBarFill"
+		 FilePath="GUI\HUD\EnemyHealthBarFillBoss\EnemyHealthBarFillBoss"
+		 />
+
+	<Animation
+		 Name="MythmakerBoxDefault"
+		 FilePath="GUI\Shell\Box_Pause"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="ShopBackground"
+		 FilePath="GUI\Screens\ShopBackground"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Material="Unlit"
+		 ScaleFromOwner="Ignore"
+		 Alpha="1"
+		 Scale="1.0"
+		 OffsetY="25"
+		 />
+
+
+	<Animation
+		 Name="ShopItemGeneric"
+		 FilePath="GUI\Screens\ShopItemGeneric"
+		 Type="Constant"
+		 Material="Unlit"
+		 ScaleFromOwner="Ignore"
+		 Alpha="1"
+		 />
+
+	<Animation
+		 Name="ShopItemSoldOut"
+		 InheritFrom="ShopItemGeneric"
+		 FilePath="GUI\Screens\ShopItemSoldOut"
+		 />
+
+	<Animation
+		 Name="ShopItemGenericWithFrame"
+		 InheritFrom="ShopItemGeneric"
+		 ChildAnimation="ShopItemFrame"
+		 />
+
+	<Animation
+		 Name="ShopItemFrame"
+		 FilePath="GUI\Screens\ShopHighlight"
+		 Type="Constant"
+		 Material="Unlit"
+		 ScaleFromOwner="Ignore"
+		 Alpha="1"
+		 StartScale="1.05"
+		 EndScale="1"
+		 HoldLastFrame="true"
+		 Duration="0.2"
+		 EaseOut="1.0"
+		 EaseIn="0.9"
+		 Sound="/Leftovers/SFX/GeneralWhooshReverse"
+		 />
+
+	<Animation
+		 Name="InfoPanelLargeIn"
+		 FilePath="GUI\Graybox\Box_Infopanel"
+		 Type="Constant"
+		 Sound="/Leftovers/Menu Sounds/InfoPanelInURSA"
+		 EndAlpha="1"
+		 Duration="0.2"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 StartScale="0.9"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="InfoPanelSmallIn"
+		 InheritFrom="InfoPanelLargeIn"
+		 />
+
+	<Animation
+		 Name="InfoPanelLargeOut"
+		 InheritFrom="InfoPanelLargeIn"
+		 Sound="/Leftovers/Menu Sounds/InfoPanelOutURSA"
+		 EndAlpha="0"
+		 StartAlpha="1"
+		 HoldLastFrame="false"
+		 EndScale="0.9"
+		 StartScale="1"
+		 />
+
+	<Animation
+		 Name="InfoPanelSmallOut"
+		 InheritFrom="InfoPanelLargeOut"
+		 />
+
+	<Animation
+		 Name="SpeechBubbleIn"
+		 FilePath="GUI\Graybox\speechbubble_01"
+		 Type="Constant"
+		 EndAlpha="1"
+		 Duration="0.2"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 EndScale="4"
+		 StartScale="3.9"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="SpeechBubbleOut"
+		 InheritFrom="SpeechBubbleIn"
+		 EndAlpha="0"
+		 StartAlpha="1"
+		 EndScale="3.9"
+		 StartScale="4"
+		 />
+
+	<Animation
+		 Name="CancelButtonFlash"
+		 FilePath="GUI\ExitButton"
+		 Type="Constant"
+		 AddColor="true"
+		 EndBlue="0.0001"
+		 EndGreen="0.1"
+		 EndRed="0.25"
+		 EndFrame="1"
+		 NumFrames="1"
+		 PingPong="true"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="CancelButtonFlashHover"
+		 InheritFrom="CancelButtonFlash"
+		 FilePath="GUI\ExitButtonHighlight"
+		 />
+
+	<Animation
+		 Name="TrashButtonFlash"
+		 InheritFrom="CancelButtonFlash"
+		 FilePath="GUI\TrashButton"
+		 />
+
+	<Animation
+		 Name="TrashButtonFlashHover"
+		 InheritFrom="TrashButtonFlash"
+		 FilePath="GUI\TrashButtonHilight"
+		 />
+
+	<Animation
+		 Name="StatusIconFlash"
+		 FilePath="GUI\Icons\StatusIconFlash\StatusIconFlash"
+		 Type="Book"
+		 AddColor="true"
+		 EndFrame="15"
+		 NumFrames="15"
+		 PlaySpeed="120"
+		 Material="Unlit"
+		AngleFromOwner="Ignore"
+		>
+		<Color Red="1.00" Green="1.00" Blue="0.00" />
+	</Animation>
+
+	<Animation
+		 Name="StatusIconBase"
+		 ChildAnimation="StatusIconFlash"
+		 FilePath="GUI\Icons\Status\Blind"
+		 Type="Constant"
+		 Duration="999"
+		 EaseOut="1"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Material="Unlit"
+		 ScaleFromOwner="Ignore"
+		 ColorFromOwner="Ignore"
+		 AngleFromOwner="Ignore"
+		 UseAttachedFlasher="false"
+		 DieWithOwner="true"
+		 OffsetZ="190"
+		 />
+
+	<Animation
+		 Name="StatusIconBlind"
+		 InheritFrom="StatusIconBase"
+		 />
+
+	<Animation
+		 Name="StatusIconCharmed"
+		 InheritFrom="StatusIconBase"
+		 FilePath="GUI\Icons\Status\Charmed"
+		 />
+
+	<Animation
+		Name="StatusIconNPCCharmedSpawner"
+		Type="Constant"
+		FilePath="Dev\blank_invisible"
+		VisualFx="StatusIconNPCCharmed"
+		VisualFxIntervalMax="0.4"
+		VisualFxIntervalMin="0.2"
+		Duration="1.8"
+		 />
+
+	<Animation
+		 Name="StatusIconNPCCharmed"
+		 InheritFrom="StatusIconCharmed"
+		 ChildAnimation="null"
+		 GroupName="Overlay"
+		 ColorFromOwner="Ignore"
+		 StartAlpha="1"
+		 Duration="1"
+		 EndAlpha="0"
+		 RandomDurationMin="1.8"
+		 RandomDurationMax="2.1"
+		 OffsetZ="100"
+		 RandomOffsetY="30"
+		 StartOffsetZ="30"
+		 EndOffsetZ="100"
+		 RandomOffsetX="75"
+		 EaseIn="1.0"
+		 ScaleMin="0.3"
+		 ScaleMax="0.6"
+		 ScaleFromOwner="Ignore"
+		 />
+
+	<Animation
+		 Name="StatusIconNPCRescued"
+		 InheritFrom="StatusIconNPCCharmed"
+		 />
+
+	<Animation
+		 Name="StatusIconEnraged"
+		 InheritFrom="StatusIconBase"
+		 FilePath="GUI\Icons\Status\Enraged"
+		 />
+
+    <Animation
+         Name="StatusIconEnragedCombat"
+         InheritFrom="StatusIconBase"
+         FilePath="GUI\Icons\Status\Enraged"
+         Scale="0.5"
+         OffsetZ="170"
+         PingPong="true"
+         RandomDurationMin="0"
+		 RandomDurationMax="0"
+         Duration="0.5"
+         Loop="true"
+
+         StartScale="0.7"
+		 EndScale="1.0"
+		 StartAlpha="0.7"
+		 EndAlpha="1.0"
+		 />
+
+
+    <Animation
+		 Name="StatusIconFrozen"
+		 InheritFrom="StatusIconBase"
+		 FilePath="GUI\Icons\Status\Frozen"
+		 Alpha="1.0"
+		 />
+
+	<Animation
+		 Name="StatusIconFrozen_Alt"
+		 InheritFrom="StatusIconFrozen"
+		 ColorFromOwner="Ignore"
+		 OffsetY="-10"
+		 Scale="0.75"
+		 LocationFromOwner="Take"
+		 ScaleFromOwner="Ignore"
+		 />
+
+	<Animation
+		 Name="StatusIconInfected"
+		 InheritFrom="StatusIconBase"
+		 FilePath="GUI\Icons\Status\Infected"
+		 />
+
+	<Animation
+		 Name="StatusIconDelayedDamage"
+		 InheritFrom="StatusIconBase"
+		 FilePath="GUI\Icons\Status\DelayedDamage"
+		 />
+
+	<Animation
+		 Name="StatusIconInvincible"
+		 InheritFrom="StatusIconBase"
+		 FilePath="GUI\Icons\Status\Invincible"
+		 />
+
+	<Animation
+		 Name="StatusIconShielded"
+		 InheritFrom="StatusIconInvincible"
+		 ColorFromOwner="Ignore"
+		 OffsetY="-260"
+		 Scale="0.75"
+		 ScaleFromOwner="Ignore"
+		 />
+
+	<Animation
+		 Name="StatusIconPolymorphed"
+		 InheritFrom="StatusIconBase"
+		 FilePath="GUI\Icons\Status\Polymorphed"
+		 />
+
+	<Animation
+		 Name="StatusIconSilenced"
+		 InheritFrom="StatusIconBase"
+		 FilePath="GUI\Icons\Status\Silenced"
+		 />
+
+	<Animation
+		 Name="StatusIconSpeaking"
+		 InheritFrom="StatusIconBase"
+		 ChildAnimation="null"
+		 FilePath="GUI\Icons\Status\Speaking"
+		 GroupName="Combat_UI"
+		 ColorFromOwner="Ignore"
+		 StartAlpha="0"
+		 EndAlpha="1"
+		 Duration="0.25"
+		 FlipHorizontal="true"
+		 OffsetX="-35"
+		 Scale="0.8"
+		 ScaleFromOwner="Ignore"
+		 HoldLastFrame="true"
+		 />
+
+	<Animation
+		 Name="StatusIconSpeaking_End"
+		 InheritFrom="StatusIconSpeaking"
+		 StartAlpha="1"
+		 EndAlpha="0"
+		 Duration="0.25"
+		 HoldLastFrame="false"
+		 />
+
+	<Animation
+		 Name="StatusIconEmoteBase"
+		 InheritFrom="StatusIconBase"
+		 ChildAnimation="null"
+		 StartAlpha="0"
+		 EndAlpha="1"
+		 Duration="0.25"
+		 ScaleFromOwner="Ignore"
+		 HoldLastFrame="true"
+		 FilePath="GUI\Icons\GhostEmote\Disgruntled"
+		 />
+
+	<Animation
+		 Name="StatusIconEmote_EndBase"
+		 InheritFrom="StatusIconEmoteBase"
+		 StartAlpha="1"
+		 EndAlpha="0"
+		 Duration="0.25"
+		 HoldLastFrame="false"
+		 />
+
+	<Animation
+		 Name="StatusIconDisgruntled"
+		 InheritFrom="StatusIconEmoteBase"
+		 FilePath="GUI\Icons\GhostEmote\Disgruntled"
+		 />
+
+	<Animation
+		 Name="StatusIconDisgruntled_End"
+		 InheritFrom="StatusIconEmote_EndBase"
+		 FilePath="GUI\Icons\GhostEmote\Disgruntled"
+		 />
+	<Animation
+		 Name="StatusIconEmbarassed"
+		 InheritFrom="StatusIconEmoteBase"
+		 FilePath="GUI\Icons\GhostEmote\Embarassed"
+		 />
+
+	<Animation
+		 Name="StatusIconEmbarassed_End"
+		 InheritFrom="StatusIconEmote_EndBase"
+		 FilePath="GUI\Icons\GhostEmote\Embarassed"
+		 />
+	<Animation
+		 Name="StatusIconEyeRoll"
+		 InheritFrom="StatusIconEmoteBase"
+		 FilePath="GUI\Icons\GhostEmote\EyeRoll"
+		 />
+
+	<Animation
+		 Name="StatusIconEyeRoll_End"
+		 InheritFrom="StatusIconEmote_EndBase"
+		 FilePath="GUI\Icons\GhostEmote\EyeRoll"
+		 />
+
+	<Animation
+		 Name="StatusIconFear"
+		 InheritFrom="StatusIconEmoteBase"
+		 FilePath="GUI\Icons\GhostEmote\Fear"
+		 />
+
+	<Animation
+		 Name="StatusIconFear_End"
+		 InheritFrom="StatusIconEmote_EndBase"
+		 FilePath="GUI\Icons\GhostEmote\Fear"
+		 />
+
+	<Animation
+		 Name="StatusIconGrief"
+		 InheritFrom="StatusIconEmoteBase"
+		 FilePath="GUI\Icons\GhostEmote\Grief"
+		 />
+
+	<Animation
+		 Name="StatusIconGrief_End"
+		 InheritFrom="StatusIconEmote_EndBase"
+		 FilePath="GUI\Icons\GhostEmote\Grief"
+		 />
+
+	<Animation
+		 Name="StatusIconOhBoy"
+		 InheritFrom="StatusIconEmoteBase"
+		 FilePath="GUI\Icons\GhostEmote\OhBoy"
+		 />
+
+
+	<Animation
+		 Name="StatusIconOhBoy_End"
+		 InheritFrom="StatusIconEmote_EndBase"
+		 FilePath="GUI\Icons\GhostEmote\OhBoy"
+		 />
+
+	<Animation
+		 Name="StatusIconSmile"
+		 InheritFrom="StatusIconEmoteBase"
+		 FilePath="GUI\Icons\GhostEmote\Smile"
+		 />
+
+	<Animation
+		 Name="StatusIconSmile_End"
+		 InheritFrom="StatusIconEmote_EndBase"
+		 FilePath="GUI\Icons\GhostEmote\Smile"
+		 />
+
+	<Animation
+		 Name="StatusIconWantsToTalk"
+		 InheritFrom="StatusIconBase"
+		 ChildAnimation="null"
+		 FilePath="GUI\Icons\Status\WantsToTalk"
+		 GroupName="Combat_UI"
+		 ColorFromOwner="Ignore"
+		 PingPongColor="true"
+		 Loop="true"
+		 RandomDurationMax="2"
+		 RandomDurationMin="2.5"
+		 OffsetZ="200"
+		 PingPongScale="true"
+		 ScaleFromOwner="Ignore"
+		 StartScale="0.48"
+		 EndScale="0.5"
+		 StartOffsetY="0"
+		 EndOffsetY="-4"
+		 PingPongShiftOverDuration="true"
+		 EaseIn="0"
+		 EaseOut="1"
+
+		 />
+
+	<Animation
+		 Name="StatusIconSleeping"
+		 InheritFrom="StatusIconBase"
+		 FilePath="GUI\Icons\Status\Sleeping"
+		 />
+
+	<Animation
+		 Name="StatusSleeping"
+		 InheritFrom="Blank"
+		 FilePath="Dev\blank_invisible"
+		 ColorFromOwner="Ignore"
+		 AngleFromOwner="Ignore"
+		 VisualFx="SleepingZs"
+		 VisualFxIntervalMax="0.5"
+		 VisualFxIntervalMin="0.6"
+		 />
+
+	<Animation
+		 Name="SleepingZs"
+		 InheritFrom="Blank"
+ 		 OffsetZ="130"
+		 FilePath="GUI\Icons\Status\Sleeping"
+		 Loop="false"
+		 Duration="2.35"
+		 OffsetX="15"
+		 RandomOffsetX="10"
+		 RandomOffsetY="10"
+		 EndOffsetX="100"
+		 EndOffsetY="-100"
+		 StartScale="0.2"
+		 EndScale="1.0"
+		 StartAlpha="1.0"
+		 EndAlpha="0.0"
+		 EaseOut="1.0"
+		 Material="Unlit"
+		 ColorFromOwner="Ignore"
+		 AngleFromOwner="Ignore"
+		 UseAttachedSpriteEffects="false"
+		 SortMode="Isometric"
+		 />
+
+	<Animation
+		 Name="StatusAwakened"
+		 InheritFrom="StatusIconBase"
+		 ChildAnimation="null"
+		 FilePath="GUI\Icons\Status\Sleeping"
+		 Duration="1.3"
+		 StartScale="0.5"
+		 EndScale="1.25"
+		 StartAlpha="1.0"
+		 EndAlpha="0.0"
+		 EaseOut="1.0"
+		 ShakeDistance="3"
+		 ShakeDuration="0.4"
+		 ShakeFalloffSpeed="500"
+		 ShakeSpeed="80"
+		 EndOffsetZ="50"
+		 Sound="/SFX/QuickSnap"
+		 />
+
+	<Animation
+		 Name="StatusSinging"
+		 InheritFrom="Blank"
+		 FilePath="Dev\blank_invisible"
+		 VisualFx="MusicNotes"
+		 VisualFxIntervalMax="0.5"
+		 VisualFxIntervalMin="0.6"
+		 ColorFromOwner="Ignore"
+		 AngleFromOwner="Ignore"
+		 LocationFromOwner="Ignore"
+		 EaseOut="1.0"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		Name="MusicNotes"
+		Type="Random"
+		ColorFromOwner="Ignore"
+		AngleFromOwner="Ignore"
+		>
+		<Random Name="MusicNote01" />
+		<Random Name="MusicNote02" />
+		<Random Name="MusicNote03" />
+	</Animation>
+
+	<Animation
+		 Name="MusicNote01"
+		 InheritFrom="Blank"
+ 		 OffsetZ="100"
+		 FilePath="GUI\Icons\Status\Singing_Half"
+		 Loop="false"
+		 RandomDurationMin="1.3"
+		 RandomDurationMax="1.6"
+		 RandomOffsetX="10"
+		 RandomOffsetY="10"
+		 EndOffsetX="100"
+		 StartOffsetZ="0"
+		 EndOffsetZ="100"
+		 StartScale="0.2"
+		 EndScale="1.0"
+		 StartAlpha="1.0"
+		 EndAlpha="0.0"
+		 ColorFromOwner="Ignore"
+		 AngleFromOwner="Ignore"
+		 LocationFromOwner="Ignore"
+		 SortMode="Isometric"
+		 UseAttachedSpriteEffects="false"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="MusicNote02"
+		 InheritFrom="MusicNote01"
+		 FilePath="GUI\Icons\Status\Singing_Quarter"
+		 />
+
+	<Animation
+		 Name="MusicNote03"
+		 InheritFrom="MusicNote01"
+		 FilePath="GUI\Icons\Status\Singing_Eighth"
+		 />
+
+	<Animation
+		 Name="StatusIconSlowed"
+		 InheritFrom="StatusIconBase"
+		 FilePath="GUI\Icons\Status\Slowed"
+		 />
+
+	<Animation
+		 Name="StatusIconStealth"
+		 InheritFrom="StatusIconBase"
+		 FilePath="GUI\Icons\Status\Stealth"
+		 />
+
+	<Animation
+		 Name="StatusIconStunned"
+		 InheritFrom="StatusIconBase"
+		 FilePath="GUI\Icons\Status\Stunned"
+		 />
+
+    <Animation
+         Name="StatusIconStunnedCombat"
+         InheritFrom="StatusIconBase"
+         FilePath="GUI\Icons\Status\Stunned"
+         Scale="0.5"
+         OffsetZ="260"
+         PingPong="true"
+         RandomDurationMin="0"
+		 RandomDurationMax="0"
+         Duration="0.5"
+         Loop="true"
+
+         StartScale="0.7"
+		 EndScale="1.0"
+		 StartAlpha="0.7"
+		 EndAlpha="1.0"
+		 />
+
+	<Animation
+		 Name="StatusIconPlayerStunned"
+		 InheritFrom="StatusIconBase"
+		 FilePath="GUI\Icons\Status\Stunned"
+		 />
+
+	<Animation
+		 Name="StatusIconBlooded"
+		 InheritFrom="StatusIconBase"
+		 FilePath="GUI\Icons\Status\Blooded"
+		 />
+
+	<Animation
+		 Name="StatusIconPlayerPoisoned"
+		 InheritFrom="StatusIconBase"
+		 FilePath="GUI\Icons\Status\Stunned"
+		 GroupName="Overlay"
+		 />
+
+	<Animation
+		 Name="StatusIconTrapSprung"
+		 InheritFrom="StatusIconBase"
+		 FilePath="GUI\Icons\Status\TrapSprung"
+		 OffsetZ="150"
+		 Duration="1.25"
+		 />
+
+	<Animation
+		 Name="StatusIconExclamation"
+		 InheritFrom="StatusIconBase"
+		 FilePath="GUI\Icons\Status\TrapSprung"
+		 />
+
+	<Animation
+		 Name="StatusIconVulnerable"
+		 InheritFrom="StatusIconBase"
+		 FilePath="GUI\Icons\Status\Vulnerable"
+		 />
+
+    <Animation
+          Name="StatusIconVulnerableCombat"
+          InheritFrom="StatusIconBase"
+          FilePath="GUI\Icons\Status\Vulnerable"
+          Scale="0.5"
+          OffsetZ="170"
+          PingPong="true"
+          RandomDurationMin="0"
+          RandomDurationMax="0"
+          Duration="0.5"
+          Loop="true"
+
+          StartScale="0.7"
+          EndScale="1.0"
+          StartAlpha="0.7"
+          EndAlpha="1.0"
+		 />
+
+
+    <Animation
+           Name="StatusIconVulnerableArmorShatter"
+           InheritFrom="StatusIconBase"
+           FilePath="GUI\Icons\Status\Vulnerable"
+           Scale="0.45"
+           OffsetZ="0"
+           PingPong="true"
+           RandomDurationMin="0"
+           RandomDurationMax="0"
+           Duration="0.8"
+           Loop="false"
+           StartScale="0.7"
+           EndScale="1.0"
+           StartAlpha="0.7"
+           EndAlpha="1.0"
+           GroupName="Combat_UI_World"
+		 />
+
+    <Animation
+		 Name="UpgradeIconBase"
+		 ChildAnimation="StatusIconFlash"
+		 FilePath="GUI\Icons\Status\Blind"
+		 Type="Constant"
+		 Duration="999"
+		 EaseOut="1"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Material="Unlit"
+		 ScaleFromOwner="Ignore"
+		 ColorFromOwner="Ignore"
+		 />
+
+	<Animation
+		 Name="CurrencyIcon"
+		 FilePath="GUI\Icons\Currency"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="CurrencyIconBounce"
+		 ChildAnimation="StatusIconFlash"
+		 FilePath="GUI\Icons\Currency"
+		 Type="Constant"
+		 VisualFx="SpeedFrontMoney"
+		 Duration="999"
+		 EaseOut="1"
+		 EndFrame="1"
+		 NumFrames="1"
+		 EndOffsetY="-10"
+		 Material="Unlit"
+		 VisualFxIntervalMax="0.2"
+		 VisualFxIntervalMin="0.1"
+		 />
+
+	<Animation
+		 Name="FavorIcon"
+		 FilePath="GUI\Icons\Favor"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="MetaPointIcon"
+		 FilePath="GUI\Icons\Darkness"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="MetaPointIconSmall"
+		 FilePath="GUI\Icons\Darkness_Small"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="LifeIcon"
+		 FilePath="GUI\Icons\Life"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="AmmoIcon"
+		 FilePath="GUI\Icons\Ammo"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="AlertIcon"
+		 FilePath="GUI\Icons\Status\WantsToTalk"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 ScaleFromOwner="Ignore"
+		 />
+
+	<Animation
+		 Name="AwareIcon"
+		 FilePath="GUI\Icons\Status\Aware"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 ScaleFromOwner="Ignore"
+		 />
+
+	<Animation
+		 Name="LifeIconBounce"
+		 ChildAnimation="StatusIconFlash"
+		 FilePath="GUI\Icons\Life"
+		 Type="Constant"
+		 Duration="99999"
+		 EaseOut="1"
+		 EndFrame="1"
+		 NumFrames="1"
+		 EndOffsetY="-10"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="ManaIcon"
+		 FilePath="GUI\Icons\Mana"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="GiftIcon"
+		 FilePath="GUI\Icons\Gift"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="LockKeyIcon"
+		 FilePath="GUI\Icons\LockKey"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+
+	<Animation
+		 Name="LockKeyIconHighlight"
+		 FilePath="GUI\Icons\LockKeyStroke"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="LockKeyDrop"
+		 FilePath="Tilesets\Gameplay\Gameplay_Key_01"
+		 Type="Constant"
+		 Scale="0.75"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 ZWobbleDistance="15"
+		 ZWobbleSpeed="15"
+ 		 CreateAnimation="PickupFlare"
+		 VisualFx="LockKeySparkleOutward"
+		 VisualFxIntervalMax="0.2"
+		 VisualFxIntervalMin="0.3"
+		 />
+
+	<Animation
+		 Name="StackUpgrade"
+		 FilePath="Tilesets\Gameplay\Gameplay_StackUpgrade_01"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Scale="0.75"
+		 Material="Unlit"
+		 ZWobbleDistance="15"
+		 ZWobbleSpeed="15"
+		 CreateAnimation="PickupFlare"
+		 VisualFx="StackUpgradeSparkleOutward"
+		 VisualFxIntervalMax="0.1"
+		 VisualFxIntervalMin="0.2"
+		 />
+
+	<Animation
+		 Name="WeaponUpgrade"
+		 FilePath="Tilesets\Gameplay\Gameplay_Hammer_01"
+		 Type="Constant"
+		 Scale="0.75"
+		 Material="Unlit"
+		 PingPongShiftOverDuration="true"
+		 StartOffsetY="0"
+		 EndOffsetY="-8"
+		 EaseIn="0"
+		 EaseOut="1"
+		 ChildAnimation="BoonOrbFrontFlareHammer"
+		 VisualFx="WeaponUpgradeSparkleOutward"
+		 VisualFxIntervalMax="0.1"
+		 VisualFxIntervalMin="0.2"
+		 Duration="1.333"
+		 Loop="true"
+		 />
+
+	<Animation
+		 Name="ContractIcon"
+		 FilePath="GUI\Icons\Contract"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="SuperIcon"
+		 FilePath="GUI\Icons\Super"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="BossIcon"
+		 FilePath="GUI\Icons\Boss"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="BossIcon_Alt"
+		 FilePath="GUI\Icons\Boss_Alt"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="SuperIconPulse"
+		 InheritFrom="SuperIcon"
+		 ChainTo="SuperIcon"
+		 Duration="0.25"
+		 EndScale="1.15"
+		 PingPongScale="true"
+		 ShakeDistance="3"
+		 ShakeDuration="0.25"
+		 ShakeFalloffSpeed="500"
+		 ShakeSpeed="50"
+		 />
+
+	<Animation
+		 Name="SuperIconPulseBig"
+		 InheritFrom="SuperIcon"
+		 ChainTo="SuperIcon"
+		 Duration="0.4"
+		 StartScale="1.5"
+		 PingPongShiftOverDuration="true"
+		 ShakeDistance="3"
+		 ShakeDuration="0.4"
+		 ShakeFalloffSpeed="500"
+		 ShakeSpeed="80"
+		 />
+
+	<Animation
+		 Name="BaseHeartIcon"
+		 FilePath="GUI\Icons\Mana"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 SortMode="Id"
+		 />
+
+	<Animation
+		Name="EmptyHeartIcon"
+		InheritFrom="BaseHeartIcon"
+		FilePath="GUI\Screens\Codex\empty_heart_icon"
+		/>
+	<Animation
+		Name="EmptyHeartWithGiftIcon"
+		InheritFrom="BaseHeartIcon"
+		FilePath="GUI\Screens\Codex\empty_heart_icon_with_gift"
+		/>
+	<Animation
+		Name="FilledHeartIcon"
+		InheritFrom="BaseHeartIcon"
+		FilePath="GUI\Screens\Codex\filled_heart_icon"
+		/>
+
+	<Animation
+		Name="FilledHeartWithGiftIcon"
+		InheritFrom="BaseHeartIcon"
+		FilePath="GUI\Screens\Codex\filled_heart_icon_with_gift"
+		/>
+	<Animation
+		Name="LockedHeartIcon"
+		InheritFrom="BaseHeartIcon"
+		FilePath="GUI\Screens\Codex\locked_heart_icon"
+		/>
+
+	<Animation
+		 Name="Vignette"
+		 FilePath="Fx\Vignette\VignetteBlack"
+		 Type="Constant"
+		 Material="Unlit"
+		 Alpha="0.7"
+		 Duration="1"
+		 Loop="true"
+		 />
+
+	<Animation
+		 Name="VignetteOverlay"
+		 FilePath="Fx\Vignette\VignetteOverlay"
+		 Type="Constant"
+		 Material="Unlit"
+		 Alpha="1.0"
+		 Duration="1"
+		 Loop="true"
+		 AddColor="false"
+		 />
+
+	<Animation
+		 Name="VignetteTintable"
+		 FilePath="Fx\Vignette\VignetteTintable"
+		 Type="Constant"
+		 HoldLastFrame="true"
+		 Material="Unlit"
+		 />
+
+	<!-- Graybox UI -->
+
+	<Animation
+		 Name="SmallLabel_Default"
+		 FilePath="GUI\Graybox\SmallLabel"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="SmallLabel_Highlight"
+		 FilePath="GUI\Graybox\SmallLabelHighlightA"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="Button_Default"
+		 FilePath="GUI\Shell\button"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="Button_Disabled"
+		 FilePath="GUI\Shell\button"
+		 Type="Constant"
+		 EndFrame="1"
+		 Alpha="0.2"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="Button_Highlight"
+		 FilePath="GUI\Shell\button_highlight"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 StartScale="1"
+		 EndScale="1.05"
+		 Duration="0.1"
+		 AddColor="true"
+		 Red="0.3"
+		 Green="0.3"
+		 Blue="0.3"
+		 OffsetY="-3"
+		 />
+
+	<Animation
+		 Name="Button_HighlightOn"
+		 FilePath="GUI\Shell\button_highlight"
+		 Type="Constant"
+		 HoldLastFrame="true"
+		 />
+
+	<Animation
+		 Name="Button_HighlightOff"
+		 FilePath="GUI\Shell\button"
+		 Type="Constant"
+		 />
+
+	<Animation
+		 Name="Button_Press"
+		 FilePath="GUI\Shell\button_press"
+		 Type="Constant"
+		 Duration="0.2"
+		 ChainTo="Button_HighlightOn"
+		 />
+
+	<Animation
+		Name="DialogueContinueArrow"
+		Type="Constant"
+		FilePath="GUI\Screens\DialogueContinueArrow"
+		Material="Unlit"
+		StartOffsetY="0"
+		EndOffsetY="6"
+		Duration="1"
+		PingPongShiftOverDuration="true"
+		EaseIn="0.9"
+		EaseOut="1.0"
+		Loop="true"
+		Scale="1.0"
+	/>
+
+	<Animation
+		Name="DialogueContinueArrowIn"
+		InheritFrom="DialogueContinueArrow"
+		Loop="false"
+		StartAlpha="0"
+		EndAlpha="1"
+		ChainTo="DialogueContinueArrow"
+	/>
+
+	<Animation
+		Name="DialogueChoiceHighlight"
+		InheritFrom="Button_Highlight"
+		EndScale="1.01"
+		Red="0"
+		Green="0"
+		Blue="0"
+		OffsetY="-6"
+		OffsetX="375"
+		Sound="/SFX/Menu Sounds/GeneralWhooshMENU"
+		FilePath="GUI\Screens\DialogueChoiceHighlight"
+	/>
+
+	<Animation
+		 Name="Button_Close"
+		 FilePath="GUI\ExitButton"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="Button_CloseHighlight"
+		 FilePath="GUI\ExitButtonHighlight"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="Arrow_Right"
+		 FilePath="GUI\Graybox\Arrow_Right"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="Arrow_RightHighlight"
+		 FilePath="GUI\Graybox\Arrow_Right_Highlight"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="Arrow_Left"
+		 FilePath="GUI\Graybox\Arrow_Left"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="Arrow_LeftHighlight"
+		 FilePath="GUI\Graybox\Arrow_Left_Highlight"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="LevelUpArrowRight"
+		 FilePath="GUI\Screens\LevelUpArrowRight"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 SortMode="Id"
+		 />
+
+	<Animation
+		 Name="LevelUpArrowRightHighlight"
+		 FilePath="GUI\Screens\LevelUpArrowRightHighlight"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 SortMode="Id"
+		 />
+
+	<Animation
+		 Name="LevelUpArrowRightDisabled"
+		 FilePath="GUI\Screens\LevelUpArrowRightDisabled"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 SortMode="Id"
+		 />
+
+	<Animation
+		 Name="LevelUpArrowRightHighlightDisabled"
+		 FilePath="GUI\Screens\LevelUpArrowRightHighlightDisabled"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 SortMode="Id"
+		 />
+
+	<Animation
+		 Name="LevelUpArrowLeft"
+		 FilePath="GUI\Screens\LevelUpArrowLeft"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 SortMode="Id"
+		 />
+
+	<Animation
+		 Name="LevelUpArrowLeftHighlight"
+		 FilePath="GUI\Screens\LevelUpArrowLeftHighlight"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 SortMode="Id"
+		 />
+
+	<Animation
+		 Name="LevelUpArrowLeftDisabled"
+		 FilePath="GUI\Screens\LevelUpArrowLeftDisabled"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 SortMode="Id"
+		 />
+
+	<Animation
+		 Name="LevelUpArrowLeftHighlightDisabled"
+		 FilePath="GUI\Screens\LevelUpArrowLeftHighlightDisabled"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 SortMode="Id"
+		 />
+
+	<Animation
+		 Name="LevelUpStatHighlight"
+		 FilePath="GUI\Screens\LevelUpStatHighlight"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="RadioButton_Unselected"
+		 FilePath="GUI\Graybox\RadioButton_Unselected"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="RadioButton_Selected"
+		 FilePath="GUI\Graybox\RadioButton_Selected"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="PortraitRespawnFill"
+		 FilePath="GUI\Graybox\RespawnFillFrame\RespawnFillFrame"
+		 Type="Book"
+		 EndFrame="100"
+		 NumFrames="100"
+		 PlaySpeed="200"
+		 Material="Unlit"
+		 />
+
+
+    <Animation
+         Name="PortraitRespawnFillSpear2"
+         FilePath="GUI\Graybox\RespawnFillFrame\RespawnFillFrame"
+         Type="Book"
+         EndFrame="100"
+         NumFrames="100"
+         PlaySpeed="333"
+         Material="Unlit"
+		 />
+
+    <Animation
+         Name="PortraitRespawnFillSpear3"
+         FilePath="GUI\Graybox\RespawnFillFrame\RespawnFillFrame"
+         Type="Book"
+         EndFrame="100"
+         NumFrames="100"
+         PlaySpeed="133"
+         Material="Unlit"
+		 />
+
+	<Animation
+         Name="PortraitRespawnFillSpear2Fast"
+         FilePath="GUI\Graybox\RespawnFillFrame\RespawnFillFrame"
+         Type="Book"
+         EndFrame="100"
+         NumFrames="100"
+         PlaySpeed="666"
+         Material="Unlit"
+		 />
+
+	<Animation
+		 Name="PortraitRespawnFillSpear3Fast"
+		 FilePath="GUI\Graybox\RespawnFillFrame\RespawnFillFrame"
+		 Type="Book"
+		 EndFrame="100"
+		 NumFrames="100"
+		 PlaySpeed="266"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="PortraitRespawnFill10"
+		 InheritFrom="PortraitRespawnFill"
+		 PlaySpeed="100"
+		 />
+
+	<Animation
+		 Name="PortraitRespawnFillHalfSec"
+		 InheritFrom="PortraitRespawnFill"
+		 PlaySpeed="150"
+		 />
+
+	<Animation
+		 Name="PortraitRespawnFill15"
+		 InheritFrom="PortraitRespawnFill"
+		 PlaySpeed="66"
+		 />
+
+	<Animation
+		 Name="PortraitRespawnFill20"
+		 InheritFrom="PortraitRespawnFill"
+		 PlaySpeed="50"
+		 />
+
+	<Animation
+		 Name="PortraitRespawnFill_Goal"
+		 FilePath="GUI\Graybox\RespawnFillFrame\RespawnFillFrame"
+		 Type="Book"
+		 EndFrame="100"
+		 NumFrames="100"
+		 PlaySpeed="200"
+		 Material="Unlit"
+
+		 />
+
+	<Animation
+		 Name="PortraitRespawnComplete"
+		 FilePath="GUI\Graybox\RespawnCompleteFrame\RespawnCompleteFrame"
+		 Type="Book"
+		 EndFrame="16"
+		 HoldLastFrame="true"
+		 NumFrames="16"
+		 PlaySpeed="30"
+		 />
+
+	<Animation
+		 Name="WeaponCooldownFill"
+		 FilePath="GUI\Graybox\RespawnFillFrame\RespawnFillFrame"
+		 Type="Book"
+		 EndFrame="100"
+		 NumFrames="100"
+		 PlaySpeed="200"
+		 Material="Unlit"
+		 AddColor="true"
+		 TimeModifierFraction="0"
+		 />
+
+	<Animation
+		 Name="WeaponCooldownFill10"
+		 InheritFrom="WeaponCooldownFill"
+		 PlaySpeed="100"
+		 />
+
+	<Animation
+		 Name="WeaponCooldownFillHalfSec"
+		 InheritFrom="WeaponCooldownFill"
+		 PlaySpeed="150"
+		 />
+
+	<Animation
+		 Name="WeaponCooldownFill15"
+		 InheritFrom="WeaponCooldownFill"
+		 PlaySpeed="66"
+		 />
+
+	<Animation
+		 Name="WeaponCooldownFill20"
+		 InheritFrom="WeaponCooldownFill"
+		 PlaySpeed="50"
+		 />
+
+	<Animation
+		 Name="WeaponCooldownFill_Goal"
+		 FilePath="GUI\Graybox\RespawnFillFrame\RespawnFillFrame"
+		 Type="Book"
+		 EndFrame="100"
+		 NumFrames="100"
+		 PlaySpeed="200"
+		 Material="Unlit"
+		 AddColor="true"
+		 />
+
+	<Animation
+		 Name="WeaponCooldownComplete"
+		 FilePath="GUI\Graybox\RespawnCompleteFrame\RespawnCompleteFrame"
+		 Type="Book"
+		 EndFrame="16"
+		 HoldLastFrame="true"
+		 NumFrames="16"
+		 PlaySpeed="60"
+ 		 AddColor="true"
+		 />
+
+	<Animation
+		 Name="StarConnector"
+		 ChainTo="StarConnectorLoop"
+		 FilePath="Fx\StarConnector\StarConnector"
+		 GroupName="Events"
+		 Type="Book"
+		 EndFrame="11"
+		 NumFrames="120"
+		 RandomPlaySpeedMax="45"
+		 RandomPlaySpeedMin="30"
+		 OriginX="48"
+		 OriginY="35"
+		 ScaleLength="385"
+		 Material="Emissive"
+		 />
+
+	<Animation
+		 Name="StarConnectorLoop"
+		 ChainTo="StarConnectorFade"
+		 FilePath="Fx\StarConnector\StarConnector"
+		 GroupName="Events"
+		 Type="Book"
+		 EndFrame="120"
+		 Loop="true"
+		 NumFrames="120"
+		 RandomPlaySpeedMax="45"
+		 RandomPlaySpeedMin="30"
+		 StartFrame="11"
+		 OriginX="48"
+		 OriginY="35"
+		 ScaleLength="385"
+		 Material="Emissive"
+		 />
+
+	<Animation
+		 Name="StarConnectorFade"
+		 InheritFrom="StarConnectorLoop"
+		 TransferFrameFromThis="true"
+		 />
+
+	<Animation
+		 Name="AthenaFull"
+		 FilePath="Portraits\Athena_Full_01"
+		 GroupName="Events"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Emissive"
+		 />
+
+	<Animation
+		 Name="ZagreusFull"
+		 FilePath="Portraits\Zagreus_Full_01"
+		 GroupName="Events"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Emissive"
+		 />
+
+	<Animation
+		 Name="ZeusFull"
+		 FilePath="Portraits\Zeus_Full_01"
+		 GroupName="Events"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Material="Emissive"
+		 />
+
+	<!-- Temp Wrath FX -->
+
+	<Animation
+        Name="HealthWrath"
+        FilePath="Dev\blank_invisible"
+        Type="Constant"
+        VisualFx="HealthWrathFX"
+        VisualFxIntervalMax="0.08"
+		VisualFxIntervalMin="0.02"
+        Duration="0.9"
+        TimeModifierFraction="0"
+        AngleFromOwner="Ignore"
+		 />
+
+	<Animation
+        Name="HealthWrathFX"
+        FilePath="GUI\Icons\Life"
+        Type="Constant"
+        VisualFx="null"
+        EndFrame="1"
+        NumFrames="1"
+        RandomDurationMax="1.1"
+		RandomDurationMin="0.7"
+        ScaleMin="0.5"
+        ScaleMax="0.7"
+        Material="Unlit"
+        TimeModifierFraction="0"
+        StartAlpha="1"
+        EndAlpha="0"
+        EndOffsetY="-200"
+        StartOffsetY="10"
+        AddColor="true"
+        AngleFromOwner="Ignore"
+        RandomOffsetX="24"
+		RandomOffsetY="15"
+        Acceleration="-100"
+		 VelocityMax="100"
+		 VelocityMin="50"
+		 >
+		<Color Red="0.0" Green="0" Blue="1.0" />
+	</Animation>
+
+	<!-- Consumables -->
+
+	<Animation
+		 Name="HealthDrop1"
+		 FilePath="Tilesets\Gameplay\Gameplay_HealthItem_01"
+		 Type="Constant"
+		 VisualFx="HealthSparkleOutward"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Scale="0.75"
+		 Material="Unlit"
+		 ZWobbleDistance="15"
+		 ZWobbleSpeed="15"
+		 VisualFxIntervalMax="0.1"
+		 VisualFxIntervalMin="0.2"
+		 />
+
+	<Animation
+		 Name="HealthDropMajor"
+		 FilePath="Tilesets\Gameplay\Gameplay_HealthItem_02"
+		 Type="Constant"
+		 VisualFx="HealthSparkleOutward"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Scale="0.75"
+		 Material="Unlit"
+		 ZWobbleDistance="15"
+		 ZWobbleSpeed="15"
+		 VisualFxIntervalMax="0.1"
+		 VisualFxIntervalMin="0.2"
+		 />
+
+	<Animation
+		 Name="HealthDrop2"
+		 FilePath="GUI\Graybox\Interactables\Health2"
+		 Type="Constant"
+		 VisualFx="SpeedFrontHealth"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Scale="0.5"
+		 Material="Unlit"
+		 VisualFxIntervalMax="0.2"
+		 VisualFxIntervalMin="0.1"
+		 />
+
+	<Animation
+		 Name="MythDrop1"
+		 FilePath="GUI\Graybox\Interactables\Map"
+		 Type="Constant"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 Scale="0.5"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="AmmoPack"
+		 FilePath="Fx\Arrow\Ammo"
+		 Type="Constant"
+		 VisualFx="AmmoPackSparkle"
+		 Duration="2"
+		 EaseOut="1"
+		 EndFrame="1"
+		 Loop="true"
+		 NumFrames="1"
+		 StartOffsetZ="12"
+		 OriginX="37"
+		 OriginY="126"
+		 Scale="0.66"
+		 Material="Unlit"
+		 VisualFxIntervalMax="0.3"
+		 VisualFxIntervalMin="0.2"
+		 PingPongShiftOverDuration="true"
+		 AngleFromOwner="Ignore"
+		 Sound="/SFX/BloodshotAmmoAmbienceLoop"
+		 StopSoundOnFinishFade="0.2"
+		 />
+
+	<Animation
+		 Name="ConsumableCannotUse"
+		 Type="Graft"
+		 ShakeDistance="5"
+		 ShakeDuration="0.05"
+		 ShakeSpeed="400"
+		 ShakeFalloffSpeed="800"
+		 />
+
+	<Animation
+		 Name="AmmoPackSparkle"
+		 FilePath="Particles\particle_steam_01"
+		 GroupName="FX_Standing_Add"
+		 Angle="90.00"
+		 EndAlpha="1"
+		 EndRed="1"
+		 PingPongColor="true"
+		 StartBlue="1"
+		 StartGreen="0.01"
+		 EndFrame="1"
+		 NumFrames="1"
+		 RandomDurationMax="1.5"
+		 RandomDurationMin="1"
+		 OffsetY="10"
+		 RandomOffsetX="10"
+		 RandomOffsetY="20"
+		 LocationFromOwner="Take"
+		 Acceleration="-100"
+		 VelocityMax="100"
+		 VelocityMin="50"
+		 RandomRotation="true"
+		 EndScale="1.5"
+		 ScaleMax="2"
+		 ScaleMin="0.6"
+		 StartScale="0"
+		 />
+
+	<!-- Deprecated -->
+
+	<Animation
+		 Name="MoveMarker"
+		 FilePath="GUI\MoveMarker\MoveMarker"
+		 GroupName="Shadows"
+		 Type="Book"
+		 AddColor="true"
+		 EndGreen="0.5"
+		 StartAlpha="0.4"
+		 StartGreen="1"
+		 StartRed="1"
+		 EndFrame="9"
+		 NumFrames="8"
+		 PlaySpeed="60"
+		 StartFrame="2"
+		 EndScale="0.75"
+		 Material="Unlit"
+		 TimeModifierFraction="0"
+		 />
+
+	<Animation
+		 Name="StaminaFill"
+		 FilePath="GUI\Match\StaminaFill\StaminaFill"
+		 GroupName="Scripting"
+		 Type="Book"
+		 ColorFromOwner="Ignore"
+		 EndFrame="100"
+		 NumFrames="100"
+		 PlaySpeed="999"
+		 OffsetY="100"
+		 DieWithOwner="true"
+		 SortMode="Id"
+		 Material="Unlit"
+		 UseAttachedGroup="false"
+		 />
+
+	<Animation
+		 Name="StaminaFillRed"
+		 FilePath="GUI\Match\StaminaFillRed\StaminaFillRed"
+		 GroupName="Scripting"
+		 Type="Book"
+		 ColorFromOwner="Ignore"
+		 EndFrame="100"
+		 NumFrames="100"
+		 PlaySpeed="100"
+		 OffsetY="100"
+		 DieWithOwner="true"
+		 SortMode="Id"
+		 Material="Unlit"
+		 UseAttachedGroup="false"
+		 />
+
+	<Animation
+		 Name="StaminaBarBacking"
+		 FilePath="GUI\Match\StaminaBarBacking"
+		 GroupName="Scripting"
+		 Type="Constant"
+		 ColorFromOwner="Ignore"
+		 EndFrame="1"
+		 NumFrames="1"
+		 OffsetY="100"
+		 DieWithOwner="true"
+		 SortMode="Id"
+		 Material="Unlit"
+		 UseAttachedGroup="false"
+		 />
+
+	<Animation
+		 Name="SkillProcFeedbackFx"
+		 FilePath="Fx\SkillProcFeedback\SkillProcFeedback"
+		 Type="Book"
+		 EndFrame="17"
+		 NumFrames="17"
+		 PlaySpeed="30"
+		 Scale="1.0"
+		 Material="Emissive"
+		 />
+
+	<Animation
+		Name="SkillProcFeedbackFx-MetaPointsGained"
+		InheritFrom="SkillProcFeedbackFx"
+		Scale="1.5"
+		EaseIn="0.9"
+		EaseOut="1.0"
+		StartGreen="1"
+		EndGreen="0"
+		StartRed="1"
+		EndRed="0.25"
+		StartBlue="1"
+		EndBlue="0.9999"
+		OffsetX="-20"
+	/>
+
+	<Animation
+		 Name="SkillProcFeedbackFxFast"
+		 InheritFrom="SkillProcFeedbackFx"
+		 Angle="90.00"
+		 AngleFromOwner="Maintain"
+		 PlaySpeed="60"
+		 Scale="2"
+		 TimeModifierFraction="0"
+		 />
+
+	<Animation
+		 Name="BallTossAimLine"
+		 FilePath="GUI\Widgets\Dotted_Line"
+		 Type="Constant"
+		 AngleFromOwner="Maintain"
+		 EndFrame="1"
+		 NumFrames="1"
+		 OriginY="20"
+		 ScaleLength="1160"
+		 ScaleWidth="40"
+		 Material="Emissive"
+		 />
+
+	<Animation
+		 Name="AuraAimLine"
+		 FilePath="GUI\Widgets\Target_Line"
+		 Type="Constant"
+		 AngleFromOwner="Maintain"
+		 UseOwnAngle="false"
+		 EndFrame="1"
+		 NumFrames="1"
+		 OriginX="20"
+		 OriginY="53.5"
+		 ScaleLength="430"
+		 ScaleWidth="56"
+		 Material="Emissive"
+		 />
+
+	<Animation
+		 Name="EnemyAimLine"
+		 FilePath="GUI\Widgets\Target_Line"
+		 Type="Constant"
+		 AngleFromOwner="Maintain"
+         ColorFromOwner="Ignore"
+		 LocationZFromOwner="Ignore"
+		 ScaleFromOwner="Ignore"
+         AddColor="true"
+		 UseOwnAngle="true"
+		 EndFrame="1"
+		 NumFrames="1"
+		 OriginX="20"
+		 OriginY="53.5"
+		 ScaleLength="430"
+		 ScaleWidth="56"
+		 Material="Emissive"
+		 TransferAngle="true"
+		 ChainTo="EnemyAimLineFire"
+		 >
+		<Color Red="0.53" Green="0.22" Blue="1" />
+	</Animation>
+
+	<Animation
+		 Name="EnemyAimLineFire"
+		 InheritFrom="EnemyAimLine"
+		 Duration="0.3"
+         ColorFromOwner="Ignore"
+         StartRed="1.0"
+		 EndRed="1.0"
+		 StartBlue="1.0"
+		 EndBlue="1.0"
+		 StartGreen="1.0"
+		 EndGreen="1.0"
+		 ChainTo="null"
+		 >
+		<Color Red="1.0" Green="1.0" Blue="1" />
+	</Animation>
+
+
+	<Animation
+		 Name="AuraAimLineCenter"
+		 InheritFrom="AuraAimLine"
+		 FilePath="GUI\Widgets\Target_Line_Center"
+		 OriginX="5"
+		 OriginY="5"
+		 ScaleWidth="5.65"
+		 />
+
+	<Animation
+		 Name="AuraAimLineLeft"
+		 InheritFrom="AuraAimLineCenter"
+		 FilePath="GUI\Widgets\Target_Line_Left"
+		 OriginY="15"
+		 ScaleWidth="24.5"
+		 />
+
+	<Animation
+		 Name="AuraAimLineRight"
+		 InheritFrom="AuraAimLineLeft"
+		 FilePath="GUI\Widgets\Target_Line_Right"
+		 />
+
+	<Animation
+		 Name="AuraAimWedgeCenter"
+		 InheritFrom="AuraAimLine"
+		 FilePath="GUI\Widgets\Target_Wedge_Center"
+		 OriginX="7"
+		 OriginY="100"
+		 ScaleLength="720"
+		 ScaleUniform="true"
+		 />
+
+	<Animation
+		 Name="AuraAimWedgeLeft"
+		 InheritFrom="AuraAimWedgeCenter"
+		 FilePath="GUI\Widgets\Target_Wedge_Left"
+		 />
+
+	<Animation
+		 Name="AuraAimWedgeRight"
+		 InheritFrom="AuraAimWedgeCenter"
+		 FilePath="GUI\Widgets\Target_Wedge_Right"
+		 />
+
+	<Animation
+		 Name="AuraAimRadial"
+		 FilePath="GUI\Widgets\Target_Radial"
+		 Type="Constant"
+		 AngleFromOwner="Maintain"
+		 EndFrame="1"
+		 NumFrames="1"
+		 RotationSpeed="2.00"
+		 PostRotateScaleY="0.5"
+		 ScaleRadius="435"
+		 Material="Emissive"
+		 />
+
+	<Animation
+		 Name="StaminaDepleted"
+		 FilePath="GUI\Match\StaminaDepleted\StaminaDepleted"
+		 Type="Book"
+		 EndFrame="12"
+		 NumFrames="12"
+		 PlaySpeed="30"
+		 OffsetY="100"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="StaminaDepletedSlow"
+		 FilePath="GUI\Match\StaminaDepletedSlow\StaminaDepletedSlow"
+		 Type="Book"
+		 EndFrame="40"
+		 NumFrames="40"
+		 PlaySpeed="45"
+		 OffsetY="100"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="StaminaInfinite"
+		 FilePath="GUI\Match\StaminaInfinite\StaminaInfinite"
+		 Type="Book"
+		 EndFrame="30"
+		 Loop="true"
+		 NumFrames="30"
+		 PlaySpeed="30"
+		 OffsetY="100"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="StaminaFillComplete"
+		 FilePath="GUI\Match\StaminaFillComplete\StaminaFillComplete"
+		 Type="Book"
+		 EndFrame="14"
+		 NumFrames="14"
+		 PlaySpeed="30"
+		 OffsetY="100"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="OnUnitFeedbackFx"
+		 ChildAnimation="SkillProcFeedbackFxFast"
+		 FilePath="Tilesets\Highrise\Highrise_Glow_01"
+		 Type="Constant"
+		 EndBlue="0.2"
+		 EndGreen="0.65"
+		 EndRed="1"
+		 StartAlpha="1"
+		 StartBlue="1"
+		 StartGreen="1"
+		 StartRed="1"
+		 Duration="2"
+		 EndFrame="1"
+		 NumFrames="1"
+		 EndOffsetY="-45"
+		 Scale="1.75"
+		 ScaleY="0.33"
+		 Material="Unlit"
+		 TimeModifierFraction="0"
+		 />
+
+	<Animation
+		 Name="OnUnitFeedbackFx2"
+		 ChildAnimation="SkillProcFeedbackFxFast"
+		 FilePath="Tilesets\Atmosphere\Basic_Glow_01"
+		 Type="Constant"
+		 EndBlue="0.2"
+		 EndGreen="0.65"
+		 EndRed="1"
+		 StartAlpha="1"
+		 StartBlue="1"
+		 StartGreen="1"
+		 StartRed="1"
+		 Duration="0.65"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Scale="1.25"
+		 ScaleY="0.33"
+		 Material="Unlit"
+		 TimeModifierFraction="0"
+		 />
+
+	<Animation
+		 Name="TargetLineStretch"
+		 FilePath="GUI\TargetLineStretch\TargetLineStretch"
+		 Type="Book"
+		 AngleFromOwner="Maintain"
+		 EndFrame="50"
+		 Loop="true"
+		 NumFrames="50"
+		 PlaySpeed="45"
+		 OriginX="29"
+		 OriginY="32"
+		 ScaleLength="488"
+		 ScaleY="2"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="MoveHint"
+		 ChainTo="MoveHintLoop"
+		 FilePath="GUI\MoveMarker\MoveMarker"
+		 Type="Book"
+		 DurationFrames="12"
+		 EndFrame="12"
+		 NumFrames="12"
+		 Material="Unlit"
+		 AllowRestart="true"
+		 TimeModifierFraction="0"
+		 />
+
+	<Animation
+		 Name="MoveHintLoop"
+		 FilePath="GUI\MoveMarker\MoveMarker"
+		 Type="Book"
+		 DurationFrames="54"
+		 EndFrame="39"
+		 Loop="true"
+		 NumFrames="27"
+		 StartFrame="13"
+		 Material="Unlit"
+		 TimeModifierFraction="0"
+		 />
+
+	<Animation
+		 Name="SaveSpinnerIn"
+		 ChainTo="SaveSpinnerLoop"
+		 FilePath="GUI\SaveSpinnerIn\SaveSpinnerIn"
+		 Type="Book"
+		 EndFrame="10"
+		 NumFrames="10"
+		 PlaySpeed="30"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="SaveSpinnerLoop"
+		 ChainTo="SaveSpinnerOut"
+		 FilePath="GUI\SaveSpinnerLoop\SaveSpinnerLoop"
+		 Type="Book"
+		 EndFrame="50"
+		 NumFrames="50"
+		 PlaySpeed="30"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="SaveSpinnerOut"
+		 FilePath="GUI\SaveSpinnerOut\SaveSpinnerOut"
+		 Type="Book"
+		 EndFrame="10"
+		 NumFrames="10"
+		 PlaySpeed="30"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="MinosSaveSpinnerIn"
+		 ChainTo="MinosSaveSpinnerLoop"
+		 FilePath="GUI\Icons\Hades_Symbol_01"
+		 Type="Constant"
+		 EndAlpha="1"
+		 Duration="0.5"
+		 EndFrame="1"
+		 NumFrames="1"
+		 StartScale="0.3"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="MinosSaveSpinnerLoop"
+		 ChainTo="MinosSaveSpinnerOut"
+		 FilePath="GUI\Icons\Hades_Symbol_01"
+		 Type="Constant"
+		 Duration="1"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="MinosSaveSpinnerOut"
+		 FilePath="GUI\Icons\Hades_Symbol_01"
+		 Type="Constant"
+		 StartAlpha="1"
+		 Duration="0.6"
+		 EndFrame="1"
+		 NumFrames="1"
+		 EndScale="0.3"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="CodexUpdateIn"
+		 ChainTo="CodexUpdateLoop"
+		 FilePath="GUI\Icons\Codex_01"
+		 Type="Constant"
+		 Scale="0.7"
+		 EndAlpha="1"
+		 Duration="0.35"
+		 EndFrame="1"
+		 NumFrames="1"
+		 StartScale="3"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="CodexUpdateLoop"
+		 ChainTo="CodexUpdateOut"
+		 FilePath="GUI\Icons\Codex_01"
+		 Type="Constant"
+		 Scale="0.7"
+		 Duration="1"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="CodexUpdateOut"
+		 FilePath="GUI\Icons\Codex_01"
+		 Type="Constant"
+		 Scale="0.7"
+		 StartAlpha="1"
+		 Duration="0.6"
+		 EndFrame="1"
+		 NumFrames="1"
+		 EndScale="0.5"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="Letterbox01"
+		 FilePath="GUI\Screens\Letterbox_01"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Material="Unlit"
+		 />
+
+	<!-- Room Transitions -->
+	<Animation
+		Name="RoomTransitionIn"
+		Type="Book"
+		FilePath="Screens\RoomTransition\RoomTransition"
+		NumFrames="20"
+		PlaySpeed="30"
+		VideoTexture="RoomTransition"
+		HoldLastFrame="true"
+		OnlyWhenVisible="true"
+		Material="Unlit"
+	/>
+
+	<Animation
+		Name="RoomTransitionOut"
+		InheritFrom="RoomTransitionIn"
+		PlayBackwards="true"
+		HoldLastFrame="false"
+	/>
+
+	<Animation
+		Name="LowHealthShroud"
+		FilePath="GUI\combat_shroud"
+		Type="Constant"
+		Material="Unlit"
+		StartAlpha="0.5"
+		EndAlpha="0.25"
+		Loop="true"
+		Duration="2"
+	/>
+
+	<Animation
+		Name="LocationTextBG"
+		Type="Slide"
+		FilePath="GUI\UnlockTextBG\LocationTextBG"
+		Material="Unlit"
+		PlaySpeed="30"
+		NumFrames="44"
+		SortMode="Id"
+	>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="128"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2"/>
+
+	</Animation>
+
+	<Animation
+		Name="UnlockTextBG"
+		InheritFrom="LocationTextBG"
+		FilePath="GUI\UnlockTextBG\LocationTextBG"
+		ScaleX="0.5"
+		ScaleY="1"
+		>
+	</Animation>
+
+	<!-- Screen: Dialogue -->
+
+	<Animation
+		Name="DialogueSpeechBubble"
+		Type="Book"
+		FilePath="GUI\Screens\DialogueBox-In\DialogueBox-In"
+		PlaySpeed="60"
+		NumFrames="17"
+		HoldLastFrame="true"
+		Material="Unlit">
+		<Slide Frame="3" Sound="/SFX/Menu Sounds/DialoguePanelOut"/>
+	</Animation>
+
+	<Animation
+		Name="DialogueSpeechBubbleOut"
+		Type="Book"
+		FilePath="GUI\Screens\DialogueBox-Out\DialogueBox-Out"
+		PlaySpeed="60"
+		NumFrames="7"
+		Material="Unlit">
+		<Slide Frame="3" Sound="/SFX/Menu Sounds/DialoguePanelOut"/>
+	</Animation>
+
+	<Animation
+		Name="DialogueChoiceBubble"
+		InheritFrom="DialogueSpeechBubble"
+		FilePath="GUI\Screens\DialogueBoxChoice-In\DialogueBoxChoice-In"
+	/>
+
+	<Animation
+		Name="DialogueChoiceBubbleOut"
+		InheritFrom="DialogueSpeechBubbleOut"
+		FilePath="GUI\Screens\DialogueBoxChoice-Out\DialogueBoxChoice-Out"
+	/>
+
+
+	<Animation
+		Name="NarrationBubble"
+		InheritFrom="DialogueSpeechBubble"
+		FilePath="GUI\Screens\Narration-In\Narration-In"
+	/>
+
+	<Animation
+		Name="NarrationBubbleOut"
+		InheritFrom="DialogueSpeechBubbleOut"
+		FilePath="GUI\Screens\Narration-Out\Narration-Out"
+	/>
+
+	<Animation
+		Name="DialogueBackgroundIn"
+		Type="Constant"
+		FilePath="GUI\Screens\DialogueBackgroundSplatter"
+		Material="Unlit"
+		Duration="0.2"
+		StartAlpha="0"
+		EndAlpha="1"
+		HoldLastFrame="true"
+	/>
+
+	<Animation
+		Name="DialogueBackgroundOut"
+		InheritFrom="DialogueBackgroundIn"
+		Duration="0.1"
+		StartAlpha="1"
+		EndAlpha="0"
+		HoldLastFrame="false"
+	/>
+
+	<Animation
+		Name="GhostDialogue"
+		Type="Constant"
+		FilePath="GUI\Screens\RosterButtonPressed"
+		Material="Unlit"
+		Duration="0.2"
+		StartAlpha="0"
+		EndAlpha="0.8"
+		HoldLastFrame="true"
+		/>
+
+	<Animation
+		Name="BloodFrame"
+		Type="Constant"
+		FilePath="Screens\BloodFrame\BloodFrame"
+		Material="Unlit"
+		Duration="0.3"
+		Alpha="0.8"
+		StartAlpha="1"
+		EndAlpha="0"
+		RandomFlipHorizontal="true"
+		RandomFlipVertical="true"
+	/>
+
+	<Animation
+		Name="PerfectShotShroud"
+		Type="Constant"
+		FilePath="GUI\CritShroud"
+		Material="Unlit"
+		Duration="0.3"
+		Alpha="1.0"
+		StartAlpha="1"
+		EndAlpha="0"
+		RandomFlipHorizontal="true"
+		RandomFlipVertical="true"
+	/>
+
+	<!-- Screen: Level Up / Meta Points -->
+
+	<Animation
+		Name="LevelUpMirrorOrbShine"
+		Type="Book"
+		FilePath="Fx\LevelUpMirrorOrbShine\LevelUpMirrorOrbShine"
+		NumFrames="30"
+		RandomPlaySpeedMin="24"
+		RandomPlaySpeedMax="30"
+		RandomStartFrame="true"
+		Loop="true"
+		ReRandomizeOnLoop="false"
+		Material="Unlit"
+	/>
+
+	<Animation
+		Name="LevelUpMirrorOrbShineFlipped"
+		InheritFrom="LevelUpMirrorOrbShine"
+		FlipHorizontal="true"
+	/>
+
+
+	<Animation
+		Name="LevelUpMirrorOrbTopShine"
+		Type="Book"
+		FilePath="Fx\LevelUpMirrorOrbTopShine\LevelUpMirrorOrbTopShine"
+		NumFrames="30"
+		RandomPlaySpeedMin="30"
+		RandomPlaySpeedMax="40"
+		RandomStartFrame="true"
+		Loop="true"
+		ReRandomizeOnLoop="false"
+		Material="Unlit"
+	/>
+
+	<Animation
+		Name="LevelUpMirrorOrbTopShineFlipped"
+		InheritFrom="LevelUpMirrorOrbTopShine"
+		FlipHorizontal="true"
+	/>
+
+	<Animation
+		Name="LevelUpMirrorIn"
+		Type="Book"
+		FilePath="Screens\LevelUpMirrorIn\LevelUpMirrorIn"
+		VideoTexture="LevelUpMirrorIn"
+		NumFrames="30"
+		HoldLastFrame="true"
+		PlaySpeed="30"
+		Material="Unlit"
+		ChildAnimation="LevelUpMirrorStaticWait"
+	/>
+
+	<Animation
+		Name="LevelUpMirrorStaticWait"
+		Type="Constant"
+		FilePath="Dev\blank_invisible"
+		ChainTo="LevelUpMirrorStatic"
+		Duration="0.5"
+	/>
+
+	<Animation
+		Name="LevelUpMirrorStatic"
+		Type="Constant"
+		FilePath="GUI\Screens\LevelUpMirrorStatic"
+		Material="Unlit"
+		Duration="0.25"
+		StartAlpha="0"
+		EndAlpha="1"
+		HoldLastFrame="true"
+	/>
+
+	<Animation
+		Name="LevelUpMirrorOut"
+		Type="Book"
+		FilePath="Screens\LevelUpMirrorOut\LevelUpMirrorOut"
+		VideoTexture="LevelUpMirrorOut"
+		NumFrames="9"
+		PlaySpeed="30"
+		StartAlpha="1"
+		EndAlpha="0"
+		EaseIn="0.01"
+		EaseOut="0.2"
+		Material="Unlit"
+	/>
+
+	<Animation
+		Name="LevelUpBox"
+		Type="Constant"
+		FilePath="GUI\Screens\LevelUpBackground"
+		Material="Unlit"
+	/>
+
+	<Animation
+		Name="LevelUpBackground"
+		Type="Constant"
+		FilePath="GUI\Screens\LevelUpBackgroundSplatter"
+		Material="Unlit"
+	/>
+
+
+	<Animation
+		Name="MetaPointTransactionHighlight"
+		Type="Book"
+		FilePath="Fx\PickupOverlayFX\PickupOverlayFX"
+		NumFrames="52"
+		RandomPlaySpeedMin="60"
+		RandomPlaySpeedMax="80"
+		AddColor="true"
+		Material="Unlit"
+		StartRed="0.5"
+		EndRed="0.1"
+		StartGreen="0.1"
+		EndGreen="0"
+		StartBlue="1"
+		EndBlue="0.999"
+		GroupName="Overlay"
+		RandomRotation="true"
+		Scale="0.35"
+		ScaleMin="0.85"
+		ScaleMax="1.0"
+	/>
+
+	<Animation
+		Name="MetaPointTransactionHighlight-Refund"
+		InheritFrom="MetaPointTransactionHighlight"
+	/>
+
+	<Animation
+		Name="MetapointRefundStreak"
+		Type="Random"
+	>
+		<Random Name="MetapointRefundStreak1" />
+		<Random Name="MetapointRefundStreak2" />
+		<Random Name="MetapointRefundStreak3" />
+		<Random Name="MetapointRefundStreak4" />
+	</Animation>
+
+	<Animation
+		Name="MetapointRefundStreakReverse"
+		Type="Random"
+	>
+		<Random Name="MetapointRefundStreak1-Reverse" />
+		<Random Name="MetapointRefundStreak2-Reverse" />
+		<Random Name="MetapointRefundStreak3-Reverse" />
+		<Random Name="MetapointRefundStreak4-Reverse" />
+	</Animation>
+
+	<Animation
+		Name="MetapointRefundStreak1"
+		FilePath="Fx\MetapointRefundStreak\MetapointRefundStreak"
+		Type="Book"
+		OriginX="31"
+		OriginY="162"
+		AngleFromOwner="Ignore"
+		Angle="-260"
+		Material="Unlit"
+		RandomPlaySpeedMin="50"
+		RandomPlaySpeedMax="75"
+		NumFrames="40"
+		GroupName="Overlay"
+		ScaleLength="555"
+		RandomFlipVertical="true"
+	/>
+
+
+	<Animation
+		Name="MetaPointRefundStreak1-Reverse"
+		InheritFrom="MetapointRefundStreak1"
+		FlipHorizontal="true"
+		Red="1"
+		Green="1"
+		Blue="1"
+	/>
+
+	<Animation
+		Name="MetaPointRefundStreak2-Reverse"
+		InheritFrom="MetaPointRefundStreak1-Reverse"
+		ScaleY="0.25"
+	/>
+
+	<Animation
+		Name="MetaPointRefundStreak3-Reverse"
+		InheritFrom="MetaPointRefundStreak1-Reverse"
+		ScaleY="0.5"
+	/>
+
+	<Animation
+		Name="MetaPointRefundStreak4-Reverse"
+		InheritFrom="MetaPointRefundStreak1-Reverse"
+		ScaleY="0.75"
+	/>
+
+
+
+	<Animation
+		Name="MetaPointRefundStreak2"
+		InheritFrom="MetapointRefundStreak1"
+		ScaleY="0.25"
+	/>
+
+	<Animation
+		Name="MetaPointRefundStreak3"
+		InheritFrom="MetapointRefundStreak1"
+		ScaleY="0.5"
+	/>
+
+	<Animation
+		Name="MetaPointRefundStreak4"
+		InheritFrom="MetapointRefundStreak1"
+		ScaleY="0.75"
+	/>
+
+	<!-- Screen: Codex -->
+
+	<Animation
+		Name="CodexBackgroundIn"
+		Type="Book"
+		FilePath="Screens\CodexAnimIn\CodexAnimIn"
+		NumFrames="30"
+		PlaySpeed="30"
+		Material="Unlit"
+		HoldLastFrame="true"
+		VideoTexture="CodexBackgroundIn"
+	/>
+
+	<Animation
+		Name="CodexBackgroundOut"
+		Type="Book"
+		FilePath="Screens\CodexAnimOut\CodexAnimOut"
+		NumFrames="16"
+		PlaySpeed="60"
+		Material="Unlit"
+		VideoTexture="CodexBackgroundOut"
+	/>
+
+	<Animation
+		Name="CodexUnreadStar"
+		Type="Constant"
+		FilePath="GUI\Screens\CodexUnreadStar"
+		Material="Unlit"
+		ColorFromOwner="Ignore"
+	/>
+
+	<Animation
+		Name="CodexEntryArrow"
+		Type="Constant"
+		FilePath="GUI\Screens\CodexChapterArrow"
+		Material="Unlit"
+	/>
+
+	<Animation
+		Name="CodexChapterArrow"
+		Type="Constant"
+		FilePath="GUI\Screens\CodexCategoryArrow"
+		Material="Unlit"
+	/>
+
+	<Animation
+		Name="CodexChapterScrollLeft"
+		Type="Constant"
+		FilePath="GUI\Screens\CodexCategoryScrollLeft"
+		Material="Unlit"
+	/>
+
+	<Animation
+		Name="CodexChapterScrollRight"
+		Type="Constant"
+		FilePath="GUI\Screens\CodexCategoryScrollRight"
+		Material="Unlit"
+	/>
+
+	<Animation
+		Name="CodexEntryScrollUp"
+		Type="Constant"
+		FilePath="GUI\Screens\CodexChapterScrollUp"
+		Material="Unlit"
+	/>
+
+	<Animation
+		Name="CodexEntryScrollDown"
+		Type="Constant"
+		FilePath="GUI\Screens\CodexChapterScrollDown"
+		Material="Unlit"
+	/>
+
+	<!-- Screen: God Boons -->
+
+	<Animation
+		Name="BoonSelectFrontHand"
+		Type="Constant"
+		FilePath="GUI\Screens\BoonArmFront"
+		Material="Unlit"
+		Scale="1"
+		OffsetX="-785"
+		OffsetY="-130"
+	/>
+
+
+	<Animation
+		Name="BoonSelectIn"
+		Type="Book"
+		FilePath="Screens\BoonSelectIn\BoonSelectIn"
+		Material="Unlit"
+		PlaySpeed="30"
+		VideoTexture="BoonSelectIn"
+		NumFrames="22"
+		HoldLastFrame="true"
+		Sound="/SFX/Menu Sounds/GodBoonMenuOpen"
+	/>
+
+	<Animation
+		Name="BoonSelectOut"
+		Type="Book"
+		FilePath="Screens\BoonSelectOut\BoonSelectOut"
+		Material="Unlit"
+		PlaySpeed="30"
+		VideoTexture="BoonSelectOut"
+		NumFrames="16"
+		Sound="/SFX/Menu Sounds/GodBoonMenuClose"
+	/>
+
+	<Animation
+		Name="BoonSelectInFrontFx"
+		Type="Book"
+		FilePath="GUI\Screens\BoonSelectInFrontFx\BoonSelectInFrontFx"
+		Material="Unlit"
+		PlaySpeed="30"
+		NumFrames="14"
+		ChainTo="BoonSelectInFrontFxBlank"
+	/>
+
+	<Animation
+		Name="BoonSelectInFrontFxBlank"
+		Type="Constant"
+		FilePath="Dev\blank_invisible"
+	/>
+
+	<Animation
+		Name="BoonSelectLighting"
+		Type="Constant"
+		FilePath="GUI\Screens\BoonSelectLighting\BoonSelectLighting"
+		Material="Unlit"
+		StartAlpha="0.6"
+		EndAlpha="0.4"
+		RandomDurationMin="0.5"
+		RandomDurationMax="1.5"
+		PingPongColor="true"
+		Loop="true"
+		EaseIn="0.01"
+		EaseOut="0.99"
+		Red="1"
+		Green="1"
+		Blue="1"
+	/>
+
+	<Animation
+		Name="BoonSymbolBase"
+		Type="Constant"
+		FilePath="GUI\Screens\BoonSelectSymbols\Zeus"
+		Material="Unlit"
+	/>
+
+	<Animation
+		Name="BoonSymbolAphrodite"
+		InheritFrom="BoonSymbolBase"
+		FilePath="GUI\Screens\BoonSelectSymbols\Aphrodite"
+	/>
+
+	<Animation
+		Name="BoonSymbolApollo"
+		InheritFrom="BoonSymbolBase"
+		FilePath="GUI\Screens\BoonSelectSymbols\Apollo"
+	/>
+
+	<Animation
+		Name="BoonSymbolAres"
+		InheritFrom="BoonSymbolBase"
+		FilePath="GUI\Screens\BoonSelectSymbols\Ares"
+	/>
+
+	<Animation
+		Name="BoonSymbolArtemis"
+		InheritFrom="BoonSymbolBase"
+		FilePath="GUI\Screens\BoonSelectSymbols\Artemis"
+	/>
+
+	<Animation
+		Name="BoonSymbolAthena"
+		InheritFrom="BoonSymbolBase"
+		FilePath="GUI\Screens\BoonSelectSymbols\Athena"
+	/>
+
+	<Animation
+		Name="BoonSymbolDemeter"
+		InheritFrom="BoonSymbolBase"
+		FilePath="GUI\Screens\BoonSelectSymbols\Demeter"
+	/>
+
+	<Animation
+		Name="BoonSymbolDionysus"
+		InheritFrom="BoonSymbolBase"
+		FilePath="GUI\Screens\BoonSelectSymbols\Dionysus"
+	/>
+
+	<Animation
+		Name="BoonSymbolHermes"
+		InheritFrom="BoonSymbolBase"
+		FilePath="GUI\Screens\BoonSelectSymbols\Hermes"
+	/>
+
+	<Animation
+		Name="BoonSymbolPoseidon"
+		InheritFrom="BoonSymbolBase"
+		FilePath="GUI\Screens\BoonSelectSymbols\Poseidon"
+	/>
+
+	<Animation
+		Name="StackUpgradeSymbol"
+		Type="Constant"
+		FilePath="Tilesets\Gameplay\Gameplay_StackUpgrade_01"
+		Scale="1"
+		Duration="0.01"
+		Loop="true"
+		ZWobbleDistance="8"
+		ZWobbleSpeed="4"
+	/>
+
+	<Animation
+		Name="WeaponUpgradeSymbol"
+		InheritFrom="StackUpgradeSymbol"
+		FilePath="Tilesets\Gameplay\Gameplay_Hammer_01"
+	/>
+
+	<Animation
+		Name="BoonSymbolBaseIsometric"
+		Type="Constant"
+		FilePath="GUI\Icons\RoomReward\Zeus"
+		Material="Unlit"
+		Duration="2.5"
+		StartOffsetY="0"
+		EndOffsetY="-5"
+		PingPongShiftOverDuration="true"
+		PingPongColor="true"
+		EaseIn="0"
+		EaseOut="1"
+		AddColor="true"
+		StartRed="0"
+		StartGreen="0"
+		StartBlue="0"
+		EndRed="0.1"
+		EndGreen="0.1"
+		EndBlue="0.1"
+		Loop="true"
+		Scale="0.45"
+		Sound="/Leftovers/SFX/DoorStateChangeRewardAppearance"
+	/>
+
+	<Animation
+		Name="BoonSymbolAphroditeIsometric"
+		InheritFrom="BoonSymbolBaseIsometric"
+		FilePath="GUI\Icons\RoomReward\Aphrodite"
+	/>
+
+	<Animation
+		Name="BoonSymbolApolloIsometric"
+		InheritFrom="BoonSymbolBaseIsometric"
+		FilePath="GUI\Icons\RoomReward\Apollo"
+	/>
+
+	<Animation
+		Name="BoonSymbolAresIsometric"
+		InheritFrom="BoonSymbolBaseIsometric"
+		FilePath="GUI\Icons\RoomReward\Ares"
+	/>
+
+	<Animation
+		Name="BoonSymbolArtemisIsometric"
+		InheritFrom="BoonSymbolBaseIsometric"
+		FilePath="GUI\Icons\RoomReward\Artemis"
+	/>
+
+	<Animation
+		Name="BoonSymbolAthenaIsometric"
+		InheritFrom="BoonSymbolBaseIsometric"
+		FilePath="GUI\Icons\RoomReward\Athena"
+	/>
+
+	<Animation
+		Name="BoonSymbolDionysusIsometric"
+		InheritFrom="BoonSymbolBaseIsometric"
+		FilePath="GUI\Icons\RoomReward\Dionysus"
+	/>
+
+	<Animation
+		Name="BoonSymbolPoseidonIsometric"
+		InheritFrom="BoonSymbolBaseIsometric"
+		FilePath="GUI\Icons\RoomReward\Poseidon"
+	/>
+
+	<Animation
+		Name="BoonSymbolZeusIsometric"
+		InheritFrom="BoonSymbolBaseIsometric"
+		FilePath="GUI\Icons\RoomReward\Zeus"
+	/>
+
+	<Animation
+		Name="RoomRewardMoneyDropPreview"
+		InheritFrom="BoonSymbolBaseIsometric"
+		FilePath="GUI\Icons\RoomReward\Money"
+	/>
+
+	<Animation
+		Name="RoomRewardMoneyDropHardPreview"
+		InheritFrom="BoonSymbolBaseIsometric"
+		FilePath="GUI\Icons\RoomReward\Money"
+	/>
+
+	<Animation
+		Name="RoomRewardMetaPointDropPreview"
+		InheritFrom="BoonSymbolBaseIsometric"
+		FilePath="GUI\Icons\RoomReward\Darkness"
+	/>
+
+	<Animation
+		Name="RoomRewardMetaPointDropHardPreview"
+		InheritFrom="BoonSymbolBaseIsometric"
+		FilePath="GUI\Icons\RoomReward\Darkness"
+	/>
+
+	<Animation
+		Name="StoryPreview"
+		InheritFrom="BoonSymbolBaseIsometric"
+		FilePath="GUI\Icons\RoomReward\Mystery"
+	/>
+
+	<Animation
+		Name="GiftDropPreview"
+		InheritFrom="BoonSymbolBaseIsometric"
+		 FilePath="GUI\Icons\RoomReward\GiftDrop_01"
+		/>
+
+	<Animation
+		Name="LockKeyDropPreview"
+		InheritFrom="BoonSymbolBaseIsometric"
+		FilePath="GUI\Icons\RoomReward\Key_01"
+		/>
+
+	<Animation
+		Name="ShopPreview"
+		InheritFrom="BoonSymbolBaseIsometric"
+		FilePath="GUI\Icons\RoomReward\Shop"
+		/>
+
+	<Animation
+		Name="DevotionPreview"
+		InheritFrom="BoonSymbolBaseIsometric"
+		FilePath="GUI\Icons\RewardDevotion"
+		Scale="1.0"
+		/>
+
+	<Animation
+		Name="StackUpgradePreview"
+		InheritFrom="BoonSymbolBaseIsometric"
+		 FilePath="GUI\Icons\RoomReward\StackUpgrade_01"
+		/>
+
+	<Animation
+		Name="WeaponUpgradePreview"
+		InheritFrom="BoonSymbolBaseIsometric"
+		FilePath="GUI\Icons\RoomReward\Hammer_01"
+		/>
+
+	<Animation
+		Name="RoomRewardMaxHealthDropPreview"
+		InheritFrom="BoonSymbolBaseIsometric"
+		 FilePath="GUI\Icons\RoomReward\MaxHealthUp_01"
+		/>
+
+	<Animation
+		Name="RoomRewardHealDropPreview"
+		InheritFrom="BoonSymbolBaseIsometric"
+		 FilePath="GUI\Icons\RoomReward\Health_01"
+		 Scale="0.6"
+		/>
+	<Animation
+		Name="RoomElitePreview"
+		InheritFrom="BoonSymbolBaseIsometric"
+		FilePath="GUI\Icons\RoomReward\Elite_01"
+		Scale="0.4"
+	/>
+
+	<Animation
+		Name="BoonBackground"
+		Type="Constant"
+		FilePath="GUI\Screens\BoonBackgroundSplatter"
+		Material="Unlit"
+	/>
+
+	<Animation
+		Name="BoonSlotHighlightStroke"
+		FilePath="GUI\Screens\BoonHighlight"
+		Type="Constant"
+		Material="Unlit"
+		EndFrame="1"
+		NumFrames="1"
+		SortMode="Id"
+		DieWithOwner="true"
+		AngleFromOwner="Ignore"
+		ScaleFromOwner="Maintain"
+		StartScale="1.01"
+		EndScale="1.0"
+		Duration="0.1"
+		HoldLastFrame="true"
+		EaseIn="0.6"
+		EaseOut="0.99"
+		AddColor="true"
+		StartRed="1"
+		EndRed="0"
+		StartGreen="1"
+		EndGreen="0"
+		StartBlue="1"
+		EndBlue="0"
+	/>
+
+	<Animation
+		Name="BoonSlotHighlight"
+		FilePath="GUI\Screens\BoonHighlightButton\BoonHighlightButton"
+		Type="Book"
+		Material="Unlit"
+		EndFrame="7"
+		NumFrames="7"
+		SortMode="Id"
+		DieWithOwner="true"
+		AngleFromOwner="Ignore"
+		ScaleFromOwner="Maintain"
+		PlaySpeed="60"
+		HoldLastFrame="true"
+		Sound="/SFX/Menu Sounds/GodBoonMenuToggle"
+		StopSoundOnFinishFade="0.25"
+	/>
+
+	<Animation
+		Name="BoonSlotBase"
+		FilePath="GUI\Screens\BoonSlotGift"
+		Type="Constant"
+		Material="Unlit"
+		AngleFromOwner="Ignore"
+		AddColor="true"
+		StartRed="1"
+		EndRed="0"
+		StartGreen="1"
+		EndGreen="0"
+		StartBlue="1"
+		EndBlue="0"
+		RandomDurationMin="0.05"
+		RandomDurationMax="0.15"
+		StartOffsetX="-30"
+		EndOffsetX="0"
+		HoldLastFrame="true"
+		EaseIn="0.6"
+		EaseOut="0.9"
+	/>
+
+	<Animation
+		Name="BoonSlot1"
+		InheritFrom="BoonSlotBase"
+		FilePath="GUI\Screens\BoonSlot1"
+	/>
+
+	<Animation
+		Name="BoonSlot2"
+		InheritFrom="BoonSlotBase"
+		FilePath="GUI\Screens\BoonSlot2"
+	/>
+
+	<Animation
+		Name="BoonSlot3"
+		InheritFrom="BoonSlotBase"
+		FilePath="GUI\Screens\BoonSlot3"
+	/>
+
+	<Animation
+		Name="BoonRarityPatch"
+		FilePath="GUI\Screens\BoonRarity"
+		Type="Constant"
+		Material="Unlit"
+		Scale="0.95"
+		OffsetX="-10"
+		OffsetY="5"
+		Alpha="0.5"
+	/>
+
+	<Animation
+		Name="BoonSlotPact"
+		InheritFrom="BoonSlotBase"
+		FilePath="GUI\Screens\BoonSlotPact"
+	/>
+
+	<Animation
+		Name="BoonSlotGift"
+		InheritFrom="BoonSlotBase"
+		FilePath="GUI\Screens\BoonSlotGift"
+	/>
+
+	<Animation
+		Name="BoonSlotBlessing"
+		InheritFrom="BoonSlotBase"
+		FilePath="GUI\Screens\BoonSlotBlessing"
+	/>
+
+	<Animation
+		Name="BoonSlotBloodstone"
+		InheritFrom="BoonSlotBase"
+		FilePath="GUI\Screens\BoonSlotBloodstone"
+	/>
+
+	<Animation
+		Name="BoonSlotDash"
+		InheritFrom="BoonSlotBase"
+		FilePath="GUI\Screens\BoonSlotDash"
+	/>
+
+	<Animation
+		Name="BoonSlotAttack"
+		InheritFrom="BoonSlotBase"
+		FilePath="GUI\Screens\BoonSlotAttack"
+	/>
+
+	<Animation
+		Name="BoonSlotEpic"
+		InheritFrom="BoonSlotBase"
+		FilePath="GUI\Screens\BoonSlotEpic"
+	/>
+
+	<Animation
+		Name="BoonSlotRare"
+		InheritFrom="BoonSlotBase"
+		FilePath="GUI\Screens\BoonSlotRare"
+	/>
+
+	<Animation
+		Name="BoonSlotLegendary"
+		InheritFrom="BoonSlotBase"
+		FilePath="GUI\Screens\BoonSlotLegendary"
+	/>
+
+	<Animation
+		Name="TraitDescriptionBacking"
+		FilePath="GUI\HUD\trait_tray_backing"
+		Type="Constant"
+		Material="Unlit"
+		ScaleY="0.55"
+		ScaleX="0.7"
+		OriginX="40"
+		OriginY="60"
+		Alpha="0.9"
+	/>
+
+	<Animation
+		Name ="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Athena_01_Large"
+		Type="Constant"
+		Material="Unlit"
+		AngleFromOwner="Ignore"
+		Scale ="1"
+	/>
+
+	<Animation
+		Name="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Athena_01_Large"
+		Type="Constant"
+		Material="Unlit"
+		AngleFromOwner="Ignore"
+		Scale ="0.4"
+	/>
+
+	<Animation
+		Name="Boon_Athena_01_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Athena_01_Large"
+	/>
+	<Animation
+		Name="Boon_Athena_02_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Athena_02_Large"
+	/>
+	<Animation
+		Name="Boon_Athena_03_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Athena_03_Large"
+	/>
+	<Animation
+		Name="Boon_Athena_04_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Athena_04_Large"
+	/>
+	<Animation
+		Name="Boon_Athena_05_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Athena_05_Large"
+	/>
+	<Animation
+		Name="Boon_Athena_06_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Athena_06_Large"
+	/>
+	<Animation
+		Name="Boon_Athena_07_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Athena_07_Large"
+	/>
+	<Animation
+		Name="Boon_Athena_08_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Athena_08_Large"
+	/>
+	<Animation
+		Name="Boon_Athena_09_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Athena_09_Large"
+	/>
+	<Animation
+		Name="Boon_Athena_10_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Athena_10_Large"
+	/>
+
+	<Animation
+		Name="Boon_Ares_01_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Ares_01_Large"
+	/>
+	<Animation
+		Name="Boon_Ares_02_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Ares_02_Large"
+	/>
+	<Animation
+		Name="Boon_Ares_03_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Ares_03_Large"
+	/>
+	<Animation
+		Name="Boon_Ares_04_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Ares_04_Large"
+	/>
+	<Animation
+		Name="Boon_Ares_05_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Ares_05_Large"
+	/>
+	<Animation
+		Name="Boon_Ares_06_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Ares_06_Large"
+	/>
+	<Animation
+		Name="Boon_Ares_07_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Ares_07_Large"
+	/>
+	<Animation
+		Name="Boon_Ares_08_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Ares_08_Large"
+	/>
+
+	<Animation
+		Name="Boon_Aphrodite_01_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Aphrodite_01_Large"
+	/>
+	<Animation
+		Name="Boon_Aphrodite_02_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Aphrodite_02_Large"
+	/>
+	<Animation
+		Name="Boon_Aphrodite_03_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Aphrodite_03_Large"
+	/>
+	<Animation
+		Name="Boon_Aphrodite_04_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Aphrodite_04_Large"
+	/>
+	<Animation
+		Name="Boon_Aphrodite_05_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Aphrodite_05_Large"
+	/>
+	<Animation
+		Name="Boon_Aphrodite_06_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Aphrodite_06_Large"
+	/>
+	<Animation
+		Name="Boon_Aphrodite_07_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Aphrodite_07_Large"
+	/>
+	<Animation
+		Name="Boon_Aphrodite_08_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Aphrodite_08_Large"
+	/>
+	<Animation
+		Name="Boon_Aphrodite_09_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Aphrodite_09_Large"
+	/>
+	<Animation
+		Name="Boon_Aphrodite_10_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Aphrodite_09_Large"
+	/>
+
+	<Animation
+		Name="Boon_Aphrodite_01_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Aphrodite_01_Large"
+	/>
+	<Animation
+		Name="Boon_Aphrodite_02_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Aphrodite_02_Large"
+	/>
+	<Animation
+		Name="Boon_Aphrodite_03_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Aphrodite_03_Large"
+	/>
+	<Animation
+		Name="Boon_Aphrodite_04_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Aphrodite_04_Large"
+	/>
+	<Animation
+		Name="Boon_Aphrodite_05_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Aphrodite_05_Large"
+	/>
+	<Animation
+		Name="Boon_Aphrodite_06_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Aphrodite_06_Large"
+	/>
+	<Animation
+		Name="Boon_Aphrodite_07_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Aphrodite_07_Large"
+	/>
+	<Animation
+		Name="Boon_Aphrodite_08_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Aphrodite_08_Large"
+	/>
+	<Animation
+		Name="Boon_Aphrodite_09_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Aphrodite_09_Large"
+	/>
+	<Animation
+		Name="Boon_Aphrodite_10_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Aphrodite_10_Large"
+	/>
+
+	<Animation
+		Name="Boon_Artemis_01_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Artemis_01_Large"
+	/>
+	<Animation
+		Name="Boon_Artemis_02_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Artemis_02_Large"
+	/>
+	<Animation
+		Name="Boon_Artemis_03_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Artemis_03_Large"
+	/>
+	<Animation
+		Name="Boon_Artemis_04_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Artemis_04_Large"
+	/>
+	<Animation
+		Name="Boon_Artemis_05_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Artemis_05_Large"
+	/>
+	<Animation
+		Name="Boon_Artemis_06_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Artemis_06_Large"
+	/>
+	<Animation
+		Name="Boon_Artemis_07_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Artemis_07_Large"
+	/>
+	<Animation
+		Name="Boon_Artemis_08_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Artemis_08_Large"
+	/>
+	<Animation
+		Name="Boon_Artemis_09_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Artemis_09_Large"
+	/>
+	<Animation
+		Name="Boon_Artemis_10_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Artemis_10_Large"
+	/>
+
+	<Animation
+		Name="Boon_Artemis_11_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Artemis_11_Large"
+	/>
+
+	<Animation
+		Name="Boon_Artemis_12_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Artemis_12_Large"
+	/>
+
+	<Animation
+		Name="BonusDarkness_01_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Meta_Gathered_Darkness_Large"
+	/>
+
+	<Animation
+		Name="Weapon_Bow_01_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\bow_absorbing_shot_01"
+	/>
+
+	<Animation
+		Name="Weapon_Bow_02_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\bow_sniper_shot_02"
+	/>
+
+	<Animation
+		Name="Weapon_Bow_03_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\bow_heavy_charge_03"
+	/>
+
+	<Animation
+		Name="Weapon_Bow_04_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\bow_perfect_form_04"
+	/>
+
+	<Animation
+		Name="Weapon_Bow_05_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\bow_penetrating_shot_05"
+	/>
+
+	<Animation
+		Name="Weapon_Bow_06_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\bow_perfect_shot_06"
+	/>
+
+	<Animation
+		Name="Weapon_Bow_07_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\bow_arrow_storm_07"
+	/>
+
+	<Animation
+		Name="Weapon_Bow_08_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\bow_double_shot_08"
+	/>
+
+	<Animation
+		Name="Weapon_Bow_09_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\bow_fan_shot_09"
+	/>
+
+	<Animation
+		Name="Weapon_Shield_01_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\shield_iron_skin_01"
+	/>
+
+	<Animation
+		Name="Weapon_Shield_02_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\shield_divine_immunity_02"
+	/>
+
+	<Animation
+		Name="Weapon_Shield_03_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\shield_swift_throw_03"
+	/>
+
+	<Animation
+		Name="Weapon_Shield_04_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\shield_deadly_return_04"
+	/>
+
+	<Animation
+		Name="Weapon_Shield_05_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\shield_swift_rush_05"
+	/>
+
+	<Animation
+		Name="Weapon_Shield_06_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\shield_shatter_strike_06"
+	/>
+
+	<Animation
+		Name="Weapon_Shield_07_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\shield_superior_retaliation_07"
+	/>
+
+	<Animation
+		Name="Weapon_Shield_08_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\shield_minotaur_rush_08"
+	/>
+
+	<Animation
+		Name="Weapon_Shield_09_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\shield_vicious_throw_09"
+	/>
+
+	<Animation
+		Name="Weapon_Spear_01_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\spear_flurry_thrust_01"
+	/>
+
+	<Animation
+		Name="Weapon_Spear_02_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\spear_long_throw_02"
+	/>
+
+	<Animation
+		Name="Weapon_Spear_03_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\spear_extended_thrust_03"
+	/>
+
+	<Animation
+		Name="Weapon_Spear_04_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\spear_trick_throw_04"
+	/>
+
+	<Animation
+		Name="Weapon_Spear_05_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\spear_mighty_throw_05"
+	/>
+
+	<Animation
+		Name="Weapon_Spear_06_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\spear_absorbing_throw_06"
+	/>
+
+	<Animation
+		Name="Weapon_Spear_07_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\spear_massive_spin_07"
+	/>
+
+	<Animation
+		Name="Weapon_Spear_08_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\spear_deft_spin_08"
+	/>
+
+	<Animation
+		Name="Weapon_Spear_09_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\spear_explosive_throw_09"
+	/>
+
+	<Animation
+		Name="Weapon_Sword_01_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\sword_sudden_slash_01"
+	/>
+
+	<Animation
+		Name="Weapon_Sword_02_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\sword_blade_nova_02"
+	/>
+
+	<Animation
+		Name="Weapon_Sword_03_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\sword_giant_slash_03"
+	/>
+
+	<Animation
+		Name="Weapon_Sword_04_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\sword_blink_strike_04"
+	/>
+
+	<Animation
+		Name="Weapon_Sword_05_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\sword_critical_parry_05"
+	/>
+
+	<Animation
+		Name="Weapon_Sword_06_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\sword_punturing_blade_06"
+	/>
+
+	<Animation
+		Name="Weapon_Sword_07_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\sword_killing_thrust_07"
+	/>
+
+	<Animation
+		Name="Weapon_Sword_08_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\sword_superior_deflection_08"
+	/>
+
+	<Animation
+		Name="Weapon_Sword_09_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\WeaponIcons\sword_cursed_thrust_09"
+	/>
+
+	<Animation
+		Name="Boon_Artemis_01_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Artemis_01_Large"
+	/>
+	<Animation
+		Name="Boon_Artemis_02_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Artemis_02_Large"
+	/>
+	<Animation
+		Name="Boon_Artemis_03_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Artemis_03_Large"
+	/>
+	<Animation
+		Name="Boon_Artemis_04_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Artemis_04_Large"
+	/>
+	<Animation
+		Name="Boon_Artemis_05_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Artemis_05_Large"
+	/>
+	<Animation
+		Name="Boon_Artemis_06_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Artemis_06_Large"
+	/>
+	<Animation
+		Name="Boon_Artemis_07_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Artemis_07_Large"
+	/>
+	<Animation
+		Name="Boon_Artemis_08_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Artemis_08_Large"
+	/>
+	<Animation
+		Name="Boon_Artemis_09_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Artemis_09_Large"
+	/>
+	<Animation
+		Name="Boon_Artemis_10_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Artemis_10_Large"
+	/>
+	<Animation
+		Name="Boon_Artemis_11_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Artemis_11_Large"
+	/>
+	<Animation
+		Name="Boon_Artemis_12_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Artemis_12_Large"
+	/>
+
+	<Animation
+		Name="BonusDarkness_01_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Meta_Gathered_Darkness_Large"
+	/>
+	<Animation
+		Name="SecondChance_01_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Meta_Second_Chance_Large"
+	/>
+
+
+	<Animation
+		Name="Weapon_Bow_01_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\bow_absorbing_shot_01"
+	/>
+
+	<Animation
+		Name="Weapon_Bow_02_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\bow_sniper_shot_02"
+	/>
+
+	<Animation
+		Name="Weapon_Bow_03_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\bow_heavy_charge_03"
+	/>
+
+	<Animation
+		Name="Weapon_Bow_04_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\bow_perfect_form_04"
+	/>
+
+	<Animation
+		Name="Weapon_Bow_05_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\bow_penetrating_shot_05"
+	/>
+
+	<Animation
+		Name="Weapon_Bow_06_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\bow_perfect_shot_06"
+	/>
+
+	<Animation
+		Name="Weapon_Bow_07_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\bow_arrow_storm_07"
+	/>
+
+	<Animation
+		Name="Weapon_Bow_08_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\bow_double_shot_08"
+	/>
+
+	<Animation
+		Name="Weapon_Bow_09_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\bow_fan_shot_09"
+	/>
+
+	<Animation
+		Name="Weapon_Shield_01_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\shield_iron_skin_01"
+	/>
+
+	<Animation
+		Name="Weapon_Shield_02_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\shield_divine_immunity_02"
+	/>
+
+	<Animation
+		Name="Weapon_Shield_03_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\shield_swift_throw_03"
+	/>
+
+	<Animation
+		Name="Weapon_Shield_04_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\shield_deadly_return_04"
+	/>
+
+	<Animation
+		Name="Weapon_Shield_05_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\shield_swift_rush_05"
+	/>
+
+	<Animation
+		Name="Weapon_Shield_06_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\shield_shatter_strike_06"
+	/>
+
+	<Animation
+		Name="Weapon_Shield_07_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\shield_superior_retaliation_07"
+	/>
+
+	<Animation
+		Name="Weapon_Shield_08_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\shield_minotaur_rush_08"
+	/>
+
+	<Animation
+		Name="Weapon_Shield_09_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\shield_vicious_throw_09"
+	/>
+
+	<Animation
+		Name="Weapon_Spear_01_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\spear_flurry_thrust_01"
+	/>
+
+	<Animation
+		Name="Weapon_Spear_02_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\spear_long_throw_02"
+	/>
+
+	<Animation
+		Name="Weapon_Spear_03_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\spear_extended_thrust_03"
+	/>
+
+	<Animation
+		Name="Weapon_Spear_04_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\spear_trick_throw_04"
+	/>
+
+	<Animation
+		Name="Weapon_Spear_05_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\spear_mighty_throw_05"
+	/>
+
+	<Animation
+		Name="Weapon_Spear_06_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\spear_absorbing_throw_06"
+	/>
+
+	<Animation
+		Name="Weapon_Spear_07_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\spear_massive_spin_07"
+	/>
+
+	<Animation
+		Name="Weapon_Spear_08_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\spear_deft_spin_08"
+	/>
+
+	<Animation
+		Name="Weapon_Spear_09_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\spear_explosive_throw_09"
+	/>
+
+	<Animation
+		Name="Weapon_Sword_01_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\sword_sudden_slash_01"
+	/>
+
+	<Animation
+		Name="Weapon_Sword_02_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\sword_blade_nova_02"
+	/>
+
+	<Animation
+		Name="Weapon_Sword_03_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\sword_giant_slash_03"
+	/>
+
+	<Animation
+		Name="Weapon_Sword_04_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\sword_blink_strike_04"
+	/>
+
+	<Animation
+		Name="Weapon_Sword_05_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\sword_critical_parry_05"
+	/>
+
+	<Animation
+		Name="Weapon_Sword_06_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\sword_punturing_blade_06"
+	/>
+
+	<Animation
+		Name="Weapon_Sword_07_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\sword_killing_thrust_07"
+	/>
+
+	<Animation
+		Name="Weapon_Sword_08_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\sword_superior_deflection_08"
+	/>
+
+	<Animation
+		Name="Weapon_Sword_09_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\WeaponIcons\sword_cursed_thrust_09"
+	/>
+
+	<Animation
+		Name="Boon_Ares_01_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Ares_01_Large"
+	/>
+	<Animation
+		Name="Boon_Ares_02_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Ares_02_Large"
+	/>
+	<Animation
+		Name="Boon_Ares_03_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Ares_03_Large"
+	/>
+	<Animation
+		Name="Boon_Ares_04_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Ares_04_Large"
+	/>
+	<Animation
+		Name="Boon_Ares_05_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Ares_05_Large"
+	/>
+	<Animation
+		Name="Boon_Ares_06_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Ares_06_Large"
+	/>
+	<Animation
+		Name="Boon_Ares_07_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Ares_07_Large"
+	/>
+	<Animation
+		Name="Boon_Ares_08_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Ares_08_Large"
+	/>
+
+	<Animation
+		Name="Boon_Dionysus_01_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Dionysus_01_Large"
+	/>
+	<Animation
+		Name="Boon_Dionysus_02_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Dionysus_02_Large"
+	/>
+	<Animation
+		Name="Boon_Dionysus_03_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Dionysus_03_Large"
+	/>
+	<Animation
+		Name="Boon_Dionysus_04_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Dionysus_04_Large"
+	/>
+	<Animation
+		Name="Boon_Dionysus_05_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Dionysus_05_Large"
+	/>
+	<Animation
+		Name="Boon_Dionysus_06_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Dionysus_06_Large"
+	/>
+	<Animation
+		Name="Boon_Dionysus_07_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Dionysus_07_Large"
+	/>
+	<Animation
+		Name="Boon_Dionysus_08_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Dionysus_08_Large"
+	/>
+	<Animation
+		Name="Boon_Dionysus_09_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Dionysus_09_Large"
+	/>
+	<Animation
+		Name="Boon_Dionysus_10_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Dionysus_10_Large"
+	/>
+
+	<Animation
+		Name="Boon_Dionysus_11_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Dionysus_11_Large"
+	/>
+
+	<Animation
+		Name="Boon_Dionysus_01_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Dionysus_01_Large"
+	/>
+	<Animation
+		Name="Boon_Dionysus_02_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Dionysus_02_Large"
+	/>
+	<Animation
+		Name="Boon_Dionysus_03_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Dionysus_03_Large"
+	/>
+	<Animation
+		Name="Boon_Dionysus_04_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Dionysus_04_Large"
+	/>
+	<Animation
+		Name="Boon_Dionysus_05_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Dionysus_05_Large"
+	/>
+	<Animation
+		Name="Boon_Dionysus_06_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Dionysus_06_Large"
+	/>
+	<Animation
+		Name="Boon_Dionysus_07_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Dionysus_07_Large"
+	/>
+	<Animation
+		Name="Boon_Dionysus_08_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Dionysus_08_Large"
+	/>
+	<Animation
+		Name="Boon_Dionysus_09_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Dionysus_09_Large"
+	/>
+	<Animation
+		Name="Boon_Dionysus_10_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Dionysus_10_Large"
+	/>
+	<Animation
+		Name="Boon_Dionysus_11_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Dionysus_11_Large"
+	/>
+
+	<Animation
+		Name="Boon_Poseidon_01_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Poseidon_01_Large"
+	/>
+	<Animation
+		Name="Boon_Poseidon_02_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Poseidon_02_Large"
+	/>
+	<Animation
+		Name="Boon_Poseidon_03_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Poseidon_03_Large"
+	/>
+	<Animation
+		Name="Boon_Poseidon_04_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Poseidon_04_Large"
+	/>
+	<Animation
+		Name="Boon_Poseidon_05_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Poseidon_05_Large"
+	/>
+	<Animation
+		Name="Boon_Poseidon_06_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Poseidon_06_Large"
+	/>
+	<Animation
+		Name="Boon_Poseidon_07_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Poseidon_07_Large"
+	/>
+	<Animation
+		Name="Boon_Poseidon_08_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Poseidon_08_Large"
+	/>
+	<Animation
+		Name="Boon_Poseidon_09_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Poseidon_09_Large"
+	/>
+
+	<Animation
+		Name="Boon_Poseidon_01_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Poseidon_01_Large"
+	/>
+	<Animation
+		Name="Boon_Poseidon_02_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Poseidon_02_Large"
+	/>
+	<Animation
+		Name="Boon_Poseidon_03_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Poseidon_03_Large"
+	/>
+	<Animation
+		Name="Boon_Poseidon_04_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Poseidon_04_Large"
+	/>
+	<Animation
+		Name="Boon_Poseidon_05_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Poseidon_05_Large"
+	/>
+	<Animation
+		Name="Boon_Poseidon_06_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Poseidon_06_Large"
+	/>
+	<Animation
+		Name="Boon_Poseidon_07_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Poseidon_07_Large"
+	/>
+	<Animation
+		Name="Boon_Poseidon_08_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Poseidon_08_Large"
+	/>
+	<Animation
+		Name="Boon_Poseidon_09_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Poseidon_09_Large"
+	/>
+
+	<Animation
+		Name="Boon_Zeus_01_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Zeus_01_Large"
+	/>
+	<Animation
+		Name="Boon_Zeus_02_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Zeus_02_Large"
+	/>
+	<Animation
+		Name="Boon_Zeus_03_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Zeus_03_Large"
+	/>
+	<Animation
+		Name="Boon_Zeus_04_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Zeus_04_Large"
+	/>
+	<Animation
+		Name="Boon_Zeus_05_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Zeus_05_Large"
+	/>
+	<Animation
+		Name="Boon_Zeus_06_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Zeus_06_Large"
+	/>
+	<Animation
+		Name="Boon_Zeus_07_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Zeus_07_Large"
+	/>
+	<Animation
+		Name="Boon_Zeus_08_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\BoonIcons\Zeus_08_Large"
+	/>
+
+	<Animation
+		Name="KeepsakeIcon"
+		FilePath="GUI\Screens\AwardMenu\missing_keepsake_01"
+		Type="Constant"
+		Material="Unlit"
+		AngleFromOwner="Ignore"
+	/>
+
+	<Animation
+		Name="KeepsakeTrayIconBacking"
+		FilePath="GUI\Screens\AwardMenu\keepsake_backing"
+		Type="Constant"
+		Material="Unlit"
+		AngleFromOwner="Ignore"
+		Scale ="0.5"
+	/>
+
+	<Animation
+		Name="KeepsakeTrayIcon"
+		FilePath="GUI\Screens\AwardMenu\keepsake_backing"
+		Type="Constant"
+		Material="Unlit"
+		AngleFromOwner="Ignore"
+		Scale ="0.4"
+	/>
+
+	<Animation
+		Name="Keepsake_Backing"
+		FilePath="GUI\Screens\AwardMenu\keepsake_backing"
+		Type="Constant"
+		Material="Unlit"
+		AngleFromOwner="Ignore"
+		Scale ="1"
+	/>
+
+	<Animation
+		Name="Keepsake_BackingMenu"
+		FilePath="GUI\Screens\AwardMenu\keepsake_backing_menu"
+		Type="Constant"
+		Material="Unlit"
+		AngleFromOwner="Ignore"
+		Scale ="1"
+	/>
+
+	<Animation
+		Name="Keepsake_Unknown"
+		InheritFrom="KeepsakeIcon"
+		FilePath="GUI\Screens\AwardMenu\missing_keepsake_01"
+	/>
+	<Animation
+		Name="Keepsake_Unknown_Small"
+		InheritFrom="KeepsakeTrayIconBacking"
+		ChildAnimation="Keepsake_Unknown_Child"
+	/>
+	<Animation
+		Name="Keepsake_Skelly_Tooth_Small"
+		InheritFrom="KeepsakeTrayIconBacking"
+		ChildAnimation="Keepsake_Skelly_Tooth_Child"
+	/>
+	<Animation
+		Name="Keepsake_Arrowhead_Small"
+		InheritFrom="KeepsakeTrayIconBacking"
+		ChildAnimation="Keepsake_Arrowhead_Child"
+	/>
+	<Animation
+		Name="Keepsake_Shawl_Small"
+		InheritFrom="KeepsakeTrayIconBacking"
+		ChildAnimation="Keepsake_Shawl_Child"
+	/>
+	<Animation
+		Name="Keepsake_Vial_Small"
+		InheritFrom="KeepsakeTrayIconBacking"
+		ChildAnimation="Keepsake_Vial_Child"
+	/>
+	<Animation
+		Name="Keepsake_Hourglass_Small"
+		InheritFrom="KeepsakeTrayIconBacking"
+		ChildAnimation="Keepsake_Hourglass_Child"
+	/>
+	<Animation
+		Name="Keepsake_Purse_Small"
+		InheritFrom="KeepsakeTrayIconBacking"
+		ChildAnimation="Keepsake_Purse_Child"
+	/>
+	<Animation
+		Name="Keepsake_Conch_Small"
+		InheritFrom="KeepsakeTrayIconBacking"
+		ChildAnimation="Keepsake_Conch_Child"
+	/>
+	<Animation
+		Name="Keepsake_Memory_Small"
+		InheritFrom="KeepsakeTrayIconBacking"
+		ChildAnimation="Keepsake_Memory_Child"
+	/>
+	<Animation
+		Name="Keepsake_Rose_Small"
+		InheritFrom="KeepsakeTrayIconBacking"
+		ChildAnimation="Keepsake_Rose_Child"
+	/>
+	<Animation
+		Name="Keepsake_Duster_Small"
+		InheritFrom="KeepsakeTrayIconBacking"
+		ChildAnimation="Keepsake_Duster_Child"
+	/>
+	<Animation
+		Name="Keepsake_Bracer_Small"
+		InheritFrom="KeepsakeTrayIconBacking"
+		ChildAnimation="Keepsake_Bracer_Child"
+	/>
+	<Animation
+		Name="Keepsake_Collar_Small"
+		InheritFrom="KeepsakeTrayIconBacking"
+		ChildAnimation="Keepsake_Collar_Child"
+	/>
+	<Animation
+		Name="Keepsake_Pendant_Small"
+		InheritFrom="KeepsakeTrayIconBacking"
+		ChildAnimation="Keepsake_Pendant_Child"
+	/>
+	<Animation
+		Name="Keepsake_Shackle_Small"
+		InheritFrom="KeepsakeTrayIconBacking"
+		ChildAnimation="Keepsake_Shackle_Child"
+	/>
+	<Animation
+		Name="Keepsake_Earring_Small"
+		InheritFrom="KeepsakeTrayIconBacking"
+		ChildAnimation="Keepsake_Earring_Child"
+	/>
+	<Animation
+		Name="Keepsake_Signet_Small"
+		InheritFrom="KeepsakeTrayIconBacking"
+		ChildAnimation="Keepsake_Signet_Child"
+	/>
+	<Animation
+		Name="Keepsake_Unknown_Child"
+		InheritFrom="KeepsakeTrayIcon"
+		FilePath="GUI\Screens\AwardMenu\missing_keepsake_01"
+	/>
+	<Animation
+		Name="Keepsake_Skelly_Tooth_Child"
+		InheritFrom="KeepsakeTrayIcon"
+		FilePath="GUI\Screens\AwardMenu\lucky_tooth_02"
+	/>
+	<Animation
+		Name="Keepsake_Arrowhead_Child"
+		InheritFrom="KeepsakeTrayIcon"
+		FilePath="GUI\Screens\AwardMenu\adamant_arrowhead_13"
+	/>
+	<Animation
+		Name="Keepsake_Shawl_Child"
+		InheritFrom="KeepsakeTrayIcon"
+		FilePath="GUI\Screens\AwardMenu\black_shawl_03"
+	/>
+	<Animation
+		Name="Keepsake_Vial_Child"
+		InheritFrom="KeepsakeTrayIcon"
+		FilePath="GUI\Screens\AwardMenu\blood_filled_vial_15"
+	/>
+	<Animation
+		Name="Keepsake_Hourglass_Child"
+		InheritFrom="KeepsakeTrayIcon"
+		FilePath="GUI\Screens\AwardMenu\bone_hourglass_04"
+	/>
+	<Animation
+		Name="Keepsake_Purse_Child"
+		InheritFrom="KeepsakeTrayIcon"
+		FilePath="GUI\Screens\AwardMenu\chthonic_coin_purse_10"
+	/>
+	<Animation
+		Name="Keepsake_Conch_Child"
+		InheritFrom="KeepsakeTrayIcon"
+		FilePath="GUI\Screens\AwardMenu\conch_shell_17"
+	/>
+	<Animation
+		Name="Keepsake_Memory_Child"
+		InheritFrom="KeepsakeTrayIcon"
+		FilePath="GUI\Screens\AwardMenu\distant_memory_08"
+	/>
+	<Animation
+		Name="Keepsake_Rose_Child"
+		InheritFrom="KeepsakeTrayIcon"
+		FilePath="GUI\Screens\AwardMenu\eternal_rose_14"
+	/>
+	<Animation
+		Name="Keepsake_Duster_Child"
+		InheritFrom="KeepsakeTrayIcon"
+		FilePath="GUI\Screens\AwardMenu\harpie_featherduster_09"
+	/>
+	<Animation
+		Name="Keepsake_Bracer_Child"
+		InheritFrom="KeepsakeTrayIcon"
+		FilePath="GUI\Screens\AwardMenu\myrmidon_bracer_05"
+	/>
+	<Animation
+		Name="Keepsake_Collar_Child"
+		InheritFrom="KeepsakeTrayIcon"
+		FilePath="GUI\Screens\AwardMenu\old_spiked_collar_06"
+	/>
+	<Animation
+		Name="Keepsake_Pendant_Child"
+		InheritFrom="KeepsakeTrayIcon"
+		FilePath="GUI\Screens\AwardMenu\owl_pendant_16"
+	/>
+	<Animation
+		Name="Keepsake_Shackle_Child"
+		InheritFrom="KeepsakeTrayIcon"
+		FilePath="GUI\Screens\AwardMenu\shattered_shackle_07"
+	/>
+	<Animation
+		Name="Keepsake_Earring_Child"
+		InheritFrom="KeepsakeTrayIcon"
+		FilePath="GUI\Screens\AwardMenu\skull_earing_11"
+	/>
+	<Animation
+		Name="Keepsake_Signet_Child"
+		InheritFrom="KeepsakeTrayIcon"
+		FilePath="GUI\Screens\AwardMenu\thunder_signet_12"
+	/>
+
+
+	<Animation
+		Name="Keepsake_Skelly_Tooth"
+		InheritFrom="KeepsakeIcon"
+		FilePath="GUI\Screens\AwardMenu\lucky_tooth_02"
+	/>
+	<Animation
+		Name="Keepsake_Arrowhead"
+		InheritFrom="KeepsakeIcon"
+		FilePath="GUI\Screens\AwardMenu\adamant_arrowhead_13"
+	/>
+	<Animation
+		Name="Keepsake_Shawl"
+		InheritFrom="KeepsakeIcon"
+		FilePath="GUI\Screens\AwardMenu\black_shawl_03"
+	/>
+	<Animation
+		Name="Keepsake_Vial"
+		InheritFrom="KeepsakeIcon"
+		FilePath="GUI\Screens\AwardMenu\blood_filled_vial_15"
+	/>
+	<Animation
+		Name="Keepsake_Hourglass"
+		InheritFrom="KeepsakeIcon"
+		FilePath="GUI\Screens\AwardMenu\bone_hourglass_04"
+	/>
+	<Animation
+		Name="Keepsake_Purse"
+		InheritFrom="KeepsakeIcon"
+		FilePath="GUI\Screens\AwardMenu\chthonic_coin_purse_10"
+	/>
+	<Animation
+		Name="Keepsake_Conch"
+		InheritFrom="KeepsakeIcon"
+		FilePath="GUI\Screens\AwardMenu\conch_shell_17"
+	/>
+	<Animation
+		Name="Keepsake_Memory"
+		InheritFrom="KeepsakeIcon"
+		FilePath="GUI\Screens\AwardMenu\distant_memory_08"
+	/>
+	<Animation
+		Name="Keepsake_Rose"
+		InheritFrom="KeepsakeIcon"
+		FilePath="GUI\Screens\AwardMenu\eternal_rose_14"
+	/>
+	<Animation
+		Name="Keepsake_Duster"
+		InheritFrom="KeepsakeIcon"
+		FilePath="GUI\Screens\AwardMenu\harpie_featherduster_09"
+	/>
+	<Animation
+		Name="Keepsake_Bracer"
+		InheritFrom="KeepsakeIcon"
+		FilePath="GUI\Screens\AwardMenu\myrmidon_bracer_05"
+	/>
+	<Animation
+		Name="Keepsake_Collar"
+		InheritFrom="KeepsakeIcon"
+		FilePath="GUI\Screens\AwardMenu\old_spiked_collar_06"
+	/>
+	<Animation
+		Name="Keepsake_Pendant"
+		InheritFrom="KeepsakeIcon"
+		FilePath="GUI\Screens\AwardMenu\owl_pendant_16"
+	/>
+	<Animation
+		Name="Keepsake_Shackle"
+		InheritFrom="KeepsakeIcon"
+		FilePath="GUI\Screens\AwardMenu\shattered_shackle_07"
+	/>
+	<Animation
+		Name="Keepsake_Earring"
+		InheritFrom="KeepsakeIcon"
+		FilePath="GUI\Screens\AwardMenu\skull_earing_11"
+	/>
+	<Animation
+		Name="Keepsake_Signet"
+		InheritFrom="KeepsakeIcon"
+		FilePath="GUI\Screens\AwardMenu\thunder_signet_12"
+	/>
+
+	<Animation
+		Name="Shop_BedroomDecor_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\ShopIcons\bedroom_decor_10"
+	/>
+	<Animation
+		Name="Shop_Braid_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\ShopIcons\braid_of_atlas_04"
+	/>
+	<Animation
+		Name="Shop_Jerky_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\ShopIcons\cyclops_jerky_01"
+	/>
+	<Animation
+		Name="Shop_Lamia_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\ShopIcons\eye_of_lamia_02"
+	/>
+	<Animation
+		Name="Shop_Stein_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\ShopIcons\hydralite_05"
+	/>
+	<Animation
+		Name="Shop_Vial_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\ShopIcons\ignited_ichor_09"
+	/>
+	<Animation
+		Name="Shop_Jug_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\ShopIcons\kiss_of_styx_13"
+	/>
+	<Animation
+		Name="Shop_Vase_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\ShopIcons\life_essence_11"
+	/>
+	<Animation
+		Name="Shop_Lamp_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\ShopIcons\light_of_ixion_08"
+	/>
+	<Animation
+		Name="Shop_Stone_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\ShopIcons\prometheus_stone_03"
+	/>
+	<Animation
+		Name="Shop_Pearl_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\ShopIcons\tinge_of_erebus_12"
+	/>
+	<Animation
+		Name="Shop_Emblem_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\ShopIcons\trove_tracker_07"
+	/>
+	<Animation
+		Name="Shop_Yarn_Large"
+		InheritFrom="BoonIcon"
+		FilePath="GUI\Screens\ShopIcons\yarn_of_ariadne_06"
+	/>
+
+	<Animation
+		Name ="ShopTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Athena_01_Large"
+		Type="Constant"
+		Material="Unlit"
+		AngleFromOwner="Ignore"
+		Scale ="0.53333"
+	/>
+
+	<Animation
+		Name="Shop_BedroomDecor_Small"
+		InheritFrom="ShopTrayIcon"
+		FilePath="GUI\Screens\ShopIcons\bedroom_decor_10"
+	/>
+	<Animation
+		Name="Shop_Braid_Small"
+		InheritFrom="ShopTrayIcon"
+		FilePath="GUI\Screens\ShopIcons\braid_of_atlas_04"
+	/>
+	<Animation
+		Name="Shop_Jerky_Small"
+		InheritFrom="ShopTrayIcon"
+		FilePath="GUI\Screens\ShopIcons\cyclops_jerky_01"
+	/>
+	<Animation
+		Name="Shop_Lamia_Small"
+		InheritFrom="ShopTrayIcon"
+		FilePath="GUI\Screens\ShopIcons\eye_of_lamia_02"
+	/>
+	<Animation
+		Name="Shop_Stein_Small"
+		InheritFrom="ShopTrayIcon"
+		FilePath="GUI\Screens\ShopIcons\hydralite_05"
+	/>
+	<Animation
+		Name="Shop_Vial_Small"
+		InheritFrom="ShopTrayIcon"
+		FilePath="GUI\Screens\ShopIcons\ignited_ichor_09"
+	/>
+	<Animation
+		Name="Shop_Jug_Small"
+		InheritFrom="ShopTrayIcon"
+		FilePath="GUI\Screens\ShopIcons\kiss_of_styx_13"
+	/>
+	<Animation
+		Name="Shop_Vase_Small"
+		InheritFrom="ShopTrayIcon"
+		FilePath="GUI\Screens\ShopIcons\life_essence_11"
+	/>
+	<Animation
+		Name="Shop_Lamp_Small"
+		InheritFrom="ShopTrayIcon"
+		FilePath="GUI\Screens\ShopIcons\light_of_ixion_08"
+	/>
+	<Animation
+		Name="Shop_Stone_Small"
+		InheritFrom="ShopTrayIcon"
+		FilePath="GUI\Screens\ShopIcons\prometheus_stone_03"
+	/>
+	<Animation
+		Name="Shop_Pearl_Small"
+		InheritFrom="ShopTrayIcon"
+		FilePath="GUI\Screens\ShopIcons\tinge_of_erebus_12"
+	/>
+	<Animation
+		Name="Shop_Emblem_Small"
+		InheritFrom="ShopTrayIcon"
+		FilePath="GUI\Screens\ShopIcons\trove_tracker_07"
+	/>
+	<Animation
+		Name="Shop_Yarn_Small"
+		InheritFrom="ShopTrayIcon"
+		FilePath="GUI\Screens\ShopIcons\yarn_of_ariadne_06"
+	/>
+
+	<Animation
+		Name ="Frame_Gift"
+		FilePath="GUI\Screens\AwardMenu\keepsake_backing"
+		Type="Constant"
+		Material="Unlit"
+		AngleFromOwner="Ignore"
+		OriginX="112"
+		OriginY="111"
+		Scale="0.62"
+	/>
+
+	<Animation
+		Name ="Menu_Frame"
+		FilePath="GUI\Screens\BoonIconFrames\shop_traits"
+		Type="Constant"
+		Material="Unlit"
+		AngleFromOwner="Ignore"
+		OriginX="112"
+		OriginY="111"
+	/>
+
+	<Animation
+		Name ="Frame_Shop_Menu"
+		InheritFrom="Menu_Frame"
+	/>
+
+	<Animation
+		Name ="Frame_Boon_Menu_Common"
+		InheritFrom="Menu_Frame"
+		FilePath="GUI\Screens\BoonIconFrames\common"
+	/>
+	<Animation
+		Name ="Frame_Boon_Menu_Rare"
+		InheritFrom="Menu_Frame"
+		FilePath="GUI\Screens\BoonIconFrames\rare"
+	/>
+	<Animation
+		Name ="Frame_Boon_Menu_Epic"
+		InheritFrom="Menu_Frame"
+		FilePath="GUI\Screens\BoonIconFrames\epic"
+	/>
+	<Animation
+		Name ="Frame_Boon_Menu_Legendary"
+		InheritFrom="Menu_Frame"
+		FilePath="GUI\Screens\BoonIconFrames\legendary"
+	/>
+
+	<Animation
+		Name ="BoonTrayFrame"
+		FilePath="GUI\Screens\BoonIconFrames\common"
+		Type="Constant"
+		Material="Unlit"
+		AngleFromOwner="Ignore"
+		Scale ="0.4"
+		OriginX="110"
+		OriginY="111"
+	/>
+
+	<Animation
+		Name ="BoonTraySubIcon"
+		FilePath="GUI\Screens\BoonIconFrames\npc_gift_subicon"
+		Type="Constant"
+		Material="Unlit"
+		AngleFromOwner="Ignore"
+		OriginX="-5"
+		OriginY="-5"
+		Scale ="0.6"
+	/>
+
+	<Animation
+		Name ="BoonIcon_Frame_Legendary"
+		InheritFrom="BoonTrayFrame"
+		FilePath="GUI\Screens\BoonIconFrames\legendary"
+	/>
+	<Animation
+		Name ="BoonIcon_Frame_Rare"
+		InheritFrom="BoonTrayFrame"
+		FilePath="GUI\Screens\BoonIconFrames\rare"
+	/>
+	<Animation
+		Name ="BoonIcon_Frame_Epic"
+		InheritFrom="BoonTrayFrame"
+		FilePath="GUI\Screens\BoonIconFrames\epic"
+		OriginX="111"
+		OriginY="112"
+	/>
+	<Animation
+		Name ="BoonIcon_Frame_Common"
+		InheritFrom="BoonTrayFrame"
+		FilePath="GUI\Screens\BoonIconFrames\common"
+		OriginX="109"
+	/>
+	<Animation
+		Name ="BoonIcon_Frame_Hammer"
+		InheritFrom="BoonTrayFrame"
+		FilePath="GUI\Screens\BoonIconFrames\special_hammer"
+		OriginX="111"
+	/>
+
+	<Animation
+		Name ="BoonIcon_Frame_Gift"
+		InheritFrom="BoonTraySubIcon"
+		FilePath="GUI\Screens\BoonIconFrames\npc_gift_subicon"
+	/>
+
+	<Animation
+		Name ="BoonIcon_Frame_MetaUpgrade"
+		InheritFrom="BoonTrayFrame"
+		FilePath="GUI\Screens\BoonIconFrames\mirror_of_darkness"
+		OriginX="111"
+	/>
+
+	<Animation
+		Name ="BoonIcon_Frame_Shop"
+		InheritFrom="BoonTraySubIcon"
+		FilePath="GUI\Screens\BoonIconFrames\shop_subicon"
+	/>
+
+	<Animation
+		Name="Boon_Athena_01_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Athena_01_Large"
+	/>
+	<Animation
+		Name="Boon_Athena_02_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Athena_02_Large"
+	/>
+	<Animation
+		Name="Boon_Athena_03_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Athena_03_Large"
+	/>
+	<Animation
+		Name="Boon_Athena_04_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Athena_04_Large"
+	/>
+	<Animation
+		Name="Boon_Athena_05_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Athena_05_Large"
+	/>
+	<Animation
+		Name="Boon_Athena_06_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Athena_06_Large"
+	/>
+	<Animation
+		Name="Boon_Athena_07_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Athena_07_Large"
+	/>
+	<Animation
+		Name="Boon_Athena_08_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Athena_08_Large"
+	/>
+	<Animation
+		Name="Boon_Athena_09_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Athena_09_Large"
+	/>
+	<Animation
+		Name="Boon_Athena_10_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Athena_10_Large"
+	/>
+	<Animation
+		Name="Boon_Zeus_01_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Zeus_01_Large"
+	/>
+	<Animation
+		Name="Boon_Zeus_02_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Zeus_02_Large"
+	/>
+	<Animation
+		Name="Boon_Zeus_03_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Zeus_03_Large"
+	/>
+	<Animation
+		Name="Boon_Zeus_04_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Zeus_04_Large"
+	/>
+	<Animation
+		Name="Boon_Zeus_05_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Zeus_05_Large"
+	/>
+	<Animation
+		Name="Boon_Zeus_06_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Zeus_06_Large"
+	/>
+	<Animation
+		Name="Boon_Zeus_07_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Zeus_07_Large"
+	/>
+	<Animation
+		Name="Boon_Zeus_08_Small"
+		InheritFrom="BoonTrayIcon"
+		FilePath="GUI\Screens\BoonIcons\Zeus_08_Large"
+	/>
+
+	<!-- Screen: Awards Menu -->
+
+	<Animation
+		Name="AwardMenuBackground"
+		Type="Constant"
+		FilePath="GUI\Screens\AwardMenuBackground"
+		Material="Unlit"
+	/>
+
+	<Animation
+		Name="AwardMenuCursorHighlight"
+		Type="Constant"
+		FilePath="GUI\Screens\AwardMenu\Highlighted"
+		Material="Unlit"
+		ScaleFromOwner="Ignore"
+		OffsetY="-30"
+		OffsetX="-3"
+		StartAlpha="0.5"
+		EndAlpha="1"
+		EaseIn="0.5"
+		EaseOut="1.0"
+		Duration="0.6"
+		Loop="true"
+		PingPongColor="true"
+	/>
+
+	<Animation
+		Name="AwardMenuItemEquipped"
+		InheritFrom="AwardMenuCursorHighlight"
+		FilePath="GUI\Screens\AwardMenu\Equipped"
+		Loop="false"
+		HoldLastFrame="true"
+		PingPongColor="false"
+	/>
+</Animations>

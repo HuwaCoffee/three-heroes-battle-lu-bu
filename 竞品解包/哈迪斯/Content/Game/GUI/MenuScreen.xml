@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<MenuScreens>
+
+	<MenuScreen
+		Platform="default"
+		OpenSound="null"
+		CloseSound="null"
+		SelectionSound="null"
+		UseSelectionSoundWithMouse="false"
+		DynamicTooltipSize="true"
+		TransitionOnTime="0.0"
+		TransitionOffTime="0.0">
+
+		<!-- Common -->
+
+		<Back Justification="Left" Red="0.3" Green="0.3" Blue="0.3" Alpha="0.0"/>
+
+		<!-- Formats -->
+		<AlertHeaderFormat Font="AlegreyaSansSCBold" FontSize="20"
+			AlwaysUpperCase="false"
+			TextRed="0" TextGreen="1" TextBlue="0.39"
+			TextOutlineRed="0" TextOutlineGreen="0" TextOutlineBlue="0" OutlineThickness="3"
+			ShadowRed="0.0" ShadowGreen="0.0" ShadowBlue="0.0"
+			ShadowOffsetY="3" ShadowAlpha="1" ShadowBlur="0"/>
+		
+		<AlertBoldFormat Font="AlegreyaSansSCBold" FontSize="24"
+			AlwaysUpperCase="false"
+			TextRed="1.0" TextGreen="0.57" TextBlue="0.07"
+			TextOutlineRed="0" TextOutlineGreen="0" TextOutlineBlue="0" OutlineThickness="3"
+			ShadowRed="0.0" ShadowGreen="0.0" ShadowBlue="0.0"
+			ShadowOffsetY="3" ShadowAlpha="1" ShadowBlur="0"/>
+
+		<AlertHighlightFormat Font="AlegreyaSansRegular" FontSize="20"
+			AlwaysUpperCase="false"
+			TextRed="0.97" TextGreen="0.84" TextBlue="0.22"
+			TextOutlineRed="0" TextOutlineGreen="0" TextOutlineBlue="0" OutlineThickness="3"
+			ShadowRed="0.0" ShadowGreen="0.0" ShadowBlue="0.0"
+			ShadowOffsetY="3" ShadowAlpha="1" ShadowBlur="0"/>
+
+		<AlertItalicFormat Font="AlegreyaSansExtraBoldItalic" FontSize="20"
+			AlwaysUpperCase="false"
+			TextRed="1" TextGreen="1" TextBlue="1"
+			TextOutlineRed="0" TextOutlineGreen="0" TextOutlineBlue="0" OutlineThickness="3"
+			ShadowRed="0.0" ShadowGreen="0.0" ShadowBlue="0.0"
+			ShadowOffsetY="3" ShadowAlpha="1" ShadowBlur="0"/>
+
+		<NextUpdateBaseFormat Font="AlegreyaSansSCBold" FontSize="21"
+			AlwaysUpperCase="false"
+			TextRed="0.812" TextGreen="0.792" TextBlue="0.290"
+			TextOutlineRed="0" TextOutlineGreen="0" TextOutlineBlue="0"
+			OutlineThickness="0"
+			ShadowRed="0.176" ShadowGreen="0.184" ShadowBlue="0.180"
+			ShadowOffsetY="2"
+			ShadowAlpha="1"
+			ShadowBlur="2"
+			FadeOpacity="0.0" FadeTarget="1.0" FadeDelayMin="1.5" FadeDelayMax="1.6" FadeSpeed="4.0"
+			NonEnglishScaleModifier="0.7"/>
+		
+		<NextUpdateCountFormat Font="AlegreyaSansSCBold" FontSize="21"
+			AlwaysUpperCase="false"
+			TextRed="0.8" TextGreen="0.8" TextBlue="0.8"
+			TextOutlineRed="0" TextOutlineGreen="0" TextOutlineBlue="0"
+			OutlineThickness="0"
+			ShadowRed="0" ShadowGreen="0" ShadowBlue="0"
+			ShadowOffsetY="3"
+			ShadowAlpha="1"
+			ShadowBlur="0"
+			FadeOpacity="0.0" FadeTarget="1.0" FadeDelayMin="1.5" FadeDelayMax="1.6" FadeSpeed="4.0"
+		    NonEnglishScaleModifier="0.7"/>
+		
+		<ExitConfirmWarningFormat Font="AlegreyaSansExtraBold"
+			FontSize="26" TextSymbolScale="0.8"
+			LineSpacingBottom="3"
+			TextRed="0.812" TextGreen="0.1" TextBlue="0.1"
+			FlashMin="0.0" FlashMax="0.8" FlashSpeed="3.0"
+			FlashRed="1.0" FlashGreen="0.4" FlashBlue="0.1"
+			TextOutlineRed="0.204" TextOutlineGreen="0.200" TextOutlineBlue="0.192"
+			ShadowRed="0.204" ShadowGreen="0.200" ShadowBlue="0.192"
+			ShadowAlpha="1" ShadowBlur="0" ShadowOffsetY="4"
+			OutlineThickness="4"/>
+
+		<ExitConfirmItalicFormat Font="AlegreyaSansExtraBoldItalic"
+			FontSize="26" TextSymbolScale="0.8"
+			LineSpacingBottom="3"
+			TextRed="0.812" TextGreen="0.884" TextBlue="0.849"
+			FlashMin="0.0" FlashMax="0.8" FlashSpeed="3.0"
+			FlashRed="1.0" FlashGreen="0.4" FlashBlue="0.1"
+			TextOutlineRed="0.204" TextOutlineGreen="0.200" TextOutlineBlue="0.192"
+			ShadowRed="0.204" ShadowGreen="0.200" ShadowBlue="0.192"
+			ShadowAlpha="1" ShadowBlur="0" ShadowOffsetY="4"
+			OutlineThickness="4"/>
+
+		<FirstLetterFormat Name="FirstLetterFormat" Font="AlegreyaSansSCBold" FontSize="49" TextRed="0.07" TextGreen="0.04" TextBlue="0.02" Justification="Center" VerticalJustification="Bottom" LineDrawOffsetY="8"/>
+		<LegendaryFormat TextRed="0.900" TextGreen="0.900" TextBlue="0.900" Font="AlegreyaSCBold" FontSize="20" TextOutlineRed="0.55" TextOutlineGreen="0.55" TextOutlineBlue="0.55" ShadowRed="0" ShadowBlue="0" ShadowGreen="0" ShadowAlpha="1" ShadowBlur="3" ShadowOffsetY="1" ShadowOffsetX="0" OutlineThickness="0"/>
+		<EpicFormat	Font="CrimsonTextRoman" FontSize="20" TextRed="0.57" TextGreen="0.56" TextBlue="0.55" LineSpacingBottom="0"/>
+
+		<RareFormat Justification="Left" VerticalJustification="Top"
+			TextRed="0.85" TextGreen="0.45" TextBlue="0.10" Font="Garamond" FontSize="18" LineSpacingBottom="6"
+			TextOutlineRed="0.3" TextOutlineGreen="0.28" TextOutlineBlue="0.25" OutlineThickness="2"
+			ShadowRed="0" ShadowGreen="0" ShadowBlue="0" ShadowOffsetY="1" ShadowBlur="1" ShadowAlpha="1"/>
+		<CommonFormat Font="AlegreyaSCRegular" FontSize="34" TextRed="0.44" TextGreen="0.44" TextBlue="0.44"/>
+		<ItalicFormat TextOffsetX="55" TextOffsetY="44" TextRed="0.41" TextGreen="0.13" TextBlue="0.08" Font="CrimsonTextBoldItalic" FontSize="20"/>
+		<TooltipSubHeader TextOffsetX="55" TextOffsetY="44" TextRed="0.35" TextGreen="0.30" TextBlue="0.23" Font="CrimsonTextRoman" FontSize="20" LineSpacingBottom="0"/>
+		<TooltipSubHeaderRare TextOffsetX="55" TextOffsetY="44" TextRed="0.65" TextGreen="0.60" TextBlue="0.23" Font="CrimsonTextRoman" FontSize="20" LineSpacingBottom="0"/>
+		<TooltipSubHeaderCursed TextOffsetX="55" TextOffsetY="44" TextRed="0.85" TextGreen="0.30" TextBlue="0.23" Font="CrimsonTextRoman" FontSize="20" LineSpacingBottom="0"/>
+		<TooltipHead TextOffsetX="550" TextRed="0.380" TextGreen="0.314" TextBlue="0.220" Font="AlegreyaSCRegular" FontSize="28" TextSymbolScale="0.8" TextOutlineRed="0.55" TextOutlineGreen="0.55" TextOutlineBlue="0.55" ShadowRed="0" ShadowBlue="0" ShadowGreen="0" ShadowAlpha="1" ShadowBlur="3" ShadowOffsetY="1" ShadowOffsetX="0" OutlineThickness="0"/>
+		<TooltipItalic TextOffsetX="55" TextOffsetY="44" TextRed="0.46" TextGreen="0.43" TextBlue="0.40" Font="CrimsonTextItalic" FontSize="20"/>
+		<TooltipBold TextRed="0.953" TextGreen="0.867" TextBlue="0.651" Font="CrimsonTextRoman" FontSize="20" TextOutlineRed="0.749" TextOutlineGreen="0.408" TextOutlineBlue="0.100" ShadowRed="0" ShadowBlue="0" ShadowGreen="0" ShadowAlpha="1" ShadowBlur="3" ShadowOffsetY="1" ShadowOffsetX="0" OutlineThickness="1"/>
+		<InstructionText
+			TextRed="0.753" TextGreen="0.361" TextBlue="0.165" Font="CrimsonTextRoman" FontSize="20"
+			TextOutlineRed="0.035" TextOutlineGreen="0.024" TextOutlineBlue="0.000" ShadowRed="0.035" ShadowGreen="0.024" ShadowBlue="0.000"	ShadowAlpha="0.5" ShadowBlur="1" ShadowOffsetY="0" ShadowOffsetX="0" OutlineThickness="0"
+			TextSymbolScale="0.85"/>
+		<NeutralText TextRed="0.569" TextGreen="0.576" TextBlue="0.541" Font="CrimsonTextRoman" FontSize="20" TextOutlineRed="0.000" TextOutlineGreen="0.024" TextOutlineBlue="0.035" ShadowRed="0.000" ShadowGreen="0.024" ShadowBlue="0.035" ShadowAlpha="0.5" ShadowBlur="1" ShadowOffsetY="0" ShadowOffsetX="0" OutlineThickness="0"/>
+		<NeutralTextBold TextRed="0.869" TextGreen="0.876" TextBlue="0.841" Font="CrimsonTextRoman" FontSize="20" TextOutlineRed="0.000" TextOutlineGreen="0.024" TextOutlineBlue="0.035" ShadowRed="0.000" ShadowGreen="0.024" ShadowBlue="0.035" ShadowAlpha="0.5" ShadowBlur="1" ShadowOffsetY="0" ShadowOffsetX="0" OutlineThickness="0"/>
+		<StatusText
+			TextRed="0.369" TextGreen="0.376" TextBlue="0.341" Font="CrimsonTextRoman" FontSize="20" TextSymbolScale="0.8"
+			TextOutlineRed="0.000" TextOutlineGreen="0.024" TextOutlineBlue="0.035" ShadowRed="0.000" ShadowGreen="0.024" ShadowBlue="0.035" ShadowAlpha="0.5" ShadowBlur="1" ShadowOffsetY="0" ShadowOffsetX="0" OutlineThickness="0"/>
+		<DamageText
+			Font="CrimsonTextRoman" FontSize="20" TextRed="0.75" TextGreen="0.56" TextBlue="0.15"
+			TextSymbolScale="0.8"/>
+		<HealthText
+			Font="CrimsonTextRoman" FontSize="20" TextRed="0.15" TextGreen="0.75" TextBlue="0.15"
+			TextSymbolScale="0.8"/>
+
+		<LoadScreenItalicText
+			Justification="Left" VerticalJustification="Top"
+			TextRed="0.373" TextGreen="0.341" TextBlue="0.271"
+			Font="CrimsonTextItalic" FontSize="42" TextSymbolScale="0.8"
+			/>
+
+		<SkillAvailableText TextRed="0.369" TextGreen="0.576" TextBlue="0.341" Font="CrimsonTextRoman" FontSize="20" TextOutlineRed="0.000" TextOutlineGreen="0.024" TextOutlineBlue="0.035" ShadowRed="0.000" ShadowGreen="0.024" ShadowBlue="0.035" ShadowAlpha="0.5" ShadowBlur="1" ShadowOffsetY="0" ShadowOffsetX="0" OutlineThickness="0"/>
+
+		<FlavorText Font="CrimsonTextItalic" FontSize="20" TextRed="0.556" TextGreen="0.422" TextBlue="0.324"
+			LeftMargin="0" TopMargin="0"
+			LineSpacingBottom="0"
+			FadeOpacity="0.0" FadeTarget="0.0" FadeSpeed="8.0"
+			MoveSpeed="3000"
+			ShadowRed="0" ShadowGreen="0" ShadowBlue="0" ShadowAlpha="1" ShadowOffsetX="0" ShadowOffsetY="0" ShadowBlur="1"/>
+
+		<FlavorTextDark TextRed="0.36" TextGreen="0.13" TextBlue="0.1" Font="CrimsonTextItalic" FontSize="20"/>
+
+		<SpecialChoice
+			Font="CrimsonTextSemibold"
+			FontSize="45"
+			TextRed="0.21" TextGreen="0.58" TextBlue="0.83"
+			SelectedTextRed="1.0" SelectedTextGreen="1.0" SelectedTextBlue="1.0"
+			DisabledTextRed="0.45" DisabledTextGreen="0.45" DisabledTextBlue="0.45"
+   			VariableAutoFormat="NameFormat"
+			HighlightFormat="NameHighlightFormat"/>
+
+		<ChoiceNumberFormat
+			Font="FellType" FontSize="32"
+			TextRed="0.70" TextGreen="0.68" TextBlue="0.66"
+			SelectedTextRed="0.72" SelectedTextGreen="0.70" SelectedTextBlue="0.66"
+			Justification="Right"
+			/>
+
+		<BodyFormat
+			Justification="Left" VerticalJustification="Top"
+			TextRed="0.11" TextGreen="0.10" TextBlue="0.09" Font="CrimsonTextRoman" FontSize="24" LineSpacingBottom="0"
+		/>
+
+		<BoldFormat
+			TextRed="0.518" TextGreen="0.341" TextBlue="0.180" Font="FellType" FontSize="28"
+		/>
+
+		<LightFormat
+			Justification="Center" VerticalJustification="Top"
+			TextRed="1.0" TextGreen="1.0" TextBlue="1.0" Font="AlegreyaSCBold" FontSize="20" LineSpacingBottom="6"
+			/>
+
+		<DarkFormat
+			Justification="Center" VerticalJustification="Top"
+			TextRed="0.0" TextGreen="0.0" TextBlue="0.0" Font="AlegreyaSCBold" FontSize="20" LineSpacingBottom="6"
+			/>
+
+		<NameFormat
+			TextRed="0.8" TextGreen="0.8" TextBlue="0.8"
+			Font="AlegreyaSCRegular" FontSize="28"
+		/>
+
+		<NameHighlightFormat
+			TextRed="1" TextGreen="1" TextBlue="1"
+			Font="AlegreyaSansRegular" FontSize="20" 
+			/>
+
+		<NameFormatItalic
+			Justification="Center" VerticalJustification="Top"
+			TextRed="0.58" TextGreen="0.14" TextBlue="0.05" Font="FellTypeItalic" FontSize="30"
+		/>
+
+		<NameHighlightFormatItalic
+			Justification="Left" VerticalJustification="Top"
+			TextRed="0.88" TextGreen="0.44" TextBlue="0.35" Font="FellTypeItalic" FontSize="30"
+		/>
+
+		<SpecialFormat
+			Justification="Center" VerticalJustification="Top"
+			TextRed="0.694" TextGreen="0.580" TextBlue="0.345" Font="FellType"  FontSize="24"
+		/>
+
+		<ChoiceBodyFormat
+			Justification="Left" VerticalJustification="Center"
+			TextRed="0.62" TextGreen="0.32" TextBlue="0.45" Font="AlegreyaSansExtraBold" Scale="1.0"/>
+
+		<ChoiceNameFormat
+			TextRed="0.78" TextGreen="0.2" TextBlue="0.1" Font="CrimsonTextRoman" FontSize="26"
+			ShadowRed="0" ShadowBlue="0" ShadowGreen="0" ShadowAlpha="1" ShadowBlur="1" ShadowOffsetY="2" ShadowOffsetX="0"
+			FlashMin="0.0" FlashMax="0.8" FlashSpeed="3.0"
+			FlashRed="1.0" FlashGreen="0.4" FlashBlue="0.3"
+			DisabledTextRed="0.3" DisabledTextGreen="0.3" DisabledTextBlue="0.3"
+		/>
+
+		<ChoiceNameFormatHighlight
+			TextRed="0.88" TextGreen="0.65" TextBlue="0.44" Font="CrimsonTextRoman" FontSize="26"
+			TextOutlineRed="0" TextOutlineGreen="0" TextOutlineBlue="0" OutlineThickness="1"
+			ShadowRed="0" ShadowBlue="0" ShadowGreen="0" ShadowAlpha="1" ShadowBlur="1" ShadowOffsetY="2" ShadowOffsetX="0"
+			DisabledTextRed="0.5" DisabledTextGreen="0.5" DisabledTextBlue="0.5"
+		/>
+
+		<PositiveStatFormat
+			Justification="Left" VerticalJustification="Top"
+			TextRed="0.9" TextGreen="0.7" TextBlue="0.2" Font="Garamond" FontSize="18" LineSpacingBottom="6"
+			TextOutlineRed="0.3" TextOutlineGreen="0.28" TextOutlineBlue="0.25" OutlineThickness="2"
+			ShadowRed="1" ShadowGreen="1" ShadowBlue="1" ShadowOffsetY="1" ShadowBlur="1" ShadowAlpha="1"
+			/>
+		<NegativeStatFormat
+			Justification="Left" VerticalJustification="Top"
+			TextRed="0.85" TextGreen="0.15" TextBlue="0.10" Font="Garamond" FontSize="18" LineSpacingBottom="6"
+			TextOutlineRed="0.3" TextOutlineGreen="0.28" TextOutlineBlue="0.25" OutlineThickness="2"
+			ShadowRed="0" ShadowGreen="0" ShadowBlue="0" ShadowOffsetY="1" ShadowBlur="1" ShadowAlpha="1"
+			/>
+
+		<PositivePreviewFormat
+			Justification="Left" VerticalJustification="Top" TextJustification="Left"
+			TextRed="0.188" TextGreen="0.9" TextBlue="0.188" Font="CrimsonTextRoman" FontSize="20"
+			LeftMargin="0" TopMargin="0"
+			LineSpacingBottom="-4"
+			TextOutlineRed="0.0" TextOutlineGreen="0.0" TextOutlineBlue="0.0" OutlineThickness="0"
+			ShadowRed="1" ShadowGreen="1" ShadowBlue="1" ShadowOffsetY="1" ShadowBlur="1" ShadowAlpha="1"
+			/>
+		<NegativePreviewFormat
+			Justification="Left" VerticalJustification="Top" TextJustification="Left"
+			TextRed="0.16" TextGreen="0.15" TextBlue="0.10" Font="CrimsonTextRoman" FontSize="20"
+			LeftMargin="0" TopMargin="0"
+			LineSpacingBottom="-4"
+			TextOutlineRed="0.0" TextOutlineGreen="0.0" TextOutlineBlue="0.0" OutlineThickness="0"
+			ShadowRed="0" ShadowGreen="0" ShadowBlue="0" ShadowOffsetY="1" ShadowBlur="1" ShadowAlpha="1"
+			/>
+		<MaxPreviewFormat
+			Justification="Left" VerticalJustification="Top" TextJustification="Left"
+			TextRed="0.9" TextGreen="0.74" TextBlue="0.0" Font="CrimsonTextRoman" FontSize="20"
+			LeftMargin="0" TopMargin="0"
+			LineSpacingBottom="-4"
+			TextOutlineRed="0.0" TextOutlineGreen="0.0" TextOutlineBlue="0.0" OutlineThickness="0"
+			ShadowRed="0" ShadowGreen="0" ShadowBlue="0" ShadowOffsetY="1" ShadowBlur="1" ShadowAlpha="1"
+			/>
+
+		<ItemFormat
+			Justification="Left" VerticalJustification="Top"
+			TextRed="0.620" TextGreen="0.435" TextBlue="0.082" Font="FellType" FontSize="28" LineSpacingBottom="6"
+			TextOutlineRed="0.859" TextOutlineGreen="0.725" TextOutlineBlue="0.467" OutlineThickness="1"
+			ShadowRed="1" ShadowGreen="1" ShadowBlue="1" ShadowOffsetY="1" ShadowBlur="1" ShadowAlpha="0"
+			/>
+		<ItemHighlightFormat
+			Justification="Left" VerticalJustification="Top"
+			TextRed="0.859" TextGreen="0.725" TextBlue="0.467" Font="FellType" FontSize="28" LineSpacingBottom="6"
+			TextOutlineRed="0.380" TextOutlineGreen="0.322" TextOutlineBlue="0.259" OutlineThickness="2"
+			ShadowRed="1" ShadowGreen="1" ShadowBlue="1" ShadowOffsetY="1" ShadowBlur="1" ShadowAlpha="0"
+			/>
+
+		<!-- Tooltip -->
+
+		<TooltipBacking
+			Graphic="GUI\\Screens\\AutoTooltip"
+			FlipOffsetXAxis="1055"
+			MinX="460" MaxX="1550"
+			MinY="30" MaxY="950"
+			Justification="Center" VerticalJustification="Center"
+			SpacingY="150"
+		/>
+
+		<TooltipHeader
+			OffsetX="-157" OffsetY="-55"
+			Justification="Left" VerticalJustification="Top" TextJustification="Left"
+			FadeOpacity="0.0" FadeTarget="0.0" FadeSpeed="8.0"
+			Width="540"
+			UseLineFading="false"
+			TextRed="1" TextGreen="1" TextBlue="1"
+			Font="AlegreyaSansSCBold" FontSize="20"
+			TextSymbolScale="0.8"
+			TextOutlineRed="0.55" TextOutlineGreen="0.55" TextOutlineBlue="0.55" ShadowRed="0" ShadowBlue="0" ShadowGreen="0" ShadowAlpha="1" ShadowBlur="3" ShadowOffsetY="1" ShadowOffsetX="0" OutlineThickness="0"
+			/>
+
+		<TooltipBody
+			OffsetX="-157" OffsetY="-23"
+			Justification="Left" VerticalJustification="Top" TextJustification="Left"
+			Width="330" Height="300"
+			Font="AlegreyaSansRegular" FontSize="15" TextRed="0.85" TextGreen="0.85" TextBlue="0.85"
+			LeftMargin="0" TopMargin="0"
+			LineSpacingBottom="1"
+			FadeOpacity="0.0" FadeTarget="0.0" FadeSpeed="8.0"
+			ShadowRed="0" ShadowGreen="0" ShadowBlue="0" ShadowAlpha="1" ShadowOffsetX="0" ShadowOffsetY="0" ShadowBlur="1"
+			UseLineFading="false"
+			TextSymbolScale="0.8"
+		/>
+
+		<!-- Tutorial Box -->
+		<TutorialBoxBackGlow/>
+		<TutorialBoxBack/>
+		<TutorialBoxArrow/>
+		<TutorialBoxText
+			AttachTo="TutorialBoxBack" Justification="Left" VerticalJustification="Center"
+			OffsetX="-145" OffsetY="-10"
+			TextRed="0.11" TextGreen="0.11" TextBlue="0.11"
+			Width="290" Height="1080"
+			Font="AlegreyaSCRegular" FontSize="23"
+			LineSpacingBottom="-10"
+			UseLineFading="false"
+			/>
+
+		<!-- Info Panel -->
+
+		<DimBox Justification="Left" VerticalJustification="Top" Red="0" Green="0" Blue="0" Alpha="0.65"/>
+		<InfoPanel X="960" Y="720" Scale="1.0" Justification="Center" VerticalJustification="Center"/>
+		<InfoText AttachTo="InfoPanel" Justification="Center" VerticalJustification="Center" TextRed="0.957" TextGreen="0.941" TextBlue="0.886" Scale="0.8" TextSymbolScale="1.0" Width="870" Height="1080" Font="AlegreyaSCRegular" NonEnglishScaleModifier="1.0" FadeOutDelay="2.2"/>
+
+		<!-- Controls -->
+
+	</MenuScreen>
+
+</MenuScreens>

@@ -1,0 +1,527 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Obstacles>
+	<Obstacle
+		 Name="1_BaseInvulnerableObstacle"
+		 CollisionBounce="0.3"
+		 CollisionBounceRequiredVelocity="700"
+		 CollisionDamagePerVelocity="0.01"
+		 CollisionReactionFx="WallSlamCrumble"
+		 CollisionReactionRequiredTag="BashCombo"
+		 CollisionReactionRequiredVelocity="500"
+		 DisplayInEditor="false"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 Grip="999999"
+			 OcclusionInterpolateDuration="0.5"
+			 OcclusionOpacity="0.5"
+			 StopsLight="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Point X="-2" Y="2" />
+			<Point X="2" Y="2" />
+			<Point X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="1_BaseDecalObstacle"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 MeshType="Flat"
+			 StopsLight="false"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			 Tallness="0"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="1_BaseFlyingDecalObstacle"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 MeshType="Flat"
+			 StopsLight="false"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="1_BaseImpassableDecalObstacle"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 MeshType="Flat"
+			 StopsProjectiles="false"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="1_BaseInvulnerableLowObstacle"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 StopsProjectiles="false"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="1_BaseInvulnerablePassableObstacle"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 StopsLight="false"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="1_BaseStandingDecalObstacle"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 StopsLight="false"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="1_BaseTerrainDecalObstacle"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 MeshType="Flat"
+			 StopsLight="false"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="ClampWall_Left"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			Tallness="99999"
+			 Invisible="true"
+			 ClearPoints="true" StopsProjectiles="false"
+			>
+			<Point X="-1920" Y="-1080" />
+			<Point X="-1920" Y="1080" />
+			<Point X="0" Y="1080" />
+			<Point X="0" Y="-1080" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ClampWall_Right"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			Tallness="99999"
+			 Invisible="true"
+			 ClearPoints="true" StopsProjectiles="false"
+			>
+			<Point X="0" Y="-1080" />
+			<Point X="0" Y="1080" />
+			<Point X="1920" Y="1080" />
+			<Point X="1920" Y="-1080" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ClampWall_Top"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			Tallness="99999"
+			 Invisible="true"
+			 ClearPoints="true" StopsProjectiles="false"
+			>
+			<Point X="-1920" Y="-1080" />
+			<Point X="-1920" Y="0" />
+			<Point X="1920" Y="0" />
+			<Point X="1920" Y="-1080" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ClampWall_Bottom"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			Tallness="99999"
+			 Invisible="true"
+			 ClearPoints="true" StopsProjectiles="false"
+			>
+			<Point X="-1920" Y="0" />
+			<Point X="-1920" Y="1080" />
+			<Point X="1920" Y="1080" />
+			<Point X="1920" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 MeshType="Flat"
+			 Tallness="10"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			 RotateGeometry="true"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="1_BaseVulnerableObstacle"
+		 DisplayInEditor="false"
+		>
+		<Life
+			 DeathSound="/EmptyCue"
+			 MaxHealth="10"
+			 />
+		<Thing
+			 Grip="999999"
+			 OcclusionInterpolateDuration="0.5"
+			 OcclusionOpacity="0.5"
+			 StopsLight="true"
+			 TouchdownSound="/EmptyCue"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 Invulnerable="true"
+			 />
+		<Thing
+			Tallness="0"
+			 Graphic="Dev\InvisibleTarget"
+			 Grip="1E+08"
+			 Invisible="true"
+			 Material="Unlit"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="InvisibleTargetNoTimeModifier"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 TimeModifierFraction="0.0"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="CameraPoint"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Dev\CameraPoint"
+			 Scale="0.5"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="EnemyPoint"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Dev\EnemyPoint"
+			 Scale="0.75"
+			>
+			<Color Red="1.00" Green="0.00" Blue="0.00" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="EnemyPointRanged"
+		 InheritFrom="EnemyPoint"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Dev\EnemyPointRanged"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="EnemyPointMelee"
+		 InheritFrom="EnemyPoint"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Dev\EnemyPointMelee"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="EnemyPointSupport"
+		 InheritFrom="EnemyPoint"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Dev\EnemyPointSupport"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="DiscoveryPoint"
+		 InheritFrom="EnemyPoint"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Dev\DiscoveryPoint"
+			>
+			<Color Red="1.00" Green="1.00" Blue="0.00" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="EncounterStartPoint"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Dev\EnemyPoint"
+			 Scale="0.75"
+			>
+			<Color Red="0.00" Green="0.00" Blue="1.00" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HeroStart"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Dev\HeroStart"
+			 Scale="0.75"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="HeroEnd"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Dev\HeroEnd"
+			 Scale="0.75"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="HeroExit"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Dev\HeroExit"
+			 Scale="0.75"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="BoatMovePoint"
+		 InheritFrom="HeroExit"
+		>
+	</Obstacle>
+
+	<Obstacle
+		 Name="LootPoint"
+		 InheritFrom="InvisibleTarget"
+		>
+		<Life
+			 Invulnerable="true"
+			 />
+		<Thing
+			 Graphic="Dev\LootPoint"
+			 Scale="0.75"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="SecretPoint"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Dev\SecretPoint"
+			 Scale="0.75"
+			>
+			<Color Red="1.00" Green="1.00" Blue="0.00" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="CameraIntroStart"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Dev\RoomCameraIntroStart"
+			 Scale="0.75"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="CameraIntroEnd"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Dev\RoomCameraIntroEnd"
+			 Scale="0.75"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="CameraClamp"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Dev\CameraClamp"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="19x10RatioBox"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Dev\19x10RatioBox"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="BendyTarget"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Dev\Bendy01"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="InvisibleArtBox"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Dev\WhiteBox"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="VisibleTarget"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Invisible="false"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="BlankObstacle"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Blank"
+			 Invisible="false"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="BlankObstacleNoTimeModifier"
+		 InheritFrom="BlankObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 TimeModifierFraction="0.0"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		Name="BlankGeoObstacle"
+		InheritFrom="BlankObstacle"
+	>
+		<Thing>
+			<Point X="-1" Y="-1" />
+			<Point X="-1" Y="1" />
+			<Point X="1" Y="1" />
+			<Point X="1" Y="-1" />
+		</Thing>
+	</Obstacle>
+
+
+	<Obstacle
+		 Name="BlankInteractableObstacle"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Blank"
+			 Invisible="false"
+			>
+			<Interact
+				 CursorOnly="true"
+				 UseExtents="true"
+				 />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		Name="TestDistortion"
+		InheritFrom="1_BaseDecalObstacle"
+		DisplayInEditor="true">
+		<Thing
+			Graphic="TestDistortion"
+			Invisible="false"
+			/>
+	</Obstacle>
+
+	<Obstacle
+		Name="TestDistortBackground"
+		InheritFrom="1_BaseDecalObstacle"
+		DisplayInEditor="true">
+		<Thing
+			Graphic="TestDistortBackground"
+			Invisible="false"
+		/>
+	</Obstacle>
+
+</Obstacles>

@@ -1,0 +1,226 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Obstacles>
+	<Obstacle
+		 Name="ChaosPillar01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Chaos\Chaos_Pillar_01"
+			 ClearPoints="true">
+			<Offset X="0" Y="-1549" />
+			<Point X="-614" Y="67" />
+			<Point X="-20" Y="354" />
+			<Point X="621" Y="20" />
+			<Point X="33" Y="-259" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ChaosPillar01b"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Chaos\Chaos_Pillar_01b"
+			 ClearPoints="true">
+			<Offset X="0" Y="-743" />
+			<Point X="-607" Y="31" />
+			<Point X="26" Y="336" />
+			<Point X="645" Y="42" />
+			<Point X="0" Y="-259" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ChaosPillar01c"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Chaos\Chaos_Pillar_01c"
+			 ClearPoints="true">
+			<Offset X="0" Y="-137" />
+			<Point X="-329" Y="57" />
+			<Point X="-68" Y="200" />
+			<Point X="333" Y="159" />
+			<Point X="409" Y="-14" />
+			<Point X="200" Y="-208" />
+			<Point X="-228" Y="-174" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ChaosTerrainBrick01"
+		 InheritFrom="1_BaseTerrainTile"
+		 CollisionBounce="0.3"
+		 CollisionBounceRequiredVelocity="700"
+		 CollisionDamagePerVelocity="0.02"
+		 CollisionReactionFx="WallSlamCrumble"
+		 CollisionReactionRequiredTag="BashCombo"
+		 CollisionReactionRequiredVelocity="500"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Chaos\Chaos_Terrain_Brick_01"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 OcclusionInterpolateDuration="0.5"
+			 OcclusionOpacity="0.5"
+			 StopsLight="true"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-43" />
+			<Point X="-898" Y="100" />
+			<Point X="-45" Y="525" />
+			<Point X="909" Y="74" />
+			<Point X="39" Y="-381" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ChaosArchitrave01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Chaos\Chaos_Architrave_01"
+			 ClearPoints="true">
+			<Offset X="0" Y="-317" />
+			<Point X="-1000" Y="-168" />
+			<Point X="361" Y="522" />
+			<Point X="1006" Y="202" />
+			<Point X="-341" Y="-483" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ChaosArchitrave01b"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Chaos\Chaos_Architrave_01b"
+			 ClearPoints="true">
+			<Offset X="0" Y="-317" />
+			<Point X="-1000" Y="-168" />
+			<Point X="361" Y="522" />
+			<Point X="1006" Y="202" />
+			<Point X="-341" Y="-483" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ChaosTerrainBrick01b"
+		 InheritFrom="1_BaseTerrainTile"
+		 CollisionBounce="0.3"
+		 CollisionBounceRequiredVelocity="700"
+		 CollisionDamagePerVelocity="0.02"
+		 CollisionReactionFx="WallSlamCrumble"
+		 CollisionReactionRequiredTag="BashCombo"
+		 CollisionReactionRequiredVelocity="500"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Chaos\Chaos_Terrain_Brick_01b"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 OcclusionInterpolateDuration="0.5"
+			 OcclusionOpacity="0.5"
+			 StopsLight="true"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-43" />
+			<Point X="-898" Y="100" />
+			<Point X="-45" Y="525" />
+			<Point X="909" Y="74" />
+			<Point X="39" Y="-381" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ChaosGalaxyStars01"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Chaos\Chaos_Stars_01"
+			 ClearPoints="true" />
+	</Obstacle>
+
+	<Obstacle
+		 Name="ChaosGalaxyStars02"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Chaos\Chaos_Stars_02"
+			 ClearPoints="true" />
+	</Obstacle>
+
+	<Obstacle
+		 Name="ChaosGalaxyStars03"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Chaos\Chaos_Stars_03"
+			 ClearPoints="true" />
+	</Obstacle>
+
+	<Obstacle
+		 Name="ChaosGalaxyNebula01"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="ChaosNebula01"
+			 ClearPoints="true" />
+	</Obstacle>
+
+	<Obstacle
+		 Name="ChaosGalaxyNebula02"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="ChaosNebula02"
+			 ClearPoints="true" />
+	</Obstacle>
+
+	<Obstacle
+		 Name="ChaosGalaxyNebula03"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="ChaosNebula03"
+			 ClearPoints="true" />
+	</Obstacle>
+
+</Obstacles>

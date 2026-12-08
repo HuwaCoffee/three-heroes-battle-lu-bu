@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Screens>
+
+	<InGameUI
+		Platform="default"
+		TransitionOnTime="0.0"
+		TransitionOffTime="0.0"
+		AllowUnitInput="true"
+		HideWithUI="true"
+		ValidateCursorLocation="false"
+		GamepadSelectionStyle="None"
+		>
+
+		<OffScreenTarget Graphic="null" Scale="1.0" Justification="Center" VerticalJustification="Center" FadeOpacity="0.0" FadeTarget="0.0"/>
+
+		<AimLine FlashSpeed="8.0" FlashMin="0.2" FlashMax="1.0" FadeOpacity="1.0" FadeTarget="1.0"/>
+
+		<SubtitlesABacking
+			Graphic="GUI\\HUD\\Subtitle_shadow"
+			X="960" Y="50"
+			FadeOpacity="0.0" FadeTarget="0.0"
+		/>
+
+		<SubtitlesA
+			AttachTo="SubtitlesABacking" OffsetY="-30"
+			Justification="Center" VerticalJustification="Top" TextJustification="Center"
+			Font="AlegreyaSansExtraBold" FontSize="27"
+			TextRed="1.0" TextGreen="1.0" TextBlue="0.8"
+			Width="1000" Height="80" FadeOpacity="0.0" FadeTarget="0.0"
+			ShadowRed="0" ShadowBlue="0" ShadowGreen="0" ShadowAlpha="1" ShadowBlur="0.5" ShadowOffsetY="3" ShadowOffsetX="0"
+			UseLineFading="false"
+			AutoScrollDelay="3.0"
+			AutoScrollSpeed="50"
+			TextOutlineRed="0" TextOutlineGreen="0" TextOutlineBlue="0" OutlineThickness="3"
+		/>
+
+		<SubtitlesBBacking
+			InheritFrom="SubtitlesABacking"
+			X="960" Y="150"
+		/>
+
+		<SubtitlesB
+			InheritFrom="SubtitlesA"
+			AttachTo="SubtitlesBBacking"
+			TextRed="1.0" TextGreen="0.74" TextBlue="0.44"
+		/>
+
+		<BuildNumberText
+			X="30" Y="30"
+			HelpTextId="DevBuildWatermark"
+			Justification="Left" VerticalJustification="Center"
+			Font="AlegreyaSansSCRegular" FontSize="18"
+			TextRed="1" TextGreen="1" TextBlue="1"
+			FadeOpacity="0.5" FadeTarget="0.5"
+			/>
+
+		<!-- Use Text -->
+		<UseText
+			OffsetX="0" OffsetY="40"
+			Justification="Center" VerticalJustification="Center" TextJustification="Center"
+			Font="AlegreyaSCBold" FontSize="60" TextSymbolScale="0.5" ScaleSpeed="16" TextRed="0.90" TextGreen="0.9" TextBlue="0.9" Width="1920" Height="1080"
+			FadeOpacity="0.0" FadeTarget="0.0" FadeSpeed="8.0"
+			TextOutlineRed="0.25" TextOutlineGreen="0.22" TextOutlineBlue="0.19" OutlineThickness="1.0"
+			ShadowRed="0" ShadowBlue="0" ShadowGreen="0" ShadowAlpha="1" ShadowBlur="1" ShadowOffsetY="1" ShadowOffsetX="0"
+			UseLineFading="false"
+			/>
+
+		<UseKeyText OffsetX="0" OffsetY="-4" TextRed="0.9" TextGreen="0.9" TextBlue="0.9" Width="48" Height="48" Font="AlegreyaSCBold" FontSize="50"
+					ShadowRed="0" ShadowBlue="0" ShadowGreen="0" ShadowAlpha="1" ShadowBlur="1" ShadowOffsetY="1" ShadowOffsetX="0"
+					/>
+
+		<SaveAnim X="1850" Y="70" Graphic="MinosSaveSpinnerIn" FadeOpacity="0.0" FadeTarget="0.0" Scale="0.5"/>
+		<SaveText
+			AttachTo="SaveAnim" OffsetY="10" FontSize="20" Font="AlegreyaSansExtraBold" Justification="Center" VerticalJustification="Center"
+			TextRed="0.95" TextGreen="1.0" TextBlue="0.5" TextOutlineRed="0.4" TextOutlineGreen="0" TextOutlineBlue="0"
+			ShadowRed="0" ShadowBlue="0" ShadowGreen="0" ShadowAlpha="1" ShadowBlur="2" ShadowOffsetY="1" ShadowOffsetX="0"
+			FadeOpacity="0.0" FadeTarget="0.0"
+			AlwaysUpperCase="true"
+			NonEnglishScaleModifier="0.8"
+			/>
+
+	</InGameUI>
+
+</Screens>

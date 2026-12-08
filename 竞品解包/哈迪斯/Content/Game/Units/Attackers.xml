@@ -1,0 +1,52 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+
+<Units>
+
+	<Unit
+		Name="1_BaseAttacker"
+		SpeedVariance="0.1"
+		PhaseInSound="null"
+		SpawnFacingPlayer="true"
+		DeathWeaponSuppressedFx="EggSuppression"
+		NoHighlightWhileActivating="true"
+		>
+		<Thing
+			FallSound="Falling"
+			OnTouchdownFxAnim="BallDropPuff"
+			TouchdownSound="/SFX/Player Sounds/CurLand"
+			OcclusionOutlineRed="1.0"
+			OcclusionOutlineGreen="0.2"
+			OcclusionOutlineBlue="0.1"
+			OcclusionOutlineThickness="1"
+			OcclusionOutlineThreshold="0.5"
+			OcclusionOutlineDelay="0.0"
+			OcclusionOutlineOpacity="1.0"
+			OcclusionOutlineFadeSpeed="2"
+			OutlineAllAnims="true"
+			MaxImpactForce="9000"
+			>
+		</Thing>
+		<Life
+			DeathSound="/SFX/Enemy Sounds/EnemyDeathAlt"
+			DamageShakeDistance="2"
+			DamageShakeSpeed="300"
+			DamageShakeDuration="0.25"
+			
+			>
+		</Life>
+	</Unit>
+	
+	<Unit
+		Name="1_PlayerTargeter"
+		InheritFrom="1_BaseAttacker"
+		AutoLockable="false"
+		>
+		<MoveAI
+			Algorithm="PATHFIND">
+		</MoveAI>
+		<AttackAI
+			Algorithm="ON_SIGHT">
+		</AttackAI>
+	</Unit>
+	
+</Units>

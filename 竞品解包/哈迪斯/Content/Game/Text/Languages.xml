@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<HelpTexts>
+
+	<HelpText lang="zh-CN">
+		<Text Id="SettingsMenuScreen_Language" DisplayName="语言"/>
+		<Text Id="en" DisplayName="English"/>
+		<Text Id="de" DisplayName="Deutsch"/>
+		<Text Id="es" DisplayName="Español"/>
+		<Text Id="fr" DisplayName="Français"/>
+		<Text Id="it" DisplayName="Italiano"/>
+		<Text Id="ru" DisplayName="Русский"/>
+		<Text Id="pl" DisplayName="Polski"/>
+		<Text Id="pt-BR" DisplayName="Português - BR"/>
+		<Text Id="ja" DisplayName="日本語"/>
+		<Text Id="zh-CN" DisplayName="简体中文"/>
+		<Text Id="ko" DisplayName="한국어"/>
+		<Text Id="_Dates" DisplayName="午一二三四五六七八九十天日月"/>
+	</HelpText>
+
+	<HelpText lang="ko">
+		<Text Id="SettingsMenuScreen_Language" DisplayName="언어"/>
+		<Text Id="en" DisplayName="English"/>
+		<Text Id="de" DisplayName="Deutsch"/>
+		<Text Id="es" DisplayName="Español"/>
+		<Text Id="fr" DisplayName="Français"/>
+		<Text Id="it" DisplayName="Italiano"/>
+		<Text Id="ru" DisplayName="Русский"/>
+		<Text Id="pl" DisplayName="Polski"/>
+		<Text Id="pt-BR" DisplayName="Português - BR"/>
+		<Text Id="ja" DisplayName="日本語"/>
+		<Text Id="zh-CN" DisplayName="简体中文"/>
+		<Text Id="ko" DisplayName="한국어"/>
+	</HelpText>
+
+	<HelpText lang="ja">
+		<Text Id="SettingsMenuScreen_Language" DisplayName="言語"/>
+		<Text Id="en" DisplayName="English"/>
+		<Text Id="de" DisplayName="Deutsch"/>
+		<Text Id="es" DisplayName="Español"/>
+		<Text Id="fr" DisplayName="Français"/>
+		<Text Id="it" DisplayName="Italiano"/>
+		<Text Id="ru" DisplayName="Русский"/>
+		<Text Id="pl" DisplayName="Polski"/>
+		<Text Id="pt-BR" DisplayName="Português - BR"/>
+		<Text Id="ja" DisplayName="日本語"/>
+		<Text Id="zh-CN" DisplayName="简体中文"/>
+		<Text Id="ko" DisplayName="한국어"/>
+		<Text Id="_Dates" DisplayName="午"/>
+	</HelpText>
+
+	<HelpText lang="de">
+		<Text Id="SettingsMenuScreen_Language" DisplayName="Sprachen"/>
+		<Text Id="en" DisplayName="English"/>
+		<Text Id="de" DisplayName="Deutsch"/>
+		<Text Id="es" DisplayName="Español"/>
+		<Text Id="fr" DisplayName="Français"/>
+		<Text Id="it" DisplayName="Italiano"/>
+		<Text Id="ru" DisplayName="Русский"/>
+		<Text Id="pl" DisplayName="Polski"/>
+		<Text Id="pt-BR" DisplayName="Português - BR"/>
+		<Text Id="ja" DisplayName="日本語"/>
+		<Text Id="zh-CN" DisplayName="简体中文"/>
+		<Text Id="ko" DisplayName="한국어"/>
+	</HelpText>
+
+	<HelpText lang="es">
+		<Text Id="SettingsMenuScreen_Language" DisplayName="Idiomas"/>
+		<Text Id="en" DisplayName="English"/>
+		<Text Id="de" DisplayName="Deutsch"/>
+		<Text Id="es" DisplayName="Español"/>
+		<Text Id="fr" DisplayName="Français"/>
+		<Text Id="it" DisplayName="Italiano"/>
+		<Text Id="ru" DisplayName="Русский"/>
+		<Text Id="pl" DisplayName="Polski"/>
+		<Text Id="pt-BR" DisplayName="Português - BR"/>
+		<Text Id="ja" DisplayName="日本語"/>
+		<Text Id="zh-CN" DisplayName="简体中文"/>
+		<Text Id="ko" DisplayName="한국어"/>
+	</HelpText>
+
+	<HelpText lang="fr">
+		<Text Id="SettingsMenuScreen_Language" DisplayName="Langues"/>
+		<Text Id="en" DisplayName="English"/>
+		<Text Id="de" DisplayName="Deutsch"/>
+		<Text Id="es" DisplayName="Español"/>
+		<Text Id="fr" DisplayName="Français"/>
+		<Text Id="it" DisplayName="Italiano"/>
+		<Text Id="ru" DisplayName="Русский"/>
+		<Text Id="pl" DisplayName="Polski"/>
+		<Text Id="pt-BR" DisplayName="Português - BR"/>
+		<Text Id="ja" DisplayName="日本語"/>
+		<Text Id="zh-CN" DisplayName="简体中文"/>
+		<Text Id="ko" DisplayName="한국어"/>
+	</HelpText>
+
+	<HelpText lang="it">
+		<Text Id="SettingsMenuScreen_Language" DisplayName="Lingue"/>
+		<Text Id="en" DisplayName="English"/>
+		<Text Id="de" DisplayName="Deutsch"/>
+		<Text Id="es" DisplayName="Español"/>
+		<Text Id="fr" DisplayName="Français"/>
+		<Text Id="it" DisplayName="Italiano"/>
+		<Text Id="ru" DisplayName="Русский"/>
+		<Text Id="pl" DisplayName="Polski"/>
+		<Text Id="pt-BR" DisplayName="Português - BR"/>
+		<Text Id="ja" DisplayName="日本語"/>
+		<Text Id="zh-CN" DisplayName="简体中文"/>
+		<Text Id="ko" DisplayName="한국어"/>
+	</HelpText>
+
+	<HelpText lang="ru">
+		<Text Id="SettingsMenuScreen_Language" DisplayName="Языки"/>
+		<Text Id="en" DisplayName="English"/>
+		<Text Id="de" DisplayName="Deutsch"/>
+		<Text Id="es" DisplayName="Español"/>
+		<Text Id="fr" DisplayName="Français"/>
+		<Text Id="it" DisplayName="Italiano"/>
+		<Text Id="ru" DisplayName="Русский"/>
+		<Text Id="pl" DisplayName="Polski"/>
+		<Text Id="pt-BR" DisplayName="Português - BR"/>
+		<Text Id="ja" DisplayName="日本語"/>
+		<Text Id="zh-CN" DisplayName="简体中文"/>
+		<Text Id="ko" DisplayName="한국어"/>
+	</HelpText>
+
+	<HelpText lang="pl">
+		<Text Id="SettingsMenuScreen_Language" DisplayName="Jezyki"/>
+		<Text Id="en" DisplayName="English"/>
+		<Text Id="de" DisplayName="Deutsch"/>
+		<Text Id="es" DisplayName="Español"/>
+		<Text Id="fr" DisplayName="Français"/>
+		<Text Id="it" DisplayName="Italiano"/>
+		<Text Id="ru" DisplayName="Русский"/>
+		<Text Id="pl" DisplayName="Polski"/>
+		<Text Id="pt-BR" DisplayName="Português - BR"/>
+		<Text Id="ja" DisplayName="日本語"/>
+		<Text Id="zh-CN" DisplayName="简体中文"/>
+		<Text Id="ko" DisplayName="한국어"/>
+	</HelpText>
+
+	<HelpText lang="pt-BR">
+		<Text Id="SettingsMenuScreen_Language" DisplayName="Idiomas"/>
+		<Text Id="en" DisplayName="English"/>
+		<Text Id="de" DisplayName="Deutsch"/>
+		<Text Id="es" DisplayName="Español"/>
+		<Text Id="fr" DisplayName="Français"/>
+		<Text Id="it" DisplayName="Italiano"/>
+		<Text Id="ru" DisplayName="Русский"/>
+		<Text Id="pl" DisplayName="Polski"/>
+		<Text Id="pt-BR" DisplayName="Português - BR"/>
+		<Text Id="ja" DisplayName="日本語"/>
+		<Text Id="zh-CN" DisplayName="简体中文"/>
+		<Text Id="ko" DisplayName="한국어"/>
+	</HelpText>
+
+	<HelpText lang="en">
+		<Text Id="SettingsMenuScreen_Language" DisplayName="Languages"/>
+		<Text Id="en" DisplayName="English"/>
+		<Text Id="de" DisplayName="Deutsch"/>
+		<Text Id="es" DisplayName="Español"/>
+		<Text Id="fr" DisplayName="Français"/>
+		<Text Id="it" DisplayName="Italiano"/>
+		<Text Id="ru" DisplayName="Русский"/>
+		<Text Id="pl" DisplayName="Polski"/>
+		<Text Id="pt-BR" DisplayName="Português - BR"/>
+		<Text Id="ja" DisplayName="日本語"/>
+		<Text Id="zh-CN" DisplayName="简体中文"/>
+		<Text Id="ko" DisplayName="한국어"/>
+	</HelpText>
+
+</HelpTexts>

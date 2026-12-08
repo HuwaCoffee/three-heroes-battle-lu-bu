@@ -1,0 +1,1621 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Obstacles>
+	<Obstacle
+		 Name="AsphodelWall01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Wall_01"
+			 ClearPoints="true" Tallness="2331"
+			>
+			<Offset X="0" Y="-1002" />
+			<Point X="-1160" Y="11" />
+			<Point X="-1157" Y="62" />
+			<Point X="1149" Y="59" />
+			<Point X="1149" Y="3" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelWall02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Wall_02"
+			 ClearPoints="true" Tallness="2395"
+			>
+			<Offset X="0" Y="-1002" />
+			<Point X="-859" Y="-343" />
+			<Point X="843" Y="500" />
+			<Point X="869" Y="449" />
+			<Point X="-797" Y="-384" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelWallRock04"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_WallRock_04"
+			 ClearPoints="true">
+			<Offset X="0" Y="-1103" />
+			<Point X="-1187" Y="259" />
+			<Point X="-1187" Y="434" />
+			<Point X="1214" Y="418" />
+			<Point X="1220" Y="276" />
+			<Point X="-1187" Y="259" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelWallRock05"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_WallRock_05"
+			 ClearPoints="true" Tallness="2349"
+			>
+			<Offset X="0" Y="-1473" />
+			<Point X="-973" Y="-119" />
+			<Point X="-860" Y="106" />
+			<Point X="866" Y="100" />
+			<Point X="933" Y="-139" />
+			<Point X="933" Y="-139" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelWallRock06"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_WallRock_06"
+			 ClearPoints="true" Tallness="1800"
+			>
+			<Offset X="0" Y="-1145" />
+			<Point X="-832" Y="11" />
+			<Point X="37" Y="398" />
+			<Point X="864" Y="-20" />
+			<Point X="0" Y="-423" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelWallRock07"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_WallRock_07"
+			 ClearPoints="true" Tallness="1315"
+			>
+			<Offset X="0" Y="-1170" />
+			<Point X="547" Y="149" />
+			<Point X="399" Y="-1128" />
+			<Point X="-482" Y="-1147" />
+			<Point X="-551" Y="149" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrainRock01"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 DeathSound="/SFX/PillarBoulderDestroyed"
+			 HitFx="RubbleFall"
+			 HitSound="/SFX/PillarBoulderImpact"
+			 HomingEligible="false"
+			 MaxHealth="100"
+			 ProjectilesAlwaysPenetrate="true"
+			 RequiresDamageToAffect="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_Rock_01"
+			 Tallness="434"
+			>
+			<Offset X="0" Y="-197" />
+			<Point X="-156" Y="10" />
+			<Point X="-14" Y="73" />
+			<Point X="164" Y="-16" />
+			<Point X="30" Y="-74" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrainRock02"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 DeathSound="/SFX/PillarBoulderDestroyed"
+			 HitFx="RubbleFall"
+			 HitSound="/SFX/PillarBoulderImpact"
+			 HomingEligible="false"
+			 MaxHealth="100"
+			 ProjectilesAlwaysPenetrate="true"
+			 RequiresDamageToAffect="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_Rock_02"
+			 Tallness="247"
+			>
+			<Offset X="0" Y="-162" />
+			<Point X="-326" Y="-41" />
+			<Point X="-82" Y="68" />
+			<Point X="76" Y="80" />
+			<Point X="300" Y="-46" />
+			<Point X="160" Y="-115" />
+			<Point X="-123" Y="-120" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrainRock03"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 DeathSound="/SFX/PillarBoulderDestroyed"
+			 HitFx="RubbleFall"
+			 HitSound="/SFX/PillarBoulderImpact"
+			 HomingEligible="false"
+			 MaxHealth="100"
+			 ProjectilesAlwaysPenetrate="true"
+			 RequiresDamageToAffect="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_Rock_03"
+			 Tallness="800"
+			>
+			<Offset X="0" Y="-329" />
+			<Point X="-170" Y="46" />
+			<Point X="20" Y="150" />
+			<Point X="260" Y="19" />
+			<Point X="94" Y="-77" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelHydraRock01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 DeathSound="/SFX/PillarBoulderDestroyed"
+			 HitFx="RubbleFall"
+			 HitSound="/SFX/PillarBoulderImpact"
+			 HomingEligible="false"
+			 MaxHealth="100"
+			 ProjectilesAlwaysPenetrate="true"
+			 RequiresDamageToAffect="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_HydraRock_01"
+			 ClearPoints="true" Tallness="600"
+			>
+			<Offset X="0" Y="-329" />
+			<Point X="241" Y="-197" />
+			<Point X="-204" Y="-200" />
+			<Point X="-449" Y="-140" />
+			<Point X="-462" Y="66" />
+			<Point X="-288" Y="188" />
+			<Point X="148" Y="194" />
+			<Point X="446" Y="84" />
+			<Point X="491" Y="-83" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelHydraRock02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 DeathSound="/SFX/PillarBoulderDestroyed"
+			 HitFx="RubbleFall"
+			 HitSound="/SFX/PillarBoulderImpact"
+			 HomingEligible="false"
+			 MaxHealth="100"
+			 ProjectilesAlwaysPenetrate="true"
+			 RequiresDamageToAffect="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_HydraRock_02"
+			 ClearPoints="true" Tallness="457"
+			>
+			<Offset X="0" Y="-187" />
+			<Point X="329" Y="-1" />
+			<Point X="223" Y="-90" />
+			<Point X="-179" Y="-92" />
+			<Point X="-265" Y="10" />
+			<Point X="-216" Y="58" />
+			<Point X="14" Y="116" />
+			<Point X="240" Y="85" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelHydraRock03"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 DeathSound="/SFX/PillarBoulderDestroyed"
+			 HitFx="RubbleFall"
+			 HitSound="/SFX/PillarBoulderImpact"
+			 HomingEligible="false"
+			 MaxHealth="100"
+			 ProjectilesAlwaysPenetrate="true"
+			 RequiresDamageToAffect="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_HydraRock_03"
+			 ClearPoints="true" Tallness="956"
+			>
+			<Offset X="0" Y="-642" />
+			<Point X="329" Y="-1" />
+			<Point X="223" Y="-90" />
+			<Point X="-179" Y="-92" />
+			<Point X="-265" Y="10" />
+			<Point X="-216" Y="58" />
+			<Point X="14" Y="116" />
+			<Point X="240" Y="85" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelWallRock08"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_WallRock_08"
+			 ClearPoints="true">
+			<Offset X="0" Y="-753" />
+			<Point X="-925" Y="28" />
+			<Point X="-920" Y="214" />
+			<Point X="841" Y="214" />
+			<Point X="837" Y="65" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelWallRock08b"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_WallRock_08b"
+			 ClearPoints="true" Tallness="1775"
+			>
+			<Offset X="0" Y="-788" />
+			<Point X="-577" Y="-8" />
+			<Point X="-589" Y="64" />
+			<Point X="456" Y="64" />
+			<Point X="460" Y="-12" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelWallRock09"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_WallRock_09"
+			 ClearPoints="true">
+			<Offset X="0" Y="-527" />
+			<Point X="-291" Y="3" />
+			<Point X="-297" Y="87" />
+			<Point X="311" Y="78" />
+			<Point X="304" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelVase02"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Vase_02"
+			 Tallness="785"
+			>
+			<Offset X="0" Y="-309" />
+			<Point X="-44" Y="-95" />
+			<Point X="-255" Y="8" />
+			<Point X="22" Y="136" />
+			<Point X="236" Y="38" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelWallRock10"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_WallRock_10"
+			 ClearPoints="true" Tallness="2231"
+			>
+			<Offset X="0" Y="-287" />
+			<Point X="-663" Y="-127" />
+			<Point X="363" Y="376" />
+			<Point X="694" Y="210" />
+			<Point X="-325" Y="-306" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelWallRock11"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_WallRock_11"
+			 ClearPoints="true" Tallness="527"
+			>
+			<Offset X="0" Y="-142" />
+			<Point X="-668" Y="260" />
+			<Point X="-431" Y="385" />
+			<Point X="666" Y="-196" />
+			<Point X="451" Y="-306" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelWallRock11a"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_WallRock_11a"
+			 ClearPoints="true" Tallness="495"
+			>
+			<Offset X="0" Y="-238" />
+			<Point X="-760" Y="41" />
+			<Point X="-770" Y="91" />
+			<Point X="737" Y="77" />
+			<Point X="739" Y="46" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelWallRock12"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_WallRock_12"
+			 ClearPoints="true">
+			<Offset X="0" Y="-363" />
+			<Point X="-765" Y="308" />
+			<Point X="-567" Y="431" />
+			<Point X="770" Y="-223" />
+			<Point X="540" Y="-344" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrainTomb03"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_Tomb_03"
+			 ClearPoints="true">
+			<Offset X="0" Y="-1677" />
+			<Point X="-1117" Y="-1774" />
+			<Point X="257" Y="-1112" />
+			<Point X="257" Y="-1112" />
+			<Point X="1084" Y="-1481" />
+			<Point X="-308" Y="-2312" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrainTomb04"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 DrawVfxOnTop="true"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_Tomb_04"
+			 ClearPoints="true" StopsProjectiles="false"
+			 Tallness="666"
+			>
+			<Offset X="0" Y="-221" />
+			<Point X="-1036" Y="283" />
+			<Point X="-373" Y="610" />
+			<Point X="1014" Y="-80" />
+			<Point X="364" Y="-420" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelWallSkeleton04"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Wall_Skeleton_04"
+			 ClearPoints="true">
+			<Offset X="0" Y="-161" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelWallSkeleton04a"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Wall_Skeleton_04a"
+			 ClearPoints="true">
+			<Offset X="0" Y="-17" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelSkeleton01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Skeleton_01"
+			 ClearPoints="true" Tallness="42"
+			>
+			<Offset X="0" Y="-89" />
+			<Point X="-639" Y="5" />
+			<Point X="-700" Y="55" />
+			<Point X="714" Y="73" />
+			<Point X="692" Y="30" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelWallSkeleton01b"
+		 InheritFrom="1_BaseStandingDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Wall_Skeleton_01b"
+			 ClearPoints="true">
+			<Offset X="0" Y="-90" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelWallSkeleton01c"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Wall_Skeleton_01c"
+			 ClearPoints="true" Tallness="456"
+			>
+			<Offset X="0" Y="-193" />
+			<Point X="-302" Y="67" />
+			<Point X="-38" Y="211" />
+			<Point X="311" Y="31" />
+			<Point X="42" Y="-100" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelWallSkeleton02"
+		 InheritFrom="1_BaseStandingDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Wall_Skeleton_02"
+			 ClearPoints="true" Tallness="403"
+			>
+			<Offset X="0" Y="-656" />
+			<Point X="-7" Y="108" />
+			<Point X="210" Y="3" />
+			<Point X="7" Y="-83" />
+			<Point X="7" Y="-83" />
+			<Point X="-203" Y="16" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelFlower01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Flower_01"
+			 ClearPoints="true">
+			<Offset X="0" Y="-1677" />
+			<Point X="-230" Y="-1188" />
+			<Point X="99" Y="-1048" />
+			<Point X="512" Y="-1222" />
+			<Point X="165" Y="-1381" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelFlower02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Flower_02"
+			 Tallness="253"
+			>
+			<Offset X="0" Y="-128" />
+			<Point X="79" Y="271" />
+			<Point X="548" Y="-68" />
+			<Point X="61" Y="-403" />
+			<Point X="-431" Y="-128" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelPillar01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Pillar_01"
+			 ClearPoints="true" Tallness="1738"
+			>
+			<Offset X="0" Y="-771" />
+			<Point X="-342" Y="48" />
+			<Point X="4" Y="220" />
+			<Point X="355" Y="58" />
+			<Point X="355" Y="58" />
+			<Point X="-8" Y="-114" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelPillar03"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Pillar_03"
+			 ClearPoints="true">
+			<Offset X="0" Y="-1356" />
+			<Point X="-329" Y="140" />
+			<Point X="-86" Y="232" />
+			<Point X="302" Y="118" />
+			<Point X="21" Y="-21" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelPillar05"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Pillar_05"
+			 ClearPoints="true" Tallness="1241"
+			>
+			<Offset X="0" Y="-969" />
+			<Point X="-389" Y="9" />
+			<Point X="-108" Y="136" />
+			<Point X="91" Y="17" />
+			<Point X="-164" Y="-114" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelPillar05a"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Pillar_05a"
+			 ClearPoints="true">
+			<Offset X="0" Y="-655" />
+			<Point X="-39" Y="50" />
+			<Point X="83" Y="142" />
+			<Point X="319" Y="140" />
+			<Point X="498" Y="30" />
+			<Point X="251" Y="-97" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelPillar06"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 DeathSound="/SFX/PillarBoulderDestroyed"
+			 HitFx="PillarHitFx"
+			 HitSound="/SFX/PillarBoulderImpact"
+			 />
+		<Thing
+			 CausesOcclusion="true"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Pillar_06"
+			 OcclusionBaseAnim="Asphodel_Pillar06Footprint"
+			 OcclusionOpacity="0.25"
+			 ClearPoints="true">
+			<Offset X="0" Y="-664" />
+			<Point X="-493" Y="31" />
+			<Point X="-307" Y="217" />
+			<Point X="83" Y="255" />
+			<Point X="397" Y="143" />
+			<Point X="480" Y="11" />
+			<Point X="480" Y="11" />
+			<Point X="275" Y="-189" />
+			<Point X="-214" Y="-209" />
+			<Using Name="AsphodelPillar06A" />
+			<Using Name="AsphodelPillar06B" />
+			<Using Name="AsphodelPillar06C" />
+			<Using Name="AsphodelTerrainRock01" Scale="0.15" />
+			<Using Name="AsphodelSkull" Scale="1" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelPillar06A"
+		 InheritFrom="AsphodelPillar06"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="AsphodelDestructibleStalagmiteA"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelPillar06B"
+		 InheritFrom="AsphodelPillar06"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="AsphodelDestructibleStalagmiteA"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelPillar06C"
+		 InheritFrom="AsphodelPillar06"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="AsphodelDestructibleStalagmiteA"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelLavaJelly01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_LavaJelly_01"
+			 ClearPoints="true">
+			<Offset X="0" Y="-591" />
+			<Point X="-173" Y="-86" />
+			<Point X="-182" Y="89" />
+			<Point X="-182" Y="89" />
+			<Point X="185" Y="89" />
+			<Point X="180" Y="-100" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelRock01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AttachedAnim="DefaultShadow"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Rubble_03"
+			 ClearPoints="true">
+			<OccluderPoint X="914" Y="-189" />
+			<OccluderPoint X="-1242" Y="1053" />
+			<OccluderPoint X="-965" Y="1137" />
+			<OccluderPoint X="-759" Y="945" />
+			<OccluderPoint X="-489" Y="810" />
+			<OccluderPoint X="-378" Y="712" />
+			<OccluderPoint X="668" Y="216" />
+			<OccluderPoint X="735" Y="128" />
+			<OccluderPoint X="1056" Y="-13" />
+			<OccluderPoint X="1265" Y="-54" />
+			<Offset X="0" Y="270" />
+			<Point X="-1238" Y="607" />
+			<Point X="-1336" Y="1046" />
+			<Point X="-965" Y="1130" />
+			<Point X="1356" Y="-135" />
+			<Point X="732" Y="-337" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelRock02"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 DeathSound="/SFX/Player Sounds/ClubImpactHit"
+			 HitFx="RubbleFall"
+			 HitSound="/SFX/Player Sounds/ClubImpactHit"
+			 HomingEligible="false"
+			 MaxHealth="75"
+			 ProjectilesAlwaysPenetrate="true"
+			 RequiresDamageToAffect="true"
+			 />
+		<Thing
+			 AttachedAnim="DefaultShadow"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="TartarusRubble02"
+			>
+			<Point X="94" Y="72" />
+			<Point X="-29" Y="51" />
+			<Point X="-95" Y="97" />
+			<Point X="25" Y="113" />
+			<Point X="81" Y="92" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelBoulder01"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 DeathSound="/SFX/Player Sounds/ClubImpactHit"
+			 HitFx="RubbleFall"
+			 HitSound="/SFX/Player Sounds/ClubImpactHit"
+			 HomingEligible="false"
+			 MaxHealth="150"
+			 ProjectilesAlwaysPenetrate="true"
+			 RequiresDamageToAffect="true"
+			 />
+		<Thing
+			 AttachedAnim="DefaultShadow"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="TartarusRubble02"
+			>
+			<Point X="94" Y="72" />
+			<Point X="-29" Y="51" />
+			<Point X="-95" Y="97" />
+			<Point X="25" Y="113" />
+			<Point X="81" Y="92" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelRock03"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Rubble_10"
+			 StopsProjectiles="false"
+			>
+			<Offset X="0" Y="-244" />
+			<Point X="-685" Y="-200" />
+			<Point X="-336" Y="70" />
+			<Point X="256" Y="258" />
+			<Point X="685" Y="65" />
+			<Point X="-240" Y="-400" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTorch01"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Torch_01"
+			 StopsProjectiles="false"
+			>
+			<Offset X="0" Y="-352" />
+			<Point X="-346" Y="-4" />
+			<Point X="-20" Y="164" />
+			<Point X="441" Y="-71" />
+			<Point X="104" Y="-242" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTorch02"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Torch_02"
+			 StopsProjectiles="false"
+			 Tallness="644"
+			>
+			<Offset X="0" Y="-352" />
+			<Point X="-615" Y="20" />
+			<Point X="-20" Y="229" />
+			<Point X="527" Y="-11" />
+			<Point X="0" Y="-281" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelSkull"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 DeathSound="/SFX/PillarBoulderDestroyed"
+			 HitFx="RubbleFall"
+			 HitSound="/SFX/PillarBoulderImpact"
+			 HomingEligible="false"
+			 MaxHealth="100"
+			 ProjectilesAlwaysPenetrate="true"
+			 RequiresDamageToAffect="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Skull"
+			 Scale="0.2"
+			 Tallness="434"
+			>
+			<Offset X="0" Y="-197" />
+			<Point X="-156" Y="10" />
+			<Point X="-14" Y="73" />
+			<Point X="164" Y="-16" />
+			<Point X="30" Y="-74" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelStairs01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Stairs_01"
+			>
+			<Color Red="1.00" Green="0.75" Blue="1.00" />
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrain01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_01"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrain02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_02"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrain03"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_03"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrain03b"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_03b"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrain04"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_04"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelStairs02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Stairs_02"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrain04a"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_04a"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrain04b"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_04b"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrain04c"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_04c"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrain04d"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_04d"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrain05"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_05"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrain06"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_06"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrain07"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_07"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrain08"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_08"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrain10"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_10"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrain11"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_11"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelGradient01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Gradient_01"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrainTerrainLavaDarkness01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_Terrain_LavaDarkness_01"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrainTerrainLavaDarkness02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_Terrain_LavaDarkness_02"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrainTerrainLavaDarkness03"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_Terrain_LavaDarkness_03"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrain09"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_09"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrainGoldDecor01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_GoldDecor_01"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrainGoldDecor02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_GoldDecor_02"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrainGoldDecor03"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_GoldDecor_03"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelFlowerBurnt01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Flower_Burnt_01"
+			 Tallness="328"
+			>
+			<Offset X="0" Y="-147" />
+			<Point X="-287" Y="-3" />
+			<Point X="-4" Y="141" />
+			<Point X="261" Y="17" />
+			<Point X="-27" Y="-129" />
+			<Point X="-287" Y="-3" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrainHades01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_Hades_01"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrainSkeleton01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_Skeleton_01"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrainSkeleton02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_Skeleton_02"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrainSkeleton03"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_Skeleton_03"
+			 Tallness="480"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrainCrack05"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_Crack_05"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrainPetal01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_TerrainPetal_01"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrainTomb01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_Tomb_01"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrainTomb02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_Tomb_02"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelTerrainSpine01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Terrain_Spine_01"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelStalatite01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Stalagtite_01"
+			 ClearPoints="true" Scale="0.1"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelStalamite01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Stalagmite_01"
+			 ClearPoints="true" Scale="0.1"
+			>
+			<Offset X="0" Y="-1295" />
+			<Point X="725" Y="-525" />
+			<Point X="-697" Y="94" />
+			<Point X="0" Y="304" />
+			<Point X="1256" Y="-309" />
+			<Point X="1256" Y="-309" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelStalagmite05"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 CollisionDamagePerVelocity="0"
+		 CollisionReactionFx="null"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="StalagmiteDust"
+			 DeathSound="/Leftovers/World Sounds/Caravan Interior/SteamAcidForage"
+			 DieOnCollision="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Stalagmite_05"
+			 ClearPoints="true" Scale="0.1"
+			 StopsProjectiles="false"
+			 Tallness="357"
+			>
+			<Offset X="0" Y="-139" />
+			<Point X="-189" Y="33" />
+			<Point X="-45" Y="99" />
+			<Point X="193" Y="-8" />
+			<Point X="45" Y="-77" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelStalagmite06"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Stalagmite_06"
+			 ClearPoints="true" Scale="0.1"
+			 Tallness="1607"
+			>
+			<Offset X="0" Y="-593" />
+			<Point X="-210" Y="98" />
+			<Point X="-3" Y="213" />
+			<Point X="237" Y="74" />
+			<Point X="21" Y="-27" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelStalagmite06a"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Stalagmite_06a"
+			 ClearPoints="true" Scale="0.1"
+			 Tallness="1582"
+			>
+			<Offset X="0" Y="-593" />
+			<Point X="-194" Y="58" />
+			<Point X="24" Y="188" />
+			<Point X="281" Y="68" />
+			<Point X="18" Y="-49" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelStalagmite07"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Stalagmite_07"
+			 ClearPoints="true" Scale="0.1"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			>
+			<Offset X="0" Y="-212" />
+			<Point X="-85" Y="26" />
+			<Point X="-16" Y="52" />
+			<Point X="65" Y="27" />
+			<Point X="-18" Y="2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelStalagmite07b"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Stalagmite_07b"
+			 ClearPoints="true" Scale="0.1"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			>
+			<Offset X="0" Y="-167" />
+			<Point X="-48" Y="19" />
+			<Point X="28" Y="49" />
+			<Point X="94" Y="17" />
+			<Point X="16" Y="-11" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelDestructibleStalagmite"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 AllowStoppingImpacts="false"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 DeathSound="/SFX/PillarBoulderDestroyed"
+			 HitFx="PillarHitFx"
+			 HitSound="/SFX/PillarBoulderImpact"
+			 />
+		<Thing
+			 CausesOcclusion="true"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Asphodel\Asphodel_Stalagmite_01"
+			 OcclusionBaseAnim="Asphodel_StalagmiteFootprint"
+			 OcclusionOpacity="0.25"
+			 ClearPoints="true" Scale="0.1"
+			 Tallness="2926"
+			>
+			<Offset X="0" Y="-1051" />
+			<Point X="-758" Y="144" />
+			<Point X="-121" Y="421" />
+			<Point X="824" Y="183" />
+			<Point X="880" Y="-120" />
+			<Point X="354" Y="-403" />
+			<Using Name="AsphodelDestructibleStalagmiteA" />
+			<Using Name="AsphodelDestructibleStalagmiteB" />
+			<Using Name="AsphodelDestructibleStalagmiteC" />
+			<Using Name="AsphodelStalamite01" />
+			<Using Name="AsphodelRock02" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelDestructibleStalagmiteA"
+		 InheritFrom="AsphodelDestructibleStalagmite"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="AsphodelDestructibleStalagmiteA"
+			 Tallness="2420"
+			>
+			<Offset X="0" Y="-1050" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelDestructibleStalagmiteB"
+		 InheritFrom="AsphodelDestructibleStalagmite"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="AsphodelDestructibleStalagmiteB"
+			 Tallness="1173"
+			>
+			<Offset X="0" Y="-1050" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelDestructibleStalagmiteC"
+		 InheritFrom="AsphodelDestructibleStalagmite"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="AsphodelDestructibleStalagmiteA"
+			 Tallness="2433"
+			>
+			<Offset X="0" Y="-1050" />
+		</Thing>
+	</Obstacle>
+
+</Obstacles>

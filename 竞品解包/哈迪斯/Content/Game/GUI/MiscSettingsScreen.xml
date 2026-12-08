@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<MiscSettingsScreens>
+
+	<MiscSettingsScreen
+		Platform="default"
+		CloseSound="/SFX/Menu Sounds/GodBoonMenuClose"
+		SelectionSound="/SFX/Menu Sounds/DialoguePanelOutMenu"
+		TransitionOnTime="0.1"
+		TransitionOffTime="0.15"
+		ShowControls="false"
+		ForceShowCursor="true"
+		GamepadSelectionStyle="VerticalCycle"
+		>
+
+		<Back Justification="Left"  VerticalJustification="Top" Red="0" Green="0" Blue="0" Alpha="0.8" Width="1920" Height="1080"/>
+		<AnimatedBackground X="960" Y="540" Graphic="GUI\Shell\Box_HalfScreen" Scale="1.0" Justification="Center" VerticalJustification="Center"/>
+
+		<TitleText
+			X="960" Y="168" Justification="Center" VerticalJustification="Center"
+			DisplayNameId="SettingsScreen_Options" Font="SpectralSCLightTitling"
+			NonEnglishFont="SpectralSCLight"
+			AlwaysUpperCase="false"
+			FontSize="40"
+			TextRed="0.87" TextGreen="0.87" TextBlue="0.87"
+			TextOutlineRed="0.1" TextOutlineGreen="0.1" TextOutlineBlue="0.1"
+			OutlineThickness="1"
+			ShadowRed="0.176" ShadowGreen="0.184" ShadowBlue="0.180"
+			ShadowOffsetY="2"
+			ShadowAlpha="0"
+			ShadowBlur="2"
+			FadeOpacity="0.0" FadeTarget="1.0" FadeDelayMin="0.05" FadeDelayMax="0.1" FadeSpeed="10.0"
+			/>
+
+		<!-- Sliders -->
+
+		<BrightnessLabel
+			X="825" Y="280"
+			Justification="Right" VerticalJustification="Center"
+			HelpTextId="MiscSettingsScreen_Brightness"
+			Font="AlegreyaSansSCRegular" FontSize="22"
+			TextRed="0.8" TextGreen="0.8" TextBlue="0.8"
+			SelectedTextRed="0.85" SelectedTextGreen="0.6" SelectedTextBlue="0.25"
+			AlwaysUpperCase="false"
+			FadeOpacity="0.0" FadeTarget="1.0" FadeDelayMin="0.1" FadeDelayMax="0.15" FadeSpeed="10.0"
+			NonEnglishScaleModifier="0.73"
+			/>
+
+		<BrightnessSlider
+			X="1065" Y="280"
+			HighlightOffsetX="-160"
+			BackGraphic="GUI\\Shell\\settings_bar_bg" FillGraphic="GUI\\Shell\\settings_bar_fill"
+			TextJustification="Right"
+			FadeOpacity="0.0" FadeTarget="1.0" FadeDelayMin="0.05" FadeDelayMax="0.1" FadeSpeed="10.0"
+			Height="50"
+			/>
+
+		<GamepadCursorSpeedLabel
+			InheritFrom="BrightnessLabel"
+			AttachTo="BrightnessLabel" OffsetY="60"
+			HelpTextId="MiscSettingsScreen_GamepadCursorSpeed"
+			/>
+		<GamepadCursorSpeedSlider
+			InheritFrom="BrightnessSlider"
+			AttachTo="BrightnessSlider" OffsetY="60"
+			/>
+
+		<MusicLabel
+			InheritFrom="BrightnessLabel"
+			AttachTo="GamepadCursorSpeedLabel" OffsetY="60"
+			HelpTextId="MiscSettingsScreen_MusicVolume"
+			/>
+		<MusicSlider
+			InheritFrom="BrightnessSlider"
+			AttachTo="GamepadCursorSpeedSlider" OffsetY="60"
+			ActionSound="/Music/OrpheusSong1VACOUSTICmenu"
+			/>
+
+		<SfxLabel
+			InheritFrom="BrightnessLabel"
+			AttachTo="MusicLabel" OffsetY="60"
+			HelpTextId="MiscSettingsScreen_SfxVolume"
+			/>
+		<SfxSlider
+			InheritFrom="BrightnessSlider"
+			AttachTo="MusicSlider" OffsetY="60"
+			ActionSound="/SFX/StabSplatterMenu"
+			/>
+
+		<DialogueLabel
+			InheritFrom="BrightnessLabel"
+			AttachTo="SfxLabel" OffsetY="60"
+			HelpTextId="MiscSettingsScreen_DialogueVolume"
+			/>
+		<DialogueSlider
+			InheritFrom="BrightnessSlider"
+			AttachTo="SfxSlider" OffsetY="60"
+			ActionSound="/VO/HadesLaughMenu"
+		/>
+
+		<!-- Toggles -->
+
+		<SubtitlesButton
+			AttachTo="DialogueSlider" OffsetX="-170" OffsetY="100"
+			HelpTextId="MiscSettingsScreen_SubtitlesLabel"
+			Justification="Center" VerticalJustification="Center"
+			Graphic="GUI\\Shell\\settings_toggle_on" AlternateGraphic="GUI\\Shell\\settings_toggle_off"
+			AddTextArea="true"
+			Font="AlegreyaSansSCRegular" FontSize="22"
+			NonEnglishScaleModifier="0.8"
+			TextRed="0.8" TextGreen="0.8" TextBlue="0.8"
+			SelectedTextRed="0.85" SelectedTextGreen="0.6" SelectedTextBlue="0.25"
+			AddColor="true"
+			Red="0" Green="0" Blue="0"
+			SelectedRed="0.2" SelectedGreen="0.2" SelectedBlue="0.2"
+			AlwaysUpperCase="false"
+			TextOffsetX="-70"
+			TextJustification="Right"
+			FadeOpacity="0.0" FadeTarget="1.0" FadeDelayMin="0.15" FadeDelayMax="0.2" FadeSpeed="10.0"
+			ToggleOnSound="/SFX/Menu Sounds/MirrorMenuStatIncrease"
+			ToggleOffSound="/SFX/Menu Sounds/MirrorMenuStatLower"
+			PressTopAnimation="InvincibleHitSpark"
+			/>
+
+		<VibrationButton
+			InheritFrom="SubtitlesButton"
+			AttachTo="SubtitlesButton" OffsetX="0" OffsetY="60"
+			HelpTextId="MiscSettingsScreen_VibrationLabel"
+			/>
+
+		<DamageNumbersButton
+			InheritFrom="SubtitlesButton"
+			AttachTo="VibrationButton" OffsetX="0" OffsetY="60"
+			HelpTextId="MiscSettingsScreen_DamageNumbersLabel"
+			/>
+
+		<AnalyticsButton
+			InheritFrom="SubtitlesButton"
+			AttachTo="DamageNumbersButton" OffsetX="0" OffsetY="60"
+			HelpTextId="MiscSettingsScreen_AnalyticsLabel"
+			/>
+
+		<DescriptionBox
+			OffsetX="50"
+			Justification="Left" VerticalJustification="Center"
+			Font="AlegreyaSansRegular"
+			FontSize="20"
+			TextRed="0.87" TextGreen="0.87" TextBlue="0.87"
+			TextOutlineRed="0" TextOutlineGreen="0" TextOutlineBlue="0"
+			OutlineThickness="3"
+			ShadowRed="0.0" ShadowGreen="0.0" ShadowBlue="0.0"
+			ShadowOffsetY="3"
+			ShadowAlpha="1"
+			ShadowBlur="0"
+			Width="400"
+			Height="600"
+			/>
+
+		<!-- Info Panel -->
+
+		<DimBox Justification="Left" VerticalJustification="Top" Red="0" Green="0" Blue="0" Alpha="0.4"/>
+		<InfoPanel X="960" Y="540" Justification="Left" VerticalJustification="Center" />
+		<InfoText X="960" Y="540" Justification="Left" VerticalJustification="Center" TextRed="1.0" TextGreen="1.0" TextBlue="1.0" Width="830" Height="1080"/>
+
+		<!-- Controls -->
+
+		<CancelButton
+			Graphic="CancelButtonFlash"
+			UnderCursorOnAnimation="CancelButtonFlashHover"
+			UnderCursorOffAnimation="CancelButtonFlash"
+			FreeFormSelectable="false"
+			Justification="Center" VerticalJustification="Center"
+			X="960" Y="1030"
+			FlashMin="0.0" FlashMax="0.5" FlashSpeed="1.2"
+			FlashRed="0.6" FlashGreen="0.4" FlashBlue="0.0"
+			MouseOverSound="/SFX/Menu Sounds/DialoguePanelOut"
+			PressSound="null"
+			/>
+
+		<XButton
+			X="960" Y="900"
+			Graphic="Button_Default"
+			UnderCursorOnAnimation="Button_HighlightOn"
+			UnderCursorOffAnimation="Button_HighlightOff"
+			PressAnimation="Button_Press"
+			DisplayNameId="MiscSettingsScreen_RestoreDefaults"
+			Justification="Center" VerticalJustification="Center"
+			TextJustification="Center"
+			Font="AlegreyaSansSCRegular" FontSize="26" TextRed="0.800" TextGreen="0.714" TextBlue="0.588"
+			TextOffsetY="0"
+			PressSound="/SFX/Menu Sounds/GodBoonChoiceConfirm"
+			Width="280" Height="60"
+			/>
+
+
+	</MiscSettingsScreen>
+
+</MiscSettingsScreens>

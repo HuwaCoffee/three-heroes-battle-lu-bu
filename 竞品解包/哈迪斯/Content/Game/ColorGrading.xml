@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ColorGradings>
+	<ColorGrading Name="Alert" FilePath="ColorGrading\Alert"/>
+	<ColorGrading Name="Test" FilePath="ColorGrading\Test"/>
+	<ColorGrading Name="Sepia" FilePath="ColorGrading\Sepia"/>
+	<ColorGrading Name="Dusk" FilePath="ColorGrading\Dusk"/>
+	<ColorGrading Name="DuskA" FilePath="ColorGrading\DuskA"/>
+	<ColorGrading Name="LateAfternoon" FilePath="ColorGrading\LateAfternoon"/>
+	<ColorGrading Name="MeteorStrike" FilePath="ColorGrading\MeteorStrike"/>
+	<ColorGrading Name="NightBlue" FilePath="ColorGrading\NightBlue"/>
+	<ColorGrading Name="NightDark" FilePath="ColorGrading\NightDark"/>
+	<ColorGrading Name="NightMoon" FilePath="ColorGrading\NightMoon"/>
+	<ColorGrading Name="Night50" FilePath="ColorGrading\Night50"/>
+	<ColorGrading Name="Scoring" FilePath="ColorGrading\Scoring"/>
+	<ColorGrading Name="Sunrise" FilePath="ColorGrading\Sunrise"/>
+	<ColorGrading Name="Rain" FilePath="ColorGrading\Rain"/>
+	<ColorGrading Name="Banished" FilePath="ColorGrading\Banished"/>
+	<ColorGrading Name="Desaturated" FilePath="ColorGrading\Desaturated"/>
+	<ColorGrading Name="DesaturatedContrast" FilePath="ColorGrading\DesaturatedContrast"/>
+	<ColorGrading Name="Team01" FilePath="ColorGrading\TeamColorFlash01"/>
+	<ColorGrading Name="Team02" FilePath="ColorGrading\TeamColorFlash02"/>
+	<ColorGrading Name="Team03" FilePath="ColorGrading\TeamColorFlash03"/>
+	<ColorGrading Name="Team04" FilePath="ColorGrading\TeamColorFlash04"/>
+	<ColorGrading Name="Team05" FilePath="ColorGrading\TeamColorFlash05"/>
+	<ColorGrading Name="Team06" FilePath="ColorGrading\TeamColorFlash06"/>
+	<ColorGrading Name="Team07" FilePath="ColorGrading\TeamColorFlash07"/>
+	<ColorGrading Name="Team08" FilePath="ColorGrading\TeamColorFlash08"/>
+	<ColorGrading Name="Team09" FilePath="ColorGrading\TeamColorFlash09"/>
+	<ColorGrading Name="Team10" FilePath="ColorGrading\TeamColorFlash10"/>
+	<ColorGrading Name="Team11" FilePath="ColorGrading\TeamColorFlash11"/>
+	<ColorGrading Name="WeatherRain" FilePath="ColorGrading\WeatherRain"/>
+	<ColorGrading Name="WeatherLightningRain" FilePath="ColorGrading\WeatherLightningRain"/>
+	<ColorGrading Name="WeatherSnow" FilePath="ColorGrading\WeatherSnow"/>
+	<ColorGrading Name="WeatherCinders" FilePath="ColorGrading\WeatherCinders"/>
+	<ColorGrading Name="WeatherCinders2" FilePath="ColorGrading\WeatherCinders2"/>
+	<ColorGrading Name="WeatherSnowCinders" FilePath="ColorGrading\WeatherSnowCinders"/>
+	<ColorGrading Name="Ascension" FilePath="ColorGrading\Ascension"/>
+	<ColorGrading Name="Mythmaker" FilePath="ColorGrading\Mythmaker"/>
+	<ColorGrading Name="ZeusLightning" FilePath="ColorGrading\ZeusLightning"/>
+	<ColorGrading Name="SmokeTrap" FilePath="ColorGrading\SmokeTrap"/>
+
+  <!--Room Specific-->
+  <ColorGrading Name="RoomCombat08Cooler01" FilePath="ColorGrading\RoomCombat08Cooler01"/>
+
+</ColorGradings>

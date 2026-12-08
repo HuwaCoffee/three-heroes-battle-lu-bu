@@ -1,0 +1,4562 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+
+<Weapons>
+
+	<Weapon
+		Name="1_BaseDamagingWeapon"
+		>
+	</Weapon>
+	<Projectile
+		Name="1_BaseDamagingProjectile"
+		ImpactFxInterval="0.0"
+		SpawnOnKillChance="0.0"
+		InvincibleImpactSound="null"
+		TemporarilyInvincibleImpactSound="null"
+		UseArmor="false"
+		UseVulnerability="false"
+		>
+		<Effect Name="StunSpeed" Type="SPEED" Duration="0.0" Modifier="0.0" Active="false" CanAffectInvulnerable="true" FrontFx="StunnedFrontAphrodite" BackFx="StunnedBackAphrodite" />
+		<Effect Name="StunDisarm" Type="DISARM" Duration="0.0" Modifier="0.0" Active="false" CanAffectInvulnerable="true" FrontFx="StatusIconStunned" FlashFrontFxWhenExpiring="true"/>
+        <Effect Name="OnHitStun" Duration="0" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+
+		<Effect Name="ReduceDamageOutput" Type="DAMAGE_OUTPUT" Duration="3" Modifier="0.5" Active="false" BackFx="AphroditeDebuffB" FlashFrontFxWhenExpiring="true"/>
+		<Effect Name="IncreaseDamageTaken" Type="DAMAGE_TAKEN" Duration="3" Modifier="1" Active="false"/>
+		<Effect Name="DelayedDamage" Type="DAMAGE_OVER_TIME" Amount="0.0" Stacks ="false" ExtendDurationOnReapply="false" Cooldown="1" Duration="1.1" FrontFx="AresSwordHoverIn" BackFx="null" Active="false" ExpiringTimeThreshold="0.26" ExpiringFrontFx="AresSwordHoverDrop"/>
+
+		<Effect Name="DamageOverTime" Type="DAMAGE_OVER_TIME" Amount="0.0" Cooldown="1" Duration="4" FrontFx="StatusIconInfected" BackFx="StunnedFrontDionysus" Active="false" />
+		<Effect Name="DelayedKnockback" Type="DELAYED_KNOCKBACK" Cooldown="0.6" Duration="0.7" Modifier="1" Active="false" FrontFx="PoseidonDebuffSurge" ExpiringTimeThreshold="0.1" ExpiringFrontFx="PoseidonDebuffExpire"/>
+		<Effect Name="DelayedKnockbackTag" Type="TAG" TagName="BashCombo" Cooldown="0.6" Duration="0.6" Active="false"/>
+		<!--
+		<Effect Name="StackExample" Type="DAMAGE_TAKEN" Duration="0" Modifier="0" Stacks="true" MaxStacks="1" Active="false" FrontFx="SpeedUpFront" BackFx="SpeedUpBack"/>
+		-->
+	</Projectile>
+
+	<Weapon
+		Name="RushWeapon"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="BLINK"
+		SlotType="PRIMARY"
+		Control="Rush"
+		FireGraphic="ZagreusDash"
+		UnblockedBlinkFx="DashCrack"
+		ChargeTime="0"
+		SelfVelocity="0"
+		SelfVelocityCap="0"
+		StaminaCost="0"
+		StaminaCostTimeBased="false"
+		Projectile="RushWeapon"
+		WeaponRange="300"
+		BlinkMaxRange="400"
+		ClipSize="1"
+		ClipRegenInterval="0.74"
+		FullClipRegen="true"
+		Cooldown="0.05"
+		ChargeFx="null"
+		ArsenalCooldown="0.0"
+		CancelMovement="false"
+		FullyAutomatic="false"
+		AutoLock="false"
+		UseTargetAngle="true"
+		BlockMoveInput="true"
+		CanInterrupt="false"
+		ControlHelpTextId="Rush"
+		IgnoreForceCooldown="true"
+		NoAmmoSound="null"
+		CanCancelDisables="true"
+		BlinkDetonateAtEndpoint="true"
+		BlinkNumGhosts="3"
+		BlinkGhostAnimation="null"
+		CheckMovementReactionDistance="150"
+		CanUseKeyboardAim="true"
+		>
+		<Effect Name="RushStealth" Type="STEALTH" Duration="0" Modifier="0.5" Active="false" FrontFx="StatusIconStealth"/>
+		<Effect Name="RushWeaponDisableCancelable" DurationFrames="45" DisableMove="true" DisableRotate="false" DisableAttack="false" Cancelable="true"/>
+		<Effect Name="DashDamageIncrease" Duration="0" Active="false" FrontFx="StunnedFrontArtemis" BackFx="StunnedBackArtemis" />
+		<Effect Name="DashDamageShield" Type="DAMAGE_TAKEN" Duration="1.5" Modifier="0.75" Active="false" FrontFx="Shielded"/>
+		<Effect Name="MagicShieldBlast" Duration="0.35" Active="false" BackFx="AthenaSingleShieldRushFront"/>
+		<Effect Name="DelayedKnockback" Type="DELAYED_KNOCKBACK" Cooldown="2" Duration="2.1" Modifier="1" Active="false" FrontFx="PoseidonDebuffSurge" ExpiringTimeThreshold="0.1" ExpiringFrontFx="PoseidonDebuffExpire"/>
+		<Effect Name="DelayedKnockbackTag" Type="TAG" TagName="BashCombo" Cooldown="2" Duration="1.0" Active="false"/>
+
+        <Effect Trigger="Charging" Name="MagicDashShield" Type="WEAPON_FIRE" Cooldown="2" Duration="0.2" Modifier="1" Active="false"/>
+
+        <Effect Name="SlowShieldDeflect" Type="DEFLECT" Duration="0.25" Modifier="1.0" Active="false" CanAffectInvulnerable="true" FrontFx="Invincibubble" BackFx="null" Sound="/Leftovers/SFX/AuraOnLoud"/>
+        <Effect Name="SlowShieldInvulnerable" Type="INVULNERABLE" Duration="0.25" Modifier="1.0" Active="false" CanAffectInvulnerable="true"/>
+        <Effect Name="SlowShieldReflectRange" Type="PROJECTILE_DEFENSE" Duration="0.25" Range="200" Deflect="true" Active="false" />
+
+    </Weapon>
+	<Projectile
+		Name="RushWeapon"
+		DetonateSound="null"
+		DetonateGraphic="BlinkTrailVerticalB"
+		Type="STRAIGHT"
+		Fuse="0.075"
+		Range="250"
+		DamageLow="5"
+		DamageHigh="5"
+		DamageRadius="5.0"
+		DamageRadiusScaleY="0.60"
+        DamageRadiusScaleX="1.10"
+		BlastSpeed="2000"
+		UseRadialImpact="false"
+		ImpactVelocity="400.0"
+		AutoAdjustForTarget="false"
+		CanBackstab="false"
+		NumPenetrations="999"
+		SilentImpactOnInvulnerable="true"
+		>
+        <Thing
+			Graphic="null"
+			OffsetZ="70"
+			AttachedAnim="null"
+			RotateGeometry="true"
+			Grip="999999"
+            >
+            <Point X="48" Y="48"/>
+            <Point X="48" Y="-48"/>
+            <Point X="-48" Y="-48"/>
+            <Point X="-48" Y="48"/>
+        </Thing>
+		<Effect Name="ReduceDamageOutput" Type="DAMAGE_OUTPUT" Duration="3" Modifier="0.5" Active="false" BackFx="AphroditeDebuffB" FlashFrontFxWhenExpiring="true"/>
+		<Effect Name="IncreaseDamageTaken" Type="DAMAGE_TAKEN" Duration="3" Modifier="1" Active="false"/>
+	</Projectile>
+
+	<Weapon
+		Name="RamWeapon"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="RAM"
+		SelfVelocity="2000"
+		SelfVelocityCap="2000"
+		RamTotalDistance="0"
+		RamDistanceInterval="50"
+		RamReappliesVelocity="true"
+		SlotType="PRIMARY"
+		Control="Rush"
+		FireEndGraphic="ZagreusDash"
+		FireGraphic="ZagreusDash"
+		FireFx="null"
+		ChargeTime="0"
+		StaminaCost="0"
+		StaminaCostTimeBased="false"
+		Projectile="RamWeapon"
+		WeaponRange="300"
+		BlinkMaxRange="400"
+		ClipSize="1"
+		Cooldown="0.05"
+		ReloadTime="0.74"
+		ChargeFx="null"
+		ArsenalCooldown="0.0"
+		CancelMovement="false"
+		FullyAutomatic="false"
+		AutoLock="false"
+		UseTargetAngle="false"
+		BlockMoveInput="true"
+		CanInterrupt="false"
+		ControlHelpTextId="Rush"
+		IgnoreForceCooldown="true"
+		NoAmmoSound="null"
+		CanCancelDisables="true"
+		CanCancelOwnDisables="true"
+		BlinkDetonateAtEndpoint="true"
+		BlinkNumGhosts="3"
+		BlinkGhostAnimation="null"
+		CheckMovementReactionDistance="150"
+		>
+		<Effect Trigger="FireEnd" Name="RushWeaponDisableCancelable" DurationFrames="45" DisableMove="true" DisableRotate="false" DisableAttack="false" Cancelable="true"/>
+		<Effect Name="DashDamageIncrease" Duration="0" Active="false" FrontFx="StunnedFrontArtemis" BackFx="StunnedBackArtemis" />
+		<Effect Name="DashDamageShield" Type="DAMAGE_TAKEN" Duration="1.5" Modifier="0.75" Active="false" FrontFx="Shielded"/>
+		<Effect Name="MagicShieldBlast" Duration="0.35" Active="false" BackFx="AthenaSingleShieldRushFront"/>
+		<Effect Name="DelayedKnockback" Type="DELAYED_KNOCKBACK" Cooldown="2" Duration="2.1" Modifier="1" Active="false" FrontFx="PoseidonDebuffSurge" ExpiringTimeThreshold="0.1" ExpiringFrontFx="PoseidonDebuffExpire"/>
+		<Effect Name="DelayedKnockbackTag" Type="TAG" TagName="BashCombo" Cooldown="2" Duration="1.0" Active="false"/>
+
+		<Effect Trigger="Fire" Name="AresRotation" Type="ROTATION" Duration="0.6" Modifier="0.005" Active="false"/>
+		<Effect Trigger="Fire" Name="AresSpeed" Type="SPEED" Duration="0.6" Modifier="1.8" Active="false" ScaleFxToProjectileRadius="true" BackFx="AresBladeSpin" />
+        <Effect Trigger="Fire" Name="AresBubble" Type="INVULNERABLE" Duration="0.2" Modifier="1.0" CanAffectInvulnerable="true" Active="false" FrontFx="Invincibubble_Zag"/>
+
+		<Effect Trigger="Fire" Name="AphroditeSpeed" Type="SPEED" Duration="2.8" Modifier="0.5" Active="false"/>
+
+        <Effect Trigger="Fire" Name="PoseidonRotation" Type="ROTATION" Duration="0.6" Modifier="0.01" Active="false"/>
+        <Effect Trigger="Fire" Name="PoseidonBubble" Type="INVULNERABLE" Duration="0.2" Modifier="1.0" CanAffectInvulnerable="true" Active="false" FrontFx="Invincibubble_Zag"/>
+
+        <Effect Trigger="Fire" Name="AphroditeSlowRushSpeed" Type="SPEED" Duration="1.0" Modifier="0.25" Active="false"/>
+        <Effect Trigger="FireEnd" Name="AphroditeSlowRushSpeedDisable" DurationFrames="30" DisableMove="true" DisableRotate="false" DisableAttack="false" Cancelable="true" Active="false"/>
+
+        <Effect Trigger="Fire" Name="AphroditeFastRushSpeed" Type="SPEED" Duration="0.1" Modifier="2.0" Active="false"/>
+        <Effect Trigger="FireEnd" Name="AphroditeFastRushSpeedDisable" DurationFrames="20" DisableMove="true" DisableRotate="false" DisableAttack="false" Cancelable="true" Active="false"/>
+
+    </Weapon>
+
+	<Weapon
+		Name="RamWeaponAres"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="SELF"
+		SelfVelocity="0"
+		SelfVelocityCap="0"
+		SlotType="PRIMARY"
+		Control="Rush"
+		FireGraphic="null"
+		FireFx="DashCrack"
+		ChargeTime="0"
+		StaminaCost="0"
+		StaminaCostTimeBased="false"
+		Projectile="null"
+		WeaponRange="300"
+		BlinkMaxRange="400"
+		ClipSize="1"
+		Cooldown="0.05"
+		ReloadTime="0.74"
+		ChargeFx="null"
+		ArsenalCooldown="0.0"
+		CancelMovement="false"
+		FullyAutomatic="false"
+		AutoLock="false"
+		UseTargetAngle="false"
+		BlockMoveInput="true"
+		CanInterrupt="false"
+		ControlHelpTextId="Rush"
+		IgnoreForceCooldown="true"
+		NoAmmoSound="null"
+		CanCancelDisables="true"
+		BlinkDetonateAtEndpoint="true"
+		BlinkNumGhosts="3"
+		BlinkGhostAnimation="null"
+		CheckMovementReactionDistance="150"
+		>
+		<Effect Name="TreeRotation" Type="ROTATION" Duration="1.3" Modifier="1.0" Active="true" FrontFx="Heal"/>
+		<Effect Name="SpeedTest" Type="SPEED" Duration="1.3" Modifier="0.5" Active="true"/>
+		<Effect Name="WaterBlastDash" Type="WEAPON_FIRE" Duration="1.3" Active="true" FrontFx="StatusIconInvincible" FlashFrontFxWhenExpiring="true"/>
+	</Weapon>
+
+	<Projectile
+		Name="RamWeapon"
+		DetonateSound="null"
+		DetonateGraphic="BlinkTrailVerticalB"
+		Type="STRAIGHT"
+		Fuse="0.075"
+		Range="250"
+		DamageLow="0"
+		DamageHigh="0"
+		DamageRadius="1.0"
+		DamageRadiusScaleY="0.65"
+		BlastSpeed="2000"
+		UseRadialImpact="false"
+		ImpactVelocity="400.0"
+		AutoAdjustForTarget="false"
+		CanBackstab="false"
+		NumPenetrations="999"
+		>
+	</Projectile>
+
+	<Weapon
+		Name="RangedWeapon"
+		InheritFrom="1_BaseDamagingWeapon"
+		SlotType="SECONDARY"
+		Control="Attack1"
+		Type="GUN"
+		Projectile="RangedWeapon"
+		ChargeSoundFadeTime="0.25"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="32"
+		AutoLock="true"
+		AutoLockRange="1000"
+		AutoLockArcDistance="75"
+		AutoLockWithMouse="false"
+		FireFx="CastDust"
+		ShowFreeAimLine="true"
+		AimLineAnimation="AuraAimLine"
+		ChargeGraphic="ZagreusRangedWeapon_Charge"
+		FireGraphic="ZagreusRangedWeapon_Fire"
+		LockTriggerForCharge="true"
+		FireOnRelease="false"
+		ChargeRangeMultiplier="1.0"
+		ChargeSpeedMultiplier="1.0"
+		ChargeCancelGraphic="null"
+		ChargeFinishFx="null"
+		Cooldown="0.2"
+		ChargeTimeFrames="13"
+		BelowMinChargeCooldown="0"
+		SwapOnFire="null"
+		MaxAmmo="1"
+		NumProjectiles="1"
+		ProjectileSpacing="0"
+		SelfVelocity="-320"
+		CanCancelDisables="true"
+		CancelRamWeaponOnCharge="true"
+		CancelledRamWeapon="RamWeapon"
+		>
+        <Effect Name="RangedDisable" DurationFrames="6" DisableMove="true" DisableRotate="true" DisableAttack="true"/>
+		<Effect Name="RangedDisableCancelable" DurationFrames="24" DisableMove="true" DisableRotate="true" DisableAttack="true" Cancelable="true"/>
+	</Weapon>
+	<Projectile
+		Name="RangedWeapon"
+		InheritFrom="1_BaseDamagingProjectile"
+		DetonateGraphic="null"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		NumPenetrations="0"
+		Range="1100.0"
+		Speed="900.0"
+		DamageRadius="0"
+		DamageLow="40"
+		DamageHigh="40"
+		CriticalFx="CriticalHit"
+		HitVulnerabilityFx="Backstab"
+		UseArmor="true"
+		UseVulnerability="false"
+        CanBackstab="false"
+		DissipateGraphic="BloodstoneHitFx"
+		NumBounces="0"
+		StartFx="ProjectileFireRing-Bloodstone"
+		ObstacleCollisionCheck="PolygonContainsPoint"
+		>
+		<Thing
+			Graphic="BloodstoneProjectile"
+			OffsetZ="112"
+			AttachedAnim="SlingShotShadow"
+			Grip="999999"
+			RotateGeometry="true"
+			Tallness="20"
+			>
+			<Point X="76" Y="20"/>
+			<Point X="76" Y="-20"/>
+			<Point X="-32" Y="-20"/>
+			<Point X="-32" Y="20"/>
+		</Thing>
+		<Effect Name="OnHitStun" Duration="0.7" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+	</Projectile>
+
+	<Projectile
+		Name="1_BaseNonPhysicalProjectile"
+		InheritFrom="1_BaseDamagingProjectile"
+		DetonateGraphic="null"
+		DamageRadius="0"
+		NumPenetrations="0"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		CriticalFx="CriticalHit"
+		HitVulnerabilityFx="Backstab"
+		UseArmor="true"
+		UseVulnerability="true"
+	>
+	</Projectile>
+
+	<Projectile
+		Name="ZeusProjectile"
+		InheritFrom="1_BaseNonPhysicalProjectile"
+		Type="STRAIGHT"
+		Range="1100"
+		Speed="1600"
+		CheckObstacleImpact="true"
+		NumJumps="5"
+		JumpRange="720"
+		ExpireWhenOutOfJumps="true"
+		DamageLow="20"
+		DamageHigh="20"
+		ImpactFx="ProjectileLightningBallEnd"
+        UseVulnerability="false"
+        CanBackstab="false"
+		>
+		<Thing
+			Graphic="ProjectileLightningBall"
+			OffsetZ="100"
+			Tallness="50"
+			AttachedAnim="null"
+			Grip="999999"
+			RotateGeometry="true"
+			>
+			<Point X="32" Y="16"/>
+			<Point X="32" Y="-16"/>
+			<Point X="-32" Y="-16"/>
+			<Point X="-32" Y="16"/>
+		</Thing>
+		<Effect Name="OnHitStun" Duration="0.7" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+	</Projectile>
+
+
+	<Projectile
+		Name="LightningSpark"
+		InheritFrom="1_BaseNonPhysicalProjectile"
+		Type="STRAIGHT"
+		Range="1100.0"
+		Speed="500.0"
+		NumBounces="0"
+		NumJumps="5"
+		DamageLow="10"
+		DamageHigh="10"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		JumpRange="520"
+		ExpireWhenOutOfJumps="true"
+		ImpactFx="ProjectileLightningBallEnd"
+		>
+		<Thing
+			Graphic="ProjectileLightningBallMini"
+			OffsetZ="100"
+			Tallness="50"
+			AttachedAnim="null"
+			Grip="999999"
+			RotateGeometry="true"
+			>
+			<Point X="32" Y="16"/>
+			<Point X="32" Y="-16"/>
+			<Point X="-32" Y="-16"/>
+			<Point X="-32" Y="16"/>
+		</Thing>
+	</Projectile>
+
+	<Projectile
+		Name="HadesProjectile"
+		InheritFrom="1_BaseNonPhysicalProjectile"
+		Type="STRAIGHT"
+		Range="1100.0"
+		Speed="900.0"
+		DamageLow="100"
+		DamageHigh="100"
+		>
+		<Thing
+			Graphic="ProjectileLightningBlack"
+			OffsetZ="112"
+			AttachedAnim="SlingShotShadow"
+			Grip="999999"
+			RotateGeometry="true"
+			>
+			<Point X="76" Y="16"/>
+			<Point X="76" Y="-16"/>
+			<Point X="-32" Y="-16"/>
+			<Point X="-32" Y="16"/>
+		</Thing>
+	</Projectile>
+
+	<Projectile
+		Name="PoseidonProjectile"
+		InheritFrom="1_BaseNonPhysicalProjectile"
+		Type="STRAIGHT"
+		Range="1100.0"
+		Speed="1200.0"
+		Acceleration="0"
+		DamageLow="100"
+		DamageHigh="100"
+		DamageRadius="450"
+		DamageRadiusScaleY="0.6"
+		ImpactVelocity="2500"
+		UseRadialImpact="false"
+		DetonateGraphic="PoseidonProjectileImpact"
+		DetonateSound="/SFX/Player Sounds/PoseidonWaterImpactDetonate"
+		DetonateAtTarget="false"
+		DetonateAtVictimLocation="true"
+		UseVulnerability="false"
+		ImpactFx="PoseidonProjectileSplash"
+        CanBackstab="false"
+		ObstacleCollisionCheck="PolygonContainsPoint"
+		>
+		<Thing
+			Graphic="PoseidonProjectileHead"
+			OffsetZ="112"
+			AttachedAnim="null"
+			Grip="999999"
+			RotateGeometry="true"
+			>
+			<Point X="32" Y="20"/>
+			<Point X="32" Y="-20"/>
+			<Point X="-76" Y="-20"/>
+			<Point X="-76" Y="20"/>
+		</Thing>
+		<Effect Name="OnHitStun" Duration="0.7" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+		<Effect Name="RushGrip" Type="GRIP" Duration="0.35" Modifier="0.1" HaltOnEnd="true" Active="false"/>
+		<Effect Name="BashCombo" Type="TAG" Duration="2.0" Active="true"/>
+	</Projectile>
+
+	<Projectile
+		Name="ArtemisProjectile"
+		InheritFrom="1_BaseNonPhysicalProjectile"
+		Type="HOMING"
+		HomingAllegiance="ENEMIES"
+		AdjustRateAcceleration="600"
+		MaxAdjustRate="600"
+		Speed="1200"
+		Acceleration="300"
+		Range="1000.0"
+		DamageLow="100"
+		DamageHigh="100"
+		DetonateGraphic="null"
+		ImpactFx="ArtemisHitFx"
+		CheckObstacleImpact="true"
+		CheckUnitImpact="true"
+		UnlimitedUnitPenetration="false"
+		DetonateAtVictimLocation="true"
+		UseVulnerability="false"
+        CanBackstab="false"
+		GroupName="FX_Standing_Add"
+		>
+		<Thing
+			Graphic="ArtemisRangedArrowhead"
+			OffsetZ="112"
+			AttachedAnim="null"
+			Grip="999999"
+			RotateGeometry="true"
+			>
+			<Point X="76" Y="16"/>
+			<Point X="76" Y="-16"/>
+			<Point X="-32" Y="-16"/>
+			<Point X="-32" Y="16"/>
+		</Thing>
+		<Effect Name="OnHitStun" Duration="0.7" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+		<Effect Name="RushGrip" Type="GRIP" Duration="0.15" Modifier="0.8" HaltOnEnd="true" Active="false"/>
+		<Effect Name="BashCombo" Type="TAG" Duration="2.0" Active="true"/>
+	</Projectile>
+
+	<Projectile
+		Name="AphroditeProjectile"
+		InheritFrom="1_BaseNonPhysicalProjectile"
+		Type="STRAIGHT"
+		Speed="4000.0"
+		Acceleration="-23950"
+		Range="300.0"
+		DamageLow="10"
+		DamageHigh="10"
+		CheckObstacleImpact="true"
+		CheckUnitImpact="true"
+		UnlimitedUnitPenetration="true"
+		ImpactVelocity="0"
+		ImpactVelocityCap="0"
+		UseRadialImpact="false"
+		ImpactFx="AphroditeProjectileImpact"
+		GroupName="Standing"
+        UseVulnerability="false"
+        CanBackstab="false"
+		ObstacleCollisionCheck="PolygonContainsPoint"
+		>
+		<Thing
+			Graphic="AphroditeHeartBase"
+			OffsetZ="0"
+			AttachedAnim="null"
+			Grip="999999"
+			RotateGeometry="true"
+			>
+			<Point X="50" Y="-50"/>
+			<Point X="-50" Y="-50"/>
+			<Point X="-50" Y="50"/>
+			<Point X="50" Y="50"/>
+		</Thing>
+		<Effect Name="RushGrip" Type="GRIP" Duration="0.1" Modifier="0.5" HaltOnEnd="true" Active="false"/>
+		<Effect Name="BashCombo" Type="TAG" Duration="2.0" Active="true"/>
+		<Effect Name="ReduceDamageOutput" Type="DAMAGE_OUTPUT" Duration="3" Modifier="0.5" Active="true" BackFx="AphroditeDebuffB" FlashFrontFxWhenExpiring="true"/>
+		<Effect Name="IncreaseDamageTaken" Type="DAMAGE_TAKEN" Duration="3" Modifier="1" Active="false"/>
+        <Effect Name="OnHitStun" Duration="0.7" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+	</Projectile>
+
+	<Projectile
+		Name="AresProjectile"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		Type="HOMING"
+		HomingAllegiance="ENEMIES"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		AdjustRateAcceleration ="-260"
+		UnlimitedUnitPenetration="true"
+		Range="700"
+		Speed="250"
+		DamageRadius="150"
+        DamageRadiusScaleY="0.7"
+        DamageRadiusScaleX="1.3"
+		DamageLow="6"
+		DamageHigh="6"
+		ImpactVelocity="0"
+		MultiDetonate="true"
+		TotalFuse="4"
+		Fuse="0.1"
+		ImpactFx="HitSparkSwordOrb"
+        UseVulnerability="false"
+		SilentImpactOnInvulnerable="true"
+		NumBounces="999"
+		ReflectOnUnitImpact="false"
+		>
+		<Thing
+			Graphic="AresBladeSpinIn"
+			OffsetZ="0"
+			Grip="999999"
+			AttachedAnim="null"
+			>
+			<Point X="90" Y="0"/>
+			<Point X="0" Y="-45"/>
+			<Point X="-90" Y="0"/>
+			<Point X="0" Y="45"/>
+
+			>
+		</Thing>
+	</Projectile>
+
+	<Projectile
+		Name="AthenaDeflectingProjectile"
+		InheritFrom="1_BaseDamagingProjectile"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckObstacleImpact="true"
+		CheckUnitImpact="true"
+		UnlimitedUnitPenetration="true"
+		DetonateAtTarget="false"
+		Range="1500"
+		Speed="10"
+		MaxSpeed="2000"
+		Acceleration="1200"
+		DamageRadius="150"
+		DamageLow="6"
+		DamageHigh="6"
+		ImpactFx="AthenaProjectileImpact"
+        UseVulnerability="false"
+		SilentImpactOnInvulnerable="true"
+		ProjectileDefenseRadius="75"
+		DeflectProjectiles="true"
+		DetonateGraphic="AthenaProjectileImpact"
+		DetonateSound="/SFX/Player Sounds/AthenaShieldImpactDetonate"
+		DetonateLineOfSight="true"
+		>
+		<Thing
+			Graphic="AthenaProjectile"
+			OffsetZ="90"
+			Grip="999999"
+			Scale="0.7"
+			AttachedAnim="AthenaProjectileShadow"
+			>
+			<Point X="90" Y="0"/>
+			<Point X="0" Y="-45"/>
+			<Point X="-90" Y="0"/>
+			<Point X="0" Y="45"/>
+
+			>
+		</Thing>
+        <Effect Name="OnHitStun" Duration="0.7" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+	</Projectile>
+
+	<Projectile
+			Name="HermesProjectile"
+			InheritFrom="1_BaseDamagingProjectile"
+			DetonateGraphic="null"
+			Type="STRAIGHT"
+			AffectsEnemies="true"
+			AffectsFriends="false"
+			AffectsSelf="false"
+			CheckUnitImpact="true"
+			CheckObstacleImpact="true"
+			Range="900.0"
+			Speed="2000.0"
+			DamageRadius="0"
+			DamageLow="20"
+			DamageHigh="20"
+			ImpactVelocity="0"
+		>
+		<Thing
+			Graphic="ProjectileLightningAphrodite"
+			OffsetZ="112"
+			AttachedAnim="DefaultShadow"
+			RotateGeometry="true"
+			Grip="999999"
+			>
+			<Point X="76" Y="16"/>
+			<Point X="76" Y="-16"/>
+			<Point X="-32" Y="-16"/>
+			<Point X="-32" Y="16"/>
+		</Thing>
+        <Effect Name="OnHitStun" Duration="0.7" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+	</Projectile>
+
+
+	<Projectile
+		Name="DionysusProjectile"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		Range="1000"
+		Speed="900"
+		DamageLow="40"
+		DamageHigh="40"
+		ImpactVelocity="0"
+		SpawnOnDetonate="DionysusField"
+        SpawnCount="3"
+		SpawnType="PROJECTILE"
+		MultiDetonate="true"
+		Fuse="0.15"
+		>
+		<Thing
+			Graphic="ProjectileLightningAphrodite"
+			OffsetZ="112"
+			Grip="999999">
+			>
+			<Point X="76" Y="16"/>
+			<Point X="76" Y="-16"/>
+			<Point X="-32" Y="-16"/>
+			<Point X="-32" Y="16"/>
+		</Thing>
+	</Projectile>
+	<Projectile
+		Name="DionysusField"
+		AutoAdjustForTarget="false"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		GaussianSpawnDistribution="true"
+		CriticalPauseFrames="0"
+		Type="INSTANT"
+		SpawnRadius="0"
+		DamageRadius="280"
+		DamageLow="40"
+		DamageHigh="40"
+		ImpactVelocity="0"
+		MultiDetonate="true"
+		TotalFuse="2"
+		Fuse="0.25"
+		Range="0"
+		UseVulnerability="false"
+		GroupName="FX_Terrain"
+		ImmunityDuration="0.20"
+		SilentImpactOnInvulnerable="true"
+		>
+		<Effect Name="WineSlow" Type="SPEED" Duration="3.0" Modifier="1" Active="false" CanAffectInvulnerable="true" FrontFx="StunnedFrontDionysus" BackFx="StunnedBackDionysus" />
+		<Thing
+			Graphic="DionysusPuddle"
+			OffsetZ="0"
+			Grip="999999"
+			>
+			<Point X="90" Y="0"/>
+			<Point X="0" Y="-45"/>
+			<Point X="-90" Y="0"/>
+			<Point X="0" Y="45"/>
+			>
+		</Thing>
+	</Projectile>
+
+
+	<Projectile
+		Name="AthenaShieldSpawner"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		DetonateOnImpact="true"
+		Range="450"
+		Speed="3000"
+		DamageLow="0"
+		DamageHigh="0"
+		ImpactVelocity="0"
+		FizzleOldSpawnsOnDetonate="true"
+		SpawnCap="1"
+		SpawnOnDetonate="AthenaShield"
+        SpawnCount="1"
+		SpawnType="UNIT"
+		SpawnsKeepAngle="true"
+		SpawnGroup="Standing"
+		>
+		<Thing
+			Graphic="AthenaSingleShield"
+			OffsetZ="112"
+			Grip="100">
+			>
+			<Point X="76" Y="16"/>
+			<Point X="76" Y="-16"/>
+			<Point X="-32" Y="-16"/>
+			<Point X="-32" Y="16"/>
+		</Thing>
+	</Projectile>
+
+	<Projectile
+		Name="AthenaShieldSpawnerAlt"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		Range="400"
+		Speed="500"
+		DamageLow="30"
+		DamageHigh="30"
+		ImpactVelocity="0"
+		FizzleOldSpawnsOnDetonate="true"
+		SpawnCap="1"
+		SpawnOnDetonate="AthenaShieldObstacle"
+        SpawnCount="1"
+		Fuse="0.1"
+		SpawnType="OBSTACLE"
+		SpawnsKeepAngle="true"
+		SpawnGroup="Standing"
+		>
+		<Thing
+			Graphic="AthenaSingleShield"
+			OffsetZ="112"
+			Grip="100">
+			>
+			<Point X="76" Y="16"/>
+			<Point X="76" Y="-16"/>
+			<Point X="-32" Y="-16"/>
+			<Point X="-32" Y="16"/>
+		</Thing>
+	</Projectile>
+
+	<Projectile
+		Name="DionysusLobProjectile"
+		InheritFrom="1_BasePlayerLargeProjectile"
+		DetonateGraphic="RadialNovaEnemy"
+		DetonateSound="/SFX/Explosion1"
+		ReticleGraphic="LobWarningDecal"
+		Type="LOB"
+		DamageLow="2"
+		DamageHigh="2"
+		DamageRadius="200.0"
+		DamageRadiusScaleY="0.75"
+		AutoAdjustForTarget="false"
+		LaunchAngle="50"
+		Speed="575"
+		SpeedVariance="200"
+		SpinRate="-360"
+		MinRange="0.0"
+		ImpactVelocity="0.0"
+		AffectsFriends="false"
+		AffectsSelf="true"
+		SelfDamageMultiplier="10.0"
+		FriendDamageMultiplier="10"
+        CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+
+		SpawnOnDetonate="DionysusField"
+        SpawnCount="1"
+		SpawnType="PROJECTILE"
+		>
+		<Thing
+			Graphic="ProjectileLightningRedMedium"
+			Scale="0.1"
+			OffsetZ="101"
+			AttachedAnim="GrenadierShadow">
+			<Point X="0" Y="24"/>
+			<Point X="24" Y="0"/>
+			<Point X="0" Y="-24"/>
+			<Point X="-24" Y="0"/>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="BowWeapon"
+		InheritFrom="1_BaseDamagingWeapon"
+		SlotType="THIRD"
+		Control="Attack2"
+		Type="GUN"
+		Projectile="BowWeapon"
+		ClipSize="1"
+		ChargeSoundFadeTime="0.25"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="false"
+		RequiresTarget="false"
+		CancelMovement="false"
+		ChargeCancelMovement="false"
+		FullyAutomatic="true"
+		InterruptableAfterMaxCharge="false"
+		BarrelLength="50"
+		AutoLock="true"
+		AutoLockRange="820"
+		AutoLockWithMouse="false"
+		AutoLockArcDistance="100"
+		FireFx="null"
+		ShowFreeAimLine="true"
+		AimLineAnimation="AuraAimLine"
+		ChargeStartAnimation="ZagreusBowStart"
+		FireGraphic="ZagreusBowFire"
+		LockTriggerForCharge="false"
+		FireOnRelease="true"
+		ChargeCancelGraphic="ZagreusBowStartCancel"
+		ChargeStartFx="BowCharge"
+		ChargeFinishFx="null"
+		SelfVelocity="0"
+		ReloadTime="0.3"
+		MinChargeToFire="0.2"
+		ChargeTime="0.6"
+		ChargeRumbleRight="0.08"
+		BelowMinChargeCooldown="0.02"
+		DisableOwnerForDuration="0.0"
+		ChargeDamageMultiplier="3.0"
+		ChargeRangeMultiplier="14"
+		ChargeSpeedMultiplier="0.0"
+		ChargeVelocityMultiplier="1.0"
+		PerfectChargeWindowDuration="0.15"
+		PerfectChargeDamageMultiplier="1.34"
+		PerfectChargeRangeMultiplier="1.0"
+		PerfectChargeSpeedMultiplier="1.3"
+		PerfectChargeVelocityMultiplier="1.3"
+		NumProjectiles="1"
+		ProjectileSpacing="36"
+		CanCancelDisables="true"
+		ForceReleaseOnFire="true"
+		CancelRamWeaponOnCharge="true"
+		CancelledRamWeapon="RamWeapon"
+		>
+		<Effect Trigger="Charging" Name="BowSelfSpeed" Type="SPEED" Duration="0.02" Modifier="0.1" Active="true" CanAffectInvulnerable="true"/>
+        <Effect Trigger="Charging" Name="BowSelfHalt" Type="GRIP" Duration="0.02" Modifier="1.4" HaltOnEnd="true" Active="true" CanAffectInvulnerable="true"/>
+
+		<Effect Name="BowWeaponDisable" DurationFrames="6" DisableMove="true" DisableRotate="true" DisableAttack="true" Cancelable="false" />
+		<Effect Name="BowWeaponDisableCancelable" DurationFrames="18" DisableMove="true" DisableRotate="true" DisableAttack="true" Cancelable="true" />
+
+		<Effect Name="BowWeaponDisablePerfectCharge" DurationFrames="12" DisableMove="true" DisableRotate="true" DisableAttack="true" Cancelable="false" RequirePerfectCharge="true" />
+		<Effect Name="BowWeaponDisableCancelablePerfectCharge" DurationFrames="24" DisableMove="true" DisableRotate="true" DisableAttack="true" Cancelable="true" RequirePerfectCharge="true" />
+
+		<Effect Name="BowDoubleShotDisable" DurationFrames="20" DisableMove="true" DisableRotate="true" DisableAttack="true" Cancelable="false" Active ="false"/>
+		<Effect Name="BowDoubleShotDisableCancelable" DurationFrames="35" DisableMove="true" DisableRotate="true" DisableAttack="true" Cancelable="true" Active="false"/>
+	</Weapon>
+	<Projectile
+		Name="BowWeapon"
+		InheritFrom="1_BaseDamagingProjectile"
+		DetonateGraphic="null"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		ObstacleCollisionCheck="PolygonContainsPoint"
+		NumPenetrations="0"
+		Range="60.0"
+		Speed="3000.0"
+		DamageRadius="0"
+		DamageLow="10"
+		DamageHigh="10"
+		ImpactVelocity="0"
+		CriticalFx="CriticalHit"
+		HitVulnerabilityFx="Backstab"
+		UseArmor="true"
+		UseVulnerability="true"
+		GroupName="Standing"
+		ProjectileDefenseRadius="45"
+		DeflectProjectiles="false"
+		UseRadialImpact="false"
+		>
+		<Thing
+			Graphic="BowWeaponArrow"
+			OffsetZ="70"
+			AttachedAnim="BowWeaponArrowShadow"
+			RotateGeometry="true"
+			Grip="999999">
+			>
+			<Point X="24" Y="24"/>
+			<Point X="24" Y="-24"/>
+			<Point X="-24" Y="-24"/>
+			<Point X="-24" Y="24"/>
+		</Thing>
+		<Effect Name="BashCombo" Type="TAG" Duration="2.0" Active="true"/>
+        <Effect Name="OnHitStun" Duration="0" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+		<Effect Name="OnHitStunPerfectCharge" Duration="0.5" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null" RequirePerfectCharge="true"/>
+	</Projectile>
+
+	<Weapon
+		Name="BowWeaponDash"
+		InheritFrom="BowWeapon"
+		SlotType="UNKNOWN"
+		Control="Attack2"
+		Type="GUN"
+		Projectile="BowWeaponDash"
+		SelfVelocity="-300"
+		ChargeStartFx="BowChargeFast"
+        Cooldown="0.02"
+		MinChargeToFire="0.3"
+		ChargeTime="0.4"
+		ChargeRumbleRight="0.1"
+		CanCancelDisables="true"
+        CanCancelOwnDisables="true"
+		SwapOnFire="BowWeapon"
+		ControlWindow="0.3"
+        PerfectChargeWindowDuration="0.15"
+		CancelRamWeaponOnCharge="true"
+		CancelledRamWeapon="RamWeapon"
+		>
+		<Effect Trigger="Charging" Name="BowSelfSpeed" Type="SPEED" Duration="0.02" Modifier="0.5" Active="true" CanAffectInvulnerable="true"/>
+	</Weapon>
+	<Projectile
+		Name="BowWeaponDash"
+		InheritFrom="BowWeapon"
+		>
+	</Projectile>
+
+
+	<Weapon
+		Name="BowSplitShot"
+		InheritFrom="BowWeapon"
+		Projectile="BowSplitShot"
+		Control="Attack3"
+		SlotType="UNKNOWN"
+		DisallowedControl="null"
+        RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		NumProjectiles="9"
+		ProjectileSpacing="0"
+		ProjectileAngleOffset="12"
+		ProjectileOffsetStart="LEFT"
+		ProjectileInterval="0.03"
+		Enabled="true"
+		ReloadTime="1.1"
+		CooldownWeaponSlotThree="1.1"
+		ChargeStartAnimation="ZagreusBowRapidFire_Start"
+		FireGraphic="ZagreusBowRapidFire_Fire"
+		ShowFreeAimLine="false"
+		AimLineAnimation="AuraAimLine"
+		ChargeStartFx="null"
+        FullyAutomatic="false"
+		LockTriggerForCharge="true"
+		FireOnRelease="false"
+		ChargeCancelGraphic="null"
+		SelfVelocity="0"
+		MinChargeToFire="1.0"
+		ChargeTime="0.1"
+		DisableOwnerForDuration="0"
+		ChargeDamageMultiplier="1.0"
+		ChargeRangeMultiplier="1"
+		ChargeSpeedMultiplier="1.0"
+		ChargeVelocityMultiplier="1.0"
+		PerfectChargeWindowDuration="0"
+		>
+        <Effect Name="SplitShotDisable" DurationFrames="42" DisableMove="true" DisableRotate="true" DisableAttack="true"/>
+        <Effect Name="SplitShotDisableCancelable" DurationFrames="62" DisableMove="true" DisableRotate="true" DisableAttack="true" Cancelable="true"/>
+	</Weapon>
+
+	<Projectile
+		Name="BowSplitShot"
+		InheritFrom="1_BaseDamagingProjectile"
+		DetonateGraphic="null"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		ObstacleCollisionCheck="PolygonContainsPoint"
+		NumPenetrations="0"
+		Range="1000.0"
+		Speed="3000.0"
+		DamageRadius="0"
+		DamageLow="10"
+		DamageHigh="10"
+		ImpactVelocity="0"
+		CriticalFx="CriticalHit"
+		HitVulnerabilityFx="Backstab"
+		UseArmor="true"
+		UseVulnerability="true"
+		UnpauseFx="BowSplitShotFlare"
+		ProjectileDefenseRadius="45"
+		DeflectProjectiles="false"
+		>
+		<Thing
+			Graphic="BowWeaponArrowSplitShot"
+			OffsetZ="70"
+
+			RotateGeometry="true"
+			Grip="999999">
+			>
+			<Point X="24" Y="24"/>
+			<Point X="24" Y="-24"/>
+			<Point X="-24" Y="-24"/>
+			<Point X="-24" Y="24"/>
+		</Thing>
+		<Effect Name="BashCombo" Type="TAG" Duration="2.0" Active="true"/>
+        <Effect Name="OnHitStun" Duration="0.5" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+	</Projectile>
+
+	<Weapon
+		Name="ShieldWeapon"
+		InheritFrom="1_BaseDamagingWeapon"
+		SlotType="THIRD"
+		Control="Attack2"
+		Type="GUN"
+		Projectile="ShieldWeapon"
+		ChargeSoundFadeTime="0.25"
+		RequiresTarget="false"
+		CancelMovement="false"
+		ChargeCancelMovement="false"
+		RootOwnerWhileFiring="false"
+		BlockMoveInput="false"
+		FullyAutomatic="false"
+		InterruptableAfterMaxCharge="false"
+		BarrelLength="150"
+		AutoLock="false"
+		AutoLockRange="1000"
+		FireFx="null"
+		ShowFreeAimLine="false"
+		AimLineAnimation="null"
+		ChargeGraphic="null"
+		FireGraphic="ZagreusShieldPunch"
+		LockTriggerForCharge="false"
+		FireOnRelease="false"
+		ChargeCancelGraphic="null"
+		ChargeStartFx="null"
+		ChargeFinishFx="null"
+		ReloadOnRelease="true"
+		ReloadTime="0.40"
+		NumProjectiles="1"
+		MinChargeToFire="0"
+		ChargeTime="0"
+		DisableOwnerForDurationFrames="0"
+		SwapOnFire="ShieldWeaponRush"
+		CanCancelDisables="false"
+		CancelRamWeaponOnFire="true"
+		CancelledRamWeapon="RamWeapon"
+   		>
+		<Effect Trigger="Fire" Name="ShieldAttackReflect" Type="PROJECTILE_DEFENSE" Duration="0.22" Range="180" Deflect="false" AngleCoverage="90" Active="true" />
+
+		<Effect Trigger="Fire" Name="ShieldDisableAttack" DurationFrames="10" DisableMove="false" DisableRotate="true" DisableAttack="true"/>
+		<Effect Trigger="Fire" Name="ShieldDisableRotation" DurationFrames="25" DisableMove="false" DisableRotate="true" DisableAttack="false"/>
+		<Effect Trigger="Fire" Name="ShieldSelfSlowFire" Type="SPEED" DurationFrames="25" Modifier="0.1" Active="true" CanAffectInvulnerable="true" />
+	</Weapon>
+	<Projectile
+		Name="ShieldWeapon"
+		InheritFrom="1_BaseDamagingProjectile"
+		DetonateGraphic="ShieldSwipe"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		NumPenetrations="0"
+		Range="1.0"
+		Speed="3000.0"
+		DamageRadius="160"
+		RequireHitCenter="false"
+		DamageLow="20"
+		DamageHigh="20"
+		ImpactVelocity="2500"
+		ImpactVelocityCap="2500"
+        InvulnerableImpactOwnerVelocity="350"
+		UseRadialImpact="false"
+		DamageRadiusScaleX="1.0"
+		DamageRadiusScaleY="0.7"
+		CriticalFx="CriticalHit"
+		HitVulnerabilityFx="Backstab"
+		UseArmor="true"
+		UseVulnerability="true"
+		DetonateLineOfSightFromOwner="true"
+		>
+        <Effect Name="RushGrip" Type="GRIP" Duration="0.35" Modifier="0.7" HaltOnEnd="true" Active="false"/>
+		<Effect Name="BashCombo" Type="TAG" Duration="2.0" Active="true"/>
+        <Effect Name="OnHitStun" Duration="0.5" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+	</Projectile>
+
+
+    <Weapon
+		Name="ShieldWeaponDash"
+		InheritFrom="ShieldWeapon"
+        SlotType="UNKNOWN"
+		Control="Attack2"
+        Cooldown="0.02"
+		DisableOwnerForDurationFrames="0"
+        ControlWindow="0.4"
+		AutoLockArcDistance="60"
+		SelfVelocity="400"
+        FireGraphic="ZagreusShieldPunchFast"
+        ChargeTimeFrames="0"
+		ChargeGraphic="null"
+		Enabled="true"
+		ClearEffects="true"
+		CanCancelDisables="true"
+        CanCancelOwnDisables="true"
+        MinChargeToFire="0"
+		ChargeTime="0"
+   		>
+        <Effect Trigger="Fire" Name="ShieldDashReflect" Type="PROJECTILE_DEFENSE" Duration="0.22" Range="180" Deflect="false" AngleCoverage="60" Active="true" />
+
+        <Effect Trigger="Fire" Name="ShieldDisableAttack" DurationFrames="10" DisableMove="false" DisableRotate="true" DisableAttack="true"/>
+        <Effect Trigger="Fire" Name="ShieldDisableRotation" DurationFrames="25" DisableMove="false" DisableRotate="true" DisableAttack="false"/>
+        <Effect Trigger="Fire" Name="ShieldSelfSlowFire" Type="SPEED" DurationFrames="25" Modifier="0.1" Active="true" CanAffectInvulnerable="true" />
+    </Weapon>
+
+	<Weapon
+		Name="ShieldWeaponRush"
+		InheritFrom="1_BaseDamagingWeapon"
+		Control="Attack2"
+		Type="GUN"
+		Projectile="ShieldWeaponRush"
+		ClipSize="1"
+		ChargeSoundFadeTime="0.25"
+		FullyAutomatic="true"
+		ChargeCancelMovement="true"
+		CancelMovement="true"
+		RootOwnerWhileFiring="true"
+		BarrelLength="0"
+		AutoLock="false"
+		FireFx="AuraCastFireFx"
+		ChargeStartAnimation="ZagreusShieldAttackCharge"
+        ChargeCancelGraphic="ZagreusShieldAttackChargeCancel"
+		ChargeStartFx="ShieldCharge"
+		FireGraphic="ZagreusShieldAttackFire"
+		FireOnRelease="true"
+		DisableOwnerForDuration="0.5"
+		Cooldown="0.6"
+		MinChargeToFire="0.2"
+		ChargeTime="0.8"
+		ShowFreeAimLine="true"
+		AimLineAnimation="AuraAimLine"
+		SelfVelocity="600"
+		SelfVelocityCap="3000"
+		ChargeRangeMultiplier="5.0"
+		ChargeVelocityMultiplier="5.0"
+		ChargeDamageMultiplier="10.0"
+		ControlWindow="0.22"
+		LoseControlOnRelease="true"
+		>
+		<Effect Trigger="Charging" Name="ShieldSelfSpeed" Type="SPEED" HaltOnStart="true" Duration="0.02" Modifier="0.2" Active="true" CanAffectInvulnerable="true"/>
+		<Effect Trigger="Charging" ClearOnAttack="true" Name="ShieldSelfInvulnerableRush" Type="INVULNERABLE" Duration="9999" Modifier="1.0" Active="true" AngleCoverage="105" CanAffectInvulnerable="true" />
+		<Effect Trigger="Charging" ClearOnAttack="true" Name="ShieldSelfReflectRush" Type="PROJECTILE_DEFENSE" Duration="9999" Range="75" Deflect="false" AngleCoverage="105" Active="true" CanAffectInvulnerable="true" />
+		
+		<Effect Trigger="Fire" Name="ShieldSelfSpeed" Type="SPEED" Duration="0.3" Modifier="0" Active="true" CanAffectInvulnerable="true"/>
+		<Effect Trigger="Fire" Name="ShieldWeaponHalt" Type="GRIP" Duration="0.3" Modifier="1.0" HaltOnEnd="true" Active="true" CanAffectInvulnerable="true"/>
+
+        <Effect Trigger="Fire" Name="ShieldFireSelfReflection" Type="PROJECTILE_DEFENSE" Duration="0.3" Modifier="1.0" Active="true" CanAffectInvulnerable="true" Range="105" Deflect="false" AngleCoverage="105" />
+		<Effect Trigger="Fire" Name="ShieldFireSelfInvulnerable" Type="INVULNERABLE" Duration="0.3" Modifier="1.0" Active="true" CanAffectInvulnerable="true" AngleCoverage="105"/>
+
+
+	</Weapon>
+	<Projectile
+		Name="ShieldWeaponRush"
+		InheritFrom="1_BaseDamagingProjectile"
+		DetonateGraphic="null"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		NumPenetrations="9999"
+		AttachToOwner="true"
+		Fuse="0.3"
+		DamageLow="5"
+		DamageHigh="5"
+		ImpactVelocity="600"
+		ImpactVelocityCap="600"
+		UseRadialImpact="false"
+		CriticalFx="CriticalHit"
+		HitVulnerabilityFx="Backstab"
+		UseArmor="true"
+		UseVulnerability="true"
+		DissipateGraphic="ShieldRush3D-Out"
+		GroupName="FX_Standing_Add"
+		ClearOnAttackEffects="true"
+		>
+		<Thing
+			Graphic="ShieldRush3D"
+			RotateGeometry="true"
+			Grip="999999">
+			<Point X="130" Y="100"/>
+			<Point X="130" Y="-100"/>
+			<Point X="-10" Y="-100"/>
+			<Point X="-10" Y="100"/>
+			>
+		</Thing>
+		<Effect Name="BashCombo" Type="TAG" Duration="2.0" Active="true"/>
+        <Effect Name="OnHitStun" Duration="0.5" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+	</Projectile>
+
+	<Weapon
+		Name="SpearWeapon"
+		InheritFrom="1_BaseDamagingWeapon"
+		SlotType="THIRD"
+		Control="Attack2"
+		Type="GUN"
+		Projectile="SpearWeapon"
+		ClipSize="1"
+		RootOwnerWhileFiring="false"
+		BlockMoveInput="false"
+		RequiresTarget="false"
+		CancelMovement="false"
+		ChargeCancelMovement="false"
+		FullyAutomatic="false"
+		BarrelLength="0"
+		AutoLock="true"
+		AutoLockRange="350"
+		AutoLockArcDistance="90"
+		ChargeGraphic="ZagreusSpearCharge1"
+		FireGraphic="ZagreusSpearAttack1"
+		LockTriggerForCharge="true"
+		DisableOwnerForDurationFrames="0"
+		SwapOnFire="SpearWeapon2"
+		AddOnFire="SpearWeaponSpin"
+		ChargeTimeFrames="7"
+		ChargeFx="null"
+		FireFx="null"
+		SelfVelocity="0"
+		SelfVelocityCap="0"
+		StaminaCost="0"
+		FireOnRelease="false"
+		NumProjectiles="1"
+		CanCancelDisables="true"
+		CancelRamWeaponOnFire="true"
+		CancelledRamWeapon="RamWeapon"
+		>
+		<Effect Name="SpearDisable" DurationFrames="3" DisableMove="true" DisableRotate="true" DisableAttack="true"/>
+		<Effect Name="SpearDisableCancelableAndLockTrigger" DurationFrames="12" DisableMove="true" DisableRotate="true" DisableAttack="true" RequestTriggerLock="true" Cancelable="true" />
+        <Effect Name="SpearDisableCancelableAndLockRotation" DurationFrames="15" DisableMove="true" DisableRotate="true" DisableAttack="false" Cancelable="true" />
+		<!--
+        <Effect Trigger="Charging" Name="SpearRotation" Type="ROTATION" Duration="0.25" Modifier="0.00001" Active="true" CanAffectInvulnerable="true"/>
+		-->
+		<Effect Trigger="Charging" Name="SpearSelfSlow" Type="SPEED" DurationFrames="7" Modifier="0.1" Active="true" CanAffectInvulnerable="true" />
+	</Weapon>
+	<Projectile
+		Name="SpearWeapon"
+		InheritFrom="1_BaseDamagingProjectile"
+		DetonateGraphic="null"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		ObstacleCollisionCheck="PolygonContainsPoint"
+		Range="360"
+		Speed="6000"
+		DamageRadius="0"
+		DamageLow="15"
+		DamageHigh="15"
+		CriticalFx="CriticalHit"
+		HitVulnerabilityFx="Backstab"
+		UseArmor="true"
+		UseVulnerability="true"
+		InvulnerableImpactOwnerVelocity="350"
+		GroupName="FX_Standing_Add"
+		ProjectileDefenseAngle="60"
+		ProjectileDefenseRadius="275"
+		DeflectProjectiles="false"
+		>
+		<Thing
+			Graphic="SpearThrustProjectile"
+			OffsetZ="40"
+			RotateGeometry="true"
+			Grip="999999"
+			>
+			<Point X="130" Y="50"/>
+			<Point X="130" Y="-50"/>
+			<Point X="-25" Y="-50"/>
+			<Point X="-25" Y="50"/>
+		</Thing>
+
+        <Effect Name="OnHitStun" Duration="0.5" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+
+		<Effect Name="RushGrip" Type="GRIP" Duration="0.35" Modifier="0.1" HaltOnEnd="true" Active="false"/>
+		<Effect Name="BashCombo" Type="TAG" Duration="2.0" Active="true"/>
+
+	</Projectile>
+
+	<Weapon
+		Name="SpearWeaponDash"
+		InheritFrom="SpearWeapon"
+		Projectile="SpearWeaponDash"
+		SlotType="UNKNOWN"
+		Control="Attack2"
+		ChargeGraphic="ZagreusSpearCharge1"
+		FireGraphic="ZagreusSpearAttack1"
+		LockTriggerForCharge="true"
+		DisableOwnerForDurationFrames="0"
+		SwapOnFire="SpearWeapon2"
+		AddOnFire="SpearWeaponSpin"
+		ChargeTimeFrames="1"
+		CanCancelDisables="true"
+        CanCancelOwnDisables="true"
+        Cooldown="0.02"
+		ControlWindow="0.4"
+		>
+		<Effect Name="SpearDisable" DurationFrames="3" DisableMove="true" DisableRotate="true" DisableAttack="true"/>
+		<Effect Name="SpearDisableCancelableAndLockTrigger" DurationFrames="12" DisableMove="true" DisableRotate="true" DisableAttack="true" RequestTriggerLock="true" Cancelable="true" />
+        <Effect Name="SpearDisableCancelableAndLockRotation" DurationFrames="15" DisableMove="true" DisableRotate="true" DisableAttack="false" Cancelable="true" />
+	</Weapon>
+	<Projectile
+		Name="SpearWeaponDash"
+		InheritFrom="SpearWeapon"
+		>
+	</Projectile>
+
+	<Weapon
+		Name="SpearWeapon2"
+		InheritFrom="SpearWeapon"
+		SwapOnFire="SpearWeapon3"
+		ControlWindow="0.5"
+		ChargeGraphic="ZagreusSpearCharge2"
+		FireGraphic="ZagreusSpearAttack2"
+		ChargeTimeFrames="5"
+		ClearEffects="true"
+		CanCancelDisables="false"
+		>
+		<Effect Name="SpearDisable2" DurationFrames="3" DisableMove="true" DisableRotate="true" DisableAttack="true"/>
+		<Effect Name="SpearDisableCancelableAndLockTrigger2" DurationFrames="12" DisableMove="true" DisableRotate="true" DisableAttack="true" RequestTriggerLock="true" Cancelable="true" />
+        <Effect Name="SpearDisableCancelableAndLockRotation" DurationFrames="15" DisableMove="true" DisableRotate="true" DisableAttack="false" Cancelable="true" />
+		<!--
+        <Effect Trigger="Charging" Name="SpearRotation2" Type="ROTATION" Duration="0.25" Modifier="0.00001" Active="true" CanAffectInvulnerable="true"/>
+		-->
+	</Weapon>
+
+	<Weapon
+		Name="SpearWeapon3"
+		InheritFrom="SpearWeapon"
+		SwapOnFire="null"
+		ControlWindow="0.5"
+		ChargeGraphic="ZagreusSpearCharge3"
+		FireGraphic="ZagreusSpearAttack3"
+		ChargeTimeFrames="3"
+		ClearEffects="true"
+		CanCancelDisables="false"
+		>
+		<Effect Name="SpearDisable3" DurationFrames="3" DisableMove="true" DisableRotate="true" DisableAttack="true"/>
+		<Effect Name="SpearDisableCancelable3" DurationFrames="16" DisableMove="true" DisableRotate="true" DisableAttack="true" Cancelable="true" />
+		<!--
+		<Effect Trigger="Charging" Name="SpearRotation3" Type="ROTATION" Duration="0.25" Modifier="0.00001" Active="true" CanAffectInvulnerable="true"/>
+		-->
+	</Weapon>
+
+	<Weapon
+		Name="SpearWeaponSpin"
+		InheritFrom="1_BaseDamagingWeapon"
+		Type="GUN"
+		Control="Attack2"
+		Projectile="SpearWeaponSpin"
+		ClipSize="1"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="true"
+		ForceReleaseOnSwap="false"
+		BarrelLength="100"
+		AutoLock="false"
+		AutoLockRange="100"
+		AutoLockArcDistance="120"
+		ChargeStartAnimation="ZagreusSpearSpinStart"
+        ChargeCancelGraphic="ZagreusSpearSpinStartChargeCancel"
+		FireGraphic="ZagreusSpearSpinAttack"
+		LockTriggerForCharge="false"
+		DisableOwnerForDurationFrames="80"
+		NumProjectiles="1"
+		MinChargeToFire="1.0"
+		ChargeTime="0.26"
+		ChargeRumbleRight="0.15"
+		ChargeFx="null"
+		FireFx="null"
+		SelfVelocity="0"
+		SelfVelocityCap="0"
+		StaminaCost="0"
+		FireOnRelease="true"
+		ControlWindow="0.34"
+		LoseControlOnRelease="true"
+		CanCancelDisables="false"
+		AcceptTriggerLockRequests="false"
+		>
+		<Effect Name="SwordReflection2" Type="DEFLECT" Duration="0.5" Modifier="1.0" Active="false" FrontFx="null" BackFx="null"/>
+
+	</Weapon>
+	<Projectile
+		Name="SpearWeaponSpin"
+		InheritFrom="1_BaseDamagingProjectile"
+		DetonateGraphic="SpearSwipe360"
+		Type="STRAIGHT"
+		ImpactPauseFrames="0"
+		DetonateSound="null"
+		Fuse="0.0"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		Range="1.0"
+		DamageRadius="210"
+		DamageRadiusScaleY="0.58"
+		NumPenetrations="9999"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		DamageLow="30"
+		DamageHigh="30"
+		ImpactVelocity="100"
+		ImpactUpwardVelocity="1500"
+		CriticalFx="CriticalHit"
+		HitVulnerabilityFx="Backstab"
+		UseArmor="false"
+		UseVulnerability="true"
+		ProjectileDefenseRadius="200"
+		DeflectProjectiles="false"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+		<!--
+		<Effect Name="StunSpeed" Type="SPEED" Duration="0.15" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="StunnedFront" BackFx="StunnedBack"/>
+		<Effect Name="StunDisarm" Type="DISARM" Duration="0.15" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+
+		<Tag Name="SwordCombo" DamageMultiplier="2.0"/>
+		-->
+		<Effect Name="RushGrip" Type="GRIP" Duration="0.35" Modifier="0.1" HaltOnEnd="true" Active="false"/>
+		<Effect Name="BashCombo" Type="TAG" Duration="2.0" Active="true"/>
+        <Effect Name="OnHitStun" Duration="0.5" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+	</Projectile>
+
+	<Weapon
+		Name="SpearWeaponSpin2"
+		InheritFrom="SpearWeaponSpin"
+		Projectile="SpearWeaponSpin2"
+		ChargeTime="0.0"
+		FireOnRelease="false"
+		>
+	</Weapon>
+	<Projectile
+		Name="SpearWeaponSpin2"
+		InheritFrom="SpearWeaponSpin"
+		DamageLow="50"
+		DamageHigh="50"
+		DamageRadius="350"
+		ProjectileDefenseRadius="300"
+		DeflectProjectiles="false"
+		>
+	</Projectile>
+
+	<Weapon
+		Name="SpearWeaponSpin3"
+		InheritFrom="SpearWeaponSpin2"
+		Projectile="SpearWeaponSpin3"
+		>
+	</Weapon>
+	<Projectile
+		Name="SpearWeaponSpin3"
+		InheritFrom="SpearWeaponSpin"
+		DamageLow="100"
+		DamageHigh="100"
+		DamageRadius="500"
+		ProjectileDefenseRadius="450"
+		DeflectProjectiles="false"
+		>
+	</Projectile>
+
+	<Weapon
+		Name="SpearWeaponThrow"
+		InheritFrom="1_BaseDamagingWeapon"
+		Control="Attack3"
+		Type="GUN"
+		Projectile="SpearWeaponThrow"
+		ClipSize="1"
+		ChargeSoundFadeTime="0.25"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="0"
+		AutoLock="true"
+		AutoLockRange="700"
+		AutoLockArcDistance="120"
+		FireFx="AuraCastFireFx"
+		ChargeTimeFrames="14"
+		ChargeGraphic="ZagreusSpearThrowCharge"
+		ChargeFx="null"
+		FireGraphic="ZagreusSpearThrowFire"
+		FireOnRelease="false"
+		LockTriggerForCharge="true"
+		ShowFreeAimLine="true"
+		AimLineAnimation="AuraAimLine"
+		SelfVelocity="-200.0"
+		NumProjectiles="1"
+		ProjectileSpacing="40"
+		ReloadTime="1.0"
+		ChargeSpeedMultiplier="0.0"
+		SwapOnFire="SpearWeaponThrowReturn"
+		RemoveControlOnFire="SpearWeapon"
+		CanCancelDisables="true"
+		CancelRamWeaponOnCharge="true"
+		CancelRamWeaponOnFire="false"
+		CancelledRamWeapon="RamWeapon"
+		>
+        <Effect Name="SpearThrowDisable" DurationFrames="10" DisableMove="true" DisableRotate="true" DisableAttack="true"/>
+        <Effect Name="SpearThrowDisableCancelable" DurationFrames="16" DisableMove="true" DisableRotate="true" DisableAttack="true" Cancelable="true" />
+	</Weapon>
+	<Projectile
+		Name="SpearWeaponThrow"
+		InheritFrom="1_BaseDamagingProjectile"
+		DetonateGraphic="null"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		UseRadialImpact="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		ImpactSound="/SFX/ArrowImpactSplatter"
+		UnlimitedUnitPenetration="true"
+		Range="750"
+		Speed="2500"
+		DamageLow="15"
+		DamageHigh="15"
+        ProjectileDefenseRadius="75"
+		CriticalFx="CriticalHit"
+		HitVulnerabilityFx="Backstab"
+		UseArmor="true"
+		UseVulnerability="true"
+		ImpactTargetUnitOnly="false"
+		VacuumStrength="0"
+		ObstacleCollisionCheck="PolygonContainsPoint"
+		SpawnOnDeath="SpearReturnPoint"
+		SpawnType="OBSTACLE"
+		>
+		<Thing
+			Graphic="SpearThrowProjectile"
+			OffsetZ="70"
+			Grip="999999"
+			RotateGeometry="true"
+			>
+			<Point X="96" Y="32"/>
+			<Point X="96" Y="-32"/>
+			<Point X="-96" Y="-32"/>
+			<Point X="-96" Y="32"/>
+			>
+		</Thing>
+		<!--
+		<Effect Name="RushGrip" Type="GRIP" Duration="0.35" Modifier="0.1" HaltOnEnd="true" Active="false"/>
+		-->
+		<Effect Name="BashCombo" Type="TAG" Duration="2.0" Active="true"/>
+        <Effect Name="OnHitStun" Duration="0" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+	</Projectile>
+
+	<Weapon
+		Name="SpearWeaponThrowReturn"
+		InheritFrom="SpearWeaponThrow"
+		AlternateControl="Attack2"
+		SwapOnFire="SpearWeaponThrow"
+		FireFromObstacle="SpearReturnPoint"
+		FireGraphic="ZagreusSpearThrowFireReturn"
+		Projectile="SpearWeaponThrowReturn"
+		UseOwnerTarget="false"
+		FixedBarrel="false"
+		ShowFreeAimLine="false"
+		AimLineAnimation="null"
+		AddControlOnFire="SpearWeapon"
+		RemoveControlOnFire="null"
+		ChargeTimeFrames="0"
+		ChargeGraphic="null"
+		OwnerFaceProjectile="true"
+        ClearEffects="true"
+		CancelRamWeaponOnCharge="false"
+		CancelRamWeaponOnFire="true"
+		CancelledRamWeapon="RamWeapon"
+		>
+		<Effect Name="SpearThrowReturnDisable" DurationFrames="14" DisableMove="true" DisableRotate="true" DisableAttack="true"/>
+	</Weapon>
+	<Projectile
+		Name="SpearWeaponThrowReturn"
+		InheritFrom="SpearWeaponThrow"
+		SpawnOnDeath="null"
+		Speed="6000"
+		Range="3000"
+		DetonateAtTarget="true"
+		UseVulnerability="true"
+		NumPenetrations="9999"
+		>
+	</Projectile>
+
+	<Weapon
+		Name="SwordWeapon"
+		InheritFrom="1_BaseDamagingWeapon"
+		SlotType="THIRD"
+		Control="Attack2"
+		Type="GUN"
+		Projectile="SwordWeapon"
+		ClipSize="1"
+		RootOwnerWhileFiring="false"
+		BlockMoveInput="false"
+		RequiresTarget="false"
+		CancelMovement="false"
+		ChargeCancelMovement="false"
+		FullyAutomatic="false"
+		AutoLock="true"
+		AutoLockRange="100"
+		AutoLockArcDistance="90"
+		ChargeGraphic="ZagreusSwordCharge1"
+		FireGraphic="ZagreusSwordAttack1"
+		FireFx="SwordSwipeAFlipped"
+		LockTriggerForCharge="true"
+		CancelChargeOnRelease="false"
+		SwapOnFire="SwordWeapon2"
+		ForceReleaseOnSwap="true"
+		NumProjectiles="1"
+		ChargeTimeFrames="4"
+		FireOnRelease="false"
+		ChargeFx="null"
+		StaminaCost="0"
+		SelfVelocity="0"
+		BarrelLength="0"
+		CanCancelDisables="true"
+		CancelRamWeaponOnFire="true"
+		CancelledRamWeapon="RamWeapon"
+		>
+		<Effect Name="SwordDisable" DurationFrames="3" DisableMove="false" DisableRotate="true" DisableAttack="true"/>
+		<Effect Name="SwordDisableCancelableAndLockTrigger" DurationFrames="11" DisableMove="false" DisableRotate="true" DisableAttack="true" RequestTriggerLock="true" Cancelable="true" />
+
+        <Effect Name="SwordDisableHeavy" DurationFrames="14" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="false" Cancelable="true"/>
+
+        <Effect Name="SwordBlink" Type="WEAPON_FIRE" Duration="0.1" Active="false"/>
+
+        <Effect Trigger="Charging" Name="SwordSelfSlowCharge" Type="SPEED" DurationFrames="15" Modifier="0.35" Active="true" CanAffectInvulnerable="true" />
+        <Effect Trigger="Fire" Name="SwordSelfSlowFire" Type="SPEED" DurationFrames="12" Modifier="0.35" Active="true" CanAffectInvulnerable="true" />
+    </Weapon>
+	<Projectile
+		Name="SwordWeapon"
+		InheritFrom="1_BaseDamagingProjectile"
+		DetonateGraphic="null"
+		Type="ARC"
+		ArcStart="-75"
+		ArcEnd="90"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		DamageLow="10"
+		DamageHigh="10"
+		Speed="2700"
+		Range="260"
+		NumPenetrations="99999"
+		CriticalFx="CriticalHit"
+		HitVulnerabilityFx="Backstab"
+		UseArmor="true"
+		UseVulnerability="true"
+		AttachToMarker="null"
+		AngleFromMarker="null"
+		InvulnerableImpactOwnerVelocity="300"
+		StartFx="null"
+		UseRadialImpact="false"
+		ImpactLineOfSightFromOwner="true"
+		ProjectileDefenseAngle="90"
+		ProjectileDefenseRadius="235"
+		DeflectProjectiles="false"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+			RotateGeometry="true"
+			Grip="999999">
+			>
+			<Point X="-260" Y="0"/>
+			<Point X="0" Y="100"/>
+			<Point X="0" Y="-100"/>
+		</Thing>
+		<!--
+		<Effect Name="StunSpeed" Type="SPEED" Duration="0.15" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="StunnedFront" BackFx="StunnedBack"/>
+		<Effect Name="StunDisarm" Type="DISARM" Duration="0.15" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+		<Effect Name="SwordCombo" Type="TAG" Duration="0.0" Active="true" FrontFx="StatusIconVulnerableCombat"/>
+		-->
+		<Effect Name="RushGrip" Type="GRIP" Duration="0.35" Modifier="0.1" HaltOnEnd="true" Active="false"/>
+		<Effect Name="BashCombo" Type="TAG" Duration="2.0" Active="true"/>
+
+        <Effect Name="OnHitStun" Duration="0.5" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+    </Projectile>
+
+	<Weapon
+		Name="SwordWeaponDash"
+		InheritFrom="SwordWeapon"
+		SlotType="UNKNOWN"
+		Control="Attack2"
+		Projectile="SwordWeaponDash"
+		BarrelLength="0"
+		ChargeTimeFrames="0"
+		Cooldown="0.02"
+		ChargeGraphic="null"
+		FireGraphic="ZagreusDashAttack"
+		FireFx="SwordSwipeC"
+		Enabled="true"
+		ClearEffects="true"
+		SwapOnFire="SwordWeapon"
+		ControlWindow="0.4"
+		AutoLockArcDistance="60"
+		SelfVelocity="400"
+		CanCancelDisables="true"
+        CanCancelOwnDisables="true"
+		>
+		<Effect Name="SwordDisable" DurationFrames="3" DisableMove="true" DisableRotate="true" DisableAttack="true" Cancelable="false"/>
+		<Effect Name="SwordDisable2" DurationFrames="9" DisableMove="true" DisableRotate="true" DisableAttack="true" Cancelable="false"/>
+		<Effect Name="SwordDisable3" DurationFrames="18" DisableMove="true" DisableRotate="true" DisableAttack="false" Cancelable="true"/>
+	</Weapon>
+
+	<Weapon
+		Name="SwordWeapon2"
+		InheritFrom="1_BaseDamagingWeapon"
+		Type="GUN"
+		Control="Attack2"
+		Projectile="SwordWeapon2"
+		ClipSize="1"
+		RootOwnerWhileFiring="false"
+		BlockMoveInput="false"
+		ForceReleaseOnSwap="true"
+		CancelMovement="false"
+		ChargeCancelMovement="false"
+		FullyAutomatic="false"
+		AutoLock="true"
+		AutoLockRange="100"
+		AutoLockArcDistance="90"
+		ChargeGraphic="ZagreusSwordCharge2"
+		FireGraphic="ZagreusSwordAttack2"
+		LockTriggerForCharge="true"
+		CancelChargeOnRelease="false"
+		SwapOnFire="SwordWeapon3"
+		ControlWindow="0.425"
+		NumProjectiles="1"
+		ChargeTimeFrames="10"
+		ChargeFx="null"
+		FireFx="SwordSwipeB"
+		SelfVelocity="0"
+		SelfVelocityCap="0"
+		StaminaCost="0"
+		FireOnRelease="false"
+		BarrelLength="170"
+		>
+		<Effect Name="SwordDisable2" DurationFrames="3" DisableMove="true" DisableRotate="true" DisableAttack="true"/>
+		<Effect Name="SwordDisableCancelableAndLockTrigger2" DurationFrames="14" DisableMove="true" DisableRotate="true" DisableAttack="true" RequestTriggerLock="true" Cancelable="true" />
+		<Effect Trigger="Charging" Name="SwordHalt2" Type="GRIP" Duration ="0.12" Modifier="1.0" HaltOnEnd="true" Active="true" CanAffectInvulnerable="true"/>
+
+        <Effect Name="SwordDisableCancelableAndLockTriggerChargeAttack" DurationFrames="14" DisableMove="true" DisableRotate="true" DisableAttack="true" RequestTriggerLock="true" Cancelable="false" Active="false"/>
+
+    </Weapon>
+	<Projectile
+		Name="SwordWeapon2"
+		InheritFrom="1_BaseDamagingProjectile"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		DamageRadius="0"
+		DamageRadiusScaleY="0.6"
+		DamageLow="10"
+		DamageHigh="10"
+		ImpactVelocity="0"
+		ImpactUpwardVelocity="0"
+		Speed="0"
+		Range="0"
+		Fuse="0.03"
+		CriticalFx="CriticalHit"
+		HitVulnerabilityFx="Backstab"
+		UseArmor="true"
+		UseVulnerability="true"
+		StartDelay="0.02"
+		NumPenetrations="99999"
+		AttachToMarker="null"
+		AngleFromMarker="null"
+		InvulnerableImpactOwnerVelocity="300"
+		UseRadialImpact="false"
+		ImpactLineOfSightFromOwner="true"
+		ProjectileDefenseAngle="90"
+		ProjectileDefenseRadius="235"
+		DeflectProjectiles="false"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="79"
+			Grip="999999"
+			RotateGeometry="true"
+			>
+			<Point X="-180" Y="0"/> <!-- Start -->
+			<Point X="-100" Y="80"/> <!-- Player-Right-Wing -->
+			<Point X="150" Y="80"/>	<!-- Right-Tip -->
+			<Point X="150" Y="-80"/> <!-- Left-Tip -->
+			<Point X="-100" Y="-80"/> <!-- Player-Left-Wing -->
+		</Thing>
+		<!--
+		<Effect Name="StunSpeed" Type="SPEED" Duration="0.15" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="StunnedFront" BackFx="StunnedBack"/>
+		<Effect Name="StunDisarm" Type="DISARM" Duration="0.15" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+
+		<Tag Name="SwordCombo" DamageMultiplier="2.0"/>
+		-->
+        <Effect Name="BashCombo" Type="TAG" Duration="2.0" Active="true"/>
+        <Effect Name="OnHitStun" Duration="0.5" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+    </Projectile>
+
+	<Weapon
+		Name="SwordWeapon3"
+		InheritFrom="1_BaseDamagingWeapon"
+		Control="Attack2"
+		Type="GUN"
+		Projectile="SwordWeapon3"
+		ClipSize="1"
+		ChargeSoundFadeTime="0.25"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		ForceReleaseOnSwap="true"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		AutoLock="true"
+		AutoLockRange="100"
+		AutoLockArcDistance="90"
+		FireFx="SwordSwipeC"
+		ChargeGraphic="ZagreusSwordCharge3"
+		ChargeFx="ChargeAttack"
+		FireGraphic="ZagreusSwordAttack3"
+		FireOnRelease="false"
+		LockTriggerForCharge="true"
+		CancelChargeOnRelease="false"
+		ChargeTime="0.3"
+		SelfVelocity="600.0"
+		SelfVelocityCap="600"
+		ControlWindow="0.35"
+		BarrelLength="120"
+		>
+		<Effect Name="SwordWeaponHalt" Type="GRIP" Duration="0.4" Modifier="1.0" HaltOnEnd="true" Active="false"/>
+
+		<Effect Name="SwordDisable3" DurationFrames="16" DisableMove="true" DisableRotate="true" DisableAttack="true"/>
+		<Effect Name="SwordDisableCancelable3" DurationFrames="36" DisableMove="true" DisableRotate="true" DisableAttack="false" Cancelable="true"/>
+	</Weapon>
+	<Projectile
+		Name="SwordWeapon3"
+		InheritFrom="1_BaseDamagingProjectile"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		DamageRadius="0"
+		DamageRadiusScaleY="0.6"
+		DamageLow="10"
+		DamageHigh="10"
+		Speed="0"
+		Range="0"
+		Fuse="0.5"
+		UseRadialImpact="false"
+		ImpactVelocity="3000"
+		ImpactVelocityCap="3000"
+		CriticalFx="CriticalHit"
+		HitVulnerabilityFx="Backstab"
+		UseArmor="true"
+		UseVulnerability="true"
+		StartDelay="0.02"
+		NumPenetrations="99999"
+		AttachToOwner="true"
+		AttachToMarker="null"
+		AngleFromMarker="null"
+		InvulnerableImpactOwnerVelocity="350"
+		ImpactLineOfSightFromOwner="true"
+		ProjectileDefenseAngle="90"
+		ProjectileDefenseRadius="235"
+		DeflectProjectiles="false"
+		>
+		<Thing
+			Graphic="null"
+			Grip="999999"
+			OffsetZ="30"
+			RotateGeometry="true"
+			>
+			<Point X="240" Y="70"/>
+			<Point X="240" Y="-70"/>
+			<Point X="0" Y="-70"/>
+			<Point X="0" Y="70"/>
+		</Thing>
+		<!--
+		<Effect Name="StunSpeed" Type="SPEED" Duration="0.3" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="StunnedFront" BackFx="StunnedBack"/>
+		<Effect Name="StunDisarm" Type="DISARM" Duration="0.3" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="StatusIconStunned"/>
+
+		<Tag Name="SwordCombo" DamageMultiplier="2.0"/>
+		-->
+
+		<Effect Name="RushGrip" Type="GRIP" Duration="0.25" Modifier="0.7" HaltOnEnd="true" Active="false"/>
+		<Effect Name="BashCombo" Type="TAG" Duration="2.0" Active="true"/>
+        <Effect Name="OnHitStun" Duration="0.5" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+
+    </Projectile>
+
+	<Projectile
+		Name="SwordWeaponDash"
+		InheritFrom="SwordWeapon3"
+		DamageLow="10"
+		DamageHigh="10"
+		ImpactVelocity="0"
+		ImpactVelocityCap="0"
+		>
+		<Thing
+			Graphic="null"
+			Grip="999999"
+			OffsetZ="30"
+			RotateGeometry="true"
+			>
+			<Point X="240" Y="70"/>
+			<Point X="240" Y="-70"/>
+			<Point X="0" Y="-70"/>
+			<Point X="0" Y="70"/>
+		</Thing>
+		<!--
+		<Effect Name="StunSpeed" Type="SPEED" Duration="0.3" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="StunnedFront" BackFx="StunnedBack"/>
+		<Effect Name="StunDisarm" Type="DISARM" Duration="0.3" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="StatusIconStunned"/>
+
+		<Tag Name="SwordCombo" DamageMultiplier="2.0"/>
+		-->
+		<Effect Name="BashCombo" Type="TAG" Duration="2.0" Active="true"/>
+	</Projectile>
+
+	<Weapon
+		Name="SwordParry"
+		InheritFrom="1_BaseDamagingWeapon"
+		Control="Attack3"
+		CooldownWeaponSlotThree="1.05"
+		Cooldown="1.05"
+		UseTargetAngle="false"
+		Type="GUN"
+		Projectile="SwordParry"
+		ChargeSoundFadeTime="0.25"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		RootOwnerWhileFiring="true"
+		FullyAutomatic="false"
+		InterruptableAfterMaxCharge="false"
+		BarrelLength="80"
+		AutoLock="false"
+		AutoLockRange="1000"
+		FireFx="null"
+		ShowFreeAimLine="false"
+		AimLineAnimation="null"
+		ChargeGraphic="null"
+		FireGraphic="ZagreusSwordParry"
+		LockTriggerForCharge="false"
+		FireOnRelease="false"
+		ChargeCancelGraphic="null"
+		ChargeStartFx="null"
+		ChargeFinishFx="null"
+		ReloadOnRelease="true"
+		NumProjectiles="1"
+		MinChargeToFire="1"
+		ChargeTime="0.06"
+		CancelRamWeaponOnFire="true"
+		CancelledRamWeapon="RamWeapon"
+		>
+
+		<Effect Trigger="Fire" Name="SwordParrySelfReflection" Type="DEFLECT" Duration="0.4" Modifier="1.0" Active="false" CanAffectInvulnerable="true" FrontFx="AthenaInvincibleFront" BackFx="AthenaInvincibleBack" Sound="null"/>
+		<Effect Trigger="Fire" Name="SwordParrySelfInvulnerable" Type="INVULNERABLE" Duration="0.4" Modifier="1.0" Active="false" CanAffectInvulnerable="true"/>
+        <Effect Name="SwordParrySelfReflectRange" Type="PROJECTILE_DEFENSE" Duration="0.4" Range="350" Deflect="true" Active="false" />
+
+		<Effect Name="SwordParryDisable" DurationFrames="36" DisableMove="true" DisableRotate="true" DisableAttack="true" Cancelable="false" />
+        <Effect Name="SwordParryDisableCancelable" DurationFrames="60" DisableMove="true" DisableRotate="true" DisableAttack="false" Cancelable="true" />
+
+        <Effect Name="SwordPostParryCritical" Duration="3.0" Active="false" FrontFx="StunnedFront" BackFx="StunnedBack" />
+
+        <Effect Trigger="Charging" Name="SwordBlink" Type="WEAPON_FIRE" Duration="0.1" Active="false"/>
+
+        <Effect Trigger="Charging" Name="SwordParryInstantStop" Type="SPEED" Modifier ="0" Duration="0.1" Active="true"/>
+        <Effect Trigger="Charging" Name="SwordParryInstantHalt" Type="GRIP" Modifier ="9999" Duration="0.02" HaltOnEnd="true" Active="true"/>
+
+    </Weapon>
+	<Projectile
+		Name="SwordParry"
+		InheritFrom="1_BaseDamagingProjectile"
+		DetonateGraphic="RadialNovaSwordParry"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="false"
+		UnlimitedUnitPenetration="true"
+		NumPenetrations="0"
+		Fuse="0.02"
+		DetonateSound="null"
+		DamageRadius="350"
+		DamageLow="50"
+		DamageHigh="50"
+		ImpactVelocity="0"
+		DamageRadiusScaleX="1.175"
+		DamageRadiusScaleY="0.56"
+		ProjectileDefenseRadius="350"
+		CriticalFx="CriticalHit"
+		HitVulnerabilityFx="Backstab"
+		UseArmor="true"
+		UseVulnerability="false"
+		DetonateLineOfSightFromOwner="true"
+		>
+		<Effect Name="BashCombo" Type="TAG" Duration="2.0" Active="true"/>
+		<Effect Name="RushGrip" Type="GRIP" Duration="0.3" Modifier="0.1" HaltOnEnd="true" Active="false"/>
+        <Effect Name="OnHitStun" Duration="0.7" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+    </Projectile>
+
+
+    <Weapon
+		Name="SwordBlink"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="BLINK"
+		FireGraphic="null"
+		FireFx="DashCrack"
+		ChargeTime="0"
+		SelfVelocity="0"
+		SelfVelocityCap="0"
+		StaminaCost="0"
+		StaminaCostTimeBased="false"
+		Projectile="RushWeapon"
+		WeaponRange="310"
+		BlinkMaxRange="310"
+		ClipSize="1"
+		Cooldown="0.05"
+		ReloadTime="0.74"
+		ChargeFx="null"
+        UseOwnerTarget="true"
+		ArsenalCooldown="0.0"
+		CancelMovement="false"
+		FullyAutomatic="false"
+		AutoLock="true"
+        AutoLockRange="900"
+		BlockMoveInput="true"
+		CanInterrupt="false"
+		ControlHelpTextId="Rush"
+		IgnoreForceCooldown="true"
+		NoAmmoSound="null"
+		CanCancelDisables="true"
+		BlinkDetonateAtEndpoint="true"
+		BlinkNumGhosts="3"
+		BlinkGhostAnimation="null"
+		CheckMovementReactionDistance="150"
+		CanUseKeyboardAim="true"
+		>
+	</Weapon>
+
+	<Weapon
+		Name="HookWeapon"
+		InheritFrom="1_BaseDamagingWeapon"
+		SlotType="SECONDARY"
+		Control="Attack1"
+		Type="GUN"
+		Projectile="HookWeapon"
+		ClipSize="1"
+		ChargeSoundFadeTime="0.25"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		InterruptableAfterMaxCharge="false"
+		BarrelLength="10"
+		AutoLock="true"
+		FireFx="AuraCastFireFx"
+		ShowFreeAimLine="true"
+		AimLineAnimation="AuraAimLine"
+		ChargeGraphic="HeroSlingCharge"
+		FireGraphic="HeroSlingFire"
+		LockTriggerForCharge="false"
+		FireOnRelease="false"
+		DisableOwnerForDuration="0.02"
+		ReloadTime="0.3"
+		NumProjectiles="1"
+		MinChargeToFire="0"
+		ChargeTime="0.0"
+		BelowMinChargeCooldown="0"
+		MaxAmmo="1"
+		NoAmmoSound="/Leftovers/SFX/OutOfAmmo2"
+		>
+	</Weapon>
+	<Projectile
+		Name="HookWeapon"
+		InheritFrom="1_BaseDamagingProjectile"
+		DetonateGraphic="null"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		NumPenetrations="0"
+		Range="1100.0"
+		Speed="3000.0"
+		DamageRadius="0"
+		DamageLow="20"
+		DamageHigh="20"
+		DamageFalloff="1.0"
+		ImpactTargetUnitOnly="true"
+		SelfDamageMultiplier="0.0"
+		VacuumStrength="9000"
+		ImpactVelocity="-16"
+		ImpactVelocityFalloff="100"
+
+		CriticalFx="CriticalHit"
+		HitVulnerabilityFx="Backstab"
+		UseArmor="true"
+		UseVulnerability="true"
+		>
+		<Thing
+			Graphic="PointedProjectile"
+			OffsetZ="70"
+
+			AttachedAnim="SlingShotShadow"
+			Grip="999999">
+			>
+			<Point X="32" Y="32"/>
+			<Point X="32" Y="-32"/>
+			<Point X="-32" Y="-32"/>
+			<Point X="-32" Y="32"/>
+		</Thing>
+		<!--
+		<Effect Name="HookSpeed" Type="SPEED" Duration="1.0" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="StunnedFront" BackFx="StunnedBack"/>
+		-->
+		<Effect Name="HookDisarm" Type="DISARM" Duration="1.5" Modifier="1.0" Active="true" CanAffectInvulnerable="true" FrontFx="StatusIconSilenced" BackFx="StunnedBack" FlashFrontFxWhenExpiring="true"/>
+		<Effect Name="HookDamageOverTime" Type="DAMAGE_OVER_TIME" Amount="5.0" Cooldown="0.1" Duration="1.0" Active="false"/>>
+	</Projectile>
+
+	<Weapon
+		Name="MonsterWeapon"
+		InheritFrom="1_BaseDamagingWeapon"
+		SlotType="THIRD"
+		Control="Attack2"
+		Type="GUN"
+		Projectile="MonsterWeapon"
+		ClipSize="99999"
+		ChargeSoundFadeTime="0.25"
+		RootOwnerWhileFiring="false"
+		BlockMoveInput="false"
+		RequiresTarget="false"
+		CancelMovement="false"
+		ChargeCancelMovement="false"
+		FullyAutomatic="true"
+		FireSound="null"
+		InterruptableAfterMaxCharge="false"
+		BarrelLength="90"
+		AutoLock="true"
+		AutoLockRange="500"
+		AutoLockArcDistance="120"
+		FireFx="AuraCastFireFx"
+		FireGraphic="HeroRapidFireWeapon"
+		TriggerReleaseGraphic="HeroIdle"
+		FireOnRelease="false"
+		DisableOwnerForDuration="0.0"
+		NumProjectiles="1"
+		MinChargeToFire="0"
+		ChargeTime="0.3"
+		BelowMinChargeCooldown="0"
+		Cooldown="0.2"
+		>
+		<Effect Name="HookSpeed" Type="SPEED" Duration="0.12" Modifier="0.65" Active="true" CanAffectInvulnerable="true" FrontFx="null" BackFx="null"/>
+	</Weapon>
+	<Projectile
+		Name="MonsterWeapon"
+		InheritFrom="1_BaseDamagingProjectile"
+		DetonateGraphic="null"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		NumPenetrations="0"
+		Range="510.0"
+		Speed="2000.0"
+		DamageRadius="0"
+		DamageLow="5"
+		DamageHigh="5"
+
+		CriticalFx="CriticalHit"
+		HitVulnerabilityFx="Backstab"
+		UseArmor="true"
+		UseVulnerability="true"
+
+		>
+		<Thing
+			Graphic="SlingShot"
+			OffsetZ="70"
+
+			AttachedAnim="SlingShotShadow"
+			Grip="999999">
+			>
+			<Point X="32" Y="32"/>
+			<Point X="32" Y="-32"/>
+			<Point X="-32" Y="-32"/>
+			<Point X="-32" Y="32"/>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="ShoutWeapon"
+		InheritFrom="1_BasePlayerMovementWeapon"
+		Type="GUN"
+		SlotType="FOURTH"
+		Control="Shout"
+		Icon="null"
+		Cooldown="0.6"
+		FireGraphic="null"
+		FireFx="null"
+		AlternateGraphic="null"
+		FireSound="null"
+		BarrelLength="0"
+		NumProjectiles="1"
+		ClipSize="1"
+		FireOnRelease="false"
+		RequiresTarget="false"
+		CancelMovement="false"
+		ChargeCancelMovement="false"
+		RootOwnerWhileFiring="false"
+		FreshFireAnimation="null"
+		TriggerReleaseGraphic="null"
+		FullyAutomatic="false"
+		Projectile="null"
+		StaminaCostTimeBased="false"
+		ForceReleaseOnFail="false"
+		NoAmmoSound="/Leftovers/SFX/OutOfAmmo2"
+		CanCancelDisables="true"
+		DisableOwnerForDuration="0.6"
+        UseTargetAngle="false"
+		>
+	</Weapon>
+
+	<Weapon
+		Name="HeroTouchdown"
+		InheritFrom="1_BasePlayerUtilityWeapon"
+		Type="GUN"
+		Projectile="HeroTouchdown"
+		ChargeTime="0"
+		SlotType="UNKNOWN"
+		DisableOwnerForDuration="0.4"
+		IgnoreForceCooldown="true"
+		FireGraphic="null"
+		>
+	</Weapon>
+	<Projectile
+		Name="HeroTouchdown"
+		Type="STRAIGHT"
+		Speed="0.0"
+		Fuse="0.0"
+		DamageLow="0"
+		DamageHigh="0"
+		DamageRadius="50"
+		DamageRadiusScaleX="1.175"
+		DamageRadiusScaleY="0.7"
+		ImpactVelocity="2500"
+		DetonateGraphic="null"
+		NumPenetrations="9999999"
+		CheckObstacleImpact="false"
+		AffectsSelf="false"
+		AffectsFriends="true"
+		AffectsEnemies="true"
+		CanCrit="false"
+		TriggerHitSound="false"
+		ClearOnAttackEffects="false"
+		MaxVictimZ="150"
+		>
+		<Effect Name="FlyingStunDisarm" Type="DISARM" Duration="0.9" Modifier="1.0" PlayStunGraphic="true" Active="true"  FrontFx="StunnedFrontIn" BackFx="StunnedBackIn"/>
+		<Effect Name="FlyingStunSpeed" Type="SPEED" Duration="0.9" Modifier="1.0" PlayStunGraphic="true" Active="true" FrontFx="null"/>
+
+		<Effect Name="RushGrip" Type="GRIP" Duration="0.35" Modifier="0.1" HaltOnEnd="true" Active="true"/>
+	</Projectile>
+
+
+		<!-- Magic Weapons -->
+	<Weapon
+		Name="1_BaseMagicWeapon"
+		InheritFrom="1_BaseWeapon"
+		NoAmmoSound="null"
+		LockTriggerForCharge="true"
+		AutoLock="true"
+		AutoLockRange="650"
+		AutoLockArcDistance="100"
+		ShowLockLine="false"
+		ReloadOnCreation="false"
+
+		FireOnSelect="true"
+		FullyAutomatic="true"
+		IgnoreOwnerAttackDisabled="true"
+		IgnoreForceCooldown="true"
+		>
+	</Weapon>
+	<Projectile
+		Name="1_BaseMagicProjectile"
+		ImpactFxInterval="0.0"
+		SpawnOnKillChance="0.0"
+		InvincibleImpactSound="null"
+		TemporarilyInvincibleImpactSound="null"
+		UseArmor="false"
+		UseVulnerability="false"
+		>
+		<!--
+		<Effect Name="StackExample" Type="DAMAGE_TAKEN" Duration="0" Modifier="0" Stacks="true" MaxStacks="1" Active="false" FrontFx="SpeedUpFront" BackFx="SpeedUpBack"/>
+		-->
+	</Projectile>
+
+	<Projectile
+		Name="DefaultRushProjectile"
+		Range ="200"
+		AutoAdjustForTarget="false"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		CriticalPauseFrames="0"
+		>
+	</Projectile>
+
+	<Weapon
+		Name="ShieldThrow"
+		InheritFrom="1_BaseMagicWeapon"
+		Control="Attack3"
+		Type="GUN"
+		Projectile="ShieldThrow"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		InterruptableAfterMaxCharge="false"
+		BarrelLength="80"
+		BarrelRequiresLoS="true"
+		AutoLock="true"
+		AutoLockRange="900"
+        AutoLockArcDistance="100"
+		UseTargetAngle="true"
+		FireFx="AuraCastFireFx"
+		ShowFreeAimLine="true"
+		AimLineAnimation="AuraAimLine"
+		ChargeGraphic="null"
+		FireGraphic="ZagreusShieldThrow"
+		LockTriggerForCharge="false"
+		FireOnRelease="false"
+		ChargeRangeMultiplier="1.0"
+		ChargeSpeedMultiplier="1"
+		ChargeCancelGraphic="null"
+		ChargeFinishFx="null"
+		DisableOwnerForDuration="0.3"
+		NumProjectiles="1"
+		MinChargeToFire="0"
+		ChargeTime="0.0"
+		BelowMinChargeCooldown="0"
+		ClipSize="1"
+		ReloadTime="0.55"
+		UseReloadGraphic="false"
+		ReloadGraphic="null"
+		ReloadGraphicFinish="null"
+		RemoveControlOnFire="ShieldWeapon"
+		RemoveControlOnFire2="ShieldThrow"
+		CancelRamWeaponOnFire="true"
+		CancelledRamWeapon="RamWeapon"
+		>
+        <!--
+        <Effect Trigger="Fire" Name="AthenaShieldSelfReflection" Type="DEFLECT" Duration="0.4" Modifier="1.0" Active="false" CanAffectInvulnerable="true" FrontFx="AthenaInvincibleFront" BackFx="AthenaInvincibleBack" Sound="null"/>
+        <Effect Trigger="Fire" Name="AthenaShieldSelfInvulnerable" Type="INVULNERABLE" Duration="0.4" Modifier="1.0" Active="false" CanAffectInvulnerable="true"/>
+        <Effect Name="AthenaShieldSelfReflectRange" Type="PROJECTILE_DEFENSE" Duration="0.4" Range="100" Deflect="true" Active="false" />
+        -->
+    </Weapon>
+	<Projectile
+		Name="ShieldThrow"
+		InheritFrom="1_BaseDamagingProjectile"
+		DetonateGraphic="DoorCloseDust"
+		InvincibleImpactSound="/SFX/Player Sounds/ZagreusShieldRicochet"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="true"
+		AffectsSelf="true"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		Range="9999"
+		Speed="1750"
+		DamageRadius="0"
+		DamageLow="20"
+		DamageHigh="20"
+		NumJumps="2"
+		JumpSpeedMultiplier="1.3"
+		ProjectileDefenseRadius="100"
+		CanBeReflected="false"
+		Fuse="9.0"
+		FinalJumpToOwner="true"
+		OnDeathImpactForce="0"
+		OnDeathFiredByAnimation="ZagreusShieldCatch"
+		AddControlOnDeath="ShieldWeapon"
+		AddControlOnDeath2="ShieldThrow"
+		NoJumpTargetRandomSpread="10"
+		UnlimitedObstaclePenetration="true"
+		CriticalFx="CriticalHit"
+		HitVulnerabilityFx="Backstab"
+		UseArmor="true"
+		UseVulnerability="true"
+		SelfDamageMultiplier="0"
+		JumpRequiresLos="true"
+		>
+		<Thing
+			Graphic="ProjectileShield"
+			OffsetZ="70"
+			RotateGeometry="true"
+			AttachedAnim="DefaultShadow"
+			Grip="999999"
+			>
+			<Point X="36" Y="32"/>
+			<Point X="36" Y="-32"/>
+			<Point X="-36" Y="-32"/>
+			<Point X="-36" Y="32"/>
+		</Thing>
+        <Effect Name="BashCombo" Type="TAG" Duration="2.0" Active="true"/>
+        <Effect Name="OnHitStun" Duration="0" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+	</Projectile>
+
+	<Weapon
+			Name="ParryAttack"
+			InheritFrom="1_BaseMagicWeapon"
+			Type="GUN"
+			Icon="null"
+		Cooldown="0.15"
+			Projectile="ParryAttack"
+		>
+	</Weapon>
+	<Projectile
+		Name="ParryAttack"
+		InheritFrom="1_BaseMagicProjectile"
+		DetonateGraphic="RadialNovaAthena"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		Fuse="0.01"
+		Range="50"
+		DamageRadius="300"
+		DamageLow="50"
+		DamageHigh="50"
+		ImpactVelocity="300"
+		ImpactVelocityCap="300"
+		ImpactVelocityFalloff="0.1"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="ChainLightning"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="ChainLightning"
+		FullyAutomatic="true"
+		AutoLock="true"
+		FireFx="AuraCastFireFx"
+		IgnoreOwnerAttackDisabled="true"
+        FireSound="/SFX/Player Sounds/ElectricZapLarge"
+		>
+	</Weapon>
+	<Projectile
+		Name="ChainLightning"
+		InheritFrom="1_BaseMagicProjectile"
+		DetonateGraphic="null"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="false"
+		NumJumps="4"
+		JumpRange="520"
+		NumBounces="0"
+		Range="520.0"
+		Speed="1500.0"
+		DamageRadius="0"
+		DamageLow="5"
+		DamageHigh="5"
+		>
+		<Thing
+			Graphic="ProjectileLightningBall"
+			OffsetZ="70"
+
+			AttachedAnim="DefaultShadow"
+			Grip="999999">
+			>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="RubbleFall"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="RubbleFall"
+		FullyAutomatic="true"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		ObstacleDamageMultiplier="0.0"
+		>
+	</Weapon>
+	<Projectile
+		Name="RubbleFall"
+		InheritFrom="1_BaseMagicProjectile"
+		Type="INSTANT"
+		DetonateGraphic="RadialNovaRubble"
+		DetonateSound="/SFX/Explosion1"
+		DamageRadius="190"
+		DetonateScreenShakeSpeed="0"
+		DamageRadiusScaleX="1.175"
+		DamageRadiusScaleY="0.56"
+		DamageLow="20"
+		DamageHigh="20"
+		ImpactVelocity="0.0"
+		ImpactPauseFrames="0"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CanBeReflected="false"
+		CanCrit="false"
+		Fuse="0.0"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		>
+		<Thing
+			Graphic="null"
+			RotateGeometry="false"
+			Scale="1.0">
+			<Color Red="1.0" Green="1.0" Blue="1.0" Opacity="1.0"/>
+			<Point X="0" Y="8"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-8"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+		<Effect Name="OnHitStun" Duration="0.7" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+	</Projectile>
+
+	<Weapon
+		Name="RubbleFallLarge"
+		InheritFrom="RubbleFall"
+		Projectile="RubbleFallLarge"
+		>
+	</Weapon>
+	<Projectile
+		Name="RubbleFallLarge"
+		InheritFrom="RubbleFall"
+		Type="INSTANT"
+		DetonateGraphic="RadialNovaRubbleLarge"
+		DamageRadius="275"
+		DamageLow="300"
+		DamageHigh="300"
+		>
+		<Effect Name="OnHitStun" Duration="0.7" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null" OverheadFx="StunnedFront"/>
+	</Projectile>
+
+	<Projectile
+		Name="DeathBallDash"
+		InheritFrom="DefaultRushProjectile"
+		Type="HOMING"
+		HomingAllegiance="ENEMIES"
+		DamageRadius="100"
+		Range="800"
+		DamageLow="6"
+		DamageHigh="6"
+		ImpactVelocity="0"
+		MultiDetonate="true"
+		TotalFuse="2"
+		Fuse="0.2"
+		UnlimitedUnitPenetration="true"
+		CheckObstacleImpact="false"
+		CheckUnitImpact="false"
+		UseVulnerability="false"
+		SilentImpactOnInvulnerable="true"
+		>
+		<Thing
+			Graphic="SwordOrbIn"
+			OffsetZ="112"
+			Grip="999999"
+			AttachedAnim="DefaultShadow"
+			>
+			<Point X="90" Y="0"/>
+			<Point X="0" Y="-45"/>
+			<Point X="-90" Y="0"/>
+			<Point X="0" Y="45"/>
+
+			>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="ArtemisLegendary"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="ArtemisLegendary"
+		FullyAutomatic="true"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		NumProjectiles="1"
+		ProjectileAngleOffset="60"
+		ProjectileAngleStartOffset="180"
+		Cooldown="0.1"
+		>
+	</Weapon>
+	<Projectile
+		Name="ArtemisLegendary"
+		InheritFrom="1_BaseNonPhysicalProjectile"
+		Type="HOMING"
+		HomingAllegiance="ENEMIES"
+		AdjustRateAcceleration="900"
+		MaxAdjustRate="600"
+		Speed="1200"
+		Acceleration="300"
+		Range="1000.0"
+		DamageLow="100"
+		DamageHigh="100"
+		DetonateGraphic="RadialNovaArtemis"
+		CheckObstacleImpact="false"
+		CheckUnitImpact="true"
+		UnlimitedUnitPenetration="false"
+		DetonateAtVictimLocation="true"
+		UseVulnerability="true"
+		>
+		<Thing
+			Graphic="ArtemisRangedArrowhead"
+			OffsetZ="112"
+			AttachedAnim="null"
+			Grip="999999"
+			RotateGeometry="true"
+			>
+			<Point X="76" Y="16"/>
+			<Point X="76" Y="-16"/>
+			<Point X="-32" Y="-16"/>
+			<Point X="-32" Y="16"/>
+		</Thing>
+		<Effect Name="RushGrip" Type="GRIP" Duration="0.15" Modifier="0.8" HaltOnEnd="true" Active="false"/>
+		<Effect Name="BashCombo" Type="TAG" Duration="2.0" Active="true"/>
+	</Projectile>
+
+	<Projectile
+		Name="AresInvisibleAoE"
+		InheritFrom="1_BaseMagicProjectile"
+		DetonateGraphic="null"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		Fuse="0"
+		Range="150"
+		DamageRadius="150"
+        DamageRadiusScaleY="0.7"
+        DamageRadiusScaleX="1.3"
+		DamageLow="50"
+		DamageHigh="50"
+		SilentImpactOnInvulnerable="true"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+        <Effect Name="OnHitStun" Duration="0.5" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+	</Projectile>
+
+	<Projectile
+		Name="AphroditeInvisibleAoE"
+		InheritFrom="1_BaseMagicProjectile"
+		DetonateGraphic="null"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		Fuse="0"
+		Range="150"
+		DamageRadius="150"
+		DamageLow="10"
+		DamageHigh="10"
+		ImpactVelocity="0"
+		ImpactVelocityCap="0"
+		ImpactVelocityFalloff="0.1"
+		SilentImpactOnInvulnerable="true"
+		ImmunityDuration="0.2"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+		<Effect Name="ReduceDamageOutput" Type="DAMAGE_OUTPUT" Duration="3" Modifier="0.5" Active="true" BackFx="AphroditeDebuffB" FlashFrontFxWhenExpiring="true"/>
+		<Effect Name="IncreaseDamageTaken" Type="DAMAGE_TAKEN" Duration="3" Modifier="1" Active="false"/>
+	</Projectile>
+
+	<Weapon
+		Name="AresRetaliate"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="AresRetaliate"
+		FullyAutomatic="true"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		>
+	</Weapon>
+	<Projectile
+		Name="AresRetaliate"
+		InheritFrom="1_BaseMagicProjectile"
+		DetonateGraphic="RadialNovaAres"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		Fuse="0.01"
+		Range="50"
+		DamageRadius="450"
+		DamageLow="0"
+		DamageHigh="0"
+		ImpactVelocity="0"
+		ImpactVelocityCap="0"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+        <Effect Name="DelayedDamage" Type="DAMAGE_OVER_TIME" Amount="0.0" Stacks ="false" ExtendDurationOnReapply="false" Cooldown="3" Duration="3.1" FrontFx="AresSwordHoverIn" BackFx="null" Active="true" ExpiringTimeThreshold="0.26" ExpiringFrontFx="AresSwordHoverDrop"/>
+	</Projectile>
+
+	<Weapon
+		Name="CriticalStunApplier"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="CriticalStunApplier"
+		FullyAutomatic="true"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		>
+	</Weapon>
+	<Projectile
+		Name="CriticalStunApplier"
+		InheritFrom="1_BaseMagicProjectile"
+		DetonateGraphic="null"
+		Type="INSTANT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		Fuse="0.0"
+		Range="50"
+		DamageRadius="50"
+		DamageLow="0"
+		DamageHigh="0"
+		ImpactVelocity="0"
+		ImpactVelocityCap="0"
+		ImpactVelocityFalloff="0.1"
+		SpawnAtVictimLocation="true"
+		DetonateAtVictimLocation="true"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+		<Effect Name="CriticalStun" Type="DISARM" Duration="0.0" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="StatusIconStunned" FlashFrontFxWhenExpiring="true"/>
+	</Projectile>
+
+	<Weapon
+		Name="PoseidonCollisionBlast"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="PoseidonCollisionBlast"
+		FullyAutomatic="true"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		>
+	</Weapon>
+	<Projectile
+		Name="PoseidonCollisionBlast"
+		InheritFrom="1_BaseMagicProjectile"
+		DetonateGraphic="null"
+		Type="INSTANT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		Fuse="0.0"
+		Range="50"
+		DamageRadius="150"
+		DamageLow="0"
+		DamageHigh="0"
+		ImpactVelocity="0"
+		ImpactVelocityCap="0"
+		ImpactVelocityFalloff="0.1"
+		SpawnAtVictimLocation="true"
+		DetonateAtVictimLocation="true"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+		<Effect Name="WaterStun" Type="DISARM" Duration="0" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="StunnedFrontPoseidon" BackFx="StunnedBackPoseidon"/>
+	</Projectile>
+
+	<Weapon
+		Name="SpawnDelayDamage"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="SpawnDelayDamage"
+		FullyAutomatic="true"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+	>
+	</Weapon>
+	<Projectile
+		Name="SpawnDelayDamage"
+		InheritFrom="1_BaseMagicProjectile"
+		DetonateGraphic="null"
+		Type="INSTANT"
+		DamageLow="0"
+		DamageHigh="0"
+		DamageRadius="100.0"
+		DamageRadiusScaleX="1.175"
+		DamageRadiusScaleY="0.56"
+		ImpactVelocity="0"
+		Fuse="0.1"
+		AffectsFriends="true"
+		AffectsSelf="false"
+		AffectsEnemies="true"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		DetonateSound="null"
+		CanCrit="false"
+		MaxVictimZ="9999"
+		>
+		<Thing>
+			<Color Red="1.0" Green="1.0" Blue="1.0" Opacity="1.0"/>
+			<Point X="0" Y="8"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-8"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+		<Effect Name="DelayedDamage" Type="DAMAGE_OVER_TIME" Amount="0.0" Stacks ="true" Cooldown="3" Duration="3.1" FrontFx="StatusIconDelayedDamage" BackFx="StunnedFrontDionysus" Active="true" FlashFrontFxWhenExpiring="true"/>
+	</Projectile>
+
+	<Weapon
+		Name="DionysusOnHit"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="DionysusOnHit"
+		NumProjectiles="6"
+		FullyAutomatic="true"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		Cooldown="0.1"
+		>
+	</Weapon>
+
+	<Projectile
+		Name="DionysusOnHit"
+		AutoAdjustForTarget="false"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		CriticalPauseFrames="0"
+		Type="INSTANT"
+		SpawnRadius="100"
+		DamageRadius="60"
+		DamageLow="0"
+		DamageHigh="0"
+		ImpactVelocity="0"
+		MultiDetonate="true"
+		TotalFuse="2"
+		Fuse="0.25"
+		Range="0"
+		UseVulnerability="false"
+		GroupName="FX_Terrain"
+		ImmunityDuration ="0.20"
+		SilentImpactOnInvulnerable="true"
+		>
+		<Effect Name="WineSlow" Type="SPEED" Duration="3.0" Modifier="1" Active="false" CanAffectInvulnerable="true" FrontFx="StunnedFrontDionysus" BackFx="StunnedBackDionysus" />
+		<Thing
+			Graphic="DionysusPuddle"
+			OffsetZ="0"
+			Grip="999999"
+			>
+			<Point X="90" Y="0"/>
+			<Point X="0" Y="-45"/>
+			<Point X="-90" Y="0"/>
+			<Point X="0" Y="45"/>
+			>
+		</Thing>
+	</Projectile>
+
+    <Weapon
+		Name="ArtemisShoutWeapon"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="ArtemisShoutWeapon"
+		FullyAutomatic="true"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+        NumProjectiles="60"
+        ProjectileInterval="0.06"
+        ProjectileAngleOffset="10"
+        ProjectileSpacing="10"
+		>
+	</Weapon>
+	<Projectile
+		Name="ArtemisShoutWeapon"
+		InheritFrom="1_BaseMagicProjectile"
+		Type="INSTANT"
+		DetonateGraphic="AresWrathExplosion"
+		DetonateSound="/SFX/Explosion1"
+		DamageRadius="450"
+		DamageLow="30"
+		DamageHigh="30"
+		Speed="0"
+		ImpactVelocity="0.0"
+		ImpactPauseFrames="0"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CanBeReflected="false"
+		CanCrit="false"
+		SpawnAtVictimLocation="true"
+		DetonateAtVictimLocation="true"
+		Fuse="2.0"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+        UseVulnerability="false"
+		>
+		<Thing
+			Graphic="AresWrathArrowPreview"
+			RotateGeometry="false"
+			Scale="1.0">
+			<Color Red="1.0" Green="1.0" Blue="1.0" Opacity="1.0"/>
+			<Point X="0" Y="8"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-8"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+	</Projectile>
+
+
+     <Weapon
+		Name="ThanatosWeapon2"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="ThanatosWeapon2"
+		FullyAutomatic="true"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		>
+	</Weapon>
+	<Projectile
+		Name="ThanatosWeapon2"
+		InheritFrom="1_BaseMagicProjectile"
+		Type="INSTANT"
+		DetonateGraphic="AresWrathExplosion"
+		DetonateSound="/SFX/Explosion1"
+		DamageRadius="100"
+		DamageLow="99999"
+		DamageHigh="99999"
+		Speed="0"
+		ImpactVelocity="0.0"
+		ImpactPauseFrames="0"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CanBeReflected="false"
+		CanCrit="false"
+		SpawnAtVictimLocation="true"
+		DetonateAtVictimLocation="true"
+		Fuse="0.02"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+        UseVulnerability="false"
+		>
+		<Thing
+			Graphic="LightningBoltZeusBlack"
+			RotateGeometry="false"
+			Scale="1.0">
+			<Color Red="1.0" Green="1.0" Blue="1.0" Opacity="1.0"/>
+			<Point X="0" Y="8"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-8"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+	</Projectile>
+
+	<Projectile
+		Name="HephProjectile"
+		InheritFrom="1_BaseMagicProjectile"
+		DetonateGraphic="HephHammerLand"
+		Type="SKY"
+		DescentStartZ="800"
+		DetonateSound="/SFX/Explosion1"
+		SkipAscent="false"
+		SkyTime="0.0"
+		DescentGraphic="HephHammerDown"
+		DamageLow="50"
+		DamageHigh="50"
+		DamageRadius="200.0"
+		DamageRadiusScaleX="1.175"
+		DamageRadiusScaleY="0.56"
+		Speed="2500.0"
+		ImpactVelocity="0"
+		MinRange="0.0"
+		Range="0.0"
+		AffectsFriends="true"
+		AffectsSelf="false"
+		AffectsEnemies="true"
+
+		CanCrit="false"
+		MaxVictimZ="9999"
+		>
+		<Thing
+			Graphic="HephHammerUp"
+			RotateGeometry="false"
+			>
+			<Color Red="1.0" Green="1.0" Blue="1.0" Opacity="1.0"/>
+			<Point X="0" Y="8"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-8"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+	</Projectile>
+
+	<Projectile
+		Name="ApolloProjectile"
+		InheritFrom="1_BaseDamagingProjectile"
+		DetonateGraphic="null"
+		Type="BEAM"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		Range="2000.0"
+		Speed="0.0"
+		DamageRadius="90"
+		DamageLow="5"
+		DamageHigh="5"
+		ImpactVelocity="0"
+		MultiDetonate="true"
+		TotalFuse="0.5"
+		Fuse="0.1"
+		DrawAsBeam="true"
+		GroupName="FX_Standing_Top"
+		>
+		<Thing
+			Graphic="ApolloBeam"
+			OffsetZ="50"
+			AttachedAnim="null"
+			Grip="999999"
+			RotateGeometry="true"
+			Radius="50"
+			>
+			<Point X="0" Y="62"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-62"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+		<Effect Name="OnHitStun" Duration="0.7" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+	</Projectile>
+
+	<Projectile
+		Name="DemeterProjectile"
+		InheritFrom="1_BaseMagicProjectile"
+		Type="INSTANT"
+		DetonateGraphic="SkyProjectileExplosionAres"
+		DetonateSound="/SFX/Explosion1"
+		DamageRadius="200"
+		DamageLow="100"
+		DamageHigh="100"
+		Speed="0"
+		ImpactVelocity="0.0"
+		ImpactPauseFrames="0"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CanBeReflected="false"
+		CanCrit="false"
+		SpawnAtVictimLocation="false"
+		DetonateAtVictimLocation="true"
+		Fuse="1.0"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		>
+		<Thing
+			Graphic="SkyProjectileAres"
+			RotateGeometry="false"
+			Scale="1.0">
+			<Color Red="1.0" Green="1.0" Blue="1.0" Opacity="1.0"/>
+			<Point X="0" Y="8"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-8"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+		<Effect Name="OnHitStun" Duration="0.7" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+		<Effect Name="StunSpeed" Type="SPEED" Duration="3.0" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="StunnedFrontAphrodite" BackFx="StunnedBackAphrodite"/>
+	</Projectile>
+
+	<Projectile
+		Name="DionysusDashField"
+		InheritFrom="DefaultRushProjectile"
+		AutoAdjustForTarget="false"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		UseStartLocation="true"
+		CriticalPauseFrames="0"
+		Type="INSTANT"
+		SpawnRadius="60"
+		DamageRadius="60"
+		DamageLow="0"
+		DamageHigh="0"
+		ImpactVelocity="0"
+		MultiDetonate="true"
+		TotalFuse="2"
+		Fuse="0.25"
+		UseVulnerability="false"
+		GroupName="FX_Terrain"
+		ClearEffects="true"
+		ImmunityDuration ="0.20"
+		SilentImpactOnInvulnerable="true"
+		>
+		<Effect Name="WineSlow" Type="SPEED" Duration="3.0" Modifier="1" Active="false" CanAffectInvulnerable="true" FrontFx="StunnedFrontDionysus" BackFx="StunnedBackDionysus" />
+		<Thing
+			Graphic="DionysusPuddle"
+			OffsetZ="0"
+			Grip="999999"
+			>
+			<Point X="90" Y="0"/>
+			<Point X="0" Y="-45"/>
+			<Point X="-90" Y="0"/>
+			<Point X="0" Y="45"/>
+			>
+		</Thing>
+	</Projectile>
+
+	<Projectile
+			Name="DemeterExplosion"
+			InheritFrom="DefaultRushProjectile"
+			Type="INSTANT"
+			DetonateGraphic="SkyProjectileExplosionAres"
+			DetonateSound="/SFX/Explosion1"
+			DamageRadius="300"
+			DamageLow="40"
+			DamageHigh="40"
+			ImpactVelocity="0"
+			Fuse="1"
+			CheckUnitImpact="false"
+			CheckObstacleImpact="false"
+		>
+		<Thing
+			Graphic="SkyProjectileAres"
+			RotateGeometry="false"
+			Scale="1.0">
+			<Color Red="1.0" Green="1.0" Blue="1.0" Opacity="1.0"/>
+			<Point X="0" Y="8"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-8"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+		<Effect Name="StunSpeed" Type="SPEED" Duration="3.0" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="StunnedFrontAphrodite" BackFx="StunnedBackAphrodite"/>
+	</Projectile>
+
+  <Weapon
+		Name="WrathBlast"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Icon="null"
+		Cooldown="0.0"
+		Projectile="WrathBlast"
+		>
+  </Weapon>
+  <Projectile
+		Name="WrathBlast"
+		InheritFrom="1_BaseMagicProjectile"
+		DetonateGraphic="RadialNovaAres"
+		Type="INSTANT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		Fuse="0.01"
+		Range="0"
+		DamageRadius="500"
+		DamageLow="200"
+		DamageHigh="200"
+		ImpactVelocity="5000"
+		ImpactVelocityCap="5000"
+		ImpactUpwardVelocity="0"
+        DamageRadiusScaleY="0.55"
+		DetonateSound="null"
+		>
+    <Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			Grip="999999">
+      >
+    </Thing>
+    <Effect Name="WrathGrip" Type="GRIP" Duration="0.06" Modifier="0.01" HaltOnEnd="true" Active="true"/>
+    <Effect Name="WrathStun" Type="SPEED" Duration="1.5" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="StunnedFrontPoseidon" BackFx="StunnedBackPoseidon"/>
+    <Effect Name="WrathDisarm" Type="DISARM" Duration="1.5" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="null" FlashFrontFxWhenExpiring="true"/>
+  </Projectile>
+
+    <Weapon
+		Name="AphroditeShoutWeapon"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Icon="null"
+		Cooldown="0.0"
+		Projectile="AphroditeShoutWeapon"
+        ProjectileAngleOffset="10"
+        NumProjectiles="36"
+        ProjectileSpacing="0"
+        ProjectileInterval="0.03"
+        ProjectileOffsetStart="LEFT"
+        BarrelLength="0"
+		>
+	</Weapon>
+
+    <Projectile
+		Name="AphroditeShoutWeapon"
+		InheritFrom="AphroditeProjectile"
+		Type="STRAIGHT"
+		DamageLow="50"
+		DamageHigh="50"
+        UseVulnerability="false"
+        Speed="6000.0"
+		Acceleration="-24000"
+		Range="1200.0"
+		Fuse="0.9"
+		ImpactFx="AphroditeProjectileImpactShout"
+		>
+		<Thing
+			Graphic="AphroditeHeartBaseShout"
+		/>
+		<Effect Name="ReduceDamageOutput" Type="DAMAGE_OUTPUT" Duration="5" Modifier="0.5" Active="true"  BackFx="AphroditeDebuffB" FlashFrontFxWhenExpiring="true"/>
+		<Effect Name="IncreaseDamageTaken" Type="DAMAGE_TAKEN" Duration="5" Modifier="1" Active="false"/>
+	</Projectile>
+
+	<Weapon
+		Name="SuperMoveRadialStun"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Icon="null"
+		Cooldown="0.0"
+		Projectile="SuperMoveRadialStun"
+		>
+	</Weapon>
+	<Projectile
+		Name="SuperMoveRadialStun"
+		InheritFrom="1_BaseMagicProjectile"
+		DetonateGraphic="null"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		Fuse="0.01"
+		Range="50"
+		DamageRadius="2500"
+		DamageLow="0"
+		DamageHigh="0"
+		ImpactVelocity="1000"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+		<Effect Name="SuperMoveStun" Type="SPEED" Duration="1.5" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="StunnedFrontPoseidon" BackFx="StunnedBackPoseidon"/>
+		<Effect Name="SuperMoveDisarm" Type="DISARM" Duration="1.5" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+	</Projectile>
+
+	<Weapon
+		Name="WaterBlastDash"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Icon="null"
+		Cooldown="0.2"
+		Projectile="WaterBlastDash"
+		NumProjectiles="5"
+		ProjectileSpacing="12"
+		FireFx="PoseidonDashTrail"
+
+		Spread="6"
+		ProjectileAngleOffset="6"
+		>
+	</Weapon>
+	<Projectile
+		Name="WaterBlastDash"
+		InheritFrom="1_BaseMagicProjectile"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="false"
+		UnlimitedUnitPenetration="true"
+		Fuse="0.5"
+		ImmunityDuration="0.2"
+		DamageLow="15"
+		DamageHigh="15"
+		UseRadialImpact="false"
+		ImpactVelocity="3000"
+		ImpactUpwardVelocity="0"
+		Speed="600"
+		Range="900"
+		Acceleration="0"
+		ImpactFx="PoseidonWaveCurlImpact"
+		>
+		<Thing
+			Graphic="PoseidonWaveCurl"
+			OffsetZ="0"
+			Grip="999999"
+			RotateGeometry="true"
+			>
+
+			<Point X="60" Y="0"/>
+			<Point X="0" Y="-60"/>
+			<Point X="-120" Y="0"/>
+			<Point X="0" Y="60"/>
+
+
+		</Thing>
+		<Effect Name="WaterStun" Type="SPEED" Duration="0.4" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="StunnedFrontPoseidon" BackFx="StunnedBackPoseidon"/>
+		<Effect Name="WaterDisarm" Type="DISARM" Duration="0.4" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="StatusIconStunned" FlashFrontFxWhenExpiring="true"/>
+		<Effect Name="BashCombo" Type="TAG" Duration="2.0" Active="true"/>
+	</Projectile>
+
+	<Projectile
+		Name="WaterBlastRam"
+		InheritFrom="1_BaseMagicProjectile"
+		Type="INSTANT"
+		DetonateGraphic="PoseidonWaveDashSprite"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="false"
+		UnlimitedUnitPenetration="true"
+		Fuse="0.0"
+		DamageRadius="180"
+		DamageRadiusScaleX="0.9"
+		DamageRadiusScaleY="0.65"
+		ImmunityDuration="0.7"
+		DamageLow="15"
+		DamageHigh="15"
+		UseRadialImpact="true"
+		ImpactVelocity="2500"
+		ImpactUpwardVelocity="0"
+		Speed="600"
+		Range="900"
+		Acceleration="0"
+		ImpactFx="PoseidonWaveCurlImpact"
+		GroupName="FX_Standing_Add"
+		>
+		<Thing
+			Graphic="PoseidonDashFront"
+			OffsetZ="0"
+			Grip="999999"
+			RotateGeometry="true"
+			>
+
+			<Point X="60" Y="0"/>
+			<Point X="0" Y="-60"/>
+			<Point X="-120" Y="0"/>
+			<Point X="0" Y="60"/>
+
+
+		</Thing>
+        <!--
+		<Effect Name="WaterStun" Type="SPEED" Duration="0.4" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="StunnedFrontPoseidon" BackFx="StunnedBackPoseidon"/>
+		<Effect Name="WaterDisarm" Type="DISARM" Duration="0.4" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="null" FlashFrontFxWhenExpiring="true"/>
+        -->
+		<Effect Name="BashCombo" Type="TAG" Duration="1.0" Active="true"/>
+		<Effect Name="DelayedKnockback" Type="DELAYED_KNOCKBACK" Cooldown="2" Duration="2.1" Modifier="1" Active="false" FrontFx="PoseidonDebuffSurge" ExpiringTimeThreshold="0.1" ExpiringFrontFx="PoseidonDebuffExpire"/>
+		<Effect Name="DelayedKnockbackTag" Type="TAG" TagName="BashCombo" Cooldown="2" Duration="1.0" Active="false"/>
+	</Projectile>
+
+	<Weapon
+		Name="PoseidonShoutWeapon"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Icon="null"
+		Cooldown="0.0"
+		Projectile="PoseidonShoutWeapon"
+		NumProjectiles="20"
+		FireFx="PoseidonDashTrail"
+        RequiresTarget="false"
+        UseTargetAngle="true"
+		Spread="6"
+        ProjectileAngleOffset="0"
+        ProjectileSpacing="100"
+        BarrelLength="0"
+		>
+	</Weapon>
+	<Projectile
+		Name="PoseidonShoutWeapon"
+		InheritFrom="1_BaseMagicProjectile"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="false"
+        UnlimitedUnitPenetration="true"
+		Fuse="0.5"
+        ImmunityDuration="0.2"
+		DamageLow="500"
+		DamageHigh="500"
+		UseRadialImpact="false"
+		ImpactVelocity="1500"
+		ImpactVelocityCap="1500"
+		ImpactUpwardVelocity="0"
+		Speed="1200"
+		Range="1200"
+		Acceleration="0"
+		ImpactFx="PoseidonWaveCurlImpact"
+		>
+		<Thing
+			Graphic="PoseidonWaveCurl"
+			OffsetZ="0"
+			Grip="999999"
+			RotateGeometry="true"
+			>
+
+			<Point X="60" Y="0"/>
+			<Point X="0" Y="-60"/>
+			<Point X="-120" Y="0"/>
+			<Point X="0" Y="60"/>
+
+
+		</Thing>
+		<Effect Name="WaterStun" Type="SPEED" Duration="0.4" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="StunnedFrontPoseidon" BackFx="StunnedBackPoseidon"/>
+		<Effect Name="WaterDisarm" Type="DISARM" Duration="0.4" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="StatusIconStunned" FlashFrontFxWhenExpiring="true"/>
+		<Effect Name="BashCombo" Type="TAG" Duration="2.0" Active="true"/>
+	</Projectile>
+
+	<Weapon
+		Name="AreaWeaken"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Icon="null"
+		Cooldown="0.0"
+		Projectile="AreaWeaken"
+		>
+	</Weapon>
+	<Projectile
+		Name="AreaWeaken"
+		InheritFrom="1_BaseMagicProjectile"
+		DetonateGraphic="RadialNovaAthena"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		Fuse="0.01"
+		Range="50"
+		DamageRadius="1450"
+		DamageLow="0"
+		DamageHigh="0"
+		ImpactVelocity="300"
+		ImpactVelocityCap="300"
+		ImpactVelocityFalloff="0.1"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+		<Effect Name="AreaWeakenDamageOutput" Type="DAMAGE_OUTPUT" Duration="3" Modifier="0.5" Active="true" FrontFx="StatusIconVulnerableCombat" FlashFrontFxWhenExpiring="true" />
+		<Effect Name="AreaWeakenDamageTaken" Type="DAMAGE_TAKEN" Duration="3" Modifier="2.0" Active="true" FrontFx="StunnedFrontAthena" BackFx="StunnedBackAthena"/>
+	</Projectile>
+
+	<Weapon
+		Name="AreaWeakenAphrodite"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="AreaWeakenAphrodite"
+		FullyAutomatic="true"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		Cooldown="0.4"
+		>
+	</Weapon>
+	<Projectile
+		Name="AreaWeakenAphrodite"
+		InheritFrom="1_BaseMagicProjectile"
+		DetonateGraphic="RadialNovaAphrodite"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		Fuse="0.01"
+		Range="50"
+		DamageRadius="900"
+		DamageLow="50"
+		DamageHigh="50"
+		ImpactVelocity="300"
+		ImpactVelocityCap="300"
+		ImpactVelocityFalloff="0.1"
+		>
+		<Thing
+			Graphic="null"
+			>
+			>
+		</Thing>
+		<Effect Name="ReduceDamageOutput" Type="DAMAGE_OUTPUT" Duration="3" Modifier="0.5" Active="true" BackFx="AphroditeDebuffB" FlashFrontFxWhenExpiring="true"/>
+		<Effect Name="IncreaseDamageTaken" Type="DAMAGE_TAKEN" Duration="3" Modifier="1" Active="false"/>
+	</Projectile>
+
+	<Weapon
+			Name="AphroditeWalkingRetaliate"
+			InheritFrom="1_BaseMagicWeapon"
+			Type="GUN"
+			Projectile="AphroditeWalkingRetaliate"
+			FullyAutomatic="true"
+			AutoLock="true"
+			FireFx="null"
+			IgnoreOwnerAttackDisabled="true"
+			Cooldown="0.1"
+		>
+	</Weapon>
+	<Projectile
+		Name="AphroditeWalkingRetaliate"
+		InheritFrom="1_BaseMagicProjectile"
+		DetonateGraphic="RadialNovaAphrodite"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		Fuse="0.01"
+		Range="50"
+		DamageRadius="450"
+		DamageLow="50"
+		DamageHigh="50"
+		ImpactVelocity="300"
+		ImpactVelocityCap="300"
+		ImpactVelocityFalloff="0.1"
+		>
+		<Thing
+			Graphic="null"
+			>
+			>
+		</Thing>
+		<Effect Name="ReduceDamageOutput" Type="DAMAGE_OUTPUT" Duration="3" Modifier="0.5" Active="true" BackFx="AphroditeDebuffB" FlashFrontFxWhenExpiring="true"/>
+		<Effect Name="IncreaseDamageTaken" Type="DAMAGE_TAKEN" Duration="3" Modifier="1" Active="false"/>
+	</Projectile>
+
+	<Weapon
+		Name="DeathAreaWeakenAphrodite"
+		InheritFrom="AreaWeakenAphrodite"
+		Projectile="DeathAreaWeakenAphrodite"
+		>
+	</Weapon>
+	<Projectile
+		Name="DeathAreaWeakenAphrodite"
+		InheritFrom="AreaWeakenAphrodite"
+		DetonateGraphic="RadialNovaAphrodite"
+		Type="STRAIGHT"
+		AffectsEnemies="false"
+		AffectsFriends="true"
+		AffectsSelf="false"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		Fuse="0.1"
+		Range="50"
+		DamageRadius="200"
+		DamageLow="0"
+		DamageHigh="0"
+		ImpactVelocity="0"
+		ImpactVelocityCap="0"
+		ImpactVelocityFalloff="0.1"
+		>
+		<Thing
+			Graphic="null"
+			>
+			>
+		</Thing>
+		<Effect Name="ReduceDamageOutput" Type="DAMAGE_OUTPUT" Duration="3" Modifier="0.5" Active="true" BackFx="AphroditeDebuffB" FlashFrontFxWhenExpiring="true"/>
+		<Effect Name="IncreaseDamageTaken" Type="DAMAGE_TAKEN" Duration="3" Modifier="1" Active="false"/>
+	</Projectile>
+
+
+	<Weapon
+		Name="AphroditeDash"
+		InheritFrom="AreaWeaken"
+		Projectile="AphroditeDashProjectile"
+		>
+	</Weapon>
+	<Projectile
+		Name="AphroditeDashProjectile"
+		InheritFrom="DefaultRushProjectile"
+		DetonateGraphic="AphroditeHeartDash"
+		Fuse="0.01"
+		DamageRadius="350"
+		DamageLow="0"
+		DamageHigh="0"
+		ImpactVelocity="0"
+		ImpactVelocityCap="0"
+        UseVulnerability="false"
+		ImpactSound="/SFX/Player Sounds/AphroditeLoveImpact"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="0"
+			Grip="999999"
+			>
+		</Thing>
+		<Effect Name="ReduceDamageOutput" Type="DAMAGE_OUTPUT" Duration="3" Modifier="0.5" Active="true" BackFx="AphroditeDebuffB" FlashFrontFxWhenExpiring="true"/>
+		<Effect Name="IncreaseDamageTaken" Type="DAMAGE_TAKEN" Duration="3" Modifier="1" Active="false"/>
+	</Projectile>
+
+	<Weapon
+		Name="AphroditeDashMini"
+		InheritFrom="AreaWeaken"
+		Type="BLINK"
+		Projectile="AphroditeDashProjectile"
+		CanCancelDisables="true"
+		CanCancelOwnDisables="true"
+		BlinkNumGhosts="3"
+
+		FireGraphic="ZagreusDash"
+		UnblockedBlinkFx="null"
+		ChargeTime="0"
+
+		WeaponRange="100"
+		BlinkMaxRange="150"
+		ChargeFx="null"
+		ArsenalCooldown="0.0"
+		CancelMovement="false"
+		FullyAutomatic="false"
+		AutoLock="false"
+		UseTargetAngle="true"
+		BlockMoveInput="true"
+		CanInterrupt="false"
+		ControlHelpTextId="Rush"
+		IgnoreForceCooldown="true"
+		NoAmmoSound="null"
+
+		BlinkDetonateAtEndpoint="true"
+		BlinkGhostAnimation="null"
+		CheckMovementReactionDistance="150"
+
+		>
+	</Weapon>
+
+	<Weapon
+		Name="AphroditeBackDash"
+		InheritFrom="AreaWeaken"
+		Projectile="AphroditeDashProjectile"
+		SelfVelocity="-900"
+		>
+	</Weapon>
+
+
+	<Weapon
+		Name="LightningStrikeX"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="LightningStrikeX"
+		BarrelLength="0"
+		RequiresTarget="false"
+        UseTargetAngle="false"
+		Spread="0"
+		FireSound="null"
+	>
+	</Weapon>
+	<Projectile
+		Name="LightningStrikeX"
+		InheritFrom="1_BaseMagicProjectile"
+		DetonateGraphic="LightningDashStrike"
+		Type="SKY"
+		DamageLow="50"
+		DamageHigh="50"
+		DamageRadius="200.0"
+		DamageRadiusScaleX="1.175"
+		DamageRadiusScaleY="0.56"
+		Speed="24000.0"
+		ImpactVelocity="0"
+		MinRange="0.0"
+		Range="0.0"
+		SkipAscent="true"
+		SkyTime="0.0"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		AffectsEnemies="true"
+		DescentStartZ="0"
+		DetonateSound="null"
+		CanCrit="false"
+		MaxVictimZ="9999"
+        UseVulnerability="false"
+		>
+		<Thing
+			Graphic="LightningBoltZeus"
+			>
+			<Color Red="1.0" Green="1.0" Blue="1.0" Opacity="1.0"/>
+			<Point X="0" Y="8"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-8"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="LightningStrikeSecondary"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="LightningStrikeSecondary"
+		BarrelLength="0"
+		RequiresTarget="false"
+        UseTargetAngle="false"
+		Spread="0"
+		FullyAutomatic="true"
+		AutoLock="true"
+		FireFx="AuraCastFireFx"
+		IgnoreOwnerAttackDisabled="true"
+        FireSound="/SFX/Player Sounds/ElectricZapLarge"
+	>
+	</Weapon>
+	<Projectile
+		Name="LightningStrikeSecondary"
+		InheritFrom="1_BaseMagicProjectile"
+		DetonateGraphic="LightningDashStrike"
+		Type="SKY"
+		DamageLow="50"
+		DamageHigh="50"
+		DamageRadius="200.0"
+		DamageRadiusScaleX="1.175"
+		DamageRadiusScaleY="0.56"
+		Speed="24000.0"
+		ImpactVelocity="0"
+		MinRange="0.0"
+		Range="0.0"
+		SkipAscent="true"
+		SkyTime="0.0"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		AffectsEnemies="true"
+		DescentStartZ="0"
+		DetonateSound="null"
+		CanCrit="false"
+		MaxVictimZ="9999"
+        UseVulnerability="false"
+		ImmunityDuration="0.2"
+		>
+		<Thing
+			Graphic="LightningBoltZeus"
+			>
+			<Color Red="1.0" Green="1.0" Blue="1.0" Opacity="1.0"/>
+			<Point X="0" Y="8"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-8"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+	</Projectile>
+
+    <Weapon
+		Name="AresShoutWeapon"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="AresShoutWeapon"
+		BarrelLength="0"
+		RequiresTarget="false"
+		Spread="0"
+		FireSound="null"
+        ProjectileAngleOffset="100"
+        NumProjectiles="20"
+        ProjectileSpacing="100"
+	>
+	</Weapon>
+    <Projectile
+		Name="AresShoutWeapon"
+		InheritFrom="AresProjectile"
+		Type="STRAIGHT"
+		Range="200"
+		Speed="100"
+		DamageRadius="150"
+		DamageLow="50"
+		DamageHigh="50"
+		ImpactVelocity="0"
+        UseVulnerability="false"
+		>
+	</Projectile>
+
+    <Weapon
+		Name="DionysusShoutWeapon"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="DionysusShoutField"
+		BarrelLength="0"
+		RequiresTarget="false"
+		Spread="0"
+		FireSound="null"
+        ProjectileAngleOffset="100"
+        NumProjectiles="40"
+        ProjectileSpacing="100"
+	>
+	</Weapon>
+
+    <Projectile
+		Name="DionysusShoutField"
+        InheritFrom="DionysusOnHit"
+		CriticalPauseFrames="0"
+		SpawnRadius="800"
+		GaussianSpawnDistribution="true"
+		Type="INSTANT"
+		DamageRadius="60"
+		DamageLow="80"
+		DamageHigh="80"
+		TotalFuse="8"
+		Fuse="0.25"
+		ImmunityDuration ="0.20"
+		ClearEffects="true"
+		SilentImpactOnInvulnerable="true"
+		>
+		<Effect Name="WineSlow" Type="SPEED" Duration="3.0" Modifier="1" Active="false" CanAffectInvulnerable="true" FrontFx="StunnedFrontDionysus" BackFx="StunnedBackDionysus" />
+	</Projectile>
+
+
+	<Weapon
+		Name="DionysusContinuousWine"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="DionysusContinuousField"
+		BarrelLength="0"
+		RequiresTarget="false"
+		FireSound="null"
+        NumProjectiles="2"
+		CooldownMin="0.1"
+		CooldownMax="0.3"
+	>
+	</Weapon>
+
+	<Projectile
+		Name="DionysusContinuousField"
+        InheritFrom="DionysusOnHit"
+		CriticalPauseFrames="0"
+		SpawnRadius="300"
+		UseStartLocation="true"
+		GaussianSpawnDistribution="true"
+		Type="INSTANT"
+		DamageRadius="60"
+		DamageLow="80"
+		DamageHigh="80"
+		TotalFuse="1"
+		Fuse="0.25"
+		ImmunityDuration ="0.20"
+		ClearEffects="true"
+		SilentImpactOnInvulnerable="true"
+		>
+		<Effect Name="WineSlow" Type="SPEED" Duration="3.0" Modifier="1" Active="false" CanAffectInvulnerable="true" FrontFx="StunnedFrontDionysus" BackFx="StunnedBackDionysus" />
+	</Projectile>
+
+	<Weapon
+		Name="DionysusDeathWeapon"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="DionysusDeathField"
+		BarrelLength="0"
+		RequiresTarget="false"
+		Spread="0"
+		FireSound="null"
+        ProjectileAngleOffset="0"
+        NumProjectiles="8"
+        ProjectileSpacing="0"
+	>
+	</Weapon>
+
+	<Projectile
+		Name="DionysusDeathField"
+        InheritFrom="DionysusOnHit"
+		UseStartLocation="true"
+		CriticalPauseFrames="0"
+		SpawnRadius="300"
+		GaussianSpawnDistribution="true"
+		Type="INSTANT"
+		DamageRadius="60"
+		DamageLow="80"
+		DamageHigh="80"
+		TotalFuse="8"
+		Fuse="0.25"
+		ImmunityDuration ="0.20"
+		AffectsEnemies="false"
+		AffectsFriends="true"
+		AffectsSelf="false"
+		ClearEffects="true"
+		SilentImpactOnInvulnerable="true"
+		>
+		<Effect Name="WineSlow" Type="SPEED" Duration="3.0" Modifier="1" Active="false" CanAffectInvulnerable="true" FrontFx="StunnedFrontDionysus" BackFx="StunnedBackDionysus" />
+	</Projectile>
+
+	<Weapon
+		Name="LightningDash"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="LightningDash"
+		BarrelLength="0"
+		RequiresTarget="false"
+		UseTargetAngle="false"
+		Spread="0"
+		FireSound="null"
+	>
+	</Weapon>
+
+	<Projectile
+		Name="LightningDash"
+		InheritFrom="DefaultRushProjectile"
+		DetonateGraphic="LightningDashStrike"
+		Type="SKY"
+		DamageLow="20"
+		DamageHigh="20"
+		DamageRadius="200.0"
+		DamageRadiusScaleX="1.175"
+		DamageRadiusScaleY="0.56"
+		Speed="24000.0"
+		ImpactVelocity="0"
+		SkipAscent="true"
+		StartDelay="0.1"
+		SkyTime="0.01"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		AffectsEnemies="true"
+		DescentStartZ="0"
+		DetonateSound="/SFX/Player Sounds/ZeusLightningDashAttack"
+		CanCrit="false"
+		MaxVictimZ="9999"
+        UseVulnerability="false"
+		>
+		<Thing
+			Graphic="LightningBoltDash"
+			>
+			<Color Red="1.0" Green="1.0" Blue="1.0" Opacity="1.0"/>
+			<Point X="0" Y="8"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-8"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="LightningStrikeRetaliate"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="LightningStrikeRetaliate"
+		FullyAutomatic="true"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		FireSound="/SFX/Player Sounds/ZeusLightningImpact"
+	>
+	</Weapon>
+	<Projectile
+		Name="LightningStrikeRetaliate"
+		InheritFrom="1_BaseMagicProjectile"
+		DetonateGraphic="LightningDashStrike"
+		Type="INSTANT"
+		DamageLow="100"
+		DamageHigh="100"
+		DamageRadius="120.0"
+		DamageRadiusScaleX="1.175"
+		DamageRadiusScaleY="0.56"
+		ImpactVelocity="0"
+		Fuse="0"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		AffectsEnemies="true"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		DetonateSound="null"
+		CanCrit="false"
+		MaxVictimZ="9999"
+        UseVulnerability="false"
+		>
+		<Thing
+			Graphic="LightningBoltDash"
+			>
+			<Color Red="1.0" Green="1.0" Blue="1.0" Opacity="1.0"/>
+			<Point X="0" Y="8"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-8"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="AphroditeCharmWeapon"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="AphroditeCharmWeapon"
+		FullyAutomatic="true"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+	>
+	</Weapon>
+	<Projectile
+		Name="AphroditeCharmWeapon"
+		InheritFrom="1_BaseMagicProjectile"
+		DetonateGraphic="null"
+		Type="INSTANT"
+		DamageLow="0"
+		DamageHigh="0"
+		DamageRadius="100.0"
+		DamageRadiusScaleX="1.175"
+		DamageRadiusScaleY="0.56"
+		ImpactVelocity="0"
+		Fuse="0.1"
+		AffectsFriends="true"
+		AffectsSelf="false"
+		AffectsEnemies="true"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		DetonateSound="null"
+		CanCrit="false"
+		MaxVictimZ="9999"
+		>
+		<Thing
+			Graphic="null"
+			>
+			<Color Red="1.0" Green="1.0" Blue="1.0" Opacity="1.0"/>
+			<Point X="0" Y="8"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-8"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+		<Effect Name="Charm" Type="CHARM" Duration="0" Active="true" FrontFx="StunnedFrontAphrodite" BackFx="StunnedBackAphrodite" FlashFrontFxWhenExpiring="true"/>
+		<Effect Name="CharmBerserk" Type="DAMAGE_OUTPUT" Duration="0" Modifier="1" Active="true" />
+	</Projectile>
+    <Weapon
+         Name="MagicDashShield"
+         InheritFrom="1_BaseMagicWeapon"
+         Type="GUN"
+         Projectile="null"
+         FullyAutomatic="true"
+         AutoLock="true"
+         IgnoreOwnerAttackDisabled="true"
+
+		>
+        <!--
+		<Effect Name="TreeSpeed" Type="SPEED" Duration="0.70" Modifier="0.0001" Active="true"/>
+		<Effect Name="TreeRotation" Type="ROTATION" Duration="0.15" Modifier="0.000001" Active="true"/>
+		-->
+        <Effect Name="MagicDashShieldReflection" Type="DEFLECT" Duration="0.05" Modifier="1.0" Active="true" FrontFx="null"/>
+        <Effect Name="MagicDashShieldInvincible" Type="INVULNERABLE" Duration="0.05" Modifier="1.0"  FrontFx="AthenaProtectionFront" BackFx="AthenaProtectionBack" Active="true" FlashFrontFxWhenExpiring="false" FlashBackFxWhenExpiring="false"/>
+        <Effect Name="MagicDashShieldReflect" Type="PROJECTILE_DEFENSE" Duration="0.05" Range="250" Deflect="true" Active="true" />
+    </Weapon>
+    <Weapon
+		Name="MagicShield"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="MagicShield"
+		FullyAutomatic="true"
+		AutoLock="true"
+		IgnoreOwnerAttackDisabled="true"
+		>
+		<!--
+		<Effect Name="TreeSpeed" Type="SPEED" Duration="0.70" Modifier="0.0001" Active="true"/>
+		<Effect Name="TreeRotation" Type="ROTATION" Duration="0.15" Modifier="0.000001" Active="true"/>
+		-->
+		<Effect Name="MagicShieldReflection" Type="DEFLECT" Duration="3.15" Modifier="1.0" Active="true" FrontFx="SpeedFront"/>
+		<Effect Name="MagicShieldInvincible" Type="INVULNERABLE" Duration="3.15" Modifier="1.0" FrontFx="Invincibubble" BackFx="StatusIconInvincible" Active="true" FlashFrontFxWhenExpiring="true" FlashBackFxWhenExpiring="true"/>
+		<Effect Name="MagicShieldDamage" Type="DAMAGE_OUTPUT" Duration="3.15" Modifier="1.5" Active="false" FrontFx="null" />
+		<Effect Name="AthenaShieldBlast" Type="WEAPON_FIRE" Duration="3.15" Active="true" FrontFx="StatusIconInvincible" FlashFrontFxWhenExpiring="true"/>
+		<!--
+		<Upgrade Name="ShieldAllies" PassAlong="false">
+			<Change ValueChangeType="ABSOLUTE" SpawnOnDetonate="JumpShieldAllies"/>
+		</Upgrade>
+		-->
+	</Weapon>
+	<Projectile
+		Name="MagicShield"
+		InheritFrom="1_BaseMagicProjectile"
+		Type="STRAIGHT"
+		Speed="0.0"
+		Fuse="0.0"
+		DamageRadius="505"
+		DamageRadiusScaleX="1.175"
+		DamageRadiusScaleY="0.7"
+		ImpactVelocity="1000"
+		ImpactVelocityCap="600"
+		ImpactVelocityFalloff="0.1"
+		DetonateSound="null"
+		StartSound="null"
+		NumPenetrations="9999999"
+		AffectsSelf="false"
+		AffectsFriends="false"
+		AffectsEnemies="true"
+		CanCrit="false"
+		TriggerHitSound="false"
+		ClearOnAttackEffects="false"
+		MaxVictimZ="2"
+
+		>
+		<Thing
+			Graphic="null"
+		/>
+	</Projectile>
+
+	<Weapon
+		Name="BasicSuperMove"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="null"
+		BarrelLength="0"
+		RequiresTarget="false"
+		Spread="0"
+		FireSound="null"
+		>
+		<Effect Name="SuperMoveSpeed" Type="SPEED" Duration="0.2" Modifier="1.0" Active="true" CanAffectInvulnerable="true" />
+		<Effect Name="ArtemisSuperMoveDamage" Type="DAMAGE_OUTPUT" Duration="0.2" Modifier="1.0" Active="true" FrontFx="null" CanAffectInvulnerable="true" />
+		<Effect Name="SuperMoveReflection" Type="DEFLECT" Duration="0.2" Modifier="1.0" Active="true" FrontFx="null" CanAffectInvulnerable="true" />
+		<Effect Name="SuperMoveInvulnerability" Type="INVULNERABLE" Duration="0.2" Modifier="1.0" FrontFx="Invincibubble" BackFx="StatusIconInvincible" Active="true" CanAffectInvulnerable="true" FlashFrontFxWhenExpiring="true" FlashBackFxWhenExpiring="true"/>
+		<!--
+		<Effect Name="SuperMoveStamina" Type="RECOVER_OVER_TIME" Duration="0.2" Rate="1" Active="true"/>
+		-->
+	</Weapon>
+
+    <Weapon
+		Name="SelfSuperMove"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="null"
+		BarrelLength="0"
+		RequiresTarget="false"
+		Spread="0"
+		FireSound="null"
+		>
+        <Effect Name="SuperMoveSpeed" Type="SPEED" Duration="7" Modifier="1.0" Active="true" CanAffectInvulnerable="true" />
+        <Effect Name="SuperMoveReflection" Type="DEFLECT" Duration="7" Modifier="1.0" Active="true" FrontFx="null" CanAffectInvulnerable="true" />
+		<Effect Name="SuperMoveStamina" Type="RECOVER_OVER_TIME" Duration="7" Rate="1" Active="true"/>
+    </Weapon>
+
+    <Weapon
+		Name="MagicShieldThanatos"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="null"
+		FullyAutomatic="true"
+		AutoLock="true"
+		IgnoreOwnerAttackDisabled="true"
+		>
+		<Effect Name="MagicShieldInvincible" Type="INVULNERABLE" Duration="10.0" Modifier="1.0" FrontFx="Invincibubble" BackFx="StatusIconInvincible" Active="true" FlashFrontFxWhenExpiring="true" FlashBackFxWhenExpiring="true"/>
+	</Weapon>
+
+	<Weapon
+		Name="MagicShieldDash"
+		InheritFrom="MagicShield"
+		Projectile="MagicShieldDash"
+		ClearEffects="true">
+	</Weapon>
+
+	<Projectile
+	Name="MagicShieldDash"
+	InheritFrom="DefaultRushProjectile"
+	DetonateGraphic="AthenaDashPuff"
+		>
+	</Projectile>
+
+	<Weapon
+		Name="MagicShieldAttack"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="MagicShieldAttack"
+		FullyAutomatic="true"
+		AutoLock="true"
+		IgnoreOwnerAttackDisabled="true"
+		>
+    <!--
+		<Effect Name="MagicShield" Type="DAMAGE_TAKEN" Duration="0" Modifier="1.00" FrontFx="Invincibubble" Active="true"/>
+    -->
+		<!--
+		<Effect Name="MagicShieldInvincible" Type="INVULNERABLE" Duration="0.2" Modifier="1.0" FrontFx="null" BackFx="null" Active="true" />
+		-->
+		<Effect Name="MagicShieldReflect" Type="PROJECTILE_DEFENSE" Duration="0.2" Range="150" Deflect="true" Active="true" AngleCoverage="80" />
+	</Weapon>
+	<Projectile
+		Name="MagicShieldAttack"
+		InheritFrom="MagicShield"
+		DamageRadius="150"
+		>
+	</Projectile>
+
+    <Weapon
+		Name="ShieldBarrier"
+		InheritFrom="MagicShieldAttack"
+		Projectile="null"
+		ClearEffects="true"
+		Cooldown="0.75"
+		>
+		<Effect Name="MagicShieldWeaponReflection" Type="DEFLECT" Duration="1.0" Modifier="1.0" Active="true"/>
+		<Effect Name="MagicShieldWeaponInvincible" Type="INVULNERABLE" Duration="1.0" Modifier="1.0" FrontFx="Invincibubble" BackFx="RadialNovaRepulsion" Active="true" />
+		<Effect Name="MagicShieldWeaponReflect" Type="PROJECTILE_DEFENSE" Duration="1.0" Range="200" Deflect="true" Active="true" />
+	</Weapon>
+
+	<Weapon
+		Name="MagicShieldRetaliate"
+		InheritFrom="MagicShieldAttack"
+		Projectile="MagicShieldRetaliate"
+		ClearEffects="true"
+		Cooldown="0.75"
+		>
+		<Effect Name="MagicShieldRetaliateReflection" Type="DEFLECT" Duration="0.35" Modifier="1.0" Active="true"/>
+		<Effect Name="MagicShieldRetaliateInvincible" Type="INVULNERABLE" Duration="0.35" Modifier="1.0" FrontFx="AthenaInvincibleFront" BackFx="AthenaInvincibleBack" Active="true" />
+		<Effect Name="MagicShieldRetaliateReflect" Type="PROJECTILE_DEFENSE" Duration="0.35" Range="200" Deflect="true" Active="true" />
+	</Weapon>
+	<Projectile
+		Name="MagicShieldRetaliate"
+		Fuse="0.00"
+		DamageRadius="225"
+		DamageLow="30"
+		DamageHigh="30"
+        UseVulnerability="false"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="LastStandShield"
+		InheritFrom="MagicShield"
+		Projectile="LastStandShield"
+		ClearEffects="true">
+		<Effect Name="MagicShieldLastStandReflection" Type="DEFLECT" Duration="7" Modifier="1.0" Active="true" FrontFx="null"/>
+		<Effect Name="MagicShieldLastStand" Type="DAMAGE_TAKEN" Duration="7" Modifier="0.01" FrontFx="AthenaProtectionFront" BackFx="AthenaProtectionBack" Active="true"/>
+		<Effect Name="MagicShieldLastStandInvincible" Type="INVULNERABLE" Duration="7" Modifier="1.0" FrontFx="AthenaInvincibleFront" BackFx="AthenaInvincibleBack" Active="true" />
+		<Effect Name="AthenaShieldBlast" Type="WEAPON_FIRE" Duration="7" Active="true" FrontFx="StatusIconInvincible" FlashFrontFxWhenExpiring="true"/>
+	</Weapon>
+	<Projectile
+		Name="LastStandShield"
+		InheritFrom="MagicShield"
+		>
+	</Projectile>
+
+	<Weapon
+		Name="LastStandMetaUpgradeShield"
+		InheritFrom="MagicShield"
+		Projectile="LastStandMetaUpgradeShield"
+		ClearEffects="true">
+		<Effect Name="MagicShield" Type="DAMAGE_TAKEN" Duration="1.5" Modifier="0.01" FrontFx="null" BackFx="null" Active="true"/>
+		<Effect Name="MagicShieldInvincible" Type="INVULNERABLE" Duration="1.5" Modifier="1.0" Active="true" />
+	</Weapon>
+	<Projectile
+		Name="LastStandMetaUpgradeShield"
+		InheritFrom="MagicShield"
+		>
+	</Projectile>
+
+
+	<Weapon
+		Name="LastStandReincarnateShield"
+		InheritFrom="MagicShield"
+		Projectile="LastStandReincarnateShield"
+		ClearEffects="true">
+		<Effect Name="MagicShield" Type="DAMAGE_TAKEN" Duration="2" Modifier="0.01" FrontFx="AthenaProtectionFront" BackFx="AthenaProtectionBack" Active="true"/>
+		<Effect Name="MagicShieldInvincible" Type="INVULNERABLE" Duration="2" Modifier="1.0" Active="true" />
+	</Weapon>
+	<Projectile
+		Name="LastStandReincarnateShield"
+		InheritFrom="MagicShield"
+		>
+	</Projectile>
+
+	<Weapon
+		Name="AthenaShoutWeapon"
+		InheritFrom="MagicShield"
+		Projectile="MagicShieldDash"
+		ClearEffects="true">
+		<Effect Name="MagicShieldShoutReflection" Type="DEFLECT" Duration="7" Modifier="1.0" Active="true" FrontFx="null"/>
+		<Effect Name="MagicShieldShout" Type="DAMAGE_TAKEN" Duration="7" Modifier="0.01" FrontFx="AthenaProtectionFront" BackFx="AthenaProtectionBack" Active="true"/>
+		<Effect Name="MagicShieldShoutInvincible" Type="INVULNERABLE" Duration="7" Modifier="1.0" FrontFx="AthenaInvincibleFront" BackFx="AthenaInvincibleBack" Active="true" />
+        <Effect Name="AthenaShieldBlast" Type="WEAPON_FIRE" Duration="7" Active="true" FrontFx="StatusIconInvincible" FlashFrontFxWhenExpiring="true"/>
+	</Weapon>
+	<Projectile
+		Name="AthenaShoutWeapon"
+		InheritFrom="MagicShield"
+		DetonateGraphic="AthenaDashPuff"
+		>
+	</Projectile>
+
+	<Weapon
+		Name="AthenaShieldBlast"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Icon="null"
+		Cooldown="0.4"
+		Projectile="AthenaShieldBlast"
+		>
+	</Weapon>
+	<Projectile
+		Name="AthenaShieldBlast"
+		InheritFrom="1_BaseMagicProjectile"
+		DetonateGraphic="null"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		Fuse="0.01"
+		Range="50"
+		DamageRadius="300"
+		DamageLow="100"
+		DamageHigh="100"
+		ImpactVelocity="0"
+		ImpactVelocityCap="0"
+		ImpactVelocityFalloff="0.1"
+		ImpactUpwardVelocity="3500"
+		DetonateSound="/Leftovers/World Sounds/BigSplash"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+		<Effect Name="AthenaBlastStun" Type="SPEED" Duration="1.0" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="StunnedFrontAthena" BackFx="StunnedBackAthena"/>
+		<Effect Name="AthenaBlastDisarm" Type="DISARM" Duration="1.0" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="StatusIconStunned" FlashFrontFxWhenExpiring="true"/>
+	</Projectile>
+
+	<Weapon
+		Name="AthenaShieldAuraBlast"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Projectile="AthenaShieldAuraBlast"
+		FullyAutomatic="true"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		Cooldown="999.0"
+		>
+		<Effect Name="MagicShieldInvincible" Duration="7" FrontFx="AthenaInvincibleFront" BackFx="AthenaInvincibleBack" />
+	</Weapon>
+	<Projectile
+		Name="AthenaShieldAuraBlast"
+		InheritFrom="1_BaseMagicProjectile"
+		DetonateGraphic="null"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="false"
+		Fuse="0.01"
+		Range="50"
+		DamageRadius="150"
+		DamageRadiusScaleX="1.1"
+		DamageRadiusScaleY="0.5"
+		DamageLow="10"
+		DamageHigh="10"
+		ImpactVelocity="1000"
+		ImpactVelocityCap="1000"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="-100"
+
+			Grip="999999">
+			>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="MagicShieldBlast"
+		InheritFrom="1_BaseMagicWeapon"
+		Type="GUN"
+		Icon="null"
+		Cooldown="0.4"
+		Projectile="MagicShieldBlast"
+		>
+	</Weapon>
+	<Projectile
+		Name="MagicShieldBlast"
+		InheritFrom="1_BaseMagicProjectile"
+		DetonateGraphic="null"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		Fuse="0.01"
+		Range="50"
+		DamageRadius="300"
+		DamageLow="10"
+		DamageHigh="10"
+		ImpactVelocity="0"
+		ImpactVelocityCap="0"
+		ImpactVelocityFalloff="0.1"
+		ImpactUpwardVelocity="0"
+		ImpactSound="/SFX/MetalStoneClangSHIELD"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+	</Projectile>
+</Weapons>

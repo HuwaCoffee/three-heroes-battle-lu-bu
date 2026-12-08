@@ -1,0 +1,72 @@
+Metascene,ID,Context,Sentiment/Notes,Line,Notes by GK,Notes by AR,Notes by DK
+Amir,Metascene_0002,Metascene 1,"Sentiment is sincere, reverent... deliberate, but with an edge of urgency and tension. A man unaccustomed to pleading for anything not having to ask for help.
+
+Context notes: The Mythmaker, a humble and pious man, is importing 'you' -- or rather, the gods themselves. We will eventually discover he is at the bedside of a son who has taken ill. Between telling his son his favorite legends of the hero Theseus, he implores the gods to guide his child back to the light, as they did with Theseus before.
+
+Through these interactions it should become clear that the Mythmaker is talking to (one of) the gods -- but, the fourth-wall-breaking manner in which he does so heavily implies that the player _is_ that god, thus guiding Theseus. But, which one...?",Listen to me... listen to me... listen to me.,"These scenes can occur in the space between the Olympos area and the start of a new run. They would be preceded by lines like 'And, thus did they renew with him their contract' and would be followed by lines like 'For, fickle though the favor of the gods may be, it always shined upon great-hearted Theseus.'",,
+Amir,Metascene_0003,,,"I trust that you can hear me, where you are.",,,
+Amir,Metascene_0004,,,"You, who kept great Theseus enthralled.",,,
+Amir,Metascene_0005,,"Don't worry, I'll keep doing my job just as you've come to expect of me.'","I shall keep singing of his deeds, that he may live forever.",,,
+Amir,Metascene_0006,,"On the surface seems to be alluding to his own age or condition, but really it's his son he fears for.","Yet, my time, I fear, grows perilously short.",,,
+Amir,Metascene_0007,,,"I shall keep singing of his deeds, but...",,,
+Amir,Metascene_0008,,Someone who never asks for help having to ask for help; very serious but also ashamed.,There is something that I soon must ask of you.,,,
+Amir,Metascene_0009,Metascene 2,Contemplative; making peace; giving his strength and essence to the listener (the gods),...We all must die someday.,Speaking broadly to the theme of the story and experience; connecting it to the Mythmaker's personal story.,,
+Amir,Metascene_0010,,,"All of us; young and old; the greatest, and the least worthy of breath.",,,
+Amir,Metascene_0011,,Shaking his head; speaking generally about the gods even though he's speaking to them.,"All of us... save for the immortal, deathless gods themselves.",,,
+Amir,Metascene_0012,,"Turning to 'you', one of the gods; perhaps Hades in particular.",How much we long to be like you.,"It's explicitly revealed here that the 'you' the Mythmaker is speaking to is a god, or the gods in general; the player's role is that of the gods.",,
+Amir,Metascene_0013,,,"But, shrewd and godlike Theseus... he more than longed. He figured out a way.",,,
+Amir,Metascene_0014,,"Bargaining, pleading.","He served you well, is that not so? He followed well your will, is that not so?",,,
+Amir,Metascene_0015,Metascene 3,"Growing defiant. His son has not even had a chance to live. He knows his son will please the gods, if only he could live.",We cannot all be peers of the immortals. You seldom dole your favor.,"It's explicitly revealed here that the 'you' the Mythmaker is speaking to is a god, or the gods in general; the player's role is that of the gods.",,
+Amir,Metascene_0016,,,"And yet, to some among us, such as Theseus, you offer up a choice.",,,
+Amir,Metascene_0017,,,"To live and die with courage, that our names and deeds may live forever on;",,,
+Amir,Metascene_0018,,,"or else to grasp at simple pleasures or comforts, eluding year by year or day by day our deaths;",,,
+Amir,Metascene_0019,,,until unending darkness clouds our eyes.,,,
+Amir,Metascene_0020,,,"You offer us that choice, you gods above; yet favor only those who take the braver path.",,,
+Amir,Metascene_0021,,"Letting it all out. Severe. ""Don't kill my kid.""","And so, now, I implore you: Do not deny that choice to me.","We know he wants something; here for the first time he voices a specific request, that this choice of 'live in glory or comfort' not be denied him; although, he is asking on behalf of his son.",,
+Amir,Metascene_0022,,Beginning to feel a sense of relief; he finally asked.,"Please, listen to my prayer, and my song.",,,
+Amir,MetasceneV01,,,"Listen to me... listen to me... listen to me.
+I trust that you can hear me, where you are.
+You, who kept great Theseus enthralled.
+I shall keep singing of his deeds, that he may live forever.
+Yet, my time, I fear, grows perilously short.
+I shall keep singing of his deeds, but...
+There is something that I soon must ask of you.",,,
+Greg,MetasceneV02,,,"...We all must die someday.
+All of us; young and old; the greatest, and the least worthy of breath.
+All of us... save for the immortal, deathless gods themselves.
+How much we long to be like you.
+But, shrewd and godlike Theseus... he more than longed. He figured out a way.
+He served you well, is that not so? He followed well your will, is that not so?",,,
+Greg,MetasceneV03,,,"We cannot all be peers of the immortals. You seldom dole your favor.
+And yet, to some among us, such as Theseus, you offer up a choice.
+To live and die with courage, that our names and deeds may live forever on;
+or else to grasp at simple pleasures or comforts, eluding year by year or day by day our deaths;
+until unending darkness clouds our eyes.
+You offer us that choice, you gods above; yet favor only those who take the braver path.
+And so, now, I implore you: Do not deny that choice to me.
+Please, listen to my prayer, and my song.",,,
+Greg,Metascene_0026,,,,,,
+Greg,Metascene_0027,,,,,,
+Greg,Metascene_0028,,// IGNORE BELOW THIS LINE //,,,,
+Greg,Metascene_0029,Metascene 4,"Similar context as above; accepting, then more tantalizing; maybe death is not really the end.",Not all of us are born of godlike stock.,below this line is old / can be ignored; I don't think we need more than 3 of these for now to prove whether the technique is fruitful and I don't want to over-write this content prematurely before we have more game and more story.,,
+Greg,Metascene_0030,,,"The Fates have many threads to spin, you see.",,,
+Greg,Metascene_0031,,,We cannot all be peers of the immortals.,,,
+Greg,Metascene_0032,,,"And they, so often, cannot hear our prayers.",,,
+Greg,Metascene_0033,,,"Yet, we are not so different from the gods.",,,
+Greg,Metascene_0034,,,We cannot gorge as they can on the infinite...,,,
+Greg,Metascene_0035,,,"But, ere death's darkness finally takes hold... we can have a taste of it.",,,
+Greg,Metascene_0036,,,,,,
+Greg,Metascene_0037,,,,,,
+Greg,Metascene_0038,,,,,,
+Greg,Metascene_0039,Metascene 2,"Bargaining; after the first scene, he has your attention now.",Are you listening?,,,
+Greg,Metascene_0040,,,I have always praised you.,,,
+Greg,Metascene_0041,,,And you have blessed me with my many years.,,,
+Greg,Metascene_0042,,,I have never asked for more.,,,
+Greg,Metascene_0043,,,"Now, however, I have need of you.",,,
+Greg,Metascene_0044,,,I can no longer raise my voice to honor you.,,,
+Greg,Metascene_0045,,,I no longer have sweet wine to pour for you.,,,
+Greg,Metascene_0046,,,But I would beg of you to hear me out.,,,
+Greg,Metascene_0047,,,,,,
+Greg,Metascene_0048,,,,,,
+Greg,Metascene_0049,,,,,,
+Greg,Metascene_0050,,,,,,
