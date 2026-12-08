@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c570e729fe585fc6a0775f2cbbc9a519, type: 3}
+  m_Name: ExpeditionActorArt
+  m_EditorClassIdentifier: Game.Runtime::NightTrial.World3D.NightActorSpriteLibrary
+  animationLayout: {fileID: 4900000, guid: e3e4f644f1885c0c8a5d35309b8dd402, type: 3}
+  textures:
+  - {fileID: 2800000, guid: c3d4165f7e285bedaacec9053ec5f82a, type: 3}
+  - {fileID: 2800000, guid: 764d404c866b5ca7bbb27680ed180e6c, type: 3}
+  - {fileID: 2800000, guid: 5df488e006295c00ab030cf8db1ad54c, type: 3}
+  - {fileID: 2800000, guid: a48aeea7e9475e68ba2b98657ec7e80f, type: 3}
+  - {fileID: 2800000, guid: 8c58e28bcd035f3cbabef46a0c140d44, type: 3}
+  - {fileID: 2800000, guid: 77d43a1d946c57b094065edd65942f4e, type: 3}
+  - {fileID: 2800000, guid: 0c2d16f86306586e83b2268ee671c80c, type: 3}
+  - {fileID: 2800000, guid: 246685d28fbe524ca96d8b610648045a, type: 3}
+  - {fileID: 2800000, guid: 72d2f2a4a76652ef8cf2f760cc0369bb, type: 3}
+  - {fileID: 2800000, guid: 8600bcccaf7a55b0b2bf40b4e5fe503c, type: 3}
+  - {fileID: 2800000, guid: 236f59eb1c4856728a4c70e5445b7b1c, type: 3}
+  - {fileID: 2800000, guid: b0f630fbc3ee52a0b15f74ca4d167d07, type: 3}
+  - {fileID: 2800000, guid: 36854363c68b5dde8f219c0aa780b3df, type: 3}
+  - {fileID: 2800000, guid: 36caf090d894557a8dda88e7729f0e73, type: 3}
+  - {fileID: 2800000, guid: 6b2250ad6ee656f981cffd5b36ba218c, type: 3}
+  - {fileID: 2800000, guid: 5d2a6893a7d0507b948a26e31394b00b, type: 3}
+  - {fileID: 2800000, guid: 00ea4558984058d5a2f47d7790ab308c, type: 3}
+  - {fileID: 2800000, guid: 28a30ef2f5fb52a786ead833aadce1ef, type: 3}
+  - {fileID: 2800000, guid: efe9d831c29e51d0a9a0f19fec376338, type: 3}
+  - {fileID: 2800000, guid: 2366e68488a75965a9284582a01aa013, type: 3}
+  - {fileID: 2800000, guid: a2c84819188e563981607b11b9288eb7, type: 3}
+  - {fileID: 2800000, guid: e8230e4c155353f09aea2d5b6c7824f7, type: 3}
+  - {fileID: 2800000, guid: 57ac6117f19454ccaf719c3ce87eb247, type: 3}
+  - {fileID: 2800000, guid: d02bc42634a556a79c1f53928892a85a, type: 3}
+  - {fileID: 2800000, guid: 6bc3987451665aedb34c0bc78306a2ee, type: 3}
+  - {fileID: 2800000, guid: e4b88c4a0de053a09396eead8cdf20e8, type: 3}
+  - {fileID: 2800000, guid: 0156779acedf5336b2e5c3d0a944b808, type: 3}
+  - {fileID: 2800000, guid: fb05de42078b5ee69b1311e9d4fdec5b, type: 3}
+  - {fileID: 2800000, guid: fbf5a40b8d3d5d99a7ffd4542298eab8, type: 3}
+  - {fileID: 2800000, guid: b39a56fed52e5c07a7f6eb5617938b65, type: 3}
+  - {fileID: 2800000, guid: ac85fffe9e465333ba92609e36fe3a2b, type: 3}
+  - {fileID: 2800000, guid: af91c3ec20d05bae80550e6ac71a38e7, type: 3}
+  - {fileID: 2800000, guid: def0c219caf3530e9a4e92adb720c20a, type: 3}
+  - {fileID: 2800000, guid: 48c1aa39ba3955e3b11afd785f47cc66, type: 3}
+  - {fileID: 2800000, guid: 96691577488a555a982353826fed984c, type: 3}
+  - {fileID: 2800000, guid: 7f98d3837ba95700b390324ca46408e6, type: 3}
+  - {fileID: 2800000, guid: b9dda926d5c559fab39f5cfa137cb0e9, type: 3}
+  - {fileID: 2800000, guid: 3ad8fb94989b59ef99814e738944ce9f, type: 3}
+  - {fileID: 2800000, guid: 27b5ed42e1575e8794b4834471446e5a, type: 3}
+  - {fileID: 2800000, guid: f4f70a40ad545473b19055cd2f07a618, type: 3}
+  - {fileID: 2800000, guid: 4f10991e35735cd69afc3d1535b8430e, type: 3}
+  - {fileID: 2800000, guid: efe3444d6998534e915f5419b9202c16, type: 3}
+  - {fileID: 2800000, guid: 197c283ee094546cad8338d1511f4c1c, type: 3}
+  - {fileID: 2800000, guid: 063690c7281258a0ad86f888ccb1ca13, type: 3}

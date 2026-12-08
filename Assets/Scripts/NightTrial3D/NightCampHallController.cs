@@ -13,6 +13,10 @@ namespace NightTrial.World3D
         [SerializeField] private StyleSheet uiTheme;
         [SerializeField] private Font font;
         [SerializeField] private Material stoneMaterial;
+        [SerializeField] private NightActorSpriteLibrary actorArt;
+        [SerializeField] private Material actorPaper;
+
+        private const string ArtExpeditionScene = "NightTrial3DArtPreview";
 
         private enum Station { None, Targets, Relics, Heroes }
         private static readonly Vector3[] Stations = { new(0, 0, 3), new(-4.8f, 0, 1.15f), new(4.65f, 0, 1.4f) };
@@ -25,6 +29,9 @@ namespace NightTrial.World3D
         private Camera _camera;
         private Font _systemFont;
         private Transform _avatar;
+        private GameObject _avatarModel;
+        private SpriteRenderer _avatarSprite;
+        private double _avatarFacing = Math.PI / 4;
         private NightHallProfile _profile;
         private Station _open, _near;
         private bool _departing;
@@ -39,6 +46,7 @@ namespace NightTrial.World3D
             }
             _profile = NightHallProfile.Load();
             BuildRoom();
+            DrawAvatar(false);
             BuildInterface();
             UpdatePrompt();
         }
@@ -47,6 +55,7 @@ namespace NightTrial.World3D
         {
             if (_departing || _root == null)
                 return;
+            bool moving = false;
             var keyboard = Keyboard.current;
             if (keyboard != null)
             {
@@ -55,7 +64,7 @@ namespace NightTrial.World3D
                     float dx = (keyboard.dKey.isPressed ? 1 : 0) - (keyboard.aKey.isPressed ? 1 : 0);
                     float dz = (keyboard.wKey.isPressed ? 1 : 0) - (keyboard.sKey.isPressed ? 1 : 0);
                     var delta = Vector3.ClampMagnitude(new Vector3(dx, 0, dz), 1) * (4.9f * Time.unscaledDeltaTime);
-                    Walk(delta);
+                    moving = Walk(delta);
                     UpdatePrompt();
                     if (keyboard.fKey.wasPressedThisFrame && _near != Station.None)
                         Open(_near);
@@ -63,19 +72,39 @@ namespace NightTrial.World3D
                 else if (keyboard.escapeKey.wasPressedThisFrame)
                     Open(Station.None);
             }
+            DrawAvatar(moving);
             PositionLabels();
         }
 
-        private void Walk(Vector3 delta)
+        private bool Walk(Vector3 delta)
         {
-            var start = _avatar.position;
+            var previous = _avatar.position;
+            var start = previous;
             var next = start + new Vector3(delta.x, 0, 0);
             if (CanStand(next))
                 start = next;
             next = start + new Vector3(0, 0, delta.z);
             _avatar.position = CanStand(next) ? next : start;
             if (delta.sqrMagnitude > .0001f)
+            {
                 _avatar.rotation = Quaternion.LookRotation(delta);
+                _avatarFacing = Math.Atan2(-delta.z, delta.x);
+            }
+            return (_avatar.position - previous).sqrMagnitude > .000001f;
+        }
+
+        private void DrawAvatar(bool moving)
+        {
+            if (!_avatarSprite)
+                return;
+            var sprite = NightHeroSprites.Sample(actorArt, (NightRole)_profile.role, moving, _avatarFacing, Time.unscaledTime);
+            _avatarSprite.enabled = sprite != null;
+            _avatarModel.SetActive(!sprite);
+            if (!sprite)
+                return;
+            _avatarSprite.sprite = sprite;
+            _avatarSprite.transform.SetPositionAndRotation(_avatar.position,
+                NightBillboard.FacingCamera(_camera, _avatar.position, yawOnly: false));
         }
 
         private static bool CanStand(Vector3 point)
@@ -188,7 +217,9 @@ namespace NightTrial.World3D
                     AddLabel(_menu, $"当前目标  {NightHallProfile.TargetName(chosenTarget)}", 14, "hall-context");
                     AddButton("选择暮潮守阙", () => SetTarget(NightTarget.TideWarden), chosenTarget == NightTarget.TideWarden);
                     AddButton("选择铁门掌闸人", () => SetTarget(NightTarget.IronGatekeeper), chosenTarget == NightTarget.IronGatekeeper);
-                    AddButton("开始出征", Launch).AddToClassList("launch");
+                    AddButton("开始出征", () => Launch(NightHallLaunch.ExpeditionScene)).AddToClassList("launch");
+                    if (actorArt && Application.CanStreamedLevelBeLoaded(ArtExpeditionScene))
+                        AddButton("素材预览出征", () => Launch(ArtExpeditionScene));
                     break;
                 case Station.Relics:
                     AddLabel(_menu, $"{NightRoster.Name((NightRole)_profile.role)} · 可佩戴一件 · 持有 {_profile.marks:N0} 印记", 14, "hall-context");
@@ -238,17 +269,18 @@ namespace NightTrial.World3D
         {
             _profile.role = (int)role;
             _profile.Save();
+            DrawAvatar(false);
             RefreshSummary();
             Open(Station.Heroes);
         }
 
-        private void Launch()
+        private void Launch(string sceneName)
         {
             if (_departing)
                 return;
             _departing = true;
             NightHallLaunch.Pending = new NightHallLaunch(_profile);
-            SceneManager.LoadScene(NightHallLaunch.ExpeditionScene);
+            SceneManager.LoadScene(sceneName);
         }
 
         private Button AddButton(string text, Action action, bool selected = false)
@@ -326,9 +358,17 @@ namespace NightTrial.World3D
             _avatar = new GameObject("巡灯人").transform;
             _avatar.SetParent(transform, false);
             _avatar.position = new Vector3(0, 0, -3.6f);
-            Box("披风", new Vector3(0, .59f, 0), new Vector3(.50f, .95f, .32f), cloak, _avatar);
-            Box("头盔", new Vector3(0, 1.15f, .02f), new Vector3(.31f, .30f, .29f), bronze, _avatar);
-            Box("手灯", new Vector3(.36f, .48f, .12f), new Vector3(.15f, .26f, .15f), paper, _avatar);
+            _avatarModel = new GameObject("巡灯人模型");
+            _avatarModel.transform.SetParent(_avatar, false);
+            Box("披风", new Vector3(0, .59f, 0), new Vector3(.50f, .95f, .32f), cloak, _avatarModel.transform);
+            Box("头盔", new Vector3(0, 1.15f, .02f), new Vector3(.31f, .30f, .29f), bronze, _avatarModel.transform);
+            Box("手灯", new Vector3(.36f, .48f, .12f), new Vector3(.15f, .26f, .15f), paper, _avatarModel.transform);
+            if (actorArt && actorPaper)
+            {
+                _avatarSprite = new GameObject("英雄素材").AddComponent<SpriteRenderer>();
+                _avatarSprite.transform.SetParent(transform, false);
+                _avatarSprite.sharedMaterial = actorPaper;
+            }
         }
 
         private Material ColorMaterial(float r, float g, float b)

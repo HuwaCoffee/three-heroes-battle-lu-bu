@@ -9,6 +9,58 @@ using UnityEngine.UIElements;
 
 public class NightResourceSceneSmoke
 {
+    [UnityTest]
+    public IEnumerator HallShowsHeroArtAndCanOpenTheSeparateExpeditionPreview()
+    {
+        const string saveKey = "NightTrial.PilgrimHall.v1";
+        bool hadSave = PlayerPrefs.HasKey(saveKey);
+        string saved = PlayerPrefs.GetString(saveKey);
+        PlayerPrefs.DeleteKey(saveKey);
+        try
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/NightCampHall.unity");
+            yield return new EnterPlayMode();
+            yield return null;
+            var hall = Object.FindFirstObjectByType<NightCampHallController>();
+            var root = Object.FindFirstObjectByType<UIDocument>().rootVisualElement;
+            var avatar = GameObject.Find("英雄素材").GetComponent<SpriteRenderer>();
+            OpenHallStation(hall, "Heroes");
+            foreach (var (label, clip) in new[] { ("猎人", "hunter-idle"), ("盗贼", "rogue-idle"), ("骑士", "knight-idle") })
+            {
+                yield return null;
+                ClickButton(root.Query<Button>().ToList().Find(button => button.text.StartsWith(label)));
+                Assert.That(avatar.enabled, Is.True);
+                Assert.That(avatar.sprite.name, Is.EqualTo(clip));
+            }
+
+            OpenHallStation(hall, "Targets");
+            yield return null;
+            ClickButton(root.Query<Button>().ToList().Find(button => button.text == "素材预览出征"));
+            yield return null;
+            yield return null;
+            Assert.That(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name, Is.EqualTo("NightTrial3DArtPreview"));
+            var player = Object.FindFirstObjectByType<NightPlayerController>();
+            Assert.That(player.GetComponentInChildren<SpriteRenderer>().sprite.name, Is.EqualTo("knight-idle"));
+
+            var trial = GameArchitecture.Interface.GetSystem<NightTrialSystem>();
+            var expedition = trial.State.Expedition;
+            typeof(NightExpedition).GetProperty(nameof(NightExpedition.Stage)).SetValue(expedition, NightExpeditionStage.FinalGate);
+            typeof(NightActor).GetProperty(nameof(NightActor.Position)).SetValue(trial.State.Player, expedition.Gate);
+            trial.Interact();
+            yield return null;
+            var boss = Object.FindFirstObjectByType<NightEnemyController>();
+            Assert.That(boss.GetComponentInChildren<SpriteRenderer>().sprite.name, Does.StartWith("hydra-"));
+            yield return new ExitPlayMode();
+        }
+        finally
+        {
+            if (hadSave)
+                PlayerPrefs.SetString(saveKey, saved);
+            else
+                PlayerPrefs.DeleteKey(saveKey);
+            PlayerPrefs.Save();
+        }
+    }
 
     [UnityTest]
     public IEnumerator HallCanChooseAHeroEquipARelicSetATargetAndReturnFromSettlement()

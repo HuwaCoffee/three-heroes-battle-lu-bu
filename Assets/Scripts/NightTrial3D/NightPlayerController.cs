@@ -14,6 +14,7 @@ namespace NightTrial.World3D
 
         private readonly NightPilgrimMotion _motion = new();
         private NightPilgrimModel _model;
+        private MaterialPropertyBlock _spriteProperties;
 
         public IArchitecture GetArchitecture() => GameArchitecture.Interface;
         internal bool IsReady => terrain && visualRenderer && pilgrimSurface && shadowTransform;
@@ -45,7 +46,8 @@ namespace NightTrial.World3D
             return true;
         }
 
-        internal void Sync(NightRun run, NightTrialSettings settings, NightTerrainArenaSpace arena, float clock)
+        internal void Sync(NightRun run, NightTrialSettings settings, NightTerrainArenaSpace arena, float clock,
+            NightActorSpriteLibrary actorArt)
         {
             if (_model == null || _model.Role != run.Role)
             {
@@ -79,9 +81,27 @@ namespace NightTrial.World3D
                 strum = Mathf.Sin(time * speed) * .044f;
             }
             bool vanished = player.ActionKind == NightActionKind.RogueShadow && player.ActionFrame is >= 3 and < 9;
-            _model.SetVisible(!vanished);
-            if (shadowTransform.gameObject.activeSelf == vanished)
-                shadowTransform.gameObject.SetActive(!vanished);
+            Sprite sprite = null;
+            if (actorArt && player.Hp > 0 && (title || weapon.Kind == NightRoster.StartingWeapon(run.Role)))
+            {
+                float elapsed = title ? clock : run.Frame / (float)NightGeometry.StepsPerSecond;
+                float progress = player.ActionFrame / (float)Mathf.Max(1, player.Action.Duration - 1);
+                sprite = NightHeroSprites.Sample(actorArt, run.Role, player.Moving, angle, elapsed, player.ActionKind, progress);
+            }
+            bool showModel = !vanished && !sprite;
+            _model.SetVisible(showModel);
+            if (shadowTransform.gameObject.activeSelf != showModel)
+                shadowTransform.gameObject.SetActive(showModel);
+            if (actorArt)
+            {
+                visualRenderer.enabled = !vanished && sprite;
+                if (sprite)
+                {
+                    visualRenderer.sprite = sprite;
+                    visualRenderer.transform.localScale = Vector3.one;
+                    NightGroundVisuals.Flash(visualRenderer, ref _spriteProperties, player.Flash / 11f);
+                }
+            }
             _model.Apply(pose, facing, player.Flash / 11f, player.Hp <= 0, weapon, run.Offhand, strum, concert);
         }
 
