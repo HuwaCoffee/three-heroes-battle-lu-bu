@@ -1,0 +1,670 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Obstacles>
+
+	<Obstacle
+		 Name="RiverWater"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="RiverWater"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="GroundFog"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="GroundFog"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="GroundFogIso"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="GroundFogIso"
+			 EditorOutlineDrawBounds="true"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="ArchCrumble"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="ArchCrumble"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="GhostParticles"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="GhostParticles"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="TorchFlame"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="TorchFlame"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="SmokeRising"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="SmokeRising"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="GlowPulseASlow"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="GlowPulseASlow"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="GlowPulseAMedium"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="GlowPulseAMedium"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="GlowPulseAFast"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="GlowPulseAFast"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="GlowPulseBSlow"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="GlowPulseBSlow"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="GlowPulseBMedium"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="GlowPulseBMedium"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="GlowPulseBFast"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="GlowPulseBFast"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="GlowPulseCSlow"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="GlowPulseCSlow"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="GlowPulseCMedium"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="GlowPulseCMedium"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="GlowPulseCFast"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="GlowPulseCFast"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="GlowPulseAFlicker"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="GlowPulseAFlicker"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="GlowPulseBFlicker"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="GlowPulseBFlicker"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="GlowPulseCFlicker"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="GlowPulseCFlicker"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="DustSpawner"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="DustSpawner"
+			 Invisible="true"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="CandleFlame"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="CandleFlame"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="CandleWisp"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="CandleWisp"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="SoulFlowA"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="SoulFlowA"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="SoulFlowB"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="SoulFlowB"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="SmokeRisingHardBright"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="SmokeRisingHardBright"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="SmokeRisingHardDark"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="SmokeRisingHardDark"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="FireSmoke"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="FireSmoke"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusBatCluster"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Invisible="true"
+			 Graphic="BatCluster"
+			 />
+	</Obstacle>
+
+    <Obstacle
+		 Name="SingleBat"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+        <Thing
+			 Graphic="SingleBat"
+			 />
+    </Obstacle>
+
+	<Obstacle
+		 Name="TartarusEmbers"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="TartarusEmberSpawner"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusRiverA"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="TartarusRiverA"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusRiverB"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="TartarusRiverB"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusRiverC"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="TartarusRiverC"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusRiverD"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="TartarusRiverD"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusRockRipple"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="TartarusRockRipple"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusFireGlow"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="TartarusFireGlow"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusFlame"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="TartarusFlame"
+			>
+			<Offset X="0" Y="-89" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HeatWave"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="DisplaceHeatWaves"
+			 EditorOutlineDrawBounds="true"
+			>
+			<Offset X="0" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="Kira"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Kira"
+			>
+			<Offset X="0" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="CameraSparkles"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="CameraSparkles"
+			>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="FullscreenAlertDisplace"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="FullscreenAlertDisplace"
+			>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="FullscreenAlertColor"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="FullscreenAlertColor"
+			>
+		</Thing>
+	</Obstacle>
+
+
+
+	<Obstacle
+		 Name="AsphodelLavaBubble"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="LavaBubble"
+			>
+			<Offset X="0" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelLavaFallA"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="LavaFallA"
+			>
+			<Offset X="0" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelLavaFallB"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="LavaFallB"
+			>
+			<Offset X="0" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelLavaFallC"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="LavaFallC"
+			>
+			<Offset X="0" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelLavaMoundA"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="LavaMoundA"
+			>
+			<Offset X="0" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelLavaMoundB"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="LavaMoundB"
+			>
+			<Offset X="0" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelLavaRippleA"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="LavaRippleA"
+			>
+			<Offset X="0" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelLavaLavaRippleB"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="LavaRippleB"
+			>
+			<Offset X="0" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelLavaRippleHydra"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="LavaRippleHydra"
+			 Scale="3.0"
+			>
+			<Offset X="0" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelLavaFire"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="LavaFire"
+			>
+			<Offset X="0" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelLavaSmoke"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="LavaSmoke"
+			>
+			<Offset X="0" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelEmbers"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="AsphodelEmberSpawner"
+			>
+			<Offset X="0" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelLavaHeatWaves"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="LavaHeatWaves"
+			 EditorOutlineDrawBounds="true"
+			>
+			<Offset X="0" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelLavaWave"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="LavaWaveA"
+			>
+			<Offset X="0" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelLavaWaveB"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="LavaWaveB"
+			>
+			<Offset X="0" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelLavaWaveC"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="LavaWaveC"
+			>
+			<Offset X="0" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelLavaWaveD"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="LavaWaveD"
+			>
+			<Offset X="0" Y="0" />
+		</Thing>
+	</Obstacle>
+
+
+
+	<Obstacle
+		 Name="AsphodelLavaEmbers"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="LavaEmbers"
+			>
+			<Offset X="0" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="GenericSparkles"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="GenericSparkleEmitter"
+			>
+			<Offset X="0" Y="0" />
+		</Thing>
+	</Obstacle>
+</Obstacles>

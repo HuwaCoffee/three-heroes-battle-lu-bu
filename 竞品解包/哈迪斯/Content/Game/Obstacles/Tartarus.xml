@@ -1,0 +1,3995 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Obstacles>
+	<Obstacle
+		 Name="TartarusCapital01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Capital_01"
+			 ClearPoints="true">
+			<OccluderPoint X="-259" Y="-42" />
+			<OccluderPoint X="-271" Y="21" />
+			<OccluderPoint X="-218" Y="92" />
+			<OccluderPoint X="-125" Y="124" />
+			<OccluderPoint X="-32" Y="129" />
+			<OccluderPoint X="67" Y="91" />
+			<OccluderPoint X="106" Y="38" />
+			<OccluderPoint X="-49" Y="-38" />
+			<Offset X="0" Y="-241" />
+			<Point X="-588" Y="-93" />
+			<Point X="-18" Y="190" />
+			<Point X="588" Y="-134" />
+			<Point X="0" Y="-422" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusBarrel01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Barrel_01"
+			 ClearPoints="true" Tallness="1446"
+			>
+			<Offset X="0" Y="-692" />
+			<Point X="-521" Y="-54" />
+			<Point X="-377" Y="69" />
+			<Point X="109" Y="115" />
+			<Point X="464" Y="23" />
+			<Point X="144" Y="-230" />
+			<Point X="-173" Y="-250" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusCapital02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Capital_02"
+			 ClearPoints="true" Tallness="2074"
+			>
+			<OccluderPoint X="-259" Y="-42" />
+			<OccluderPoint X="-271" Y="21" />
+			<OccluderPoint X="-218" Y="92" />
+			<OccluderPoint X="-125" Y="124" />
+			<OccluderPoint X="-32" Y="129" />
+			<OccluderPoint X="67" Y="91" />
+			<OccluderPoint X="106" Y="38" />
+			<OccluderPoint X="-49" Y="-38" />
+			<Offset X="0" Y="-1184" />
+			<Point X="-888" Y="-155" />
+			<Point X="-501" Y="200" />
+			<Point X="95" Y="270" />
+			<Point X="581" Y="180" />
+			<Point X="888" Y="-50" />
+			<Point X="857" Y="-215" />
+			<Point X="587" Y="-561" />
+			<Point X="-75" Y="-682" />
+			<Point X="-652" Y="-556" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusCapital03"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Capital_03"
+			 ClearPoints="true" Tallness="2077"
+			>
+			<OccluderPoint X="-259" Y="-42" />
+			<OccluderPoint X="-271" Y="21" />
+			<OccluderPoint X="-218" Y="92" />
+			<OccluderPoint X="-125" Y="124" />
+			<OccluderPoint X="-32" Y="129" />
+			<OccluderPoint X="67" Y="91" />
+			<OccluderPoint X="106" Y="38" />
+			<OccluderPoint X="-49" Y="-38" />
+			<Offset X="0" Y="-1138" />
+			<Point X="-1001" Y="-90" />
+			<Point X="-824" Y="137" />
+			<Point X="-369" Y="293" />
+			<Point X="156" Y="369" />
+			<Point X="799" Y="132" />
+			<Point X="915" Y="-186" />
+			<Point X="55" Y="-616" />
+			<Point X="-925" Y="-379" />
+			<Point X="-925" Y="-379" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusArchitrave01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Architrave_01"
+			 ClearPoints="true">
+			<OccluderPoint X="-259" Y="-42" />
+			<OccluderPoint X="-271" Y="21" />
+			<OccluderPoint X="-218" Y="92" />
+			<OccluderPoint X="-125" Y="124" />
+			<OccluderPoint X="-32" Y="129" />
+			<OccluderPoint X="67" Y="91" />
+			<OccluderPoint X="106" Y="38" />
+			<OccluderPoint X="-49" Y="-38" />
+			<Offset X="0" Y="37" />
+			<Point X="-604" Y="319" />
+			<Point X="-41" Y="511" />
+			<Point X="634" Y="266" />
+			<Point X="616" Y="-40" />
+			<Point X="-107" Y="-270" />
+			<Point X="-632" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusEyeball02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Eyeball_02"
+			 ClearPoints="true" Tallness="1077"
+			>
+			<OccluderPoint X="-259" Y="-42" />
+			<OccluderPoint X="-271" Y="21" />
+			<OccluderPoint X="-218" Y="92" />
+			<OccluderPoint X="-125" Y="124" />
+			<OccluderPoint X="-32" Y="129" />
+			<OccluderPoint X="67" Y="91" />
+			<OccluderPoint X="106" Y="38" />
+			<OccluderPoint X="-49" Y="-38" />
+			<Offset X="0" Y="-491" />
+			<Point X="-494" Y="181" />
+			<Point X="-34" Y="423" />
+			<Point X="612" Y="125" />
+			<Point X="59" Y="-117" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusPillarBase03"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_PillarBase_03"
+			 ClearPoints="true">
+			<Offset X="0" Y="-722" />
+			<Point X="155" Y="-58" />
+			<Point X="13" Y="-109" />
+			<Point X="-138" Y="-89" />
+			<Point X="-230" Y="5" />
+			<Point X="-44" Y="100" />
+			<Point X="71" Y="83" />
+			<Point X="159" Y="19" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusPillarBase04"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 AllowStoppingImpacts="false"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="PillarHitFx"
+			 />
+		<Thing
+			 CausesOcclusion="true"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_PillarBase_04"
+			 OcclusionBaseAnim="TartarusPillarBase04Footprint"
+			 OcclusionOpacity="0.25"
+			 ClearPoints="true" Tallness="2242"
+			>
+			<Offset X="0" Y="-993" />
+			<Point X="160" Y="220" />
+			<Point X="480" Y="60" />
+			<Point X="480" Y="-100" />
+			<Point X="160" Y="-260" />
+			<Point X="-160" Y="-260" />
+			<Point X="-480" Y="-100" />
+			<Point X="-480" Y="60" />
+			<Point X="-160" Y="220" />
+			<Using Name="TartarusPillarBase04A" />
+			<Using Name="TartarusPillarBase04B" />
+			<Using Name="TartarusPillarBase04C" />
+			<Using Name="TartarusRubble01" Scale="0.4" />
+			<Using Name="TartarusRubble02" Scale="0.4" />
+			<Using Name="TartarusRubble02b" Scale="0.4" />
+			<Using Name="TartarusRubble02c" Scale="0.4" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusPillarBase04A"
+		 InheritFrom="TartarusPillarBase04"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_PillarBase_04A"
+			 Tallness="2274"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusPillarBase04B"
+		 InheritFrom="TartarusPillarBase04"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_PillarBase_04B"
+			 Tallness="864"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusPillarBase04C"
+		 InheritFrom="TartarusPillarBase04"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_PillarBase_04C"
+			 Tallness="370"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusShopPad01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 AllowStoppingImpacts="false"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="PillarHitFx"
+			 />
+		<Thing
+			 CausesOcclusion="true"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_ShopPad_01"
+			 OcclusionOpacity="0.25"
+			 ClearPoints="true" Tallness="70"
+			>
+			<Offset X="0" Y="-71" />
+			<Point X="-878" Y="-88" />
+			<Point X="56" Y="405" />
+			<Point X="870" Y="-14" />
+			<Point X="-117" Y="-482" />
+			<Using Name="TartarusHalfPillarBase04A" />
+			<Using Name="TartarusHalfPillarBase04B" />
+			<Using Name="TartarusHalfPillarBase04C" />
+			<Using Name="TartarusRubble01" Scale="0.4" />
+			<Using Name="TartarusRubble02" Scale="0.4" />
+			<Using Name="TartarusRubble02b" Scale="0.4" />
+			<Using Name="TartarusRubble02c" Scale="0.4" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusShip01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 AllowStoppingImpacts="false"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="PillarHitFx"
+			 />
+		<Thing
+			 CausesOcclusion="true"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tartarus_Ship_01"
+			 OcclusionOpacity="0.25"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-1323" />
+			<Point X="-2107" Y="-572" />
+			<Point X="722" Y="832" />
+			<Point X="1377" Y="470" />
+			<Point X="-1439" Y="-886" />
+			<Using Name="TartarusHalfPillarBase04A" />
+			<Using Name="TartarusHalfPillarBase04B" />
+			<Using Name="TartarusHalfPillarBase04C" />
+			<Using Name="TartarusRubble01" Scale="0.4" />
+			<Using Name="TartarusRubble02" Scale="0.4" />
+			<Using Name="TartarusRubble02b" Scale="0.4" />
+			<Using Name="TartarusRubble02c" Scale="0.4" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusPillarBase06"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_PillarBase_06"
+			 ClearPoints="true" Tallness="2400"
+			>
+			<Offset X="0" Y="-993" />
+			<Point X="-1183" Y="325" />
+			<Point X="-818" Y="707" />
+			<Point X="54" Y="870" />
+			<Point X="945" Y="652" />
+			<Point X="1272" Y="152" />
+			<Point X="815" Y="-477" />
+			<Point X="-429" Y="-576" />
+			<Point X="-981" Y="-287" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusPillarBase07"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_PillarBase_07"
+			 ClearPoints="true" StopsProjectiles="false"
+			 Tallness="1981"
+			>
+			<Offset X="0" Y="-1051" />
+			<Point X="-1431" Y="24" />
+			<Point X="-219" Y="666" />
+			<Point X="225" Y="666" />
+			<Point X="1229" Y="125" />
+			<Point X="1378" Y="6" />
+			<Point X="-11" Y="-682" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusPillarBase08"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_PillarBase_08"
+			 ClearPoints="true" Tallness="2946"
+			>
+			<Offset X="0" Y="-1459" />
+			<Point X="-623" Y="-108" />
+			<Point X="-480" Y="114" />
+			<Point X="-125" Y="200" />
+			<Point X="205" Y="177" />
+			<Point X="503" Y="62" />
+			<Point X="635" Y="-143" />
+			<Point X="480" Y="-394" />
+			<Point X="-28" Y="-492" />
+			<Point X="-526" Y="-383" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusPillarBase08b"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_PillarBase_08b"
+			 ClearPoints="true" Tallness="696"
+			>
+			<Offset X="0" Y="-293" />
+			<Point X="-598" Y="-120" />
+			<Point X="-560" Y="118" />
+			<Point X="-366" Y="252" />
+			<Point X="-366" Y="252" />
+			<Point X="-109" Y="305" />
+			<Point X="139" Y="299" />
+			<Point X="345" Y="276" />
+			<Point X="543" Y="137" />
+			<Point X="619" Y="-33" />
+			<Point X="423" Y="-200" />
+			<Point X="46" Y="-316" />
+			<Point X="-423" Y="-276" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusPillarBase09"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_PillarBase_09"
+			 ClearPoints="true" Tallness="2473"
+			>
+			<Offset X="0" Y="-1051" />
+			<Point X="-1273" Y="62" />
+			<Point X="-17" Y="681" />
+			<Point X="1303" Y="-3" />
+			<Point X="-5" Y="-634" />
+			<Point X="-5" Y="-634" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusPillarBase10"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_PillarBase_10"
+			 ClearPoints="true" Tallness="508"
+			>
+			<Offset X="0" Y="-355" />
+			<Point X="-1349" Y="-123" />
+			<Point X="-10" Y="561" />
+			<Point X="1386" Y="-143" />
+			<Point X="50" Y="-828" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusPillarBase12"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_PillarBase_12"
+			 ClearPoints="true" Tallness="1820"
+			>
+			<Offset X="0" Y="-793" />
+			<Point X="-557" Y="11" />
+			<Point X="9" Y="307" />
+			<Point X="568" Y="0" />
+			<Point X="-24" Y="-259" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusPillarBase13"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_PillarBase_13"
+			 ClearPoints="true" Tallness="2433"
+			>
+			<Offset X="0" Y="-1029" />
+			<Point X="-233" Y="57" />
+			<Point X="-32" Y="145" />
+			<Point X="229" Y="16" />
+			<Point X="24" Y="-91" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusFencePicket01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_FencePicket_01"
+			 ClearPoints="true" Tallness="2051"
+			>
+			<Offset X="0" Y="-783" />
+			<Point X="-1187" Y="-269" />
+			<Point X="668" Y="664" />
+			<Point X="1182" Y="404" />
+			<Point X="-673" Y="-503" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusFencePicket02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_FencePicket_02"
+			 ClearPoints="true" Tallness="1729"
+			>
+			<Offset X="0" Y="-749" />
+			<Point X="-1066" Y="-312" />
+			<Point X="621" Y="537" />
+			<Point X="1092" Y="290" />
+			<Point X="-612" Y="-577" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusFenceGate01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_FenceGate_01"
+			 ClearPoints="true" Tallness="1710"
+			>
+			<Offset X="0" Y="-720" />
+			<Point X="-819" Y="-407" />
+			<Point X="-1004" Y="-316" />
+			<Point X="832" Y="612" />
+			<Point X="1020" Y="512" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusFencePost01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_FencePost_01"
+			 ClearPoints="true" Tallness="1394"
+			>
+			<Offset X="0" Y="-525" />
+			<Point X="-496" Y="53" />
+			<Point X="-22" Y="292" />
+			<Point X="493" Y="31" />
+			<Point X="-17" Y="-187" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusFencePost02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_FencePost_02"
+			 ClearPoints="true" Tallness="2923"
+			>
+			<Offset X="0" Y="-1343" />
+			<Point X="-796" Y="-96" />
+			<Point X="11" Y="312" />
+			<Point X="802" Y="-91" />
+			<Point X="-22" Y="-495" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusFencePost03"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_FencePost_03"
+			 ClearPoints="true" Tallness="1920"
+			>
+			<Offset X="0" Y="-815" />
+			<Point X="-360" Y="0" />
+			<Point X="31" Y="192" />
+			<Point X="370" Y="17" />
+			<Point X="-27" Y="-178" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusFenceTopper01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_FenceTopper_01"
+			 ClearPoints="true" Tallness="803"
+			>
+			<Offset X="0" Y="-343" />
+			<Point X="-219" Y="17" />
+			<Point X="-18" Y="112" />
+			<Point X="219" Y="3" />
+			<Point X="-3" Y="-82" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusPillarDecorative01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_PillarDecorative_01"
+			 ClearPoints="true" Tallness="3200"
+			>
+			<Offset X="0" Y="-1461" />
+			<Point X="-192" Y="10" />
+			<Point X="38" Y="131" />
+			<Point X="198" Y="49" />
+			<Point X="-33" Y="-83" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusPillarDecorative02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_PillarDecorative_02"
+			 ClearPoints="true" Tallness="3520"
+			>
+			<Offset X="0" Y="-1461" />
+			<Point X="-301" Y="106" />
+			<Point X="-181" Y="191" />
+			<Point X="141" Y="38" />
+			<Point X="-5" Y="-46" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusPillarDecorative02b"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_PillarDecorative_02b"
+			 ClearPoints="true" Tallness="1766"
+			>
+			<Offset X="0" Y="-742" />
+			<Point X="-158" Y="51" />
+			<Point X="-93" Y="77" />
+			<Point X="82" Y="0" />
+			<Point X="0" Y="-30" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusStatueKneeling01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Statue_Kneeling_01"
+			 ClearPoints="true" Tallness="1659"
+			>
+			<Offset X="0" Y="-707" />
+			<Point X="691" Y="-49" />
+			<Point X="-3" Y="-296" />
+			<Point X="-520" Y="-110" />
+			<Point X="-589" Y="102" />
+			<Point X="-155" Y="345" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusStatueSnake01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Statue_Snake_01"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-71" />
+			<Point X="229" Y="-206" />
+			<Point X="-512" Y="133" />
+			<Point X="-173" Y="318" />
+			<Point X="580" Y="-73" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusStatueMan01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Statue_Man_01"
+			 ClearPoints="true" Tallness="2272"
+			>
+			<Offset X="0" Y="-956" />
+			<Point X="-49" Y="65" />
+			<Point X="322" Y="245" />
+			<Point X="567" Y="122" />
+			<Point X="200" Y="-61" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusStatueMan02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Statue_Man_02"
+			 ClearPoints="true" Tallness="2526"
+			>
+			<Offset X="0" Y="-956" />
+			<Point X="-986" Y="241" />
+			<Point X="-348" Y="568" />
+			<Point X="991" Y="-85" />
+			<Point X="342" Y="-386" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusCorbel01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Corbel_01"
+			 ClearPoints="true" Tallness="2714"
+			>
+			<Offset X="0" Y="-1067" />
+			<Point X="427" Y="28" />
+			<Point X="1156" Y="357" />
+			<Point X="1504" Y="150" />
+			<Point X="926" Y="-187" />
+			<Point X="926" Y="-187" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusStatueHand01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Statue_Hand_01"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-1471" />
+			<Point X="101" Y="140" />
+			<Point X="305" Y="169" />
+			<Point X="706" Y="50" />
+			<Point X="650" Y="-113" />
+			<Point X="311" Y="-136" />
+			<Point X="84" Y="-17" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusStatueHand02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Statue_Hand_02"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-1203" />
+			<Point X="-164" Y="77" />
+			<Point X="86" Y="122" />
+			<Point X="218" Y="54" />
+			<Point X="168" Y="-54" />
+			<Point X="-50" Y="-132" />
+			<Point X="-223" Y="-54" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusStatueFury02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Statue_Fury_02"
+			 OcclusionOpacity="0.25"
+			 ClearPoints="true" Tallness="1999"
+			>
+			<Offset X="0" Y="-771" />
+			<Point X="735" Y="17" />
+			<Point X="457" Y="-210" />
+			<Point X="-188" Y="-233" />
+			<Point X="-609" Y="4" />
+			<Point X="-268" Y="336" />
+			<Point X="210" Y="520" />
+			<Point X="676" Y="237" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusStatueWoman3"
+		 CollisionBounce="0.3"
+		 CollisionBounceRequiredVelocity="700"
+		 CollisionDamagePerVelocity="0.01"
+		 CollisionReactionFx="WallSlamCrumble"
+		 CollisionReactionRequiredTag="BashCombo"
+		 CollisionReactionRequiredVelocity="500"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Statue_Woman_3"
+			 Grip="999999"
+			 OcclusionInterpolateDuration="0.5"
+			 OcclusionOpacity="0.5"
+			 StopsLight="true"
+			 Tallness="2081"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-895" />
+			<Point X="-519" Y="8" />
+			<Point X="-3" Y="262" />
+			<Point X="531" Y="-7" />
+			<Point X="-7" Y="-237" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusStatueWoman4"
+		 CollisionBounce="0.3"
+		 CollisionBounceRequiredVelocity="700"
+		 CollisionDamagePerVelocity="0.01"
+		 CollisionReactionFx="WallSlamCrumble"
+		 CollisionReactionRequiredTag="BashCombo"
+		 CollisionReactionRequiredVelocity="500"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Statue_Woman_4"
+			 Grip="999999"
+			 OcclusionInterpolateDuration="0.5"
+			 OcclusionOpacity="0.5"
+			 StopsLight="true"
+			 Tallness="2717"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-1180" />
+			<Point X="-519" Y="8" />
+			<Point X="-3" Y="262" />
+			<Point X="531" Y="-7" />
+			<Point X="-7" Y="-237" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusFountain01"
+		 CollisionBounce="0.3"
+		 CollisionBounceRequiredVelocity="700"
+		 CollisionDamagePerVelocity="0.01"
+		 CollisionReactionFx="WallSlamCrumble"
+		 CollisionReactionRequiredTag="BashCombo"
+		 CollisionReactionRequiredVelocity="500"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HealthFountainFull"
+			 Grip="999999"
+			 OcclusionInterpolateDuration="0.5"
+			 OcclusionOpacity="0.5"
+			 StopsLight="true"
+			 Tallness="1822"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-461" />
+			<Point X="99" Y="784" />
+			<Point X="899" Y="357" />
+			<Point X="-342" Y="-264" />
+			<Point X="-1160" Y="150" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTripod01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Tripod_01"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-222" />
+			<Point X="58" Y="-131" />
+			<Point X="-107" Y="-97" />
+			<Point X="-193" Y="41" />
+			<Point X="3" Y="100" />
+			<Point X="194" Y="92" />
+			<Point X="213" Y="-20" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusSack01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Sack_01"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-222" />
+			<Point X="-631" Y="256" />
+			<Point X="-631" Y="256" />
+			<Point X="-258" Y="387" />
+			<Point X="189" Y="432" />
+			<Point X="675" Y="370" />
+			<Point X="836" Y="165" />
+			<Point X="547" Y="-85" />
+			<Point X="-14" Y="-288" />
+			<Point X="-563" Y="-268" />
+			<Point X="-825" Y="-38" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusWallBars01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_WallBars_01"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-689" />
+			<Point X="448" Y="169" />
+			<Point X="-288" Y="-200" />
+			<Point X="-420" Y="-179" />
+			<Point X="341" Y="215" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusUrn01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Urn_01"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-823" />
+			<Point X="219" Y="1" />
+			<Point X="184" Y="-90" />
+			<Point X="-49" Y="-111" />
+			<Point X="-180" Y="12" />
+			<Point X="84" Y="83" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusBlankIsoTile01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_BlankIsoTile_01"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusGhost01"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 CollisionAnimation="TartarusGhost01Collision"
+		 CollisionEndedAnimation="TartarusGhost01CollisionEnded"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="TartarusGhost01Dissipate"
+			 DeathSound="/SFX/GhostEvaporate"
+			 ProjectilesAlwaysPenetrate="true"
+			 JumpTargetEligible="false"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="3DGhostIdle"
+			 MaxScale="1"
+			 MinScale="0.7"
+			 StopsLight="false"
+			 StopsUnits="false"
+			 Tallness="125"
+			 UseBoundsForSortDrawArea="true"
+			>
+			<Point X="-1" Y="9" />
+			<Point X="23" Y="-3" />
+			<Point X="8" Y="-10" />
+			<Point X="-15" Y="1" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusGhostHands01"
+		 InheritFrom="1_BaseInvulnerablePassableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="TartarusGhostHands"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-200" />
+			<Point X="0" Y="64" />
+			<Point X="128" Y="0" />
+			<Point X="0" Y="-64" />
+			<Point X="-128" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusGhostHands02"
+		 InheritFrom="TartarusGhostHands01"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="TartarusGhostHandsBob"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusGhostHands03"
+		 InheritFrom="TartarusGhostHands01"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="TartarusGhostHandsBobReverse"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusGhostHandsMulti01"
+		 InheritFrom="TartarusGhostHands01"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="TartarusGhostHandsMulti"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusGazebo01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Gazebo_01"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-223" />
+			<Point X="781" Y="-54" />
+			<Point X="107" Y="-336" />
+			<Point X="-797" Y="146" />
+			<Point X="-144" Y="447" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusCubeBrick03"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_CubeBrick_03"
+			 ClearPoints="true" StopsProjectiles="false"
+			 Tallness="864"
+			 DrawVfxOnTop="true"
+			>
+			<Offset X="0" Y="-809" />
+			<Point X="-2090" Y="-406" />
+			<Point X="-5" Y="633" />
+			<Point X="2090" Y="-432" />
+			<Point X="-55" Y="-1502" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusCubeBrick04"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_CubeBrick_04"
+			 ClearPoints="true" Tallness="548"
+			>
+			<Offset X="0" Y="-271" />
+			<Point X="-1200" Y="-33" />
+			<Point X="-117" Y="520" />
+			<Point X="1180" Y="-122" />
+			<Point X="71" Y="-659" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusCubeBrick04b"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_CubeBrick_04b"
+			 ClearPoints="true" Tallness="588"
+			>
+			<Offset X="0" Y="-271" />
+			<Point X="-1200" Y="-33" />
+			<Point X="-117" Y="520" />
+			<Point X="1180" Y="-122" />
+			<Point X="71" Y="-659" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusCubeBrick05"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_CubeBrick_05"
+			 ClearPoints="true" Tallness="1464"
+			>
+			<Offset X="0" Y="-583" />
+			<Point X="-768" Y="77" />
+			<Point X="27" Y="442" />
+			<Point X="841" Y="46" />
+			<Point X="13" Y="-346" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusCubeBrick06"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_CubeBrick_06"
+			 ClearPoints="true" Tallness="749"
+			>
+			<Offset X="0" Y="-314" />
+			<Point X="-785" Y="-131" />
+			<Point X="294" Y="402" />
+			<Point X="827" Y="145" />
+			<Point X="-239" Y="-395" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrick13"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Brick_13"
+			 Tallness="354"
+			>
+			<Offset X="0" Y="-89" />
+			<Point X="-1812" Y="310" />
+			<Point X="-456" Y="986" />
+			<Point X="1812" Y="-124" />
+			<Point X="487" Y="-834" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrick14"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Brick_14"
+			 Tallness="443"
+			>
+			<Offset X="0" Y="-89" />
+			<Point X="-113" Y="781" />
+			<Point X="1358" Y="31" />
+			<Point X="127" Y="-560" />
+			<Point X="-1395" Y="178" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrick15"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Brick_15"
+			 Tallness="197"
+			>
+			<Point X="-2355" Y="-450" />
+			<Point X="1066" Y="1243" />
+			<Point X="2383" Y="627" />
+			<Point X="-1077" Y="-1089" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrick16"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Brick_16"
+			 Tallness="50"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrick16b"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Brick_16b"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="13" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrick17"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Brick_17"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="13" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrick18"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Brick_18"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="13" />
+			<Point X="1352" Y="-218" />
+			<Point X="515" Y="-618" />
+			<Point X="-1326" Y="306" />
+			<Point X="-486" Y="740" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrick18b"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Brick_18b"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="13" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrick19"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Brick_19"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="13" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrick20"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Brick_20"
+			 Tallness="46"
+			>
+			<Offset X="0" Y="232" />
+			<Point X="256" Y="950" />
+			<Point X="2087" Y="38" />
+			<Point X="395" Y="-823" />
+			<Point X="-1455" Y="97" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrick20b"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Brick_20b"
+			 Tallness="60"
+			>
+			<Offset X="0" Y="-8" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusWindow02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Window_02"
+			 ClearPoints="true" Tallness="2115"
+			>
+			<Offset X="0" Y="-819" />
+			<Point X="204" Y="281" />
+			<Point X="472" Y="153" />
+			<Point X="-104" Y="-132" />
+			<Point X="-363" Y="-5" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusWindow03"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Window_03"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-819" />
+			<Point X="-334" Y="-82" />
+			<Point X="316" Y="244" />
+			<Point X="366" Y="194" />
+			<Point X="-258" Y="-125" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusMaze01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Maze_01"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusGable03"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Gable_03"
+			 ClearPoints="true" Tallness="1221"
+			>
+			<Offset X="0" Y="-253" />
+			<Point X="-1599" Y="489" />
+			<Point X="-942" Y="800" />
+			<Point X="1588" Y="-476" />
+			<Point X="949" Y="-806" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusGable04"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Gable_04"
+			 ClearPoints="true" Tallness="764"
+			>
+			<Offset X="0" Y="-341" />
+			<Point X="-1389" Y="475" />
+			<Point X="-865" Y="745" />
+			<Point X="1400" Y="-393" />
+			<Point X="882" Y="-673" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusPedimentLeft02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Pediment_Left_02"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-921" />
+			<Point X="-1171" Y="136" />
+			<Point X="-581" Y="409" />
+			<Point X="40" Y="86" />
+			<Point X="-571" Y="-212" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusCornice01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Cornice_01"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-53" />
+			<Point X="757" Y="-383" />
+			<Point X="711" Y="-390" />
+			<Point X="-758" Y="379" />
+			<Point X="-724" Y="392" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusCornice03"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Cornice_03"
+			 ClearPoints="true" Tallness="443"
+			>
+			<Offset X="0" Y="-298" />
+			<Point X="-1568" Y="465" />
+			<Point X="-962" Y="783" />
+			<Point X="1583" Y="-462" />
+			<Point X="973" Y="-765" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusCornice04"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Cornice_04"
+			 ClearPoints="true" Tallness="173"
+			>
+			<Offset X="0" Y="-52" />
+			<Point X="-675" Y="-274" />
+			<Point X="781" Y="486" />
+			<Point X="878" Y="419" />
+			<Point X="-570" Y="-337" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusCornice04b"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Cornice_04b"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-52" />
+			<Point X="-216" Y="13" />
+			<Point X="-23" Y="106" />
+			<Point X="266" Y="-30" />
+			<Point X="83" Y="-119" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusStairs01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Stairs_01"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusStairs02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Stairs_02"
+			 Tallness="1134"
+			>
+			<Offset X="0" Y="-482" />
+			<Point X="-1661" Y="-89" />
+			<Point X="165" Y="813" />
+			<Point X="1625" Y="94" />
+			<Point X="-232" Y="-816" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusStairs03"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Stairs_03"
+			 Tallness="1182"
+			>
+			<Offset X="0" Y="-473" />
+			<Point X="-1679" Y="-62" />
+			<Point X="171" Y="858" />
+			<Point X="1661" Y="145" />
+			<Point X="-329" Y="-820" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusPedestal01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Pedestal_01"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-99" />
+			<Point X="551" Y="-63" />
+			<Point X="174" Y="-219" />
+			<Point X="-518" Y="124" />
+			<Point X="-182" Y="301" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrick01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Brick_01"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainMosaicCurl01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Mosaic_Curl_01"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainMosaicCurl02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Mosaic_Curl_02"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainLines01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Lines_01"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrick02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Brick_02"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainFlourishCurl01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_FlourishCurl_01"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainFlourishCurl02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_FlourishCurl_02"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainFlourishCurl04"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_FlourishCurl_04"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainFlourishCurl05"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_FlourishCurl_05"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrick08"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Brick_08"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrick09"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Brick_09"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrick10"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Brick_10"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrick11"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Brick_11"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrick12"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Brick_12"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrickSquare01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_BrickSquare_01"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrickSquare01A"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_BrickSquare_01A"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrickSquare02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_BrickSquare_02"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrickSquare03"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_BrickSquare_03"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrickSquare03b"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_BrickSquare_03b"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrickSquare03c"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_BrickSquare_03c"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrickSquare03d"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_BrickSquare_03d"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrickSquare03e"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_BrickSquare_03e"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrickSquare03f"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_BrickSquare_03f"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrickSquare04"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_BrickSquare_04"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrickSquare06"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_BrickSquare_06"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrickSquare07"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_BrickSquare_07"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrickSquare07b"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_BrickSquare_07b"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrickSquare07c"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_BrickSquare_07c"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrickSquare08"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_BrickSquare_08"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrickSquare08b"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_BrickSquare_08b"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrickSquare09"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_BrickSquare_09"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrickSquare10"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_BrickSquare_10"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrickSquare06test"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_BrickSquare_06"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainMedusa01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Medusa_01"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+			<Point X="-69" Y="-521" />
+			<Point X="-603" Y="-421" />
+			<Point X="-900" Y="-278" />
+			<Point X="-1065" Y="-40" />
+			<Point X="-1000" Y="240" />
+			<Point X="-700" Y="440" />
+			<Point X="-357" Y="555" />
+			<Point X="-7" Y="582" />
+			<Point X="384" Y="532" />
+			<Point X="800" Y="390" />
+			<Point X="1030" Y="163" />
+			<Point X="1030" Y="-128" />
+			<Point X="773" Y="-332" />
+			<Point X="353" Y="-475" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainPointyFlourish01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_PointyFlourish_01"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-12" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainFury01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Fury_01"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainFlourishCurl06"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_FlourishCurl_06"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBat01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Bat_01"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusStatueHadesWall01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Statue_HadesWall_01"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-2024" />
+			<Point X="1250" Y="226" />
+			<Point X="-416" Y="-540" />
+			<Point X="-1000" Y="-107" />
+			<Point X="714" Y="590" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTable02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Table_02"
+			 ClearPoints="true" Tallness="1617"
+			>
+			<Offset X="0" Y="-701" />
+			<Point X="-1873" Y="177" />
+			<Point X="-550" Y="850" />
+			<Point X="1745" Y="-339" />
+			<Point X="483" Y="-962" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrick04"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Brick_04"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+			<Point X="2038" Y="-525" />
+			<Point X="1081" Y="-1003" />
+			<Point X="-2073" Y="606" />
+			<Point X="-1106" Y="1084" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainCrack01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_TerrainCrack_01"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-112" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusFlyingButtress01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_FlyingButtress_01"
+			 ClearPoints="true" Tallness="674"
+			>
+			<Offset X="0" Y="-923" />
+			<Point X="253" Y="181" />
+			<Point X="622" Y="357" />
+			<Point X="816" Y="245" />
+			<Point X="455" Y="73" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusWallDecorative01"
+		 CollisionBounce="0.3"
+		 CollisionBounceRequiredVelocity="700"
+		 CollisionDamagePerVelocity="0.01"
+		 CollisionReactionFx="WallSlamCrumble"
+		 CollisionReactionRequiredTag="BashCombo"
+		 CollisionReactionRequiredVelocity="500"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_WallDecorative_01"
+			 Grip="999999"
+			 OcclusionInterpolateDuration="0.5"
+			 OcclusionOpacity="0.5"
+			 StopsLight="true"
+			 Tallness="2621"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-1019" />
+			<Point X="-650" Y="-518" />
+			<Point X="-1262" Y="-243" />
+			<Point X="831" Y="806" />
+			<Point X="1237" Y="450" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusWallBrick03A"
+		 CollisionBounce="0.3"
+		 CollisionBounceRequiredVelocity="700"
+		 CollisionDamagePerVelocity="0.01"
+		 CollisionReactionFx="WallSlamCrumble"
+		 CollisionReactionRequiredTag="BashCombo"
+		 CollisionReactionRequiredVelocity="500"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_WallBrick_03A"
+			 Grip="999999"
+			 OcclusionInterpolateDuration="0.5"
+			 OcclusionOpacity="0.5"
+			 StopsLight="true"
+			 Tallness="3442"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-1468" />
+			<Point X="773" Y="-17" />
+			<Point X="41" Y="-359" />
+			<Point X="-737" Y="48" />
+			<Point X="11" Y="396" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusWallBrick05"
+		 CollisionBounce="0.3"
+		 CollisionBounceRequiredVelocity="700"
+		 CollisionDamagePerVelocity="0.01"
+		 CollisionReactionFx="WallSlamCrumble"
+		 CollisionReactionRequiredTag="BashCombo"
+		 CollisionReactionRequiredVelocity="500"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_WallBrick_05"
+			 Grip="999999"
+			 OcclusionInterpolateDuration="0.5"
+			 OcclusionOpacity="0.5"
+			 StopsLight="true"
+			 Tallness="3662"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-1576" />
+			<Point X="-1738" Y="-408" />
+			<Point X="912" Y="878" />
+			<Point X="1525" Y="572" />
+			<Point X="-1091" Y="-757" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusWallBrick08"
+		 CollisionBounce="0.3"
+		 CollisionBounceRequiredVelocity="700"
+		 CollisionDamagePerVelocity="0.01"
+		 CollisionReactionFx="WallSlamCrumble"
+		 CollisionReactionRequiredTag="BashCombo"
+		 CollisionReactionRequiredVelocity="500"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_WallBrick_08"
+			 Grip="999999"
+			 OcclusionInterpolateDuration="0.5"
+			 OcclusionOpacity="0.5"
+			 StopsLight="true"
+			 Tallness="2307"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-1177" />
+			<Point X="214" Y="-695" />
+			<Point X="-1030" Y="-73" />
+			<Point X="-180" Y="352" />
+			<Point X="1065" Y="-270" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusWallBrick09"
+		 CollisionBounce="0.3"
+		 CollisionBounceRequiredVelocity="700"
+		 CollisionDamagePerVelocity="0.01"
+		 CollisionReactionFx="WallSlamCrumble"
+		 CollisionReactionRequiredTag="BashCombo"
+		 CollisionReactionRequiredVelocity="500"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_WallBrick_09"
+			 Grip="999999"
+			 OcclusionInterpolateDuration="0.5"
+			 OcclusionOpacity="0.5"
+			 StopsLight="true"
+			 Tallness="2324"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-1177" />
+			<Point X="-1268" Y="-53" />
+			<Point X="-392" Y="440" />
+			<Point X="1230" Y="-322" />
+			<Point X="349" Y="-800" />
+			<Point X="349" Y="-800" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusWallBrick10"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_WallBrick_10"
+			 ClearPoints="true" Tallness="3947"
+			>
+			<Offset X="0" Y="-1524" />
+			<Point X="-612" Y="6" />
+			<Point X="382" Y="500" />
+			<Point X="660" Y="361" />
+			<Point X="-326" Y="-125" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusWallBrick11"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_WallBrick_11"
+			 ClearPoints="true" Tallness="2995"
+			>
+			<Offset X="0" Y="-1338" />
+			<Point X="-1715" Y="-569" />
+			<Point X="953" Y="761" />
+			<Point X="1672" Y="391" />
+			<Point X="-1032" Y="-889" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusWallBrick12"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_WallBrick_12"
+			 ClearPoints="true" Tallness="2054"
+			>
+			<Offset X="0" Y="-856" />
+			<Point X="-370" Y="127" />
+			<Point X="-181" Y="207" />
+			<Point X="402" Y="-90" />
+			<Point X="195" Y="-155" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusWallBrick12b"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_WallBrick_12b"
+			 ClearPoints="true" Tallness="2043"
+			>
+			<Offset X="0" Y="-962" />
+			<Point X="-691" Y="-146" />
+			<Point X="191" Y="257" />
+			<Point X="861" Y="-96" />
+			<Point X="41" Y="-495" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusWallBrick13"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_WallBrick_13"
+			 ClearPoints="true" Tallness="2299"
+			>
+			<Offset X="0" Y="-962" />
+			<Point X="-1225" Y="-338" />
+			<Point X="738" Y="645" />
+			<Point X="1236" Y="405" />
+			<Point X="-738" Y="-584" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusWallPlain01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_WallPlain_01"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-1677" />
+			<Point X="1577" Y="-689" />
+			<Point X="1427" Y="-751" />
+			<Point X="-1674" Y="825" />
+			<Point X="-1586" Y="896" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusChains01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Chains_01"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-37" />
+			<Point X="300" Y="-217" />
+			<Point X="-422" Y="143" />
+			<Point X="-296" Y="195" />
+			<Point X="428" Y="-172" />
+			<Point X="423" Y="-219" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusChains02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Chains_02"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-1144" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusChains04"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Chains_04"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-37" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusChains05"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Chains_05"
+			 ClearPoints="true" StopsLight="false"
+			 StopsProjectiles="false"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-37" />
+			<Point X="62" Y="-1337" />
+			<Point X="-66" Y="-1328" />
+			<Point X="-66" Y="1232" />
+			<Point X="66" Y="1236" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusChains06"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Chains_06"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-37" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusChains07"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Chains_07"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-37" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusRubble02"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 DeathSound="/SFX/PillarBoulderDestroyed"
+			 HitFx="RubbleFall"
+			 HitSound="/SFX/PillarBoulderImpact"
+			 ProjectilesAlwaysPenetrate="true"
+			 />
+		<Thing
+			 AttachedAnim="DefaultShadow"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="TartarusRubble02"
+			 Tallness="202"
+			>
+			<Offset X="0" Y="-119" />
+			<Point X="96" Y="-23" />
+			<Point X="-8" Y="-76" />
+			<Point X="-111" Y="-24" />
+			<Point X="-6" Y="28" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusRubble02b"
+		 InheritFrom="TartarusRubble02"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="TartarusRubble02b"
+			 ClearPoints="true">
+			<Point X="-106" Y="-20" />
+			<Point X="-69" Y="20" />
+			<Point X="60" Y="40" />
+			<Point X="111" Y="-12" />
+			<Point X="-3" Y="-59" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusRubble02c"
+		 InheritFrom="TartarusRubble02"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="TartarusRubble02c"
+			 ClearPoints="true">
+			<Point X="-123" Y="-49" />
+			<Point X="-51" Y="-12" />
+			<Point X="31" Y="-18" />
+			<Point X="134" Y="-70" />
+			<Point X="49" Y="-114" />
+			<Point X="-94" Y="-90" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusCandles01"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Candles_01"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			 Tallness="576"
+			>
+			<Offset X="0" Y="-316" />
+			<Point X="-949" Y="-72" />
+			<Point X="-28" Y="397" />
+			<Point X="730" Y="10" />
+			<Point X="-189" Y="-455" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusCandles01b"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Candles_01b"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			 Tallness="975"
+			 UseBoundsForSortDrawArea="true"
+			>
+			<Offset X="0" Y="-316" />
+			<Point X="-4" Y="16" />
+			<Point X="214" Y="-95" />
+			<Point X="50" Y="-181" />
+			<Point X="-168" Y="-72" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusRubble04"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Rubble_04"
+			 Tallness="1066"
+			>
+			<Offset X="0" Y="-440" />
+			<Point X="1336" Y="-185" />
+			<Point X="303" Y="-599" />
+			<Point X="-1359" Y="213" />
+			<Point X="-379" Y="684" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusRubble03"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 HitFx="InvincibleHitSpark"
+			 />
+		<Thing
+			 AttachedAnim="DefaultShadow"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Rubble_03"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-445" />
+			<Point X="-569" Y="119" />
+			<Point X="-10" Y="388" />
+			<Point X="602" Y="95" />
+			<Point X="62" Y="-183" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusRubble05"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 DeathSound="/SFX/PillarBoulderDestroyed"
+			 HitFx="RubbleFall"
+			 HitSound="/SFX/PillarBoulderImpact"
+			 Invulnerable="true"
+			 MaxHealth="10"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Rubble_05"
+			 Grip="999999"
+			 OcclusionInterpolateDuration="0.5"
+			 OcclusionOpacity="0.5"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			 Tallness="50"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-5" />
+			<Point X="1124" Y="16" />
+			<Point X="-353" Y="-394" />
+			<Point X="-1082" Y="107" />
+			<Point X="-1135" Y="329" />
+			<Point X="-430" Y="532" />
+			<Point X="729" Y="568" />
+			<Point X="1025" Y="296" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusRubble06"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 DeathSound="/SFX/PillarBoulderDestroyed"
+			 HitFx="RubbleFall"
+			 HitSound="/SFX/PillarBoulderImpact"
+			 Invulnerable="true"
+			 MaxHealth="10"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Rubble_06"
+			 Grip="999999"
+			 OcclusionInterpolateDuration="0.5"
+			 OcclusionOpacity="0.5"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			 Tallness="50"
+			 TouchdownSound="/EmptyCue"
+			>
+			<Offset X="0" Y="-5" />
+			<Point X="106" Y="-119" />
+			<Point X="-240" Y="-36" />
+			<Point X="48" Y="98" />
+			<Point X="315" Y="-70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusRubble07"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Rubble_07"
+			 Tallness="2344"
+			>
+			<Offset X="0" Y="-1127" />
+			<Point X="-1506" Y="-46" />
+			<Point X="-164" Y="603" />
+			<Point X="392" Y="448" />
+			<Point X="1456" Y="-109" />
+			<Point X="103" Y="-810" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusRubble08"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Rubble_08"
+			 StopsProjectiles="false"
+			 Tallness="458"
+			>
+			<Offset X="0" Y="-244" />
+			<Point X="-663" Y="-71" />
+			<Point X="-269" Y="203" />
+			<Point X="30" Y="267" />
+			<Point X="591" Y="25" />
+			<Point X="659" Y="-39" />
+			<Point X="-32" Y="-399" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusRubble09"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Rubble_09"
+			 Tallness="849"
+			>
+			<Offset X="0" Y="-244" />
+			<Point X="-727" Y="167" />
+			<Point X="128" Y="456" />
+			<Point X="675" Y="112" />
+			<Point X="-9" Y="-206" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusRubble10"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Rubble_10"
+			 StopsProjectiles="false"
+			 Tallness="433"
+			>
+			<Offset X="0" Y="-244" />
+			<Point X="-687" Y="-174" />
+			<Point X="-336" Y="70" />
+			<Point X="256" Y="258" />
+			<Point X="687" Y="54" />
+			<Point X="-260" Y="-400" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusRubble11"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Rubble_11"
+			 StopsProjectiles="false"
+			 Tallness="442"
+			>
+			<Offset X="0" Y="-244" />
+			<Point X="-403" Y="340" />
+			<Point X="-194" Y="394" />
+			<Point X="455" Y="399" />
+			<Point X="787" Y="349" />
+			<Point X="916" Y="247" />
+			<Point X="690" Y="-40" />
+			<Point X="-433" Y="-433" />
+			<Point X="-914" Y="-201" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusMushrooms01"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Mushrooms_01"
+			 StopsProjectiles="false"
+			 Tallness="461"
+			>
+			<Offset X="0" Y="-202" />
+			<Point X="-371" Y="62" />
+			<Point X="-79" Y="154" />
+			<Point X="120" Y="146" />
+			<Point X="368" Y="85" />
+			<Point X="391" Y="-3" />
+			<Point X="41" Y="-139" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusMushrooms02"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="RubbleFall"
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Mushrooms_02"
+			 StopsProjectiles="false"
+			 Tallness="502"
+			>
+			<Offset X="0" Y="-200" />
+			<Point X="-107" Y="27" />
+			<Point X="-21" Y="67" />
+			<Point X="75" Y="19" />
+			<Point X="-10" Y="-22" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusLichen01"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Lichen_01"
+			 MeshType="Vertical"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-5" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusSpiderWeb01"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 CollidesWithObstacles="false"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="StalagmiteDust"
+			 DieOnCollision="true"
+			 MaxHealth="1"
+			 ProjectilesAlwaysPenetrate="true"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_SpiderWeb_01"
+			 StopsLight="false"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-5" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusUrnExpensive01"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+			 MaxHealth="1"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_UrnExpensive_01"
+			 Tallness="844"
+			>
+			<OccluderPoint X="94" Y="45" />
+			<OccluderPoint X="38" Y="13" />
+			<OccluderPoint X="-17" Y="2" />
+			<OccluderPoint X="-83" Y="38" />
+			<OccluderPoint X="-65" Y="91" />
+			<OccluderPoint X="64" Y="87" />
+			<Offset X="0" Y="-369" />
+			<Point X="-75" Y="-102" />
+			<Point X="-203" Y="-36" />
+			<Point X="-207" Y="58" />
+			<Point X="-120" Y="129" />
+			<Point X="127" Y="131" />
+			<Point X="227" Y="64" />
+			<Point X="228" Y="-40" />
+			<Point X="115" Y="-95" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusSlopedEdge02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_SlopedEdge_02"
+			 OcclusionInterpolateDuration="0.5"
+			 OcclusionOpacity="0.5"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-30" />
+			<Point X="-1053" Y="490" />
+			<Point X="-847" Y="614" />
+			<Point X="1066" Y="-372" />
+			<Point X="857" Y="-494" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusWallRock02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_WallRock_02"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-1675" />
+			<Point X="1946" Y="-752" />
+			<Point X="1373" Y="-988" />
+			<Point X="-1885" Y="661" />
+			<Point X="-1383" Y="927" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusMosaic01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Mosaic_01"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-15" />
+			<Point X="88" Y="229" />
+			<Point X="17" Y="270" />
+			<Point X="89" Y="274" />
+			<Point X="153" Y="236" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusMural01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Mural_01"
+			 ClearPoints="true" Tallness="50"
+			>
+			<OccluderPoint X="1344" Y="-542" />
+			<OccluderPoint X="1351" Y="-624" />
+			<OccluderPoint X="-1376" Y="789" />
+			<OccluderPoint X="-1369" Y="859" />
+			<Offset X="0" Y="-978" />
+			<Point X="1367" Y="-519" />
+			<Point X="1149" Y="-607" />
+			<Point X="-1505" Y="803" />
+			<Point X="-1316" Y="854" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusStringShortOnlyCertaintyDeath01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_StringShort_OnlyCertaintyDeath_01"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-38" />
+			<Point X="1440" Y="-648" />
+			<Point X="1380" Y="-676" />
+			<Point X="-1383" Y="727" />
+			<Point X="-1327" Y="756" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusStringLongGloryHadesImmortal01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_StringLong_GloryHadesImmortal_01"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-139" />
+			<Point X="701" Y="1153" />
+			<Point X="-849" Y="340" />
+			<Point X="-970" Y="483" />
+			<Point X="696" Y="1269" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusStringLongTogetherZeusHera01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_StringLong_TogetherZeusHera_01"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-960" />
+			<Point X="1278" Y="-553" />
+			<Point X="1205" Y="-632" />
+			<Point X="-1205" Y="586" />
+			<Point X="-1120" Y="658" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusWallFlourish01A"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_WallFlourish_01A"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-273" />
+			<Point X="543" Y="-200" />
+			<Point X="497" Y="-231" />
+			<Point X="-556" Y="312" />
+			<Point X="-519" Y="334" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusWallFlourish01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_WallFlourish_01"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-321" />
+			<Point X="128" Y="-44" />
+			<Point X="84" Y="-66" />
+			<Point X="-153" Y="54" />
+			<Point X="-99" Y="65" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusWallFlourish02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_WallFlourish_02"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-171" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusCornice01A"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Cornice_01A"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-53" />
+			<Point X="155" Y="-73" />
+			<Point X="125" Y="-81" />
+			<Point X="-169" Y="73" />
+			<Point X="-139" Y="85" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusSconce01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Sconce_01"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-932" />
+			<Point X="45" Y="244" />
+			<Point X="650" Y="24" />
+			<Point X="-100" Y="-291" />
+			<Point X="-718" Y="-62" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusSconce02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Sconce_02"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-1135" />
+			<Point X="-1343" Y="560" />
+			<Point X="-703" Y="847" />
+			<Point X="854" Y="43" />
+			<Point X="201" Y="-265" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusWallFireplace01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_WallFireplace_01"
+			 ClearPoints="true" Tallness="1203"
+			>
+			<Offset X="0" Y="-394" />
+			<Point X="-660" Y="-240" />
+			<Point X="579" Y="385" />
+			<Point X="679" Y="328" />
+			<Point X="-536" Y="-302" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusWallFireplace01b"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_WallFireplace_01b"
+			 ClearPoints="true" Tallness="650"
+			>
+			<Offset X="0" Y="-110" />
+			<Point X="-11" Y="-149" />
+			<Point X="-376" Y="19" />
+			<Point X="346" Y="384" />
+			<Point X="704" Y="204" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrick07"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Brick_07"
+			 Tallness="95"
+			>
+			<Offset X="0" Y="-2" />
+			<Point X="-87" Y="-535" />
+			<Point X="-1123" Y="-21" />
+			<Point X="57" Y="604" />
+			<Point X="1123" Y="79" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainBrick06"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Brick_06"
+			 Tallness="109"
+			>
+			<Offset X="0" Y="-2" />
+			<Point X="-123" Y="-851" />
+			<Point X="-1810" Y="-27" />
+			<Point X="102" Y="963" />
+			<Point X="1750" Y="109" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainSewer01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_TerrainSewer_01"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainPit01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_TerrainPit_01"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusROOM17color2"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_ROOM17color2"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusPrerunBG01a"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_PrerunBG_01a"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusPrerunBG01b"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_PrerunBG_01b"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusPrerunBG01c"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_PrerunBG_01c"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusPrerunBG01d"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_PrerunBG_01d"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusPrerunBG01e"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_PrerunBG_01e"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusPrerunBG01f"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_PrerunBG_01f"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainHadesSymbol01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_HadesSymbol_01"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusTerrainHades01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Terrain_Hades_01"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusStandingHadesSymbol01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Standing_HadesSymbol_01"
+			 ClearPoints="true" Tallness="50"
+			>
+			<Offset X="0" Y="-53" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusDoor01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Door_01"
+			 ClearPoints="true" Tallness="3323"
+			>
+			<Offset X="0" Y="-1353" />
+			<Point X="697" Y="237" />
+			<Point X="-431" Y="-342" />
+			<Point X="-691" Y="-188" />
+			<Point X="437" Y="390" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusDoor02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Door_02"
+			 ClearPoints="true" Tallness="2723"
+			>
+			<Offset X="0" Y="-1205" />
+			<Point X="591" Y="486" />
+			<Point X="1014" Y="265" />
+			<Point X="-681" Y="-472" />
+			<Point X="-1042" Y="-303" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusDoor03"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 DrawEmbeddedBehind="true"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Door_03"
+			 ClearPoints="true" Tallness="2663"
+			>
+			<Offset X="0" Y="-1205" />
+			<Point X="-802" Y="-337" />
+			<Point X="652" Y="390" />
+			<Point X="808" Y="287" />
+			<Point X="-652" Y="-418" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusDoor03b"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="DoorLocked"
+			 ClearPoints="true" Scale="4"
+			 Tallness="514"
+			>
+			<Interact
+				 Distance="170"
+				 />
+			<Offset X="0" Y="-214" />
+			<Point X="-96" Y="-25" />
+			<Point X="68" Y="57" />
+			<Point X="97" Y="38" />
+			<Point X="-63" Y="-42" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusBrazier01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Brazier_01"
+			 ClearPoints="true" StopsProjectiles="false"
+			 Tallness="2162"
+			>
+			<Offset X="0" Y="-841" />
+			<Point X="-498" Y="63" />
+			<Point X="-15" Y="299" />
+			<Point X="518" Y="32" />
+			<Point X="31" Y="-207" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusBrazier02a"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Brazier_02a"
+			 ClearPoints="true" StopsProjectiles="false"
+			 Tallness="1189"
+			>
+			<Offset X="0" Y="-485" />
+			<Point X="-838" Y="-72" />
+			<Point X="-641" Y="183" />
+			<Point X="-641" Y="183" />
+			<Point X="-65" Y="296" />
+			<Point X="456" Y="246" />
+			<Point X="775" Y="11" />
+			<Point X="837" Y="-172" />
+			<Point X="506" Y="-347" />
+			<Point X="-137" Y="-366" />
+			<Point X="-628" Y="-313" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TartarusBrazier02b"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Tartarus\Tartarus_Brazier_02b"
+			 ClearPoints="true" StopsProjectiles="false"
+			 Tallness="656"
+			>
+			<Offset X="0" Y="-411" />
+			<Point X="-873" Y="-27" />
+			<Point X="-641" Y="183" />
+			<Point X="-641" Y="183" />
+			<Point X="-65" Y="296" />
+			<Point X="456" Y="246" />
+			<Point X="810" Y="31" />
+			<Point X="826" Y="-186" />
+			<Point X="471" Y="-363" />
+			<Point X="-136" Y="-417" />
+			<Point X="-628" Y="-313" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ChainChompLink"
+		 InheritFrom="1_BaseInvulnerablePassableObstacle"
+		 CollidesWithObstacles="false"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="EnergyLink"
+			 Grip="5000"
+			 Scale="0.5"
+			 Tallness="50"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="HeavyRangedCrystal1"
+		 InheritFrom="1_BaseInvulnerablePassableObstacle"
+		 CollisionDamagePerVelocity="0"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="HeavyRangedCrystal1Shatter"
+			 DeathSound="/SFX/PillarBoulderDestroyedSmall"
+			 DieOnCollision="true"
+			 Invulnerable="false"
+			 />
+		<Thing
+			 AttachedAnim="LootShadowStatic"
+			 DieOnTouchdown="true"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HeavyRangedCrystal1"
+			 Grip="3000"
+			 OffsetZ="84"
+			 ClearPoints="true" Tallness="50"
+			 TouchdownSound="/Leftovers/SFX/BallImpact"
+			>
+			<Point X="0" Y="16" />
+			<Point X="32" Y="0" />
+			<Point X="0" Y="-16" />
+			<Point X="-32" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HeavyRangedCrystal2"
+		 InheritFrom="HeavyRangedCrystal1"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="HeavyRangedCrystal2Shatter"
+			 />
+		<Thing
+			 AttachedAnim="LootShadowStaticSmall"
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HeavyRangedCrystal2"
+			 ClearPoints="true">
+			<Point X="0" Y="8" />
+			<Point X="16" Y="0" />
+			<Point X="0" Y="-8" />
+			<Point X="-16" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HeavyRangedCrystal3"
+		 InheritFrom="HeavyRangedCrystal2"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="HeavyRangedCrystal3Shatter"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HeavyRangedCrystal3"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="HeavyRangedCrystal4"
+		 InheritFrom="HeavyRangedCrystal2"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="HeavyRangedCrystal4Shatter"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HeavyRangedCrystal4Dormant"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="HealRangedCrystal1"
+		 InheritFrom="HeavyRangedCrystal1"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="HealRangedCrystal1Shatter"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HealRangedCrystal1"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="HealRangedCrystal2"
+		 InheritFrom="HeavyRangedCrystal2"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="HealRangedCrystal2Shatter"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HealRangedCrystal2"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="HealRangedCrystal3"
+		 InheritFrom="HeavyRangedCrystal3"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="HealRangedCrystal3Shatter"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HealRangedCrystal3"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="HealRangedCrystal4"
+		 InheritFrom="HeavyRangedCrystal4"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 DeathFx="HealRangedCrystal4Shatter"
+			 />
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HealRangedCrystal4Dormant"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="HydraNeck"
+		 InheritFrom="1_BaseInvulnerablePassableObstacle"
+		 CollidesWithObstacles="false"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HydraNeck"
+			 Grip="5000"
+			 OffsetZ="120"
+			 ClearPoints="true" Tallness="600"
+			>
+			<Offset X="0" Y="-11" />
+			<Point X="62" Y="11" />
+			<Point X="5" Y="-28" />
+			<Point X="-56" Y="7" />
+			<Point X="0" Y="45" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HydraNeckRanged"
+		 InheritFrom="HydraNeck"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Hue="-0.35"
+			 ClearPoints="true" Saturation="0.2"
+			>
+			<Offset X="0" Y="0" />
+			<Point X="0" Y="300" />
+			<Point X="600" Y="0" />
+			<Point X="0" Y="-300" />
+			<Point X="-600" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HydraNeckSupport"
+		 InheritFrom="HydraNeck"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Hue="0.25"
+			 ClearPoints="true" Saturation="0.2"
+			>
+			<Offset X="0" Y="0" />
+			<Point X="0" Y="300" />
+			<Point X="600" Y="0" />
+			<Point X="0" Y="-300" />
+			<Point X="-600" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HydraNeckMelee"
+		 InheritFrom="HydraNeck"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 ClearPoints="true"
+			>
+			<Offset X="0" Y="0" />
+			<Point X="0" Y="300" />
+			<Point X="600" Y="0" />
+			<Point X="0" Y="-300" />
+			<Point X="-600" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HydraBase"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="HydraBase"
+			 ImmuneToForce="true"
+			 OffsetZ="120"
+			 ClearPoints="true" Scale="3"
+			 StopsProjectiles="false"
+			 StopsUnits="false"
+			 Tallness="50"
+			>
+			<Offset X="0" Y="-20" />
+			<Point X="34" Y="2" />
+			<Point X="0" Y="-10" />
+			<Point X="-31" Y="2" />
+			<Point X="4" Y="14" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HydraBaseRanged"
+		 InheritFrom="HydraBase"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Hue="-0.35"
+			 ClearPoints="true" Saturation="0.2"
+			>
+			<Offset X="0" Y="0" />
+			<Point X="-2" Y="2" />
+			<Point X="2" Y="2" />
+			<Point X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HydraBaseSupport"
+		 InheritFrom="HydraBase"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Hue="0.25"
+			 ClearPoints="true" Saturation="0.2"
+			>
+			<Offset X="0" Y="0" />
+			<Point X="-2" Y="2" />
+			<Point X="2" Y="2" />
+			<Point X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HydraBaseMelee"
+		 InheritFrom="HydraBase"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 ClearPoints="true"
+			>
+			<Offset X="0" Y="0" />
+			<Point X="-2" Y="2" />
+			<Point X="2" Y="2" />
+			<Point X="0" Y="-2" />
+		</Thing>
+	</Obstacle>
+
+</Obstacles>

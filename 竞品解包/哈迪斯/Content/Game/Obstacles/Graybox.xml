@@ -1,0 +1,923 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Obstacles>
+
+	<Obstacle
+		 Name="_Impassable_Oval"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			Graphic="Tilesets\Graybox\_Impassable_Oval01"
+			Invisible="true"
+			StopsProjectiles="true"
+			StopsUnits="true"
+			RotateGeometry="true"
+			>
+			<Offset X="0" Y="4" />
+			<Point X="338" Y="-38" />
+			<Point X="312" Y="-82" />
+			<Point X="245" Y="-131" />
+			<Point X="67" Y="-184" />
+			<Point X="-127" Y="-173" />
+			<Point X="-252" Y="-126" />
+			<Point X="-339" Y="-34" />
+			<Point X="-339" Y="27" />
+			<Point X="-231" Y="101" />
+			<Point X="-131" Y="123" />
+			<Point X="30" Y="135" />
+			<Point X="100" Y="132" />
+			<Point X="199" Y="108" />
+			<Point X="331" Y="30" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="_Impassable_OvalUnitsOnly"
+		 InheritFrom="_Impassable_Oval"
+		 DisplayInEditor="true"
+		 >
+		<Thing
+			Tallness="50"
+		   Graphic="Tilesets\Graybox\_Impassable_Oval01"
+		   Invisible="true"
+		   StopsProjectiles="false"
+		   StopsUnits="true">
+		</Thing>
+		<Life
+			ProjectilesCanPenetrate="true"
+			>
+		</Life>
+	</Obstacle>
+
+	<Obstacle
+		 Name="_Impassable_Oval_TallnessInfinite"
+		 InheritFrom="_Impassable_Oval"
+		 DisplayInEditor="true"
+		 >
+		<Thing
+			Tallness="999999"
+			>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TestButton"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Tilesets\Graybox\TestButton"
+			 Material="Unlit"
+			 MeshType="Vertical"
+			>
+			<Interact
+				 Distance="160"
+				 />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ExitDoor"
+		 InheritFrom="TestButton"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="ExitDoorLinesSpecial"
+			 Material="Emissive"
+			>
+			<Interact
+				 Distance="300"
+				 OffsetY="175"
+				 />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AsphodelExitDoor"
+		 InheritFrom="ExitDoor"
+		>
+	</Obstacle>
+
+	<Obstacle
+		 Name="SecretDoor"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="SecretDoor_Closed"
+			 Material="Emissive"
+ 			 AmbientSound="/Leftovers/SFX/AuraAmbientLoop"
+			 AttachedAnim="null"
+			 Light="Lights\DiffuseSpotlight"
+			 StopsLight="false"
+			 StopsUnits="false"
+			 StopsProjectiles="false"
+			 ClearPoints="true"
+			 >
+			<Point X="0" Y="16"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-16"/>
+			<Point X="-32" Y="0"/>
+			<Interact
+				 Distance="210"
+				 OffsetY="80"
+				 />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="SecretExitDoor"
+		 InheritFrom="SecretDoor"
+		>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HealthGate"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="HealthGate_Closed"
+			 Material="Emissive"
+ 			 AmbientSound="/Leftovers/SFX/AuraAmbientLoop"
+			 Light="Lights\DiffuseSpotlight"
+			 StopsLight="false"
+			 StopsUnits="false"
+			 StopsProjectiles="false"
+			 ClearPoints="true"
+			 >
+			<Point X="0" Y="16"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-16"/>
+			<Point X="-32" Y="0"/>
+			<Interact
+				 Distance="100"
+				 OffsetY="-50"
+				 />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="BoatGate"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="HealthGate_Revealed"
+			 Material="Emissive"
+ 			 AmbientSound="/Leftovers/SFX/AuraAmbientLoop"
+			 Light="Lights\DiffuseSpotlight"
+			 StopsLight="false"
+			 StopsUnits="false"
+			 StopsProjectiles="false"
+			 ClearPoints="true"
+			 >
+			<Point X="0" Y="16"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-16"/>
+			<Point X="-32" Y="0"/>
+			<Interact
+				 Distance="250"
+				 OffsetY="-50"
+				 />
+			<Color Red="1.0" Green="1.0" Blue="1.0"/>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="NewRunDoor"
+		 InheritFrom="TestButton"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="ExitDoorLinesSpecial"
+			 Material="Emissive"
+			>
+			<Interact
+				 Distance="250"
+				 />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ReviveDoor"
+		 InheritFrom="TestButton"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="ExitDoorLinesSpecial"
+			>
+			<Interact
+				 Distance="250"
+				 />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="WeaponShop"
+		 InheritFrom="TestButton"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 HitFx="InvincibleHitSpark"
+			 Invulnerable="true"
+
+			 />
+		<Thing
+			 Graphic="Tilesets\House\House_Shelf_01"
+			 Scale="0.3"
+			 Grip="999999"
+			 MeshType="Vertical"
+			 StopsProjectiles="true"
+			 StopsUnits="true"
+			 TouchdownSound="null"
+			>
+			<Interact
+				Distance="150"
+				OffsetY="20"
+				 />
+			<Offset X="0" Y="-432" />
+			<Point X="-576" Y="199" />
+			<Point X="-187" Y="364" />
+			<Point X="540" Y="-20" />
+			<Point X="200" Y="-179" />
+		</Thing>
+
+	</Obstacle>
+
+	<Obstacle
+		 Name="BoatPoint"
+		 InheritFrom="TestButton"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="ProjectileFlareIce"
+			>
+			<Interact
+				Distance="150"
+				OffsetY="20"
+				 />
+		</Thing>
+
+	</Obstacle>
+
+	<Obstacle
+		 Name="InspectPoint"
+		 InheritFrom="TestButton"
+		>
+		<Thing
+			Graphic="InspectPointLoop"
+			>
+			<Interact
+				 Distance="190"
+				 />
+			<Color Red="1.0" Green="1.0" Blue="1.0" Opacity="1"/>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="GhostInspectPoint"
+		 InheritFrom="InspectPoint"
+		 DisplayInEditor="true">
+		<Thing
+			Graphic="GhostInspectPointLoop">
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="CosmeticRevealPoint"
+		 InheritFrom="GhostInspectPoint"
+		 DisplayInEditor="true">
+		<Thing
+			Graphic="CosmeticInspectPointLoop">
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+	 Name="MetaUpgradeScreen"
+	 InheritFrom="TestButton"
+	 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="ProjectileLightningMirror"
+			 HelpTextId="UseMetaUpgradeScreen"
+			 AmbientSound="/SFX/Menu Sounds/MirrorAmbienceLoop"
+			>
+			<Interact
+				 Distance="300"
+				 OffsetX="50"
+				 />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="InvisibleButton"
+		 InheritFrom="TestButton"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Invisible="true"
+			>
+			<Interact
+				 AutoUseDistance="120"
+				 Distance="130"
+				 />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="InvisibleButton02"
+		 InheritFrom="InvisibleButton"
+		 DisplayInEditor="true"
+		>
+		<Thing
+
+			>
+			<Interact
+				 Distance="190"
+				 UserFaceTarget="true"
+				 />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="3DWall45_Invincible"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+
+			 Material="null"
+			>
+			<Color Red="0.45" Green="0.65" Blue="1.00" />
+			<Point X="0" Y="73" />
+			<Point X="66" Y="40" />
+			<Point X="0" Y="6" />
+			<Point X="-66" Y="40" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="3DBarrier0"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 MaxHealth="20"
+			 />
+		<Thing
+			Tallness="50"
+			 Graphic="Tilesets\Graybox\3DBarrier0"
+			 StopsProjectiles="false"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		Name="3DBarrier45"
+		InheritFrom="1_BaseVulnerableObstacle"
+		DisplayInEditor="true"
+		CollisionFx="BloodstoneHitFx"
+		CollisionSound="null"
+		CollisionBounce="0.3"
+		CollisionBounceRequiredVelocity="700"
+		CollisionReactionRequiredVelocity="500"
+		CollisionReactionRequiredTag="BashCombo"
+		CollisionDamagePerVelocity="0.02"
+		CollisionReactionFx="WallSlamCrumble"
+		>
+		<Life
+			 MaxHealth="20"
+			 />
+		<Thing
+			Tallness="50"
+			 Graphic="Tilesets\Graybox\3DBarrier45"
+			 StopsProjectiles="false"
+			>
+			<Point X="0" Y="44" />
+			<Point X="66" Y="12" />
+			<Point X="0" Y="-20" />
+			<Point X="-66" Y="12" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="3DWall0"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 MaxHealth="11"
+			 />
+		<Thing
+			 Graphic="Tilesets\Graybox\3DWall0"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="3DWall45"
+		 InheritFrom="1_BaseVulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 MaxHealth="11"
+			 />
+		<Thing>
+			<Point X="0" Y="73" />
+			<Point X="66" Y="40" />
+			<Point X="0" Y="6" />
+			<Point X="-66" Y="40" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		Name="BaseImpassable"
+		CollisionBounce="0.3"
+		CollisionBounceRequiredVelocity="700"
+		CollisionReactionRequiredVelocity="500"
+		CollisionReactionRequiredTag="BashCombo"
+		CollisionDamagePerVelocity="0.02"
+		CollisionReactionFx="WallSlamCrumble"
+		DisplayInEditor="false"
+		>
+		<Life
+			 Invulnerable="true"
+			 />
+		<Thing
+			Tallness="9999999"
+			 Graphic="Tilesets\Graybox\_Impassable"
+			 Grip="999999"
+			 Invisible="true"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="_Impassable"
+		 InheritFrom="BaseImpassable"
+		 DisplayInEditor="true"
+		 />
+
+	<Obstacle
+		 Name="_Impassable_Diamond"
+		 InheritFrom="BaseImpassable"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Tilesets\Graybox\_Impassable_Diamond"
+			>
+			<Point X="0" Y="32" />
+			<Point X="32" Y="0" />
+			<Point X="0" Y="-32" />
+			<Point X="-32" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="_Impassable_Giant"
+		 InheritFrom="BaseImpassable"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Tilesets\Graybox\_Impassable_Giant"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="_Impassable_Large"
+		 InheritFrom="BaseImpassable"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Tilesets\Graybox\_Impassable_Large"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="_Impassable_Long"
+		 InheritFrom="BaseImpassable"
+		 CollisionVelocityRetention="0.5"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Tilesets\Graybox\_Impassable_Long"
+			 RotateGeometry="true"
+			>
+			<Point X="-5" Y="50" />
+			<Point X="5" Y="50" />
+			<Point X="5" Y="-50" />
+			<Point X="-5" Y="-50" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="_Impassable_Long_Tall"
+		 InheritFrom="BaseImpassable"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			Tallness="99999"
+			 Graphic="Tilesets\Graybox\_Impassable_Long"
+			 RotateGeometry="true"
+			 StopsProjectiles="false"
+			>
+			<Point X="-5" Y="50" />
+			<Point X="5" Y="50" />
+			<Point X="5" Y="-50" />
+			<Point X="-5" Y="-50" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="_Impassable_Tile64Iso"
+		 InheritFrom="BaseImpassable"
+		 DisplayInEditor="true"
+		>
+		<Life
+			HitFxInvulnerable="InvincibleHitSpark"
+		></Life>
+		<Thing
+			 Graphic="Tilesets\Graybox\_Impassable_Tile64Iso"
+			 Material="Unlit"
+			 MeshType="Flat"
+			 RotateGeometry="true"
+			>
+			<Point X="0" Y="32" />
+			<Point X="64" Y="0" />
+			<Point X="0" Y="-32" />
+			<Point X="-64" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="_Impassable_Tile64IsoUnitsOnly"
+		 InheritFrom="BaseImpassable"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Tilesets\Graybox\_Impassable_Tile64Iso"
+			 Material="Unlit"
+			 MeshType="Flat"
+			 RotateGeometry="true"
+			 StopsProjectiles="false"
+			 StopsUnits="true"
+			>
+			<Point X="0" Y="32" />
+			<Point X="64" Y="0" />
+			<Point X="0" Y="-32" />
+			<Point X="-64" Y="0" />
+		</Thing>
+		<Life
+			ProjectilesCanPenetrate="true"
+			>
+		</Life>
+	</Obstacle>
+
+	<Obstacle
+		 Name="_Impassable_Tile64IsoUnitsOnly_Tall"
+		 InheritFrom="_Impassable_Tile64IsoUnitsOnly"
+		>
+		<Thing
+			 Tallness="70"
+			>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="_Impassable_Tile64IsoUnitsOnly_Short"
+		 InheritFrom="_Impassable_Tile64IsoUnitsOnly"
+		>
+		<Thing
+			Tallness="1"
+			>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="_Impassable_Tile64Iso_Tall_Bounce"
+		 InheritFrom="_Impassable_Tile64Iso"
+		 CollisionBounce="0.5"
+		 CollisionKnockback="500"
+		 CollisionKnockbackCap="1200"
+		 CollisionSound="/EmptyCue"
+		 DisplayInEditor="true"
+		 />
+
+	<Obstacle
+		 Name="_Impassable_Triangle90"
+		 InheritFrom="BaseImpassable"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Tilesets\Graybox\_Impassable_Triangle"
+			 Material="Unlit"
+			 MeshType="Flat"
+			 RotateGeometry="true"
+			>
+			<Point X="-32" Y="16" />
+			<Point X="32" Y="16" />
+			<Point X="-32" Y="-16" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="_Impassable_Triangle01"
+		 InheritFrom="BaseImpassable"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Tilesets\Graybox\_Impassable_Tile64Iso_Half_01"
+			 Material="Unlit"
+			 MeshType="Flat"
+			 RotateGeometry="true"
+			>
+			<Point X="-32" Y="32" />
+			<Point X="32" Y="0" />
+			<Point X="-32" Y="-32" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="_Impassable_Triangle01_UnitsOnly"
+		 InheritFrom="_Impassable_Triangle01"
+		>
+		<Thing
+			Tallness="70"
+			 StopsProjectiles="false"
+			>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="_Impassable_Triangle01_UnitsOnly_Short"
+		 InheritFrom="_Impassable_Triangle01_UnitsOnly"
+		>
+		<Thing
+			Tallness="1"
+			>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="_Impassable_Triangle02"
+		 InheritFrom="BaseImpassable"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Tilesets\Graybox\_Impassable_Tile64Iso_Half_02"
+			 Material="Unlit"
+			 MeshType="Flat"
+			 RotateGeometry="true"
+			>
+			<Point X="0" Y="16" />
+			<Point X="64" Y="-16" />
+			<Point X="-64" Y="-16" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="_Impassable_Triangle02_UnitsOnly"
+		 InheritFrom="_Impassable_Triangle02"
+		>
+		<Thing
+			Tallness="70"
+			 StopsProjectiles="false"
+			>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="_Impassable_Triangle02_UnitsOnly_Short"
+		 InheritFrom="_Impassable_Triangle02_UnitsOnly"
+		>
+		<Thing
+			Tallness="1"
+			>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="Prototype_Tile_01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Tilesets\Graybox\Prototype_Tile_01"
+			>
+			<Point X="-767" Y="0" />
+			<Point X="-6" Y="385" />
+			<Point X="767" Y="-4" />
+			<Point X="2" Y="-384" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="Prototype_Triangle_01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Tilesets\Graybox\Prototype_Tile_Half_01"
+			>
+			<Point X="-1" Y="-385" />
+			<Point X="-3" Y="388" />
+			<Point X="768" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="Prototype_Triangle_02"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Tilesets\Graybox\Prototype_Tile_Half_02"
+			>
+			<Point X="-761" Y="0" />
+			<Point X="3" Y="385" />
+			<Point X="768" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="Prototype_Triangle_03"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="Tilesets\Graybox\Prototype_Tile_Half_03"
+			>
+			<Point X="-761" Y="0" />
+			<Point X="3" Y="-385" />
+			<Point X="768" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="Test-Tile64-Iso"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 Invulnerable="true"
+			 />
+		<Thing
+			 Graphic="Tilesets\Graybox\Tile64-Iso"
+			 MeshType="Flat"
+			 StopsProjectiles="false"
+		 StopsUnits="false"
+			>
+			<Point X="0" Y="32" />
+			<Point X="64" Y="0" />
+			<Point X="0" Y="-32" />
+			<Point X="-64" Y="0" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="Number0"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 Invulnerable="true"
+			 />
+		<Thing
+			 Graphic="Tilesets\Graybox\Number_0"
+			 Grip="999999"
+			 TouchdownSound="null"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="Number1"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 Invulnerable="true"
+
+			 />
+		<Thing
+			 Graphic="Tilesets\Graybox\Number_1"
+			 Grip="999999"
+			 TouchdownSound="null"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="Number2"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 Invulnerable="true"
+
+			 />
+		<Thing
+			 Graphic="Tilesets\Graybox\Number_2"
+			 Grip="999999"
+			 TouchdownSound="null"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="Number3"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 Invulnerable="true"
+
+			 />
+		<Thing
+			 Graphic="Tilesets\Graybox\Number_3"
+			 Grip="999999"
+			 TouchdownSound="null"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="Number4"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 Invulnerable="true"
+
+			 />
+		<Thing
+			 Graphic="Tilesets\Graybox\Number_4"
+			 Grip="999999"
+			 TouchdownSound="null"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="Number5"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 Invulnerable="true"
+
+			 />
+		<Thing
+			 Graphic="Tilesets\Graybox\Number_5"
+			 Grip="999999"
+			 TouchdownSound="null"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="Number6"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 Invulnerable="true"
+
+			 />
+		<Thing
+			 Graphic="Tilesets\Graybox\Number_6"
+			 Grip="999999"
+			 TouchdownSound="null"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="Number7"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 Invulnerable="true"
+
+			 />
+		<Thing
+			 Graphic="Tilesets\Graybox\Number_7"
+			 Grip="999999"
+			 TouchdownSound="null"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="Number8"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 Invulnerable="true"
+
+			 />
+		<Thing
+			 Graphic="Tilesets\Graybox\Number_8"
+			 Grip="999999"
+			 TouchdownSound="null"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="Number9"
+		 DisplayInEditor="true"
+		>
+		<Life
+			 Invulnerable="true"
+
+			 />
+		<Thing
+			 Graphic="Tilesets\Graybox\Number_9"
+			 Grip="999999"
+			 TouchdownSound="null"
+			 />
+	</Obstacle>
+
+</Obstacles>

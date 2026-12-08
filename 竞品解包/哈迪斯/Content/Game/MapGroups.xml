@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MapGroups>
+	
+	<MapGroup Name="Tartarus">
+		<Map Name="A_*"/>
+		<Map Name="RoomSimple01"/>
+		<Map Name="RoomOpening"/>
+	</MapGroup>
+
+	<MapGroup Name="DeathArea">
+		<Map Name="DeathArea*"/>
+		<Map Name="RoomPreRun"/>
+	</MapGroup>
+
+	<MapGroup Name="Asphodel">
+		<Map Name="B_*"/>
+	</MapGroup>
+
+	<MapGroup Name="Elysium">
+		<Map Name="C_*"/>
+	</MapGroup>
+
+	<MapGroup Name="Chaos">
+		<Map Name="RoomSecret*"/>
+		<Map Name="RoomTreasure*"/>
+	</MapGroup>
+
+</MapGroups>

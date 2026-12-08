@@ -1,0 +1,109 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Obstacles>
+	<Obstacle
+		 Name="BiomeMapLocaleAsphodel"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="GUI\BiomeMap\Locale-Asphodel"
+			 MeshType="Flat"
+			 ClearPoints="true">
+		</Thing>
+		<Material Ambient="0" Diffuse="0" Directionality="0"/>
+	</Obstacle>
+
+	<Obstacle
+		 Name="BiomeMapLocaleHouseOfHades"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="GUI\BiomeMap\Locale-HouseOfHades"
+			 MeshType="Flat"
+			 ClearPoints="true">
+		</Thing>
+		<Material Ambient="0" Diffuse="0" Directionality="0"/>
+	</Obstacle>
+
+	<Obstacle
+		 Name="BiomeMapLocaleTartarus"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="GUI\BiomeMap\Locale-Tartarus"
+			 MeshType="Flat"
+			 ClearPoints="true">
+		</Thing>
+		<Material Ambient="0" Diffuse="0" Directionality="0"/>
+	</Obstacle>
+
+	<Obstacle
+		 Name="BiomeMapLocaleUnderConstruction"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="GUI\BiomeMap\Locale-UnderConstruction"
+			 MeshType="Flat"
+			 ClearPoints="true">
+		</Thing>
+		<Material Ambient="0" Diffuse="0" Directionality="0"/>
+	</Obstacle>
+
+	<Obstacle
+		 Name="BiomeMapLocationPin"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="LocationPinPath"
+			 MeshType="Flat"
+			 ClearPoints="true">
+		</Thing>
+		<Material Ambient="0" Diffuse="0" Directionality="0"/>
+		<Offset X="0" Y="-45" />
+	</Obstacle>
+
+	<Obstacle
+		 Name="BiomeMapBackgroundTexture"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="GUI\BiomeMap\MapBackground"
+			 MeshType="Flat"
+			 ClearPoints="true">
+		</Thing>
+		<Material Ambient="0" Diffuse="0" Directionality="0"/>
+	</Obstacle>
+
+	<Obstacle
+		 Name="BiomeMapBottom"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="GUI\BiomeMap\MapBottom"
+			 MeshType="Flat"
+			 ClearPoints="true">
+		</Thing>
+		<Material Ambient="0" Diffuse="0" Directionality="0"/>
+	</Obstacle>
+
+	<Obstacle
+		 Name="BiomeMapTop"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 Graphic="GUI\BiomeMap\MapTop"
+			 MeshType="Flat"
+			 ClearPoints="true">
+		</Thing>
+		<Material Ambient="0" Diffuse="0" Directionality="0"/>
+	</Obstacle>
+
+
+</Obstacles>

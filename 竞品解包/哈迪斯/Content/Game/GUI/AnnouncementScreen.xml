@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<AnnouncementScreens>
+
+	<AnnouncementScreen
+		Platform="default"
+		OpenSound="/SFX/Menu Sounds/GodBoonMenuClose"
+		CloseSound="/SFX/Menu Sounds/GodBoonMenuClose"
+		SelectionSound="null"
+		UseSelectionSoundWithMouse="false"
+		TransitionOnTime="0"
+		TransitionOffTime="0"
+		ShowControls="false"
+		ForceShowCursor="true"
+		>
+
+		<Back Justification="Left" VerticalJustification="Top" Red="0" Green="0" Blue="0" Alpha="0.8" Width="1920" Height="1080"/>
+		<AnimatedBackground X="960" Y="540" Graphic="AnnouncementBox" Scale="1.0" Justification="Center" VerticalJustification="Center"/>
+
+		<TitleText
+			X="960" Y="185" Justification="Center" VerticalJustification="Center"
+			TextOffsetX="-6"
+			Font="SpectralSCLightTitling"
+			NonEnglishFont="SpectralSCLight"
+			AlwaysUpperCase="false"	FontSize="32"
+			TextRed="1" TextGreen="1" TextBlue="1"
+			TextOutlineRed="0" TextOutlineGreen="0" TextOutlineBlue="0"
+			OutlineThickness="3"
+			ShadowRed="0.176" ShadowGreen="0.184" ShadowBlue="0.180"
+			ShadowOffsetY="2"
+			ShadowAlpha="1"
+			ShadowBlur="2"
+			/>
+
+		<UpArrow
+			X="960" Y="230"
+			Graphic="GUI\Graybox\Arrow_Up"
+			SelectedGraphic="GUI\Graybox\Arrow_Up_Highlight"
+			FreeFormSelectable="false"
+			/>
+		<DownArrow
+			X="960" Y="920"
+			Graphic="GUI\Graybox\Arrow_Down"
+			SelectedGraphic="GUI\Graybox\Arrow_Down_Highlight"
+			FreeFormSelectable="false"
+			/>
+
+		<AnnouncementText
+			X="610" Y="280"
+			Justification="Left" VerticalJustification="Top"
+			Font="AlegreyaSansRegular"
+			FontSize="20"
+			AlwaysUpperCase="false"
+			TextRed="0.87" TextGreen="0.87" TextBlue="0.87"
+			TextOutlineRed="0" TextOutlineGreen="0" TextOutlineBlue="0"
+			OutlineThickness="3"
+			ShadowRed="0.0" ShadowGreen="0.0" ShadowBlue="0.0"
+			ShadowOffsetY="3"
+			ShadowAlpha="1"
+			ShadowBlur="0"
+			Width="720"
+			Height="580"
+			UseLineFading="true"
+			ScrollSpeed="400"
+			MouseWheelScrollSpeed="30"
+			TextSymbolScale="0.7"
+			LineSpacingBottom="8"
+			LangCnScaleModifier="0.9"
+			NonEnglishScaleModifier="0.95"
+			LangJaScaleModifier="0.85"
+			/>
+
+		<!-- Controls -->
+
+		<CancelButton
+			Graphic="CancelButtonFlash"
+			UnderCursorOnAnimation="CancelButtonFlashHover"
+			UnderCursorOffAnimation="CancelButtonFlash"
+			FreeFormSelectable="false"
+			Justification="Center" VerticalJustification="Center"
+			X="960" Y="1030"
+			FlashMin="0.0" FlashMax="0.5" FlashSpeed="1.2"
+			FlashRed="0.6" FlashGreen="0.4" FlashBlue="0.0"
+			MouseOverSound="/SFX/Menu Sounds/DialoguePanelOut"
+			PressSound="null"
+			/>
+
+	</AnnouncementScreen>
+
+</AnnouncementScreens>

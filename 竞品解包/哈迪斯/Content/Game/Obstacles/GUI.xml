@@ -1,0 +1,768 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Obstacles>
+
+	<Obstacle
+		 Name="CodexChapterArrow"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="CodexChapterArrow"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="CodexEntryArrow"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="CodexEntryArrow"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="CodexUnreadStar"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="CodexUnreadStar"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="CodexChapterScrollLeft"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="CodexChapterScrollLeft"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="CodexChapterScrollRight"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="CodexChapterScrollRight"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="CodexEntryScrollUp"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="CodexEntryScrollUp"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="CodexEntryScrollDown"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="CodexEntryScrollDown"
+			 />
+	</Obstacle>
+
+
+	<Obstacle
+		 Name="CodexBackground"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="CodexBackgroundIn"
+			 />
+	</Obstacle>
+
+
+	<Obstacle
+		 Name="LevelUpBackground"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="LevelUpBackground"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="LevelUpBox"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="LevelUpBox"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="DialogueBackground"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="DialogueBackgroundIn"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="DialogueSpeechBubble"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="DialogueSpeechBubble"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="NarrationBubble"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="NarrationBubble"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="DialogueChoiceBubble"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="DialogueChoiceBubble"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="Box_HalfScreen"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="GUI\Shell\Box_HalfScreen"
+			 />
+		<Material Ambient="1.0" Diffuse="1.0" Directionality="1.0"/>
+	</Obstacle>
+
+	<Obstacle
+		 Name="BaseInteractableButton"
+		 InheritFrom="1_BaseDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			ClearPoints="true"
+			>
+			<Interact
+				UseExtents="true"
+				CursorOnly="true"
+				/>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ButtonDefault"
+		 InheritFrom="BaseInteractableButton"
+		>
+		<Thing
+			Graphic="Button_Default"
+		>
+			<Interact
+				HighlightOffAnimation="Button_Default"
+				HighlightOnAnimation="Button_Highlight"
+				DisabledUseSound="/Leftovers/SFX/OutOfAmmo2"
+				/>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ButtonCodexTab"
+		 InheritFrom="BaseInteractableButton"
+		>
+		<Thing
+			Graphic="Button_Default"
+			>
+			<Interact
+				AutoActivateWithGamepad="true"
+				HighlightOffAnimation="Button_Default"
+				HighlightOnAnimation="Button_Highlight"
+				DisabledUseSound="/Leftovers/SFX/OutOfAmmo"
+				/>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ButtonDialogueChoice"
+		 InheritFrom="BaseInteractableButton"
+		>
+		<Thing
+			Graphic="Blank"
+			>
+			<Interact
+				UseExtents="true"
+				HighlightOffAnimation="Blank"
+				HighlightOnAnimation="DialogueChoiceHighlight"
+				DisabledUseSound="/Leftovers/SFX/OutOfAmmo"
+				/>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ButtonClose"
+		 InheritFrom="BaseInteractableButton"
+		>
+		<Thing
+			Graphic="Button_Close"
+			>
+			<Interact
+				HighlightOffAnimation="Button_Close"
+				HighlightOnAnimation="Button_CloseHighlight"
+				FreeFormSelectable="false"
+				/>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ArrowRight"
+		 InheritFrom="BaseInteractableButton"
+		>
+		<Thing
+			Graphic="Arrow_Right"
+		>
+			<Interact
+				HighlightOffAnimation="Arrow_Right"
+				HighlightOnAnimation="Arrow_RightHighlight"
+				/>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ArrowLeft"
+		 InheritFrom="BaseInteractableButton"
+		>
+		<Thing
+			Graphic="Arrow_Left"
+		>
+			<Interact
+				HighlightOffAnimation="Arrow_Left"
+				HighlightOnAnimation="Arrow_LeftHighlight"
+				/>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="LevelUpArrowRight"
+		 InheritFrom="BaseInteractableButton"
+		>
+		<Thing
+			Graphic="LevelUpArrowRight"
+		>
+			<Interact
+				HighlightOffAnimation="LevelUpArrowRight"
+				HighlightOnAnimation="LevelUpArrowRightHighlight"
+				UnuseableAnimation="LevelUpArrowRightDisabled"
+				/>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="LevelUpArrowLeftDisabled"
+		 InheritFrom="BaseInteractableButton"
+		>
+		<Thing
+			Graphic="LevelUpArrowLeftDisabled"
+		>
+			<Interact
+				HighlightOffAnimation="LevelUpArrowLeftDisabled"
+				HighlightOnAnimation="LevelUpArrowLeftHighlightDisabled"
+				UnuseableAnimation="LevelUpArrowLeftDisabled"
+				/>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="LevelUpArrowRightDisabled"
+		 InheritFrom="BaseInteractableButton"
+		>
+		<Thing
+			Graphic="LevelUpArrowRightDisabled"
+		>
+			<Interact
+				HighlightOffAnimation="LevelUpArrowRightDisabled"
+				HighlightOnAnimation="LevelUpArrowRightHighlightDisabled"
+				UnuseableAnimation="LevelUpArrowRightDisabled"
+				/>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="LevelUpArrowLeft"
+		 InheritFrom="BaseInteractableButton"
+		>
+		<Thing
+			Graphic="LevelUpArrowLeft"
+		>
+			<Interact
+				HighlightOffAnimation="LevelUpArrowLeft"
+				HighlightOnAnimation="LevelUpArrowLeftHighlight"
+				UnuseableAnimation="LevelUpArrowLeftDisabled"
+				/>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="LevelUpUnlockButton"
+		 InheritFrom="BaseInteractableButton"
+		>
+		<Thing
+			Graphic="LockKeyIcon"
+			Scale="0.75"
+		>
+			<Interact
+				HighlightOffAnimation="LockKeyIcon"
+				HighlightOnAnimation="LockKeyIconHighlight"
+				/>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="LevelUpStatHighlight"
+		 InheritFrom="1_BaseDecalObstacle"
+		>
+		<Thing
+			Graphic="LevelUpStatHighlight"
+			>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="RadioButton"
+		 InheritFrom="BaseInteractableButton"
+		>
+		<Thing
+			Graphic="RadioButton_Unselected"
+		>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="SmallLabel"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="GUI\Graybox\SmallLabel"
+			 />
+		<Material Ambient="0" Diffuse="1.0" Directionality="0.5"/>
+	</Obstacle>
+
+	<Obstacle
+		 Name="SmallLabelHighlightA"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="GUI\Graybox\SmallLabelHighlightA"
+			 />
+		<Material Ambient="0" Diffuse="1.0" Directionality="0.5"/>
+	</Obstacle>
+
+
+	<Obstacle
+		 Name="SmallLabelHighlightB"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="GUI\Graybox\SmallLabelHighlightB"
+			 />
+		<Material Ambient="0" Diffuse="1.0" Directionality="0.5"/>
+	</Obstacle>
+
+	<Obstacle
+		 Name="SlotSelectionBackground"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="GUI\Graybox\SlotSelection"
+			 />
+		<Material Ambient="0" Diffuse="1.0" Directionality="0.5"/>
+	</Obstacle>
+
+
+	<Obstacle
+		 Name="TraitBacking"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="GUI\Graybox\TraitBacking"
+			 />
+		<Material Ambient="0" Diffuse="1.0" Directionality="0.5"/>
+	</Obstacle>
+
+	<Obstacle
+		 Name="IconProfile"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="GUI\Graybox\Icon_Profile"
+			 />
+		<Material Ambient="0" Diffuse="1.0" Directionality="0.5"/>
+	</Obstacle>
+
+	<Obstacle
+		 Name="IconRanged"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="GUI\Graybox\Icon_Ranged"
+			 />
+		<Material Ambient="0" Diffuse="1.0" Directionality="0.5"/>
+	</Obstacle>
+
+	<Obstacle
+		 Name="IconMelee"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="GUI\Graybox\Icon_Melee"
+			 />
+		<Material Ambient="0" Diffuse="1.0" Directionality="0.5"/>
+	</Obstacle>
+
+	<Obstacle
+		 Name="MythmakerChoiceBackground"
+		 InheritFrom="BaseInteractableButton"
+		>
+		<Thing
+			Graphic="MythmakerBoxDefault"
+			>
+			<Interact
+				DisableOnUse="true"
+				HighlightOffAnimation="MythmakerBoxHighlightOut"
+				HighlightOnAnimation="MythmakerBoxHighlightIn"
+				OnUseAnimation="MythmakerBoxSelected"
+				/>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ShopBackground"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="ShopBackground"
+			 />
+		<Material Ambient="0" Diffuse="1.0" Directionality="0.5"/>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ShopItemGeneric"
+		 InheritFrom="BaseInteractableButton"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="GUI\Screens\ShopItemGeneric"
+			 />
+		<Interact
+			HighlightOffAnimation="ShopItemGeneric"
+			HighlightOnAnimation="ShopItemGenericWithFrame"
+			DisabledUseSound="/Leftovers/SFX/OutOfAmmo2"
+				/>
+		<Material Ambient="0" Diffuse="1.0" Directionality="0.5"/>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ShopItemSoldOut"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="ShopItemSoldOut"
+			 />
+		<Material Ambient="0" Diffuse="1.0" Directionality="0.5"/>
+	</Obstacle>
+
+	<Obstacle
+		 Name="MythmakerVignette"
+		 InheritFrom="1_BaseTerrainTile"
+		>
+		<Thing
+			Graphic="MythmakerVignetteIn"
+		>
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="BoonBox"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="BoonSelectIn"
+			 />
+		<Material Ambient="0" Diffuse="1.0" Directionality="0.5"/>
+	</Obstacle>
+
+	<Obstacle
+		 Name="BoonSelectLighting"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="BoonSelectLighting"
+			 />
+		<Material Ambient="0" Diffuse="1.0" Directionality="0.5"/>
+	</Obstacle>
+
+	<Obstacle
+		 Name="BoonSelectInFrontFx"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="BoonSelectInFrontFx"
+			 />
+		<Material Ambient="0" Diffuse="1.0" Directionality="0.5"/>
+	</Obstacle>
+
+	<Obstacle
+		 Name="BoonBackground"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="BoonBackground"
+			 />
+		<Material Ambient="0" Diffuse="1.0" Directionality="0.5"/>
+	</Obstacle>
+	
+	<Obstacle
+		Name="EnemyHealthBar"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="EnemyHealthBar"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		Name="EnemyHealthBarFill"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="EnemyHealthBarFill"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		Name="HealthElite"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="HealthElite"
+			 />
+	</Obstacle>
+	
+	<Obstacle
+		 Name="BoonSlotBase"
+		 InheritFrom="BaseInteractableButton"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="GUI\Screens\BoonSlotGift"
+			 />
+		<Interact
+			FloatHighlightAnimation="true"
+			HighlightOnAnimation="BoonSlotHighlight"
+			/>
+		<Material Ambient="0" Diffuse="1.0" Directionality="0"/>
+	</Obstacle>
+
+	<Obstacle
+		 Name="BoonSlotPact"
+		 InheritFrom="BoonSlotBase"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="BoonSlotPact"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="BoonSlotGift"
+		 InheritFrom="BoonSlotBase"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="BoonSlotGift"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="BoonSlotBlessing"
+		 InheritFrom="BoonSlotBase"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="BoonSlotBlessing"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="BoonSlotBloodstone"
+		 InheritFrom="BoonSlotBase"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="BoonSlotBloodstone"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="BoonSlotDash"
+		 InheritFrom="BoonSlotBase"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="BoonSlotDash"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="BoonSlotAttack"
+		 InheritFrom="BoonSlotBase"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="BoonSlotAttack"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="BoonSlot1"
+		 InheritFrom="BoonSlotBase"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="BoonSlot1"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="BoonSlot2"
+		 InheritFrom="BoonSlotBase"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="BoonSlot2"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="BoonSlot3"
+		 InheritFrom="BoonSlotBase"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="BoonSlot3"
+			 />
+	</Obstacle>
+
+	<Obstacle
+		 Name="BoonSlotInactive1"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="BoonSlot1"
+			 />
+		<Material Ambient="0" Diffuse="1.0" Directionality="0"/>
+	</Obstacle>
+
+	<Obstacle
+		 Name="BoonSlotInactive2"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="BoonSlot2"
+			 />
+		<Material Ambient="0" Diffuse="1.0" Directionality="0"/>
+	</Obstacle>
+
+	<Obstacle
+		 Name="BoonSlotInactive3"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="BoonSlot3"
+			 />
+		<Material Ambient="0" Diffuse="1.0" Directionality="0"/>
+	</Obstacle>
+	
+	<Obstacle
+		 Name="BoonSlotHighlight"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="BoonHighlight"
+			 />
+	</Obstacle>
+
+
+	<Obstacle
+		 Name="HealthBarFlash"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="HealthBarFlash"
+			 />
+	</Obstacle>
+
+
+	<Obstacle
+		 Name="MetapointRefundStreak"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="MetapointRefundStreak"
+			 />
+		<Material Ambient="0" Diffuse="1.0" Directionality="0"/>
+	</Obstacle>
+
+
+	<Obstacle
+		 Name="AwardMenuBackground"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="false"
+		>
+		<Thing
+			 Graphic="AwardMenuBackground"
+			 />
+		<Material Ambient="0" Diffuse="1.0" Directionality="0"/>
+	</Obstacle>
+
+</Obstacles>

@@ -1,0 +1,884 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Animations>
+	<!-- Minos NPCs -->
+
+	<Animation
+		 Name="NPCCerberusIdle"
+		 FilePath="Tilesets\House\House_Cerberus_01"
+		 Type="Constant"
+		 EndFrame="1"
+		 Loop="true"
+		 NumFrames="1"
+		 RandomDurationMax="8"
+		 RandomDurationMin="6"
+		 EndScale="1.02"
+		 PingPongScale="true"
+		 />
+
+	<Animation
+		 Name="NPCMaleIdle"
+		 InheritFrom="HeroIdle"
+		 FilePath="Animations\NPCMale\NPCStanding0001"
+		 Type="Constant"
+		 Loop="false"
+		 NumAngles="1"
+		 VideoTexture="null"
+		 />
+
+	<Animation
+		 Name="NPCMaleProne"
+		 InheritFrom="NPCMaleIdle"
+		 FilePath="Animations\NPCMale\NPCMaleProne0001"
+		 />
+
+	<Animation
+		 Name="NPCMaleSlumped"
+		 InheritFrom="NPCMaleIdle"
+		 FilePath="Animations\NPCMale\NPCMaleSlumped0001"
+		 OffsetX="-35"
+		 OffsetY="-40"
+		 />
+
+	<Animation
+		 Name="NPCMaleInstrument"
+		 InheritFrom="NPCMaleIdle"
+		 FilePath="Animations\NPCMale\NPCMaleInstrument0001"
+		 OffsetY="-40"
+		 />
+
+	<Animation
+		 Name="NPCFemaleIdle"
+		 InheritFrom="NPCMaleIdle"
+		 FilePath="Animations\NPCFemale\NPCFemaleStanding0001"
+		 />
+
+	<Animation
+		 Name="NPCMaleGhostIdle"
+		 InheritFrom="NPCMaleIdle"
+		 FilePath="Animations\NPCGhost\NPCGhostStanding0001"
+		 OffsetY="-73"
+		 />
+
+	<Animation
+		 Name="NPCThanatosIdle"
+		 InheritFrom="NPCMaleIdle"
+		 FilePath="Animations\NPCThanatos\NPCThanatosStanding0001"
+		 VisualFx="DarkClouds"
+		 OffsetX="-10"
+		 OffsetY="-75"
+		 Scale="0.9"
+		 VisualFxIntervalMax="0.06"
+		 VisualFxIntervalMin="0.05"
+		 />
+
+	<Animation
+		 Name="NPCThanatosExit"
+		 InheritFrom="NPCThanatosIdle"
+		 ChainTo="Blank"
+		 ChildAnimation="SmallDeathPuff"
+		 Sound="/Leftovers/SFX/ScorePyreDousePoof"
+		 StartAlpha="1"
+		 Duration="0.5"
+		 />
+
+	<Animation
+		 Name="NPCWraithIdle"
+		 InheritFrom="NPCMaleIdle"
+		 FilePath="Animations\NPCWraith\NPCWraithStanding0001"
+		 VisualFx="DarkClouds"
+		 VisualFxIntervalMax="0.06"
+		 VisualFxIntervalMin="0.05"
+		 />
+
+	<Animation
+		 Name="NPCBoatManIdle_OLD"
+		 InheritFrom="NPCMaleIdle"
+		 FilePath="Animations\NPCBoatMan\NPCBoatManStanding0001"
+		 OffsetY="-80"
+		 />
+
+	<Animation
+		 Name="NPCFemaleCrouched"
+		 InheritFrom="NPCMaleIdle"
+		 FilePath="Animations\NPCFemale\NPCFemaleCrouched0001"
+		 OffsetX="10"
+		 OffsetY="-55"
+		 />
+
+	<Animation
+		 Name="NPCFemaleInstrument"
+		 InheritFrom="NPCMaleIdle"
+		 FilePath="Animations\NPCFemale\NPCFemaleInstrument0001"
+		 />
+
+	<Animation
+		 Name="NPCFemaleThinking"
+		 InheritFrom="NPCFemaleIdle"
+		 FilePath="Animations\NPCFemale\NPCFemaleThinking0001"
+		 />
+
+	<Animation
+		 Name="NPCFemaleDismissive"
+		 InheritFrom="NPCFemaleIdle"
+		 FilePath="Animations\NPCFemale\NPCFemaleHandOnHip0001"
+		 />
+
+	<Animation
+		 Name="NPCSkeletonIdle"
+		 InheritFrom="NPCFemaleIdle"
+		 FilePath="Animations\Skeleton\Idle\SkeletonIdle0024"
+		 />
+
+	<Animation
+		 Name="InfernalContractIdle"
+		 FilePath="GUI\Icons\Contract_01"
+		 Type="Constant"
+		 VisualFx="LaurelCinders"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Scale="0.6"
+		 VisualFxIntervalMax="0.5"
+		 VisualFxIntervalMin="0.3"
+		 ZWobbleDistance="10"
+		 ZWobbleSpeed="15"
+		 />
+
+	<!-- Minos Portraits -->
+
+	<Animation
+		 Name="Portrait_Caretaker_01"
+		 FilePath="GUI\Graybox\Portraits\portrait_ariadne_01"
+		 EndAlpha="1"
+		 EndBlue="1"
+		 EndGreen="1"
+		 EndRed="1"
+		 Duration="0.15"
+		 EaseOut="1"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 StartOffsetX="-5"
+		 />
+
+	<Animation
+		 Name="Portrait_Caretaker_01_Exit"
+		 InheritFrom="Portrait_Caretaker_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Hero_01"
+		 InheritFrom="Portrait_Caretaker_01"
+		 FilePath="GUI\Graybox\Portraits\portrait_theseus_02"
+		 />
+
+	<Animation
+		 Name="Portrait_Hero_01_Exit"
+		 InheritFrom="Portrait_Caretaker_01_Exit"
+		 FilePath="GUI\Graybox\Portraits\portrait_theseus_02"
+		 />
+
+	<!-- Theming Reboot Portraits -->
+
+	<Animation
+		 Name="Portrait_Base_01"
+		 FilePath="Portraits\Portraits_Hades_01"
+		 EndAlpha="1"
+		 EndBlue="1"
+		 EndGreen="1"
+		 EndRed="1"
+		 Duration="0.15"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 StartOffsetX="-20"
+		 Scale="0.8"
+		 />
+
+	<Animation
+		 Name="Portrait_Base_01_Exit"
+		 InheritFrom="Portrait_Base_01"
+		 EndAlpha="0"
+		 EndBlue="0"
+		 EndGreen="0"
+		 EndRed="0"
+		 StartAlpha="1"
+		 StartBlue="1"
+		 StartGreen="1"
+		 StartRed="1"
+		 HoldLastFrame="false"
+		 EndOffsetX="20"
+		 StartOffsetX="0"
+		 />
+
+	<Animation
+		 Name="Portrait_Zag_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 FilePath="Portraits\Portraits_Zagreus_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Zag_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="Portraits\Portraits_Zagreus_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Zag_Serious_01"
+		 InheritFrom="Portrait_Base_01"
+		 FilePath="Portraits\Portraits_Zagreus_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Zag_Serious_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="Portraits\Portraits_Zagreus_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Hades_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Hades_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 />
+
+	<Animation
+		 Name="Portrait_Cerberus_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 FilePath="Portraits\Portraits_Cerberus_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Cerberus_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="Portraits\Portraits_Cerberus_01"
+		 />
+
+	<Animation
+		 Name="Portrait_MaleGhost_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 FilePath="Portraits\Portraits_Achilles_01"
+		 OffsetY="-90"
+		 />
+
+	<Animation
+		 Name="Portrait_MaleGhost_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="Portraits\Portraits_Achilles_01"
+		 OffsetY="-90"
+		 />
+
+	<Animation
+		 Name="Portrait_Chaos_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 FilePath="Portraits\Portraits_Chaos_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Chaos_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="Portraits\Portraits_Chaos_01"
+		 />
+
+	<Animation
+		 Name="Portrait_FemaleGhost_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 FilePath="GUI\Graybox\Portraits\portrait_femaleghost_test_01"
+		 />
+
+	<Animation
+		 Name="Portrait_FemaleGhost_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="GUI\Graybox\Portraits\portrait_femaleghost_test_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Skelly_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 FilePath="Portraits\Portraits_Skelly_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Skelly_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="Portraits\Portraits_Skelly_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Nyx_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 FilePath="Portraits\Portraits_Nyx_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Nyx_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="Portraits\Portraits_Nyx_01"
+		 />
+
+	<Animation
+		 Name="Portrait_FurySister01_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 FilePath="Portraits\Portraits_Megaera_01"
+		 />
+
+	<Animation
+		 Name="Portrait_FurySister01_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="Portraits\Portraits_Megaera_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Dusa_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 FilePath="Portraits\Portraits_Medusa_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Dusa_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="Portraits\Portraits_Medusa_01"
+		 />
+
+	<Animation
+		 Name="Portrait_ChildGhost_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 FilePath="Portraits\Portraits_Hypnos_01"
+		 />
+
+	<Animation
+		 Name="Portrait_ChildGhost_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="Portraits\Portraits_Hypnos_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Thanatos_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 FilePath="Portraits\Portraits_Thanatos_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Thanatos_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="Portraits\Portraits_Thanatos_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Athena_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 ChildAnimation="AthenaBlink"
+		 FilePath="Portraits\Portraits_Athena_01"
+		 />
+
+	<Animation
+		 Name="AthenaBlink"
+		 FilePath="Animations\AthenaBlink\AthenaBlink"
+		 Type="Slide"
+		 EndFrame="6"
+		 Loop="true"
+		 NumFrames="6"
+		 Scale="0.8"
+		>
+		<Slide
+			 DurationFrames="6"
+			 FilePath="Portraits\Animation\Portrait_Athena_Blink01"
+			 />
+		<Slide
+			 FilePath="Dev\blank_invisible"
+			 RandomDurationFramesMax="60"
+			 RandomDurationFramesMin="60"
+			 />
+		<Slide
+			 DurationFrames="4"
+			 FilePath="Portraits\Animation\Portrait_Athena_Blink01"
+			 />
+		<Slide
+			 FilePath="Dev\blank_invisible"
+			 RandomDurationFramesMax="175"
+			 RandomDurationFramesMin="120"
+			 />
+		<Slide
+			 DurationFrames="6"
+			 FilePath="Portraits\Animation\Portrait_Athena_Blink01"
+			 />
+		<Slide
+			 DurationFrames="6"
+			 FilePath="Portraits\Animation\Portrait_Athena_Blink02"
+			 />
+	</Animation>
+
+	<Animation
+		 Name="AthenaSpeaking"
+		 ChildAnimation="AthenaSpeakingMouth"
+		 FilePath="Portraits\Portraits_Athena_01"
+		 Type="Constant"
+		 EndFrame="1"
+		 Loop="true"
+		 NumFrames="1"
+		 Scale="0.8"
+		 />
+
+	<Animation
+		 Name="AthenaSpeakingMouth"
+		 ChildAnimation="AthenaBlink"
+		 FilePath="Animations\AthenaSpeakingMouth\AthenaSpeakingMouth"
+		 Type="Slide"
+		 EndFrame="3"
+		 Loop="true"
+		 NumFrames="3"
+		 Scale="0.8"
+		>
+		<Slide
+			 FilePath="Portraits\Animation\Portrait_Athena_Speak01"
+			 RandomDurationFramesMax="30"
+			 RandomDurationFramesMin="15"
+			 />
+		<Slide
+			 FilePath="Portraits\Animation\Portrait_Athena_Speak02"
+			 RandomDurationFramesMax="30"
+			 RandomDurationFramesMin="15"
+			 />
+		<Slide
+			 AdvanceRequireVolumeAbove="0.1"
+			 FilePath="Dev\blank_invisible"
+			 RandomDurationFramesMax="30"
+			 RandomDurationFramesMin="15"
+			 />
+	</Animation>
+
+	<Animation
+		 Name="Portrait_Athena_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="Portraits\Portraits_Athena_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Apollo_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 FilePath="GUI\Graybox\Portraits\portrait_apollo_test_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Apollo_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="GUI\Graybox\Portraits\portrait_apollo_test_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Zeus_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 FilePath="Portraits\Portraits_Zeus_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Zeus_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="Portraits\Portraits_Zeus_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Poseidon_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 FilePath="Portraits\Portraits_Poseidon_01"
+		 OffsetY="-140"
+		 />
+
+	<Animation
+		 Name="Portrait_Poseidon_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="Portraits\Portraits_Poseidon_01"
+		 OffsetY="-140"
+		 />
+
+	<Animation
+		 Name="Portrait_Artemis_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 FilePath="Portraits\Portraits_Artemis_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Artemis_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="Portraits\Portraits_Artemis_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Aphrodite_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 FilePath="Portraits\Portraits_Aphrodite_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Aphrodite_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="Portraits\Portraits_Aphrodite_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Ares_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 FilePath="Portraits\Portraits_Ares_01"
+		 OffsetY="-90"
+		 />
+
+	<Animation
+		 Name="Portrait_Ares_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="Portraits\Portraits_Ares_01"
+		 OffsetY="-90"
+		 />
+
+	<Animation
+		 Name="Portrait_Dionysus_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 FilePath="Portraits\Portraits_Dionysus_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Dionysus_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="Portraits\Portraits_Dionysus_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Hermes_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 FilePath="GUI\Graybox\Portraits\portrait_hermes_test_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Hermes_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="GUI\Graybox\Portraits\portrait_hermes_test_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Charon_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 FilePath="Portraits\Portraits_Charon_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Charon_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="Portraits\Portraits_Charon_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Musician_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 FilePath="Portraits\Portraits_Orpheus_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Musician_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="Portraits\Portraits_Orpheus_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Nymph_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 FilePath="GUI\Graybox\Portraits\portrait_nymphghost_test_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Nymph_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="GUI\Graybox\Portraits\portrait_nymphghost_test_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Sisyphus_Default_01"
+		 InheritFrom="Portrait_Base_01"
+		 FilePath="Portraits\Portraits_SisyphusGeneric_01"
+		 />
+
+	<Animation
+		 Name="Portrait_Sisyphus_Default_01_Exit"
+		 InheritFrom="Portrait_Base_01_Exit"
+		 FilePath="Portraits\Portraits_SisyphusGeneric_01"
+		 />
+
+	<!-- Codex Portraits -->
+
+	<Animation
+		 Name="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Thanatos"
+		 EndAlpha="1"
+		 EndBlue="1"
+		 EndGreen="1"
+		 EndRed="1"
+		 Duration="0.1"
+		 EndFrame="1"
+		 HoldLastFrame="true"
+		 NumFrames="1"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Achilles"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Achilles"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Aphrodite"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Aphrodite"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Ares"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Ares"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Artemis"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Artemis"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Athena"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Athena"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Cerberus"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Cerberus"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Dionysus"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Dionysus"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Hades"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Hades"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Medusa"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Medusa"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Megaera"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Megaera"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Orpheus"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Orpheus"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Poseidon"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Poseidon"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Sisyphus"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Sisyphus"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Skelly"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Skelly"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Thanatos"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Zagreus"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Zagreus"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Zeus"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Zeus"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Nyx"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Nyx"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Charon"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Charon"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Hypnos"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Hypnos"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Thug"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_WretchThug"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Lout"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_WretchLout"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Witch"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_WretchCaster"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Thief"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_WretchThief"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Numbskull"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_WretchSwarmer"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Skullomat"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_WretchSpawner"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Brimstone"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_HeavyRanged"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Shieldstone"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_ShieldRanged"
+		 />
+	
+	<Animation
+		 Name="Codex_Portrait_Bloodless"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Bloodless"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Grenadier"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_BloodlessGrenadier"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_SkullTosser"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_BloodlessSkullTosser"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_SelfDestruct"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_BloodlessSelfDestruct"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Hydra"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Hydra"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Sword"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Sword"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Spear"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Spear"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Shield"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Shield"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Bow"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Bow"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Darkness"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Darkness"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Ambrosia"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Ambrosia"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Hammer"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Hammer"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Heart"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Heart"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_LockKey"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_LockKey"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Coin"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Coin"
+		 />
+
+	<Animation
+		 Name="Codex_Portrait_Pom"
+		 InheritFrom="Codex_Portrait_Base_01"
+		 FilePath="Portraits\Codex\CodexPortrait_Pom"
+		 />
+
+</Animations>

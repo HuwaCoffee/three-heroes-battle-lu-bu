@@ -1,0 +1,1640 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<HelpText lang="en">
+
+	<!-- Data Lookup Key - Specifies how to replace text found inside curly braces
+
+
+	$ - DisplayName of a Lua variable with VariableAutoFormat formatting (minus exceptions from NeverFormat table)
+	@ - DisplayName of a Lua variable with ItemName formatting
+	* - DisplayName of a Lua variable with automatic red/green coloring for modified stat values
+	% - Full Description + AdditionalDescription of a Lua variable
+	^ - Description only of a Lua variable
+	+ - AdditionalDescription only of a Lua variable
+	! - Texture of the path stored in a Lua variable
+	JU - Texture of button mapped to the Jump Control for the current platform and input type
+	... (Other Control symbols defined in Controls.cs)
+	-->
+
+	<!-- Main Menu / Start Screen -->
+	<Text Id="MainMenuScreen_BootAnnouncement" DisplayName="Early Access" Description="Welcome!! {#AlertHeaderFormat}Hades {#PreviousFormat}is in {#AlertHighlightFormat}Early Access{#PreviousFormat}, meaning we're actively working on it based on our plans and your feedback. We expect to add features, characters, weapons, foes, powers, environments, and more, while expanding the story and fine-tuning all aspects of the experience. \n \n Our top priority around launch is to solve any stability and major technical issues, as we build out our first major content update. We really appreciate your patience and understanding as we ramp up. \n \n Keep an eye on the latest {#AlertHighlightFormat}Patch Notes {#PreviousFormat}in the Main Menu for the latest changes, and good luck getting out of hell, \n \n \Column 430 {#AlertBoldFormat}~Supergiant Games"/>
+	
+	<Text Id="MainMenuScreen_Announcement" DisplayName="Patch Notes" Description="{#AlertHeaderFormat}Early Access Patch 002 - December 8, 2018 \n This patch contains fixes and balance changes based on initial reports and observations since launch. The Shield of Chaos had a little too much bite, and we'd like to see Cast attacks used more often. \n \n {#AlertItalicFormat}Gameplay &amp; Balance{#PreviousFormat} \n + {#AlertHighlightFormat}Shield of Chaos{#PreviousFormat}: reduced base damage slightly; removed Deflect as an innate property (Athena's Boons still can give it Deflect) \n + {#AlertHighlightFormat}Pulverizing Blow (Daedalus - Shield){#PreviousFormat}: reduced damage \n + {#AlertHighlightFormat}Peerless Parry (Daedalus - Shield){#PreviousFormat}: removed entirely; replaced with... \n + {#AlertHighlightFormat}Assault Flight (Daedalus - Shield){#PreviousFormat}: NEW upgrade added \n + {#AlertHighlightFormat}Phalanx Shot (Athena){#PreviousFormat}: increased base damage \n + {#AlertHighlightFormat}Storm Shot (Poseidon){#PreviousFormat}: increased damage radius and base damage \n + {#AlertHighlightFormat}Bolt Shot (Zeus){#PreviousFormat}: increased chain radius and base damage \n + {#AlertHighlightFormat}True Shot (Artemis){#PreviousFormat}: increased base damage \n + Reduced healing in the Asphodel guardian battle \n\n {#AlertItalicFormat}Presentation &amp; UI{#PreviousFormat} \n + Death Defiance presentation includes healing numbers \n + Improved death VFX for Bloodless \n + Added God Boon VFX to some Special attacks \n + Updated 'Codex Updated' indicator \n + Minor graphical improvements to some Tartarus chambers \n + Various cosmetic fixes \n\n {#AlertItalicFormat}Bug Fixes{#PreviousFormat} \n + Fix to a progression blocker when entering Blood Gates \n + Fix for a rare crash on start-up based on Windows language setting \n + Fixes for several rare gameplay crashes \n + Fix to an issue where in-game menus could become unresponsive \n + Fix to a rare visual issue with falling rubble from pillars \n + Removed vestigial click-to-move controls affecting some players \n + Reduced the max scale of damage VFX (it could get silly...) \n + Fix to an issue where gamepad controls appeared using mouse \n + Minor UI fixes in some languages \n + Minor text fixes \n\n {#AlertItalicFormat}Quote of the Patch{#PreviousFormat} \n 'But by this earth, and by the sky above, \n and by the waters of the Styx below, \n which is the strongest oath for blessed gods, \n I swear I will not plot more pain for you.' \n ~ The Odyssey (Homer; E. Wilson translation) \n\n\n {#AlertHeaderFormat}Early Access Patch 001 - December 7, 2018 \n Our first patch focuses on major issues reported by our players. \n\n {#AlertItalicFormat}Bug Fixes{#PreviousFormat} \n + Fixes for startup crashes for some users \n + Fixes for several rare crashes during gameplay \n + Fix for Mirror of Night tooltips sometimes not appearing \n + Fix for possible client lock-up in the Controls menu \n + Fix for Alt+F4 not working in some contexts \n + Various text fixes for non-English languages \n + Various cosmetic fixes \n\n {#AlertItalicFormat}Quote of the Patch{#PreviousFormat} \n 'And there, all in their order, are the sources and ends of gloomy earth and misty Tartarus and the unfruitful sea and starry heaven, loathsome and dank, which even the gods abhor.' \n ~ Theogony (Hesiod; E. Evelyn-White translation) \n\n\n {#AlertHeaderFormat}Hades is Here! - December 6, 2018 \n We have launched in {#AlertHighlightFormat}Early Access{#PreviousFormat}!! Check here for notes on our latest changes. Expect major updates every few weeks, and smaller updates more frequently, especially around launch. \n \n We're committed to actively supporting and improving this game, and appreciate your feedback, patience, and support. Thank you for being among the first players to delve into the depths of the Underworld! \n \n \Column 430 {#AlertBoldFormat}~Supergiant Games"/>
+
+	<!-- Main Menu - Additional Content -->
+	<Text Id="LastUpdate" DisplayName="updated: 8 dec 2018"/>
+
+	<Text Id="NextUpdateCountdown" DisplayName="Next Major Update \n Live In: {#NextUpdateCountFormat}"/>
+	<Text Id="NextUpdateCountdownPassed" DisplayName="Next Major Update \n SOON!"/>
+	<Text Id="NextUpdateCountdownSingular" DisplayName=" {#NextUpdateCountFormat}Day{#NextUpdateBaseFormat}!"/>
+	<Text Id="NextUpdateCountdownPlural" DisplayName=" {#NextUpdateCountFormat}Days{#NextUpdateBaseFormat}!"/>
+	<Text Id="DevBuildWatermark" DisplayName="v0."/>
+	<Text Id="ControllerWarning" DisplayName="Note: Playing with a controller recommended."/>
+
+
+	<!-- Debug -->
+	<Text Id="FilterSearchHint" DisplayName="Type to Search"/>
+
+	<!-- Minos -->
+	<!-- Interface -->
+	<Text Id="Info_SlotBoons" DisplayName="Press {A2} {A1} {RU} or {SH} to Slot Boon"/>
+	<Text Id="UI_TempPlayerHealth" DisplayName="+{$TempTextData.Current}"/>
+	<Text Id="UI_PlayerHealth" DisplayName="{$TempTextData.Current} {!Icons.Slash} {$TempTextData.Maximum}"/>
+	<Text Id="UI_EnemyHealth" DisplayName="{$TempTextData.Health} {!Icons.Slash} {$TempTextData.MaxHealth}"/>
+	<Text Id="UI_EnemyAttack" DisplayName="{!Icons.Attack_Small}{$TempTextData.Attack}"/>
+	<Text Id="UI_SuperText" DisplayName="{$TempTextData.Current} {!Icons.Slash} {$TempTextData.Maximum}"/>
+	<Text Id="UI_AmmoText" DisplayName="{$TempTextData.Current} {!Icons.Slash} {$TempTextData.Maximum}"/>
+	<Text Id="UI_GiftPoint" DisplayName="{$TempTextData.Amount}"/>
+	<Text Id="UI_LockKey" DisplayName="{$TempTextData.Amount}"/>
+	<Text Id="UI_PlayerMetaPoint" DisplayName="{$TempTextData.Amount}"/>
+	<Text Id="UI_Infinity" DisplayName="{!Icons.Infinity}"/>
+	<Text Id="UI_Time" DisplayName="{$TempTextData.Time} {!Icons.Clock}"/>
+	<Text Id="UI_TraitLevel" DisplayName="Lv.{$TempTextData.Amount} "/>
+
+	<!-- Hints-->
+
+	<!-- Resources -->
+	<Text Id="Currency" DisplayName="{!Icons.Currency}Charon's Obol" Description="The currency of the dead. Charon may be willing to part with valuables for it."/>
+	<Text Id="MetaPoint" DisplayName="{!Icons.MetaPoint}Darkness" Description="Used to permanently improve attributes. Earned as you battle in the Underworld."/>
+	<Text Id="Health" DisplayName="{!Icons.Health}Health" Description="Your life total. Run out, and wind up in the House of Hades."/>
+	<Text Id="Ammo" DisplayName="{!Icons.Ammo}Bloodstones" Description="Ammunition for your {A1} Cast. Retrieve from slain foes."/>
+
+	<!-- Trait Variables -->
+	<Text Id="TraitLevel_Upgrade" DisplayName="{$TooltipData.Title} {#LevelFormat}lv.{$TooltipData.OldLevel}{#BaseFormat}{!Icons.RightArrow} {#LevelFormat}lv.{$TooltipData.NewLevel}{#BaseFormat}"/>
+
+	<!--
+	When writing traits use the following four values as a 'shorthand' - you should rarely have to reference any of raw variables
+
+	TotalPercentIncrease1 : New! if it's the first one, but then the total percentage change in the value otherwise
+	OldTotal1 : the value before this trait is added
+	NewTotal1 : shows the new total value after this trait is added
+	DisplayDelta1 : No additional formatting, just a reference to the "Increase1" entry
+	-->
+	<Text Id="Increase1" DisplayName="{$TooltipData.OldTotal1}{!Icons.RightArrow}{$TooltipData.NewTotal1}"/>
+	<Text Id="Increase2" DisplayName="{$TooltipData.OldTotal2}{!Icons.RightArrow}{$TooltipData.NewTotal2}"/>
+
+	<Text Id="PercentIncrease1" DisplayName="{#UpgradeFormat}+{$TooltipData.Additional[1]}%{#BaseFormat}"/>
+	<Text Id="PercentIncrease2" DisplayName="{#UpgradeFormat}+{$TooltipData.Additional[2]}%{#BaseFormat}"/>
+
+	<Text Id="NewTotal1" DisplayName="{#UpgradeFormat}{$TooltipData.NewTotal[1]}{#BaseFormat}"/>
+	<Text Id="NewTotal2" DisplayName="{#UpgradeFormat}{$TooltipData.NewTotal[2]}{#BaseFormat}"/>
+
+	<Text Id="PercentNewTotal1" DisplayName="{#UpgradeFormat}{$TooltipData.NewTotal[1]}%"/>
+	<Text Id="PercentNewTotal2" DisplayName="{#UpgradeFormat}{$TooltipData.NewTotal[2]}%"/>
+
+	<Text Id="OldTotal1" DisplayName="{#OldFormat}{$TooltipData.OldTotal[1]}{#BaseFormat}"/>
+	<Text Id="OldTotal2" DisplayName="{#OldFormat}{$TooltipData.OldTotal[2]}{#BaseFormat}"/>
+
+	<Text Id="PercentOldTotal1" DisplayName="{#OldFormat}{$TooltipData.OldTotal[1]}%"/>
+	<Text Id="PercentOldTotal2" DisplayName="{#OldFormat}{$TooltipData.OldTotal[2]}%"/>
+
+	<Text Id="TotalPercentIncrease1" DisplayName="{#UpgradeFormat}+{$TooltipData.PercentIncrease[1]}%{#BaseFormat}"/>
+	<Text Id="TotalPercentIncrease2" DisplayName="{#UpgradeFormat}+{$TooltipData.PercentIncrease[2]}%{#BaseFormat}"/>
+
+	<Text Id="Total1" DisplayName="{#UpgradeFormat}{$TooltipData.OldTotal[1]}{#BaseFormat}"/>
+	<Text Id="Total2" DisplayName="{#UpgradeFormat}{$TooltipData.OldTotal[2]}{#BaseFormat}"/>
+
+	<Text Id="PercentTotal1" DisplayName="{#UpgradeFormat}{$TooltipData.OldTotal[1]}{#BaseFormat}%"/>
+	<Text Id="PercentTotal2" DisplayName="{#UpgradeFormat}{$TooltipData.OldTotal[2]}{#BaseFormat}%"/>
+
+	<Text Id="NewTraitPrefix" DisplayName="{#UpgradeFormat}New!{#BaseFormat}"/>
+
+	<!-- Upgrade Choice Menu -->
+	<Text Id="Boon_Common" DisplayName=""/>
+	<Text Id="Boon_Rare" DisplayName="Rare"/>
+	<Text Id="Boon_Epic" DisplayName="Epic"/>
+	<Text Id="Boon_Legendary" DisplayName="Legendary"/>
+
+	<Text Id="UpgradeChoiceMenu_Title" DisplayName="Boons of {$TempTextData.Name}"/>
+	<Text Id="StackUpgradeChoiceMenu_Title" DisplayName="Pom of Power"/>
+	<Text Id="WeaponUpgradeChoiceMenu_Title" DisplayName="Daedalus Hammer"/>
+	<Text Id="UpgradeChoiceMenu_SubTitle" DisplayName="Choose One:"/>
+
+	<Text Id="NoTraitsToShow" DisplayName="{!Icons.Startled} Boons from the Gods and other bonuses appear here." />
+
+	<!-- Upgrade Choice Menu Flavor Text -->
+	<Text Id="AthenaUpgrade_FlavorText01" DisplayName="Behold, the peerless defenses of the gray-eyed goddess."/>
+	<Text Id="AthenaUpgrade_FlavorText02" DisplayName="Divine protection and unconquerable strength."/>
+	<Text Id="AthenaUpgrade_FlavorText03" DisplayName="Blessings of the gray-eyed daughter of the king of the Olympians."/>
+
+	<Text Id="ZeusUpgrade_FlavorText01" DisplayName="The lord and master of all Olympus, and the heavens themselves."/>
+	<Text Id="ZeusUpgrade_FlavorText02" DisplayName="Conqueror of the Titans, who ruled the heavens and the earth before him."/>
+	<Text Id="ZeusUpgrade_FlavorText03" DisplayName="Lightning-wielding master of the heavens and the patriarch of the Olympians."/>
+
+	<Text Id="PoseidonUpgrade_FlavorText01" DisplayName="Lord and master of the seas, and also called the earth-shaker."/>
+	<Text Id="PoseidonUpgrade_FlavorText02" DisplayName="Strong-willed sea-commanding brother of Lord Zeus and of Lord Hades."/>
+	<Text Id="PoseidonUpgrade_FlavorText03" DisplayName="The seas and all the surface of the earth bend to his every whim."/>
+
+	<Text Id="ArtemisUpgrade_FlavorText01" DisplayName="The virgin goddess of the hunt has never known an equal."/>
+	<Text Id="ArtemisUpgrade_FlavorText02" DisplayName="The elusive huntress of Olympus is unequalled with her bow."/>
+	<Text Id="ArtemisUpgrade_FlavorText03" DisplayName="The lithe and chastened goddess of the hunt has never known an equal."/>
+
+	<Text Id="AresUpgrade_FlavorText01" DisplayName="Some call him 'death to men', such is his murderous intent."/>
+	<Text Id="AresUpgrade_FlavorText02" DisplayName="His work eternally ensures that humankind falls ever short of godhood."/>
+	<Text Id="AresUpgrade_FlavorText03" DisplayName="He fixates constantly upon releasing the most violent of mortal beings' impulses."/>
+
+	<Text Id="AphroditeUpgrade_FlavorText01" DisplayName="The most radiant of the Olympians holds mortal beings in her thrall."/>
+	<Text Id="AphroditeUpgrade_FlavorText02" DisplayName="Her intoxicating power spurs mortals into actions far beyond their reckoning."/>
+	<Text Id="AphroditeUpgrade_FlavorText03" DisplayName="The goddess both of love and beauty can as easily destroy the heart as spur it."/>
+
+	<Text Id="StackUpgrade_FlavorText01" DisplayName="A taste of but a single pomegranate seed holds power in the Underworld."/>
+	<Text Id="StackUpgrade_FlavorText02" DisplayName="There is a binding power in each sweet and acrid morsel of this blood-red fruit."/>
+	<Text Id="StackUpgrade_FlavorText03" DisplayName="The Underworld pomegranate's seeds contain a godlike power that belies appearances."/>
+
+	<Text Id="WeaponUpgrade_FlavorText01" DisplayName="The master artisan discarded his own tools once his fell work for Hades was complete."/>
+	<Text Id="WeaponUpgrade_FlavorText02" DisplayName="The greatest craftsman of his time even left his mark upon the Underworld."/>
+	<Text Id="WeaponUpgrade_FlavorText03" DisplayName="No one beneath the heavens would possess his talent for millennia beyond his time."/>
+
+	<Text Id="DionysusUpgrade_FlavorText01" DisplayName="It turns out that the simpler things in life have a commanding influence."/>
+	<Text Id="DionysusUpgrade_FlavorText02" DisplayName="The god of wine and madness has a certain sense of humor toward humankind."/>
+	<Text Id="DionysusUpgrade_FlavorText03" DisplayName="Humanity so often struggles to relieve itself of cogent thought and keenly-tempered senses."/>
+
+	<Text Id="ChaosUpgrade_FlavorText01" DisplayName="Before the world existed, there was nothing but a vast and conscious void, which still remains."/>
+	<Text Id="ChaosUpgrade_FlavorText02" DisplayName="The forebear of Olympians and Titans, and of all things underneath the heavens or the earth."/>
+	<Text Id="ChaosUpgrade_FlavorText03" DisplayName="An ancient presence from which sprang forth every manner of existence."/>
+
+	<!-- Other Flavor Text -->
+	<Text Id="WellShop_FlavorText01" DisplayName="The riches of the Underworld sometimes rise up from the suffocating dark."/>
+	<Text Id="WellShop_FlavorText02" DisplayName="The five rivers flowing through the Underworld imbue the dead's detritus with great power."/>
+	<Text Id="WellShop_FlavorText03" DisplayName="A sample of the stygian boatman's infinite collection is available to those prepared to pay."/>
+
+	<!-- Misc. Traits -->
+	<Text Id="UnusedWeaponBonusTrait" DisplayName="Dark Thirst" Description="Whenever you find {!Icons.MetaPoint}, gain {#AltUpgradeFormat}10% more {#PreviousFormat}than usual."/>
+	<Text Id="UnusedWeaponBonusTrait_Tray" DisplayName="{#BoldFormat}Dark Thirst{#PreviousFormat}: Whenever you find {!Icons.MetaPoint}, gain {#AltUpgradeFormat}10% more {#PreviousFormat}than usual."/>
+
+	<!-- Misc. Boons -->
+	<Text Id="FallbackMoneyDrop" DisplayName="Spare Wealth" Description="Receive {#BoldFormat}{$TooltipData.DropMoney}{!Icons.Currency}{#PreviousFormat}; this god has naught else to offer at this time."/>
+
+	<!-- Zeus Boons -->
+	<Text Id="ZeusWeaponTrait_Initial" DisplayName="Lightning Strike" Description="Your {$Keywords.Attack} emits a chain-lightning bolt when you damage a foe. \n {!Icons.Bullet}{#PropertyFormat}Lightning Damage: \Column 380 {#PreviousFormat}{$TooltipData.NewTotal1}"/>
+	<Text Id="ZeusWeaponTrait" DisplayName="Lightning Strike" Description="Your {$Keywords.Attack} emits a chain-lightning bolt when you damage a foe. \n {!Icons.Bullet}{#PropertyFormat}Lightning Damage: \Column 380 {#PreviousFormat}{$TooltipData.DisplayDelta1}"/>
+	<Text Id="ZeusWeaponTrait_Tray" DisplayName="{#BoldFormat}Lightning Strike{#PreviousFormat}: Your {$Keywords.Attack} emits a chain-lightning bolt when you damage a foe. {#StatFormat}Lightning Damage: {$TooltipData.NewTotal1}"/>
+
+	<Text Id="ZeusSecondaryTrait_Initial" DisplayName="Lightning Flourish" Description="Your {$Keywords.Special} emits a chain-lightning bolt when you damage a foe. \n {!Icons.Bullet}{#PropertyFormat}Lightning Damage: \Column 380 {#PreviousFormat}{$TooltipData.NewTotal1}"/>
+	<Text Id="ZeusSecondaryTrait" DisplayName="Lightning Flourish" Description="Your {$Keywords.Special} emits a chain-lightning bolt when you damage a foe. \n {!Icons.Bullet}{#PropertyFormat}Lightning Damage: \Column 380 {#PreviousFormat}{$TooltipData.DisplayDelta1}"/>
+	<Text Id="ZeusSecondaryTrait_Tray" DisplayName="{#BoldFormat}Lightning Flourish{#PreviousFormat}: Your {$Keywords.Special} emits a chain-lightning bolt when you damage a foe. {#StatFormat}Lightning Damage: {$TooltipData.NewTotal1}"/>
+
+	<Text Id="ZeusRangedTrait_Initial" DisplayName="Bolt Shot" Description="Your {$Keywords.Cast} is lightning-enchanted and bounces several times. \n {!Icons.Bullet}{#PropertyFormat}Cast Damage: \Column 380 {$TooltipData.BaseRangedDamage}{!Icons.RightArrow}{$TooltipData.NewTotal1}"/>
+	<Text Id="ZeusRangedTrait" DisplayName="Bolt Shot" Description="Your {$Keywords.Cast} is lightning-enchanted and bounces several times. \n {!Icons.Bullet}{#PropertyFormat}Cast Damage: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="ZeusRangedTrait_Tray" DisplayName="{#BoldFormat}Bolt Shot{#PreviousFormat}: Your {$Keywords.Cast} is lightning-enchanted and bounces several times. {#StatFormat}Cast Damage: {$TooltipData.NewTotal1}"/>
+
+	<Text Id="ZeusRushTrait_Initial" DisplayName="Thunder Dash" Description="Your {$Keywords.Dash} makes a lightning bolt strike nearby foes. \n {!Icons.Bullet}{#PropertyFormat}Lightning Damage: \Column 380 {$TooltipData.NewTotal1}"/>
+	<Text Id="ZeusRushTrait" DisplayName="Thunder Dash" Description="Your {$Keywords.Dash} makes a lightning bolt strike nearby foes. \n {!Icons.Bullet}{#PropertyFormat}Lightning Damage: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="ZeusRushTrait_Tray" DisplayName="{#BoldFormat}Thunder Dash{#PreviousFormat}: Your {$Keywords.Dash} makes a lightning bolt strike nearby foes. {#StatFormat}Lightning Damage: {$TooltipData.NewTotal1}"/>
+
+	<Text Id="RetaliateWeaponTrait_Initial" DisplayName="Heaven's Vengeance" Description="After you take damage, your foe is struck by a lightning bolt. \n {!Icons.Bullet}{#PropertyFormat}Revenge Damage: \Column 380 {$TooltipData.NewTotal1}"/>
+	<Text Id="RetaliateWeaponTrait" DisplayName="Heaven's Vengeance" Description="After you take damage, your foe is struck by a lightning bolt. \n {!Icons.Bullet}{#PropertyFormat}Revenge Damage: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="RetaliateWeaponTrait_Tray" DisplayName="{#BoldFormat}Heaven's Vengeance{#PreviousFormat}: After you take damage, your foe is struck by a lightning bolt. {#StatFormat}Revenge Damage: {$TooltipData.DisplayDelta1}"/>
+
+	<Text Id="ZeusBonusBounceTrait" DisplayName="Chain Lightning" Description="Your chain-lightning effects bounce more times before expiring. \n {!Icons.Bullet}{#PropertyFormat}Lightning Bounces: \Column 380 {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+	<Text Id="ZeusBonusBounceTrait_Tray" DisplayName="{#BoldFormat}Chain Lightning{#PreviousFormat}: Your chain-lightning effects bounce more times before expiring. {#StatFormat}Lightning Bounces: {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+
+	<Text Id="ZeusChargedBoltTrait" DisplayName="Splitting Bolt" Description="Your lightning-enchanted attacks create an additional bolt. \n {!Icons.Bullet}{#PropertyFormat}Lightning Damage: \Column 380 {#PreviousFormat}{$TooltipData.NewTotal1}"/>
+	<Text Id="ZeusChargedBoltTrait_Tray" DisplayName="{#BoldFormat}Splitting Bolt{#PreviousFormat}: Your lightning-enchanted attacks create an additional bolt {#StatFormat}Lightning Damage: {$TooltipData.NewTotal1}"/>
+
+	<!-- Athena Boons -->
+	<Text Id="AthenaWeaponTrait_Initial" DisplayName="Divine Strike" Description="Your {$Keywords.Attack} is stronger, and can {$Keywords.Deflect}. \n {!Icons.Bullet}{#PropertyFormat}Attack Damage: \Column 380 {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+	<Text Id="AthenaWeaponTrait" DisplayName="Divine Strike" Description="Your {$Keywords.Attack} is stronger, and can {$Keywords.Deflect}. \n {!Icons.Bullet}{#PropertyFormat}Attack Damage Bonus: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="AthenaWeaponTrait_Tray" DisplayName="{#BoldFormat}Divine Strike{#PreviousFormat}: Your {$Keywords.Attack} is stronger, and can {$Keywords.Deflect}. {#StatFormat}Attack Damage: {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+
+	<Text Id="AthenaSecondaryTrait_Initial" DisplayName="Divine Flourish" Description="Your {$Keywords.Special} is stronger, and can {$Keywords.Deflect}. \n {!Icons.Bullet}{#PropertyFormat}Special Damage: \Column 380 {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+	<Text Id="AthenaSecondaryTrait" DisplayName="Divine Flourish" Description="Your {$Keywords.Special} is stronger, and can {$Keywords.Deflect}. \n {!Icons.Bullet}{#PropertyFormat}Special Damage Bonus: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="AthenaSecondaryTrait_Tray" DisplayName="{#BoldFormat}Divine Flourish{#PreviousFormat}: Your {$Keywords.Special} is stronger, and can {$Keywords.Deflect}. {#StatFormat}Special Damage: {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+
+	<Text Id="AthenaRangedTrait_Initial" DisplayName="Phalanx Shot" Description="Your {$Keywords.Cast} is bigger and stronger, and can {$Keywords.Deflect}. \n {!Icons.Bullet}{#PropertyFormat}Cast Damage: \Column 380 {#OldFormat}{$TooltipData.BaseRangedDamage}{!Icons.RightArrow}{$TooltipData.NewTotal1}"/>
+	<Text Id="AthenaRangedTrait" DisplayName="Phalanx Shot" Description="Your {$Keywords.Cast} is bigger and stronger, and can {$Keywords.Deflect}. \n {!Icons.Bullet}{#PropertyFormat}Cast Damage: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="AthenaRangedTrait_Tray" DisplayName="{#BoldFormat}Phalanx Shot{#PreviousFormat}: Your {$Keywords.Cast} is bigger and stronger, and can {$Keywords.Deflect}. {#StatFormat}Cast Damage: {$TooltipData.NewTotal1}"/>
+
+	<Text Id="AthenaRushTrait_Initial" DisplayName="Titan Toppler" Description="Your {$Keywords.Dash} is slightly slower, but deals damage and can {$Keywords.Deflect}. \n {!Icons.Bullet}{#PropertyFormat}Dash Damage: \Column 380 {$TooltipData.NewTotal1}"/>
+	<Text Id="AthenaRushTrait" DisplayName="Titan Toppler" Description="Your {$Keywords.Dash} is slightly slower, but deals damage and can {$Keywords.Deflect}. \n {!Icons.Bullet}{#PropertyFormat}Dash Damage: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="AthenaRushTrait_Tray" DisplayName="{#BoldFormat}Titan Toppler{#PreviousFormat}: Your {$Keywords.Dash} is slightly slower, but deals damage and can {$Keywords.Deflect}. {#StatFormat}Dash Damage: {$TooltipData.NewTotal1}"/>
+
+	<Text Id="AthenaShieldTrait_Initial" DisplayName="Brilliant Riposte" Description="Your {$Keywords.Deflect} attacks deal more damage. \n {!Icons.Bullet}{#PropertyFormat}Deflect Damage: \Column 380 {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+	<Text Id="AthenaShieldTrait" DisplayName="Brilliant Riposte" Description="Your {$Keywords.Deflect} attacks deal more damage. \n {!Icons.Bullet}{#PropertyFormat}Deflect Damage Bonus: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="AthenaShieldTrait_Tray" DisplayName="{#BoldFormat}Brilliant Riposte{#PreviousFormat}: Your {$Keywords.Deflect} attacks deal more damage. {#StatFormat}Deflect Damage: {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+
+	<Text Id="TrapDamageTrait_Initial" DisplayName="Sure Footing" Description="Resist some damage from {$Keywords.Traps}. \n {!Icons.Bullet}{#PropertyFormat}Trap Damage Reduced: \Column 380 {#PreviousFormat}{$TooltipData.NewTotal1}"/>
+	<Text Id="TrapDamageTrait" DisplayName="Sure Footing" Description="Resist some damage from {$Keywords.Traps}. \n {!Icons.Bullet}{#PropertyFormat}Trap Damage Reduced: \Column 380 {#PreviousFormat}{$TooltipData.DisplayDelta1}"/>
+	<Text Id="TrapDamageTrait_Tray" DisplayName="{#BoldFormat}Sure Footing{#PreviousFormat}: Resist some damage from {$Keywords.Traps}. {#StatFormat}Trap Damage Reduced: {$TooltipData.NewTotal1}"/>
+
+	<Text Id="EnemyDamageTrait_Initial" DisplayName="Bronze Skin" Description="Resist some damage from foes' attacks. \n {!Icons.Bullet}{#PropertyFormat}Foe Damage Reduced: \Column 380 {#PreviousFormat}{$TooltipData.NewTotal1}"/>
+	<Text Id="EnemyDamageTrait" DisplayName="Bronze Skin" Description="Resist some damage from foes' attacks. \n {!Icons.Bullet}{#PropertyFormat}Foe Damage Reduced: \Column 380 {#PreviousFormat}{$TooltipData.DisplayDelta1}"/>
+	<Text Id="EnemyDamageTrait_Tray" DisplayName="{#BoldFormat}Bronze Skin{#PreviousFormat}: Resist some damage from foes' attacks. {#StatFormat}Foe Damage Reduced: {$TooltipData.NewTotal1}"/>
+
+	<Text Id="AthenaRetaliateTrait_Initial" DisplayName="Holy Shield" Description="After you take damage, damage nearby foes and briefly {$Keywords.Deflect}. \n {!Icons.Bullet}{#PropertyFormat}Revenge Damage: \Column 380 {#PreviousFormat}{$TooltipData.NewTotal1}"/>
+	<Text Id="AthenaRetaliateTrait" DisplayName="Holy Shield" Description="After you take damage, damage nearby foes and briefly {$Keywords.Deflect}. \n {!Icons.Bullet}{#PropertyFormat}Revenge Damage: \Column 380 {#PreviousFormat}{$TooltipData.DisplayDelta1}"/>
+	<Text Id="AthenaRetaliateTrait_Tray" DisplayName="{#BoldFormat}Holy Shield{#PreviousFormat}: After you take damage, damage nearby foes and briefly {$Keywords.Deflect}. {#StatFormat}Revenge Damage: {$TooltipData.NewTotal1}"/>
+
+	<Text Id="ShieldHitTrait" DisplayName="Divine Protection" Description="Ignore the first instance of damage you take in each chamber." />
+	<Text Id="ShieldHitTrait_Tray" DisplayName="{#BoldFormat}Divine Protection{#PreviousFormat}: Ignore the first instance of damage you take in each chamber." />
+
+	<Text Id="MoneyDrop" DisplayName="Vast Riches" Description="Receive {#BoldFormat}{$TooltipData.DropMoney}{!Icons.Currency}{#PreviousFormat} to spend as desired."/>
+
+	<!-- Poseidon Boons -->
+	<Text Id="PoseidonWeaponTrait_Initial" DisplayName="Tempest Strike" Description="Your {$Keywords.Attack} deals more damage and knocks foes away. \n {!Icons.Bullet}{#PropertyFormat}Attack Damage: \Column 380 {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+	<Text Id="PoseidonWeaponTrait" DisplayName="Tempest Strike" Description="Your {$Keywords.Attack} deals more damage and knocks foes away. \n {!Icons.Bullet}{#PropertyFormat}Attack Damage Bonus: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="PoseidonWeaponTrait_Tray" DisplayName="{#BoldFormat}Tempest Strike{#PreviousFormat}: Your {$Keywords.Attack} knocks foes away. {#StatFormat}Attack Damage: {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+
+	<Text Id="PoseidonSecondaryTrait_Initial" DisplayName="Tempest Flourish" Description="Your {$Keywords.Special} deals more damage and knocks foes away. \n {!Icons.Bullet}{#PropertyFormat}Special Damage: \Column 380 {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+	<Text Id="PoseidonSecondaryTrait" DisplayName="Tempest Flourish" Description="Your {$Keywords.Special} deals more damage and knocks foes away. \n {!Icons.Bullet}{#PropertyFormat}Special Damage Bonus: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="PoseidonSecondaryTrait_Tray" DisplayName="{#BoldFormat}Tempest Flourish{#PreviousFormat}: Your {$Keywords.Special} deals more damage and knocks foes away. {#StatFormat}Special Damage: {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+
+    <Text Id="PoseidonRushTrait_Initial" DisplayName="Tidal Surge" Description="Instead of your {$Keywords.Dash}, you ride a damage-dealing wave. \n {!Icons.Bullet}{#PropertyFormat}Ability Change: \Column 380 {#OldFormat}Dash{!Icons.RightArrow}{#UpgradeFormat}{$Keywords.Surge} \n {!Icons.Bullet}{#PropertyFormat}Surge Damage: \Column 380 {#PreviousFormat}{$TooltipData.NewTotal1}"/>
+	<Text Id="PoseidonRushTrait" DisplayName="Tidal Surge" Description="Instead of your {$Keywords.Dash}, you ride a damage-dealing wave. \n {!Icons.Bullet}{#PropertyFormat}Surge Damage: \Column 380 {#PreviousFormat}{$TooltipData.DisplayDelta1}"/>
+	<Text Id="PoseidonRushTrait_Tray" DisplayName="{#BoldFormat}Tidal Surge{#PreviousFormat}: Instead of your {$Keywords.Dash}, you ride a damage-dealing wave. {#StatFormat}Surge Damage: {$TooltipData.NewTotal1}"/>
+
+	<Text Id="PoseidonRangedTrait_Initial" DisplayName="Storm Shot" Description="Your {$Keywords.Cast} damages foes in a small area and knocks them away. \n {!Icons.Bullet}{#PropertyFormat}Cast Damage: \Column 380 {#OldFormat}{$TooltipData.BaseRangedDamage}{!Icons.RightArrow} {$TooltipData.NewTotal1}"/>
+	<Text Id="PoseidonRangedTrait" DisplayName="Storm Shot" Description="Your {$Keywords.Cast} damages foes in a small area and knocks them away. \n {!Icons.Bullet}{#PropertyFormat}Cast Damage: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="PoseidonRangedTrait_Tray" DisplayName="{#BoldFormat}Storm Shot{#PreviousFormat}: Your {$Keywords.Cast} damages foes in a small area and knocks them away. {#StatFormat}Cast Damage: {$TooltipData.NewTotal1}"/>
+
+	<Text Id="BonusCollisionTrait_Initial" DisplayName="Typhoon's Fury" Description="Deal more damage when slamming foes into walls or corners. \n {!Icons.Bullet}{#PropertyFormat}Slam Damage: \Column 380 {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+	<Text Id="BonusCollisionTrait" DisplayName="Typhoon's Fury" Description="Deal more damage when slamming foes into walls or corners. \n {!Icons.Bullet}{#PropertyFormat}Slam Damage Bonus: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="BonusCollisionTrait_Tray" DisplayName="{#BoldFormat}Typhoon's Fury{#PreviousFormat}: Deal more damage when slamming foes into walls or corners. {#StatFormat}Slam Damage: {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+
+	<Text Id="SlamStunTrait_Initial" DisplayName="Breaking Wave" Description="Slamming foes into walls or corners stuns them. \n {!Icons.Bullet}{#PropertyFormat}Stun Duration: \Column 380 {#PreviousFormat}{$TooltipData.NewTotal1} {#UpgradeFormat}Sec."/>
+	<Text Id="SlamStunTrait" DisplayName="Breaking Wave" Description="Slamming foes into walls or corners stuns them. \n {!Icons.Bullet}{#PropertyFormat}Stun Duration: \Column 380 {#PreviousFormat}{$TooltipData.DisplayDelta1} {#UpgradeFormat}Sec."/>
+	<Text Id="SlamStunTrait_Tray" DisplayName="{#BoldFormat}Breaking Wave{#PreviousFormat}: Slamming foes into walls or corners stuns them. {#StatFormat}Stun Duration: {$TooltipData.NewTotal1} {#UpgradeFormat}Sec."/>
+
+	<Text Id="RoomRewardBonusTrait_Initial" DisplayName="Ocean's Bounty" Description="After clearing encounters, gain more {!Icons.MetaPoint}, {!Icons.Currency}, or {!Icons.Health} than usual. \n {!Icons.Bullet}{#PropertyFormat}Reward Bonus: \Column 380 {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+	<Text Id="RoomRewardBonusTrait" DisplayName="Ocean's Bounty" Description="After clearing encounters, gain more {!Icons.MetaPoint}, {!Icons.Currency}, or {!Icons.Health} than usual. \n {!Icons.Bullet}{#PropertyFormat}Reward Bonus: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="RoomRewardBonusTrait_Tray" DisplayName="{#BoldFormat}Ocean's Bounty{#PreviousFormat}: After clearing encounters, gain more {!Icons.MetaPoint}, {!Icons.Currency}, or {!Icons.Health} than usual. {#StatFormat}Reward Bonus: {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+
+	<Text Id="DoubleCollisionTrait" DisplayName="Second Wave" Description="Your knock-away effects shove foes a second time after the first."/>
+	<Text Id="DoubleCollisionTrait_Tray" DisplayName="{#BoldFormat}Second Wave{#PreviousFormat}: Your knock-away shove foes a second time after the first."/>
+
+	<Text Id="MetaPointDrop" DisplayName="Dark Waters" Description="Gain {$TooltipData.AddMetaPoints}{!Icons.MetaPoint} with which to grow stronger later."/>
+
+	<Text Id="RandomMinorLootDrop" DisplayName="Sunken Treasure" Description="Gain an assortment of {!Icons.Currency}, {!Icons.MetaPoint}, and {!Icons.Health}."/>
+
+
+	<!-- Ares Boons -->
+	<Text Id="AresWeaponTrait_Initial" DisplayName="Curse of Agony" Description="Your {$Keywords.Attack} causes foes to suffer more damage a moment later. \n {!Icons.Bullet}{#PropertyFormat}Curse Damage: \Column 380 {#PreviousFormat}{$TooltipData.NewTotal1}"/>
+	<Text Id="AresWeaponTrait" DisplayName="Curse of Agony" Description="Your {$Keywords.Attack} causes foes to suffer more damage a moment later. \n {!Icons.Bullet}{#PropertyFormat}Curse Damage: \Column 380 {#PreviousFormat}{$TooltipData.DisplayDelta1}"/>
+	<Text Id="AresWeaponTrait_Tray" DisplayName="{#BoldFormat}Curse of Agony{#PreviousFormat}: Your {$Keywords.Attack} causes foes to suffer more damage a moment later. {#StatFormat}Curse Damage: {$TooltipData.NewTotal1}"/>
+
+	<Text Id="AresSecondaryTrait_Initial" DisplayName="Curse of Pain" Description="Your {$Keywords.Special} causes foes to suffer more damage a moment later. \n {!Icons.Bullet}{#PropertyFormat}Curse Damage: \Column 380 {#PreviousFormat}{$TooltipData.NewTotal1}"/>
+    <Text Id="AresSecondaryTrait" DisplayName="Curse of Pain" Description="Your {$Keywords.Special} causes foes to suffer more damage a moment later. \n {!Icons.Bullet}{#PropertyFormat}Curse Damage: \Column 380 {#PreviousFormat}{$TooltipData.DisplayDelta1}"/>
+	<Text Id="AresSecondaryTrait_Tray" DisplayName="{#BoldFormat}Curse of Pain{#PreviousFormat}: Your {$Keywords.Special} causes foes to suffer more damage a moment later. {#StatFormat}Curse Damage: {$TooltipData.NewTotal1}"/>
+
+	<Text Id="AresRangedTrait_Initial" DisplayName="Slicing Shot" Description="Your {$Keywords.Cast} sends a {$Keywords.BladeRift} hurtling ahead. \n {!Icons.Bullet}{#PropertyFormat}Rift Damage per Hit: \Column 380 {#PreviousFormat}{$TooltipData.NewTotal1}"/>
+	<Text Id="AresRangedTrait" DisplayName="Slicing Shot" Description="Your {$Keywords.Cast} sends a {$Keywords.BladeRift} hurtling ahead. \n {!Icons.Bullet}{#PropertyFormat}Rift Damage per Hit: \Column 380 {#PreviousFormat}{$TooltipData.DisplayDelta1}"/>
+	<Text Id="AresRangedTrait_Tray" DisplayName="{#BoldFormat}Slicing Shot{#PreviousFormat}: Your {$Keywords.Cast} sends a {$Keywords.BladeRift} hurtling ahead. {#StatFormat}Rift Damage per Hit: {$TooltipData.NewTotal1}"/>
+
+	<Text Id="AresRushTrait_Initial" DisplayName="Blade Surge" Description="Instead of your {$Keywords.Dash}, you become a {$Keywords.BladeRift} for a short time. \n {!Icons.Bullet}{#PropertyFormat}Ability Change: \Column 380 {#OldFormat}{$Keywords.Dash}{!Icons.RightArrow}{#UpgradeFormat}{$Keywords.Surge} \n {!Icons.Bullet}{#PropertyFormat}Rift Damage per Hit: \Column 380 {#PreviousFormat}{$TooltipData.NewTotal1}"/>
+	<Text Id="AresRushTrait" DisplayName="Blade Surge" Description="Instead of your {$Keywords.Dash}, you become a {$Keywords.BladeRift} for a short time. \n {!Icons.Bullet}{#PropertyFormat}Rift Damage per Hit: \Column 380 {#PreviousFormat}{$TooltipData.DisplayDelta1}"/>
+	<Text Id="AresRushTrait_Tray" DisplayName="{#BoldFormat}Blade Surge{#PreviousFormat}: Instead of your {$Keywords.Dash}, you become a {$Keywords.BladeRift} for a short time. {#StatFormat}Rift Damage per Hit: {$TooltipData.NewTotal1}"/>
+
+	<Text Id="AresHomingTrait_Initial" DisplayName="Hungry Blades" Description="Your {$Keywords.Cast} creates a longer-lasting {$Keywords.BladeRift} that seeks foes. \n {!Icons.Bullet}{#PropertyFormat}Rift Duration: \Column 380 {#UpgradeFormat}+{$TooltipData.NewTotal1} {#UpgradeFormat}Sec."/>
+	<Text Id="AresHomingTrait" DisplayName="Hungry Blades" Description="Your {$Keywords.Cast} creates a longer-lasting {$Keywords.BladeRift} that seeks foes. \n {!Icons.Bullet}{#PropertyFormat}Rift Duration Bonus: \Column 380 {$TooltipData.DisplayDelta1} {#UpgradeFormat}Sec."/>
+	<Text Id="AresHomingTrait_Tray" DisplayName="{#BoldFormat}Hungry Blades{#PreviousFormat}: Your {$Keywords.Cast} creates a longer-lasting {$Keywords.BladeRift} that seeks foes. {#StatFormat}Rift Duration: {#UpgradeFormat}+{$TooltipData.NewTotal1} {#UpgradeFormat}Sec."/>
+
+	<Text Id="IncreasedDamageTrait_Initial" DisplayName="Urge to Kill" Description="Your {$Keywords.Attack} and {$Keywords.Cast} deal more damage. \n {!Icons.Bullet}{#PropertyFormat}Attack and Cast Damage: \Column 380 {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+	<Text Id="IncreasedDamageTrait" DisplayName="Urge to Kill" Description="Your {$Keywords.Attack} and {$Keywords.Cast} deal more damage. \n {!Icons.Bullet}{#PropertyFormat}Damage Bonus: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="IncreasedDamageTrait_Tray" DisplayName="{#BoldFormat}Urge to Kill{#PreviousFormat}: Your {$Keywords.Attack} and {$Keywords.Cast} deal more damage. {#StatFormat}Attack and Cast Damage: {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+
+	<Text Id="AresRetaliateTrait_Initial" DisplayName="Curse of Vengeance" Description="After you take damage, nearby foes suffer damage a moment later. \n {!Icons.Bullet}{#PropertyFormat}Revenge Damage: \Column 380 {$TooltipData.NewTotal1}"/>
+	<Text Id="AresRetaliateTrait" DisplayName="Curse of Vengeance" Description="After you take damage, nearby foes suffer damage a moment later. \n {!Icons.Bullet}{#PropertyFormat}Revenge Damage: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="AresRetaliateTrait_Tray" DisplayName="{#BoldFormat}Curse of Vengeance{#PreviousFormat}: After you take damage, nearby foes suffer damage a moment later. {#StatFormat}Revenge Damage: {$TooltipData.NewTotal1}"/>
+
+	<Text Id="AresAoETrait_Initial" DisplayName="Black Metal" Description="Your {$Keywords.BladeRift} powers deal damage in a wider area. \n {!Icons.Bullet}{#PropertyFormat}Rift Area of Effect: \Column 380  {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+	<Text Id="AresAoETrait" DisplayName="Black Metal" Description="Your {$Keywords.BladeRift} powers deal damage in a wider area. \n {!Icons.Bullet}{#PropertyFormat}Bonus Area of Effect: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="AresAoETrait_Tray" DisplayName="{#BoldFormat}Black Metal{#PreviousFormat}: Your {$Keywords.BladeRift} powers deal damage in a wider area. {#StatFormat}Rift Area of Effect: {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+
+	<Text Id="AresDragTrait" DisplayName="Engulfing Vortex" Description="Your {$Keywords.Cast} and {$Keywords.Surge} create a {$Keywords.BladeRift} that pulls foes in."/>
+	<Text Id="AresDragTrait_Tray" DisplayName="{#BoldFormat}Engulfing Vortex{#PreviousFormat}: Your {$Keywords.Cast} and {$Keywords.Surge} create a {$Keywords.BladeRift} that pulls foes in."/>
+
+	<!-- Aphrodite Boons -->
+	<Text Id="AphroditeWeaponTrait_Initial" DisplayName="Heartbreak Strike" Description="Your {$Keywords.Attack} deals more damage and turns foes {$Keywords.Weak}. \n {!Icons.Bullet}{#PropertyFormat}Attack Damage: \Column 380 {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+	<Text Id="AphroditeWeaponTrait" DisplayName="Heartbreak Strike" Description="Your {$Keywords.Attack} deals more damage and briefly turns foes {$Keywords.Weak}. \n {!Icons.Bullet}{#PropertyFormat}Attack Damage Bonus: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="AphroditeWeaponTrait_Tray" DisplayName="{#BoldFormat}Heartbreak Strike{#PreviousFormat}: Your {$Keywords.Attack} deals more damage and turns foes {$Keywords.Weak}. {#StatFormat}Attack Damage: {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+
+	<Text Id="AphroditeSecondaryTrait_Initial" DisplayName="Heartbreak Flourish" Description="Your {$Keywords.Special} deals more damage and turns foes {$Keywords.Weak}. \n {!Icons.Bullet}{#PropertyFormat}Special Damage: \Column 380 {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+	<Text Id="AphroditeSecondaryTrait" DisplayName="Heartbreak Flourish" Description="Your {$Keywords.Special} deals more damage and turns foes {$Keywords.Weak}. \n {!Icons.Bullet}{#PropertyFormat}Special Damage Bonus: \Column 380 {#PreviousFormat}{$TooltipData.DisplayDelta1}"/>
+	<Text Id="AphroditeSecondaryTrait_Tray" DisplayName="{#BoldFormat}Heartbreak Flourish{#PreviousFormat}: Your {$Keywords.Special} deals more damage and turns foes {$Keywords.Weak}. {#StatFormat}Special Damage: {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+
+	<Text Id="AphroditeRangedTrait_Initial" DisplayName="Shatter Shot" Description="Your {$Keywords.Cast} fires a mid-range, six-shard spread that turns foes {$Keywords.Weak}. \n {!Icons.Bullet}{#PropertyFormat}Damage per Shard: \Column 380 {$TooltipData.NewTotal2}"/>
+	<Text Id="AphroditeRangedTrait" DisplayName="Shatter Shot" Description="Your {$Keywords.Cast} fires a mid-range, six-shard spread that turns foes {$Keywords.Weak}. \n {!Icons.Bullet}{#PropertyFormat}Damage per Shard: \Column 380 {$TooltipData.DisplayDelta2}"/>
+	<Text Id="AphroditeRangedTrait_Tray" DisplayName="{#BoldFormat}Shatter Shot{#PreviousFormat}: Your {$Keywords.Cast} fires a mid-range, six-shard spread that turns foes {$Keywords.Weak}. {#StatFormat}Damage per Shard: {$TooltipData.NewTotal2}"/>
+
+	<Text Id="AphroditeRushTrait_Initial" DisplayName="Passion Dash" Description="Your {$Keywords.Dash} deals damage at the start and end, and turns foes {$Keywords.Weak}. \n {!Icons.Bullet}{#PropertyFormat}Dash Damage: \Column 380 {$TooltipData.NewTotal1}"/>
+	<Text Id="AphroditeRushTrait" DisplayName="Passion Dash" Description="Your {$Keywords.Dash} deals damage at the start and end, and turns foes {$Keywords.Weak}. \n {!Icons.Bullet}{#PropertyFormat}Dash Damage: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="AphroditeRushTrait_Tray" DisplayName="{#BoldFormat}Passion Dash{#PreviousFormat}: Your {$Keywords.Dash} deals damage at the start and end, and turns foes {$Keywords.Weak}. {#StatFormat}Dash Damage: {$TooltipData.NewTotal1}"/>
+
+	<Text Id="AphroditeDurationTrait_Initial" DisplayName="Empty Inside" Description="Your {$Keywords.Weak} effects have a longer duration. \n {!Icons.Bullet}{#PropertyFormat}Weak Duration: \Column 380 {#UpgradeFormat}+{$TooltipData.NewTotal1} {#UpgradeFormat}Sec."/>
+	<Text Id="AphroditeDurationTrait" DisplayName="Empty Inside" Description="Your {$Keywords.Weak} effects have a longer duration. \n {!Icons.Bullet}{#PropertyFormat}Weak Bonus Duration: \Column 380 {$TooltipData.DisplayDelta1} {#UpgradeFormat}Sec."/>
+	<Text Id="AphroditeDurationTrait_Tray" DisplayName="{#BoldFormat}Empty Inside{#PreviousFormat}: Your {$Keywords.Weak} effects have a longer duration. {#StatFormat}Weak Duration: {#UpgradeFormat}+{$TooltipData.NewTotal1} {#UpgradeFormat}Sec."/>
+
+	<Text Id="AphroditeDeathTrait_Initial" DisplayName="Dying Lament" Description="When slain, foes damage other nearby foes and turn them {$Keywords.Weak}. \n {!Icons.Bullet}{#PropertyFormat}Death Area Damage: \Column 380 {$TooltipData.NewTotal1}"/>
+	<Text Id="AphroditeDeathTrait" DisplayName="Dying Lament" Description="When slain, foes damage other nearby foes and turn them {$Keywords.Weak}. \n {!Icons.Bullet}{#PropertyFormat}Death Area Damage: \Column 380 {#PreviousFormat}{$TooltipData.DisplayDelta1}"/>
+	<Text Id="AphroditeDeathTrait_Tray" DisplayName="{#BoldFormat}Dying Lament{#PreviousFormat}: When slain, foes damage other nearby foes and turn them {$Keywords.Weak}.{#StatFormat}Death Area Damage: {$TooltipData.NewTotal1}"/>
+
+	<Text Id="AphroditeRetaliateTrait_Initial" DisplayName="Wave of Despair" Description="After you take damage, damage nearby foes and turn them {$Keywords.Weak}. \n {!Icons.Bullet}{#PropertyFormat}Revenge Damage: \Column 380 {$TooltipData.NewTotal1}"/>
+	<Text Id="AphroditeRetaliateTrait" DisplayName="Wave of Despair" Description="After you take damage, damage nearby foes and turn them {$Keywords.Weak}. \n {!Icons.Bullet}{#PropertyFormat}Revenge Damage: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="AphroditeRetaliateTrait_Tray" DisplayName="{#BoldFormat}Wave of Despair{#PreviousFormat}: After you take damage, damage nearby foes and turn them {$Keywords.Weak}. {#StatFormat}Revenge Damage: {$TooltipData.NewTotal1}"/>
+
+	<Text Id="ProximityArmorTrait_Initial" DisplayName="Different League" Description="Resist some damage from nearby foes' attacks. \n {!Icons.Bullet}{#PropertyFormat}Foe Damage Resistance: \Column 380 {$TooltipData.NewTotal1}"/>
+	<Text Id="ProximityArmorTrait" DisplayName="Different League" Description="Resist some damage from nearby foes' attacks. \n {!Icons.Bullet}{#PropertyFormat}Foe Damage Resistance: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="ProximityArmorTrait_Tray" DisplayName="{#BoldFormat}Different League{#PreviousFormat}: Resist some damage from nearby foes' attacks. {#StatFormat}Foe Damage Resistance: {$TooltipData.NewTotal1}"/>
+
+	<Text Id="CharmTrait_Initial" DisplayName="Unhealthy Fixation" Description="Your {$Keywords.Weak} effects also have a chance to turn foes to your side. \n {!Icons.Bullet}{#PropertyFormat}Charm Chance: \Column 380 {#UpgradeFormat}10% \n {!Icons.Bullet}{#PropertyFormat}Charm Duration: \Column 380 {#PreviousFormat}{$TooltipData.NewTotal1} {#UpgradeFormat}Sec."/>
+	<Text Id="CharmTrait" DisplayName="Unhealthy Fixation" Description="Your {$Keywords.Weak} effects also have a chance to turn foes to your side. \n {!Icons.Bullet}{#PropertyFormat}Charm Duration: \Column 380 {#PreviousFormat}{$TooltipData.DisplayDelta1} {#UpgradeFormat}Sec."/>
+	<Text Id="CharmTrait_Tray" DisplayName="{#BoldFormat}Unhealthy Fixation{#PreviousFormat}: Your {$Keywords.Weak} effects also have a chance to turn foes to your side. {#StatFormat}Charm Duration: {$TooltipData.NewTotal1} {#UpgradeFormat}Sec."/>
+
+	<Text Id="AphroditeWeakenTrait_Initial" DisplayName="Sweet Surrender" Description="Your {$Keywords.Weak} effects also make foes more susceptible to damage. \n {!Icons.Bullet}{#PropertyFormat}Damage vs. Weak: \Column 380 {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+	<Text Id="AphroditeWeakenTrait" DisplayName="Sweet Surrender" Description="Your {$Keywords.Weak} effects also make foes more susceptible to damage. \n {!Icons.Bullet}{#PropertyFormat}Bonus Damage vs. Weak: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="AphroditeWeakenTrait_Tray" DisplayName="{#BoldFormat}Sweet Surrender{#PreviousFormat}: Your {$Keywords.Weak} effects also make foes more susceptible to damage. {#StatFormat}Damage vs. Weak: {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+
+	<Text Id="BoonHealDrop" DisplayName="Good-Luck Kiss" Description="Recover {#UpgradeFormat}{$TooltipData.TooltipHealPercent}% {#PreviousFormat}of your life total ({#UpgradeFormat}{$TooltipData.TooltipHeal}{!Icons.Health}{#PreviousFormat})."/>
+
+	<!-- Artemis Boons -->
+	<Text Id="ArtemisWeaponTrait_Initial" DisplayName="Deadly Strike" Description="Your {$Keywords.Attack} has a chance to deal {$Keywords.Crit} damage. \n {!Icons.Bullet}{#PropertyFormat}{$Keywords.Crit} Chance: \Column 380 {$TooltipData.NewTotal1}"/>
+	<Text Id="ArtemisWeaponTrait" DisplayName="Deadly Strike" Description="Your {$Keywords.Attack} has a chance to deal {$Keywords.Crit} damage. \n {!Icons.Bullet}{#PropertyFormat}{$Keywords.Crit} Chance: \Column 380 {#PreviousFormat}{$TooltipData.DisplayDelta1}"/>
+	<Text Id="ArtemisWeaponTrait_Tray" DisplayName="{#BoldFormat}Deadly Strike{#PreviousFormat}: Your {$Keywords.Attack} has a chance to deal {$Keywords.Crit} damage. {#StatFormat}{$Keywords.Crit} Chance: {$TooltipData.NewTotal1}"/>
+
+	<Text Id="ArtemisSecondaryTrait_Initial" DisplayName="Deadly Flourish" Description="Your {$Keywords.Special} has a chance to deal {$Keywords.Crit} damage. \n {!Icons.Bullet}{#PropertyFormat}{$Keywords.Crit} Chance: \Column 380 {$TooltipData.NewTotal1}"/>
+    <Text Id="ArtemisSecondaryTrait" DisplayName="Deadly Flourish" Description="Your {$Keywords.Special} has a chance to deal {$Keywords.Crit} damage. \n {!Icons.Bullet}{#PropertyFormat}{$Keywords.Crit} Chance: \Column 380 {#PreviousFormat}{$TooltipData.DisplayDelta1}"/>
+	<Text Id="ArtemisSecondaryTrait_Tray" DisplayName="{#BoldFormat}Deadly Flourish{#PreviousFormat}: Your {$Keywords.Special} has a chance to deal {$Keywords.Crit} damage. {#StatFormat}{$Keywords.Crit} Chance: {$TooltipData.NewTotal1}"/>
+
+    <Text Id="ArtemisRangedTrait_Initial" DisplayName="True Shot" Description="Your {$Keywords.Cast} deals more damage and seeks the nearest foe. \n {!Icons.Bullet}{#PropertyFormat}Cast Damage: \Column 380 {#OldFormat}{$TooltipData.BaseRangedDamage}{!Icons.RightArrow}{$TooltipData.NewTotal1}"/>
+	<Text Id="ArtemisRangedTrait" DisplayName="True Shot" Description="Your {$Keywords.Cast} deals more damage and seeks the nearest foe. \n {!Icons.Bullet}{#PropertyFormat}Cast Damage: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="ArtemisRangedTrait_Tray" DisplayName="{#BoldFormat}True Shot{#PreviousFormat}: Your {$Keywords.Cast} deals more damage and seeks the nearest foe. {#StatFormat}Cast Damage: {$TooltipData.NewTotal1}"/>
+
+	<Text Id="ArtemisRushTrait_Initial" DisplayName="Hunter Dash" Description="After you {$Keywords.Dash}, your {$Keywords.Attack} deals {$Keywords.Crit} damage. \n {!Icons.Bullet}{#PropertyFormat}Effect Duration: \Column 380 {$TooltipData.NewTotal2} {#UpgradeFormat}Sec. \n {!Icons.Bullet}{#PropertyFormat}Max Crits per Dash: \Column 380 {$TooltipData.NewTotal1}"/>
+	<Text Id="ArtemisRushTrait" DisplayName="Hunter Dash" Description="After you {$Keywords.Dash}, your {$Keywords.Attack} deals {$Keywords.Crit} damage. \n {!Icons.Bullet}{#PropertyFormat}Effect Duration: \Column 380 {$TooltipData.DisplayDelta2} {#UpgradeFormat}Sec. \n {!Icons.Bullet}{#PropertyFormat}Max Crits per Dash: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="ArtemisRushTrait_Tray" DisplayName="{#BoldFormat}Hunter Dash{#PreviousFormat}: After you {$Keywords.Dash}, your {$Keywords.Attack} deals {$Keywords.Crit} damage. {#StatFormat}Effect Duration: {$TooltipData.NewTotal2} {#UpgradeFormat}Sec."/>
+
+	<Text Id="ArtemisCriticalTrait_Initial" DisplayName="Clean Kill" Description="Your {$Keywords.Crit} effects deal even more damage. \n {!Icons.Bullet}{#PropertyFormat}{$Keywords.Crit} Damage: \Column 380 {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+	<Text Id="ArtemisCriticalTrait" DisplayName="Clean Kill" Description="Your {$Keywords.Crit} effects deal even more damage. \n {!Icons.Bullet}{#PropertyFormat}{$Keywords.Crit} Damage Bonus: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="ArtemisCriticalTrait_Tray" DisplayName="{#BoldFormat}Clean Kill{#PreviousFormat}: Your {$Keywords.Crit} effects deal even more damage. {#StatFormat}{$Keywords.Crit} Damage: {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+
+	<Text Id="MoreAmmoTrait_Initial" DisplayName="Fully Loaded" Description="Gain extra {!Icons.Ammo} for your {$Keywords.Cast}. \n {!Icons.Bullet}{#PropertyFormat}Max Ammo: \Column 380 {#UpgradeFormat}+{$TooltipData.NewTotal1}{!Icons.Ammo}"/>
+	<Text Id="MoreAmmoTrait" DisplayName="Fully Loaded" Description="Gain extra {!Icons.Ammo} for your {$Keywords.Cast}. \n {!Icons.Bullet}{#PropertyFormat}{#PropertyFormat}Max Ammo: \Column 380 {#PreviousFormat}{$TooltipData.DisplayDelta1}{!Icons.Ammo}"/>
+	<Text Id="MoreAmmoTrait_Tray" DisplayName="{#BoldFormat}Fully Loaded{#PreviousFormat}: Gain extra {!Icons.Ammo} for your {$Keywords.Cast}. {#StatFormat}Max Ammo: {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+
+	<Text Id="AmmoReclaimTrait_Initial" DisplayName="Quick Reload" Description="Foes drop {!Icons.Ammo} stuck in them more quickly. \n {!Icons.Bullet}{#PropertyFormat}Drop Time: \Column 380 {#PreviousFormat}{$TooltipData.NewTotal1} {#UpgradeFormat}Sec."/>
+	<Text Id="AmmoReclaimTrait" DisplayName="Quick Reload" Description="Foes drop {!Icons.Ammo} stuck in them more quickly. \n {!Icons.Bullet}{#PropertyFormat}Drop Time: \Column 380 {#PreviousFormat}{$TooltipData.DisplayDelta1} {#UpgradeFormat}Sec."/>
+	<Text Id="AmmoReclaimTrait_Tray" DisplayName="{#BoldFormat}Quick Reload{#PreviousFormat}: Foes drop {!Icons.Ammo} stuck in them more quickly. {#StatFormat}Drop Time: {$TooltipData.NewTotal1} {#UpgradeFormat}Sec."/>
+
+	<Text Id="CritBonusTrait_Initial" DisplayName="Pressure Points" Description="Any damage you deal has a chance to be {$Keywords.Crit}. \n {!Icons.Bullet}{#PropertyFormat}Bonus {$Keywords.Crit} Chance: \Column 380 {#UpgradeFormat}+{$TooltipData.NewTotal1}"/>
+	<Text Id="CritBonusTrait" DisplayName="Pressure Points" Description="Any damage you deal has a chance to be {$Keywords.Crit}. \n {!Icons.Bullet}{#PropertyFormat}Bonus {$Keywords.Crit} Chance: \Column 380 {#PreviousFormat}{$TooltipData.DisplayDelta1}"/>
+	<Text Id="CritBonusTrait_Tray" DisplayName="{#BoldFormat}Pressure Points{#PreviousFormat}: Any damage you deal has a chance to be {$Keywords.Crit}. {#StatFormat}Bonus {$Keywords.Crit} Chance: {#AltUpgradeFormat}+{$TooltipData.NewTotal1}"/>
+
+	<Text Id="ArtemisBonusProjectileTrait_Initial" DisplayName="Multi Shot" Description="Your {$Keywords.Cast} launches multiple True Shot projectiles. \n {!Icons.Bullet}{#PropertyFormat}Bonus Projectiles: \Column 380 {$TooltipData.NewTotal1}"/>
+	<Text Id="ArtemisBonusProjectileTrait" DisplayName="Multi Shot" Description="Your {$Keywords.Cast} launches multiple True Shot projectiles. \n {!Icons.Bullet}{#PropertyFormat}Bonus Projectiles: \Column 380 {$TooltipData.DisplayDelta1}"/>
+	<Text Id="ArtemisBonusProjectileTrait_Tray" DisplayName="{#BoldFormat}Multi Shot{#PreviousFormat}: Your {$Keywords.Cast} launches multiple True Shot projectiles. {#StatFormat}Bonus Projectiles: {$TooltipData.NewTotal1}"/>
+
+	<Text Id="CriticalBufferMultiplierTrait_Initial" DisplayName="Hide Breaker" Description="Your {$Keywords.Crit} effects deal even more damage to {$Keywords.Armor}. \n {!Icons.Bullet}{#PropertyFormat}{$Keywords.Crit} Damage Bonus vs. Armor: \Column 380 {#PreviousFormat}{$TooltipData.NewTotal1}"/>
+	<Text Id="CriticalBufferMultiplierTrait" DisplayName="Hide Breaker" Description="Your {$Keywords.Crit} effects deal even more damage to {$Keywords.Armor}. \n {!Icons.Bullet}{#PropertyFormat}{$Keywords.Crit} Damage Bonus vs. Armor: \Column 380 {#PreviousFormat}{$TooltipData.DisplayDelta1}"/>
+	<Text Id="CriticalBufferMultiplierTrait_Tray" DisplayName="{#BoldFormat}Crippling Blow{#PreviousFormat}: Your {$Keywords.Crit} effects deal even more damage to {$Keywords.Armor}. {#StatFormat}{$Keywords.Crit} Damage Bonus vs. Armor: {$TooltipData.NewTotal1}"/>
+
+	<Text Id="ArtemisSupportingFireTrait" DisplayName="Support Fire" Description="Your {$Keywords.Attack} and {$Keywords.Cast} spawn an extra True Shot projectile. \n {!Icons.Bullet}{#PropertyFormat}Projectile Damage: \Column 380 {$TooltipData.NewTotal1}"/>
+	<Text Id="ArtemisSupportingFireTrait_Tray" DisplayName="{#BoldFormat}Support Fire{#PreviousFormat}: Your {$Keywords.Attack} and {$Keywords.Cast} spawn an extra True Shot projectile. {#StatFormat}Projectile Damage: {$TooltipData.NewTotal1}"/>
+
+
+	<!-- Loot Drops -->
+	<Text Id="Loot_BoonName" DisplayName="Boon of {$TempTextData.Name}"/>
+
+	<Text Id="ZeusUpgrade" DisplayName="Zeus" Description="King of the Olympians"/>
+	<Text Id="Loot_Zeus_Desc" DisplayName="A Boon from the God of Thunder and Lightning."/>
+
+	<Text Id="ArtemisUpgrade" DisplayName="Artemis" Description="Goddess of the Hunt"/>
+	<Text Id="Loot_Artemis_Desc" DisplayName="A Boon from the Goddess of the Hunt."/>
+	<Text Id="Loot_Artemis_SubHeading" DisplayName="Hunt"/>
+
+	<Text Id="AthenaUpgrade" DisplayName="Athena" Description="Goddess of Wisdom"/>
+	<Text Id="Loot_Athena_Desc" DisplayName="A Boon from the Goddess of Wisdom."/>
+	<Text Id="Loot_Athena_SubHeading" DisplayName="Strategy"/>
+
+	<Text Id="PoseidonUpgrade" DisplayName="Poseidon" Description="God of the Seas"/>
+	<Text Id="Loot_Poseidon_Desc" DisplayName="A Boon from the God of Sea and Earth."/>
+	<Text Id="Loot_Poseidon_SubHeading" DisplayName="Seas"/>
+
+	<Text Id="AresUpgrade" DisplayName="Ares" Description="God of War"/>
+	<Text Id="Loot_Ares_Desc" DisplayName="A Boon from the God of War."/>
+	<Text Id="Loot_Ares_SubHeading" DisplayName="Warfare"/>
+
+	<Text Id="AphroditeUpgrade" DisplayName="Aphrodite" Description="Goddess of Love"/>
+	<Text Id="Loot_Aphrodite_Desc" DisplayName="A Boon from the Goddess of Love and Beauty."/>
+	<Text Id="Loot_Aphrodite_SubHeading" DisplayName="Beauty"/>
+
+	<!-- Hero Traits (Unused?) -->
+	<Text Id="LootBonusTrait" DisplayName="God-Favored" Description="For the next {$TooltipData.RemainingUses} Boon, receive an additional {$TooltipData.BonusLoot} Boons of the Gods whenever you would have received one."/>
+	<Text Id="MoneyMultiplierTrait" DisplayName="Wealth of the Heavens" Description="For the next {$TooltipData.RemainingUses} Encounters, earn {$TooltipData.MoneyMultiplierPercentDelta} as much {!Icons.Currency}."/>
+	<Text Id="StaminaForMoneyTrait" DisplayName="Expensive Tastes" Description="For the next {$TooltipData.RemainingRooms} Encounters, your Stamina regenerates almost instantly after Dashing; however, {!Icons.Currency} will not drop."/>
+	<Text Id="FastStaminaTrait" DisplayName="Drunken Reflexes" Description="Your Stamina regenerates faster after Dashing."/>
+	<Text Id="InfiniteAmmoTrait" DisplayName="Vow of the Huntress" Description="For the next {$TooltipData.RemainingRooms} Encounters, you have a limitless supply of {!Icons.Ammo}."/>
+
+	<Text Id="HealthBonusTrait" DisplayName="Girded by the Sea" Description="Gain +{$TooltipData.TooltipHealth} to your {!Icons.Health} total."/>
+
+	<!-- Weapon Traits -->
+	<!-- Weapon Traits: Sword / Sword Upgrades -->
+	<Text Id="SwordTwoComboTrait" DisplayName="Flurry Blade" Description="Your {$Keywords.Attack} is much quicker, though you no longer {$Keywords.Thrust}."/>
+	<Text Id="SwordTwoComboTrait_Tray" DisplayName="{#BoldFormat}Flurry Blade{#PreviousFormat}: Your {$Keywords.Attack} is much quicker, though you no longer {$Keywords.Thrust}."/>
+
+	<Text Id="SwordSecondaryAreaDamageTrait" DisplayName="Super Nova" Description="Your {$Keywords.Special} hits a wider area and deals {#AltUpgradeFormat}200% damage{#PreviousFormat}."/>
+	<Text Id="SwordSecondaryAreaDamageTrait_Tray" DisplayName="{#BoldFormat}Super Nova{#PreviousFormat}: Your {$Keywords.Special} hits a wider area and deals {#AltUpgradeFormat}200% damage{#PreviousFormat}."/>
+
+	<Text Id="SwordHeavySecondStrikeTrait" DisplayName="World Splitter" Description="Your {$Keywords.Attack} is a single chop that deals {#AltUpgradeFormat}400% damage{#PreviousFormat}."/>
+	<Text Id="SwordHeavySecondStrikeTrait_Tray" DisplayName="{#BoldFormat}World Splitter{#PreviousFormat}: Your {$Keywords.Attack} is a single chop that deals {#AltUpgradeFormat}400% damage{#PreviousFormat}."/>
+
+	<Text Id="SwordSecondaryBlinkTrait" DisplayName="Sudden Sunder" Description="Blink a short distance toward your foe when you use your {$Keywords.Special}."/>
+	<Text Id="SwordSecondaryBlinkTrait_Tray" DisplayName="{#BoldFormat}Sudden Sunder{#PreviousFormat}: Blink a short distance toward your foe when you use your {$Keywords.Special}."/>
+
+	<Text Id="SwordLifestealTrait" DisplayName="Life Drinker" Description="Your {$Keywords.Thrust} restores {#AltUpgradeFormat}+10%{!Icons.Health}{#PreviousFormat}, but you have {#AltPenaltyFormat}-50%{!Icons.Health}{#PreviousFormat}."/>
+	<Text Id="SwordLifestealTrait_Tray" DisplayName="{#BoldFormat}Life Drinker{#PreviousFormat}: Your {$Keywords.Thrust} restores {#AltUpgradeFormat}+10%{!Icons.Health}{#PreviousFormat}, but you have {#AltPenaltyFormat}-50%{!Icons.Health}{#PreviousFormat}."/>
+
+	<Text Id="SwordCriticalParryTrait" DisplayName="Empowering Nova" Description="Your {$Keywords.Special} makes your {$Keywords.Attack} deal {$Keywords.Crit} damage for {$TooltipData.TooltipDuration}{#BoldFormat}Sec."/>
+	<Text Id="SwordCriticalParryTrait_Tray" DisplayName="{#BoldFormat}Empowering Nova{#PreviousFormat}: Your {$Keywords.Special} makes your {$Keywords.Attack} deal {#AltUpgradeFormat}{$Keywords.Crit} damage {#PreviousFormat}for {$TooltipData.TooltipDuration} Sec."/>
+
+	<Text Id="SwordDoubleDashAttackTrait" DisplayName="Double Edge" Description="Your {$Keywords.BlinkStrike} hits twice and deals {$Keywords.Crit} damage."/>
+	<Text Id="SwordDoubleDashAttackTrait_Tray" DisplayName="{#BoldFormat}Double Edge{#PreviousFormat}: Your {$Keywords.BlinkStrike} hits twice and deals {$Keywords.Crit} damage."/>
+
+	<Text Id="SwordHealthBufferDamageTrait" DisplayName="Armor Slayer" Description="Your {$Keywords.Attack} deals {#AltUpgradeFormat}300% damage {#PreviousFormat}to {$Keywords.Armor}."/>
+	<Text Id="SwordHealthBufferDamageTrait_Tray" DisplayName="{#BoldFormat}Armor Slayer{#PreviousFormat}: Your {$Keywords.Attack} deals {#AltUpgradeFormat}300% damage {#PreviousFormat}to {$Keywords.Armor}."/>
+
+	<!-- Weapon Traits: Spear / Spear Upgrades -->
+    <Text Id="SpearReachAttack" DisplayName="Untouchable Thrust" Description="Your {$Keywords.Attack} hits farther for up to {#AltUpgradeFormat}{$TooltipData.TooltipDamageBonus}% damage {#PreviousFormat}to distant foes."/>
+	<Text Id="SpearReachAttack_Tray" DisplayName="{#BoldFormat}Untouchable Thrust{#PreviousFormat}: Your {$Keywords.Attack} hits farther for up to {#AltUpgradeFormat}{$TooltipData.TooltipDamageBonus}% damage {#PreviousFormat}to distant foes."/>
+
+	<Text Id="SpearThrowFarRangeDamage" DisplayName="Javelin Throw" Description="Your {$Keywords.Special} deals up to {#AltUpgradeFormat}{$TooltipData.TooltipDamageBonus}% damage {#PreviousFormat}to distant foes."/>
+	<Text Id="SpearThrowFarRangeDamage_Tray" DisplayName="{#BoldFormat}Javelin Throw{#PreviousFormat}: Your {$Keywords.Special} deals up to {#AltUpgradeFormat}{$TooltipData.TooltipDamageBonus}% damage {#PreviousFormat}to distant foes."/>
+
+	<Text Id="SpearThrowBounce" DisplayName="Trick Toss" Description="Your {$Keywords.Special} is faster and the spear bounces off of obstacles."/>
+	<Text Id="SpearThrowBounce_Tray" DisplayName="{#BoldFormat}Trick Toss{#PreviousFormat}: Your {$Keywords.Special} is faster and the spear bounces off of obstacles."/>
+
+	<Text Id="SpearThrowPenetrate" DisplayName="Armor Smasher" Description="Your {$Keywords.Special} deals {#AltUpgradeFormat}500% damage {#PreviousFormat}to {$Keywords.Armor}."/>
+	<Text Id="SpearThrowPenetrate_Tray" DisplayName="{#BoldFormat}Armor Smasher{#PreviousFormat}: Your {$Keywords.Special} deals {#AltUpgradeFormat}500% damage {#PreviousFormat}to {$Keywords.Armor}."/>
+
+	<Text Id="SpearThrowCritical" DisplayName="Cruel Skewer" Description="Your {$Keywords.Special} deals {$Keywords.Crit} damage."/>
+	<Text Id="SpearThrowCritical_Tray" DisplayName="{#BoldFormat}Cruel Skewer{#PreviousFormat}: Your {$Keywords.Special} deals {#AltUpgradeFormat}{$Keywords.Crit} damage{#PreviousFormat}."/>
+
+	<Text Id="SpearThrowExplode" DisplayName="Impact Blast" Description="Your {$Keywords.Special} damages foes near the impact or landing point."/>
+	<Text Id="SpearThrowExplode_Tray" DisplayName="{#BoldFormat}Impact Blast{#PreviousFormat}: Your {$Keywords.Special} damages foes near the impact or landing point."/>
+
+	<Text Id="SpearSpinDamageRadius" DisplayName="Massive Spin" Description="Your {$Keywords.Spin} strikes a {#AltUpgradeFormat}200% larger area{#PreviousFormat}."/>
+	<Text Id="SpearSpinDamageRadius_Tray" DisplayName="{#BoldFormat}Massive Spin{#PreviousFormat}: Your {$Keywords.Spin} strikes a {#AltUpgradeFormat}200% larger area{#PreviousFormat}."/>
+
+	<Text Id="SpearSpinChargeLevelTime" DisplayName="Quick Spin" Description="Your {$Keywords.Spin} charges much faster."/>
+	<Text Id="SpearSpinChargeLevelTime_Tray" DisplayName="{#BoldFormat}Quick Spin{#PreviousFormat}: Your {$Keywords.Spin} charges much faster."/>
+
+
+	<!-- Weapon Traits: Shield / Shield Upgrades -->
+	<Text Id="ShieldDamageReductionTrait" DisplayName="Defensive Aura" Description="You take {#AltUpgradeFormat}{$TooltipData.TooltipDamageReduction}% less damage{#PreviousFormat}."/>
+	<Text Id="ShieldDamageReductionTrait_Tray" DisplayName="{#BoldFormat}Defensive Aura{#PreviousFormat}: You take {#AltUpgradeFormat}{$TooltipData.TooltipDamageReduction}% less damage{#PreviousFormat}."/>
+
+	<Text Id="ShieldDamageBarrierTrait" DisplayName="Dark Barrier" Description="After you take damage, briefly {$Keywords.Deflect} in all directions."/>
+	<Text Id="ShieldDamageBarrierTrait_Tray" DisplayName="{#BoldFormat}Dark Barrier{#PreviousFormat}: After you take damage, briefly {#AltUpgradeFormat}{$Keywords.Deflect} {#PreviousFormat}in all directions."/>
+
+	<Text Id="ShieldThrowFastTrait" DisplayName="Dread Flight" Description="Your {$Keywords.Special} can hit twice as many foes before returning."/>
+	<Text Id="ShieldThrowFastTrait_Tray" DisplayName="{#BoldFormat}Dread Flight{#PreviousFormat}: Your {$Keywords.Special} can hit twice as many foes before returning."/>
+
+	<Text Id="ShieldThrowSingleTargetTrait" DisplayName="Assault Flight" Description="Your {$Keywords.Special} is {#AltUpgradeFormat}50% faster {#PreviousFormat}and returns to you after a single impact."/>
+	<Text Id="ShieldThrowSingleTargetTrait_Tray" DisplayName="{#BoldFormat}Assault Flight{#PreviousFormat}: Your {$Keywords.Special} is {#AltUpgradeFormat}50% faster {#PreviousFormat}and returns to you after a single impact."/>
+
+	<Text Id="ShieldThrowJumpDamageTrait" DisplayName="Voracious Flight" Description="Your {$Keywords.Special} deals {#AltUpgradeFormat}+{$TooltipData.TooltipDamageIncrease}% damage {#PreviousFormat}after each bounce during flight."/>
+	<Text Id="ShieldThrowJumpDamageTrait_Tray" DisplayName="{#BoldFormat}Voracious Flight{#PreviousFormat}: Your {$Keywords.Special} deals {#AltUpgradeFormat}+{$TooltipData.TooltipDamageIncrease}% damage {#PreviousFormat}after each bounce during flight."/>
+
+	<Text Id="ShieldChargeSpeedTrait" DisplayName="Sudden Rush" Description="Your {$Keywords.Tackle} charges much faster."/>
+	<Text Id="ShieldChargeSpeedTrait_Tray" DisplayName="{#BoldFormat}Sudden Rush{#PreviousFormat}: Your {$Keywords.Tackle} charges much faster."/>
+
+	<Text Id="ShieldBashReflectTrait" DisplayName="Peerless Parry" Description="Your {$Keywords.Attack} deals {#AltUpgradeFormat}{$TooltipData.TooltipDamageIncrease}% damage {#PreviousFormat}when you {$Keywords.Deflect}."/>
+	<Text Id="ShieldBashReflectTrait_Tray" DisplayName="{#BoldFormat}Peerless Parry{#PreviousFormat}: Your {$Keywords.Attack} deals {#AltUpgradeFormat}{$TooltipData.TooltipDamageIncrease}% damage {#PreviousFormat}when you {$Keywords.Deflect}."/>
+
+	<Text Id="ShieldBashDamageTrait" DisplayName="Pulverizing Blow" Description="Your {$Keywords.Attack} deals {#AltUpgradeFormat}{$TooltipData.TooltipDamageIncrease}% damage {#PreviousFormat}but no longer knocks foes away."/>
+	<Text Id="ShieldBashDamageTrait_Tray" DisplayName="{#BoldFormat}Pulverizing Blow{#PreviousFormat}: Your {$Keywords.Attack} deals {#AltUpgradeFormat}{$TooltipData.TooltipDamageIncrease}% damage {#PreviousFormat}but no longer knocks foes away."/>
+
+	<Text Id="ShieldSlowChargeDamage" DisplayName="Minotaur Rush" Description="Your {$Keywords.Tackle} deals up to {#AltUpgradeFormat}200% damage{#PreviousFormat}, but charges more slowly."/>
+	<Text Id="ShieldSlowChargeDamage_Tray" DisplayName="{#BoldFormat}Minotaur Rush{#PreviousFormat}: Your {$Keywords.Tackle} deals up to {#AltUpgradeFormat}200% damage{#PreviousFormat}, but charges more slowly."/>
+
+
+	<!-- Weapon Traits: Bow / Bow Upgrades -->
+	<Text Id="BowCloseRangeDamageTrait" DisplayName="Point-Blank Shot" Description="Your {$Keywords.Attack} deals up to {#AltUpgradeFormat}{$TooltipData.TooltipDamageIncrease}% damage {#PreviousFormat}to nearby foes."/>
+	<Text Id="BowCloseRangeDamageTrait_Tray" DisplayName="{#BoldFormat}Point-Blank Shot{#PreviousFormat}: Your {$Keywords.Attack} deals up to {#AltUpgradeFormat}{$TooltipData.TooltipDamageIncrease}% damage {#PreviousFormat}to nearby foes."/>
+
+	<Text Id="BowLongRangeDamageTrait" DisplayName="Sniper Shot" Description="Your {$Keywords.Attack} deals up to {#AltUpgradeFormat}200% damage {#PreviousFormat}to distant foes."/>
+	<Text Id="BowLongRangeDamageTrait_Tray" DisplayName="{#BoldFormat}Sniper Shot{#PreviousFormat}: Your {$Keywords.Attack} deals up to {#AltUpgradeFormat}200% damage {#PreviousFormat}to distant foes."/>
+
+	<Text Id="BowSlowChargeDamageTrait" DisplayName="Steady Shot" Description="Your {$Keywords.Attack} deals up to {#AltUpgradeFormat}{$TooltipData.TooltipDamageIncrease}% damage{#PreviousFormat}, but charges more slowly."/>
+	<Text Id="BowSlowChargeDamageTrait_Tray" DisplayName="{#BoldFormat}Steady Shot{#PreviousFormat}: Your {$Keywords.Attack} deals up to {#AltUpgradeFormat}{$TooltipData.TooltipDamageIncrease}% damage{#PreviousFormat}, but charges more slowly."/>
+
+	<Text Id="BowTapFireTrait" DisplayName="Rapid Shot" Description="Your {$Keywords.Attack} {#AltUpgradeFormat}charges instantly{#PreviousFormat}, though deals {#AltPenaltyFormat}20% less damage{#PreviousFormat}."/>
+	<Text Id="BowTapFireTrait_Tray" DisplayName="{#BoldFormat}Rapid Shot{#PreviousFormat}: Your {$Keywords.Attack} {#AltUpgradeFormat}charges instantly{#PreviousFormat}, though deals {#AltPenaltyFormat}20% less damage{#PreviousFormat}."/>
+
+	<Text Id="BowPenetrationTrait" DisplayName="Penetrating Shot" Description="Your {$Keywords.Attack} {#AltUpgradeFormat}pierces {#PreviousFormat}foes and deals {#AltUpgradeFormat}+100% damage {#PreviousFormat}to {$Keywords.Armor}."/>
+	<Text Id="BowPenetrationTrait_Tray" DisplayName="{#BoldFormat}Penetrating Shot{#PreviousFormat}: Your {$Keywords.Attack} {#AltUpgradeFormat}pierces {#PreviousFormat}foes and deals {#AltUpgradeFormat}+100% damage {#PreviousFormat}to {$Keywords.Armor}."/>
+
+	<Text Id="BowPowerShotTrait" DisplayName="Perfect Shot" Description="Your {$Keywords.PowerShot} deals {#AltUpgradeFormat}{$TooltipData.TooltipDamageIncrease}% damage {#PreviousFormat}."/>
+	<Text Id="BowPowerShotTrait_Tray" DisplayName="{#BoldFormat}Perfect Shot{#PreviousFormat}: Your {$Keywords.PowerShot} deals {#AltUpgradeFormat}{$TooltipData.TooltipDamageIncrease}% damage {#PreviousFormat}."/>
+
+	<Text Id="BowSecondaryBarrageTrait" DisplayName="Relentless Barrage" Description="Your {$Keywords.Special} fires {#AltUpgradeFormat}100% more shots{#PreviousFormat}."/>
+	<Text Id="BowSecondaryBarrageTrait_Tray" DisplayName="{#BoldFormat}Relentless Barrage{#PreviousFormat}: Your {$Keywords.Special} fires {#AltUpgradeFormat}100% more shots{#PreviousFormat}."/>
+
+	<Text Id="BowTripleShotTrait" DisplayName="Triple Shot" Description="Your {$Keywords.Attack} fires {#AltUpgradeFormat}three shots {#PreviousFormat}at once in a spread pattern."/>
+	<Text Id="BowTripleShotTrait_Tray" DisplayName="{#BoldFormat}Triple Shot{#PreviousFormat}: Your {$Keywords.Attack} fires {#AltUpgradeFormat}three shots {#PreviousFormat}at once in a spread pattern."/>
+
+
+	<!-- Autotooltips / Keywords -->
+	<Text Id="GodBoon" DisplayName="Boon" Description="Blessings from the Olympians, bestowing godlike power until death."/>
+	<Text Id="Rare" DisplayName="Rare" Description="Blessings imbued with greater-than-usual power."/>
+	<Text Id="Epic" DisplayName="Epic" Description="Blessings imbued with significantly greater-than-usual power."/>
+	<Text Id="Legendary" DisplayName="Legendary" Description="Blessings available only to those bearing a god's full favor."/>
+
+	<Text Id="HealthGate" DisplayName="Blood Gate" Description="Chambers of riches, requiring a sacrifice of {!Icons.Health} to access."/>
+	<Text Id="ChallengeSwitch" DisplayName="Infernal Trove" Description="Treasure chests worth more the faster you slay the foes guarding them."/>
+	<Text Id="Decor" DisplayName="Bedroom Decor" Description="Cosmetic items that embellish your bedchambers in the House of Hades."/>
+
+	<!-- Meta Upgrade Keywords -->
+	<Text Id="SneakAttack" DisplayName="Shadow Presence" Description="Each rank gives you {#TooltipUpgradeFormat}+10% damage {#PreviousFormat}when you strike foes from behind."/>
+	<Text Id="AmmoSupply" DisplayName="Infernal Soul" Description="Each rank gives you {#TooltipUpgradeFormat}+1{!Icons.Ammo} {#PreviousFormat}for your {A1} Cast."/>
+	<Text Id="DoorHeal" DisplayName="Chthonic Vitality" Description="Each rank makes you {#TooltipUpgradeFormat}heal by 1{!Icons.Health} {#PreviousFormat}when you enter each chamber." />
+	<Text Id="DashCharges" DisplayName="Greater Reflex" Description="Each rank lets you {#TooltipUpgradeFormat}chain one more {RU} Dash {#PreviousFormat}in a row."/>
+
+	<Text Id="DashAttack" DisplayName="Quick Temper" Description="Each rank gives you {#TooltipUpgradeFormat}+20% damage {#PreviousFormat}when you {RU} Dash then {A2} Attack right away."/>
+	<Text Id="ExtraChance" DisplayName="Death Defiance" Description="Each rank makes you {#TooltipUpgradeFormat}heal up to 20{!Icons.Health} one time {#PreviousFormat}instead of taking lethal damage."/>
+	<Text Id="StartingMoney" DisplayName="Deep Pockets" Description="Each rank grants you {#TooltipUpgradeFormat}15{!Icons.Currency} {#PreviousFormat}at the start of each escape from the House of Hades."/>
+	<Text Id="Rally" DisplayName="Avenging Gain" Description="Each rank lets you {#TooltipUpgradeFormat}recover 20% of damage you take {#PreviousFormat}by counter-attacking right after."/>
+	<Text Id="RareBoonChance" DisplayName="Olympian Favor" Description="Each rank adds a {#TooltipUpgradeFormat}+1% bonus chance {#PreviousFormat}for a {$Keywords.GodBoon} to have {$Keywords.Rare} effects."/>
+	<Text Id="EpicBoonChance" DisplayName="God's Pride" Description="Each rank adds a {#TooltipUpgradeFormat}+1% bonus chance {#PreviousFormat}for a {$Keywords.GodBoon} to have {$Keywords.Epic} effects." />
+
+	<Text Id="Hint_ExtraChance" DisplayName="Death Defied!"/>
+	<Text Id="Hint_LastChance" DisplayName="Last Chance!"/>
+	<Text Id="Hint_LowHealthDamageTrait" DisplayName="Skull Earring!"/>
+
+	<Text Id="Invulnerable" DisplayName="Impervious" Description="Invulnerable to damage."/>
+	<Text Id="Deflect" DisplayName="Deflect" Description="Cause foes' attacks to damage them."/>
+	<Text Id="Weak" DisplayName="Weak" Description="Affected foes deal less damage than usual."/>
+	<Text Id="Crit" DisplayName="Critical" Description="Damage twice the usual amount, or more."/>
+	<Text Id="Armor" DisplayName="Armor" Description="Elite foes cannot be stunned or knocked away until you break through their armor."/>
+
+	<Text Id="Attack" DisplayName="Attack" Description="Press or hold {A2} to use your main weapon."/>
+	<Text Id="Cast" DisplayName="Cast" Description="Press {A1} for a powerful ranged attack. Retrieve {!Icons.Ammo} to keep using it."/>
+	<Text Id="Dash" DisplayName="Dash" Description="Press {RU} to rush forward a short distance. Use to evade attacks or get into position."/>
+	<Text Id="Special" DisplayName="Special" Description="Press {A3} for your weapon's unique attack."/>
+	<Text Id="Spin" DisplayName="Spin Attack" Description="Hold {A2} for a powerful spinning strike."/>
+	<Text Id="Tackle" DisplayName="Bull Rush" Description="Hold {A2} for a powerful tackle attack."/>
+	<Text Id="PowerShot" DisplayName="Power Shot" Description="Release {A2} with proper timing for a stronger shot."/>
+	<Text Id="BlinkStrike" DisplayName="Dash Attack" Description="Press {RU} to Dash then immediately press {A2} to attack."/>
+	<Text Id="Surge" DisplayName="Surge" Description="Press {RU} to surge forward for a short time. You are briefly invulnerable."/>
+	<Text Id="Thrust" DisplayName="Thrust" Description="Using the Blade, every third {A2} attack is a thrust that knocks foes away."/>
+
+	<Text Id="Traps" DisplayName="Traps" Description="Inanimate Underworld objects that damage or impair whatever gets in their way."/>
+	<Text Id="BladeRift" DisplayName="Blade Rift" Description="Slashing metal vortex rapidly deals damage in an area."/>
+
+	<!-- In-Combat Text -->
+	<Text Id="CriticalHit" DisplayName="Critical!"/>
+	<Text Id="BackstabHit" DisplayName="Backstab!"/>
+	<Text Id="ComboHit" DisplayName="Combo!"/>
+	<Text Id="WallSlamHit" DisplayName="Wall Slam!"/>
+	<Text Id="PitSlamHit" DisplayName="Cornered!"/>
+	<Text Id="RubbleSlamHit" DisplayName="Rubble Hit!"/>
+	<Text Id="RubbleSlamKill" DisplayName="Crushed!"/>
+	<Text Id="ParryHit" DisplayName="Deflected!"/>
+	<Text Id="UnitFrozen" DisplayName="Frozen!"/>
+	<Text Id="BonusCombatMetapoint" DisplayName="{!Icons.MetaPoint} Bonus!"/>
+	<Text Id="Combat_Invulnerable" DisplayName="Impervious!"/>
+	<Text Id="PlayerUnitFrozen" DisplayName="{A2} to Break Free!!"/>
+	<Text Id="OutOfAmmo" DisplayName="Out of {!Icons.Ammo}!"/>
+	<Text Id="OutOfAmmo_Alt" DisplayName="Out of {!Icons.Ammo}!"/>
+	<Text Id="RetrieveAmmo" DisplayName="Retrieve This!"/>
+	<Text Id="RetrieveAmmoFromEnemy" DisplayName="Slay to Retrieve {!Icons.Ammo}!"/>
+	<Text Id="GainedAmmo_Blank" DisplayName=""/>
+	<Text Id="GainedAmmo" DisplayName="{!Icons.Ammo} Recovered!"/>
+	<Text Id="GainedAmmoSpecial" DisplayName="+3 {!Icons.Ammo}"/>
+	<Text Id="GainedMyth" DisplayName="+1 {!Icons.MythPoint}"/>
+	<Text Id="OutOfMana" DisplayName="No Mana!"/>
+	<Text Id="OutOfStamina" DisplayName="No Stamina!"/>
+	<Text Id="SuperNotCharged" DisplayName="{!Icons.Super} Not Ready!"/>
+	<Text Id="ShieldReturned" DisplayName="Shield Returned!"/>
+	<Text Id="CombatDamage" DisplayName="{$TempTextData.Amount}"/>
+	<Text Id="CombatDamageShielded" DisplayName="{$TempTextData.Amount} {!Icons.Shielded}"/>
+	<Text Id="HealingAmount" DisplayName="+{$TempTextData.Amount}"/>
+	<Text Id="MoneyAmount" DisplayName="+{$TempTextData.Amount}"/>
+	<Text Id="MetaPointAmount" DisplayName="+{$TempTextData.Amount} {!Icons.MetaPoint}"/>
+	<Text Id="GiftAmount" DisplayName="+{$TempTextData.Amount} {!Icons.GiftPoint}"/>
+	<Text Id="LockKeyAmount" DisplayName="{#UseLockKeyFormat}+{$TempTextData.Amount} {!Icons.LockKey}"/>
+	<Text Id="Pierced" DisplayName="Pierced!"/>
+	<Text Id="HadesInstantKill" DisplayName="Hades Insta-Kill!"/>
+	<Text Id="TrapKill" DisplayName="Trap Kill!"/>
+	<Text Id="Escaped" DisplayName="Escaped!"/>
+	<Text Id="BloodFound" DisplayName="{!Icons.Ammo}!"/>
+	<Text Id="StealingBlood" DisplayName="Stealing {!Icons.Ammo}!"/>
+	<Text Id="BloodStolen" DisplayName="{!Icons.Ammo} Stolen, Powered Up!"/>
+	<Text Id="TreasureImpEngage" DisplayName="Thiefling: Slay to Get Stolen {!Icons.Currency}!"/>
+	<Text Id="TreasureImpWarning" DisplayName="Thiefling: About to Escape!!"/>
+	<Text Id="Alerted" DisplayName="{!Icons.Alert}"/>
+	<Text Id="Aware" DisplayName="{!Icons.Aware}"/>
+	<Text Id="Startled" DisplayName="{!Icons.Startled}"/>
+	<Text Id="AttackWarning" DisplayName="{!Icons.AttackWarning}"/>
+	<Text Id="PoweredUp" DisplayName="Powered Up!"/>
+	<Text Id="ArmorBreak" DisplayName="BREAK!!"/>
+	<Text Id="PerfectLanding" DisplayName="Perfect Landing!"/>
+	<Text Id="SpearSpinMaxMessage" DisplayName="Max!"/>
+
+
+	<Text Id="MetaPointGain" DisplayName="{!Icons.MetaPoint}{$TempTextData.Number}"/>
+
+	<Text Id="DoorHealText" DisplayName="HydraLite: {#UseTextHealingFormat}+{$TempTextData.ChangeValuePercent}%{!Icons.Health}"/>
+	<Text Id="TempDoorHealText" DisplayName="Magic Salve: {#UseTextHealingFormat}+{$TempTextData.ChangeValuePercent}%{!Icons.Health}"/>
+
+	<Text Id="PlayerHealed_Amount" DisplayName="{#UseTextHealingFormat}+{$TempTextData.Amount}"/>
+
+	<Text Id="Shop_ItemCost" DisplayName="{$TempTextData.Amount} {!Icons.Currency}"/>
+	<Text Id="Shop_UseText" DisplayName="{I} Buy"/>
+	<Text Id="Player_AlreadyHeld" DisplayName="You already have this!"/>
+	<Text Id="Player_Purchase" DisplayName="Purchased {$TempTextData.Name}!"/>
+
+	<Text Id="DevotionMessage" DisplayName="TRIAL of the GODS"/>
+	<Text Id="Player_GodDispleased" DisplayName="{$TempTextData.Name} Grew Displeased!"/>
+
+	<Text Id="CharacterRescued" DisplayName=""/>
+	<Text Id="CharacterRescued_Old" DisplayName="Sisyphus Leaves a Parting Gift!"/>
+	<Text Id="CharacterDeceased" DisplayName="Deceased..."/>
+	<Text Id="CharacterUnresponsive" DisplayName="Unresponsive..."/>
+	<Text Id="PlayerRedeemWeaponFavor" DisplayName="+1 {$TempTextData.Name}"/>
+	<Text Id="PlayerRedeemRoomFavor" DisplayName="+{$TempTextData.Amount}{!Icons.MetaPoint}"/>
+
+	<!-- In-World Prompts -->
+	<Text Id="InGameUI_Use" DisplayName="{I} Use"/>
+	<Text Id="UseRoomLoot" DisplayName="{I} Accept"/>
+	<Text Id="UseLeaveRoom" DisplayName="{I} Enter"/>
+	<Text Id="UseLeaveRoomAsphodel" DisplayName="{I} Embark"/>
+	<Text Id="UseTakeItem" DisplayName="{I} Take"/>
+	<Text Id="UseGreetNPC" DisplayName="{I} Talk"/>
+	<Text Id="UseListenNPC" DisplayName="{I} Listen"/>
+	<Text Id="UseExamineNPC" DisplayName="{I} Examine"/>
+	<Text Id="UseCosmetic" DisplayName="{I} Renovate"/>
+	<Text Id="UseExamineMisc" DisplayName="{I} Examine"/>
+	<Text Id="UseScryingPool" DisplayName="{I} Check"/>
+	<Text Id="UseConsumable" DisplayName="{I} Claim"/>
+	<Text Id="UseStackUpgrade" DisplayName="{I} Power Up"/>
+	<Text Id="Shop_UseStackUpgrade" DisplayName="{I} Buy Power-Up"/>
+	<Text Id="UseWeaponUpgrade" DisplayName="{I} Upgrade"/>
+	<Text Id="Shop_UseWeaponUpgrade" DisplayName="{I} Buy Upgrade"/>
+	<Text Id="UsePurchaseLoot" DisplayName="{I} Claim"/>
+	<Text Id="UsePurchaseMythDrop" DisplayName="{I} Claim"/>
+	<Text Id="UseMaxHealthDrop" DisplayName="{I} Gain {#UseTextHealingFormat}+{$TempTextData.TraitData.TooltipHealth}{!Icons.Health}"/>
+	<Text Id="Shop_UseMaxHealthDrop" DisplayName="{I} Buy Max Life: {#UseTextHealingFormat}+{$TempTextData.TraitData.TooltipHealth}{!Icons.Health}"/>
+	<Text Id="Shop_UseGiftDrop" DisplayName="{I} Buy Gift"/>
+	<Text Id="UseMoneyDrop" DisplayName="{I} Take"/>
+	<Text Id="UseMetaPointDrop" DisplayName="{I} Gain {#UseMetaPointFormat}+{$TempTextData.AddMetaPoints}{!Icons.MetaPoint}"/>
+	<Text Id="Shop_UseMetaPointDrop" DisplayName="{I} Buy {#UseMetaPointFormat}+{$TempTextData.AddMetaPoints}{!Icons.MetaPoint}"/>
+	<Text Id="AmmoPackCannotUse" DisplayName="{!Icons.Ammo} Full!"/>
+	<Text Id="UseFountainHeal" DisplayName="{I} Heal {#UseTextHealingFormat}+{$TempTextData.TooltipHeal}{!Icons.Health}"/>
+	<Text Id="UseWeaponKit_LockedNoKey" DisplayName="{I} Check" />
+	<Text Id="UseWeaponKit_LockedHasKey" DisplayName="{I} Unlock {#UseLockKeyFormat}(-{$TempTextData.KeyCost} {!Icons.LockKey})" />
+	<Text Id="UseWeaponKit" DisplayName="{I} Equip"/>
+	<Text Id="UseWeaponKit_MetaPointBonus" DisplayName="{I} Equip {#UseMetaPointFormat}(+{$TempTextData.MetaPointPercentBonus}%{!Icons.MetaPoint})"/>
+	<Text Id="BarricadeOpened" DisplayName="Passage Unlocked!"/>
+	<Text Id="UseBlockedByEnemies" DisplayName="Foes Nearby!"/>
+	<Text Id="ExitNotActive" DisplayName="Exit Blocked!"/>
+	<Text Id="ExitBlockedByEnemies" DisplayName="Foes Nearby!"/>
+	<Text Id="ExitBlockedByBoon" DisplayName="Collect Reward!"/>
+	<Text Id="ExitBlockedByMetaPoint" DisplayName="Collect Reward!"/>
+	<Text Id="ExitBlockedByMoney" DisplayName="Collect Reward!"/>
+	<Text Id="ExitBlockedByMyth" DisplayName="Collect Reward!"/>
+	<Text Id="ExitBlockedByHeal" DisplayName="Collect Reward!"/>
+	<Text Id="ExitBlockedByReprieve" DisplayName="Use the Fountain!"/>
+	<Text Id="ChallengeSwitchBlockedByEncounter" DisplayName="Cannot Unseal Yet!"/>
+	<Text Id="WellShopBlockedByEncounter" DisplayName="Cannot Access Yet!"/>
+	<Text Id="NotEnoughHealth" DisplayName="{!Icons.Health} Too Low!"/>
+	<Text Id="UseHealDrop" DisplayName="{I} Heal {#UseTextHealingFormat}+{$TempTextData.TooltipHeal}{!Icons.Health}"/>
+	<Text Id="Shop_UseHealDrop" DisplayName="{I} Buy {#UseTextHealingFormat}+{$TempTextData.TooltipHeal}{!Icons.Health}"/>
+
+	<Text Id="ExitBlockedByMaxHealthReq" DisplayName="Requires {!Icons.Health}100%!"/>
+	<Text Id="ExitBlockedByHealthReq" DisplayName="Not Enough {!Icons.Health}!"/>
+	<Text Id="ExitBlockedByMoneyReq" DisplayName="Not Enough {!Icons.Currency}!"/>
+	<Text Id="NotEnoughResources" DisplayName="Not Enough Resources!"/>
+	<Text Id="UsePurchaseHealing" DisplayName="{I} Claim"/>
+
+	<Text Id="GiftUseText" DisplayName="\n{G} Gift {#UseGiftPointFormat}( -1 {!Icons.GiftPoint})"/>
+	<Text Id="NPCInteractText" DisplayName="{$TempTextData.BaseUseText}{$TempTextData.GiftAvailable}"/>
+
+	<Text Id="UseTalkToHades" DisplayName="{I} Talk"/>
+	<Text Id="UseTalkToCerberus" DisplayName="{I} Talk"/>
+	<Text Id="UseTalkToMaleGhost" DisplayName="{I} Talk"/>
+	<Text Id="UseTalkToFemaleGhost" DisplayName="{I} Talk"/>
+	<Text Id="UseTalkToChildGhost" DisplayName="{I} Talk"/>
+	<Text Id="UseTalkToSkelly" DisplayName="{I} Talk"/>
+	<Text Id="UseTalkToDusa" DisplayName="{I} Talk"/>
+	<Text Id="UseTalkToAthena" DisplayName="{I} Athena"/>
+	<Text Id="UseTalkToApollo" DisplayName="{I} Apollo"/>
+	<Text Id="UseTalkToCharon" DisplayName="{I} Talk"/>
+	<Text Id="UseTalkToMusician" DisplayName="{I} Talk"/>
+	<Text Id="UseTalkToSisyphus" DisplayName="{I} Talk"/>
+	<Text Id="UseTalkToNymph" DisplayName="{I} Talk"/>
+	<Text Id="UseTalkToThanatos" DisplayName="{I} Talk"/>
+	<Text Id="UseTalkToFury" DisplayName="{I} Talk"/>
+
+	<Text Id="UseDoorToBedroom" DisplayName="{I} Enter"/>
+	<Text Id="UseDoorFromBedroom" DisplayName="{I} Exit"/>
+	<Text Id="UseWarpToBedroom" DisplayName="{I} Warp"/>
+	<Text Id="UseLockedDoor" DisplayName="{I} {#UseTextDisabledFormat}Locked"/>
+	<Text Id="UseExitDoorWhileLocked" DisplayName="{I} {#UseTextDisabledFormat}Locked"/>
+	<Text Id="UseChair" DisplayName="{I} Relax?"/>
+	<Text Id="UseBed" DisplayName="{I} Rest?"/>
+	<Text Id="UseReviveDoors" DisplayName="{I} Escape"/>
+
+	<Text Id="UseDoorGeneric" DisplayName="Using Door"/>
+
+	<Text Id="DeathArea_MainToBedroom" DisplayName="To Bedroom"/>
+	<Text Id="DeathArea_BedroomToRun" DisplayName="To Tartarus"/>
+	<Text Id="DeathArea_BedroomToMain" DisplayName="To Palace"/>
+
+	<Text Id="ScryingPoolMessage" DisplayName="Escapes Attempted: "/>
+	<Text Id="ScryingPoolMessage_2" DisplayName="Foes Slain: "/>
+
+	<!-- Room Reward Special Text -->
+    <Text Id="MaxHealthIncrease" DisplayName = "Max Life: {#UseTextHealingFormat}+25{!Icons.Health}"/>
+
+	<!-- Combat Rooms -->
+	<Text Id="Combat_Objective" DisplayName="Slay Remaining Foes"/>
+
+	<!-- Wave Combat Rooms -->
+	<Text Id="CombatWave_Objective" DisplayName="Wave "/>
+	<Text Id="CombatWave_Wave" DisplayName="{$CurrentWave}"/>
+	<Text Id="CombatWave_WaveTotal" DisplayName="of {$WaveCount}"/>
+
+	<!-- Timed Challenge Rooms -->
+	<Text Id="TimedChallenge_Timer" DisplayName="Slay Enough Foes in: "/>
+	<Text Id="TimedChallenge_Status" DisplayName="{$GoalStatus} of "/>
+	<Text Id="TimedChallenge_Goal" DisplayName="{$Goal}"/>
+	<Text Id="TimedChallenge_Victory" DisplayName="Bonus Earned!"/>
+	<Text Id="TimedChallenge_Failure" DisplayName="Bonus Missed!"/>
+
+	<!-- MetaNarrative Scene -->
+	<Text Id="Hint_SkipScene" DisplayName="Hold {SP} to Skip"/>
+
+	<!-- Meta Upgrades -->
+	<Text Id="MetaUpgradeRespec_Unlocked" DisplayName="Mirror Upgraded"/>
+	<Text Id="MetaUpgradeRespec_Unlocked_Subtitle" DisplayName="New Ability: Refund Points Spent"/>
+
+	<Text Id="UseMetaUpgradeScreen" DisplayName="{I} Reflect"/>
+
+	<Text Id="MetaUpgradeMenu" DisplayName="Mirror of Night"/>
+	<Text Id="MetaUpgradeMenu_Flavor" DisplayName="“The Only Certainty is Death.&quot;"/>
+	<Text Id="MetaUpgradeMenu_NamePlate" DisplayName="Zagreus, Son of Hades"/>
+	<Text Id="MetaUpgradeMenu_SubtitleWithChange" DisplayName="{!Icons.MetaPoint} {$TempTextData.CurrentAmount}{!Icons.RightArrow}{#MetaUpgradeDisplayResultFormat}{$TempTextData.NewAmount}"/>
+	<Text Id="MetaUpgradeMenu_SubtitleWithInvalidChange" DisplayName="{!Icons.MetaPoint} {$TempTextData.CurrentAmount}{!Icons.RightArrow}{#MetaUpgradeDisplayInvalidFormat}{$TempTextData.NewAmount}"/>
+	<Text Id="MetaUpgradeMenu_Subtitle" DisplayName="{$TempTextData.CurrentAmount} {!Icons.MetaPoint}"/>
+	<Text Id="MetaUpgradeMenu_Subtitle_Key" DisplayName="{$TempTextData.CurrentAmount} {!Icons.LockKey}"/>
+	<Text Id="MetaUpgrade_Locked" DisplayName="LOCKED"/>
+	<Text Id="MetaUpgrade_New" DisplayName="New!"/>
+	<Text Id="MetaUpgrade_Locked_Keys" DisplayName="{$TempTextData.Keys}{!Icons.LockKeySmall}"/>
+
+	<Text Id="MetaUpgradeUnlocked_Title" DisplayName="{!Icons.MetaPoint} New Mirror Upgrade {!Icons.MetaPoint}" />
+	<Text Id="MetaUpgradeUnlocked_Subtitle" DisplayName="{$TempTextData.Name}" />
+
+	<Text Id="MetaUpgradeMenu_Hint" DisplayName="Use {!Icons.MetaPoint} gained in the Underworld to improve your attributes."/>
+	<Text Id="MetaUpgradeMenu_Hint_Alt" DisplayName="Use {!Icons.MetaPoint} gained in the Underworld to improve your attributes. Reallocate as desired."/>
+	<Text Id="MetaUpgradeMenu_Close" DisplayName="{#LegendaryFormat}EXIT: {#TooltipText} Leave the Mirror after making your selections."/>
+	<Text Id="MetaUpgradeMenu_InvalidCost" DisplayName="{$TempTextData.Amount}{!Icons.MetaPointSmall}"/>
+
+	<Text Id="DashAttackMetaUpgrade" DisplayName="{$Keywords.DashAttack}"/>
+	<Text Id="DashAttackMetaUpgrade_ShortTotal" DisplayName="+{$TempTextData.Amount}%"/>
+
+	<Text Id="AmmoMetaUpgrade" DisplayName="{$Keywords.AmmoSupply}"/>
+	<Text Id="AmmoMetaUpgrade_ShortTotal" DisplayName="+{$TempTextData.Amount}{!Icons.Ammo_Small}"/>
+
+	<Text Id="ExtraChanceMetaUpgrade" DisplayName="{$Keywords.ExtraChance}"/>
+	<Text Id="ExtraChanceMetaUpgrade_ShortTotal" DisplayName="+{$TempTextData.Amount}"/>
+
+	<Text Id="StaminaMetaUpgrade" DisplayName="{$Keywords.DashCharges}"/>
+	<Text Id="StaminaMetaUpgrade_ShortTotal" DisplayName="+{$TempTextData.Amount}{!Icons.Dash}"/>
+
+	<Text Id="BackstabMetaUpgrade" DisplayName="{$Keywords.SneakAttack}"/>
+	<Text Id="BackstabMetaUpgrade_ShortTotal" DisplayName="+{$TempTextData.Amount}%"/>
+
+	<Text Id="RallyMetaUpgrade" DisplayName="{$Keywords.Rally}"/>
+	<Text Id="RallyMetaUpgrade_ShortTotal" DisplayName="+{$TempTextData.Amount}%"/>
+
+	<Text Id="MoneyMetaUpgrade" DisplayName="{$Keywords.StartingMoney}"/>
+	<Text Id="MoneyMetaUpgrade_ShortTotal" DisplayName="+{$TempTextData.Amount}{!Icons.Currency_Small}"/>
+
+	<Text Id="HealthEncounterEndRegenMetaUpgrade" DisplayName="{$Keywords.HealthEncounterEndRegen}"/>
+	<Text Id="HealthEncounterEndRegenMetaUpgrade_ShortTotal" DisplayName="{$TempTextData.Amount}{!Icons.Health}"/>
+
+    <Text Id="DoorHealMetaUpgrade" DisplayName="{$Keywords.DoorHeal}"/>
+	<Text Id="DoorHealMetaUpgrade_ShortTotal" DisplayName="{$TempTextData.Amount}{!Icons.Health}"/>
+
+	<Text Id="RareBoonDropMetaUpgrade" DisplayName="{$Keywords.RareBoonChance}"/>
+	<Text Id="RareBoonDropMetaUpgrade_ShortTotal" DisplayName="+{$TempTextData.Amount}%"/>
+
+	<Text Id="EpicBoonDropMetaUpgrade" DisplayName="{$Keywords.EpicBoonChance}"/>
+	<Text Id="EpicBoonDropMetaUpgrade_ShortTotal" DisplayName="+{$TempTextData.Amount}%"/>
+
+	<Text Id="MetaUpgradeLastStandTrait" DisplayName="{$Keywords.ExtraChance}" Description="When you take lethal damage, briefly become {$Keywords.Invulnerable} and survive with {$TooltipData.TooltipLastStandHealth}{!Icons.Health}."/>
+	<Text Id="MetaUpgradeLastStandTrait_Tray" DisplayName="{#BoldFormat}{$Keywords.ExtraChance}{#PreviousFormat}: When you take lethal damage, briefly become {$Keywords.Invulnerable} and survive with {$TooltipData.TooltipLastStandHealth}{!Icons.Health}."/>
+
+	<!-- Weapons -->
+	<Text Id="WeaponUnlocked_Title" DisplayName="New Weapon Unlocked" />
+	<Text Id="WeaponUnlocked_Subtitle" DisplayName="{$TempTextData.Name}" />
+
+	<Text Id="RushWeapon" DisplayName="Dash" Description="Maneuver"/>
+	<Text Id="SwordWeapon" DisplayName="Stygian Blade" Description="{#NameFormat}Stygius \n {#FlavorFormat}Blade of the Underworld"/>
+	<Text Id="SpearWeapon" DisplayName="Eternal Spear" Description="{#NameFormat}Varatha \n {#FlavorFormat}Eternal Spear"/>
+	<Text Id="ShieldWeapon" DisplayName="Shield of Chaos" Description="{#NameFormat}Aegis \n {#FlavorFormat}Shield of Chaos"/>
+	<Text Id="BowWeapon" DisplayName="Heart-Seeking Bow" Description="{#NameFormat}Coronacht \n {#FlavorFormat}Heart-Seeking Bow"/>
+
+	<Text Id="WeaponAcquired" DisplayName="Equipped: {$AcquiredWeaponData.Name}"/>
+	<Text Id="WeaponLockedNeedsKey" DisplayName="{$TempTextData.KeyCost} {!Icons.LockKey} Required!"/>
+	<Text Id="WeaponLockKeyRequirement" DisplayName="{$TempTextData.CurrentAmount} {!Icons.LockKey}"/>
+
+	<!-- WellShop Items / Well Shop Items / Shop Traits -->
+	<Text Id="UseWell_Unlocked" DisplayName="{I} Shop"/>
+	<Text Id="UseWell_Locked" DisplayName="{I} {#UseTextDisabledFormat}Locked"/>
+
+	<Text Id="UseStore" DisplayName="{I} Shop"/>
+
+	<Text Id="Store_CosmeticUnlocked_Title" DisplayName="New Bedroom Decor"/>
+	<Text Id="Store_CosmeticUnlocked_Subtitle" DisplayName="{$TempTextData.Name}"/>
+
+	<Text Id="Store_Title" DisplayName="Well of Charon"/>
+	<Text Id="Store_Hint" DisplayName="Upon demise, all {!Icons.Currency} returned to Charon. All sales are final."/>
+
+	<Text Id="LastStandDrop" DisplayName="Kiss of Styx" Description="Gain {#BoldFormat}+1 {#PreviousFormat}{$Keywords.ExtraChance} {#ItalicFormat}(until you use it up){#PreviousFormat}."/>
+	<Text Id="MetaDropRange" DisplayName="Tinge of Erebus" Description="Gain {$TooltipData.AddMetaPoints}{!Icons.MetaPoint}."/>
+	<Text Id="HealDropRange" DisplayName="Life Essence" Description="Recover {$TooltipData.TooltipHeal}{!Icons.Health}."/>
+
+	<Text Id="TemporaryImprovedWeaponTrait" DisplayName="Cyclops Jerky" Description="Your {$Keywords.Attack} deals {$TooltipData.TooltipDamageBonus}% more damage. \n {!Icons.Bullet}{#PropertyFormat}Duration: \Column 380 {#BoldFormat}{$TooltipData.RemainingRooms} More Encounter(s)"/>
+	<Text Id="TemporaryImprovedWeaponTrait_Tray" DisplayName="{#BoldFormat}Cyclops Jerky{#PreviousFormat}: Your {$Keywords.Attack} deals {$TooltipData.TooltipDamageBonus}% more damage."/>
+
+	<Text Id="TemporaryWeaponLifeOnKillTrait" DisplayName="Eye of Lamia" Description="Slain foes have a {$TooltipData.TooltipDropChance}% chance to drop healing items. \n {!Icons.Bullet}{#PropertyFormat}Duration: \Column 380 {#BoldFormat}{$TooltipData.RemainingRooms} More Encounter(s)"/>
+	<Text Id="TemporaryWeaponLifeOnKillTrait_Tray" DisplayName="{#BoldFormat}Eye of Lamia{#PreviousFormat}: Slain foes have a {$TooltipData.TooltipDropChance}% chance to drop healing items."/>
+
+	<Text Id="TemporaryMoreAmmoTrait" DisplayName="Prometheus Stone" Description="Gain +{$TooltipData.TooltipAmmo}{!Icons.Ammo} for your {$Keywords.Cast}. \n {!Icons.Bullet}{#PropertyFormat}Duration: \Column 380 {#BoldFormat}{$TooltipData.RemainingRooms} More Encounter(s)"/>
+	<Text Id="TemporaryMoreAmmoTrait_Tray" DisplayName="{#BoldFormat}Prometheus Stone{#PreviousFormat}: Gain +{$TooltipData.TooltipAmmo}{!Icons.Ammo} for your {$Keywords.Cast}"/>
+
+	<Text Id="TemporaryImprovedRangedTrait" DisplayName="Braid of Atlas" Description="Your {$Keywords.Cast} deals {$TooltipData.TooltipDamageBonus}% more damage. \n {!Icons.Bullet}{#PropertyFormat}Duration: \Column 380 {#BoldFormat}{$TooltipData.RemainingRooms} More Encounter(s)"/>
+	<Text Id="TemporaryImprovedRangedTrait_Tray" DisplayName="{#BoldFormat}Braid of Atlas{#PreviousFormat}: Your {$Keywords.Cast} deals {$TooltipData.TooltipDamageBonus}% more damage."/>
+
+	<Text Id="TemporaryDoorHealTrait" DisplayName="HydraLite" Description="Recover {#BoldFormat}{$TooltipData.TooltipHeal}%{!Icons.Health} {#PreviousFormat}when you enter each chamber. \n {!Icons.Bullet}{#PropertyFormat}Duration: \Column 380 {#BoldFormat}{$TooltipData.RemainingUses} More Chamber(s)"/>
+	<Text Id="TemporaryDoorHealTrait_Tray" DisplayName="{#BoldFormat}HydraLite{#PreviousFormat}: Recover {#BoldFormat}{$TooltipData.TooltipHeal}%{!Icons.Health} {#PreviousFormat}when you enter each chamber."/>
+
+	<Text Id="TemporaryForcedChallengeSwitchTrait" DisplayName="Trove Tracker" Description="An {$Keywords.ChallengeSwitch} is guaranteed to spawn ahead {#ItalicFormat}(if possible){#PreviousFormat}. \n {!Icons.Bullet}{#PropertyFormat}Duration: \Column 380 {#BoldFormat}{$TooltipData.RemainingRooms} More Encounter(s)"/>
+	<Text Id="TemporaryForcedChallengeSwitchTrait_Tray" DisplayName="{#BoldFormat}Trove Tracker{#PreviousFormat}: An {$Keywords.ChallengeSwitch} is guaranteed to spawn ahead {#ItalicFormat}(if possible){#PreviousFormat}."/>
+
+	<Text Id="TemporaryForcedSecretDoorTrait" DisplayName="Light of Ixion" Description="A {$Keywords.HealthGate} is guaranteed to spawn ahead {#ItalicFormat}(if possible){#PreviousFormat}. \n {!Icons.Bullet}{#PropertyFormat}Duration: \Column 380 {#BoldFormat}{$TooltipData.RemainingRooms} More Encounter(s)"/>
+	<Text Id="TemporaryForcedSecretDoorTrait_Tray" DisplayName="{#BoldFormat}Light of Ixion{#PropertyFormat}: A {$Keywords.HealthGate} is guaranteed to spawn ahead {#ItalicFormat}(if possible){#PreviousFormat}."/>
+
+	<Text Id="TemporaryMoveSpeedTrait" DisplayName="Ignited Ichor" Description="Move {$TooltipData.TooltipSpeed}% faster than usual. \n {!Icons.Bullet}{#PropertyFormat}Duration: \Column 380 {#BoldFormat}{$TooltipData.RemainingRooms} More Encounter(s)"/>
+	<Text Id="TemporaryMoveSpeedTrait_Tray" DisplayName="{#BoldFormat}Ignited Ichor{#PreviousFormat}: Move {$TooltipData.TooltipSpeed}% faster than usual."/>
+
+	<Text Id="TemporaryBoonRarityTrait" DisplayName="Yarn of Ariadne" Description="Gain greater power from the next {#BoldFormat}{$TooltipData.RemainingUses} {$Keywords.GodBoon}(s) {#PreviousFormat}you find."/>
+	<Text Id="TemporaryBoonRarityTrait_Tray" DisplayName="{#BoldFormat}Yarn of Ariadne{#PreviousFormat}: Gain greater power from the next {#BoldFormat}{$TooltipData.RemainingUses} {$Keywords.GodBoon}(s) {#PreviousFormat}you find."/>
+
+	<!-- Cosmetic Items -->
+	<Text Id="HousePoster01" DisplayName="Achilles Wall-Scroll" Description="{$Keywords.Decor}: An image of the greatest of the Greeks."/>
+	<Text Id="HousePoster02" DisplayName="Aphrodite Wall-Scroll" Description="{$Keywords.Decor}: An image of the goddess of love and beauty."/>
+	<Text Id="HouseDagger01" DisplayName="Trojan Arms" Description="{$Keywords.Decor}: A display of broken weapons from a historic siege." />
+	<Text Id="HouseWaterBowl01" DisplayName="Scrying Pool" Description="{$Keywords.Decor}: A water-bowl containing faint traces of the past." />
+
+	<!-- Room Rewards / Consumable Items -->
+	<Text Id="AmmoPack" DisplayName="Bloodstone"/>
+	<Text Id="AmmoPackSpecial" DisplayName="Ammo"/>
+	<Text Id="GiftDrop" DisplayName="Ambrosia"/>
+	<Text Id="LockKeyDrop" DisplayName="Skeleton Key"/>
+	<Text Id="RoomRewardMetaPointDrop" DisplayName="Darkness"/>
+	<Text Id="RoomRewardMetaPointDropHard" DisplayName="Darkness"/>
+	<Text Id="RoomRewardMaxHealthDrop" DisplayName="Centaur Heart"/>
+	<Text Id="RoomRewardMoneyDrop" DisplayName="Charon's Obol"/>
+	<Text Id="RoomRewardMoneyDropHard" DisplayName="Charon's Obol"/>
+	<Text Id="StackUpgrade" DisplayName="Pom of Power"/>
+	<Text Id="WeaponUpgrade" DisplayName="Daedalus Hammer"/>
+	<Text Id="Boon" DisplayName="Boon of Olympus"/>
+
+	<Text Id="HealDrop1" DisplayName="Health +{$ConsumableData.HealDrop1.HealFractionPercent}%" Description="Heals {$ConsumableData.HealDrop1.HealFractionPercent}% of lost life."/>
+	<Text Id="HealDrop2" DisplayName="Health +{$ConsumableData.HealDrop2.HealFractionPercent}%" Description="Heals {$ConsumableData.HealDrop2.HealFractionPercent}% of lost life."/>
+	<Text Id="HealDrop3" DisplayName="Health +{$ConsumableData.HealDrop3.HealFractionPercent}%" Description="Heals {$ConsumableData.HealDrop3.HealFractionPercent}% of lost life."/>
+	<Text Id="HealDropMinor" DisplayName="Health +{$ConsumableData.HealDropMinor.HealFractionPercent}%" Description="Heals {$ConsumableData.HealDropMinor.HealFractionPercent}% of lost life."/>
+	<Text Id="BoatUnlockDrop" DisplayName="Boat Ride" Description="Allow the use of Charon's boat. Riding it will take you to the room before the guardian of Tartarus."/>
+	<Text Id="BiomeSkipDrop" DisplayName="Trip to Asphodel"  Description="Allow the use of Charon's boat. Riding it will take you to Asphodel."/>
+	<Text Id="ShopSkipDrop" DisplayName="Trip Across Tartarus" Description="Allow the use of Charon's boat. Riding it will take you roughly halfway through Tartarus."/>
+	<Text Id="RandomLoot" DisplayName="Divine Boon" Description="A Boon straight from {$TooltipData.UseFunctionArgs.ForceLootName}"/>
+
+	<!-- Chaos Gates / HealthGates / Health Gates -->
+	<Text Id="UseEnterBoat" DisplayName="{I} Ride"/>
+	<Text Id="BoatOpened" DisplayName="Boat Unsealed!"/>
+
+	<!-- Secrets / Secret Doors -->
+	<Text Id="SecretDoor_OverheadText" DisplayName="Life Gate"/>
+	<Text Id="UseHealthGate_Locked_PreReward" DisplayName="{I} {#UseTextDisabledFormat}Locked"/>
+	<Text Id="UseHealthGate_Locked_PostReward" DisplayName="{I} {#UseTextDisabledFormat}Locked{#UseTextHealingFormat}(Requires {!Icons.Health}100%)"/>
+	<Text Id="UseHealthGate_Unlocked" DisplayName="{I} Enter {#UseTextHealingFormat}(Requires {!Icons.Health}100%)"/>
+	<Text Id="UseSecretDoor_Locked_PreReward" DisplayName="{I} {#UseTextDisabledFormat}Locked"/>
+	<Text Id="UseSecretDoor_Locked_PostReward" DisplayName="{I} {#UseTextDisabledFormat}Locked {#UseTextDamageFormat}(-{$TempTextData.HealthCost}{!Icons.Health})"/>
+	<Text Id="UseSecretDoor_Unlocked" DisplayName="{I} Enter {#UseTextDamageFormat}(-{$TempTextData.HealthCost}{!Icons.Health})"/>
+	<Text Id="UseExitSecretRoom" DisplayName="{I} Enter"/>
+	<Text Id="SecretPassageOpened" DisplayName="Gate Unsealed!"/>
+
+	<!-- Challenge Switch -->
+	<Text Id="ChallengeSwitch_Value" DisplayName="{$Amount}{!Icons.Currency_Small}"/>
+	<Text Id="UseChallengeSwitch_Locked" DisplayName="{I} {#UseTextDisabledFormat}Locked"/>
+	<Text Id="UseChallengeSwitchInProgress" DisplayName="{I} {#UseTextDisabledFormat}Locked"/>
+	<Text Id="UseChallengeSwitch_Unlocked" DisplayName="{I} Unseal"/>
+	<Text Id="UseChallengeSwitch_RewardAvailable" DisplayName="{I} Claim"/>
+
+	<!-- Fates / Enemy Lieutenant Upgrades -->
+	<Text Id="HealthBarElite" DisplayName="{!Icons.Elite} Elite"/>
+	<Text Id="LtUpgrade_Poseidon" DisplayName="Blessed foes now have knockback and a knockback aura."/>
+	<Text Id="LtUpgrade_Dionysus" DisplayName="Blessed foes now lifesteal and power up before dying."/>
+	<Text Id="LtUpgrade_Aphrodite" DisplayName="Blessed foes now charm and confuse you."/>
+
+	<!-- Objectives -->
+	<Text Id="Objective_RushWeapon" DisplayName="Dash with {RU}"/>
+	<Text Id="Objective_RangedWeapon" DisplayName="Ranged Attack with {A1}"/>
+
+	<Text Id="Objective_KillRequiredEnemies" DisplayName="Slay Your Foes"/>
+	<Text Id="Objective_PickUpLoot" DisplayName="Accept the Boon"/>
+	<Text Id="Objective_TimeChallenge" DisplayName="Slay Foes Quickly!"/>
+	<Text Id="Objective_TimeChallengeRemaining" DisplayName="Slay Foes Quickly! ({$RemainingEnemies} Left)"/>
+	<Text Id="Objective_TimeChallengeReward" DisplayName="Collect Reward"/>
+	<Text Id="Objective_SurvivalTimer" DisplayName="Survive for {$RemainingSeconds} Sec."/>
+
+	<Text Id="Objective_SwordWeapon" DisplayName="Press {A2} to Strike"/>
+	<Text Id="Objective_SwordWeapon3" DisplayName="Press {A2} {A2} {A2} for Combo"/>
+	<Text Id="Objective_SwordParry" DisplayName="Press {A3} to Nova Smash"/>
+
+	<Text Id="Objective_SpearWeapon" DisplayName="Press {A2} to Strike"/>
+	<Text Id="Objective_SpearWeaponSpin" DisplayName="Hold {A2} for Spin Attack"/>
+	<Text Id="Objective_SpearWeaponThrow" DisplayName="Press {A3} to Throw"/>
+
+	<Text Id="Objective_ShieldWeapon" DisplayName="Press {A2} to Bash"/>
+	<Text Id="Objective_ShieldWeaponRush" DisplayName="Hold {A2} to Defend (Release to Bull Rush)"/>
+	<Text Id="Objective_ShieldThrow" DisplayName="Press {A3} to Throw"/>
+
+	<Text Id="Objective_BowWeapon" DisplayName="Hold {A2} to Fire"/>
+	<Text Id="Objective_BowSplitShot" DisplayName="Press {A3} to Volley Fire"/>
+	<Text Id="Objective_PerfectCharge" DisplayName="Release {A2} while flashing to Power Shot"/>
+
+	<Text Id="Objective_MonsterWeapon" DisplayName="Hold {A2} to Fire"/>
+
+	<Text Id="Objective_GiveGift" DisplayName="Give {!Icons.GiftPoint} to a Friend"/>
+	<Text Id="Objective_UnlockWeapon" DisplayName="Use {!Icons.LockKey} to Unlock a Weapon"/>
+	<Text Id="Objective_UnlockMetaUpgrade" DisplayName="Use {!Icons.LockKey} to Unlock an Upgrade"/>
+	<Text Id="Objective_UseGiftRack" DisplayName="Check the Display Case"/>
+	<Text Id="Objective_MetaSpend" DisplayName="Use the Mirror to Grow Stronger"/>
+	<Text Id="Objective_UseBed" DisplayName="Go Lie Down"/>
+	<Text Id="Objective_ShopSpend" DisplayName="Browse Charon's Wares"/>
+	<Text Id="Objective_AdvancedTooltip" DisplayName="Hold {AT} to Display Boon Info"/>
+	<Text Id="Objective_LeavePreRun" DisplayName="Escape through the Window"/>
+	<Text Id="Objective_ReturnToPreRun" DisplayName="Return to Courtyard to Proceed"/>
+
+	<!-- Enemies -->
+	<Text Id="LevelPrefix" DisplayName="lvl."/>
+	<Text Id="Champion" DisplayName="{!Icons.Champion}"/>
+
+	<Text Id="_PlayerUnit" DisplayName="Yourself"/>
+	<Text Id="TrainingMelee" DisplayName="Skelly" Description="Training Dummy"/>
+
+	<Text Id="Swarmer" DisplayName="Numbskull"/>
+	<Text Id="SwarmerElite" DisplayName="Dire Numbskull"/>
+	<Text Id="SwarmerSelfDestruct" DisplayName="Boomskull"/>
+
+	<Text Id="LightSpawner" DisplayName="Skullomat"/>
+	<Text Id="LightSpawnerElite" DisplayName="Dire Skullomat"/>
+	<Text Id="SelfDestructSpawner" DisplayName="Boomomat"/>
+
+	<Text Id="HeavyMelee" DisplayName="Wretched Thug"/>
+	<Text Id="HeavyMeleeElite" DisplayName="Dire Thug"/>
+
+	<Text Id="LightRanged" DisplayName="Wretched Witch"/>
+	<Text Id="LightRangedElite" DisplayName="Dire Witch"/>
+	<Text Id="Grenadier" DisplayName="Wretched Sorceress"/>
+
+	<Text Id="PunchingBagUnit" DisplayName="Wretched Lout"/>
+	<Text Id="PunchingBagUnitElite" DisplayName="Dire Lout"/>
+
+	<Text Id="ThiefMineLayer" DisplayName="Wretched Thief"/>
+	<Text Id="ThiefMineLayerElite" DisplayName="Dire Thief"/>
+
+	<Text Id="HeavyRanged" DisplayName="Brimstone"/>
+	<Text Id="HeavyRangedElite" DisplayName="Dire Brimstone"/>
+	<Text Id="ShieldRanged" DisplayName="Voidstone"/>
+	<Text Id="HealerRanged" DisplayName="Lifestone"/>
+	<Text Id="HeavyRangedFork" DisplayName="Arcstone"/>
+
+	<Text Id="BloodlessNaked" DisplayName="Bloodless"/>
+	<Text Id="BloodlessNaked_Nameplate" DisplayName="Bloodless"/>
+	<Text Id="BloodlessGrenadier" DisplayName="Inferno-Bomber"/>
+	<Text Id="BloodlessGrenadier_Nameplate" DisplayName="Inferno-Bomber"/>
+	<Text Id="BloodlessSelfDestruct" DisplayName="Slam-Dancer"/>
+	<Text Id="BloodlessSelfDestruct_Nameplate" DisplayName="Slam-Dancer"/>
+
+	<Text Id="SpikeTrap" DisplayName="Spike Trap"/>
+	<Text Id="DartTrap" DisplayName="Dart Trap"/>
+	<Text Id="BlastCubeFused" DisplayName="Urn of Shadows"/>
+
+	<Text Id="Harpy" DisplayName="Megaera, the Fury"/>
+	<Text Id="HydraHeadImmortal" DisplayName="Bone Hydra"/>
+	<Text Id="HydraHeadImmortal_Full" DisplayName="Lernean Bone Hydra"/>
+
+	<!-- Unused Enemies -->
+	<Text Id="SmallEnemy" DisplayName="Fiendling"/>
+	<Text Id="HeavyLunger" DisplayName="Risen Lancer"/>
+	<Text Id="SpreadShotUnit" DisplayName="Serpent Spitter"/>
+	<Text Id="SeekingShotUnit" DisplayName="Billowing Wretch"/>
+	<Text Id="TreasureImp" DisplayName="Thiefling"/>
+	<Text Id="GasTrapPassive" DisplayName="Toxic Trap"/>
+	<Text Id="SpikeCube" DisplayName="Thorn Wall"/>
+
+	<Text Id="Harpy2" DisplayName="Alecto, the Fury"/>
+	<Text Id="Harpy3" DisplayName="Tisiphone, the Fury"/>
+	<Text Id="Fiend" DisplayName="Tartarus Guardian"/>
+
+	<!-- Characters / NPCs -->
+	<Text Id="PlayerUnit" DisplayName="Zagreus" Description="Prince of the Underworld"/>
+	<Text Id="CharProtag" InheritFrom="PlayerUnit"/>
+
+	<Text Id="NPC_Hades_01" DisplayName="Lord Hades" Description="God of Death"/>
+	<Text Id="CharAntag" InheritFrom="NPC_Hades_01"/>
+
+	<Text Id="NPC_Cerberus_01" DisplayName="Cerberus" Description="Notorious Watchdog"/>
+	<Text Id="CharDog" InheritFrom="NPC_Cerberus_01"/>
+
+	<Text Id="NPC_Achilles_01" DisplayName="Achilles" Description="Forgotten Hero" />
+	<Text Id="CharMaleGhost" InheritFrom="NPC_Achilles_01"/>
+
+	<Text Id="NPC_Nyx_01" DisplayName="Nyx" Description="Night Incarnate"/>
+	<Text Id="CharFemaleGhost" DisplayName="Nyx" Description="Night Incarnate"/>
+
+	<Text Id="NPC_Hypnos_01" DisplayName="Hypnos" Description="Sleep Incarnate"/>
+
+	<Text Id="NPC_Skelly_01" DisplayName="Skelly" Description="Training Dummy"/>
+
+	<Text Id="NPC_Dusa_01" DisplayName="Dusa" Description="Duty-Bound Gorgon"/>
+
+	<Text Id="NPC_FurySister_01" DisplayName="Megaera" Description="First of the Furies"/>
+	<Text Id="NPC_Hero_01" DisplayName="Theseus" Description="Reanimated Hero"/>
+
+	<Text Id="NPC_Charon_01" DisplayName="Charon" Description="Stygian Boatman"/>
+	<Text Id="NPC_Orpheus_01" DisplayName="Orpheus" Description="Court Musician"/>
+	<Text Id="NPC_Sisyphus_01" DisplayName="Sisyphus" Description="Tortured Soul"/>
+
+	<Text Id="NPC_ChaosUnnamed_01" DisplayName="? ? ?" Description=""/>
+	<Text Id="NPC_Chaos_01" DisplayName="Chaos" Description="Origin of All Things"/>
+
+	<Text Id="NPC_Thanatos_01" DisplayName="Thanatos" Description="Death Incarnate"/>
+	<Text Id="NPC_Thanatos_Field_01" InheritFrom="NPC_Thanatos_01"/>
+
+	<Text Id="NPC_NymphGhost_01" DisplayName="Eurydice" Description="Wandering Muse"/>
+	<Text Id="NPC_MaleGhost_02" DisplayName="Patroclus" Description="Lone Shade"/>
+
+	<Text Id="NPC_Zeus_01" DisplayName="Zeus" Description="King of the Olympians"/>
+	<Text Id="NPC_Poseidon_01" DisplayName="Poseidon" Description="God of the Sea"/>
+	<Text Id="NPC_Athena_01" DisplayName="Athena" Description="Goddess of Wisdom"/>
+	<Text Id="NPC_Ares_01" DisplayName="Ares" Description="God of War"/>
+	<Text Id="NPC_Dionysus_01" DisplayName="Dionysus" Description="God of Wine"/>
+	<Text Id="NPC_Aphrodite_01" DisplayName="Aphrodite" Description="Goddess of Love"/>
+	<Text Id="NPC_Artemis_01" DisplayName="Artemis" Description="Goddess of the Hunt"/>
+
+    <!-- Overlook Text -->
+    <Text Id="OverlookText" DisplayName="Farthest Chamber Reached: {#OverlookFormat}{$FurthestRunProgress} {#PreviousFormat}of {#OverlookFormat}27"/>
+
+	<!-- Locations -->
+	<Text Id="Location_Home" DisplayName="The HOUSE of HADES"/>
+	<Text Id="Location_Tartarus" DisplayName="TARTARUS"/>
+	<Text Id="Location_Asphodel" DisplayName="ASPHODEL"/>
+	<Text Id="Location_Elysium" DisplayName="ELYSIUM"/>
+	<Text Id="Location_Secret" DisplayName="CHAOS"/>
+
+	<!-- Death -->
+	<Text Id="DeathMessage" DisplayName="THERE IS NO ESCAPE"/>
+	<Text Id="BiomeClearedMessage" DisplayName="GUARDIAN VANQUISHED"/>
+	<Text Id="HarpyDefeatedMessage" DisplayName="FURY VANQUISHED"/>
+	<Text Id="HydraDefeatedMessage" DisplayName="HYDRA VANQUISHED"/>
+	<Text Id="ThanatosMessage" DisplayName="DEATH APPROACHES"/>
+
+	<!-- Flashback -->
+	<Text Id="FlashbackMessage" DisplayName="EARLIER..."/>
+
+	<!-- Hints / Unlocks -->
+	<Text Id="GiftPoint_Unlocked" DisplayName="{!Icons.GiftPoint} Ambrosia: A precious gift you can give to any friendly character. \n Raises your affinity with them."/>
+	<Text Id="Darkness_Unlocked" DisplayName="{!Icons.MetaPoint} Darkness: A resource used for leveling up. \n Once earned, you never lose it, even if you die."/>
+	<Text Id="Currency_Unlocked" DisplayName="{!Icons.Currency} Charon Coins: Money used to purchase useful items and upgrades. \n If you die, it is lost."/>
+	<Text Id="Hint_EnemyScaling" DisplayName="Caution: Foes grow stronger in each Chamber, gaining health and attack power."/>
+
+	<!-- Codex / CodexScreen / Codex Screen -->
+	<Text Id="Codex_Opening" DisplayName="Opening Codex..."/>
+
+	<Text Id="Codex_Unlocked" DisplayName="received: UNDERWORLD CODEX"/>
+	<Text Id="Codex_Unlocked_Subtitle" DisplayName="Hold {CX} to Open"/>
+
+	<Text Id="Codex_EntryLocked" DisplayName="Locked"/>
+	<Text Id="Codex_EntryUnlocked" DisplayName="{CX} Updated"/>
+
+	<Text Id="Codex_Boon_Locked" DisplayName="\n {#CodexStandardFormat}[ {#CodexPreReqFormat} Learn More by Accepting Boons from {$TempTextData.Name}: {#CodexPreReqNumberFormat}{$TempTextData.Amount}{#CodexStandardFormat}]"/>
+	<Text Id="Codex_Wield_Locked" DisplayName="\n {#CodexStandardFormat}[ {#CodexPreReqFormat} Learn More by Slaying Foes with the {$TempTextData.Name}: {#CodexPreReqNumberFormat}{$TempTextData.Amount}{#CodexStandardFormat}]"/>
+	<Text Id="Codex_Slay_Locked" DisplayName="\n {#CodexStandardFormat}[ {#CodexPreReqFormat} Learn More by Slaying the {$TempTextData.Name}: {#CodexPreReqNumberFormat}{$TempTextData.Amount}{#CodexStandardFormat}]"/>
+	<Text Id="Codex_Interact_Locked" DisplayName="\n {#CodexStandardFormat}[ {#CodexPreReqFormat} Learn More by Having Conversations with {$TempTextData.Name}: {#CodexPreReqNumberFormat}{$TempTextData.Amount}{#CodexStandardFormat}]"/>
+	<Text Id="Codex_Collect_Locked" DisplayName="\n {#CodexStandardFormat}[ {#CodexPreReqFormat} Learn More by Collecting {$TempTextData.Name} Rewards: {#CodexPreReqNumberFormat}{$TempTextData.Amount}{#CodexStandardFormat}]"/>
+	<Text Id="Codex_Mystery_Locked" DisplayName="\n {#CodexStandardFormat}[ {#CodexPreReqFormat} Learn More by Awaiting Further Instruction... {#PreviousFormat}]"/>
+	<Text Id="Codex_Complete" DisplayName="\n {#CodexStandardFormat}[ {#CodexChapterClearFormat}Entry Complete. {#CodexStandardFormat}]"/>
+
+	<Text Id="Codex_Title" DisplayName="Codex of the Underworld"/>
+	<Text Id="Codex_ChthonicGodsChapter" DisplayName="Chthonic Gods"/>
+	<Text Id="Codex_OlympianGodsChapter" DisplayName="Olympian Gods"/>
+	<Text Id="Codex_WeaponsChapter" DisplayName="Infernal Arms"/>
+	<Text Id="Codex_OtherDenizensChapter" DisplayName="Others of Note"/>
+	<Text Id="Codex_EnemiesChapter" DisplayName="Perilous Foes"/>
+	<Text Id="Codex_ItemsChapter" DisplayName="Artifacts"/>
+
+	<!-- Gift Trait Screen -->
+	<Text Id="AwardMenu_OverheadText" DisplayName="Keepsakes"/>
+	<Text Id="UseAwardMenu" DisplayName="{I} Inspect"/>
+
+	<!-- Gift Trait Screen / Award Traits / Gift Traits / AwardMenu Screen -->
+	<Text Id="AwardMenu_Title" DisplayName="Keepsakes" />
+	<Text Id="AwardMenu_SubTitle" DisplayName="'For those who truly know their friends'" />
+	<Text Id="AwardMenu_Hint" DisplayName="Give {!Icons.GiftPoint} to characters to earn their Keepsakes. You can use equip at a time." />
+
+	<Text Id="UnEquipped_Subtitle" DisplayName="Press {SL} to Equip"/>
+	<Text Id="Equipped_Subtitle" DisplayName="Equipped!"/>
+	<Text Id="Keepsake_Blocked_Subtitle" DisplayName="Expired (for Now...)"/>
+	<Text Id="NewTraitUnlocked_Title" DisplayName="New Keepsake" />
+	<Text Id="NewTraitUnlocked_Subtitle" DisplayName="{$TempTextData.Gift}" />
+	<Text Id="NewGiftPrefix" DisplayName="New!"/>
+
+	<Text Id="UnknownAward" DisplayName="(Empty Slot)" Description="Give someone {!Icons.GiftPoint} to earn the Keepsake that goes here."/>
+
+	<Text Id="ReincarnationTrait" DisplayName="Lucky Tooth" Description="When you take lethal damage, stay alive with {#AltUpgradeFormat}1{!Icons.Health}{#PreviousFormat}...once. \n \n {#AwardFlavorFormat}From Skelly" />
+	<Text Id="ReincarnationTrait_Tray" DisplayName="{#BoldFormat}Lucky Tooth{#PreviousFormat}: When you take lethal damage, stay alive with {#AltUpgradeFormat}1{!Icons.Health}{#PreviousFormat}...once." />
+
+	<Text Id="NoCollisionTrait" DisplayName="Black Shawl" Description="Pass through foes that would otherwise obstruct your path. \n \n {#AwardFlavorFormat}From Nyx" />
+	<Text Id="NoCollisionTrait_Tray" DisplayName="{#BoldFormat}Black Shawl{#PreviousFormat}: Pass through foes that would otherwise obstruct your path." />
+
+	<Text Id="ShopDurationTrait" DisplayName="Bone Hourglass" Description="Items from the Well of Charon have durations increased by {#AltUpgradeFormat}+{$TooltipData.TooltipDurationBonus} Encounters{#PreviousFormat}. \n \n {#AwardFlavorFormat}From Charon" />
+	<Text Id="ShopDurationTrait_Tray" DisplayName="{#BoldFormat}Bone Hourglass{#PreviousFormat}: Items from the Well of Charon have durations increased by {#AltUpgradeFormat}+{$TooltipData.TooltipDurationBonus} Encounters{#PreviousFormat}." />
+
+	<Text Id="MaxHealthKeepsakeTrait" DisplayName="Old Spiked Collar" Description="You have {#AltUpgradeFormat}+{$TooltipData.TooltipHealth}{!Icons.Health}{#PreviousFormat} more than usual. \n \n {#AwardFlavorFormat}From Cerberus" />
+	<Text Id="MaxHealthKeepsakeTrait_Tray" DisplayName="{#BoldFormat}Old Spiked Collar{#PreviousFormat}: You have {#AltUpgradeFormat}+{$TooltipData.TooltipHealth}{!Icons.Health}{#PreviousFormat} more than usual." />
+
+	<Text Id="DirectionalArmorTrait" DisplayName="Myrmidon Bracer" Description="Take {#AltUpgradeFormat}{$TooltipData.TooltipDefense}% less damage {#PreviousFormat}from the front, but {#AltPenaltyFormat}{$TooltipData.TooltipVulnerability}% more {#PreviousFormat}from the back. \n \n {#AwardFlavorFormat}From Achilles"/>
+	<Text Id="DirectionalArmorTrait_Tray" DisplayName="{#BoldFormat}Myrmidon Bracer{#PreviousFormat}: Take {#AltUpgradeFormat}{$TooltipData.TooltipDefense}% less damage {#PreviousFormat}from the front, but {#AltPenaltyFormat}{$TooltipData.TooltipVulnerability}% more {#PreviousFormat}from the back."/>
+
+	<Text Id="MegaRubbleTrait" DisplayName="Shattered Shackle" Description="Rubble falling from damaged pillars deals {#AltUpgradeFormat}{$TooltipData.TooltipDamageBonus}% damage {#PreviousFormat}to your foes. \n \n {#AwardFlavorFormat}From Sisyphus"/>
+	<Text Id="MegaRubbleTrait_Tray" DisplayName="{#BoldFormat}Shattered Shackle{#PreviousFormat}: Rubble falling from damaged pillars deals {#AltUpgradeFormat}{$TooltipData.TooltipDamageBonus}% damage {#PreviousFormat}to your foes."/>
+
+	<Text Id="DistanceDamageTrait" DisplayName="Distant Memory" Description="Deal up to {#AltUpgradeFormat}{$TooltipData.TooltipDamageBonus}% damage {#PreviousFormat}to distant foes. \n \n {#AwardFlavorFormat}From Orpheus"/>
+	<Text Id="DistanceDamageTrait_Tray" DisplayName="{#BoldFormat}Distant Memory{#PreviousFormat}: Deal up to {#AltUpgradeFormat}{$TooltipData.TooltipDamageBonus}% damage {#PreviousFormat}to distant foes."/>
+
+	<Text Id="LowHealthDamageTrait" DisplayName="Skull Earring" Description="Deal {#AltUpgradeFormat}{$TooltipData.TooltipBonus}% damage {#PreviousFormat}while at {#AltPenaltyFormat}{$TooltipData.TooltipThreshold}%{!Icons.Health} {#PreviousFormat}or below. \n \n {#AwardFlavorFormat}From Megaera" />
+	<Text Id="LowHealthDamageTrait_Tray" DisplayName="{#BoldFormat}Skull Earring{#PreviousFormat}: Deal {#AltUpgradeFormat}{$TooltipData.TooltipBonus}% damage {#PreviousFormat}while at {#AltPenaltyFormat}{$TooltipData.TooltipThreshold}%{!Icons.Health} {#PreviousFormat}or below." />
+
+	<Text Id="LifeOnUrnTrait" DisplayName="Harpy Feather Duster" Description="Broken urns have a {#AltUpgradeFormat}{$TooltipData.TooltipDropChance}% chance {#PreviousFormat}to contain healing items. \n \n {#AwardFlavorFormat}From Dusa"/>
+	<Text Id="LifeOnUrnTrait_Tray" DisplayName="{#BoldFormat}Harpy Feather Duster{#PreviousFormat}: Broken urns have a {#AltUpgradeFormat}{$TooltipData.TooltipDropChance}% chance {#PreviousFormat}to contain healing items."/>
+
+	<Text Id="RetainMoneyOnDeathTrait" DisplayName="Chthonic Coin Purse" Description="Keep up to {#AltUpgradeFormat}{$TooltipData.RetainedMoneyOnDeath}{!Icons.Currency} {#PreviousFormat}after you die, rather than lose it all. \n \n {#AwardFlavorFormat}From Hypnos"/>
+	<Text Id="RetainMoneyOnDeathTrait_Tray" DisplayName="{#BoldFormat}Chthonic Coin Purse{#PreviousFormat}: Keep up to {#AltUpgradeFormat}{$TooltipData.RetainedMoneyOnDeath}{!Icons.Currency} {#PreviousFormat}after you die, rather than lose it all."/>
+
+	<Text Id="ForceAthenaBoonTrait" DisplayName="Owl Pendant" Description="Athena's Boon is the next you will find. Her blessings are stronger. \n \n {#AwardFlavorFormat}From Athena" />
+	<Text Id="ForceAthenaBoonTrait_Tray" DisplayName="{#BoldFormat}Owl Pendant{#PreviousFormat}: Athena's Boon is the next you will find. Her blessings are stronger." />
+	<Text Id="ForceAthenaBoonTrait_Inactive" DisplayName="Owl Pendant" Description="Athena's Boon is the next you will find. Her blessings are stronger. \n \n {#AwardFlavorFormat}From Athena" />
+	<Text Id="ForceAthenaBoonTrait_Inactive_Tray" DisplayName="{#BoldFormat}Owl Pendant{#PreviousFormat}: Athena's blessings are stronger." />
+
+	<Text Id="ForceAphroditeBoonTrait" DisplayName="Eternal Rose" Description="Aphrodite's Boon is the next you will find. Her blessings are stronger. \n \n {#AwardFlavorFormat}From Aphrodite" />
+	<Text Id="ForceAphroditeBoonTrait_Tray" DisplayName="{#BoldFormat}Eternal Rose{#PreviousFormat}: Aphrodite's Boon is the next you will find. Her blessings are stronger." />
+	<Text Id="ForceAphroditeBoonTrait_Inactive" DisplayName="Eternal Rose" Description="Aphrodite's Boon is the next you will find. Her blessings are stronger. \n \n {#AwardFlavorFormat}From Aphrodite" />
+	<Text Id="ForceAphroditeBoonTrait_Inactive_Tray" DisplayName="{#BoldFormat}Eternal Rose{#PreviousFormat}: Aphrodite's blessings are stronger." />
+
+	<Text Id="ForceArtemisBoonTrait" DisplayName="Adamant Arrowhead" Description="Artemis' Boon is the next you will find. Her blessings are stronger. \n \n {#AwardFlavorFormat}From Artemis" />
+	<Text Id="ForceArtemisBoonTrait_Tray" DisplayName="{#BoldFormat}Adamant Arrowhead{#PreviousFormat}: Artemis' Boon is the next you will find. Her blessings are stronger." />
+	<Text Id="ForceArtemisBoonTrait_Inactive" DisplayName="Adamant Arrowhead" Description="Artemis' Boon is the next you will find. Her blessings are stronger. \n \n {#AwardFlavorFormat}From Artemis" />
+	<Text Id="ForceArtemisBoonTrait_Inactive_Tray" DisplayName="{#BoldFormat}Adamant Arrowhead{#PreviousFormat}: Artemis' blessings are stronger." />
+
+	<Text Id="ForceZeusBoonTrait" DisplayName="Thunder Signet" Description="Zeus' Boon is the next you will find. His blessings are stronger. \n \n {#AwardFlavorFormat}From Zeus" />
+	<Text Id="ForceZeusBoonTrait_Tray" DisplayName="{#BoldFormat}Thunder Signet{#PreviousFormat}: Zeus' Boon is the next you will find. His blessings are stronger." />
+	<Text Id="ForceZeusBoonTrait_Inactive" DisplayName="Thunder Signet" Description="Zeus' Boon is the next you will find. His blessings are stronger. \n \n {#AwardFlavorFormat}From Zeus" />
+	<Text Id="ForceZeusBoonTrait_Inactive_Tray" DisplayName="{#BoldFormat}Thunder Signet{#PreviousFormat}: Zeus' blessings are stronger." />
+
+	<Text Id="ForcePoseidonBoonTrait" DisplayName="Conch Shell" Description="Poseidon's Boon is the next you will find. His blessings are stronger. \n \n {#AwardFlavorFormat}From Poseidon" />
+	<Text Id="ForcePoseidonBoonTrait_Tray" DisplayName="{#BoldFormat}Conch Shell{#PreviousFormat}: Poseidon's Boon is the next you will find. His blessings are stronger." />
+	<Text Id="ForcePoseidonBoonTrait_Inactive" DisplayName="Conch Shell" Description="Poseidon's Boon is the next you will find. His blessings are stronger. \n \n {#AwardFlavorFormat}From Poseidon" />
+	<Text Id="ForcePoseidonBoonTrait_Inactive_Tray" DisplayName="{#BoldFormat}Conch Shell{#PreviousFormat}: Poseidon's blessings are stronger." />
+
+	<Text Id="ForceAresBoonTrait" DisplayName="Blood-filled Vial" Description="Ares' Boon is the next you will find. His blessings are stronger. \n \n {#AwardFlavorFormat}From Ares" />
+	<Text Id="ForceAresBoonTrait_Tray" DisplayName="{#BoldFormat}Blood-filled Vial{#PreviousFormat}: Ares' Boon is the next you will find. His blessings are stronger." />
+	<Text Id="ForceAresBoonTrait_Inactive" DisplayName="Blood-filled Vial" Description="Ares' Boon is the next you will find. His blessings are stronger. \n \n {#AwardFlavorFormat}From Ares" />
+	<Text Id="ForceAresBoonTrait_Inactive_Tray" DisplayName="{#BoldFormat}Blood-filled Vial{#PreviousFormat}: Ares' blessings are stronger." />
+
+
+	<!-- Ghost Data / Eavesdrop -->
+	<Text Id="UseGhostInspectPoint" DisplayName="{I} Listen"/>
+	<Text Id="GhostCauseOfDeath" DisplayName="Cause of Death: {#CauseOfDeathFormat}{$TempTextData.Cause}"/>
+
+	<Text Id="Ghost_BearCause" DisplayName="Mauling"/>
+	<Text Id="Ghost_BattleCause" DisplayName="Impalement"/>
+	<Text Id="Ghost_FightCause" DisplayName="Brawl"/>
+	<Text Id="Ghost_DrowningCause" DisplayName="Drowning"/>
+	<Text Id="Ghost_OldCause" DisplayName="Old Age"/>
+	<Text Id="Ghost_SlaveCause" DisplayName="Murder"/>
+	<Text Id="Ghost_ArrowCause" DisplayName="Arrow"/>
+	<Text Id="Ghost_RockCause" DisplayName="Rock Fall"/>
+	<Text Id="Ghost_StabCause" DisplayName="Stabbing"/>
+	<Text Id="Ghost_ShipCause" DisplayName="Shipwreck"/>
+	<Text Id="Ghost_HeartCause" DisplayName="Heart Failure"/>
+	<Text Id="Ghost_HemlockCause" DisplayName="Hemlock"/>
+	<Text Id="Ghost_InfectionCause" DisplayName="Infection"/>
+	<Text Id="Ghost_TrampledCause" DisplayName="Trampling"/>
+	<Text Id="Ghost_LiverCause" DisplayName="Liver Failure"/>
+	<Text Id="Ghost_FallCause" DisplayName="Fall Damage"/>
+	<Text Id="Ghost_BludgeonCause" DisplayName="Bludgeoning"/>
+	<Text Id="Ghost_FlyingCause" DisplayName="Flying Experiment"/>
+	<Text Id="Ghost_MushroomCause" DisplayName="Poison Mushroom"/>
+	<Text Id="Ghost_ElephantCause" DisplayName="Elephants"/>
+	<Text Id="Ghost_StarvationCause" DisplayName="Starvation"/>
+	<Text Id="Ghost_WaterfallCause" DisplayName="Waterfall"/>
+	<Text Id="Ghost_TortoiseCause" DisplayName="Falling Tortoise"/>
+	<Text Id="Ghost_RaceCause" DisplayName="Stampeding" />
+	<Text Id="Ghost_HouseCause" DisplayName="Roof Collapse" />
+	<Text Id="Ghost_Flood" DisplayName="Flooding" />
+
+	<Text Id="Ghost_ChokingCause" DisplayName="Choking" />
+	<Text Id="Ghost_PlagueCause" DisplayName="Plague" />
+	<Text Id="Ghost_SuffocationCause" DisplayName="Suffocation" />
+	<Text Id="Ghost_BrokenHeartCause" DisplayName="Broken Heart" />
+	<Text Id="Ghost_ChariotCause" DisplayName="Chariot Accident" />
+	<Text Id="Ghost_LightningCause" DisplayName="Lightning" />
+	<Text Id="Ghost_CurseCause" DisplayName="Ancient Curse" />
+	<Text Id="Ghost_MysteryCause" DisplayName="Undetermined" />
+	<Text Id="Ghost_HangingCause" DisplayName="Hanging" />
+	<Text Id="Ghost_ThirstCause" DisplayName="Dehydration" />
+	<Text Id="Ghost_FreezingCause" DisplayName="Freezing" />
+	<Text Id="Ghost_HeatCause" DisplayName="Heat Stroke" />
+	<Text Id="Ghost_SeaCreatureCause" DisplayName="Sea Predator" />
+	<Text Id="Ghost_BugBiteCause" DisplayName="Insect Bite" />
+	<Text Id="Ghost_ScaldingCause" DisplayName="Cooking Accident" />
+
+
+	<Text Id="Ghost_Bear" DisplayName="At least I won the bet."/>
+	<Text Id="Ghost_Listen" DisplayName="Should've listened to mother..."/>
+	<Text Id="Ghost_Fight" DisplayName="You should've seen the other guy! Have you seen the other guy?"/>
+	<Text Id="Ghost_Taste" DisplayName="I've seen pomegranates here, if you know where to look."/>
+	<Text Id="Ghost_WhatNow" DisplayName="What now?"/>
+	<Text Id="Ghost_House" DisplayName="My house was much better than this shabby hovel."/>
+	<Text Id="Ghost_Shot" DisplayName="I dodged the first five. That should count for something."/>
+	<Text Id="Ghost_WTH" DisplayName="What the hell was that?"/>
+	<Text Id="Ghost_Love" DisplayName="Where are you, my love?"/>
+	<Text Id="Ghost_Worse" DisplayName="On the whole, that could've been worse."/>
+	<Text Id="Ghost_Mistake" DisplayName="I'm quite certain there's been a mistake here."/>
+	<Text Id="Ghost_Where" DisplayName="Demetrios! Where are you, my son?"/>
+	<Text Id="Ghost_NotSocrates" DisplayName="Not Socrates, just a fan."/>
+	<Text Id="Ghost_Another" DisplayName="Who's to say that there isn't another death beyond, and another underworld?"/>
+	<Text Id="Ghost_Myth" DisplayName="To witness these myths firsthand...!"/>
+	<Text Id="Ghost_Physician" DisplayName="I told you I should've gone to a physician."/>
+	<Text Id="Ghost_Artemis" DisplayName="Can I speak to Artemis about this?"/>
+	<Text Id="Ghost_Cruel" DisplayName="What a cruel ending to a good life."/>
+	<Text Id="Ghost_BigDeal" DisplayName="You know, I was quite a big deal when I was alive."/>
+	<Text Id="Ghost_Feet" DisplayName="My feet ache. I don't even have feet anymore!"/>
+	<Text Id="Ghost_Store" DisplayName="If you're going to have me fix your damn spelling, hold the damn ladder!"/>
+	<Text Id="Ghost_Argue" DisplayName="Really, who's to say who was right?"/>
+	<Text Id="Ghost_Parent" DisplayName="No parent should outlive their child. Lucky for me, I suppose."/>
+	<Text Id="Ghost_Inventor" DisplayName="If I find Daedalus, I'm going to have a word with him."/>
+	<Text Id="Ghost_WayOut" DisplayName="Think Orpheus would tell me the way out?"/>
+	<Text Id="Ghost_Chance" DisplayName="Well, I had a one in three chance."/>
+	<Text Id="Ghost_History" DisplayName="Now that was one for the historians."/>
+	<Text Id="Ghost_Glimpse" DisplayName="If I could have even a glimpse of Aphrodite!"/>
+	<Text Id="Ghost_Hurt" DisplayName="Gods be damned that hurt."/>
+	<Text Id="Ghost_Hundred" DisplayName="You were born a hundred years after I died! Of course I want to hear everything!"/>
+	<Text Id="Ghost_Smart" DisplayName="Now what, smartass?"/>
+	<Text Id="Ghost_Neighbors" DisplayName="No way, you grew up in Delphi too?"/>
+	<Text Id="Ghost_Prophecy" DisplayName="Prophecies have a way of catching up to you."/>
+	<Text Id="Ghost_HorseRace" DisplayName="Why do people keep asking if the horse was okay?"/>
+	<Text Id="Ghost_Grudge" DisplayName="Anyone seen a carpenter named Leander?"/>
+	<Text Id="Ghost_Sheep" DisplayName="My poor sheep..."/>
+
+	<!-- Game Cleared / Runs Cleared -->
+	<Text Id="RunCleared_Message01" DisplayName="To Be \n Continued!" Description="{#AlertHeaderFormat}Congratulations!! {#PreviousFormat} You have vaniquished many foes and clambered to the highest reaches of the Underworld... at least, as much of it as we have made available thus far. \n \n The adventures of Prince Zagreus will continue as we expand the game during Early Access. Thank you for playing, and enjoy your stay in {#AlertHeaderFormat}Hades{#PreviousFormat}! \n \n {#AlertBoldFormat}Total Completed Runs: {$TimesCleared}"/>
+
+	<!-- Shell Screens -->
+
+	<!-- Main Menu - Main Selections -->
+	<Text Id="MainMenuScreen_PlayGame" DisplayName="Play"/>
+	<Text Id="MainMenuScreen_Settings" DisplayName="Options"/>
+	<Text Id="MainMenuScreen_Controls" DisplayName="Controls"/>
+	<Text Id="MainMenuScreen_Quit" DisplayName="Quit"/>
+
+	<!-- Main Menu - External Links -->
+	<Text Id="MainMenuScreen_Feedback" DisplayName="Feedback"/>
+	<Text Id="MainMenuScreen_Discuss" DisplayName="Discuss"/>
+	<Text Id="MainMenuScreen_Website" DisplayName="Web Site"/>
+	<Text Id="MainMenuScreen_Soundtrack" DisplayName="Soundtrack"/>
+	<Text Id="MainMenuScreen_Store" DisplayName="Store"/>
+	<Text Id="MainMenuScreen_Store_Alt" DisplayName="Merch"/>
+	<Text Id="MainMenuScreen_MailingList" DisplayName="Mailing List"/>
+	<Text Id="MainMenuScreen_MailingList_Alt" DisplayName="Newsletter"/>
+	<Text Id="MainMenuScreen_Discord" DisplayName="Discord"/>
+	<Text Id="MainMenuScreen_Twitter" DisplayName="Twitter"/>
+
+	<!-- Profile Screen -->
+	<Text Id="ProfileScreen_ContinueGame" DisplayName="Continue"/>
+	<Text Id="ProfileScreen_StartNewGame" DisplayName="New Game"/>
+	<Text Id="ProfileScreen_ResetGame" DisplayName="New Game" Description="Start over from the beginning?  Saved progress in this Save Slot will be lost."/>
+	<Text Id="ProfileScreen_SaveSlotsHeader" DisplayName="Save Slots"/>
+	<Text Id="ProfileScreen_InProgressSave_LastPlayed" DisplayName="last played: \Column 220 {#NameHighlightFormat}"/>
+	<Text Id="ProfileScreen_InProgressSave_Location" DisplayName="location: \Column 220 {#NameHighlightFormat}"/>
+	<Text Id="ProfileScreen_InProgressSave_CompletedRuns" DisplayName="escape attempts: \Column 220 {#NameHighlightFormat}"/>
+	<Text Id="ProfileScreen_InProgressSave_TotalDarkness" DisplayName="total darkness: \Column 220 {#NameHighlightFormat}"/>
+	<Text Id="ProfileScreen_EmptySave" DisplayName="(Empty Slot)"/>
+	<Text Id="ProfileScreen_Hint" DisplayName="Note: Progress saves automatically when @GUI\\Icons\\Hades_Symbol_01 appears."/>
+
+	<!-- SettingsMenuScreen -->
+
+	<Text Id="SettingsMenuScreen_Settings" DisplayName="Settings"/>
+	<Text Id="SettingsMenuScreen_DisplaySettings" DisplayName="Display"/>
+	<Text Id="SettingsMenuScreen_KeyMapping" DisplayName="Controls"/>
+	<Text Id="SettingsMenuScreen_AboutUs" DisplayName="Credits"/>
+
+	<!-- CreditsScreen / AboutScreen -->
+	<Text Id="AboutScreen_Title" DisplayName="Credits"/>
+
+	<Text Id="AboutScreen_Credits" DisplayName="{#CreditH1}Supergiant Games \n\n\n {#CreditName} Amir Rao \Column 400 {#CreditName} Gavin Simon \n {#CreditTitle} Design \Column 400 {#CreditTitle} Engineering &amp; Design \n\n {#CreditName} Greg Kasavin \Column 400 {#CreditName} Andrew Wang \n {#CreditTitle} Design &amp; Writing \Column 400 {#CreditTitle} Engineering \n\n {#CreditName} Darren Korb \Column 400 {#CreditName} Jen Zee \n {#CreditTitle} Music &amp; Sound \Column 400 {#CreditTitle} Art \n\n {#CreditName} Logan Cunningham \Column 400 {#CreditName} Michael Ailshie \n {#CreditTitle} Voiceover \Column 400 {#CreditTitle} Operations \n\n {#CreditName} Camilo Vanegas \Column 400 {#CreditName} Josh Barnett \n {#CreditTitle} 3D Modeling &amp; Animation \Column 400 {#CreditTitle} UI &amp; Visual FX \n\n {#CreditName} Morgan Wren \Column 400 {#CreditName} John-Paul Gabler \n {#CreditTitle} QA &amp; Ext. Production \Column 400 {#CreditTitle} Studio \n\n {#CreditName} Dexter Friedman \Column 400 {#CreditName} Eduardo Gorinstein \n {#CreditTitle} Platforms Engineering \Column 400 {#CreditTitle} Design \n\n {#CreditName} Alice Lai \Column 400 {#CreditName} Joanne Tran \n {#CreditTitle} Engineering &amp; Design \Column 400 {#CreditTitle} Environment Art \n\n {#CreditName} Caitlin Sales \Column 400 {#CreditName}Paige Carter \n {#CreditTitle} Store &amp; Support \Column 400 {#CreditTitle}3D Modeling \n\n\n {#CreditH2}Additional Credits \n\n\n {#CreditTitle}Additional Art \n {#CreditName} Andre Mina \n\n{#CreditTitle}Additional Animation \n {#CreditName} Hans Kristian Andersen \n\n {#CreditTitle}Additional Sound Editing \n {#CreditName} Brad Hagmann \n\n {#CreditTitle}Additional Quality Assurance (Plastic Fern Studios) \n {#CreditName} Jay Fernandes \n {#CreditName}Margot Michaud \n {#CreditName}Mason Zedaker \n\n\n {#CreditH2}Voice Cast \n\n\n {#CreditTitle}Lord Hades, Poseidon, Achilles, Charon, &amp; the Storyteller \n {#CreditName}Logan Cunningham \n\n {#CreditTitle} Zagreus, Skelly, &amp; add'l voices \n {#CreditName}Darren Korb \n\n {#CreditTitle} Athena \n {#CreditName}Marianne Miller \n\n {#CreditTitle} Zeus \n {#CreditName}Peter Canavese \n\n {#CreditTitle} Ares \n {#CreditName}Cyrus Nemati \n\n {#CreditTitle} Artemis &amp; Nyx \n {#CreditName}Jamie Landrum \n\n {#CreditTitle} Aphrodite &amp; Dusa \n {#CreditName}Courtney Vineys \n\n {#CreditTitle} Megaera \n {#CreditName}Avalon Penrose \n\n {#CreditTitle} Sisyphus \n {#CreditName}Andrew Marks \n\n {#CreditTitle} Persephone \n {#CreditName}Kelly Moore \n\n {#CreditTitle} Hypnos &amp; add'l voices \n {#CreditName}Greg Kasavin \n\n {#CreditTitle}Cerberus \n {#CreditName}Solo \n\n\n {#CreditH2}Special Thanks \n\n\n {#CreditName}Steve Allison \n {#CreditName}Ashley Barrett \n {#CreditName}Danny Block \n {#CreditName}Greg Boyd \n {#CreditName}Stacey Dell \n {#CreditName}Sergey Galyonkin \n {#CreditName}Kassidy Gerber \n {#CreditName}Steve Goldstein \n {#CreditName}Mark Griffin \n {#CreditName}Tal Grinblat \n {#CreditName}Mac Ishanov \n {#CreditName}Geoff Keighley \n {#CreditName}Joe Kreiner \n {#CreditName}Marshall McNiven \n {#CreditName}Zak Phelps \n {#CreditName}James Unglesbee \n {#CreditName}Ann Wicks \n\n\n {#CreditH2}Very Special Thanks \n\n\n {#CreditName}YOU &amp; Our Early Access Supporters!! \n\n\n {#CreditH2}Stuff at the End \n\n\n FMOD Studio, © Firelight Technologies 1994-2014 \n\n Powered by Mono, a high-peformance runtime engine from Xamarin. \n Copyright © 2011-2017, Xamarin Inc., Copyright © 2001-2010, Novell Inc. \n\n Hades is © Supergiant Games 2018. \n All code, art, music, voice, game design is copyright Supergiant Games. \n\n\n\n From all of us at Supergiant, thank you for playing, and for all your support!"/>
+
+	<!-- Pause Screen -->
+	<Text Id="PauseScreen_Title" DisplayName="Paused"/>
+	<Text Id="PauseScreen_Resume" DisplayName="Continue"/>
+	<Text Id="PauseScreen_LoadCheckpoint" DisplayName="Load Checkpoint" Description="Return to the last point progress was saved?"/>
+	<Text Id="PauseScreen_Settings" DisplayName="Settings"/>
+	<Text Id="PauseScreen_DisplaySettings" DisplayName="Display"/>
+	<Text Id="PauseScreen_Controls" DisplayName="Controls"/>
+	<Text Id="PauseScreen_Exit" DisplayName="Quit"/>
+	<Text Id="PauseScreen_Exit_Alt" DisplayName="Quit to Main Menu"/>
+	<Text Id="PauseScreen_Abandon" DisplayName="Give Up"/>
+	<Text Id="PauseScreen_ExitConfirm_ValidCheckpoint_Recent" DisplayName="Quit to Main Menu" Description="Return to the Main Menu? \n \n Progress saved less than a minute ago."/>
+	<Text Id="PauseScreen_ExitConfirm_ValidCheckpoint" DisplayName="Quit to Main Menu" Description="Return to the Main Menu? \n \n Progress saved "/>
+	<Text Id="PauseScreen_ExitConfirm_LastSaveSingular" DisplayName=" minute ago." />
+	<Text Id="PauseScreen_ExitConfirm_LastSavePlural" DisplayName=" minutes ago." />
+	<Text Id="PauseScreen_ExitConfirm_InvalidCheckpoint" DisplayName="Give Up &amp; Return to Main Menu" Description="Abandon this escape attempt and return to the Main Menu? \n \n {#ExitConfirmWarningFormat}BEWARE: {#PreviousFormat}{#ExitConfirmItalicFormat}Your progress since you left the House will be lost!! {#PreviousFormat} You may safely quit after clearing each chamber."/>
+	<Text Id="PauseScreen_ExitConfirm_InvalidCheckpointFirstRun" DisplayName="Give Up &amp; Return to Main Menu" Description="Abandon this escape attempt and return to the Main Menu? \n \n {#ExitConfirmWarningFormat}BEWARE: {#PreviousFormat}{#ExitConfirmItalicFormat}Your current progress will be lost!! {#PreviousFormat} You may safely quit after clearing each chamber."/>
+
+	<!-- Key Mappings Screen / Controls Screen -->
+	<Text Id="KeyMappingScreen_Title" DisplayName="Controls"/>
+
+	<Text Id="ControlScheme_Mouse" DisplayName="Mouse Config"/>
+	<Text Id="ControlScheme_WASD" DisplayName="Keyboard Config"/>
+	<Text Id="ControlScheme_GamePad" DisplayName="Controller Config"/>
+
+	<Text Id="KeyMappingScreen_MouseMoveDefaults" DisplayName="Mouse Defaults"/>
+	<Text Id="KeyMappingScreen_KeyboardMoveDefaults" DisplayName="WASD Defaults"/>
+	<Text Id="KeyMappingScreen_GamePadDefaults" DisplayName="Defaults"/>
+
+	<Text Id="KeyMappingScreen_UnmappedControl" DisplayName="Unmapped Control" Description="One or more controls is currently unmapped. Proceed anyway?"/>
+
+	<Text Id="MoveUp" DisplayName="Move Up"/>
+	<Text Id="MoveDown" DisplayName="Move Down"/>
+	<Text Id="MoveLeft" DisplayName="Move Left"/>
+	<Text Id="MoveRight" DisplayName="Move Right"/>
+
+	<Text Id="Attack2" DisplayName="Attack"/>
+	<Text Id="Attack1" DisplayName="Cast"/>
+	<Text Id="Attack3" DisplayName="Special"/>
+	<Text Id="Rush" DisplayName="Dash"/>
+	<Text Id="Use" DisplayName="Interact"/>
+	<Text Id="Codex" DisplayName="Open Codex"/>
+	<Text Id="AdvancedTooltip" DisplayName="Boon Info"/>
+	<Text Id="Emote" DisplayName="Quip"/>
+
+	<Text Id="Menu_PressAnyKey" DisplayName="Press Any Key"/>
+	<Text Id="Menu_PressAnyButton" DisplayName="Press Any Button"/>
+
+	<!-- Misc. Settings Screen -->
+	<Text Id="SettingsScreen_Options" DisplayName="Settings"/>
+	<Text Id="MiscSettingsScreen_Brightness" DisplayName="Brightness"/>
+	<Text Id="MiscSettingsScreen_MusicVolume" DisplayName="Music Volume"/>
+	<Text Id="MiscSettingsScreen_SfxVolume" DisplayName="SFX Volume"/>
+	<Text Id="MiscSettingsScreen_DialogueVolume" DisplayName="Voice Volume"/>
+
+	<Text Id="MiscSettingsScreen_SubtitlesLabel" DisplayName="Captions" Description="Display text captions during speech."/>
+	<Text Id="MiscSettingsScreen_VibrationLabel" DisplayName="Vibration" Description="Enable controller vibration (using compatible controllers)."/>
+	<Text Id="MiscSettingsScreen_DamageNumbersLabel" DisplayName="Damage Numbers" Description="Experience the thrill and insight of violence represented in numeric form."/>
+	<Text Id="MiscSettingsScreen_AnalyticsLabel" DisplayName="Transmit Data" Description="Non-identifying gameplay data is sent to Supergiant to help tune the game."/>
+	<Text Id="MiscSettingsScreen_TwtichLabel" DisplayName="Streaming Mode" Description="Toggle features for live streaming (requires linking Twitch account)."/>
+	<Text Id="MiscSettingsScreen_BlinkKeyboardAimLabel" DisplayName="Dash at Cursor" Description="Dash toward the mouse cursor instead of straight ahead (M&amp;K controls only)."/>
+	<Text Id="MiscSettingsScreen_AllowStrafeLabel" DisplayName="Attack at Cursor" Description="Attack toward the position of the mouse cursor (M&amp;K controls only)."/>
+	<Text Id="MiscSettingsScreen_AllowAutoLockLabel" DisplayName="Aim Assist" Description="While attacking, automatically lock onto foes in range."/>
+	<Text Id="MiscSettingsScreen_RestoreDefaults" DisplayName="Reset"/>
+
+	<!-- Display Screen / ResolutionScreen -->
+	<Text Id="ResolutionScreen_Fullscreen" DisplayName="Fullscreen" Description="Toggles Fullscreen or Windowed display (may improve compatibility)."/>
+	<Text Id="ResolutionScreen_NoBorder" DisplayName="Borderless" Description="Removes window borders in Windowed display mode."/>
+
+	<!-- Exit Confirmation -->
+	<Text Id="Shell_Confirm" DisplayName="Confirm"/>
+	<Text Id="Shell_Back" DisplayName="Back"/>
+
+	<Text Id="On" DisplayName="On"/>
+	<Text Id="Off" DisplayName="Off"/>
+	<Text Id="Restore Defaults" DisplayName="Restore Defaults"/>
+
+	<Text Id="ExitConfirm_Confirm" DisplayName="OK"/>
+	<Text Id="ExitConfim_Cancel" DisplayName="Cancel"/>
+
+	<!-- Save/Load & EasyStorage Messages -->
+
+	<Text Id="forceCanceledReselection" DisplayName="No storage device selected. A storage device is required to continue."/>
+	<Text Id="forceDisconnectedReselectionMessage" DisplayName="The storage device was disconnected. A storage device is required to continue."/>
+	<Text Id="No_Continue_without_device" DisplayName="Continue Without Saving"/>
+	<Text Id="promptForCancelledMessage" DisplayName="No storage device selected. Your progress will not be saved. Select a device or continue without saving?"/>
+	<Text Id="promptForDisconnectedMessage" DisplayName="Storage device disconnected. Select a device or continue without saving?"/>
+	<Text Id="Reselect_Storage_Device" DisplayName="Reselect storage device?"/>
+	<Text Id="Storage_Device_Required" DisplayName="Storage device required."/>
+	<Text Id="StorageDevice_is_not_valid" DisplayName="Storage device is not valid."/>
+	<Text Id="Yes_Select_new_device" DisplayName="Select Device"/>
+	<Text Id="WarningSaveOverwrite" DisplayName="Any existing saves on this device will be overwritten."/>
+	<Text Id="ErrorFailedToSave" DisplayName="Unable to save game to device."/>
+
+	<!-- TCR Strings -->
+	<Text Id="Downloading" DisplayName="Downloading"/>
+
+	<Text Id="SignedInAsGuest" DisplayName="Currently signed in as guest. Please sign in using a non-guest gamer profile."/>
+	<Text Id="SignInChangeOccured" DisplayName="A sign-in change has occured. You will now be returned to the title screen."/>
+	<Text Id="NoStorageDeviceSelected" DisplayName="No storage device selected. Your progress will not be saved. Select a device or continue without saving?"/>
+	<Text Id="SelectDevice" DisplayName="Select Device"/>
+	<Text Id="ResumeGame" DisplayName="Resume Game"/>
+	<Text Id="SaveFileOverwriteWarning" DisplayName="Notice" Description="Your save data has been corrupted and can no longer be read. Delete save data?"/>
+	<Text Id="SaveFileOverwriteWarningRestoreFailed" DisplayName="Notice" Description="Your save data has been corrupted and could not be restored from a backup. Delete save data?"/>
+	<Text Id="SaveFileRestoreBackup" DisplayName="Notice" Description="Your save data has been corrupted and can no longer be read. Restore from backup?"/>
+	<Text Id="ProfileErrorCorrupt" DisplayName="Notice" Description="Settings for current profile are corrupted, and cannot be read. Default settings restored."/>
+
+	<Text Id="Loading" DisplayName="Checking Save Data" Description="\n Please wait while your save data information is retrieved..."/>
+
+	<Text Id="ErrorOfflineProfile" DisplayName="You must sign in to use this feature."/>
+	<Text Id="ErrorMissingStorageDevice" DisplayName="Storage device not detected. Check your storage device."/>
+	<Text Id="ErrorAchievementFailed" DisplayName="Unable to award a Trophy because the active user profile is unavailable."/>
+
+	<!-- PC Specific -->
+	<Text Id="ResChangeWarning" DisplayName="Do you wish to keep this setting? The previous setting shall be restored in 10 seconds."/>
+
+	<Text Id="Graphics" DisplayName="Graphics Settings"/>
+
+	<Text Id="Display" DisplayName="Display"/>
+
+	<Text Id="2x" DisplayName="2X"/>
+	<Text Id="4x" DisplayName="4X"/>
+	<Text Id="Vsync" DisplayName="Vertical Sync"/>
+
+	<Text Id="Gamepad" DisplayName="Gamepad"/>
+
+	<Text Id="MissingGamepad" DisplayName="No Gamepad Detected"/>
+
+	<Text Id="SoundtrackAvailable" DisplayName="Original Soundtrack Available at:"/>
+
+	<!-- Gamepad Controls -->
+
+	<Text Id="START" DisplayName="START"/>
+	<Text Id="BACK" DisplayName="BACK"/>
+	<Text Id="OPTIONS" DisplayName="OPTIONS"/>
+	<Text Id="SHARE" DisplayName="SHARE"/>
+	<Text Id="DPadUp" DisplayName="D-Up"/>
+	<Text Id="DPadDown" DisplayName="D-Dn"/>
+	<Text Id="DPadLeft" DisplayName="D-Lt"/>
+	<Text Id="DPadRight" DisplayName="D-Rt"/>
+	<Text Id="LeftStick" DisplayName="LS"/>
+	<Text Id="RightStick" DisplayName="RS"/>
+	<Text Id="LeftStickButton" DisplayName="LSB"/>
+	<Text Id="RightStickButton" DisplayName="RSB"/>
+	<Text Id="LeftTrigger" DisplayName="LT"/>
+	<Text Id="RightTrigger" DisplayName="RT"/>
+	<Text Id="LeftShoulder" DisplayName="LB"/>
+	<Text Id="RightShoulder" DisplayName="RB"/>
+
+	<!-- Mouse Controls -->
+
+	<Text Id="MouseButtonLeft" DisplayName="LMB"/>
+	<Text Id="MouseButtonRight" DisplayName="RMB"/>
+	<Text Id="MouseButtonMiddle" DisplayName="MB3"/>
+	<Text Id="XButton1" DisplayName="MB4"/>
+	<Text Id="XButton2" DisplayName="MB5"/>
+	<Text Id="WheelUp" DisplayName="MW-Up"/>
+	<Text Id="WheelDown" DisplayName="MW-Dn"/>
+
+	<!-- Keyboard Controls -->
+
+	<Text Id="Escape" DisplayName="Esc"/>
+	<Text Id="Space" DisplayName="Spc"/>
+	<Text Id="PrintScreen" DisplayName="Prnt"/>
+	<Text Id="CapsLock" DisplayName="Caps"/>
+	<Text Id="Enter" DisplayName="Entr"/>
+
+	<Text Id="D0" DisplayName="0"/>
+	<Text Id="D1" DisplayName="1"/>
+	<Text Id="D2" DisplayName="2"/>
+	<Text Id="D3" DisplayName="3"/>
+	<Text Id="D4" DisplayName="4"/>
+	<Text Id="D5" DisplayName="5"/>
+	<Text Id="D6" DisplayName="6"/>
+	<Text Id="D7" DisplayName="7"/>
+	<Text Id="D8" DisplayName="8"/>
+	<Text Id="D9" DisplayName="9"/>
+
+	<Text Id="Text_Infinity_Symbol" DisplayName="∞"/>
+
+	<Text Id="NumPad0" DisplayName="P0"/>
+	<Text Id="NumPad1" DisplayName="P1"/>
+	<Text Id="NumPad2" DisplayName="P2"/>
+	<Text Id="NumPad3" DisplayName="P3"/>
+	<Text Id="NumPad4" DisplayName="P4"/>
+	<Text Id="NumPad5" DisplayName="P5"/>
+	<Text Id="NumPad6" DisplayName="P6"/>
+	<Text Id="NumPad7" DisplayName="P7"/>
+	<Text Id="NumPad8" DisplayName="P8"/>
+	<Text Id="NumPad9" DisplayName="P9"/>
+
+	<Text Id="F1" DisplayName="F1"/>
+	<Text Id="F2" DisplayName="F2"/>
+	<Text Id="F3" DisplayName="F3"/>
+	<Text Id="F4" DisplayName="F4"/>
+	<Text Id="F5" DisplayName="F5"/>
+	<Text Id="F6" DisplayName="F6"/>
+	<Text Id="F7" DisplayName="F7"/>
+	<Text Id="F8" DisplayName="F8"/>
+	<Text Id="F9" DisplayName="F9"/>
+	<Text Id="F10" DisplayName="F10"/>
+	<Text Id="F11" DisplayName="F11"/>
+	<Text Id="F12" DisplayName="F12"/>
+
+	<Text Id="LeftAlt" DisplayName="Alt"/>
+	<Text Id="RightAlt" DisplayName="Alt"/>
+	<Text Id="LeftShift" DisplayName="Shft"/>
+	<Text Id="RightShift" DisplayName="Shft"/>
+	<Text Id="LeftControl" DisplayName="Ctrl"/>
+	<Text Id="RightControl" DisplayName="Ctrl"/>
+	<Text Id="Tab" DisplayName="Tab"/>
+
+	<Text Id="Insert" DisplayName="Ins"/>
+	<Text Id="Delete" DisplayName="Del"/>
+	<Text Id="Home" DisplayName="Home"/>
+	<Text Id="End" DisplayName="End"/>
+	<Text Id="PageUp" DisplayName="Pg Up"/>
+	<Text Id="PageDown" DisplayName="Pg Dn"/>
+
+	<Text Id="OemBackslash" DisplayName="/"/>
+	<Text Id="OemCloseBrackets" DisplayName="]"/>
+	<Text Id="OemComma" DisplayName=","/>
+	<Text Id="OemMinus" DisplayName="-"/>
+	<Text Id="OemOpenBrackets" DisplayName="["/>
+	<Text Id="OemPeriod" DisplayName="."/>
+	<Text Id="OemPipe" DisplayName="|"/>
+	<Text Id="OemPlus" DisplayName="+"/>
+	<Text Id="OemQuestion" DisplayName="?"/>
+	<Text Id="OemQuotes" DisplayName="“"/>
+	<Text Id="OemSemicolon" DisplayName=";"/>
+	<Text Id="OemTilde" DisplayName="~"/>
+
+	<Text Id="SingleQuoteLeft" DisplayName="‘"/>
+
+	<Text Id="Add" DisplayName="+"/>
+	<Text Id="Subtract" DisplayName="-"/>
+	<Text Id="Divide" DisplayName="/"/>
+	<Text Id="Multiply" DisplayName="*"/>
+	<Text Id="Decimal" DisplayName="."/>
+	<Text Id="Blank" DisplayName="" Description=""/>
+
+	<Text Id="A" DisplayName="A"/>
+	<Text Id="B" DisplayName="B"/>
+	<Text Id="C" DisplayName="C"/>
+	<Text Id="D" DisplayName="D"/>
+	<Text Id="E" DisplayName="E"/>
+	<Text Id="F" DisplayName="F"/>
+	<Text Id="G" DisplayName="G"/>
+	<Text Id="H" DisplayName="H"/>
+	<Text Id="I" DisplayName="I"/>
+	<Text Id="J" DisplayName="J"/>
+	<Text Id="K" DisplayName="K"/>
+	<Text Id="L" DisplayName="L"/>
+	<Text Id="M" DisplayName="M"/>
+	<Text Id="N" DisplayName="N"/>
+	<Text Id="O" DisplayName="O"/>
+	<Text Id="P" DisplayName="P"/>
+	<Text Id="Q" DisplayName="Q"/>
+	<Text Id="R" DisplayName="R"/>
+	<Text Id="S" DisplayName="S"/>
+	<Text Id="T" DisplayName="T"/>
+	<Text Id="U" DisplayName="U"/>
+	<Text Id="V" DisplayName="V"/>
+	<Text Id="W" DisplayName="W"/>
+	<Text Id="X" DisplayName="X"/>
+	<Text Id="Y" DisplayName="Y"/>
+	<Text Id="Z" DisplayName="Z"/>
+	<Text Id="speciale" DisplayName="ë"/>
+	<Text Id="specialo" DisplayName="ó"/>
+
+	<!-- Debug Save/Load / Save Screen -->
+	<Text Id="LoadSaveScreen_SortAlphabetical" DisplayName="Sort by Name"/>
+	<Text Id="LoadSaveScreen_SortChronological" DisplayName="Sort by Date"/>
+	<Text Id="LoadMapScreen_SortAlphabetical" DisplayName="Sort by Name"/>
+	<Text Id="LoadMapScreen_SortChronological" DisplayName="Sort by Load Time"/>
+
+	<!-- Misc. Error Messages That May Still Be in Use -->
+	<Text Id="InGameUI_Saving" DisplayName="Saving..."/>
+	<Text Id="WaitingForDownload" DisplayName="Waiting for Download"/>
+	<Text Id="Supergiant" DisplayName="Supergiant"/>
+	<Text Id="SaveErrorNoSpace" DisplayName="Notice" Description="Insufficient storage available on storage device. \n \n Retry?"/>
+	<Text Id="SaveErrorCorrupt" DisplayName="Save data has been corrupted and can no longer be read."/>
+	<Text Id="SaveErrorInvalidUserLogin" DisplayName="User signed out, unable to save to storage device."/>
+	<Text Id="SaveErrorGeneric" DisplayName="Notice" Description="Unable to save progress to storage device. \n \n Retry?"/>
+	<Text Id="Sign Out" DisplayName="Sign Out"/>
+	<Text Id="ConfirmResolution" DisplayName="Notice" Description="Do you wish to keep these display settings?"/>
+	<Text Id="RevertResolutionCountdown" DisplayName="Reverting to previous display settings in {ParamValue}..."/>
+
+
+</HelpText>
+

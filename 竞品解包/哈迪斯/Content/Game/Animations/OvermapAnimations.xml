@@ -1,0 +1,70 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Animations>
+	<!-- Deprecated -->
+
+	<Animation
+		 Name="PowerUp01"
+		 Type="Book"
+		 FilePath="Fx\StarPulse\StarPulse"
+		 ChildAnimation="PowerUpParticleSpawner"
+		 NumFrames="80"
+		 Loop="true"
+		 PlaySpeed="30"
+		 EndFrame="80"
+		 ReRandomizeOnLoop="false"
+		 RandomFlipHorizontal="true"
+		 RandomFlipVertical="true"
+		 AngleFromOwner="Maintain"
+		 RandomRotation="true"
+		 Material="Unlit"
+		 Scale="1"
+		>
+	</Animation>
+
+	<Animation
+		Name="DarkPowerUp01"
+		InheritFrom="PowerUp01"
+		VisualFx="AntiLootClouds"
+		VisualFxIntervalMin="0.2"
+		VisualFxIntervalMax="0.3"
+		>
+	</Animation>
+
+	<Animation
+		 Name="PowerUp01Trail"
+		 Type="Book"
+		 FilePath="Fx\StarPulseB\StarPulseB"
+		 GroupName="Art_Standing01"
+		 StartRed="1"
+		 EndRed="0.2"
+		 NumFrames="60"
+		 RandomDurationMax="2"
+		 RandomDurationMin="1"
+		 EndFrame="60"
+		 RandomOffsetX="4"
+		 RandomOffsetY="4"
+		 VelocityMax="200"
+		 VelocityMin="80"
+		 AngleMin="0.00"
+		 AngleMax="360.00"
+		 Gravity="-100"
+		 ScaleMax="2"
+		 ScaleMin="0.5"
+		 EndScale="0"
+		 Material="Unlit"
+		 Acceleration="-300"
+		 />
+
+
+	<Animation
+		 Name="PowerUpParticleSpawner"
+		 Type="Constant"
+		 FilePath="Dev\blank_invisible"
+		 VisualFx="PowerUp01Trail"
+		 NumFrames="1"
+		 EndFrame="1"
+		 VisualFxIntervalMin="0.1"
+		 VisualFxIntervalMax="0.2"
+		 />
+
+</Animations>

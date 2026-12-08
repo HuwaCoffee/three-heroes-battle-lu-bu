@@ -1,0 +1,184 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Animations>
+
+	<!-- Aura Cast -->
+
+	<Animation
+		 Name="AuraCastFireFx"
+		 Type="Slide"
+		 FilePath="Fx\AuraCastFireFx\AuraCastFireFx"
+		 GroupName="Art_Standing01"
+		 
+		 
+		 AddColor="true"
+		 NumFrames="30"
+		 EndFrame="30"
+		 NumAngles="16"
+		 Scale="2.4"
+		 ScaleRadius="240"
+		 Material="Emissive"
+		 VisualFxIntervalMin="0.001"
+		 VisualFxIntervalMax="0.002"
+		 VisualFxCap="1"
+		>
+		<Slide
+			 />
+		<Slide
+			 />
+		<Slide
+			 />
+		<Slide
+			 />
+		<Slide
+			 />
+		<Slide
+			 />
+		<Slide
+			 />
+		<Slide
+			 DurationFrames="2"
+			 />
+		<Slide
+			 DurationFrames="2"
+			 />
+		<Slide
+			 DurationFrames="2"
+			 />
+		<Slide
+			 DurationFrames="2"
+			 />
+		<Slide
+			 DurationFrames="2"
+			 />
+		<Slide
+			 DurationFrames="2"
+			 />
+		<Slide
+			 DurationFrames="2"
+			 />
+		<Slide
+			 DurationFrames="2"
+			 />
+		<Slide
+			 DurationFrames="2"
+			 />
+		<Slide
+			 DurationFrames="2"
+			 />
+		<Slide
+			 DurationFrames="2"
+			 />
+		<Slide
+			 DurationFrames="2"
+			 />
+		<Slide
+			 DurationFrames="2"
+			 />
+		<Slide
+			 DurationFrames="2"
+			 />
+		<Slide
+			 DurationFrames="2"
+			 />
+		<Slide
+			 DurationFrames="2"
+			 />
+		<Slide
+			 DurationFrames="2"
+			 />
+		<Slide
+			 DurationFrames="2"
+			 />
+		<Slide
+			 DurationFrames="2"
+			 />
+		<Slide
+			 DurationFrames="2"
+			 />
+		<Slide
+			 DurationFrames="2"
+			 />
+		<Slide
+			 DurationFrames="2"
+			 />
+		<Slide
+			 DurationFrames="2"
+			 />
+	</Animation>
+
+	<Animation
+		 Name="AuraExplosion"
+		 Type="SLIDE"
+		 FilePath="Fx\AuraExplosionOptimized\AuraExplosionOptimized"
+		 VisualFx="AuraExplosionDissipation"
+		 GroupName="FX_Standing_Top"
+		 
+		 AddColor="true"
+		 NumFrames="17"
+		 PlaySpeed="30"
+		 EndFrame="17"
+		 RandomFlipHorizontal="true"
+		 OffsetY="-15"
+		 ScaleRadius="420"
+		 Material="Emissive"
+		 VisualFxIntervalMin="0.001"
+		 VisualFxIntervalMax="0.0002"
+		 VisualFxCap="1"
+		 TimeModifierFraction="0"
+		>
+		<Slide DurationFrames="2" />
+		<Slide DurationFrames="2"/>
+		<Slide DurationFrames="2" />
+		<Slide DurationFrames="2" />
+		<Slide DurationFrames="2" />
+		<Slide DurationFrames="2" />
+		<Slide DurationFrames="2" />
+		<Slide DurationFrames="2" />
+		<Slide DurationFrames="2" />
+		<Slide DurationFrames="2" />
+		<Slide DurationFrames="2" />
+		<Slide DurationFrames="2" />
+		<Slide DurationFrames="2" />
+		<Slide DurationFrames="2" />
+		<Slide DurationFrames="2" />
+		<Slide DurationFrames="2" />
+		<Slide DurationFrames="2" />
+	</Animation>
+
+	<Animation
+		Name="AuraExplosionDissipation"
+		Type="Constant"
+		FilePath="Fx\AuraExplosionOptimized\AuraExplosionDissipation"
+		Material="Unlit"
+		
+		Duration="3"
+		StartScale="0.9"
+		EndScale="1.15"
+		EaseIn="0.6"
+		EaseOut="1"
+		StartAlpha="1"
+		EndAlpha="0"
+		GroupName="FX_Auras"
+		ScaleRadius="420"
+		UseParentScale="true"
+		AddColor="true"
+	/>
+
+	<Animation
+		 Name="AuraExplosionEnemy"
+		 InheritFrom="AuraExplosion"
+		>
+		<Color Red="0.41" Green="0.17" Blue="0.76" />
+	</Animation>
+
+	<Animation
+		 Name="AuraExplosionSupportShields"
+		 InheritFrom="AuraExplosion"
+		 ScaleRadius="500"
+		 Red="0.5"
+		 Green="0.3"
+		 Blue="0.6"
+		>
+	</Animation>
+
+</Animations>

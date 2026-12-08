@@ -24,6 +24,7 @@ namespace NightTrial.World3D
         [SerializeField] private NightEnemyController enemyController;
         [SerializeField] private NightGateController gateController;
         [SerializeField] private NightWorldFxController worldFxController;
+        [SerializeField] private NightActorSpriteLibrary actorArt;
 
         private NightTrialSystem _trial;
         private NightTerrainArenaSpace _arena;
@@ -191,7 +192,7 @@ namespace NightTrial.World3D
             var run = _trial.State;
             float clock = Time.unscaledTime;
             float deltaTime = Time.unscaledDeltaTime;
-            playerController.Sync(run, settings, _arena, clock);
+            playerController.Sync(run, settings, _arena, clock, actorArt);
             var expedition = run.Expedition;
             SyncEnemies(run, clock);
             var stage = expedition?.Stage;
@@ -248,7 +249,7 @@ namespace NightTrial.World3D
                 if (view.gameObject.activeSelf != show)
                     view.gameObject.SetActive(show);
                 if (show)
-                    view.Sync(run, enemy, settings, _arena, clock);
+                    view.Sync(run, enemy, settings, _arena, clock, actorArt);
             }
         }
 

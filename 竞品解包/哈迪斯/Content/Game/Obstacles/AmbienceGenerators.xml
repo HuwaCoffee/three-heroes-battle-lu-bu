@@ -1,0 +1,589 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Obstacles>
+
+	<Obstacle
+		 Name="WastelandAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/WastelandAmbience"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TownAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/ScummyTownAmbience"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="FireAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/FireAmbientLoop"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="FireAmbienceGeneratorTORCH"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/Leftovers/Object Ambiences/FireAmbientLoopTORCHES"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="BogAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/BogAmbience"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="FrogsAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/CroakingFrogsAmbience"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="BubblesAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/WaterBubblesAmbience"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="SludgeBubblesAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/LavaBubbleLoop1_Campaign"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="BonesAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/SkeletonBonesAmbience"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="InsectScamperingAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/ScamperingAmbience"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HowlerAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Match SFX/HowlerImpSnarlGroupLoop_3D"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="AnimalsPawingInSandAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/PawingInSandAmbience"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="LavaAmbienceGeneratorBubbles"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/Leftovers/Object Ambiences/LavaBubbleLoop2"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="LavaAmbienceGeneratorRumbles"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/Leftovers/Object Ambiences/LavaEruptRumbleLoop"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="LavaEruptionAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/LavaEruptRumbleLoop"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="SteamAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/Leftovers/Object Ambiences/SteamLoop2"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="CelestialAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/Ambience/StarPickerAmbienceLoopQuiet"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="HauntedWindAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/Leftovers/Ambience/CreepyHauntedWindLoop"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ChimesAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/ChimesAmbientLoop"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="WaterfallAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/WaterRushingLarge"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="FountainAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/Leftovers/Object Ambiences/WaterRushingBloodFall"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="DeathAreaFountainAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/Leftovers/Object Ambiences/WaterRushingBloodFall"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="DeathAreaBloodPoolAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/Leftovers/Ambience/StillWaterLocalAmbienceBloodPool"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="CalmPoolWaterAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/Leftovers/Object Ambiences/DrippingWaterAmbience"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+	 Name="SlowMovingBloodRiverAmbience"
+	 InheritFrom="InvisibleTarget"
+	 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/SlowMovingWaterLocalAmbience"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="WoodsAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/Ambience/CountryAmbience"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="WindAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Leftovers/WindAmbienceLocal"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="OccultAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/OccultAmbience"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ShipwreckAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/ShipwreckAmbience"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="BeachIslandAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/ShipwreckAmbience"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="OceanStormAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/Ambience/StormSwathAmbience"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="CreepyIslandAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/CreepyIslandAmbience"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="CreepyHandAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/Leftovers/Object Ambiences/HandAmbience"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ThunderAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/ThunderLoop"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="LavaBubbleAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/Leftovers/Object Ambiences/LavaBubbleLoop2"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="WindyFieldAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/Ambience/MediumWindFieldLeavesAmbience_3d"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="WindyFieldAmbienceGeneratorBigRadius"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/Ambience/MediumWindFieldLeavesAmbience_BigRadius"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="CreakingTreeAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/TreeCreakingAmbience"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="RocksFallingAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/RocksFallingLoop"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ShimmeringCrystalSmallAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/ShimmeringCrystalAmbience_3"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ShimmeringCrystalMediumAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/ShimmeringCrystalAmbience_2"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ShimmeringCrystalLargeAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/ShimmeringCrystalAmbience_1"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="ShimmeringCrystalHolyAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/ShimmeringCrystalAmbience_4"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="MagneticHolyRingsAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/MagneticHolyRingsAmbience"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="LakeAmbienceGenerator"
+		 InheritFrom="InvisibleTarget"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 AmbientSound="/SFX/Object Ambiences/DrippingWaterAmbience"
+			 Scale="0.7"
+			>
+			<Color Red="1.00" Green="0.10" Blue="0.70" />
+		</Thing>
+	</Obstacle>
+
+</Obstacles>

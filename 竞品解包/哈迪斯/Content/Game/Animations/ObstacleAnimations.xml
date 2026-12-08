@@ -1,0 +1,263 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Animations>
+	<!-- Start / End Screen -->
+
+	<Animation
+		 Name="MainMenuBG"
+		 FilePath="Screens\MainMenuBG\MainMenuBG"
+		 Type="Book"
+		 EndFrame="160"
+		 Loop="true"
+		 NumFrames="160"
+		 PlaySpeed="30"
+		 Material="Emissive"
+		 VideoTexture="MainMenuBG"
+		 />
+
+	<Animation
+		 Name="MainMenuLogoIn"
+		 ChainTo="MainMenuLogoLoop"
+		 FilePath="Screens\MainMenuLogoIn\MainMenuLogoIn"
+		 Type="Book"
+		 EndFrame="80"
+		 NumFrames="80"
+		 PlaySpeed="30"
+		 OffsetX="-520"
+		 OffsetY="-270"
+		 Material="Emissive"
+		 OnlyWhenVisible="true"
+		 VideoTexture="MainMenuLogoIn"
+		>
+		<Slide
+			 Sound="/SFX/StabSplatterEndSequence"
+			 Frame="3"
+			 />
+	</Animation>
+
+	<Animation
+		 Name="MainMenuLogoLoop"
+		 InheritFrom="MainMenuLogoIn"
+		 ChainTo="null"
+		 FilePath="Screens\MainMenuLogoLoop\MainMenuLogoLoop"
+		 Sound="/EmptyCue"
+		 EndFrame="120"
+		 Loop="true"
+		 NumFrames="120"
+		 ClearSlides="true" VideoTexture="MainMenuLogoLoop"
+		 />
+
+	<Animation
+		 Name="MainMenuZagIn"
+		 ChainTo="MainMenuZagLoop"
+		 FilePath="Screens\MainMenuZagIn\MainMenuZagIn"
+		 Type="Book"
+		 EndFrame="46"
+		 NumFrames="46"
+		 PlaySpeed="30"
+		 Material="Emissive"
+		 OnlyWhenVisible="true"
+		 VideoTexture="MainMenuZagIn"
+		>
+		<Slide
+			 Sound="/SFX/HellFireShoot"
+			 Frame="6"
+			 />
+	</Animation>
+
+	<Animation
+		 Name="MainMenuZagLoop"
+		 FilePath="Screens\MainMenuZagLoop\MainMenuZagLoop"
+		 Type="Book"
+		 EndFrame="120"
+		 Loop="true"
+		 NumFrames="120"
+		 PlaySpeed="30"
+		 Material="Emissive"
+		 OnlyWhenVisible="true"
+		 VideoTexture="MainMenuZagLoop"
+		 />
+
+
+	<Animation
+		 Name="MainMenuIn"
+		 FilePath="Screens\MainMenuIn\MainMenuIn"
+		 Type="Book"
+		 EndFrame="80"
+		 Loop="false"
+		 NumFrames="80"
+		 PlaySpeed="45"
+		 Material="Emissive"
+		 OnlyWhenVisible="true"
+		 VideoTexture="MainMenuIn"
+		 ChainTo="MainMenuLoop"
+		 >
+		<Slide
+			 Sound="/SFX/StabSplatterEndSequence"
+			 Frame="1"
+			 />
+		<Slide
+			 Sound="/SFX/Menu Sounds/HadesMainMenuWhoosh"
+			 Frame="64"
+			 />
+	</Animation>
+
+	<Animation
+		 Name="MainMenuLoop"
+		 InheritFrom="MainMenuIn"
+		 PlaySpeed="30"
+		 FilePath="Screens\MainMenuLoop\MainMenuLoop"
+		 Loop="true"
+		 VideoTexture="MainMenuLoop"
+		 ClearSlides="true"
+		 />
+
+
+	<Animation
+		Name="MainMenuNextUpdateBox"
+		Type="Constant"
+		FilePath="GUI\Shell\MainMenuEAUpdate"
+		Material="Unlit"
+	/>
+
+	<!-- Other Obstacles -->
+
+	<Animation
+		 Name="WeaponKitIdle"
+		 FilePath="GUI\Graybox\Interactables\Bag"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 />
+
+	<Animation
+		 Name="WeaponKitActive"
+		 FilePath="GUI\Graybox\Interactables\Bag"
+		 Type="Constant"
+		 EndAlpha="1"
+		 Duration="0.25"
+		 EndFrame="1"
+		 NumFrames="1"
+		 StartOffsetY="-200"
+		 />
+
+
+	<Animation
+		 Name="HealthFountainFull"
+		 FilePath="Tilesets\Tartarus\Tartarus_Fountain_01"
+		 Type="Constant"
+		 VisualFx="AmmoPackSparkle"
+		 Sound="/Leftovers/Object Ambiences/WaterRushing"
+		 EndFrame="1"
+		 NumFrames="1"
+		 VisualFxIntervalMax="0.06"
+		 VisualFxIntervalMin="0.05"
+		 />
+
+	<Animation
+		 Name="HealthFountainEmpty"
+		 InheritFrom="HealthFountainFull"
+		 FilePath="Tilesets\Tartarus\Tartarus_Fountain_01b"
+		 VisualFx="null"
+		 Sound="/EmptyCue"
+		 ColorFromOwner="Ignore"
+		>
+		<Color Red="0.50" Green="0.50" Blue="0.50" />
+	</Animation>
+
+	<!-- Remembrance Background Video -->
+
+	<Animation
+		 Name="RemBGIntro"
+		 ChainTo="RemBG"
+		 FilePath="Screens\RemBG-Intro\RemBG-Intro"
+		 Type="Book"
+		 Sound="/SFX/Menu Sounds/MirrorMenuOpenREMEMBRANCE"
+		 EndFrame="10"
+		 NumFrames="10"
+		 PlaySpeed="24"
+		 Material="Emissive"
+		 VideoTexture="RemBGIntro"
+		 />
+
+	<Animation
+		 Name="RemBG"
+		 FilePath="Screens\RemBG\RemBG"
+		 Type="Book"
+		 EndFrame="120"
+		 Loop="true"
+		 NumFrames="120"
+		 PlaySpeed="24"
+		 Material="Emissive"
+		 VideoTexture="RemBG"
+		>
+
+	</Animation>
+
+	<Animation
+		 Name="RemBG_Overlay"
+		 FilePath="Screens\RemBG\RemBG_Overlay"
+		 Type="Constant"
+		 Alpha="0.6"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Material="Emissive"
+		 />
+
+	<Animation
+		 Name="HadesOverlay"
+		 FilePath="Portraits\Portraits_Hades_01"
+		 Type="Constant"
+		 StartScale="1.45"
+		 EndScale="1.15"
+		 StartAlpha="0"
+		 EndAlpha="0.35"
+		 Duration="10"
+		 Material="Emissive"
+		 HoldLastFrame="true"
+		 />
+
+	<Animation
+		 Name="TorchMarker"
+		 FilePath="Dev\LightGeneric02"
+		 EndFrame="1"
+		 NumFrames="1"
+		 />
+
+	<Animation
+		 Name="TorchMarkerLarge"
+		 FilePath="Dev\LightGeneric02"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Scale="4"
+		 />
+
+	<!-- Tartarus -->
+
+	<Animation
+		 Name="TartarusRubble02"
+		 FilePath="Tilesets\Tartarus\Tartarus_Rubble_02"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 CreateAnimation="RubbleFallStreak"
+		 />
+
+	<Animation
+		 Name="TartarusRubble02b"
+		 FilePath="Tilesets\Tartarus\Tartarus_Rubble_02b"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 CreateAnimation="RubbleFallStreak"
+		 />
+
+	<Animation
+		 Name="TartarusRubble02c"
+		 FilePath="Tilesets\Tartarus\Tartarus_Rubble_02c"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 CreateAnimation="RubbleFallStreak"
+		 />
+
+</Animations>

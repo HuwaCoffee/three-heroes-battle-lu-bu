@@ -1,0 +1,7716 @@
+[
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 274.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40000,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4363.31055,
+      "Y": 8440.488
+    },
+    "Material": null,
+    "Name": "_PlayerUnit",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410754,
+        "Name": "Scripting"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40001,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4241.927,
+      "Y": 8020.362
+    },
+    "Material": null,
+    "Name": "HeroExit",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410754,
+        "Name": "Scripting"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40006,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 12929.623,
+      "Y": 7515.10449
+    },
+    "Material": null,
+    "Name": "InvisibleTarget",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": false,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410758,
+        "Name": "ExitDoors"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40008,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4214.33838,
+      "Y": 7937.49072
+    },
+    "Material": null,
+    "Name": "ExitDoor",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410746,
+        "Name": "FX_Terrain"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 40055,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4109.06934,
+      "Y": 8146.936
+    },
+    "Material": null,
+    "Name": "LootPoint",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410756,
+        "Name": "Impassable"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 50024,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 14718.0254,
+      "Y": 2926.99023
+    },
+    "Material": null,
+    "Name": "_Impassable_Oval_TallnessInfinite",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 4.371245,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410754,
+        "Name": "Scripting"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 50059,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4381.02539,
+      "Y": 8443.771
+    },
+    "Material": null,
+    "Name": "HeroEnd",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410754,
+        "Name": "Scripting"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 50061,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2306.92822,
+      "Y": 7213.611
+    },
+    "Material": null,
+    "Name": "CameraClamp",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410754,
+        "Name": "Scripting"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 50062,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5239.193,
+      "Y": 9040.818
+    },
+    "Material": null,
+    "Name": "CameraClamp",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410754,
+        "Name": "Scripting"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 50063,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3906.10376,
+      "Y": 7850.347
+    },
+    "Material": null,
+    "Name": "CameraIntroEnd",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410754,
+        "Name": "Scripting"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 50064,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4603.044,
+      "Y": 8662.473
+    },
+    "Material": null,
+    "Name": "CameraIntroStart",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": -3,
+        "Name": "Default"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410001,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4376.64551,
+      "Y": 8437.803
+    },
+    "Material": null,
+    "Name": "HeroStart",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410037,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4853.157,
+      "Y": 7997.772
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410041,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4420.92725,
+      "Y": 8253.01
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410042,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4459.63428,
+      "Y": 7882.31836
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410043,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3782.7085,
+      "Y": 8657.229
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410046,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2764.04688,
+      "Y": 7875.79541
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410047,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2699.65234,
+      "Y": 7905.733
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410048,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2636.22949,
+      "Y": 7937.809
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410049,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2700.381,
+      "Y": 7971.725
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410050,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2763.07544,
+      "Y": 7939.649
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410051,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2573.5354,
+      "Y": 7970.61475
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410052,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3127.68213,
+      "Y": 7686.08936
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410053,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3400.722,
+      "Y": 7896.324
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410054,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3494.98682,
+      "Y": 7660.00537
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.6560999,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410055,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3066.88257,
+      "Y": 7715.79639
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410057,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4407.298,
+      "Y": 7904.02832
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410058,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4851.188,
+      "Y": 8133.225
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410059,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4586.83936,
+      "Y": 8777.516
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410060,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4519.86133,
+      "Y": 8782.615
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410061,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4298.56,
+      "Y": 7876.54
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410062,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3606.9314,
+      "Y": 7658.96533
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.7289999,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": -3,
+        "Name": "Default"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410067,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4001.18921,
+      "Y": 7766.242
+    },
+    "Material": null,
+    "Name": "SecretPoint",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 2,
+      "B": 0,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410757,
+        "Name": "SpawnPoints"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410155,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4000.3855,
+      "Y": 7768.399
+    },
+    "Material": null,
+    "Name": "EnemyPoint",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410162,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3185.20337,
+      "Y": 7906.207
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410163,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3721.44727,
+      "Y": 8688.07
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 410164,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4829.56738,
+      "Y": 8071.10938
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 174,
+      "B": 0,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430005,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3865.984,
+      "Y": 7154.76367
+    },
+    "Material": null,
+    "Name": "TorchFlame",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 3.54070854,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430006,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3909.414,
+      "Y": 7528.45947
+    },
+    "Material": null,
+    "Name": "LightEllipse01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 2.09075212,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430007,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4937.21045,
+      "Y": 8017.01
+    },
+    "Material": null,
+    "Name": "AsphodelWallRock02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.121576592,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [
+      430009
+    ],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430008,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3304.268,
+      "Y": 8825.143
+    },
+    "Material": null,
+    "Name": "SmokeRising",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.478296816,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [
+      430010
+    ],
+    "AttachToID": 430008,
+    "CausesOcclusion": false,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410749,
+        "Name": "Art_Foreground"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430009,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3302.13623,
+      "Y": 8825.143
+    },
+    "Material": null,
+    "Name": "LightEllipseRipple",
+    "OffsetZ": -28.8229675,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.387420416,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 1
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 430009,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 174,
+      "B": 0,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430010,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3304.95752,
+      "Y": 8825.143
+    },
+    "Material": null,
+    "Name": "TorchFlame",
+    "OffsetZ": 98.6660156,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.1111114,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 2
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410746,
+        "Name": "FX_Terrain"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430011,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3054.15576,
+      "Y": 8066.678
+    },
+    "Material": null,
+    "Name": "TartarusTerrainBrick02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.3138106,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430012,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2481.58325,
+      "Y": 8120.802
+    },
+    "Material": null,
+    "Name": "AsphodelWallRock02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.121576592,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430013,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2976.72632,
+      "Y": 7721.42
+    },
+    "Material": null,
+    "Name": "AsphodelWallRock03",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.109418936,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430014,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3372.74585,
+      "Y": 7589.13867
+    },
+    "Material": null,
+    "Name": "AsphodelWallRock01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.09847704,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410742,
+        "Name": "Art_Terrain"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430015,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3543.57837,
+      "Y": 7632.28271
+    },
+    "Material": null,
+    "Name": "Prototype_Triangle_02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.4782969,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410742,
+        "Name": "Art_Terrain"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430016,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3176.21436,
+      "Y": 7967.40039
+    },
+    "Material": null,
+    "Name": "Prototype_Tile_01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.9000002,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410742,
+        "Name": "Art_Terrain"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430017,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2526.33667,
+      "Y": 8142.4
+    },
+    "Material": null,
+    "Name": "Prototype_Triangle_01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.4782969,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410742,
+        "Name": "Art_Terrain"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430018,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3122.23315,
+      "Y": 8508.638
+    },
+    "Material": null,
+    "Name": "Prototype_Triangle_01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.254186541,
+    "Selectable": false,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410742,
+        "Name": "Art_Terrain"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430019,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3316.43164,
+      "Y": 8605.378
+    },
+    "Material": null,
+    "Name": "Prototype_Tile_01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.254186541,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410742,
+        "Name": "Art_Terrain"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430020,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3510.0166,
+      "Y": 8702.307
+    },
+    "Material": null,
+    "Name": "Prototype_Tile_01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.254186541,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410742,
+        "Name": "Art_Terrain"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430021,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3702.75342,
+      "Y": 8800.46
+    },
+    "Material": null,
+    "Name": "Prototype_Triangle_03",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.254186541,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410742,
+        "Name": "Art_Terrain"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430022,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4260.275,
+      "Y": 8798.518
+    },
+    "Material": null,
+    "Name": "Prototype_Triangle_03",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.478296965,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410742,
+        "Name": "Art_Terrain"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430023,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4620.648,
+      "Y": 8574.138
+    },
+    "Material": null,
+    "Name": "Prototype_Tile_01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.59049046,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410742,
+        "Name": "Art_Terrain"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430024,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5067.33643,
+      "Y": 8399.125
+    },
+    "Material": null,
+    "Name": "Prototype_Triangle_01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.4782969,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410742,
+        "Name": "Art_Terrain"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430025,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4505.7085,
+      "Y": 7847.14844
+    },
+    "Material": null,
+    "Name": "Prototype_Triangle_02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.254186541,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410742,
+        "Name": "Art_Terrain"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430026,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4699.861,
+      "Y": 7944.786
+    },
+    "Material": null,
+    "Name": "Prototype_Tile_01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.254186541,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410742,
+        "Name": "Art_Terrain"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430027,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4896.395,
+      "Y": 8040.32764
+    },
+    "Material": null,
+    "Name": "Prototype_Triangle_01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.254186541,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410742,
+        "Name": "Art_Terrain"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430028,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3897.90283,
+      "Y": 8216.352
+    },
+    "Material": null,
+    "Name": "Prototype_Tile_01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.52415979,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [
+      430032
+    ],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430029,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4835.36865,
+      "Y": 7904.221
+    },
+    "Material": null,
+    "Name": "AsphodelWallRock03",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.109418936,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430030,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2638.223,
+      "Y": 7892.402
+    },
+    "Material": null,
+    "Name": "AsphodelWallRock03",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.109418936,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 430029,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430032,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4508.90234,
+      "Y": 7904.221
+    },
+    "Material": null,
+    "Name": "AsphodelWallRock01",
+    "OffsetZ": 117.028435,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.09847704,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 1
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 174,
+      "B": 0,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430033,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5398.342,
+      "Y": 8076.479
+    },
+    "Material": null,
+    "Name": "TorchFlame",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.1111114,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430000,
+        "Name": "River_Reflections_01"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430034,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5237.336,
+      "Y": 8113.69336
+    },
+    "Material": null,
+    "Name": "RiverWater",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.69350934,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": -3,
+        "Name": "Default"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430035,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5153.943,
+      "Y": 8333.353
+    },
+    "Material": null,
+    "Name": "AsphodelRock03",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.121576607,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430036,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4519.25244,
+      "Y": 7849.611
+    },
+    "Material": null,
+    "Name": "AsphodelRock02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.228767827,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430037,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3425.415,
+      "Y": 7993.5166
+    },
+    "Material": null,
+    "Name": "AsphodelRock01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.121576592,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430038,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3476.99756,
+      "Y": 8708.27
+    },
+    "Material": null,
+    "Name": "AsphodelRock02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.313810527,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430039,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3539.48779,
+      "Y": 8717.414
+    },
+    "Material": null,
+    "Name": "AsphodelRock02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.2541865,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430040,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4861.719,
+      "Y": 8451.985
+    },
+    "Material": null,
+    "Name": "AsphodelRock02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.205891073,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430041,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4910.492,
+      "Y": 8416.93
+    },
+    "Material": null,
+    "Name": "AsphodelRock02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.4304672,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430042,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4899.82373,
+      "Y": 8477.896
+    },
+    "Material": null,
+    "Name": "AsphodelRock02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.282429457,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430000,
+        "Name": "River_Reflections_01"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430052,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5432.07,
+      "Y": 8501.372
+    },
+    "Material": null,
+    "Name": "RiverWater",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.69350934,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430000,
+        "Name": "River_Reflections_01"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430053,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5687.60547,
+      "Y": 8405.868
+    },
+    "Material": null,
+    "Name": "RiverWater",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.69350934,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430054,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5418.51855,
+      "Y": 8199.376
+    },
+    "Material": null,
+    "Name": "LightEllipse01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.810000062,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [
+      430058
+    ],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430057,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4272.466,
+      "Y": 7699.00049
+    },
+    "Material": null,
+    "Name": "SmokeRising",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.478296816,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [
+      430059
+    ],
+    "AttachToID": 430057,
+    "CausesOcclusion": false,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410749,
+        "Name": "Art_Foreground"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430058,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4270.334,
+      "Y": 7699.00049
+    },
+    "Material": null,
+    "Name": "LightEllipseRipple",
+    "OffsetZ": -28.8229675,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.387420416,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 1
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 430058,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 174,
+      "B": 0,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430059,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4273.15527,
+      "Y": 7699.00049
+    },
+    "Material": null,
+    "Name": "TorchFlame",
+    "OffsetZ": 98.6660156,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.1111114,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 2
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430000,
+        "Name": "River_Reflections_01"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430060,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2479.84375,
+      "Y": 8483.032
+    },
+    "Material": null,
+    "Name": "RiverWater",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.69350934,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430000,
+        "Name": "River_Reflections_01"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430061,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3176.759,
+      "Y": 8960.549
+    },
+    "Material": null,
+    "Name": "RiverWater",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.69350934,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430000,
+        "Name": "River_Reflections_01"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430062,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2758.61,
+      "Y": 8702.432
+    },
+    "Material": null,
+    "Name": "RiverWater",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.69350934,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430000,
+        "Name": "River_Reflections_01"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430063,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4237.619,
+      "Y": 7577.0415
+    },
+    "Material": null,
+    "Name": "RiverWater",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.69350934,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430000,
+        "Name": "River_Reflections_01"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430064,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3563.93433,
+      "Y": 7447.984
+    },
+    "Material": null,
+    "Name": "RiverWater",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.69350934,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430065,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2433.53271,
+      "Y": 8382.577
+    },
+    "Material": null,
+    "Name": "LightEllipse01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.11111128,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 174,
+      "B": 0,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430066,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2410.45215,
+      "Y": 8183.97949
+    },
+    "Material": null,
+    "Name": "TorchFlame",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.88167727,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 174,
+      "B": 0,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430067,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2763.64648,
+      "Y": 8655.909
+    },
+    "Material": null,
+    "Name": "TorchFlame",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 2.32305861,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430068,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2792.141,
+      "Y": 8901.091
+    },
+    "Material": null,
+    "Name": "LightEllipse01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.37174237,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 174,
+      "B": 0,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430069,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2877.344,
+      "Y": 8867.626
+    },
+    "Material": null,
+    "Name": "TorchFlame",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.23456836,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430070,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2830.385,
+      "Y": 7825.163
+    },
+    "Material": null,
+    "Name": "AsphodelRock02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.282429457,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430071,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3026.83179,
+      "Y": 7715.085
+    },
+    "Material": null,
+    "Name": "AsphodelRock02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.282429457,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430072,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3062.395,
+      "Y": 7754.036
+    },
+    "Material": null,
+    "Name": "AsphodelRock02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.18530196,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430073,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4926.17,
+      "Y": 8152.084
+    },
+    "Material": null,
+    "Name": "AsphodelRock02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.4304672,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430074,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3062.845,
+      "Y": 8321.904
+    },
+    "Material": null,
+    "Name": "AsphodelRock02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.282429457,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430075,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4503.80762,
+      "Y": 8236.957
+    },
+    "Material": null,
+    "Name": "AsphodelRock01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.121576592,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410746,
+        "Name": "FX_Terrain"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430077,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3609.94,
+      "Y": 7788.453
+    },
+    "Material": null,
+    "Name": "TartarusTerrainBrick02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.3138106,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410746,
+        "Name": "FX_Terrain"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430078,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3987.49683,
+      "Y": 7987.81445
+    },
+    "Material": null,
+    "Name": "TartarusTerrainBrick02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.3138106,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410746,
+        "Name": "FX_Terrain"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430079,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3433.78247,
+      "Y": 8260.019
+    },
+    "Material": null,
+    "Name": "TartarusTerrainBrick02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.3138106,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410746,
+        "Name": "FX_Terrain"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430080,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3720.48755,
+      "Y": 8597.1
+    },
+    "Material": null,
+    "Name": "TartarusTerrainBrick02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.3138106,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410746,
+        "Name": "FX_Terrain"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430081,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4266.863,
+      "Y": 8318.875
+    },
+    "Material": null,
+    "Name": "TartarusTerrainBrick02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.3138106,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410746,
+        "Name": "FX_Terrain"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430082,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4722.00732,
+      "Y": 8096.103
+    },
+    "Material": null,
+    "Name": "TartarusTerrainBrick02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.3138106,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410746,
+        "Name": "FX_Terrain"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430083,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4306.158,
+      "Y": 8752.807
+    },
+    "Material": null,
+    "Name": "TartarusTerrainBrick02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.3138106,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": false,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410746,
+        "Name": "FX_Terrain"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430084,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4761.30273,
+      "Y": 8530.035
+    },
+    "Material": null,
+    "Name": "TartarusTerrainBrick02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.3138106,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430085,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3211.62646,
+      "Y": 8568.16
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      },
+      {
+        "Id": 410752,
+        "Name": "Breakables"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 430089,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3194.92065,
+      "Y": 8619.184
+    },
+    "Material": null,
+    "Name": "Breakable",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 1.0,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430014,
+        "Name": "Terrain_02"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480881,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2742.40723,
+      "Y": 8415.65
+    },
+    "Material": null,
+    "Name": "LavaTile",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 6.317493,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430014,
+        "Name": "Terrain_02"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480882,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2777.51367,
+      "Y": 8765.28
+    },
+    "Material": null,
+    "Name": "LavaTileTriangle01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 10.76461,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430014,
+        "Name": "Terrain_02"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480883,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4189.348,
+      "Y": 9225.155
+    },
+    "Material": null,
+    "Name": "LavaTileTriangle02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 26.59836,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430014,
+        "Name": "Terrain_02"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480885,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5449.98633,
+      "Y": 9125.315
+    },
+    "Material": null,
+    "Name": "LavaTile",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 23.3035259,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430014,
+        "Name": "Terrain_02"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480886,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5483.163,
+      "Y": 8515.4
+    },
+    "Material": null,
+    "Name": "LavaTileTriangle01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 13.1766281,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430014,
+        "Name": "Terrain_02"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480887,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3037.17017,
+      "Y": 9035.049
+    },
+    "Material": null,
+    "Name": "LavaTile",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 14.8246012,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430014,
+        "Name": "Terrain_02"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480888,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2043.74963,
+      "Y": 8089.85547
+    },
+    "Material": null,
+    "Name": "LavaTileTriangle01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 15.56595,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430014,
+        "Name": "Terrain_02"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480889,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 1475.86548,
+      "Y": 8694.859
+    },
+    "Material": null,
+    "Name": "LavaTile",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 23.3035259,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430014,
+        "Name": "Terrain_02"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480890,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2162.27563,
+      "Y": 7356.075
+    },
+    "Material": null,
+    "Name": "LavaTile",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 23.3035259,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430014,
+        "Name": "Terrain_02"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480891,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5697.21143,
+      "Y": 7554.624
+    },
+    "Material": null,
+    "Name": "LavaTile",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 23.3035259,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430014,
+        "Name": "Terrain_02"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480892,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 6449.50342,
+      "Y": 8171.541
+    },
+    "Material": null,
+    "Name": "LavaTile",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 23.3035259,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430014,
+        "Name": "Terrain_02"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480893,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5389.87,
+      "Y": 7751.248
+    },
+    "Material": null,
+    "Name": "LavaTileTriangle01",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 13.1766281,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": true,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430014,
+        "Name": "Terrain_02"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480894,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3733.3418,
+      "Y": 7212.23828
+    },
+    "Material": null,
+    "Name": "LavaTileTriangle02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 26.59836,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430014,
+        "Name": "Terrain_02"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480895,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4326.19238,
+      "Y": 7306.437
+    },
+    "Material": null,
+    "Name": "LavaTile",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 16.9014778,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": true,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430014,
+        "Name": "Terrain_02"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480896,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4633.02441,
+      "Y": 7774.46533
+    },
+    "Material": null,
+    "Name": "LavaTileTriangle02",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 4.90503,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430014,
+        "Name": "Terrain_02"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480897,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 8576.257,
+      "Y": 8672.089
+    },
+    "Material": null,
+    "Name": "LavaTile",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 49.55421,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430014,
+        "Name": "Terrain_02"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480898,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5169.493,
+      "Y": 10762.7266
+    },
+    "Material": null,
+    "Name": "LavaTile",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 49.55421,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430014,
+        "Name": "Terrain_02"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480899,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 1587.68042,
+      "Y": 9963.994
+    },
+    "Material": null,
+    "Name": "LavaTile",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 49.55421,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430014,
+        "Name": "Terrain_02"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480900,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": -828.7947,
+      "Y": 8185.567
+    },
+    "Material": null,
+    "Name": "LavaTile",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 49.55421,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430014,
+        "Name": "Terrain_02"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480901,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2946.461,
+      "Y": 5839.292
+    },
+    "Material": null,
+    "Name": "LavaTile",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 49.55421,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Unit",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 430014,
+        "Name": "Terrain_02"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480902,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5866.82471,
+      "Y": 6425.861
+    },
+    "Material": null,
+    "Name": "LavaTile",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 49.55421,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480903,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3396.28467,
+      "Y": 7556.252
+    },
+    "Material": null,
+    "Name": "AsphodelWallRock03",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.109418936,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480905,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 3082.96,
+      "Y": 7435.477
+    },
+    "Material": null,
+    "Name": "AsphodelWallRock03",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.108932629,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": true,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480906,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2768.53638,
+      "Y": 7312.26563
+    },
+    "Material": null,
+    "Name": "AsphodelWallRock03",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.108932629,
+    "Selectable": true,
+    "SkewAngle": 180.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480907,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 2342.90625,
+      "Y": 8389.899
+    },
+    "Material": null,
+    "Name": "AsphodelWallRock03",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.108932629,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480908,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 1994.19177,
+      "Y": 8551.929
+    },
+    "Material": null,
+    "Name": "AsphodelWallRock03",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.108932629,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480909,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 1626.63989,
+      "Y": 8730.352
+    },
+    "Material": null,
+    "Name": "AsphodelWallRock03",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.108932629,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480910,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4507.938,
+      "Y": 7774.909
+    },
+    "Material": null,
+    "Name": "AsphodelWallRock03",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.108932629,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480911,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 4831.99561,
+      "Y": 7655.14844
+    },
+    "Material": null,
+    "Name": "AsphodelWallRock03",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.108932629,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480912,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5163.099,
+      "Y": 7507.209
+    },
+    "Material": null,
+    "Name": "AsphodelWallRock03",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.108932629,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480913,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5469.545,
+      "Y": 7366.31445
+    },
+    "Material": null,
+    "Name": "AsphodelWallRock03",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.108932629,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480914,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5117.30762,
+      "Y": 8109.533
+    },
+    "Material": null,
+    "Name": "AsphodelWallRock03",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.108932629,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480915,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5455.45557,
+      "Y": 7954.55
+    },
+    "Material": null,
+    "Name": "AsphodelWallRock03",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.108932629,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  },
+  {
+    "ActivateAtRange": false,
+    "ActivationRange": 600.0,
+    "Active": true,
+    "AllowMovementReaction": false,
+    "Angle": 0.0,
+    "AttachedIDs": [],
+    "AttachToID": 0,
+    "CausesOcclusion": false,
+    "Collision": true,
+    "Color": {
+      "R": 255,
+      "G": 255,
+      "B": 255,
+      "A": 255
+    },
+    "DataType": "Obstacle",
+    "FlipHorizontal": false,
+    "FlipVertical": false,
+    "Frozen": false,
+    "GroupNames": [
+      {
+        "Id": 410748,
+        "Name": "Standing"
+      }
+    ],
+    "HealthFraction": 1.0,
+    "Id": 480916,
+    "IgnoreGridManager": false,
+    "Invert": false,
+    "Invulnerable": false,
+    "LightColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 0
+    },
+    "LightIntensity": 0.0,
+    "LightRadius": 0.0,
+    "LightZ": 0.0,
+    "Location": {
+      "X": 5800.64746,
+      "Y": 7796.043
+    },
+    "Material": null,
+    "Name": "AsphodelWallRock03",
+    "OffsetZ": 0.0,
+    "ParallaxAmount": 1.0,
+    "Scale": 0.108932629,
+    "Selectable": true,
+    "SkewAngle": 0.0,
+    "SkewScale": 1.0,
+    "SortIndex": 0
+  }
+]

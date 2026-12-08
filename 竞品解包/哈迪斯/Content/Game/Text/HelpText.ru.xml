@@ -1,0 +1,348 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<HelpText lang="ru">
+	<!-- Game Cleared / Runs Cleared -->
+	<Text Id="RunCleared_Message01" DisplayName="Продолжение \n следует!" Description="{#AlertHeaderFormat}Поздравляем! {#PreviousFormat} Вы победили множество врагов и взобрались на самые высокие уровни Подземья... среди тех, которые доступны в настоящий момент. \n \n Приключения принца Загрея возобновятся, когда мы продолжим расширять игру в рамках раннего доступа. Благодарим за знакомство с игрой и надеемся, что вам понравится {#AlertHeaderFormat}Hades{#PreviousFormat}! \n \n {#AlertBoldFormat}Общее количество завершенных забегов: {$TimesCleared}"/>
+
+	<!-- Shell Screens -->
+	<!-- Main Menu / Start Screen -->
+	<Text Id="MainMenuScreen_BootAnnouncement" DisplayName="Ранний доступ" Description="{#AlertItalicFormat}Декабрь 2018 г. —- Обновление в честь запуска игры! \n \n Добро пожаловать в {#AlertHeaderFormat}Hades{#PreviousFormat}! Эта игра находится в {#AlertHighlightFormat}Раннем доступе{#PreviousFormat}, поэтому мы продолжаем активно работать над ней в соответствии с нашими планами и вашими отзывами. Мы будем добавлять новые функции, персонажей, оружие, врагов, силы, локации и многое другое, а также развивать сюжет и дорабатывать все составляющие игры. Мы будем добавлять новые функции, события, персонажей, оружие, силы, локации и многое другое, а также дорабатывать все составляющие игры. \n \n {#AlertHighlightFormat}Примечание. {#PreviousFormat}В настоящее время внутриигровой контент доступен только на английском языке. Мы постараемся локализовать как можно большую часть игры. \n \n Просмотрите последнее {#AlertHighlightFormat}описание исправлений{#PreviousFormat} в главном меню, чтобы узнать обо всех последних изменениях. Мы хотим узнать ваше мнение и пожелать удачи на вашем пути из Ада! \n \n \Column 430 {#AlertBoldFormat}~Supergiant Games"/>
+
+	<Text Id="MainMenuScreen_Announcement" DisplayName="Описание исправлений" Description="{#AlertHeaderFormat}Early Access Patch 002 - December 8, 2018 \n This patch contains fixes and balance changes based on initial reports and observations since launch. The Shield of Chaos had a little too much bite, and we'd like to see Cast attacks used more often. \n \n {#AlertItalicFormat}Gameplay &amp; Balance{#PreviousFormat} \n + {#AlertHighlightFormat}Shield of Chaos{#PreviousFormat}: reduced base damage slightly; removed Deflect as an innate property (Athena's Boons still can give it Deflect) \n + {#AlertHighlightFormat}Pulverizing Blow (Daedalus - Shield){#PreviousFormat}: reduced damage \n + {#AlertHighlightFormat}Peerless Parry (Daedalus - Shield){#PreviousFormat}: removed entirely; replaced with... \n + {#AlertHighlightFormat}Assault Flight (Daedalus - Shield){#PreviousFormat}: NEW upgrade added \n + {#AlertHighlightFormat}Phalanx Shot (Athena){#PreviousFormat}: increased base damage \n + {#AlertHighlightFormat}Storm Shot (Poseidon){#PreviousFormat}: increased damage radius and base damage \n + {#AlertHighlightFormat}Bolt Shot (Zeus){#PreviousFormat}: increased chain radius and base damage \n + {#AlertHighlightFormat}True Shot (Artemis){#PreviousFormat}: increased base damage \n + Reduced healing in the Asphodel guardian battle \n\n {#AlertItalicFormat}Presentation &amp; UI{#PreviousFormat} \n + Death Defiance presentation includes healing numbers \n + Improved death VFX for Bloodless \n + Added God Boon VFX to some Special attacks \n + Updated 'Codex Updated' indicator \n + Minor graphical improvements to some Tartarus chambers \n + Various cosmetic fixes \n\n {#AlertItalicFormat}Bug Fixes{#PreviousFormat} \n + Fix to a progression blocker when entering Blood Gates \n + Fix for a rare crash on start-up based on Windows language setting \n + Fixes for several rare gameplay crashes \n + Fix to an issue where in-game menus could become unresponsive \n + Fix to a rare visual issue with falling rubble from pillars \n + Removed vestigial click-to-move controls affecting some players \n + Reduced the max scale of damage VFX (it could get silly...) \n + Fix to an issue where gamepad controls appeared using mouse \n + Minor UI fixes in some languages \n + Minor text fixes \n\n {#AlertItalicFormat}Quote of the Patch{#PreviousFormat} \n 'But by this earth, and by the sky above, \n and by the waters of the Styx below, \n which is the strongest oath for blessed gods, \n I swear I will not plot more pain for you.' \n ~ The Odyssey (Homer; E. Wilson translation) \n\n\n {#AlertHeaderFormat}Early Access Patch 001 - December 7, 2018 \n Our first patch focuses on major issues reported by our players. \n\n {#AlertItalicFormat}Bug Fixes{#PreviousFormat} \n + Fixes for startup crashes for some users \n + Fixes for several rare crashes during gameplay \n + Fix for Mirror of Night tooltips sometimes not appearing \n + Fix for possible client lock-up in the Controls menu \n + Fix for Alt+F4 not working in some contexts \n + Various text fixes for non-English languages \n + Various cosmetic fixes \n\n {#AlertItalicFormat}Quote of the Patch{#PreviousFormat} \n 'And there, all in their order, are the sources and ends of gloomy earth and misty Tartarus and the unfruitful sea and starry heaven, loathsome and dank, which even the gods abhor.' \n ~ Theogony (Hesiod; E. Evelyn-White translation) \n\n\n {#AlertHeaderFormat}Hades: Билд на момент запуска в ранний доступ (6 декабря, 2018 г.)\n\n Мы сделали это! Мы будем активно поддерживать и улучшать {#AlertHeaderFormat}Hades{#PreviousFormat} на протяжении всего этапа {#AlertHighlightFormat}раннего доступа{#PreviousFormat}. Нажмите здесь, чтобы просмотреть наши последние изменения. \n \n {#AlertHighlightFormat}Примечание. {#PreviousFormat}На начальном этапе описания обновлений будут доступны только на английском языке. \n \n Ожидается, что крупные обновления будут выходить каждые несколько недель, а более мелкие — немного чаще, особенно после запуска. Спасибо, что вступили в ряды первых игроков, которые отправятся в глубины Подземья! \n \n \Column 430 {#AlertBoldFormat}~Supergiant Games"/>
+
+	<!-- Main Menu - Additional Content -->
+	<Text Id="LastUpdate" DisplayName="Последнее обновление: 8 декабря 2018 г."/>
+
+	<Text Id="DevBuildWatermark" DisplayName="v0."/>
+	<Text Id="NextUpdateCountdown" DisplayName="Следующее крупное обновление \n Выйдет через: {#NextUpdateCountFormat}"/>
+	<Text Id="NextUpdateCountdownPassed" DisplayName="Следующее крупное обновление \n СКОРО!"/>
+	<Text Id="NextUpdateCountdownSingular" DisplayName=" {#NextUpdateCountFormat}день{#NextUpdateBaseFormat}!"/>
+	<Text Id="NextUpdateCountdownPlural" DisplayName=" {#NextUpdateCountFormat}дн.{#NextUpdateBaseFormat}!"/>
+
+	<!-- Main Menu - Main Selections -->
+	<Text Id="MainMenuScreen_PlayGame" DisplayName="Играть"/>
+	<Text Id="MainMenuScreen_Settings" DisplayName="Параметры"/>
+	<Text Id="MainMenuScreen_Controls" DisplayName="Управление"/>
+	<Text Id="MainMenuScreen_Quit" DisplayName="Выход"/>
+
+	<!-- Main Menu - External Links -->
+	<Text Id="MainMenuScreen_Feedback" DisplayName="Отзыв"/>
+	<Text Id="MainMenuScreen_Discuss" DisplayName="Обсудить"/>
+	<Text Id="MainMenuScreen_Website" DisplayName="Веб-сайт"/>
+	<Text Id="MainMenuScreen_Soundtrack" DisplayName="Саундтрек"/>
+	<Text Id="MainMenuScreen_Store" DisplayName="Магазин"/>
+	<Text Id="MainMenuScreen_Store_Alt" DisplayName="Сувениры"/>
+	<Text Id="MainMenuScreen_MailingList" DisplayName="Список рассылки"/>
+	<Text Id="MainMenuScreen_MailingList_Alt" DisplayName="Новостная рассылка"/>
+	<Text Id="MainMenuScreen_Discord" DisplayName="Discord"/>
+	<Text Id="MainMenuScreen_Twitter" DisplayName="Twitter"/>
+
+	<!-- Profile Screen -->
+	<Text Id="ProfileScreen_ContinueGame" DisplayName="Продолжить"/>
+	<Text Id="ProfileScreen_StartNewGame" DisplayName="Новая игра"/>
+	<Text Id="ProfileScreen_ResetGame" DisplayName="Новая игра" Description="Начать с начала?  Прогресс игры в этом слоте сохранения будет потерян."/>
+	<Text Id="ProfileScreen_SaveSlotsHeader" DisplayName="Слоты сохранения"/>
+	<Text Id="ProfileScreen_InProgressSave_LastPlayed" DisplayName="последняя игра: \Column 220 {#NameHighlightFormat}"/>
+	<Text Id="ProfileScreen_InProgressSave_Location" DisplayName="место: \Column 220 {#NameHighlightFormat}"/>
+	<Text Id="ProfileScreen_InProgressSave_CompletedRuns" DisplayName="попытки побега: \Column 220 {#NameHighlightFormat}"/>
+	<Text Id="ProfileScreen_InProgressSave_TotalDarkness" DisplayName="кромешная тьма: \Column 220 {#NameHighlightFormat}"/>
+	<Text Id="ProfileScreen_EmptySave" DisplayName="(Пустой слот)"/>
+	<Text Id="ProfileScreen_Hint" DisplayName="Примечание. Прогресс автоматически сохраняется, когда вы видите @GUI\\Icons\\Hades_Symbol_01"/>
+
+	<!-- SettingsMenuScreen -->
+
+	<Text Id="SettingsMenuScreen_Settings" DisplayName="Настройки"/>
+	<Text Id="SettingsMenuScreen_DisplaySettings" DisplayName="Дисплей"/>
+	<Text Id="SettingsMenuScreen_KeyMapping" DisplayName="Управление"/>
+	<Text Id="SettingsMenuScreen_AboutUs" DisplayName="Создатели"/>
+
+	<!-- CreditsScreen / AboutScreen -->
+	<Text Id="AboutScreen_Title" DisplayName="Создатели"/>
+
+	<Text Id="AboutScreen_Credits" DisplayName="{#CreditH1}Supergiant Games \n\n\n{#CreditName} Amir Rao \Column 400 {#CreditName} Gavin Simon \n {#CreditTitle} Проектирование \Column 400 {#CreditTitle} Проектирование и производство \n\n {#CreditName} Greg Kasavin \Column 400 {#CreditName} Andrew Wang \n {#CreditTitle} Дизайн и сюжет \Column 400 {#CreditTitle} Разработка \n\n {#CreditName} Darren Korb \Column 400 {#CreditName} Jen Zee \n {#CreditTitle} Музыка и звук \Column 400 {#CreditTitle} Графика \n\n {#CreditName} Logan Cunningham \Column 400 {#CreditName} Michael Ailshie \n {#CreditTitle} Звуковая дорожка \Column 400 {#CreditTitle} Звукозапись \n\n {#CreditName} Camilo Vanegas \Column 400 {#CreditName} Josh Barnett \n {#CreditTitle} 3D-моделирование и анимация \Column 400 {#CreditTitle} Интерфейс и визуальные эффекты \n\n {#CreditName} Morgan Wren \Column 400 {#CreditName} John-Paul Gabler \n {#CreditTitle} Контроль качества и внешнее производство \Column 400 {#CreditTitle} Студия \n\n {#CreditName} Dexter Friedman \Column 400 {#CreditName} Eduardo Gorinstein \n {#CreditTitle} Кроссплатформенная разработка- \Column 400 {#CreditTitle} Проектирование \n\n {#CreditName} Alice Lai \Column 400 {#CreditName} Joanne Tran \n {#CreditTitle} Проектирование и производство \Column 400 {#CreditTitle} Графика локаций \n\n {#CreditName} Caitlin Sales \Column 400 {#CreditName}Paige Carter \n {#CreditTitle} Магазин и поддержка \Column 400 {#CreditTitle}3D-моделирование \n\n\n {#CreditH2}Дополнительная благодарность \n\n\n {#CreditTitle}Дополнительная графика \n {#CreditName} Andre Mina \n\n{#CreditTitle}Дополнительная анимация \n {#CreditName} Hans Kristian Andersen \n\n {#CreditTitle}Дополнительная обработка звука \n {#CreditName} Brad Hagmann \n\n {#CreditTitle}Дополнительный контроль качества (Plastic Fern Studios) \n {#CreditName} Jay Fernandes \n {#CreditName}Margot Michaud \n {#CreditName}Mason Zedaker \n\n\n {#CreditH2}Актеры озвучивания \n\n\n {#CreditTitle}Повелитель Аид, Посейдон, Ахиллес, Харон и Рассказчик \n {#CreditName}Logan Cunningham \n\n {#CreditTitle} Загрей, Скелли и дополнительные голоса \n {#CreditName}Darren Korb \n\n {#CreditTitle} Афина \n {#CreditName}Marianne Miller \n\n {#CreditTitle} Зевс \n {#CreditName}Peter Canavese \n\n {#CreditTitle} Арес \n {#CreditName}Cyrus Nemati \n\n {#CreditTitle} Артемида и Никта \n {#CreditName}Jamie Landrum \n\n {#CreditTitle} Афродита и Дуза \n {#CreditName}Courtney Vineys \n\n {#CreditTitle} Мегера \n {#CreditName}Avalon Penrose \n\n {#CreditTitle} Сизиф \n {#CreditName}Andrew Marks \n\n {#CreditTitle} Персефона \n {#CreditName}Kelly Moore \n\n {#CreditTitle} Гипнос и дополнительные голоса \n {#CreditName}Greg Kasavin \n\n {#CreditTitle}Цербер \n {#CreditName}Solo \n\n\n {#CreditH2}Особая благодарность \n\n\n {#CreditName}Steve Allison \n {#CreditName}Ashley Barrett \n {#CreditName}Danny Block \n {#CreditName}Greg Boyd \n {#CreditName}Stacey Dell \n {#CreditName}Sergey Galyonkin \n {#CreditName}Kassidy Gerber \n {#CreditName}Steve Goldstein \n {#CreditName}Mark Griffin \n {#CreditName}Tal Grinblat \n {#CreditName}Mac Ishanov \n {#CreditName}Geoff Keighley \n {#CreditName}Joe Kreiner \n {#CreditName}Marshall McNiven \n {#CreditName}Zak Phelps \n {#CreditName}James Unglesbee \n {#CreditName}Ann Wicks \n\n\n {#CreditH2}Самая главная благодарность \n\n\n {#CreditName}ВАМ и тем, кто поддержал нас на этапе раннего доступа! \n\n\n {#CreditH2}Финальные комментарии \n\n\n FMOD Studio, © Firelight Technologies, 1994-2014\n\n Основано на Mono, высокопроизводительном исполнительном механизме от Xamarin. \n © 2011-2017, Xamarin Inc., © 2001-2010, Novell Inc. \n\n Hades © Supergiant Games 2018. \n Весь код, графические материалы, музыка, озвучивание, игровой дизайн охраняются авторским правом Supergiant Games. \n\n\n\n Все сотрудники Supergiant хотят поблагодарить вас за знакомство с нашей игрой и за поддержку!"/>
+
+	<!-- Pause Screen -->
+	<Text Id="PauseScreen_Title" DisplayName="Пауза"/>
+	<Text Id="PauseScreen_Resume" DisplayName="Продолжить"/>
+	<Text Id="PauseScreen_LoadCheckpoint" DisplayName="Загрузить контрольную точку" Description="Вернуться к последней сохраненной контрольной точке?"/>
+	<Text Id="PauseScreen_Settings" DisplayName="Настройки"/>
+	<Text Id="PauseScreen_DisplaySettings" DisplayName="Дисплей"/>
+	<Text Id="PauseScreen_Controls" DisplayName="Управление"/>
+	<Text Id="PauseScreen_Exit" DisplayName="Выход"/>
+	<Text Id="PauseScreen_Exit_Alt" DisplayName="Выйти в главное меню"/>
+	<Text Id="PauseScreen_Abandon" DisplayName="Сдаться"/>
+	<Text Id="PauseScreen_ExitConfirm_ValidCheckpoint_Recent" DisplayName="Выйти в главное меню" Description="Вернуться в главное меню? \n \n Прогресс сохранен менее минуты назад."/>
+	<Text Id="PauseScreen_ExitConfirm_ValidCheckpoint" DisplayName="Выйти в главное меню" Description="Вернуться в главное меню? \n \n Прогресс сохранен "/>
+	<Text Id="PauseScreen_ExitConfirm_LastSaveSingular" DisplayName=" минуту назад." />
+	<Text Id="PauseScreen_ExitConfirm_LastSavePlural" DisplayName=" мин назад." />
+	<Text Id="PauseScreen_ExitConfirm_InvalidCheckpoint" DisplayName="Сдаться и вернуться в главное меню" Description="Бросить эту попытку побега и вернуться в главное меню? \n \n {#ExitConfirmWarningFormat}ОСТОРОЖНО! {#PreviousFormat}{#ExitConfirmItalicFormat}Ваш прогресс после выхода из Дома будет потерян! {#PreviousFormat} Вы сможете выйти из игры без потерь после того, как зачистите все комнаты."/>
+	<Text Id="PauseScreen_ExitConfirm_InvalidCheckpointFirstRun" DisplayName="Сдаться и вернуться в главное меню" Description="Бросить эту попытку побега и вернуться в главное меню? \n \n {#ExitConfirmWarningFormat}ОСТОРОЖНО! {#PreviousFormat}{#ExitConfirmItalicFormat}Текущий прогресс будет потерян! {#PreviousFormat} Вы сможете выйти из игры без потерь после того, как зачистите все комнаты."/>
+
+	<!-- Key Mappings Screen / Controls Screen -->
+	<Text Id="KeyMappingScreen_Title" DisplayName="Управление"/>
+
+	<Text Id="ControlScheme_Mouse" DisplayName="Настройки мыши"/>
+	<Text Id="ControlScheme_WASD" DisplayName="Настройки клавиатуры"/>
+	<Text Id="ControlScheme_GamePad" DisplayName="Настройки контроллера"/>
+
+	<Text Id="KeyMappingScreen_MouseMoveDefaults" DisplayName="Настройки мыши по умолчанию"/>
+	<Text Id="KeyMappingScreen_KeyboardMoveDefaults" DisplayName="Настройки WASD по умолчанию"/>
+	<Text Id="KeyMappingScreen_GamePadDefaults" DisplayName="По умолчанию"/>
+
+	<Text Id="KeyMappingScreen_UnmappedControl" DisplayName="Элементы управления без назначения" Description="В настоящее время для одного или нескольких элементов управления не назначены кнопки. Продолжить?"/>
+
+	<Text Id="MoveUp" DisplayName="Идти вверх"/>
+	<Text Id="MoveDown" DisplayName="Идти вниз"/>
+	<Text Id="MoveLeft" DisplayName="Идти влево"/>
+	<Text Id="MoveRight" DisplayName="Идти вправо"/>
+
+	<Text Id="Attack2" DisplayName="Атаковать"/>
+	<Text Id="Attack1" DisplayName="Бросок"/>
+	<Text Id="Attack3" DisplayName="Особый"/>
+	<Text Id="Rush" DisplayName="Рывок"/>
+	<Text Id="Use" DisplayName="Взаимодействовать"/>
+	<Text Id="Codex" DisplayName="Открыть кодекс"/>
+	<Text Id="AdvancedTooltip" DisplayName="Информация о благодеяниях"/>
+	<Text Id="Emote" DisplayName="Фраза"/>
+
+	<Text Id="Menu_PressAnyKey" DisplayName="Нажмите любую клавишу"/>
+	<Text Id="Menu_PressAnyButton" DisplayName="Нажмите любую кнопку"/>
+
+	<!-- Misc. Settings Screen -->
+	<Text Id="SettingsScreen_Options" DisplayName="Настройки"/>
+	<Text Id="MiscSettingsScreen_Brightness" DisplayName="Яркость"/>
+	<Text Id="MiscSettingsScreen_MusicVolume" DisplayName="Громкость музыки"/>
+	<Text Id="MiscSettingsScreen_SfxVolume" DisplayName="Громкость эффектов"/>
+	<Text Id="MiscSettingsScreen_DialogueVolume" DisplayName="Громкость голоса"/>
+
+	<Text Id="MiscSettingsScreen_SubtitlesLabel" DisplayName="Субтитры" Description="Показывать субтитры в диалогах."/>
+	<Text Id="MiscSettingsScreen_VibrationLabel" DisplayName="Вибрация" Description="Включить вибрацию контроллера (для совместимых контроллеров)."/>
+	<Text Id="MiscSettingsScreen_BlinkKeyboardAimLabel" DisplayName="Направленный рывок" Description="Рывок совершается по направлению к курсору (при управлении с помощью мыши и клавиатуры)."/>
+	<Text Id="MiscSettingsScreen_DamageNumbersLabel" DisplayName="Цифры урона" Description="Испытайте острые ощущения и подробнее изучите свои силы, узнав их величину в цифрах."/>
+	<Text Id="MiscSettingsScreen_AnalyticsLabel" DisplayName="Передача данных" Description="Игровые данные, не содержащие личную информацию, отправляются Supergiant для работы над игрой."/>
+	<Text Id="MiscSettingsScreen_TwtichLabel" DisplayName="Режим трансляции" Description="Возможность вести трансляцию в прямом эфире (требуется привязать учетную запись Twitch)."/>
+	<Text Id="MiscSettingsScreen_RestoreDefaults" DisplayName="Сбросить"/>
+
+	<!-- Display Screen / ResolutionScreen -->
+	<Text Id="ResolutionScreen_Fullscreen" DisplayName="Полный экран" Description="Переключение полноэкранного режима и режима окна (может улучшить совместимость)."/>
+	<Text Id="ResolutionScreen_NoBorder" DisplayName="Без границ" Description="Отключение границы в режиме окна."/>
+
+	<!-- Exit Confirmation -->
+	<Text Id="Shell_Confirm" DisplayName="Подтвердить"/>
+	<Text Id="Shell_Back" DisplayName="Назад"/>
+
+	<Text Id="On" DisplayName="Вкл."/>
+	<Text Id="Off" DisplayName="Выкл."/>
+	<Text Id="Restore Defaults" DisplayName="Восстановить настройки по умолчанию"/>
+
+	<Text Id="ExitConfirm_Confirm" DisplayName="ОК"/>
+	<Text Id="ExitConfim_Cancel" DisplayName="Отменить"/>
+
+	<!-- Save/Load & EasyStorage Messages -->
+
+	<Text Id="forceCanceledReselection" DisplayName="Не выбрано устройство хранения. Для продолжения требуется устройство хранения."/>
+	<Text Id="forceDisconnectedReselectionMessage" DisplayName="Устройство хранения было отсоединено. Для продолжения требуется устройство хранения."/>
+	<Text Id="No_Continue_without_device" DisplayName="Продолжить без сохранения"/>
+	<Text Id="promptForCancelledMessage" DisplayName="Не выбрано устройство хранения. Ваш прогресс не будет сохранен. Выбрать устройство или продолжить без сохранения?"/>
+	<Text Id="promptForDisconnectedMessage" DisplayName="Устройство хранения отсоединено. Выбрать устройство или продолжить без сохранения?"/>
+	<Text Id="Reselect_Storage_Device" DisplayName="Выбрать устройство хранения повторно?"/>
+	<Text Id="Storage_Device_Required" DisplayName="Требуется устройство хранения."/>
+	<Text Id="StorageDevice_is_not_valid" DisplayName="Недопустимое устройство хранения."/>
+	<Text Id="Yes_Select_new_device" DisplayName="Выбрать устройство"/>
+	<Text Id="WarningSaveOverwrite" DisplayName="Все файлы сохранения на этом устройстве будут перезаписаны."/>
+	<Text Id="ErrorFailedToSave" DisplayName="Не удалось сохранить файл игры на устройство."/>
+
+	<!-- TCR Strings -->
+	<Text Id="Downloading" DisplayName="Загрузка"/>
+
+	<Text Id="SignedInAsGuest" DisplayName="Выполнен гостевой вход. Выполните вход в систему с использованием профиля игрока."/>
+	<Text Id="SignInChangeOccured" DisplayName="Произошло изменение входа в систему. Вы будете перенаправлены на главный экран."/>
+	<Text Id="NoStorageDeviceSelected" DisplayName="Не выбрано устройство хранения. Ваш прогресс не будет сохранен. Выбрать устройство или продолжить без сохранения?"/>
+	<Text Id="SelectDevice" DisplayName="Выбрать устройство"/>
+	<Text Id="ResumeGame" DisplayName="Вернуться в игру"/>
+	<Text Id="SaveFileOverwriteWarning" DisplayName="Примечание" Description="Данные сохранения были повреждены и не могут быть прочитаны. Удалить данные сохранения?"/>
+	<Text Id="SaveFileOverwriteWarningRestoreFailed" DisplayName="Примечание" Description="Данные сохранения были повреждены и не могут быть восстановлены. Удалить данные сохранения?"/>
+	<Text Id="SaveFileRestoreBackup" DisplayName="Примечание" Description="Данные сохранения были повреждены и не могут быть прочитаны. Восстановить?"/>
+	<Text Id="ProfileErrorCorrupt" DisplayName="Примечание" Description="Настройки текущего профиля повреждены и не могут быть прочитаны. Восстановлены настройки по умолчанию."/>
+
+	<Text Id="Loading" DisplayName="Проверка данных сохранения" Description="\n Подождите, идет получение данных сохранения..."/>
+
+	<Text Id="ErrorOfflineProfile" DisplayName="Для использования этой функции необходимо войти в систему."/>
+	<Text Id="ErrorMissingStorageDevice" DisplayName="Устройство хранения не обнаружено. Проверьте устройство хранения."/>
+	<Text Id="ErrorAchievementFailed" DisplayName="Не удалось вручить Трофей, т.к. активный профиль пользователя недоступен."/>
+
+	<!-- PC Specific -->
+	<Text Id="ResChangeWarning" DisplayName="Вы хотите сохранить эту настройку? Предыдущая настройка будет восстановлена через 10 секунд."/>
+
+	<Text Id="Graphics" DisplayName="Настройки графики"/>
+
+	<Text Id="Display" DisplayName="Дисплей"/>
+
+	<Text Id="2x" DisplayName="2X"/>
+	<Text Id="4x" DisplayName="4X"/>
+	<Text Id="Vsync" DisplayName="Вертикальная синхронизация"/>
+
+	<Text Id="Gamepad" DisplayName="Геймпад"/>
+
+	<Text Id="MissingGamepad" DisplayName="Геймпад не обнаружен"/>
+
+	<Text Id="SoundtrackAvailable" DisplayName="Оригинальный саундтрек доступен по адресу:"/>
+
+	<!-- Gamepad Controls -->
+
+	<Text Id="START" DisplayName="START"/>
+	<Text Id="BACK" DisplayName="BACK"/>
+	<Text Id="OPTIONS" DisplayName="OPTIONS"/>
+	<Text Id="SHARE" DisplayName="SHARE"/>
+	<Text Id="DPadUp" DisplayName="D-Up"/>
+	<Text Id="DPadDown" DisplayName="D-Dn"/>
+	<Text Id="DPadLeft" DisplayName="D-Lt"/>
+	<Text Id="DPadRight" DisplayName="D-Rt"/>
+	<Text Id="LeftStick" DisplayName="LS"/>
+	<Text Id="RightStick" DisplayName="RS"/>
+	<Text Id="LeftStickButton" DisplayName="LSB"/>
+	<Text Id="RightStickButton" DisplayName="RSB"/>
+	<Text Id="LeftTrigger" DisplayName="LT"/>
+	<Text Id="RightTrigger" DisplayName="RT"/>
+	<Text Id="LeftShoulder" DisplayName="LB"/>
+	<Text Id="RightShoulder" DisplayName="RB"/>
+
+	<!-- Mouse Controls -->
+
+	<Text Id="MouseButtonLeft" DisplayName="ЛКМ"/>
+	<Text Id="MouseButtonRight" DisplayName="ПКМ"/>
+	<Text Id="MouseButtonMiddle" DisplayName="КМ3"/>
+	<Text Id="XButton1" DisplayName="КМ4"/>
+	<Text Id="XButton2" DisplayName="КМ5"/>
+	<Text Id="WheelUp" DisplayName="MW-Up"/>
+	<Text Id="WheelDown" DisplayName="MW-Dn"/>
+
+	<!-- Keyboard Controls -->
+
+	<Text Id="Escape" DisplayName="Esc"/>
+	<Text Id="Space" DisplayName="Spc"/>
+	<Text Id="PrintScreen" DisplayName="Prnt"/>
+	<Text Id="CapsLock" DisplayName="Caps"/>
+	<Text Id="Enter" DisplayName="Entr"/>
+
+	<Text Id="D0" DisplayName="0"/>
+	<Text Id="D1" DisplayName="1"/>
+	<Text Id="D2" DisplayName="2"/>
+	<Text Id="D3" DisplayName="3"/>
+	<Text Id="D4" DisplayName="4"/>
+	<Text Id="D5" DisplayName="5"/>
+	<Text Id="D6" DisplayName="6"/>
+	<Text Id="D7" DisplayName="7"/>
+	<Text Id="D8" DisplayName="8"/>
+	<Text Id="D9" DisplayName="9"/>
+
+	<Text Id="Text_Infinity_Symbol" DisplayName="∞"/>
+
+	<Text Id="NumPad0" DisplayName="P0"/>
+	<Text Id="NumPad1" DisplayName="P1"/>
+	<Text Id="NumPad2" DisplayName="P2"/>
+	<Text Id="NumPad3" DisplayName="P3"/>
+	<Text Id="NumPad4" DisplayName="P4"/>
+	<Text Id="NumPad5" DisplayName="P5"/>
+	<Text Id="NumPad6" DisplayName="P6"/>
+	<Text Id="NumPad7" DisplayName="P7"/>
+	<Text Id="NumPad8" DisplayName="P8"/>
+	<Text Id="NumPad9" DisplayName="P9"/>
+
+	<Text Id="F1" DisplayName="F1"/>
+	<Text Id="F2" DisplayName="F2"/>
+	<Text Id="F3" DisplayName="F3"/>
+	<Text Id="F4" DisplayName="F4"/>
+	<Text Id="F5" DisplayName="F5"/>
+	<Text Id="F6" DisplayName="F6"/>
+	<Text Id="F7" DisplayName="F7"/>
+	<Text Id="F8" DisplayName="F8"/>
+	<Text Id="F9" DisplayName="F9"/>
+	<Text Id="F10" DisplayName="F10"/>
+	<Text Id="F11" DisplayName="F11"/>
+	<Text Id="F12" DisplayName="F12"/>
+
+	<Text Id="LeftAlt" DisplayName="Alt"/>
+	<Text Id="RightAlt" DisplayName="Alt"/>
+	<Text Id="LeftShift" DisplayName="Shft"/>
+	<Text Id="RightShift" DisplayName="Shft"/>
+	<Text Id="LeftControl" DisplayName="Ctrl"/>
+	<Text Id="RightControl" DisplayName="Ctrl"/>
+	<Text Id="Tab" DisplayName="Tab"/>
+
+	<Text Id="Insert" DisplayName="Ins"/>
+	<Text Id="Delete" DisplayName="Del"/>
+	<Text Id="Home" DisplayName="Home"/>
+	<Text Id="End" DisplayName="End"/>
+	<Text Id="PageUp" DisplayName="Pg Up"/>
+	<Text Id="PageDown" DisplayName="Pg Dn"/>
+
+	<Text Id="OemBackslash" DisplayName="/"/>
+	<Text Id="OemCloseBrackets" DisplayName="]"/>
+	<Text Id="OemComma" DisplayName=","/>
+	<Text Id="OemMinus" DisplayName="-"/>
+	<Text Id="OemOpenBrackets" DisplayName="["/>
+	<Text Id="OemPeriod" DisplayName="."/>
+	<Text Id="OemPipe" DisplayName="|"/>
+	<Text Id="OemPlus" DisplayName="+"/>
+	<Text Id="OemQuestion" DisplayName="?"/>
+	<Text Id="OemQuotes" DisplayName="“"/>
+	<Text Id="OemSemicolon" DisplayName=";"/>
+	<Text Id="OemTilde" DisplayName="~"/>
+
+	<Text Id="SingleQuoteLeft" DisplayName="‘"/>
+
+	<Text Id="Add" DisplayName="+"/>
+	<Text Id="Subtract" DisplayName="-"/>
+	<Text Id="Divide" DisplayName="/"/>
+	<Text Id="Multiply" DisplayName="*"/>
+	<Text Id="Decimal" DisplayName="."/>
+	<Text Id="Blank" DisplayName="" Description=""/>
+
+	<Text Id="A" DisplayName="A"/>
+	<Text Id="B" DisplayName="B"/>
+	<Text Id="C" DisplayName="C"/>
+	<Text Id="D" DisplayName="D"/>
+	<Text Id="E" DisplayName="E"/>
+	<Text Id="F" DisplayName="F"/>
+	<Text Id="G" DisplayName="G"/>
+	<Text Id="H" DisplayName="H"/>
+	<Text Id="I" DisplayName="I"/>
+	<Text Id="J" DisplayName="J"/>
+	<Text Id="K" DisplayName="K"/>
+	<Text Id="L" DisplayName="L"/>
+	<Text Id="M" DisplayName="M"/>
+	<Text Id="N" DisplayName="N"/>
+	<Text Id="O" DisplayName="O"/>
+	<Text Id="P" DisplayName="P"/>
+	<Text Id="Q" DisplayName="Q"/>
+	<Text Id="R" DisplayName="R"/>
+	<Text Id="S" DisplayName="S"/>
+	<Text Id="T" DisplayName="T"/>
+	<Text Id="U" DisplayName="U"/>
+	<Text Id="V" DisplayName="V"/>
+	<Text Id="W" DisplayName="W"/>
+	<Text Id="X" DisplayName="X"/>
+	<Text Id="Y" DisplayName="Y"/>
+	<Text Id="Z" DisplayName="Z"/>
+	<Text Id="speciale" DisplayName="ë"/>
+	<Text Id="specialo" DisplayName="ó"/>
+
+	<!-- Debug Save/Load / Save Screen -->
+	<Text Id="LoadSaveScreen_SortAlphabetical" DisplayName="Сортировать по имени"/>
+	<Text Id="LoadSaveScreen_SortChronological" DisplayName="Сортировать по дате"/>
+	<Text Id="LoadMapScreen_SortAlphabetical" DisplayName="Сортировать по имени"/>
+	<Text Id="LoadMapScreen_SortChronological" DisplayName="Сортировать по времени загрузки"/>
+
+	<!-- Misc. Error Messages That May Still Be in Use -->
+	<Text Id="InGameUI_Saving" DisplayName="Сохранение..."/>
+	<Text Id="WaitingForDownload" DisplayName="Ожидается загрузка"/>
+	<Text Id="Supergiant" DisplayName="Supergiant"/>
+	<Text Id="SaveErrorNoSpace" DisplayName="Примечание" Description="На устройстве хранения недостаточно места. \n \n Повторить?"/>
+	<Text Id="SaveErrorCorrupt" DisplayName="Данные сохранения были повреждены и не могут быть прочитаны."/>
+	<Text Id="SaveErrorInvalidUserLogin" DisplayName="Пользователь вышел из системы, не удалось сохранить данные на устройство."/>
+	<Text Id="SaveErrorGeneric" DisplayName="Примечание" Description="Не удалось сохранить прогресс игры на устройство. \n \n Повторить?"/>
+	<Text Id="Sign Out" DisplayName="Выйти"/>
+	<Text Id="ConfirmResolution" DisplayName="Примечание" Description="Сохранить текущие настройки отображения?"/>
+	<Text Id="RevertResolutionCountdown" DisplayName="Возврат к предыдущим настройкам отображения через {ParamValue}..."/>
+
+</HelpText>

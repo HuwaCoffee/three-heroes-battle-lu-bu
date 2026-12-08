@@ -1,0 +1,289 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Obstacles>
+	<Obstacle
+		 Name="TravelPillarBase01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Travel\Travel_PillarBase01"
+			 ClearPoints="true" Tallness="2113"
+			>
+			<Offset X="0" Y="-1000" />
+			<Point X="-766" Y="-110" />
+			<Point X="-45" Y="316" />
+			<Point X="816" Y="-96" />
+			<Point X="0" Y="-477" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TravelPedestal01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Travel\Travel_Pedestal_01"
+			 ClearPoints="true" Tallness="1707"
+			>
+			<Offset X="0" Y="-650" />
+			<Point X="-108" Y="366" />
+			<Point X="-108" Y="366" />
+			<Point X="495" Y="62" />
+			<Point X="25" Y="-158" />
+			<Point X="-570" Y="137" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TravelWall01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Travel\Travel_Wall01"
+			 ClearPoints="true" Tallness="3271"
+			>
+			<Offset X="0" Y="-1295" />
+			<Point X="-1135" Y="-390" />
+			<Point X="833" Y="622" />
+			<Point X="1096" Y="488" />
+			<Point X="-904" Y="-531" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TravelPillarBase02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Travel\Travel_PillarBase02"
+			 ClearPoints="true" Tallness="1831"
+			>
+			<Offset X="0" Y="-1000" />
+			<Point X="-1512" Y="225" />
+			<Point X="-842" Y="549" />
+			<Point X="1512" Y="-611" />
+			<Point X="810" Y="-956" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TravelGable01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Travel\Travel_Gable01"
+			 ClearPoints="true" Tallness="957"
+			>
+			<Offset X="0" Y="-495" />
+			<Point X="-887" Y="-199" />
+			<Point X="379" Y="430" />
+			<Point X="1008" Y="113" />
+			<Point X="-262" Y="-532" />
+			<Point X="-262" Y="-532" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TravelPediment01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Travel\Travel_Pediment01"
+			 ClearPoints="true" Tallness="619"
+			>
+			<Offset X="0" Y="-270" />
+			<Point X="282" Y="24" />
+			<Point X="-48" Y="-142" />
+			<Point X="-239" Y="-45" />
+			<Point X="86" Y="119" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TravelPediment01b"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Travel\Travel_Pediment01b"
+			 ClearPoints="true" Tallness="606"
+			>
+			<Offset X="0" Y="-346" />
+			<Point X="-257" Y="-56" />
+			<Point X="68" Y="105" />
+			<Point X="262" Y="5" />
+			<Point X="-60" Y="-152" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TravelPediment02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Travel\Travel_Pediment02"
+			 ClearPoints="true" Tallness="953"
+			>
+			<Offset X="0" Y="-489" />
+			<Point X="-573" Y="-76" />
+			<Point X="239" Y="372" />
+			<Point X="625" Y="176" />
+			<Point X="-224" Y="-252" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TravelCandle01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Travel\Travel_Candle_01"
+			 ClearPoints="true" Tallness="1774"
+			>
+			<Offset X="0" Y="-784" />
+			<Point X="-242" Y="0" />
+			<Point X="152" Y="179" />
+			<Point X="568" Y="-10" />
+			<Point X="168" Y="-215" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TravelStatue01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Travel\Travel_Statue_01"
+			 ClearPoints="true" Tallness="2164"
+			>
+			<Offset X="0" Y="-758" />
+			<Point X="-797" Y="208" />
+			<Point X="-181" Y="523" />
+			<Point X="1081" Y="-132" />
+			<Point X="465" Y="-434" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TravelCandle02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Travel\Travel_Candle_02"
+			 ClearPoints="true" Tallness="2032"
+			>
+			<Offset X="0" Y="-1000" />
+			<Point X="-106" Y="-113" />
+			<Point X="3" Y="-62" />
+			<Point X="102" Y="-119" />
+			<Point X="3" Y="-171" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TravelPillar01"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Travel\Travel_Pillar01"
+			 ClearPoints="true" Tallness="4007"
+			>
+			<Offset X="0" Y="-1725" />
+			<Point X="-351" Y="13" />
+			<Point X="-38" Y="147" />
+			<Point X="236" Y="13" />
+			<Point X="-70" Y="-133" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TravelPillar02"
+		 InheritFrom="1_BaseInvulnerableObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Travel\Travel_Pillar02"
+			 ClearPoints="true" Tallness="2659"
+			>
+			<Offset X="0" Y="-1110" />
+			<Point X="-356" Y="28" />
+			<Point X="77" Y="266" />
+			<Point X="393" Y="124" />
+			<Point X="-77" Y="-104" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TravelStairs01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Travel\Travel_Stairs01"
+			 Tallness="460"
+			>
+			<Offset X="0" Y="-206" />
+			<Point X="-1560" Y="-320" />
+			<Point X="699" Y="784" />
+			<Point X="1591" Y="321" />
+			<Point X="-638" Y="-795" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TravelTerrainBrick01"
+		 InheritFrom="1_BaseTerrainTile"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Travel\Travel_TerrainBrick_01"
+			 Tallness="818"
+			>
+			<Offset X="0" Y="-478" />
+			<Point X="-1491" Y="8" />
+			<Point X="-319" Y="594" />
+			<Point X="1495" Y="-314" />
+			<Point X="315" Y="-897" />
+		</Thing>
+	</Obstacle>
+
+	<Obstacle
+		 Name="TravelTerrainFlourish"
+		 InheritFrom="1_BaseTerrainDecalObstacle"
+		 DisplayInEditor="true"
+		>
+		<Thing
+			 EditorOutlineDrawBounds="false"
+			 Graphic="Tilesets\Travel\Travel_TerrainFlourish"
+			 ClearPoints="true" Tallness="818"
+			>
+			<Offset X="0" Y="-478" />
+		</Thing>
+	</Obstacle>
+
+</Obstacles>

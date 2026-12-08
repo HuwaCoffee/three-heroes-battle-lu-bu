@@ -1,0 +1,191 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+
+<Weapons>
+
+	<Weapon
+		Name="1_BaseWeapon"
+		>
+	</Weapon>
+
+	<Weapon
+		Name="1_BasePlayerWeapon"
+		InheritFrom="1_BaseWeapon"
+		NoAmmoSound="null"
+		LockTriggerForCharge="true"
+		AutoLock="true"
+		AutoLockRange="650"
+		AutoLockArcDistance="100"
+		ShowLockLine="true"
+		ReloadOnCreation="false"
+		>
+	</Weapon>
+
+	<Weapon
+		Name="1_BasePlayerUtilityWeapon"
+		InheritFrom="1_BasePlayerWeapon"
+		
+		FireOnSelect="true"
+		AutoLock="false"
+		Icon="GUI\\Icons\\Powers\\utility_icon_01"
+		>
+	</Weapon>
+
+	<Weapon
+		Name="1_BasePlayerSlowWeapon"
+		InheritFrom="1_BasePlayerWeapon"
+		
+		FireOnSelect="true"
+		Icon="GUI\\Icons\\Powers\\utility_icon_01"
+		>
+	</Weapon>
+
+	<Weapon
+		Name="1_BasePlayerMovementWeapon"
+		InheritFrom="1_BasePlayerWeapon"
+		
+		FireOnSelect="true"
+		Icon="GUI\\Icons\\Powers\\speed_icon_01"
+		>
+	</Weapon>
+
+	<Projectile
+		Name="1_BaseProjectile"
+		InvincibleImpactSound="null"
+		TemporarilyInvincibleImpactSound="null"
+		>
+		<Thing
+			>
+		</Thing>
+	</Projectile>
+
+	<Projectile
+		Name="1_BaseLargeProjectile"
+		InheritFrom="1_BaseProjectile"
+		>
+	</Projectile>
+
+	<Projectile
+		Name="1_BaseSmallProjectile"
+		InheritFrom="1_BaseProjectile"
+		>
+	</Projectile>
+
+	<Projectile
+		Name="1_BaseBuffProjectile"
+		InheritFrom="1_BaseProjectile"
+		ImpactFxInterval="0.2">
+	</Projectile>
+
+	<Projectile
+		Name="1_BaseDebuffProjectile"
+		InheritFrom="1_BaseProjectile">
+	</Projectile>
+
+	<Projectile
+		Name="1_BasePlayerLargeProjectile"
+		InheritFrom="1_BaseLargeProjectile"
+		ImpactFxInterval="0.0"
+		SpawnType="PROJECTILE"
+		SpawnOnKill="PassiveBombExplode"
+		SpawnOnKillChance="0.0"
+		>
+	</Projectile>
+
+	<Projectile
+		Name="1_BasePlayerSmallProjectile"
+		InheritFrom="1_BaseSmallProjectile"
+		ImpactFxInterval="0.0"
+		SpawnOnKillChance="0.0"
+		>
+	</Projectile>
+
+	<!-- Enemy Weapons -->
+
+	<Weapon
+		Name="1_BaseEnemyWeapon"
+		>
+	</Weapon>
+
+	<Projectile
+		Name="1_BaseEnemyProjectile"
+		InheritFrom="1_BaseProjectile"
+		PlayerImpactScreenFx="null"
+		PlayerImpactScreenFxInterval="0.05"
+		ImpactFilterOpacity="0.0"
+		ImpactFilterDuration="0.0">
+
+		<Effect Name="GenericSlow" Type="SPEED" Duration="1.25" Modifier="0.5" Stacks="false" Active="false"/>
+	</Projectile>
+
+	<!-- PlayerOnKillWeapon -->
+
+	<Weapon
+		Name="PlayerOnKillWeapon"
+		InheritFrom="1_BaseWeapon"
+		SlotType="UNKNOWN"
+		BarrelLength="0"
+		FireSound="null"
+		Type="SELF"
+		Cooldown="0.0"
+		IgnoreForceCooldown="true"
+		RequiresTarget="false"
+		AllEffectsProcChance="1.0"
+		Enabled="true"
+		>
+		<Effect Name="PlayerOnKillBuffSpeed" Type="SPEED" Duration="10.0" Modifier="1.0" Active="false" ClearFx="null" FrontFx="StatusIconPolymorphed" BackFx="null"/>
+		<Effect Name="PlayerOnKillBuffDamage" Type="DAMAGE_OUTPUT" Duration="10.0" Modifier="1.0" Active="false" ClearFx="null" FrontFx="SpeedFrontDionysus" BackFx="SpeedBackDionysus"/>
+		<Effect Name="PlayerOnKillBuffSize" Type="SIZE" Duration="10.0" Modifier="1.0" Active="false" ClearFx="false" FrontFx="null" BackFx="null"/>
+	</Weapon>
+	<!-- Invisible InstantDamage -->
+
+	<Weapon
+		Name="InstantDamage"
+		Type="GUN"
+		Projectile="InstantDamage"
+		Cooldown="0.01"
+		ClipSize="1"
+		ReloadTime="0.01"
+		SilentImpact="true"
+		ReloadOnCreation="false"
+		>
+	</Weapon>
+	<Projectile
+		Name="InstantDamage"
+		Type="INSTANT"
+		Range="9999999"
+		NumPenetrations="9999999"
+		DamageLow="88"
+		DamageHigh="88"
+		
+		>
+	</Projectile>
+
+	<!-- InvisibleStamina-->
+	<Weapon
+		Name="InvisibleStaminaRecover"
+		InheritFrom="1_BaseWeapon"
+		Projectile="InvisibleStaminaRecover"
+		Type="GUN"
+		FireSound="/SFX/Match SFX/StaminaRefilled"
+		BarrelLength="0"
+		Cooldown="0.01"
+		ClipSize="1"
+		ReloadTime="0.01"
+		SilentImpact="null"
+		ReloadOnCreation="false"
+		
+        >
+	</Weapon>
+	<Projectile
+			Name="InvisibleStaminaRecover"
+			Type="INSTANT"
+			Range="9999999"
+			NumPenetrations="9999999"
+			DamageLow="0"
+			DamageHigh="0"
+			
+			HealFraction="0.0">
+		<Effect Name="StaminaRecover" Type="RECOVER_OVER_TIME" Duration="0.5" Rate="999" Active="true"    ClearOnAttack="false" CanAffectInvulnerable="true" />
+	</Projectile>
+
+</Weapons>

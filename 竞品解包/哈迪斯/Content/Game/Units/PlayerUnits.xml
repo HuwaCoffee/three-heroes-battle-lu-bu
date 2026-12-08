@@ -1,0 +1,213 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+
+<Units>
+
+	<Unit
+		Name="1_BasePlayerUnit"
+		PlayerControlled="true"
+		DisplayInEditor="false"
+		>
+	</Unit>
+
+	<Unit
+		Name="_PlayerUnit"
+		InheritFrom="1_BasePlayerUnit"
+		MoveGraphic="ZagreusRun"
+		LowSpeedAnimation="ZagreusWalk"
+		LowSpeedThreshold="0.5"
+		LowSpeedFraction="0.2"
+		StopGraphic="ZagreusStop"
+		StartGraphic="ZagreusStart"
+		Speed="540"
+		Acceleration="2000"
+		CarryingSpeedModifier="1"
+		BackpedalSpeedModifier="0.34"
+		RotationSpeed="216000"
+		CosmeticRotationSpeed="1340"
+		CannotBeTargettedByTraitors="true"
+		ProximityDamageTakenMultiplier="1"
+		Magnetism="1"
+		ChargeRumble="0.125"
+		FriendlyFx="null"
+		DormantOnDeath="true"
+		LifeStealMinInterval="0"
+		StealthFadeSpeed="1"
+		OnKillWeapon="PlayerOnKillWeapon"
+		OnTouchdownWeapon="HeroTouchdown"
+		ContinuousWeapon="null"
+		MotionBlurMaxOpacity="0.15"
+		MotionBlurMinOpacity="0.05"
+		MotionBlurLocations="8"
+		MotionBlurInterval="0.01"
+		AutoLockable="true"
+		CollideWithUnits="true"
+		MaxUseZ="0"
+		UseReach="0"
+		MaxStamina="1"
+		StaminaRegen="0.0"
+		StaminaRegenDelay="0.0"
+		StaminaRegenInterval="0.0"
+		StaminaRegenSound="/Leftovers/SFX/SprintChargeUp"
+		StaminaMeterScale="1.25"
+		TouchdownVelocityRetention="0.7"
+		FullControlVelocityThreshold="400"
+		>
+		<Thing
+			Graphic="ZagreusIdle"
+  		    ImpulsedAnimation="null"
+			Scale ="0.7"
+			FidgetIntervalMin="10.0"
+			FidgetIntervalMax="16.0"
+			Grip="1000"
+			Gravity="8000"
+			TerminalVelocity="5000"
+			FallSound="Falling"
+			Width="104"
+			Height="64"
+			Tallness="200"
+			OnTouchdownFxAnim="null"
+			TouchdownSound="null"
+			TouchdownRumbleIntensity="0.4"
+			TouchdownRumbleDuration="0.15"
+			TouchdownScreenShake="0"
+			TouchdownGraphic="ZagreusDash"
+			CausesOcclusion="true"
+			OcclusionOutlineRed="0"
+			OcclusionOutlineGreen="0"
+			OcclusionOutlineBlue="0"
+			OcclusionOutlineThickness="0"
+			OcclusionOutlineThreshold="0"
+			OcclusionOutlineOpacity="0"
+			Material="Unlit"
+			MaxImpactForce="18000"
+			StopsLight="false"
+			SelectionWidth="150"
+			SelectionHeight="270"
+			SpeechCapable="true"
+			FootstepSound="/SFX/Player Sounds/FootstepsHardSurfaceRun"
+			UseBoundsForSortDrawArea="true"
+			>
+			<Point X="16" Y="24"/>
+			<Point X="48" Y="8"/>
+			<Point X="48" Y="-8"/>
+			<Point X="16" Y="-24"/>
+			<Point X="-16" Y="-24"/>
+			<Point X="-48" Y="-8"/>
+			<Point X="-48" Y="8"/>
+			<Point X="-16" Y="24"/>
+		</Thing>
+		<Life
+			HealthRegen="0"
+			HealthRegenDelay="0.0"
+			AllowRegenWhileDisabled="false"
+			DamagedAnimation="ZagreusOnHit"
+			DamagedFx="PlayerHitSpark"
+			HitFxInvulnerable="PlayerArmorHitSpark"
+			UseDynamicHitFxScaling="false"
+			ReviveFx="null"
+			SkipHitSoundOnDeath="true"
+			ReflectionCooldown="0.0"
+			ReflectionSpread="0"
+			ReflectionSpeedMultiplier="3.0"
+			ReflectionChangeOwner="false"
+			ProjectileHealModifier="0.1"
+			ProjectileHealCap="100"
+			DeathShakeSpeed="250"
+			DeathShakeDistance="5"
+			MaxHealth="50"
+			>
+		</Life>
+		<PlayerUnitData
+			MinMoveDistance="8"
+			ReticleMoveSpeed="1800"
+			ReticleMagnetismDistance="100"
+			ReticleMagnetismSpeed="1000"
+			ReticleReMagnetizeTimeout="1.0"
+			ReticleMoveDelay="0.0"
+			PhantomOutlineWidth="0"
+			PhantomGradientTop="0"
+			PhantomGradientBottom="1"
+			>
+			<PhantomOutlineColor Red="1" Green="1" Blue="1"/>
+		</PlayerUnitData>
+
+	</Unit>
+
+	<Unit
+        Name="SkellyHead"
+        RotationSpeed="1200"
+		CosmeticRotationSpeed="470"
+        Speed="800"
+		MoveGraphic="null"
+		OnStunWeapon="SwarmerOnHit"
+		PhaseInSound="null"
+		DefaultAngle="270"
+		CollideWithUnits="false"
+		>
+		<Thing
+			Graphic="EnemyWretchSwarmerIdle"
+			Scale="1.0"
+			Grip="2500"
+            SelectionWidth="300"
+			SelectionHeight="300"
+            SelectionShiftY="0"
+			CausesOcclusion="true"
+			>
+			<Color Red="0.0" Green="1.0" Blue="0.0" Opacity="1.0"/>
+			<Point X="0" Y="32"/>
+			<Point X="64" Y="0"/>
+			<Point X="0" Y="-32"/>
+			<Point X="-64" Y="0"/>
+		</Thing>
+		<Life
+			HitSound="/SFX/StabSplatter"
+			HitFx="HitSparkEnemyDamaged"
+			HitFxInvulnerable="InvincibleHitSpark"
+			ArmorDamageMultiplier="1.0"
+			VulnerabilityDamageMultiplier="2.0"
+			ArmorCoverage="170"
+			DeathFx="null"
+			DeathGraphic="null"
+			DeathSound="/Leftovers/SFX/HowlerImpDeath"
+			Invulnerable="true"
+			>
+		</Life>
+		<MoveAI
+			Name="Pathfind"
+			Algorithm="PATHFIND"
+			SuccessDistance="100"
+			LookAheadDistance="512"
+			AvoidLocationDistance="0"
+			>
+		</MoveAI>
+	</Unit>
+
+
+	<Unit
+		Name="AthenaShield"
+		ContinuousWeapon="AthenaShieldAuraBlast"
+		>
+		<Life
+			ArmorDamageMultiplier="0.0"
+			ArmorCoverage="360"
+			Invulnerable="true"
+			 />
+		<Thing
+			 Grip="200"
+			 Graphic="AthenaSingleShield"
+			 OffsetZ="0"
+			 OffsetY="-40"
+			 MaxImpactForce="800"
+			 >
+			<Point X="24" Y="33" />
+			<Point X="72" Y="9" />
+			<Point X="72" Y="-15" />
+			<Point X="24" Y="-39" />
+			<Point X="-24" Y="-39" />
+			<Point X="-72" Y="-15" />
+			<Point X="-72" Y="9" />
+			<Point X="-24" Y="33" />
+		</Thing>
+	</Unit>
+
+</Units>

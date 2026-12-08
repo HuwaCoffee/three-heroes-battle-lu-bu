@@ -1,0 +1,4729 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+
+<Weapons>
+
+	<!-- Base Weapons -->
+	<Weapon
+		Name="1_BaseEnemyMagicWeapon"
+		InheritFrom="1_BaseWeapon"
+		NoAmmoSound="null"
+		LockTriggerForCharge="true"
+		AutoLock="true"
+		AutoLockRange="650"
+		AutoLockArcDistance="100"
+		ShowLockLine="false"
+		ReloadOnCreation="false"
+
+		FireOnSelect="true"
+		FullyAutomatic="true"
+		IgnoreOwnerAttackDisabled="true"
+		IgnoreForceCooldown="true"
+		>
+	</Weapon>
+	<Projectile
+		Name="1_BaseEnemyMagicProjectile"
+		ImpactFxInterval="0.0"
+		SpawnOnKillChance="0.0"
+		InvincibleImpactSound="null"
+		TemporarilyInvincibleImpactSound="null"
+		UseArmor="false"
+		UseVulnerability="false"
+		>
+		<!--
+		<Effect Name="StackExample" Type="DAMAGE_TAKEN" Duration="0" Modifier="0" Stacks="true" MaxStacks="1" Active="false" FrontFx="SpeedUpFront" BackFx="SpeedUpBack"/>
+		-->
+	</Projectile>
+
+	<Weapon
+		Name="1_BaseTrapWeapon"
+		>
+	</Weapon>
+	<Projectile
+		Name="1_BaseTrapProjectile"
+		UseArmor="false"
+		AffectsEnemies="true"
+		AffectsFriends="true"
+		UseVulnerability="false"
+		InvincibleImpactSound="null"
+		TemporarilyInvincibleImpactSound="null"
+		FriendDamageMultiplier="5"
+		>
+		<Thing
+			 RotateGeometry="true"
+			>
+			<Point X="-24" Y="8" />
+			<Point X="24" Y="8" />
+			<Point X="24" Y="-8" />
+			<Point X="-24" Y="-8" />
+		</Thing>
+	</Projectile>
+
+	<!-- Small Enemy -->
+	<Weapon
+		Name="SmallEnemyMelee"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		SlotType="THIRD"
+		Control="Attack2"
+		Type="GUN"
+		Projectile="LightMelee"
+		ClipSize="1"
+		ChargeSound="null"
+		FireSound="/Leftovers/SFX/HowlerImpAttack"
+
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="180"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		DisableOwnerForDuration="0.3"
+		ReloadTime="0.3"
+		NumProjectiles="1"
+		SelfVelocity="1000"
+		>
+		<Effect Name="MeleeAttackGrip" Type="GRIP" Duration="0.3" Modifier="0.01" HaltOnEnd="true" Active="true"/>
+	</Weapon>
+	<Projectile
+		Name="LightMelee"
+		DetonateGraphic="Cone90"
+		Type="STRAIGHT"
+		ImpactPauseFrames="0"
+		DetonateSound="/Leftovers/SFX/BeaconTeleportSFX"
+		Fuse="0.15"
+		DamageRadiusScaleY="0.48"
+		DamageRadius="90"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		ImpactVelocity="500"
+		NumPenetrations="9999"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		DamageLow="5"
+		DamageHigh="5"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+	</Projectile>
+
+	<Projectile
+		Name="SmallEnemyMelee2"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		DetonateGraphic="AuraExplosionEnemy"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		Fuse="0.01"
+		Range="50"
+		Speed="1000"
+		DamageRadius="140"
+		DamageLow="5"
+		DamageHigh="5"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="SmallFriendMelee"
+		InheritFrom="SmallEnemyMelee"
+		Projectile="SmallFriendMelee"
+		>
+	</Weapon>
+	<Projectile
+		Name="SmallFriendMelee"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		DetonateGraphic="AuraExplosion"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		Fuse="0.01"
+		Range="50"
+		Speed="1000"
+		DamageRadius="350"
+		DamageLow="80"
+		DamageHigh="80"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="SwarmerMelee"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="SwarmerMelee"
+		FullyAutomatic="true"
+		ChargeCancelMovement="true"
+		CancelMovement="true"
+		RootOwnerWhileFiring="true"
+		BarrelLength="0"
+		AutoLock="false"
+		FireFx="AuraCastFireFx"
+		SelfVelocity="1800.0"
+		FireSound="/SFX/Enemy Sounds/Swarmer/EmoteAttacking"
+		>
+		<Effect Name="MeleeAttackGrip" Type="GRIP" Duration="0.3" Modifier="0.001" HaltOnEnd="true" Active="true"/>
+		<Effect Name="MeleeAttackRotation" Type="ROTATION" Duration="0.3" Modifier="0.001" HaltOnEnd="true" Active="true"/>
+	</Weapon>
+	<Projectile
+		Name="SwarmerMelee"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		DetonateGraphic="null"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="false"
+		UnlimitedUnitPenetration="true"
+		AttachToOwner="true"
+		CanBeProjectileDefenseDestroyed="false"
+		Fuse="0.3"
+		DamageLow="3"
+		DamageHigh="3"
+		ImpactVelocity="0"
+		UseArmor="true"
+		UseVulnerability="true"
+		ImpactFx="EnemyLightSlash"
+		SelfDamageMultiplier="10"
+		>
+		<Effect Name="ZagreusOnHitStun" Duration="0.2" DisableMove="true" DisableRotate="true" DisableAttack="false" Active="true" CanAffectInvulnerable="true" Cancelable="true"/>
+		<Thing
+			Graphic="null"
+			RotateGeometry="true"
+			Grip="999999">
+			<Point X="50" Y="40"/>
+			<Point X="50" Y="-40"/>
+			<Point X="-10" Y="-40"/>
+			<Point X="-10" Y="40"/>
+			>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="SwarmerSelfDestruct"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="SwarmerSelfDestruct"
+		FireSound="/Leftovers/SFX/HowlerImpAttackLOW"
+		FixedBarrel="true"
+		RequiresTarget="false"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		OnlyChargeOnce="true"
+		CancelChargeOnRelease="false"
+		FullyAutomatic="false"
+		BarrelLength="350"
+		ClipSize="1"
+		SelfVelocity="1800.0"
+		>
+		<Effect Name="MeleeAttackGrip" Type="GRIP" Duration="0.12" Modifier="0.01" HaltOnEnd="true" Active="true"/>
+		<Effect Name="MeleeAttackRotation" Type="ROTATION" Duration="0.12" Modifier="0.00001" HaltOnEnd="true" Active="true"/>
+	</Weapon>
+	<Projectile
+		Name="SwarmerSelfDestruct"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		Type="STRAIGHT"
+		StartFx="null"
+		DetonateGraphic="SkyProjectileExplosionAres"
+		DetonateSound="null"
+		DamageRadiusScaleY="0.58"
+		DamageRadius="225"
+		DamageLow="5"
+		DamageHigh="5"
+		Fuse="0.06"
+		BlastSpeed="3000"
+		ImpactVelocity="600.0"
+		ImpactPauseFrames="10"
+		AffectsSelf="true"
+		CanBeReflected="false"
+		CanCrit="false"
+		UseVulnerability="false"
+		SpawnAtVictimLocation="false"
+		DetonateAtVictimLocation="false"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		SelfDamageMultiplier="100"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+		<Effect Name="ZagreusOnHitStun" Duration="0.2" DisableMove="true" DisableRotate="true" DisableAttack="false" Active="true" CanAffectInvulnerable="true" Cancelable="true" />
+	</Projectile>
+
+
+	<Weapon
+		Name="HeavyMelee"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="HeavyMelee"
+		ClipSize="1"
+		ChargeSound="null"
+		FireSound="/SFX/Enemy Sounds/HeavyMelee/EmoteAttacking"
+		FireFx="EnemyHeavySlash"
+		FireFxOffset="300"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="0"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		DisableOwnerForDuration="0"
+		ReloadTime="0"
+		NumProjectiles="1"
+		SelfVelocity="1000.0"
+		>
+		<Effect Name="MeleeAttackGrip" Type="GRIP" Duration="0.3" Modifier="0.6" HaltOnEnd="true" Active="true"/>
+	</Weapon>
+	<Projectile
+		Name="HeavyMelee"
+		Type="STRAIGHT"
+		ImpactPauseFrames="0"
+		DetonateSound="/Leftovers/SFX/BeaconTeleportSFX"
+		Fuse="0.2"
+		AttachToOwner="true"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		ImpactVelocity="600"
+		NumPenetrations="9999"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		CanBeProjectileDefenseDestroyed="false"
+		DamageLow="10"
+		DamageHigh="10"
+		ImpactLineOfSight="true"
+		SelfDamageMultiplier="4"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			RotateGeometry="true"
+			Grip="999999">
+			<Point X="350" Y="80"/>
+			<Point X="350" Y="-80"/>
+			<Point X="-10" Y="-40"/>
+			<Point X="-10" Y="40"/>
+		</Thing>
+		<Effect Name="MeleeAttackVictimGrip" Type="GRIP" Duration="0.3" Modifier="0.05" HaltOnEnd="true" Active="true"/>
+		<Effect Name="ZagreusOnHitStun" Duration="0.2" DisableMove="true" DisableRotate="true" DisableAttack="false" Active="true" CanAffectInvulnerable="true" Cancelable="true" />
+	</Projectile>
+
+	<Projectile
+		Name="HeavyMelee2"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		DetonateGraphic="null"
+		DetonateSound="/Leftovers/SFX/BeaconTeleportSFX"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		Fuse="0.01"
+		Range="50"
+		Speed="1000"
+		DamageRadius="300"
+		DamageLow="10"
+		DamageHigh="10"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="PunchingBagUnitWeapon"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="PunchingBagUnitWeapon"
+		ClipSize="1"
+		ChargeSound="null"
+		FireSound="/SFX/Enemy Sounds/PunchingBag/EmoteAttacking"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="0"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		DisableOwnerForDuration="0.3"
+		ReloadTime="0.1"
+		NumProjectiles="1"
+		SelfVelocity="4000"
+		>
+        <!--
+		<Effect Name="MeleeAttackGrip" Type="GRIP" Duration="0.3" Modifier="0.01" HaltOnEnd="true" Active="true"/>
+        -->
+	</Weapon>
+	<Projectile
+		Name="PunchingBagUnitWeapon"
+		DetonateGraphic="EnemyConeAttack"
+		Type="STRAIGHT"
+		ImpactPauseFrames="0"
+		DetonateSound="/Leftovers/SFX/BeaconTeleportSFX"
+		AttachToOwner="true"
+		Fuse="0.24"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		ImpactVelocity="800"
+		NumPenetrations="9999"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		CanBeProjectileDefenseDestroyed="false"
+		DamageLow="8"
+		DamageHigh="8"
+        SelfDamageMultiplier="5.0"
+		>
+		<Thing
+			Graphic="null"
+			RotateGeometry="true"
+			Grip="999999">
+			<Point X="80" Y="60"/>
+			<Point X="80" Y="-60"/>
+			<Point X="-120" Y="-60"/>
+			<Point X="-120" Y="60"/>
+			>
+		</Thing>
+        <Effect Name="ZagreusOnHitStun" Duration="0.20" DisableMove="true" DisableRotate="true" DisableAttack="false" Active="true" CanAffectInvulnerable="true" Cancelable="true" />
+	</Projectile>
+
+    <Weapon
+		Name="OnHitSpeedUp"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="null"
+		FullyAutomatic="true"
+		AutoLock="true"
+		IgnoreOwnerAttackDisabled="true"
+		>
+		<Effect Name="OnHitSpeed" Type="SPEED" Duration="5" Modifier="1.2" Active="true" Stacks ="true" MaxStacks="3" FrontFx="null"/>
+    </Weapon>
+
+  	<Weapon
+		Name="HeavyLunger"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="RAM"
+		Projectile="HeavyLunger"
+		FireSound="/Leftovers/SFX/HowlerImpAttackLOW"
+		FixedBarrel="true"
+		RequiresTarget="false"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		OnlyChargeOnce="true"
+		CancelChargeOnRelease="false"
+		FullyAutomatic="false"
+		BarrelLength="100"
+		ClipSize="1"
+		SelfVelocity="4000.0"
+		RamMinVelocity="3000.0"
+		RamDistanceInterval="180"
+		>
+	</Weapon>
+	<Projectile
+		Name="HeavyLunger"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		Type="INSTANT"
+		DetonateGraphic="AuraExplosionEnemy"
+		DetonateSound="/Leftovers/SFX/BeaconTeleportSFX"
+		Fuse="0.01"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		Range="260.0"
+		DamageRadiusScaleY="0.58"
+		NumPenetrations="9999"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		DamageRadius="180"
+		DamageLow="10"
+		DamageHigh="10"
+        ImmunityDuration="0.1"
+		SelfDamageMultiplier="3"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+    <Effect Name="ZagreusOnHitStun" Duration="0.20" DisableMove="true" DisableRotate="true" DisableAttack="false" Active="true" CanAffectInvulnerable="true" Cancelable="true" />
+	</Projectile>
+
+	<Weapon
+		Name="BerserkMeleeWeapon"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="BerserkMeleeWeapon"
+		ChargeSound="null"
+		FireSound="/SFX/Enemy Sounds/HeavyMelee/EmoteAttacking"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="280"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		NumProjectiles="1"
+		SelfVelocity="550.0"
+		>
+		<Effect Name="MeleeAttackGrip" Type="GRIP" Duration="0.3" Modifier="0.01" HaltOnEnd="true" Active="true"/>
+	</Weapon>
+	<Projectile
+		Name="BerserkMeleeWeapon"
+		Type="STRAIGHT"
+		ImpactPauseFrames="0"
+		DetonateGraphic="Cone90Enemy"
+		DetonateSound="/Leftovers/SFX/BeaconTeleportSFX"
+		Fuse="0.2"
+		AttachToOwner="true"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		ImpactVelocity="300"
+		NumPenetrations="9999"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		CanBeProjectileDefenseDestroyed="false"
+		DamageLow="6"
+		DamageHigh="6"
+		DetonateLineOfSight="true"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			RotateGeometry="true"
+			Grip="999999">
+			<Point X="200" Y="100"/>
+			<Point X="200" Y="-100"/>
+			<Point X="-20" Y="-60"/>
+			<Point X="-20" Y="60"/>
+		</Thing>
+		<Effect Name="MeleeAttackVictimGrip" Type="GRIP" Duration="0.3" Modifier="0.05" HaltOnEnd="true" Active="true"/>
+		<Effect Name="ZagreusOnHitStun" Duration="0.2" DisableMove="true" DisableRotate="true" DisableAttack="false" Active="true" CanAffectInvulnerable="true" Cancelable="true" />
+	</Projectile>
+
+	<Weapon
+		Name="DamageOnTouchWeapon"
+		InheritFrom="1_BaseTrapWeapon"
+		Type="GUN"
+		Projectile="DamageOnTouchWeapon"
+		FullyAutomatic="true"
+		FireSound="/Leftovers/SFX/WyrmCastAttack"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		>
+	</Weapon>
+	<Projectile
+		Name="DamageOnTouchWeapon"
+		InheritFrom="1_BaseTrapProjectile"
+		Type="STRAIGHT"
+		Speed="0.0"
+		Range="150"
+		DetonateSound="null"
+		DamageLow="5"
+		DamageHigh="5"
+		ImpactVelocity="600.0"
+		ImpactPauseFrames="0"
+		AffectsSelf="false"
+		CanBeReflected="false"
+		CanCrit="false"
+		Fuse="0.0"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		DamageRadius="140"
+		DamageRadiusScaleX="1.2"
+		DamageRadiusScaleY="0.78"
+		ImpactFilterDuration="0.35"
+		ImpactFilterOpacity="1.0"
+		>
+		<Effect Name="StunSpeed" Type="SPEED" Duration="0.35" Modifier="0.0" Active="true" CanAffectInvulnerable="true"/>
+		<Effect Name="StunDisarm" Type="DISARM" Duration="0.35" Modifier="0.0" Active="true" CanAffectInvulnerable="true"/>
+
+		<Thing
+			Graphic="null"
+			RotateGeometry="false"
+			Scale="0.1">
+			<Color Red="1.0" Green="1.0" Blue="1.0" Opacity="1.0"/>
+			<Point X="0" Y="8"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-8"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="ChainChompCollision"
+		InheritFrom="1_BaseTrapWeapon"
+		Type="GUN"
+		Projectile="ChainChompCollision"
+		FireSound="/Leftovers/SFX/WyrmCastAttack"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		Cooldown="0.5"
+		>
+	</Weapon>
+	<Projectile
+		Name="ChainChompCollision"
+		InheritFrom="1_BaseTrapProjectile"
+		Type="STRAIGHT"
+		Speed="0.0"
+		Range="150"
+		DetonateSound="null"
+		DamageLow="10"
+		DamageHigh="10"
+		ImpactVelocity="1000"
+		ImpactPauseFrames="0"
+		AffectsSelf="false"
+		CanBeReflected="false"
+		CanCrit="false"
+		Fuse="0.0"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		DamageRadius="140"
+		DamageRadiusScaleX="1.2"
+		DamageRadiusScaleY="0.78"
+		>
+	</Projectile>
+
+	<Weapon
+		Name="HydraBite"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="HydraBite"
+		FullyAutomatic="true"
+		ChargeCancelMovement="true"
+		CancelMovement="true"
+		RootOwnerWhileFiring="true"
+		BarrelLength="30"
+		AutoLock="false"
+		FireFx="null"
+		SelfVelocity="3000.0"
+		FireSound="/SFX/Enemy Sounds/HydraHead/EmoteAttacking"
+		>
+		<Effect Name="MeleeAttackGrip" Type="GRIP" Duration="0.3" Modifier="0.01" Active="true"/>
+		<Effect Name="MeleeAttackRotation" Type="ROTATION" Duration="0.3" Modifier="0.01" Active="true"/>
+	</Weapon>
+	<Projectile
+		Name="HydraBite"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		DetonateGraphic="null"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		CanBeProjectileDefenseDestroyed="false"
+		AttachToOwner="true"
+		Fuse="0.05"
+		DamageLow="10"
+		DamageHigh="10"
+		ImpactVelocity="0"
+		UseArmor="true"
+		UseVulnerability="true"
+		ImpactFx="HydraBiteFx"
+		ImmunityDuration="0.1"
+		>
+		<Effect Name="ZagreusOnHitStun" Duration="0.2" DisableMove="true" DisableRotate="true" DisableAttack="false" Active="true" CanAffectInvulnerable="true" Cancelable="true"/>
+		<Thing
+			Graphic="null"
+			RotateGeometry="true"
+			Grip="999999">
+			<Point X="175" Y="120"/>
+			<Point X="175" Y="-120"/>
+			<Point X="-20" Y="-60"/>
+			<Point X="-20" Y="60"/>
+			>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="HydraLunge"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="HydraLunge"
+		FullyAutomatic="true"
+		ChargeCancelMovement="false"
+		CancelMovement="false"
+		RootOwnerWhileFiring="false"
+		BarrelLength="0"
+		AutoLock="false"
+		FireFx="null"
+		FireSound="/SFX/Enemy Sounds/WrechPunchSwing"
+		SelfVelocity="10000.0"
+		>
+		<Effect Name="MeleeAttackGrip" Type="GRIP" Duration="0.7" Modifier="0.5"  Active="true"/>
+		<Effect Name="MeleeAttackRotation" Type="ROTATION" Duration="0.7" Modifier="0.5" Active="true"/>
+	</Weapon>
+	<Projectile
+		Name="HydraLunge"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		DetonateGraphic="AuraExplosionEnemy"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="false"
+		UnlimitedUnitPenetration="true"
+		CanBeProjectileDefenseDestroyed="false"
+		AttachToOwner="true"
+		ImpactVelocity="800"
+		ImpactFilterDuration="0.45"
+		ImpactFilterOpacity="1.0"
+		Fuse="0.2"
+		DamageLow="12"
+		DamageHigh="12"
+		Range="400"
+		UseArmor="true"
+		UseVulnerability="true"
+		ImpactFx="HydraBiteFxFast"
+		ImmunityDuration="0.1"
+		>
+		<Effect Name="ZagreusOnHitStun" Duration="0.2" DisableMove="true" DisableRotate="true" DisableAttack="false" Active="true" CanAffectInvulnerable="true" Cancelable="true"/>
+		<Thing
+			Graphic="EnemyHeavySlashHydraLunge"
+			RotateGeometry="true"
+			Grip="999999">
+			<Point X="225" Y="150"/>
+			<Point X="225" Y="-150"/>
+			<Point X="-30" Y="-100"/>
+			<Point X="-30" Y="100"/>
+			>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="HydraBiteSmall"
+		InheritFrom="HydraBite"
+		Projectile="HydraBiteSmall"
+		>
+	</Weapon>
+	<Projectile
+		Name="HydraBiteSmall"
+		InheritFrom="HydraBite"
+		DamageLow="10"
+		DamageHigh="10"
+		>
+	</Projectile>
+
+	<Weapon
+		Name="HydraSlam"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="HydraSlam"
+		FullyAutomatic="true"
+		ChargeCancelMovement="true"
+		CancelMovement="true"
+		RootOwnerWhileFiring="true"
+		BarrelLength="0"
+		AutoLock="false"
+		FireFx="AuraCastFireFx"
+		SelfVelocity="1300.0"
+		SelfUpwardVelocity="2000"
+		FireSound="/SFX/Enemy Sounds/HydraHead/EmoteAttacking"
+		>
+		<Effect Name="MeleeAttackGrip" Type="GRIP" Duration="0.3" Modifier="0.1" HaltOnEnd="true" Active="true"/>
+		<Effect Name="MeleeAttackRotation" Type="ROTATION" Duration="0.3" Modifier="0.1" HaltOnEnd="true" Active="true"/>
+	</Weapon>
+	<Projectile
+		Name="HydraSlam"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		DetonateGraphic="null"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		CanBeProjectileDefenseDestroyed="false"
+		AttachToOwner="true"
+		Fuse="0.25"
+		DamageLow="0"
+		DamageHigh="0"
+		ImpactVelocity="0"
+		UseArmor="true"
+		UseVulnerability="true"
+		ImpactFx="EnemyLightSlash"
+		>
+        <Effect Name="ZagreusOnHitStun" Duration="0.2" DisableMove="true" DisableRotate="true" DisableAttack="false" Active="true" CanAffectInvulnerable="true" Cancelable="true" />
+	</Projectile>
+
+	<Weapon
+		Name="HydraSlamFrenzy"
+		InheritFrom="HydraSlam"
+		>
+	</Weapon>
+	<Projectile
+		Name="HydraSlamFrenzy"
+		InheritFrom="HydraSlam"
+		>
+	</Projectile>
+
+	<Weapon
+		Name="HydraTouchdown"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="HydraTouchdown"
+		FullyAutomatic="true"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		ObstacleDamageMultiplier="0.0"
+		>
+	</Weapon>
+	<Projectile
+		Name="HydraTouchdown"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		Type="INSTANT"
+		UseStartLocation="true"
+		DetonateGraphic="HydraTouchdownFx"
+		DamageRadius="525"
+		DamageRadiusScaleY="0.55"
+		BlastSpeed="2000"
+		DamageLow="14"
+		DamageHigh="14"
+		Fuse="0"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		>
+		<Effect Name="HydraSlamStun" Duration="0.4" DisableMove="true" DisableRotate="true" DisableAttack="false" Active="true" CanAffectInvulnerable="true" FrontFx="StatusIconStunnedCombat" Cancelable="false"/>
+		<Effect Name="OnHitSlow" Type="SPEED" Duration="1.2" Modifier="0.2" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+	</Projectile>
+
+	<Weapon
+		Name="HydraDart"
+		InheritFrom="1_BaseTrapWeapon"
+		Type="GUN"
+		Projectile="HydraDart"
+		FireSound="/SFX/Player Sounds/DartFireFwip"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		BarrelLength="175"
+		SelfVelocity="0"
+		NumProjectiles="1"
+		Spread="90"
+		>
+	</Weapon>
+	<Projectile
+		Name="HydraDart"
+		InheritFrom="1_BaseTrapProjectile"
+		DetonateGraphic="null"
+		Type="HOMING"
+		AffectsSelf="false"
+		AffectsFriends="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="false"
+		Range="1600.0"
+		Speed="900.0"
+		MaxSpeed="1300"
+		Acceleration="1000"
+		MaxAdjustRate="110"
+		Fuse="2.3"
+		DamageLow="7"
+		DamageHigh="7"
+		ImpactFilterDuration="0.25"
+		ImpactFilterOpacity="0.65"
+		ImpactFx="EnemyProjectileImpactSmall"
+		GroupName="FX_Standing_Add"
+		CanBeReflected="false"
+		>
+		<Thing
+			Graphic="HydraDartTrapWeapon"
+			OffsetZ="130"
+			AttachedAnim="DefaultShadow"
+			Grip="999999"
+			ClearPoints="true"
+			>
+			<Color Red="1.0" Green="0.0" Blue="1.0" Opacity="1.0"/>
+			<Point X="-24" Y="8" />
+			<Point X="24" Y="8" />
+			<Point X="24" Y="-8" />
+			<Point X="-24" Y="-8" />
+		</Thing>
+		<Effect Name="OnHitStun" Duration="0.12" DisableMove="true" DisableRotate="true" DisableAttack="false" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+	</Projectile>
+
+	<Weapon
+		Name="HydraDartFrenzy"
+		InheritFrom="HydraDart"
+		Spread="20"
+		NumProjectiles="1"
+        ProjectileSpacing="0"
+		>
+	</Weapon>
+
+	<Weapon
+		Name="HydraDartVolley"
+		InheritFrom="HydraDart"
+		Spread="0"
+		NumProjectiles="12"
+		ProjectileAngleOffset="6"
+		ProjectileInterval="0.2"
+        ProjectileSpacing="40"
+		>
+	</Weapon>
+
+	<Weapon
+		Name="HydraLavaSpit"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="HydraLavaSpit"
+		ClipSize="1"
+		ChargeSound="null"
+		FireSound="/SFX/Enemy Sounds/HydraHead/EmoteRangedAttacking"
+		RootOwnerWhileFiring="false"
+		FullyAutomatic="true"
+		BarrelLength="20"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		Spread="50"
+		CancelMovement="true"
+		>
+	</Weapon>
+	<Projectile
+		Name="HydraLavaSpit"
+		InheritFrom="1_BasePlayerLargeProjectile"
+		DetonateGraphic="RadialNovaEnemy"
+		DetonateSound="/SFX/Explosion1"
+		ReticleGraphic="BlastWarningDecal"
+		Type="LOB"
+		DamageLow="4"
+		DamageHigh="4"
+		DamageRadius="200.0"
+		DamageRadiusScaleY="0.75"
+		AutoAdjustForTarget="false"
+		LaunchAngle="50"
+		Speed="600"
+		SpeedVariance="300"
+		SpinRate="-360"
+		ImpactVelocity="0.0"
+		AffectsFriends="false"
+		AffectsSelf="false"
+        CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		SpawnOnDetonate="LavaPuddleLarge"
+		SpawnType="PROJECTILE"
+		GroupName="FX_Standing_Add"
+		>
+		<Thing
+			Graphic="LavaSplashProjectileHeadHydra"
+			Scale="1"
+			OffsetZ="101"
+			AttachedAnim="LavaProjectileLight">
+			<Point X="0" Y="24"/>
+			<Point X="24" Y="0"/>
+			<Point X="0" Y="-24"/>
+			<Point X="-24" Y="0"/>
+		</Thing>
+	</Projectile>
+	<Projectile
+		Name="LavaPuddleLarge"
+		Type="INSTANT"
+		DissipateGraphic="LavaPuddleOut"
+		GroupName="FX_Terrain"
+		Range="0"
+		CheckObstacleImpact="false"
+		AffectsFriends="true"
+		DamageRadius="150"
+		DamageRadiusScaleX="1.0"
+		DamageRadiusScaleY="0.6"
+		TotalFuse="8.0"
+		Fuse="0.2"
+		InflictedDamageSound="/Leftovers/SFX/WyrmWalkBurrow"
+		InflictedDamageFx="Immolation"
+		ImmunityKey="LavaTileWeapon"
+		ImmunityRecoveryDelay="0.02"
+		ImmunityDuration="0.18"
+		Damage="1.0"
+		DamagePerConescutiveHit="0.5"
+		ConsecutiveHitWindow="0.2"
+		FriendDamageMultiplier="3.0"
+		MaxVictimZ="1"
+		MultiDetonate="true"
+		>
+		<Thing
+			Graphic="LavaPuddleLarge"
+			>
+			<Point X="4" Y="0"/>
+			<Point X="0" Y="-2"/>
+			<Point X="-4" Y="0"/>
+			<Point X="0" Y="2"/>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="HydraShockwave"
+		InheritFrom="1_BaseTrapWeapon"
+		Type="GUN"
+		Projectile="HydraShockwave"
+		FireSound="/SFX/GasBomb"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		SilentImpact="true"
+		>
+	</Weapon>
+	<Projectile
+		Name="HydraShockwave"
+		InheritFrom="1_BaseTrapProjectile"
+		Type="STRAIGHT"
+		DamageLow="0"
+		DamageHigh="0"
+		DamageRadius="1850"
+		DamageRadiusScaleY="0.58"
+		Fuse="0.0"
+		DetonateGraphic="null"
+		AffectsSelf="false"
+		AffectsFriends="false"
+		CheckObstacleImpact="true"
+		CanBeReflected="false"
+		BlastSpeed="600"
+		ImpactLineOfSight="true"
+		DetonateLineOfSight="true"
+		MultipleCollisions="true"
+		GroupName="FX_Terrain_Liquid"
+		>
+		<Effect Name="OnHitSlow" Type="SPEED" Duration="0.5" Modifier="0.2" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+		<Thing
+			Graphic="LobWarningDecal"
+			Grip="999999">
+			>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="HydraRoar"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="HydraRoar"
+        NumProjectiles="3"
+        ProjectileSpacing="0"
+        Spread="0"
+        ProjectileAngleOffset="10"
+		ProjectileAngleOffsetScaleY="0.75"
+		>
+	</Weapon>
+	<Projectile
+		Name="HydraRoar"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+        UnlimitedUnitPenetration="false"
+		Fuse="2.5"
+		ImpactVelocity="1200"
+		Speed="1500"
+		Acceleration="-200"
+		Range="3000"
+		DamageLow="5"
+		DamageHigh="5"
+		ImpactFx="EnemyProjectileImpactHydraRoar"
+		DamageRadiusScaleY="0.48"
+		GroupName="FX_Standing_Add"
+		>
+		<Thing
+			Graphic="HydraRoarPiece"
+			Scale="4.0"
+			Grip="100"
+			RotateGeometry="true"
+			>
+			<Point X="128" Y="64"/>
+			<Point X="128" Y="-64"/>
+			<Point X="-128" Y="-64"/>
+			<Point X="-128" Y="64"/>
+			<Color Red="1.0" Green="0.0" Blue="1.0" Opacity="1.0"/>
+		</Thing>
+        <Effect Name="ZagreusOnHitStun" Duration="0.2" DisableMove="true" DisableRotate="true" DisableAttack="false" Active="true" CanAffectInvulnerable="true" Cancelable="true" />
+	</Projectile>
+
+	<Weapon
+		Name="HydraSummon"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="HydraSummon"
+		ClipSize="1"
+		ChargeSound="null"
+		FireSound="/SFX/Enemy Sounds/EnemyGrenadeMortarLaunch"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="55"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		DisableOwnerForDuration="0"
+		Spread="60"
+		>
+	</Weapon>
+	<Projectile
+		Name="HydraSummon"
+		InheritFrom="1_BasePlayerLargeProjectile"
+		DetonateGraphic="RadialNovaEnemy"
+		DetonateSound="null"
+		Type="LOB"
+		DamageLow="0"
+		DamageHigh="0"
+		DamageRadius="0.0"
+        AutoAdjustForTarget="false"
+		Speed="650"
+		SpeedVariance="150"
+		MaxSpeed="1575.0"
+		LaunchAngle="50"
+		SpinRate="0"
+		MinRange="0.0"
+		ImpactVelocity="0.0"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		SelfDamageMultiplier="10.0"
+		FriendDamageMultiplier="10"
+        CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		SpawnOnDetonate="HydraTooth"
+		SpawnType="UNIT"
+		>
+		<Thing
+			Graphic="HydraTooth"
+			Scale="1"
+			OffsetZ="101"
+			AttachedAnim="LootShadowHydraTooth">
+			<Point X="0" Y="24"/>
+			<Point X="24" Y="0"/>
+			<Point X="0" Y="-24"/>
+			<Point X="-24" Y="0"/>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="HydraSpawns"
+		InheritFrom="1_BaseEnemyMagicWeapon"
+		Type="GUN"
+		Projectile="nil"
+		FullyAutomatic="true"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		>
+	</Weapon>
+
+	<Weapon
+		Name="HydraHeal"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="HydraHeal"
+		ClipSize="1"
+		Cooldown="0.0"
+		ChargeSound="null"
+		FireSound="/Leftovers/SFX/BeaconTeleportSFX"
+		RootOwnerWhileFiring="false"
+		RequiresTarget="false"
+		CancelMovement="false"
+		FullyAutomatic="false"
+		BarrelLength="30"
+		AutoLock="true"
+		FireGraphic="null"
+		NumProjectiles="1"
+		>
+	</Weapon>
+	<Projectile
+		Name="HydraHeal"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		DetonateSound="/Leftovers/SFX/AuraContractBEAM"
+		Type="BEAM"
+		AutoAdjustForTarget="true"
+		CanBeProjectileDefenseDestroyed="false"
+		MaxAdjustRate="100"
+		AffectsEnemies="true"
+		AffectsFriends="true"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		Range="1200"
+		Speed="0"
+		DamageRadius="90"
+		DamageLow="0"
+		DamageHigh="0"
+		Heal="50"
+		FriendDamageMultiplier="10"
+		MultiDetonate="true"
+		Fuse="0.5"
+		TotalFuse="2.5"
+		DrawAsBeam="true"
+		GroupName="FX_Foreground"
+		>
+		<Thing
+			Graphic="EnemyLaserPreview"
+			AttachedAnim="EnemyLaserOriginFlare"
+			OffsetZ="100"
+			Grip="999999">
+			>
+			<Color Red="0.0" Green="1.0" Blue="5.0" Opacity="1.0"/>
+			<Point X="0" Y="62"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-62"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="BaseCollisionWeapon"
+		InheritFrom="1_BaseTrapWeapon"
+		Type="GUN"
+		Projectile="BaseCollisionWeapon"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		Cooldown ="0.5"
+		>
+	</Weapon>
+	<Projectile
+		Name="BaseCollisionWeapon"
+		InheritFrom="1_BaseTrapProjectile"
+		Type="INSTANT"
+		Speed="0.0"
+		Range="150"
+		DetonateSound="null"
+		DamageLow="20"
+		DamageHigh="20"
+		BlastSpeed="3000"
+		ImpactVelocity="500.0"
+		ImpactPauseFrames="1"
+		AffectsSelf="false"
+		CanBeReflected="false"
+		CanCrit="false"
+		Fuse="0.0"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="false"
+		DamageRadius="150"
+		DamageRadiusScaleX="1.2"
+		DamageRadiusScaleY="0.78"
+		AffectsEnemies="false"
+		AffectsFriends="true"
+		FriendDamageMultiplier="1"
+		>
+		<Effect Name="RushGrip" Type="GRIP" Duration="0.25" Modifier="0.7" HaltOnEnd="true" Active="true"/>
+	</Projectile>
+
+	<Weapon
+		Name="HarpyCollisionWeapon"
+		InheritFrom="1_BaseTrapWeapon"
+		Type="GUN"
+		Projectile="HarpyCollisionWeapon"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		Cooldown ="0.5"
+		FireGraphic="null"
+		>
+	</Weapon>
+	<Projectile
+		Name="HarpyCollisionWeapon"
+		InheritFrom="1_BaseTrapProjectile"
+		Type="INSTANT"
+		Speed="0.0"
+		Range="150"
+		DetonateSound="null"
+		DamageLow="0"
+		DamageHigh="0"
+		BlastSpeed="3000"
+		ImpactVelocity="500.0"
+		ImpactPauseFrames="1"
+		AffectsSelf="false"
+		CanBeReflected="false"
+		CanCrit="false"
+		Fuse="0.0"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="false"
+		DamageRadius="150"
+		DamageRadiusScaleX="1.2"
+		DamageRadiusScaleY="0.78"
+		AffectsEnemies="false"
+		AffectsFriends="true"
+		FriendDamageMultiplier="1"
+		>
+		<Effect Name="RushGrip" Type="GRIP" Duration="0.25" Modifier="0.7" HaltOnEnd="true" Active="true"/>
+	</Projectile>
+
+
+	<Weapon
+		Name="HarpyCollisionWeaponObstacle"
+		InheritFrom="1_BaseTrapWeapon"
+		Type="GUN"
+		Projectile="HarpyCollisionWeaponObstacle"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		Cooldown ="0.5"
+		FireGraphic="null"
+		>
+		<Effect Name="HarpyOnHitStun" Duration="150.0" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" Cancelable="false"  FrontFx="StatusIconStunned"/>
+	</Weapon>
+	<Projectile
+		Name="HarpyCollisionWeaponObstacle"
+		InheritFrom="1_BaseTrapProjectile"
+		Type="INSTANT"
+		Speed="0.0"
+		Range="150"
+		DetonateSound="null"
+		DamageLow="0"
+		DamageHigh="0"
+		BlastSpeed="3000"
+		ImpactVelocity="500.0"
+		ImpactPauseFrames="1"
+		AffectsSelf="false"
+		CanBeReflected="false"
+		CanCrit="false"
+		Fuse="0.0"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="false"
+		DamageRadius="150"
+		DamageRadiusScaleX="1.2"
+		DamageRadiusScaleY="0.78"
+		AffectsEnemies="false"
+		AffectsFriends="true"
+		FriendDamageMultiplier="1"
+		>
+		<Effect Name="RushGrip" Type="GRIP" Duration="0.25" Modifier="0.7" HaltOnEnd="true" Active="true"/>
+	</Projectile>
+
+	<Weapon
+		Name="BloodlessHeavyStun"
+		InheritFrom="1_BaseTrapWeapon"
+		Type="GUN"
+		Projectile="null"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		Cooldown ="0.5"
+		FireGraphic="null"
+		>
+		<Effect Name="OnHitStun" Duration="1.0" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" Cancelable="false"  FrontFx="StatusIconStunned"/>
+	</Weapon>
+
+	<Weapon
+		Name="GluttonObstacleStun"
+		InheritFrom="1_BaseTrapWeapon"
+		Type="GUN"
+		Projectile="GluttonObstacleStun"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		Cooldown ="0.5"
+		FireGraphic="EnemyWretchGluttonOnHit"
+		>
+		<Effect Name="GluttonObstacleStun" Duration="2.1" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="StatusIconStunnedCombat" Cancelable="false"/>
+	</Weapon>
+	<Projectile
+		Name="GluttonObstacleStun"
+		InheritFrom="1_BaseTrapProjectile"
+		Type="INSTANT"
+		Speed="0.0"
+		Range="150"
+		DetonateSound="null"
+		DamageLow="0"
+		DamageHigh="0"
+		BlastSpeed="3000"
+		ImpactVelocity="500.0"
+		ImpactPauseFrames="1"
+		AffectsSelf="false"
+		AffectsEnemies="false"
+		AffectsFriends="true"
+		CanBeReflected="false"
+		CanCrit="false"
+		Fuse="0.0"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="false"
+		DamageRadius="150"
+		DamageRadiusScaleX="1.2"
+		DamageRadiusScaleY="0.78"
+		FriendDamageMultiplier="1"
+		>
+		<Effect Name="RushGrip" Type="GRIP" Duration="0.25" Modifier="0.7" HaltOnEnd="true" Active="true"/>
+	</Projectile>
+
+	<Weapon
+		Name="HealBeam"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="HealBeam"
+		ClipSize="1"
+		Cooldown="0.0"
+		ChargeSound="null"
+		FireSound="/Leftovers/SFX/BeaconTeleportSFX"
+		RootOwnerWhileFiring="false"
+		RequiresTarget="false"
+		CancelMovement="false"
+		FullyAutomatic="false"
+		BarrelLength="30"
+		AutoLock="true"
+		FireGraphic="null"
+		NumProjectiles="1"
+		>
+	</Weapon>
+	<Projectile
+		Name="HealBeam"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		DetonateSound="/Leftovers/SFX/AuraContractBEAM"
+		Type="BEAM"
+		AutoAdjustForTarget="true"
+		CanBeProjectileDefenseDestroyed="false"
+        MaxAdjustRate="100"
+		AffectsEnemies="false"
+		AffectsFriends="true"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="false"
+		NumPenetrations="9999"
+		Range="1200"
+		Speed="0"
+		DamageLow="0"
+		DamageHigh="0"
+		Heal="100"
+		FriendDamageMultiplier="10"
+		MultiDetonate="true"
+		Fuse="0.5"
+		TotalFuse="2.5"
+		DrawAsBeam="true"
+		GroupName="FX_Foreground"
+		TipFx="EnemyLaserTipFlare"
+		AttachToOwner="true"
+		>
+		<Thing
+			Graphic="EnemyLaserPreview"
+			AttachedAnim="EnemyLaserOriginFlare"
+			OffsetZ="100"
+			Grip="999999">
+			>
+			<Color Red="0.0" Green="1.0" Blue="5.0" Opacity="1.0"/>
+			<Point X="0" Y="62"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-62"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="ShieldBeam"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="ShieldBeam"
+		ClipSize="1"
+		Cooldown="0.0"
+		ChargeSound="null"
+		FireSound="/Leftovers/SFX/BeaconTeleportSFX"
+		RootOwnerWhileFiring="false"
+		RequiresTarget="false"
+		CancelMovement="false"
+		FullyAutomatic="false"
+		BarrelLength="30"
+		AutoLock="true"
+		FireGraphic="null"
+		NumProjectiles="1"
+		SilentImpact="true"
+		>
+	</Weapon>
+	<Projectile
+		Name="ShieldBeam"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		DetonateSound="/Leftovers/SFX/AuraContractBEAM"
+		Type="BEAM"
+		AutoAdjustForTarget="true"
+		CanBeProjectileDefenseDestroyed="false"
+        MaxAdjustRate="1000"
+		AffectsEnemies="false"
+		AffectsFriends="true"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="false"
+		NumPenetrations="0"
+		Range="2000"
+		Speed="0"
+		DamageLow="0"
+		DamageHigh="0"
+		FriendDamageMultiplier="1"
+		MultiDetonate="true"
+		Fuse="0.1"
+		TotalFuse="2.0"
+		DrawAsBeam="true"
+		GroupName="FX_Foreground"
+		TipFx="EnemyLaserTipFlare"
+		AttachToOwner="true"
+		>
+		<Thing
+			Graphic="EnemyLaserPreview"
+			AttachedAnim="EnemyLaserOriginFlare"
+			OffsetZ="100"
+			Grip="999999">
+			>
+			<Color Red="0.0" Green="1.0" Blue="5.0" Opacity="1.0"/>
+			<Point X="0" Y="62"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-62"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+		<Effect Name="ShieldRanged" Type="INVULNERABLE" Duration="0.15" Modifier="1.0" FrontFx="Invincibubble" FlashFrontFxWhenExpiring="true" Active="true" IgnoreName="ShieldRanged" CanAffectInvulnerable="true" />
+		<Effect Name="ShieldRangedForce" Type="IMMUNE_TO_FORCE" Duration="0.15" Modifier="1.0" Active="true" IgnoreName="ShieldRanged" CanAffectInvulnerable="true"/>
+	</Projectile>
+	
+	<Weapon
+		Name="ShieldAlliesAoE"
+		InheritFrom="1_BaseWeapon"
+		Type="GUN"
+		RootOwnerWhileFiring="false"
+		RequiresTarget="false"
+		CancelMovement="false"
+		FullyAutomatic="false"
+		FireSound="/Leftovers/SFX/BallTossSmall"
+		Projectile="ShieldAlliesAoE"
+		BarrelLength="0"
+		SilentImpact="true"
+		>
+	</Weapon>
+	<Projectile
+		Name="ShieldAlliesAoE"
+		InheritFrom="1_BaseSmallProjectile"
+		DetonateSound="null"
+		DetonateGraphic="AuraExplosionSupportShields"
+		Type="INSTANT"
+		DamageLow="0"
+		DamageHigh="0"
+		DamageRadius="550.0"
+		DamageRadiusScaleX="1.0"
+		DamageRadiusScaleY="0.56"
+		BlastSpeed="1750"
+		NumPenetrations="999"
+		ImpactVelocity="0"
+		MinRange="0.0"
+		Range="0.0"
+		AffectsFriends="true"
+		AffectsSelf="false"
+		AffectsEnemies="false"
+		CanCrit="false"
+		CanBeReflected="false"
+		>
+		<Effect Name="ShieldRanged" Type="INVULNERABLE" Duration="5.0" Modifier="1.0" FrontFx="Invincibubble" FlashFrontFxWhenExpiring="true" Active="true" IgnoreName="ShieldRanged" CanAffectInvulnerable="true" />
+		<Effect Name="ShieldRangedForce" Type="IMMUNE_TO_FORCE" Duration="5.0" Modifier="1.0" Active="true" IgnoreName="ShieldRanged" CanAffectInvulnerable="true"/>
+	</Projectile>
+
+	<Weapon
+		Name="LightRangedWeapon"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="LightRangedWeapon"
+		ClipSize="1"
+		ChargeSound="null"
+		FireSound="/SFX/Enemy Sounds/Caster/EmoteAttacking"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="55"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		DisableOwnerForDuration="0"
+		ReloadTime="0.0"
+		NumProjectiles="1"
+		>
+	</Weapon>
+	<Projectile
+		Name="LightRangedWeapon"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		DissipateGraphic="EnemyProjectileImpact"
+		AffectsSelf="true"
+		SelfDamageMultiplier="8"
+		FriendDamageMultiplier="8"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="false"
+		Range="1200"
+		Speed="570"
+		DamageLow="5"
+		DamageHigh="5"
+		>
+		<Thing
+			Graphic="EnemyProjectileIn"
+			OffsetZ="50"
+			Tallness="60"
+			AttachedAnim="EnemyProjectileLight"
+			Grip="999999"
+			UseBoundsForSortDrawArea="true"
+			>
+			<Point X="0" Y="16"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-16"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+		<Effect Name="ZagreusOnHitStun" Duration="0.2" DisableMove="true" DisableRotate="true" DisableAttack="false" Active="true" CanAffectInvulnerable="true" Cancelable="true" />
+	</Projectile>
+
+    <Weapon
+		Name="LightRangedWeaponElite"
+		InheritFrom="LightRangedWeapon"
+		Spread="20"
+		>
+    </Weapon>
+
+	<Weapon
+		Name="SeekingShotWeapon"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="SeekingShotWeapon"
+		FireFx="null"
+		ChargeSound="null"
+		FireSound="/Leftovers/SFX/Sidearm"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="false"
+		ChargeCancelMovement="false"
+		FullyAutomatic="false"
+		BarrelLength="70"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		SelfVelocity="-300"
+		NumProjectiles="1"
+		Spread="60"
+		>
+	</Weapon>
+	<Projectile
+		Name="SeekingShotWeapon"
+		InheritFrom="LightRangedWeapon"
+		Type="HOMING"
+		FlashBeforeExpireDuration="1"
+		Fuse="2.75"
+		Acceleration="300"
+		MaxAdjustRate="35"
+		Range="9999"
+		Speed="650"
+		DamageLow="3"
+		DamageHigh="3"
+		>
+	</Projectile>
+
+	<Weapon
+		Name="SpreadShotWeapon"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="SpreadShotWeapon"
+		FireFx="null"
+		ChargeSound="null"
+		FireSound="/Leftovers/SFX/Sidearm"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="false"
+		ChargeCancelMovement="false"
+		FullyAutomatic="false"
+		BarrelLength="70"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		SelfVelocity="-300"
+		NumProjectiles="5"
+		ProjectileAngleOffset="25"
+		>
+	</Weapon>
+	<Projectile
+		Name="SpreadShotWeapon"
+		InheritFrom="LightRangedWeapon"
+		Type="STRAIGHT"
+		Range="1600"
+		Speed="450"
+		DamageLow="5"
+		DamageHigh="5"
+		>
+	</Projectile>
+
+	<Weapon
+		Name="GrenadierWeapon"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="GrenadierWeapon"
+		ClipSize="1"
+		ChargeSound="null"
+		FireSound="/SFX/Enemy Sounds/EnemyGrenadeMortarLaunch"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="55"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		DisableOwnerForDuration="0"
+		Spread="0"
+		>
+	</Weapon>
+	<Projectile
+		Name="GrenadierWeapon"
+		InheritFrom="1_BasePlayerLargeProjectile"
+		DetonateGraphic="RadialNovaEnemy"
+		DetonateSound="/SFX/Explosion1"
+		ReticleGraphic="BlastWarningDecal"
+		Type="LOB"
+		DamageLow="10"
+		DamageHigh="10"
+		DamageRadius="400.0"
+        DamageRadiusScaleX="0.85"
+		DamageRadiusScaleY="0.40"
+        AutoAdjustForTarget="true"
+		MaxSpeed="1575.0"
+		LaunchAngle="50"
+		SpinRate="0"
+		MinRange="0.0"
+		ImpactVelocity="0.0"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		SelfDamageMultiplier="10.0"
+		FriendDamageMultiplier="10"
+        CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		>
+		<Thing
+			Graphic="ProjectileLightningRedMedium"
+			Scale="0.1"
+			OffsetZ="101"
+			AttachedAnim="GrenadierShadow">
+			<Point X="0" Y="24"/>
+			<Point X="24" Y="0"/>
+			<Point X="0" Y="-24"/>
+			<Point X="-24" Y="0"/>
+		</Thing>
+    <Effect Name="ZagreusOnHitStun" Duration="0.2" DisableMove="true" DisableRotate="true" DisableAttack="false" Active="true" CanAffectInvulnerable="true" Cancelable="true" />
+	</Projectile>
+
+	<Weapon
+		Name="LavaSplash"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="LavaSplash"
+		ClipSize="1"
+		ChargeSound="null"
+		FireSound="/SFX/HellFireShoot"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="55"
+		AutoLock="false"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		DisableOwnerForDuration="0"
+		Spread="30"
+		SilentImpact="true"
+		>
+	</Weapon>
+	<Projectile
+		Name="LavaSplash"
+		InheritFrom="1_BasePlayerLargeProjectile"
+		DetonateGraphic="null"
+		DetonateSound="/SFX/HellFireImpactQuiet"
+		ReticleGraphic="BlastWarningDecal"
+		Type="LOB"
+		DamageLow="2"
+		DamageHigh="2"
+		DamageRadius="200.0"
+		DamageRadiusScaleY="0.75"
+		AutoAdjustForTarget="false"
+		LaunchAngle="50"
+		Speed="550"
+		SpeedVariance="150"
+		ImpactVelocity="0.0"
+		AffectsFriends="true"
+		AffectsSelf="true"
+		FriendDamageMultiplier="5"
+        CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		SpawnOnDetonate="LavaPuddleLarge"
+		SpawnType="PROJECTILE"
+		>
+		<Thing
+			Graphic="LavaSplashProjectileHead"
+			Scale="1.0"
+			OffsetZ="101"
+			AttachedAnim="GrenadierShadow">
+			<Point X="0" Y="24"/>
+			<Point X="24" Y="0"/>
+			<Point X="0" Y="-24"/>
+			<Point X="-24" Y="0"/>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+         Name="LavaWave"
+         InheritFrom="1_BasePlayerSlowWeapon"
+         Type="GUN"
+         Projectile="LavaWave"
+         DisableOwnerForDuration="0"
+         NumProjectiles="6"
+         ProjectileSpacing="30"
+         Spread="6"
+         ProjectileAngleOffset="0"
+		>
+	</Weapon>
+	<Projectile
+		Name="LavaWave"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="false"
+        UnlimitedUnitPenetration="true"
+        ImmunityDuration="0.2"
+		DamageLow="10"
+		DamageHigh="10"
+		ImpactVelocity="500"
+		ImpactVelocityCap="500"
+		ImpactUpwardVelocity="0"
+		Speed="800"
+		Range="1000"
+		Acceleration="0"
+		ImpactFx="PoseidonWaveCurlImpact"
+		>
+		<Thing
+			Graphic="PoseidonWaveCurl"
+			OffsetZ="0"
+			Scale="2.0"
+			Grip="100"
+			RotateGeometry="true"
+			>
+			<Point X="60" Y="0"/>
+			<Point X="0" Y="-60"/>
+			<Point X="-60" Y="0"/>
+			<Point X="0" Y="60"/>
+			<Color Red="1.0" Green="0.5" Blue="0.0" Opacity="1.0"/>
+		</Thing>
+		<Effect Name="WaterStun" Type="SPEED" Duration="0.2" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="StunnedFrontPoseidon" BackFx="StunnedBackPoseidon"/>
+		<Effect Name="WaterDisarm" Type="DISARM" Duration="0.2" Modifier="0.0" Active="true" CanAffectInvulnerable="true" FrontFx="StatusIconStunned" FlashFrontFxWhenExpiring="true"/>
+	</Projectile>
+
+	<Weapon
+		Name="BloodlessTouchdown"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="BloodlessTouchdown"
+		FullyAutomatic="true"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		ObstacleDamageMultiplier="0.0"
+		>
+	</Weapon>
+	<Projectile
+		Name="BloodlessTouchdown"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		Type="INSTANT"
+		UseStartLocation="true"
+		DetonateGraphic="RadialNovaEnemy"
+		DamageRadius="200"
+		DamageLow="5"
+		DamageHigh="5"
+		Fuse="0"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		>
+	</Projectile>
+
+	<Weapon
+		Name="BloodlessReposition"
+		InheritFrom="1_BaseEnemyMagicWeapon"
+		Type="GUN"
+		Projectile="nil"
+		FullyAutomatic="true"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		>
+	</Weapon>
+
+	<Weapon
+		Name="BloodlessRanged"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="BloodlessRanged"
+		ClipSize="1"
+		ChargeSound="null"
+		FireSound="/SFX/Enemy Sounds/Bloodless01/EmoteRangedAttacking"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="55"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		DisableOwnerForDuration="0.3"
+		ReloadTime="1.0"
+		NumProjectiles="1"
+		>
+	</Weapon>
+	<Projectile
+		Name="BloodlessRanged"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		ImpactFx="EnemyProjectileImpact"
+		ImpactSound="null"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="false"
+		Range="1500"
+		Speed="4500"
+		DamageLow="10"
+		DamageHigh="10"
+		>
+		<Thing
+			Graphic="BowWeaponArrow"
+			OffsetZ="70"
+			AttachedAnim="SlingShotShadow"
+			Grip="999999"
+			>
+			<Point X="0" Y="16"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-16"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+		<Effect Name="ZagreusOnHitStun" Duration="0.2" DisableMove="true" DisableRotate="true" DisableAttack="false" Active="true" CanAffectInvulnerable="true" Cancelable="true" />
+	</Projectile>
+
+	<Weapon
+		Name="BloodlessJavelin"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="BloodlessJavelin"
+		ClipSize="1"
+		ChargeSound="null"
+		FireSound="/SFX/Enemy Sounds/Bloodless02/EmoteRangedAttacking"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="55"
+		AutoLock="true"
+		LockTriggerForCharge="false"
+		DisableOwnerForDuration="0.3"
+		NumProjectiles="1"
+		RemoveControlOnFire="BloodlessJavelin"
+		>
+	</Weapon>
+	<Projectile
+		Name="BloodlessJavelin"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		ImpactFx="EnemyProjectileImpact"
+		ImpactSound="null"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="false"
+		Range="1000"
+		Speed="1500"
+		DamageLow="10"
+		DamageHigh="10"
+		SpawnOnDeath="EnemyJavelin"
+		SpawnType="OBSTACLE"
+		SpawnGroup="Standing"
+		>
+		<Thing
+			Graphic="BloodlessJavelin"
+			OffsetZ="70"
+			AttachedAnim="SlingShotShadow"
+			Grip="999999"
+			Scale="1.0"
+			>
+			<Point X="0" Y="32"/>
+			<Point X="64" Y="0"/>
+			<Point X="0" Y="-32"/>
+			<Point X="-64" Y="0"/>
+		</Thing>
+		<Effect Name="ZagreusOnHitStun" Duration="0.2" DisableMove="true" DisableRotate="true" DisableAttack="false" Active="true" CanAffectInvulnerable="true" Cancelable="true" />
+	</Projectile>
+
+	<Weapon
+		Name="BloodlessMelee"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="BloodlessMelee"
+		ClipSize="1"
+		ChargeSound="/SFX/Enemy Sounds/Bloodless01/EmoteCharging"
+		FireSound="/SFX/Enemy Sounds/Bloodless01/EmoteAttacking"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="50"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		DisableOwnerForDuration="0"
+		ReloadTime="0.1"
+		NumProjectiles="1"
+		SelfVelocity="1800"
+		>
+	</Weapon>
+	<Projectile
+		Name="BloodlessMelee"
+		Type="STRAIGHT"
+		ImpactPauseFrames="0"
+		DetonateSound="/Leftovers/SFX/BeaconTeleportSFX"
+		Fuse="0.1"
+		AttachToOwner="true"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		ImpactVelocity="300"
+		NumPenetrations="9999"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		CanBeProjectileDefenseDestroyed="false"
+		DamageLow="11"
+		DamageHigh="11"
+		DetonateLineOfSight="true"
+        SelfDamageMultiplier="10"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			RotateGeometry="true"
+			Grip="999999">
+			<Point X="275" Y="120"/>
+			<Point X="275" Y="-120"/>
+			<Point X="-20" Y="-60"/>
+			<Point X="-20" Y="60"/>
+		</Thing>
+		<Effect Name="MeleeAttackVictimGrip" Type="GRIP" Duration="0.3" Modifier="0.05" HaltOnEnd="true" Active="true"/>
+		<Effect Name="ZagreusOnHitStun" Duration="0.2" DisableMove="true" DisableRotate="true" DisableAttack="false" Active="true" CanAffectInvulnerable="true" Cancelable="true" />
+	</Projectile>
+
+	<Weapon
+		Name="BloodlessLance"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="BloodlessLance"
+		ClipSize="1"
+		ChargeSound="/SFX/Enemy Sounds/Bloodless01/EmoteCharging"
+		FireSound="/SFX/Enemy Sounds/Bloodless01/EmoteThrustAttacking"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="10"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		DisableOwnerForDuration="0.6"
+		ReloadTime="0.1"
+		NumProjectiles="1"
+		SelfVelocity="0.0"
+		>
+		<Effect Name="MeleeAttackGrip" Type="GRIP" Duration="0.3" Modifier="0.5" HaltOnEnd="true" Active="true"/>
+	</Weapon>
+	<Projectile
+		Name="BloodlessLance"
+		Type="STRAIGHT"
+		DetonateGraphic="null"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		Range="350"
+		Speed="6000"
+		DamageRadius="0"
+		DamageLow="15"
+		DamageHigh="15"
+		UseArmor="true"
+		StartDelay="0.0"
+		GroupName="FX_Standing_Add"
+		>
+		<Thing
+			Graphic="SpearThrustProjectile"
+			OffsetZ="80"
+			RotateGeometry="true"
+			Grip="999999"
+			>
+			<Point X="-100" Y="0"/>
+			<Point X="-100" Y="30"/>
+			<Point X="180" Y="30"/>
+			<Point X="180" Y="-30"/>
+			<Point X="-80" Y="-30"/>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="BloodlessDagger"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="BloodlessDagger"
+		ClipSize="1"
+		ChargeSound="/Leftovers/SFX/BallTossLarge"
+		FireSound="/SFX/Enemy Sounds/Bloodless02/EmoteAttacking"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="40"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		DisableOwnerForDuration="0.6"
+		ReloadTime="0.1"
+		NumProjectiles="1"
+		SelfVelocity="0.0"
+		>
+		<Effect Name="MeleeAttackGrip" Type="GRIP" Duration="0.3" Modifier="0.5" HaltOnEnd="true" Active="true"/>
+	</Weapon>
+	<Projectile
+		Name="BloodlessDagger"
+		Type="STRAIGHT"
+		DetonateGraphic="null"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		Range="60"
+		Speed="6000"
+		DamageRadius="0"
+		DamageLow="15"
+		DamageHigh="15"
+		UseArmor="true"
+		StartDelay="0.0"
+		GroupName="FX_Standing_Add"
+		>
+		<Thing
+			Graphic="SpearThrustProjectile"
+			OffsetZ="80"
+			RotateGeometry="true"
+			Grip="999999"
+			>
+			<Point X="-100" Y="0"/>
+			<Point X="-100" Y="30"/>
+			<Point X="180" Y="30"/>
+			<Point X="180" Y="-30"/>
+			<Point X="-80" Y="-30"/>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="BloodlessShieldBash"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="BloodlessShieldBash"
+		ClipSize="1"
+		ChargeSound="/SFX/Enemy Sounds/Bloodless02/EmoteCharging"
+		FireSound="/SFX/Enemy Sounds/Bloodless02/EmoteThrustAttacking"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="40"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		DisableOwnerForDuration="0.6"
+		ReloadTime="0.1"
+		NumProjectiles="1"
+		SelfVelocity="2500.0"
+		>
+		<Effect Name="MeleeAttackGrip" Type="GRIP" Duration="0.05" Modifier="0.5" HaltOnEnd="true" Active="true"/>
+	</Weapon>
+	<Projectile
+		Name="BloodlessShieldBash"
+		Type="STRAIGHT"
+		DetonateGraphic="null"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		Range="150"
+		Speed="6000"
+		DamageRadius="0"
+		DamageLow="10"
+		DamageHigh="10"
+		ImpactVelocity="1000"
+		UseArmor="true"
+		StartDelay="0.0"
+		GroupName="FX_Standing_Add"
+		>
+		<Thing
+			Graphic="BloodlessHeavyShield"
+			OffsetZ="80"
+			RotateGeometry="true"
+			Grip="999999"
+			>
+			<Point X="-100" Y="0"/>
+			<Point X="-100" Y="30"/>
+			<Point X="180" Y="30"/>
+			<Point X="180" Y="-30"/>
+			<Point X="-80" Y="-30"/>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="BloodlessArcherMelee"
+		InheritFrom="BloodlessMelee"
+		Projectile="BloodlessArcherMelee"
+		>
+	</Weapon>
+	<Projectile
+		Name="BloodlessArcherMelee"
+		InheritFrom="BloodlessMelee"
+		DamageLow="6"
+		DamageHigh="6"
+		>
+		<Thing
+			>
+			<Point X="120" Y="80"/>
+			<Point X="120" Y="-80"/>
+			<Point X="-20" Y="-60"/>
+			<Point X="-20" Y="60"/>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="BloodlessGrenadierRanged"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="BloodlessGrenadierRanged"
+		ChargeSound="null"
+		FireSound="/SFX/Enemy Sounds/Bloodless02/EmoteRangedAttacking"
+		RootOwnerWhileFiring="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		FullyAutomatic="true"
+		BarrelLength="150"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		Spread="30"
+		>
+	</Weapon>
+	<Projectile
+		Name="BloodlessGrenadierRanged"
+		InheritFrom="1_BasePlayerLargeProjectile"
+		DetonateSound="/SFX/Explosion1"
+		Type="LOB"
+		AutoAdjustForTarget="true"
+		StartDelay="0.05"
+		Speed="1250"
+		Gravity="3500"
+		SpeedVariance="50"
+		SpinRate="-360"
+		MinRange="0.0"
+		AffectsSelf="false"
+        CheckUnitImpact="true"
+		DetonateAtVictimLocation="true"
+		CheckObstacleImpact="false"
+        DetonateLineOfSight="true"
+		DetonateGraphic="GrenadeExplosion"
+		SelfDamageMultiplier="8"
+		FriendDamageMultiplier="8"
+		DamageRadius="280"
+		DamageRadiusScaleY="0.58"
+		DamageLow="12"
+		DamageHigh="12"
+		ImpactVelocity="400"
+		StartFuseOnTouchdown="true"
+		Fuse="0.3"
+		DetonateOnImpact="false"
+		DetonateOnTouchdown="false"
+		AffectsFriends="false"
+		>
+		<Effect Name="OnHitStun" Duration="0.2" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+		<Thing
+			Graphic="Projectile_BloodlessGrenadier"
+			OffsetZ="150"
+			Tallness="90"
+			AttachedAnim="GrenadierShadow"
+			TouchdownGraphic="Projectile_BloodlessGrenadierActivate"
+			>
+			<Point X="0" Y="24"/>
+			<Point X="24" Y="0"/>
+			<Point X="0" Y="-24"/>
+			<Point X="-24" Y="0"/>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="BloodlessGrenadierRangedElite"
+		InheritFrom="BloodlessGrenadierRanged"
+		>
+	</Weapon>
+	<Projectile
+		Name="BloodlessGrenadierRangedElite"
+		InheritFrom="BloodlessGrenadierRanged"
+		>
+	</Projectile>
+
+	<Weapon
+		Name="BloodlessGrenadierCluster"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="BloodlessGrenadierCluster"
+		ClipSize="1"
+		ChargeSound="/SFX/Enemy Sounds/Bloodless02/EmoteCharging"
+		FireSound="/SFX/Enemy Sounds/Bloodless02/EmoteAttackingMultiMortars"
+
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="0"
+		AutoLock="true"
+		ChargeGraphic="Enemy_BloodlessGrenadierAttack_Charge"
+		FireGraphic="Enemy_BloodlessGrenadierJump"
+		SelfVelocity="0.0"
+		NumProjectiles="3"
+		ProjectileAngleOffset="120"
+		ProjectileAngleOffsetScaleY="0.75"
+        ProjectileInterval="0.2"
+		>
+		<Effect Name="MeleeAttackGrip" Type="GRIP" Duration="0.3" Modifier="0.01" HaltOnEnd="true" Active="true"/>
+	</Weapon>
+	<Projectile
+		Name="BloodlessGrenadierCluster"
+		InheritFrom="BloodlessGrenadierRanged"
+		AutoAdjustForTarget="false"
+		Gravity="10000"
+		Speed="1200"
+		StartDelay="0.3"
+		>
+	</Projectile>
+
+	<Weapon
+		Name="BloodlessSkullToss"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="BloodlessSkullToss"
+		ClipSize="1"
+		ChargeSound="null"
+		FireSound="/SFX/Enemy Sounds/Bloodless02/EmoteRangedAttacking"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="55"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		DisableOwnerForDuration="0.3"
+		ReloadTime="1.0"
+		NumProjectiles="1"
+		>
+	</Weapon>
+	<Projectile
+		Name="BloodlessSkullToss"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		Type="HOMING"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="false"
+		Range="1500"
+		Speed="1750"
+		MaxAdjustRate="75"
+		DetonateLineOfSight="true"
+		DetonateGraphic="PotExplosion"
+		DetonateSound="/SFX/Enemy Sounds/Swarmer/EmoteDying"
+		DamageRadius="200"
+		DamageRadiusScaleY="0.58"
+		DamageLow="10"
+		DamageHigh="10"
+		ImpactVelocity="400"
+		CanBeReflected="false"
+		>
+		<Thing
+			Graphic="Projectile_BloodlessGrenadierToss"
+			OffsetZ="70"
+			AttachedAnim="SlingShotShadow"
+			Grip="999999"
+			>
+			<Color Red="0.3" Green="0.9" Blue="0.3" Opacity="1.0"/>
+			<Point X="0" Y="16"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-16"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+		<Effect Name="ZagreusOnHitStun" Duration="0.2" DisableMove="true" DisableRotate="true" DisableAttack="false" Active="true" CanAffectInvulnerable="true" Cancelable="true" />
+	</Projectile>
+
+	<Weapon
+		Name="BloodlessBladeSpin"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="BloodlessBladeSpin"
+		FireSound="/SFX/Enemy Sounds/Bloodless01/EmoteAttacking"
+		RootOwnerWhileFiring="false"
+		RequiresTarget="false"
+		CancelMovement="false"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		AutoLock="true"
+		LockTriggerForCharge="false"
+		SelfVelocity="850"
+		BarrelLength="125"
+		>
+	</Weapon>
+	<Projectile
+		Name="BloodlessBladeSpin"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		DetonateGraphic="BladeSpin"
+		Type="STRAIGHT"
+		ImpactPauseFrames="0"
+		DetonateSound="null"
+		Fuse="0.0"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		Range="1.0"
+		DamageRadius="275"
+		DamageRadiusScaleY="0.58"
+		NumPenetrations="9999"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="false"
+		UnlimitedUnitPenetration="true"
+		DamageLow="4"
+		DamageHigh="4"
+		ImpactVelocity="300"
+		UseArmor="false"
+		UseVulnerability="false"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+		<Effect Name="RushGrip" Type="GRIP" Duration="0.35" Modifier="0.1" HaltOnEnd="true" Active="true"/>
+		<Effect Name="BashCombo" Type="TAG" Duration="2.0" Active="true"/>
+	</Projectile>
+
+	<Weapon
+		Name="BloodlessBladeMelee"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="BloodlessBladeMelee"
+		ClipSize="1"
+		ChargeSound="null"
+		FireSound="/SFX/Enemy Sounds/HeavyMelee/EmoteAttacking"
+		FireFx="EnemyHeavySlash"
+		FireFxOffset="300"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="0"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		DisableOwnerForDuration="0.3"
+		ReloadTime="0.1"
+		NumProjectiles="1"
+		SelfVelocity="1000.0"
+		>
+		<Effect Name="MeleeAttackGrip" Type="GRIP" Duration="0.3" Modifier="0.6" HaltOnEnd="true" Active="true"/>
+	</Weapon>
+	<Projectile
+		Name="BloodlessBladeMelee"
+		Type="STRAIGHT"
+		ImpactPauseFrames="0"
+		DetonateSound="/Leftovers/SFX/BeaconTeleportSFX"
+		Fuse="0.2"
+		AttachToOwner="true"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		ImpactVelocity="600"
+		NumPenetrations="9999"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		CanBeProjectileDefenseDestroyed="false"
+		DamageLow="10"
+		DamageHigh="10"
+		ImpactLineOfSight="true"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			RotateGeometry="true"
+			Grip="999999">
+			<Point X="350" Y="80"/>
+			<Point X="350" Y="-80"/>
+			<Point X="-10" Y="-40"/>
+			<Point X="-10" Y="40"/>
+		</Thing>
+		<Effect Name="MeleeAttackVictimGrip" Type="GRIP" Duration="0.3" Modifier="0.05" HaltOnEnd="true" Active="true"/>
+		<Effect Name="ZagreusOnHitStun" Duration="0.2" DisableMove="true" DisableRotate="true" DisableAttack="false" Active="true" CanAffectInvulnerable="true" Cancelable="true" />
+	</Projectile>
+
+	<Weapon
+		Name="RangedBlink"
+		InheritFrom="1_BaseWeapon"
+		Type="BLINK"
+		FireFx="ExplosionSlow"
+		FireSound="null"
+		CooldownMin="0.01"
+		CooldownMax="0.01"
+		MinRange="0.0"
+		ReloadOnCreation="false"
+		Projectile="RangedBlink"
+		BarrelLength="0"
+		BlinkDetonateAtEndpoint="true"
+		>
+	</Weapon>
+	<Projectile
+		Name="RangedBlink"
+		DetonateGraphic="null"
+		Type="STRAIGHT"
+		Range="300"
+		AutoAdjustForTarget="false"
+		Fuse="0.1"
+		DamageLow="0"
+		DamageHigh="0"
+		DamageRadius="150.0"
+		ImpactVelocity="500.0"
+		>
+	</Projectile>
+
+	<Weapon
+		Name="RangedBlinkSlow"
+		InheritFrom="1_BaseWeapon"
+		Type="BLINK"
+		FireFx="ExplosionSlow"
+		FireSound="null"
+		CooldownMin="3"
+		CooldownMax="10"
+		MinRange="0.0"
+		ReloadOnCreation="false"
+		Projectile="RangedBlinkSlow"
+		BarrelLength="0"
+		BlinkDetonateAtEndpoint="true"
+		>
+	</Weapon>
+	<Projectile
+		Name="RangedBlinkSlow"
+		DetonateGraphic="null"
+		Type="STRAIGHT"
+		Range="300"
+		AutoAdjustForTarget="false"
+		Fuse="0.1"
+		DamageLow="0"
+		DamageHigh="0"
+		DamageRadius="150.0"
+		ImpactVelocity="500.0"
+		>
+	</Projectile>
+
+	<Weapon
+		Name="SkeletonOnHit"
+		InheritFrom="1_BaseWeapon"
+		Type="GUN"
+		FireGraphic="EnemySkellyOnHit"
+		FireFx="null"
+		FireSound="null"
+		CooldownMin="0.01"
+		CooldownMax="0.01"
+		MinRange="0.0"
+		ReloadOnCreation="false"
+		Projectile="null"
+		BarrelLength="0"
+		CanFireWhileDisarmed="true"
+		>
+	</Weapon>
+
+	<Weapon
+		Name="BloodlessNakedOnHit"
+		InheritFrom="SkeletonOnHit"
+		FireGraphic="EnemySkellyOnHit"
+		>
+	</Weapon>
+
+	<Weapon
+		Name="BloodlessArcherOnHit"
+		InheritFrom="SkeletonOnHit"
+		FireGraphic="EnemySkellyOnHit"
+		>
+	</Weapon>
+
+	<Weapon
+		Name="BloodlessBlademasterOnHit"
+		InheritFrom="SkeletonOnHit"
+		FireGraphic="EnemySkellyOnHit"
+		>
+	</Weapon>
+
+	<Weapon
+		Name="BloodlessRogueOnHit"
+		InheritFrom="SkeletonOnHit"
+		FireGraphic="EnemySkellyOnHit"
+		>
+	</Weapon>
+
+	<Weapon
+		Name="BloodlessGrenadierOnHit"
+		InheritFrom="SkeletonOnHit"
+		FireGraphic="Enemy_BloodlessGrenadierOnHit"
+		>
+	</Weapon>
+
+	<Weapon
+		Name="BloodlessHeavyOnHit"
+		InheritFrom="SkeletonOnHit"
+		FireGraphic="EnemySkellyOnHit"
+		>
+	</Weapon>
+
+	<Weapon
+		Name="GluttonOnHit"
+		InheritFrom="1_BaseWeapon"
+		Type="GUN"
+		FireGraphic="EnemyWretchGluttonOnHit"
+		FireFx="null"
+		FireSound="null"
+		CooldownMin="0.01"
+		CooldownMax="0.01"
+		MinRange="0.0"
+		ReloadOnCreation="false"
+		Projectile="null"
+		BarrelLength="0"
+		CanFireWhileDisarmed="true"
+		>
+	</Weapon>
+
+	<Weapon
+		Name="TrainingSkeletonOnHit"
+		InheritFrom="SkeletonOnHit"
+		FireGraphic="EnemySkeletonOnHit"
+		>
+	</Weapon>
+
+    <Weapon
+        Name="ThugOnHit"
+        InheritFrom="1_BaseWeapon"
+        Type="GUN"
+        FireGraphic="EnemyWretchThugOnHit"
+        FireFx="null"
+        FireSound="null"
+        CooldownMin="0.01"
+        CooldownMax="0.01"
+        MinRange="0.0"
+        ReloadOnCreation="false"
+        Projectile="null"
+        BarrelLength="0"
+		CanFireWhileDisarmed="true"
+		>
+    </Weapon>
+
+	<Weapon
+        Name="SpawnerOnHit"
+        InheritFrom="1_BaseWeapon"
+        Type="GUN"
+        FireGraphic="null"
+        FireFx="null"
+        FireSound="null"
+        CooldownMin="0.01"
+        CooldownMax="0.01"
+        MinRange="0.0"
+        ReloadOnCreation="false"
+        Projectile="null"
+        BarrelLength="0"
+		CanFireWhileDisarmed="true"
+		Spread="360"
+		>
+	</Weapon>
+	<Projectile
+		Name="SpawnerOnHit"
+		InheritFrom="1_BasePlayerLargeProjectile"
+		DetonateGraphic="RadialNovaEnemy"
+		DetonateSound="/SFX/Explosion1"
+		Type="LOB"
+		DamageLow="0"
+		DamageHigh="0"
+		DamageRadius="0.0"
+		AutoAdjustForTarget="true"
+		LaunchAngle="50"
+		Speed="575"
+		SpeedVariance="200"
+		MinRange="0.0"
+        CheckUnitImpact="false"
+		CheckObstacleImpact="true"
+		SpawnOnDetonate="Swarmer"
+        SpawnCount="1"
+		SpawnType="UNIT"
+		>
+		<Thing
+			Graphic="EnemyWretchSwarmerAlert"
+			Scale="1.0"
+			OffsetZ="101"
+			AttachedAnim="GrenadierShadow">
+			<Point X="0" Y="24"/>
+			<Point X="24" Y="0"/>
+			<Point X="0" Y="-24"/>
+			<Point X="-24" Y="0"/>
+		</Thing>
+	</Projectile>
+
+    <Weapon
+		Name="MedusaOnHit"
+		InheritFrom="1_BaseWeapon"
+		Type="GUN"
+		FireGraphic="EnemyMedusaOnHit"
+		FireFx="null"
+		FireSound="null"
+		CooldownMin="0.01"
+		CooldownMax="0.01"
+		MinRange="0.0"
+		ReloadOnCreation="false"
+		Projectile="null"
+		BarrelLength="0"
+		CanFireWhileDisarmed="true"
+		>
+	</Weapon>
+
+	<Weapon
+		Name="CasterOnHit"
+		InheritFrom="1_BaseWeapon"
+		Type="GUN"
+		FireGraphic="EnemyWretchCasterOnHit"
+		FireFx="null"
+		FireSound="null"
+		CooldownMin="0.01"
+		CooldownMax="0.01"
+		MinRange="0.0"
+		ReloadOnCreation="false"
+		Projectile="null"
+		BarrelLength="0"
+		CanFireWhileDisarmed="true"
+		>
+	</Weapon>
+
+	<Weapon
+		Name="HeavyRangedOnHit"
+		InheritFrom="CasterOnHit"
+		FireGraphic="null"
+		>
+		<Effect Name="CasterOnHitStun" Active="true" CanAffectInvulnerable="true" DestroyProjectileOnStart="true"/>
+	</Weapon>
+
+	<Weapon
+		Name="SwarmerOnHit"
+		InheritFrom="1_BaseWeapon"
+		Type="GUN"
+		FireGraphic="EnemyWretchSwarmerAlert"
+		FireFx="null"
+		FireSound="null"
+		CooldownMin="0.01"
+		CooldownMax="0.01"
+		MinRange="0.0"
+		ReloadOnCreation="false"
+		Projectile="null"
+		BarrelLength="0"
+		CanFireWhileDisarmed="true"
+		>
+	</Weapon>
+
+	<Weapon
+		Name="HeavyRangedWeapon"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="HeavyRangedWeapon"
+		ClipSize="1"
+		Cooldown="0.0"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="30"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		DisableOwnerForDuration="0"
+		ReloadTime="3.0"
+		NumProjectiles="1"
+		SilentImpactAfterFirst="true"
+        ObstacleDamageMultiplier="0"
+		>
+	</Weapon>
+	<Projectile
+		Name="HeavyRangedWeapon"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		Type="BEAM"
+        AutoAdjustForTarget="true"
+		CanBeProjectileDefenseDestroyed="false"
+        MaxAdjustRate="16"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		Range="840"
+		Speed="0"
+		DamageLow="1"
+		DamageHigh="1"
+		MultiDetonate="true"
+		Fuse="0.1"
+		TotalFuse="2.5"
+		DrawAsBeam="true"
+		GroupName="Standing"
+		TipFx="EnemyLaserTipFlare"
+		AttachToOwner="true"
+		>
+		<Thing
+			Graphic="EnemyLaserPreview"
+			AttachedAnim="EnemyLaserOriginFlare"
+			OffsetZ="100"
+			Grip="999999">
+			>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="HeavyRangedWeaponFork"
+		InheritFrom="HeavyRangedWeapon"
+		ReloadTime="3.0"
+		NumProjectiles="3"
+		ProjectileSpacing="60"
+        Spread="0"
+		ProjectileAngleOffset="90"
+		ProjectileOffset="0"
+		>
+	</Weapon>
+
+	<!-- Boss Weapons -->
+	<Weapon
+		Name="HarpyLunge"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="HarpyLunge"
+		FullyAutomatic="true"
+		ChargeCancelMovement="true"
+		CancelMovement="true"
+		RootOwnerWhileFiring="true"
+		BarrelLength="0"
+		AutoLock="false"
+		FireFx="AuraCastFireFx"
+		SelfVelocity="3000.0"
+		ChargeSound="/SFX/Enemy Sounds/Megaera/EmoteCharging"
+		>
+        <!--
+		<Effect Name="MeleeInvulnerable" Type="INVULNERABLE" Duration="0.45" Modifier="1.0" FrontFx="null"/>
+        -->
+		<Effect Name="MeleeAttackGrip" Type="GRIP" Duration="0.3" Modifier="0.001" HaltOnEnd="true" Active="true"/>
+		<Effect Name="MeleeAttackRotation" Type="ROTATION" Duration="0.3" Modifier="0.001" HaltOnEnd="true" Active="true"/>
+	</Weapon>
+	<Projectile
+		Name="HarpyLunge"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		DetonateGraphic="AuraExplosionEnemy"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="false"
+		UnlimitedUnitPenetration="true"
+		AttachToOwner="true"
+		CanBeProjectileDefenseDestroyed="false"
+		ImpactVelocity="300"
+		ImpactFilterDuration="0.45"
+		ImpactFilterOpacity="1.0"
+		Fuse="0.2"
+		DamageLow="13"
+		DamageHigh="13"
+		Range="700"
+		UseArmor="true"
+		UseVulnerability="true"
+		ImpactFx="EnemyHeavySlashStretch"
+		ImmunityDuration="0.1"
+		>
+		<Effect Name="RushGrip" Type="GRIP" Duration="0.35" Modifier="0.7" HaltOnEnd="true" Active="true"/>
+		<Effect Name="ZagreusOnHitStun" Duration="0.5" DisableMove="true" DisableRotate="true" DisableAttack="false" Active="true" CanAffectInvulnerable="true" Cancelable="true"/>
+		<Thing
+			Graphic="null"
+			RotateGeometry="true"
+			Grip="999999">
+			<Point X="125" Y="100"/>
+			<Point X="125" Y="-100"/>
+			<Point X="-30" Y="-100"/>
+			<Point X="-30" Y="100"/>
+			>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="HarpyWhipWhirl"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="HarpyWhipWhirl"
+		Cooldown="0.0"
+		ChargeSound="/SFX/Enemy Sounds/Megaera/EmoteCharging"
+
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		>
+	</Weapon>
+	<Projectile
+		Name="HarpyWhipWhirl"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		DetonateGraphic="FuryWhipWhirl"
+		Type="STRAIGHT"
+		ImpactPauseFrames="0"
+		DetonateSound="null"
+		Fuse="0.0"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		Range="1.0"
+		DamageRadius="550"
+		DamageRadiusScaleY="0.58"
+		NumPenetrations="9999"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="false"
+		UnlimitedUnitPenetration="true"
+		DamageLow="7"
+		DamageHigh="7"
+		ImpactVelocity="1500"
+		CriticalFx="CriticalHit"
+		HitVulnerabilityFx="Backstab"
+		UseArmor="false"
+		UseVulnerability="false"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+		<Effect Name="RushGrip" Type="GRIP" Duration="0.3" Modifier="0.9" HaltOnEnd="true" Active="true"/>
+		<Effect Name="ZagreusOnHitStun" Duration="0.3" DisableMove="true" DisableRotate="true" DisableAttack="false" Active="true" CanAffectInvulnerable="true" Cancelable="true"/>
+	</Projectile>
+
+	<Weapon
+		Name="HarpyBeam"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="HarpyBeam"
+		ChargeSound="null"
+
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="false"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="90"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		DisableOwnerForDuration="0"
+		NumProjectiles="5"
+		ProjectileAngleOffset="35"
+		Spread="5"
+		>
+	</Weapon>
+	<Projectile
+		Name="HarpyBeam"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="false"
+		Range="2000"
+		Speed="800"
+		DamageLow="4"
+		DamageHigh="4"
+		NumPenetrations="0"
+		GroupName="FX_Standing_Add"
+		>
+		<Thing
+			Graphic="FuryBeamEmitter"
+			OffsetZ="70"
+
+			AttachedAnim="EnemyProjectileLight"
+			Grip="999999">
+			>
+			<Point X="4" Y="6"/>
+			<Point X="12" Y="2"/>
+			<Point X="12" Y="-2"/>
+			<Point X="4" Y="-6"/>
+			<Point X="-4" Y="-6"/>
+			<Point X="-12" Y="-2"/>
+			<Point X="-12" Y="2"/>
+			<Point X="-4" Y="6"/>
+			>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="HarpyLightning"
+		InheritFrom="1_BaseEnemyMagicWeapon"
+		Type="GUN"
+		Projectile="HarpyLightning"
+		FullyAutomatic="true"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		>
+	</Weapon>
+	<Projectile
+		Name="HarpyLightning"
+		InheritFrom="1_BaseEnemyMagicProjectile"
+		DetonateGraphic="FuryHellfire"
+		Type="INSTANT"
+		DamageLow="6"
+		DamageHigh="6"
+		DamageRadius="300.0"
+		DamageRadiusScaleY="0.5"
+		ImpactVelocity="0"
+		Fuse="0.75"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		AffectsEnemies="true"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		DetonateSound="null"
+		CanCrit="false"
+		MaxVictimZ="9999"
+		SpawnRadius="0"
+		GroupName="FX_Terrain"
+		>
+		<Thing
+			Graphic="FuryHellfirePreviewDecalDark"
+			RotateGeometry="false"
+			Scale="1.0">
+			<Color Red="1.0" Green="1.0" Blue="1.0" Opacity="1.0"/>
+			<Point X="0" Y="8"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-8"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="HarpySpawns"
+		InheritFrom="1_BaseEnemyMagicWeapon"
+		Type="GUN"
+		Projectile="nil"
+		FullyAutomatic="true"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		>
+	</Weapon>
+
+	<Weapon
+		Name="FiendRangedWeapon"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="FiendRangedWeapon"
+		ClipSize="1"
+		ChargeSound="null"
+		FireSound="/Leftovers/Vocalizations/Demon_M_02/EmoteAttacking"
+
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="55"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		DisableOwnerForDuration="0.3"
+		ReloadTime="1.0"
+		NumProjectiles="1"
+		>
+	</Weapon>
+	<Projectile
+		Name="FiendRangedWeapon"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		Type="HOMING"
+		FlashBeforeExpireDuration="1"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="false"
+		Range="2000"
+		Speed="100"
+		Acceleration="200"
+		MaxAdjustRate="30"
+		DamageLow="30"
+		DamageHigh="30"
+		Fuse="5.0"
+		>
+		<Thing
+			Graphic="ProjectileLightningRed"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="FiendNova"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="FiendNova"
+		ClipSize="1"
+		ChargeSound="null"
+		FireSound="/Leftovers/Vocalizations/Demon_M_02/EmotePowerAttacking"
+
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="55"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		DisableOwnerForDuration="0.3"
+		ReloadTime="0.1"
+		NumProjectiles="25"
+		ProjectileAngleOffset="15"
+		>
+	</Weapon>
+	<Projectile
+		Name="FiendNova"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		DetonateGraphic="null"
+		DetonateSound="/Leftovers/SFX/BeaconTeleportSFX"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		Range="3000"
+		Speed="100"
+		DamageRadius="0"
+		DamageLow="15"
+		DamageHigh="15"
+		>
+		<Thing
+			Graphic="ProjectileFlareEnemy"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="FiendMelee"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="FiendMelee"
+		ClipSize="1"
+		ChargeSound="null"
+		FireSound="/Leftovers/Vocalizations/Demon_M_02/EmoteLanding"
+
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="55"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		DisableOwnerForDuration="0.3"
+		ReloadTime="0.1"
+		NumProjectiles="1"
+		>
+	</Weapon>
+	<Projectile
+		Name="FiendMelee"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		DetonateGraphic="AuraExplosionEnemy"
+		DetonateSound="/Leftovers/SFX/BeaconTeleportSFX"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		Fuse="0.01"
+		Range="50"
+		Speed="1000"
+		DamageRadius="600"
+		DamageLow="35"
+		DamageHigh="35"
+		ImpactVelocity="800"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="FiendRoar"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="FiendRoar"
+		ClipSize="1"
+		ChargeSound="null"
+		FireSound="/Leftovers/Vocalizations/Demon_M_02/EmotePowerAttacking"
+
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="55"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		DisableOwnerForDuration="0.3"
+		ReloadTime="0.1"
+		NumProjectiles="1"
+		>
+	</Weapon>
+	<Projectile
+		Name="FiendRoar"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		DetonateGraphic="RadialNovaPoseidon"
+		DetonateSound="/Leftovers/SFX/BeaconTeleportSFX"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		Fuse="0.01"
+		Range="50"
+		Speed="1000"
+		DamageRadius="1700"
+		DamageLow="0"
+		DamageHigh="0"
+		ImpactVelocity="-1000"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+		<Effect Name="RoarSpeed" Type="SPEED" Duration="3.0" Modifier="0.3" PlayStunGraphic="true" Active="true" FrontFx="StatusIconSlowed" CanAffectInvulnerable="true" FlashFrontFxWhenExpiring="true"/>
+	</Projectile>
+
+
+	<!-- Trap Weapons -->
+	<Weapon
+		Name="SpikeTrapWeapon"
+		InheritFrom="1_BaseTrapWeapon"
+		Type="GUN"
+		Projectile="SpikeTrapWeapon"
+		FullyAutomatic="true"
+		FireSound="/SFX/SpikeTrapFire"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		BarrelLength="0"
+		>
+	</Weapon>
+	<Projectile
+		Name="SpikeTrapWeapon"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		Type="STRAIGHT"
+		DetonateGraphic="SpikeTrapPressedIn"
+		DetonateSound="null"
+		DamageLow="5"
+		DamageHigh="5"
+		ImpactVelocity="0.0"
+		ImpactPauseFrames="0"
+		AffectsSelf="false"
+		AffectsFriends="true"
+		FriendDamageMultiplier="20"
+		CanBeReflected="false"
+		CanCrit="false"
+		Fuse="0.05"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="false"
+		UnlimitedUnitPenetration="true"
+		AttachToOwner="true"
+		ImpactFilterDuration="0.35"
+		ImpactFilterOpacity="1.0"
+		ImpactFx="EnemyLightSlash"
+		MatchOwnerBody="true"
+		>
+		<Effect Name="OnHitStun" Duration="0.35" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+		<Effect Name="StunSpeed" Type="SPEED" Duration="0.35" Modifier="0.0" Active="true" CanAffectInvulnerable="true"/>
+		<Effect Name="StunDisarm" Type="DISARM" Duration="0.35" Modifier="0.0" Active="true" CanAffectInvulnerable="true"/>
+		<Thing
+			Graphic="null"
+			RotateGeometry="false"
+			Scale="0.1">
+			<Point X="151" Y="-11" />
+			<Point X="6" Y="-82" />
+			<Point X="-151" Y="-6" />
+			<Point X="0" Y="68" />
+			<Point X="151" Y="-11" />
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="SpikeWallWeapon"
+		InheritFrom="1_BaseTrapWeapon"
+		Type="GUN"
+		Projectile="SpikeWallWeapon"
+		FullyAutomatic="true"
+		FireSound="/Leftovers/SFX/WyrmCastAttack"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		>
+	</Weapon>
+	<Projectile
+		Name="SpikeWallWeapon"
+		InheritFrom="1_BaseTrapProjectile"
+		Type="STRAIGHT"
+		Speed="0.0"
+		Range="9999"
+		DetonateSound="null"
+		DamageLow="6"
+		DamageHigh="6"
+		ImpactVelocity="1000.0"
+		ImpactPauseFrames="0"
+		AffectsSelf="false"
+		CanBeReflected="false"
+		CanCrit="false"
+		Fuse="0.0"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		DamageRadius="200"
+		DamageRadiusScaleX="1.2"
+		DamageRadiusScaleY="0.78"
+		ImpactFilterDuration="0.35"
+		ImpactFilterOpacity="1.0"		>
+		<Effect Name="StunSpeed" Type="SPEED" Duration="0.3" Modifier="0.0" Active="true" CanAffectInvulnerable="true"/>
+		<Effect Name="StunDisarm" Type="DISARM" Duration="0.3" Modifier="0.0" Active="true" CanAffectInvulnerable="true"/>
+
+		<Thing
+			Graphic="null"
+			RotateGeometry="false"
+			Scale="0.1">
+			<Color Red="1.0" Green="1.0" Blue="1.0" Opacity="1.0"/>
+			<Point X="0" Y="8"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-8"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="FreezeTrapWeapon"
+		InheritFrom="1_BaseTrapWeapon"
+		Type="GUN"
+		Projectile="FreezeTrapWeapon"
+		FullyAutomatic="true"
+		FireSound="/Leftovers/SFX/SpellFireAttackLarge"
+		AutoLock="true"
+		FireFx="PuddleFreezeTrap"
+		IgnoreOwnerAttackDisabled="true"
+		>
+	</Weapon>
+	<Projectile
+		Name="FreezeTrapWeapon"
+		InheritFrom="1_BaseTrapProjectile"
+		Type="STRAIGHT"
+		Speed="0.0"
+		DetonateGraphic="RadialNovaFreezeTrap"
+		DetonateSound="null"
+		DamageRadius="250"
+		DamageRadiusScaleY="0.58"
+		DamageLow="0"
+		DamageHigh="0"
+		ImpactVelocity="0.0"
+		ImpactPauseFrames="0"
+		AffectsSelf="false"
+		CanBeReflected="false"
+		CanCrit="false"
+		Fuse="0.0"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		>
+		<Effect Name="FreezeStun" Duration="7.5" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="StatusIconFrozen_Alt" FlashFrontFxWhenExpiring="true"/>
+		<Thing
+			Graphic="null"
+			RotateGeometry="false"
+			Scale="0.1">
+			<Color Red="1.0" Green="1.0" Blue="1.0" Opacity="1.0"/>
+			<Point X="0" Y="8"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-8"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="PoisonGasWeapon"
+		InheritFrom="1_BaseTrapWeapon"
+		Type="GUN"
+		Projectile="PoisonGasWeapon"
+		FireSound="/SFX/GasBomb"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		SilentImpact="true"
+		>
+	</Weapon>
+	<Projectile
+		Name="PoisonGasWeapon"
+		InheritFrom="1_BaseTrapProjectile"
+		Type="STRAIGHT"
+		DamageLow="0"
+		DamageHigh="0"
+		DamageRadius="550"
+		DamageRadiusScaleY="0.58"
+		Fuse="0.0"
+		DetonateGraphic="null"
+		AffectsSelf="false"
+		AffectsFriends="false"
+		CheckObstacleImpact="false"
+		CanBeReflected="false"
+		BlastSpeed="75"
+		DissipateGraphic="SmokeTrapLoopDissipate"
+		MultipleCollisions="true"
+		GroupName="FX_Standing_Top"
+		>
+		<Thing
+			Graphic="SmokeTrapIn"
+			Grip="999999">
+			>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="DartTrapWeapon"
+		InheritFrom="1_BaseTrapWeapon"
+		Type="GUN"
+		Projectile="DartTrapWeapon"
+		FireSound="/SFX/Player Sounds/DartFireFwip"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		BarrelLength="90"
+		>
+	</Weapon>
+	<Projectile
+		Name="DartTrapWeapon"
+		InheritFrom="1_BaseTrapProjectile"
+		DetonateGraphic="null"
+		Type="STRAIGHT"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="false"
+		ImpactVelocity="400.0"
+		Range="4000.0"
+		Speed="2500.0"
+		DamageLow="3"
+		DamageHigh="3"
+        FriendDamageMultiplier="33.34"
+		ImpactFilterDuration="0.25"
+		ImpactFilterOpacity="0.65"
+		>
+		<Thing
+			Graphic="DartTrapWeapon"
+			OffsetZ="85"
+			AttachedAnim="DefaultShadow"
+			Grip="999999"
+			ClearPoints="true"
+			>
+			<Point X="-24" Y="8" />
+			<Point X="24" Y="8" />
+			<Point X="24" Y="-8" />
+			<Point X="-24" Y="-8" />
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="ExplosiveBlast"
+		InheritFrom="1_BaseTrapWeapon"
+		Type="GUN"
+		Projectile="ExplosiveBlast"
+		AutoLock="false"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		>
+	</Weapon>
+	<Projectile
+		Name="ExplosiveBlast"
+		InheritFrom="1_BaseTrapProjectile"
+		Type="INSTANT"
+		StartFx="null"
+		DetonateGraphic="MineExplosionFadeDecal"
+		DetonateSound="null"
+		DamageRadiusScaleY="0.58"
+		DamageRadius="400"
+		DamageLow="10"
+		DamageHigh="10"
+		DamageFalloff="0.1"
+		Fuse="0.0"
+		BlastSpeed="3000"
+		ImpactVelocity="600.0"
+		ImpactPauseFrames="0"
+		AffectsSelf="false"
+		CanBeReflected="false"
+		CanCrit="false"
+		SpawnAtVictimLocation="true"
+		DetonateAtVictimLocation="true"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		>
+		<Thing
+			Graphic="null"
+			RotateGeometry="false"
+			Scale="1.0">
+			<Color Red="1.0" Green="1.0" Blue="1.0" Opacity="1.0"/>
+			<Point X="0" Y="8"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-8"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+    <Effect Name="ZagreusOnHitStun" Duration="0.2" DisableMove="true" DisableRotate="true" DisableAttack="false" Active="true" CanAffectInvulnerable="true" Cancelable="true" />
+	</Projectile>
+
+	<Weapon
+		Name="BlastCubeExplosion"
+		InheritFrom="ExplosiveBlast"
+		Projectile="BlastCubeExplosion"
+		>
+	</Weapon>
+	<Projectile
+		Name="BlastCubeExplosion"
+		InheritFrom="1_BaseTrapProjectile"
+		Type="INSTANT"
+		UseStartLocation="true"
+		DetonateGraphic="MineExplosion"
+		DamageRadius="400"
+		DamageRadiusScaleY="0.5"
+		DamageLow="10"
+		DamageHigh="10"
+		AffectsFriends="true"
+		AffectsEnemies="true"
+		FriendDamageMultiplier="10"
+		Fuse="0"
+		>
+		<Effect Name="OnHitStun" Duration="0.7" DisableMove="true" DisableRotate="true" DisableAttack="true" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+	</Projectile>
+
+	<Weapon
+		Name="BloodlessGrenadierDive"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="BloodlessGrenadierDive"
+		FireSound="/SFX/Enemy Sounds/Bloodless01/EmoteAttacking"
+		FixedBarrel="true"
+		BarrelLength="150"
+		RequiresTarget="false"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		OnlyChargeOnce="true"
+		CancelChargeOnRelease="false"
+		FullyAutomatic="false"
+		ClipSize="1"
+		>
+		<Effect Name="MeleeAttackGrip" Type="GRIP" Duration="0.12" Modifier="0.01" HaltOnEnd="true" Active="true"/>
+		<Effect Name="MeleeAttackRotation" Type="ROTATION" Duration="0.12" Modifier="0.00001" HaltOnEnd="true" Active="true"/>
+	</Weapon>
+	<Projectile
+		Name="BloodlessGrenadierDive"
+		InheritFrom="BloodlessGrenadierRanged"
+		Type="STRAIGHT"
+		Speed="0"
+		SpeedVariance="0"
+		BlastSpeed="1000"
+		DamageRadius="340"
+		ImpactVelocity="400"
+		ImpactPauseFrames="0"
+		AffectsSelf="false"
+		StartFuseOnTouchdown="false"
+		StartDelay="0.0"
+		Fuse="0.0"
+		DamageLow="14"
+		DamageHigh="14"
+		CanBeReflected="false"
+		>
+		<Effect Name="OnHitStun" Duration="0.2" DisableMove="true" DisableRotate="true" DisableAttack="false" Active="true" CanAffectInvulnerable="true" FrontFx="null"/>
+		<Thing
+			OffsetZ="0"
+			Graphic="null"
+			>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="BloodMineBlast1"
+		InheritFrom="ExplosiveBlast"
+		Projectile="BloodMineBlast1"
+		>
+	</Weapon>
+	<Projectile
+		Name="BloodMineBlast1"
+		InheritFrom="ExplosiveBlast"
+		DamageRadius="250"
+		DamageLow="5"
+		DamageHigh="5"
+		DamageFalloff="0.1"
+		Fuse="0.02"
+		ImpactVelocity="500.0"
+		AffectsSelf="false"
+		AffectsFriends="false"
+		>
+        <Effect Name="ZagreusOnHitStun" Duration="0.2" DisableMove="true" DisableRotate="true" DisableAttack="false" Active="true" CanAffectInvulnerable="true" Cancelable="true" />
+	</Projectile>
+
+	<Weapon
+		Name="BloodMineBlast2"
+		InheritFrom="ExplosiveBlast"
+		Projectile="BloodMineBlast2"
+		>
+	</Weapon>
+	<Projectile
+		Name="BloodMineBlast2"
+		InheritFrom="BloodMineBlast1"
+		DamageRadius="300"
+		>
+	</Projectile>
+
+	<Weapon
+		Name="LavaTileWeapon"
+		InheritFrom="1_BaseTrapWeapon"
+		Type="GUN"
+		Projectile="LavaTileWeapon"
+		FullyAutomatic="true"
+		FireSound="null"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		SilentImpact="true"
+		>
+	</Weapon>
+	<Projectile
+		Name="LavaTileWeapon"
+		InheritFrom="1_BaseTrapProjectile"
+		Type="STRAIGHT"
+		AttachToOwner="true"
+		MatchOwnerBody="true"
+		InflictedDamageSound="/Leftovers/SFX/WyrmWalkBurrow"
+		InflictedDamageFx="Immolation"
+		ImmunityKey="LavaTileWeapon"
+		ImmunityRecoveryDelay="0.02"
+		ImmunityDuration="0.18"
+		MoveInterval="0.19"
+		Damage="0"
+		DamagePerConescutiveHit="0.5"
+		ConsecutiveHitWindow="0.2"
+		FriendDamageMultiplier="40.0"
+		MaxVictimZ="1"
+		ImpactVelocity="0.0"
+		ImpactPauseFrames="0"
+		AffectsSelf="false"
+		CanBeReflected="false"
+		CanCrit="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="false"
+		UnlimitedUnitPenetration="true"
+		UnitCollisionCheck="PointInPolygon"
+		MultipleCollisions="true"
+		ImpactFilterDuration="0"
+		ImpactFilterOpacity="0"
+		>
+		<Effect Name="OnHitSlow" Type="SPEED" Duration="0.5" Modifier="0.5" Active="true" CanAffectInvulnerable="false" FrontFx="null"/>
+		<Thing
+			Graphic="null"
+			RotateGeometry="true"
+			>
+			<Color Red="1.0" Green="1.0" Blue="1.0" Opacity="1.0"/>
+			<Point X="0" Y="32" />
+			<Point X="64" Y="0" />
+			<Point X="0" Y="-32" />
+			<Point X="-64" Y="0" />
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="LavaTileTriangle01Weapon"
+		InheritFrom="LavaTileWeapon"
+		Projectile="LavaTileTriangle01Weapon"
+		>
+	</Weapon>
+	<Projectile
+		Name="LavaTileTriangle01Weapon"
+		InheritFrom="LavaTileWeapon"
+		>
+		<Thing
+			>
+			<Point X="-32" Y="32" />
+			<Point X="32" Y="0" />
+			<Point X="-32" Y="-32" />
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="LavaTileTriangle02Weapon"
+		InheritFrom="LavaTileWeapon"
+		Projectile="LavaTileTriangle02Weapon"
+		>
+	</Weapon>
+	<Projectile
+		Name="LavaTileTriangle02Weapon"
+		InheritFrom="LavaTileWeapon"
+		>
+		<Thing
+			>
+			<Point X="0" Y="16" />
+			<Point X="64" Y="-16" />
+			<Point X="-64" Y="-16" />
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="EnemyDeathWeapon"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		FireGraphic="null"
+		FireSound="null"
+		Projectile="EnemyBombs"
+		MaxFireZ="99999"
+		ReloadTime="0.35"
+		ClipSize="9999999"
+		DisableOwnerForDuration="0"
+		Cooldown="1.0"
+		IgnoreOwnerAttackDisabled="true"
+		>
+	</Weapon>
+	<Projectile
+		Name="EnemyBombs"
+		InheritFrom="1_BasePlayerLargeProjectile"
+		DetonateGraphic="RadialNovaAres"
+		DetonateSound="null"
+		ReticleGraphic="LobWarningDecal"
+		Type="LOB"
+		DamageLow="2"
+		DamageHigh="2"
+		DamageRadius="150.0"
+		DamageRadiusScaleY="0.75"
+		AutoAdjustForTarget="false"
+		Speed="285"
+		SpeedVariance="0"
+		SpinRate="-360"
+		MinRange="0.0"
+		ImpactVelocity="0.0"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		SelfDamageMultiplier="0.0"
+        CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		>
+		<Thing
+			Graphic="ProjectileLightningRed"
+			Scale="0.3"
+			OffsetZ="101">
+			<Point X="0" Y="24"/>
+			<Point X="24" Y="0"/>
+			<Point X="0" Y="-24"/>
+			<Point X="-24" Y="0"/>
+		</Thing>
+	</Projectile>
+
+	<!-- Support Weapons -->
+
+  <Weapon
+		Name="ShieldAlliesGun"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		ClipSize="1"
+		ChargeSound="null"
+		FireSound="/Leftovers/SFX/BallTossSmall"
+
+		Projectile="ShieldAlliesProjectile"
+		CooldownMin="0.01"
+		CooldownMax="0.01"
+		BarrelLength="1"
+		RequiresTarget="false"
+		Spread="0"
+
+		>
+  </Weapon>
+  <Projectile
+		Name="ShieldAlliesProjectile"
+		InheritFrom="1_BaseSmallProjectile"
+
+		DetonateGraphic="AuraExplosionSupportShields"
+		Type="STRAIGHT"
+		DamageLow="0"
+		DamageHigh="0"
+		MinRange="0.0"
+		Range="2000.0"
+		AffectsFriends="true"
+		AffectsSelf="false"
+		AffectsEnemies="true"
+		DetonateSound="null"
+		CanCrit="false"
+		CanBeReflected="false"
+		Speed="3000"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="false"
+		>
+    <Thing
+			Graphic="ProjectileFlareEnemy"
+			OffsetZ="70"
+			Radius="16"
+			AttachedAnim="SlingShotShadow"
+			Grip="999999">
+      >
+      <Color Red="0.0" Green="0.0" Blue="1.0" Opacity="1.0"/>
+      <Point X="4" Y="6"/>
+      <Point X="12" Y="2"/>
+      <Point X="12" Y="-2"/>
+      <Point X="4" Y="-6"/>
+      <Point X="-4" Y="-6"/>
+      <Point X="-12" Y="-2"/>
+      <Point X="-12" Y="2"/>
+      <Point X="-4" Y="6"/>
+    </Thing>
+    <Effect Name="GhostShield" Type="INVULNERABLE" Duration="5.00" Modifier="1.0" FrontFx="Invincibubble" FlashFrontFxWhenExpiring="true" Active="true" IgnoreName="SupportShields"/>
+  </Projectile>
+
+	<!-- Self Damage Weapons -->
+
+	<Weapon
+		Name="SelfSacrificeWeapon"
+		InheritFrom="1_BaseEnemyMagicWeapon"
+		Type="GUN"
+		Projectile="SelfSacrificeWeapon"
+		BarrelLength="0"
+		RequiresTarget="false"
+		Spread="0"
+	>
+	</Weapon>
+	<Projectile
+		Name="SelfSacrificeWeapon"
+		InheritFrom="1_BaseEnemyMagicProjectile"
+		DetonateGraphic="SkyProjectileExplosionAres"
+		DetonateSound="/SFX/Player Sounds/ElectricZapSmall"
+		Type="SKY"
+		Speed="9999"
+		CanBeReflected="false"
+		DamageLow="0"
+		DamageHigh="0"
+		DamageRadius="100.0"
+		DamageRadiusScaleX="1.175"
+		DamageRadiusScaleY="0.56"
+
+		ImpactVelocity="0"
+		MinRange="0.0"
+		Range="0.0"
+		SkipAscent="true"
+		SkyTime="0"
+		AffectsFriends="true"
+		AffectsSelf="true"
+		AffectsEnemies="true"
+		SelfDamageMultiplier="1"
+		DescentStartZ="1000"
+
+		CanCrit="false"
+		MaxVictimZ="9999"
+		>
+		<Thing
+			Graphic="LightningBoltEnemy"
+			>
+			<Color Red="1.0" Green="1.0" Blue="1.0" Opacity="1.0"/>
+			<Point X="0" Y="8"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-8"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="LightningStrikePassiveWeapon"
+		InheritFrom="1_BaseEnemyMagicWeapon"
+		Type="GUN"
+		Projectile="LightningStrikePassiveWeapon"
+		FullyAutomatic="true"
+		AutoLock="true"
+		FireFx="null"
+		IgnoreOwnerAttackDisabled="true"
+		>
+	</Weapon>
+	<Projectile
+		Name="LightningStrikePassiveWeapon"
+		InheritFrom="1_BaseEnemyMagicProjectile"
+		DetonateGraphic="SkyProjectileExplosion_LightningArea"
+		Type="INSTANT"
+		DamageLow="5"
+		DamageHigh="5"
+		DamageRadius="200.0"
+		DamageRadiusScaleY="0.5"
+		ImpactVelocity="0"
+		Fuse="1.0"
+		AffectsFriends="true"
+		AffectsSelf="false"
+		AffectsEnemies="true"
+		CheckUnitImpact="false"
+		CheckObstacleImpact="false"
+		DetonateSound="null"
+		CanCrit="false"
+		MaxVictimZ="9999"
+		>
+		<Thing
+			Graphic="RadialNovaPersisting_LightningArea"
+			RotateGeometry="false"
+			Scale="1.0">
+			<Color Red="1.0" Green="1.0" Blue="1.0" Opacity="1.0"/>
+			<Point X="0" Y="8"/>
+			<Point X="32" Y="0"/>
+			<Point X="0" Y="-8"/>
+			<Point X="-32" Y="0"/>
+		</Thing>
+	</Projectile>
+
+	<!-- Enemy God Powers -->
+	<Weapon
+		Name="LightningAura"
+		InheritFrom="1_BaseEnemyMagicWeapon"
+		Type="GUN"
+		Projectile="LightningAura"
+		CooldownMin="0.3"
+		CooldownMax="1.0"
+		FireSound="null"
+		StopFireSoundOnRelease="true"
+		LockTriggerForCharge="false"
+        Spread="30"
+		>
+	</Weapon>
+	<Projectile
+		Name="LightningAura"
+        Type="LOB"
+		DamageLow="2"
+		DamageHigh="2"
+        ReticleGraphic="LobWarningDecal"
+		DamageRadius="200.0"
+		DamageRadiusScaleY="0.75"
+		AutoAdjustForTarget="false"
+		LaunchAngle="50"
+		Speed="575"
+		SpeedVariance="100"
+		SpinRate="-360"
+		MinRange="0.0"
+		DamageRadiusScaleX="1.175"
+		DetonateGraphic="RadialNovaAres"
+		DetonateSound="null"
+		>
+        <Thing
+			Graphic="LightningBoltEnemy"
+			Scale="1.0"
+			OffsetZ="101"
+			AttachedAnim="GrenadierShadow">
+            <Point X="0" Y="24"/>
+            <Point X="24" Y="0"/>
+            <Point X="0" Y="-24"/>
+            <Point X="-24" Y="0"/>
+        </Thing>
+	</Projectile>
+
+    <Weapon
+        Name="EnemyZeusWeapon_OLD"
+        Type="GUN"
+        Projectile="EnemyZeusWeapon_OLD"
+        FullyAutomatic="true"
+        AutoLock="true"
+        FireFx="AuraCastFireFx"
+        IgnoreOwnerAttackDisabled="true"
+        FireSound="/SFX/Player Sounds/ElectricZapLarge"
+        ClipSize="1"
+        CooldownMin="5"
+        CooldownMax="8"
+        BarrelLength="200"
+		>
+    </Weapon>
+    <Projectile
+		Name="EnemyZeusWeapon_OLD"
+		DetonateGraphic="null"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		Range="1500.0"
+		Speed="900.0"
+		CheckObstacleImpact="true"
+		NumBounces="999"
+		Fuse="3"
+		DamageLow="3"
+		DamageHigh="3"
+		ImpactFx="ProjectileLightningBallEnd"
+		>
+        <Thing
+             Graphic="ProjectileLightningBall"
+             OffsetZ="112"
+             AttachedAnim="null"
+             Grip="999999"
+             RotateGeometry="true"
+			>
+            <Point X="76" Y="16"/>
+            <Point X="76" Y="-16"/>
+            <Point X="-32" Y="-16"/>
+            <Point X="-32" Y="16"/>
+        </Thing>
+    </Projectile>
+
+    <Weapon
+        Name="EnemyZeusWeapon"
+        InheritFrom="1_BasePlayerSlowWeapon"
+        Type="BLINK"
+        Projectile="EnemyZeusWeapon"
+        WeaponRange="300"
+        BlinkMaxRange="400"
+        ReloadTime="3.0"
+        ReloadOnCreation="true"
+        CooldownMin="3"
+        CooldownMax="6"
+        ArsenalCooldown="0.0"
+        CancelMovement="false"
+        FullyAutomatic="false"
+        AutoLock="false"
+        UseTargetAngle="true"
+        BlockMoveInput="true"
+        IgnoreForceCooldown="true"
+        BlinkDetonateAtOrigin="true"
+        BlinkDetonateAtEndpoint="false"
+        FireSound="/SFX/Player Sounds/ZagreusDash"
+		>
+    </Weapon>
+    <Projectile
+		Name="EnemyZeusWeapon"
+		DetonateSound="null"
+		DetonateGraphic="LightningDashStrike"
+        Type="STRAIGHT"
+		Fuse="0.075"
+		Range="250"
+		DamageLow="3"
+		DamageHigh="3"
+		DamageRadius="1.0"
+		DamageRadiusScaleY="0.65"
+		BlastSpeed="2000"
+		UseRadialImpact="false"
+		ImpactVelocity="400.0"
+		AutoAdjustForTarget="false"
+		CanBackstab="false"
+		NumPenetrations="999"
+		>
+        <Thing
+			Graphic="LightningBoltZeus"
+			>
+            <Color Red="1.0" Green="1.0" Blue="1.0" Opacity="1.0"/>
+            <Point X="0" Y="8"/>
+            <Point X="32" Y="0"/>
+            <Point X="0" Y="-8"/>
+            <Point X="-32" Y="0"/>
+        </Thing>
+    </Projectile>
+
+    <Weapon
+		Name="EnemyAthenaWeapon"
+		InheritFrom="1_BaseEnemyMagicWeapon"
+		Type="GUN"
+		FireSound="null"
+		SelfVelocity="0"
+		SelfVelocityCap="0"
+		StaminaCost="0"
+		Projectile="EnemyAthenaWeapon"
+		MaxFireZ="99999"
+		CooldownMin="9"
+		CooldownMax="12"
+		>
+        <!--
+		<Effect Name="MagicShieldReflection" Type="DEFLECT" Duration="3.0" Modifier="1.0" Active="true" />
+        -->
+		<Effect Name="MagicShieldInvincible" Type="INVULNERABLE" Duration="3.0" Modifier="1.0"  FrontFx="AthenaProtectionFront" BackFx="AthenaProtectionBack" Active="true" FlashFrontFxWhenExpiring="true"/>
+	</Weapon>
+	<Projectile
+		Name="EnemyAthenaWeapon"
+		InheritFrom="1_BaseEnemyMagicProjectile"
+		Type="STRAIGHT"
+		Speed="0.0"
+		Fuse="0.0"
+		DamageRadius="1"
+		DamageRadiusScaleX="1.175"
+		DamageRadiusScaleY="0.7"
+		ImpactVelocity="0"
+		ImpactVelocityCap="0"
+		DetonateSound="null"
+		StartSound="null"
+		NumPenetrations="9999999"
+
+		AffectsSelf="false"
+		AffectsFriends="false"
+		AffectsEnemies="true"
+		CanCrit="false"
+		TriggerHitSound="false"
+		ClearOnAttackEffects="false"
+		MaxVictimZ="2"
+		>
+	</Projectile>
+
+    <Weapon
+        Name="EnemyPoseidonWeapon"
+        Type="RAM"
+        SelfVelocity="1500"
+        SelfVelocityCap="1500"
+        RamTotalDistance="2500"
+        RamDistanceInterval="50"
+        RamReappliesVelocity="true"
+        Projectile="EnemyPoseidonWeapon"
+        CooldownMin="3"
+        CooldownMax="6"
+        CancelMovement="false"
+        FullyAutomatic="false"
+        AutoLock="false"
+        UseTargetAngle="false"
+		>
+    </Weapon>
+    <Projectile
+		Name="EnemyPoseidonWeapon"
+		Type="INSTANT"
+		DetonateGraphic="PoseidonWaveDashSprite"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="false"
+		UnlimitedUnitPenetration="true"
+		Fuse="0.0"
+		DamageRadius="240"
+		ImmunityDuration="0.5"
+		DamageLow="0"
+		DamageHigh="0"
+		UseRadialImpact="true"
+		ImpactVelocity="1300"
+		ImpactUpwardVelocity="0"
+		Acceleration="0"
+		ImpactFx="PoseidonWaveCurlImpact"
+		>
+        <Thing
+			Graphic="PoseidonWaveCurl"
+			OffsetZ="0"
+			Grip="999999"
+			RotateGeometry="true"
+			>
+            <Point X="60" Y="0"/>
+            <Point X="0" Y="-60"/>
+            <Point X="-120" Y="0"/>
+            <Point X="0" Y="60"/>
+        </Thing>
+		<Effect Name="EnemyPoseidonGrip" Type="GRIP" Duration="0.3" Modifier="1.0" HaltOnEnd="true" Active="true"/>
+    </Projectile>
+
+	<Weapon
+		Name="LightningRetaliateBall"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="LightningRetaliateBall"
+		ClipSize="1"
+		ChargeSound="null"
+		FireSound="null"
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="55"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		DisableOwnerForDuration="0"
+		CooldownMin="0.6"
+		CooldownMax="1.2"
+		>
+	</Weapon>
+	<Projectile
+		Name="LightningRetaliateBall"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		Type="HOMING"
+		FlashBeforeExpireDuration="1"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="false"
+		Range="2000"
+		Speed="100"
+		Acceleration="200"
+		MaxAdjustRate="60"
+		DamageLow="1"
+		DamageHigh="1"
+		Fuse="4.0"
+		>
+		<Thing
+			Graphic="ProjectileLightningRedSmall"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="HitBlink"
+		InheritFrom="1_BaseEnemyMagicWeapon"
+		Type="BLINK"
+		Cooldown="0.85"
+		DisableOwnerForDuration="0"
+		ArsenalCooldown="0.0"
+		Projectile="HitBlink"
+		ChargeSound="null"
+		FireSound="null"
+		BarrelLength="0"
+		CancelMovement="false"
+		FullyAutomatic="true"
+		FireOnSelect="true"
+		>
+	</Weapon>
+	<Projectile
+		Name="HitBlink"
+		DetonateGraphic="null"
+		DetonateSound="null"
+		Type="STRAIGHT"
+		Fuse="0.075"
+		Range="150"
+		AutoAdjustForTarget="false"
+		DamageLow="0"
+		DamageHigh="0"
+		DamageRadius="150.0"
+		DamageRadiusScaleY="0.65"
+		BlastSpeed="9999"
+		ImpactVelocity="0"
+		CanBackstab="false"
+		NumPenetrations="999"
+		ImmunityDuration="0.2"
+		AffectsEnemies="true"
+		>
+		<Thing
+			RotateGeometry="true"
+			>
+			<Point X="92" Y="12"/>
+			<Point X="92" Y="-12"/>
+			<Point X="-92" Y="-12"/>
+			<Point X="-92" Y="12"/>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="AvengingLastStand"
+		InheritFrom="1_BaseEnemyWeapon"
+		Type="SELF"
+		RequiresTarget="false"
+		BarrelLength="25"
+		FireFx="null"
+		FireSound="null"
+		Cooldown="999"
+		ReloadOnCreation="false"
+		FixedBarrel="true"
+		DisableOwnerForDuration="2.0"
+		>
+		<!--
+		<Effect Name="LastStandArmor" Type="ARMOR" Duration="3.25" Modifier="-1.0" Active="true"/>
+		<Effect Name="LastStandSize" Type="SIZE" Duration="993.25" LerpTime="1.75" Modifier="1.5"/>
+		<Effect Name="LastStandHeal" Type="HEAL_OVER_TIME" Duration="2.1" Modifier="1.0"/>
+		-->
+		<Effect Name="LastStandSpeed" Type="SPEED" Duration="993.25" Modifier="2.0" FrontFx="SpeedFrontDionysus" BackFx="SpeedBackDionysus"/>
+		<Effect Name="LastStandInvulnerable" Type="INVULNERABLE" Duration="2.1" Modifier="1.0" FrontFx="Invincibubble" FlashFrontFxWhenExpiring="true"/>
+		<Effect Name="LastStandDamage" Type="DAMAGE_OUTPUT" Duration="993.25" Modifier="1.1"/>
+	</Weapon>
+
+    <Weapon
+		Name="Terrify"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="Terrify"
+		ChargeSound="null"
+		FireSound="/Leftovers/Vocalizations/Demon_M_02/EmotePowerAttacking"
+		CooldownMin="9.0"
+		CooldownMax="10.0"
+		>
+	</Weapon>
+	<Projectile
+		Name="Terrify"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		DetonateGraphic="RadialNovaPoseidon"
+		DetonateSound="/Leftovers/SFX/BeaconTeleportSFX"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		Fuse="0.0"
+		Range="50"
+		Speed="1000"
+		DamageRadius="600"
+		DamageLow="0"
+		DamageHigh="0"
+		ImpactVelocity="0"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			Grip="999999">
+			>
+		</Thing>
+		<Effect Name="TerrifySpeed" Type="SPEED" Duration="2.0" Modifier="0.5" PlayStunGraphic="true" Active="true" FrontFx="StatusIconSlowed" CanAffectInvulnerable="true" FlashFrontFxWhenExpiring="true"/>
+	</Projectile>
+
+	<Weapon
+		Name="ArtemisEnemyWeapon_OLD"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="GUN"
+		Projectile="ArtemisEnemyWeapon_OLD"
+		ChargeSound="null"
+		FireSound="null"
+
+		RootOwnerWhileFiring="true"
+		BlockMoveInput="true"
+		RequiresTarget="false"
+		CancelMovement="true"
+		ChargeCancelMovement="true"
+		FullyAutomatic="false"
+		BarrelLength="55"
+		AutoLock="true"
+		ChargeGraphic="null"
+		FireGraphic="null"
+		LockTriggerForCharge="false"
+		DisableOwnerForDuration="0"
+		CooldownMin="0.4"
+		CooldownMax="0.4"
+        ClipSize="3"
+        ReloadTime="3.5"
+		>
+	</Weapon>
+	<Projectile
+		Name="ArtemisEnemyWeapon_OLD"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		Type="HOMING"
+		FlashBeforeExpireDuration="1"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckUnitImpact="true"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="false"
+		Range="9999"
+		Speed="10"
+        MaxSpeed="200"
+		Acceleration="200"
+		MaxAdjustRate="100"
+		DamageLow="1"
+		DamageHigh="1"
+		Fuse="5.0"
+		>
+		<Thing
+			Graphic="ProjectileLightningArtemis"
+			OffsetZ="0"
+
+            AttachedAnim="SlingShotShadow"
+			Grip="999999">
+			>
+			<Point X="30" Y="-30"/>
+			<Point X="-30" Y="-30"/>
+			<Point X="-30" Y="30"/>
+			<Point X="30" Y="30"/>
+		</Thing>
+	</Projectile>
+
+	<Weapon
+		Name="EnemyArtemisWeapon"
+		InheritFrom="1_BasePlayerSlowWeapon"
+		Type="BLINK"
+		Projectile="EnemyArtemisWeapon"
+		WeaponRange="300"
+		BlinkMaxRange="400"
+        FireSound="/SFX/Player Sounds/ZagreusDash"
+		ReloadTime="3.0"
+		ReloadOnCreation="true"
+		CooldownMin="3"
+		CooldownMax="6"
+		ArsenalCooldown="0.0"
+		CancelMovement="false"
+		FullyAutomatic="false"
+		AutoLock="false"
+		UseTargetAngle="true"
+		BlockMoveInput="true"
+		IgnoreForceCooldown="true"
+		CanCancelDisables="true"
+		BlinkDetonateAtEndpoint="true"
+		>
+		<Effect Name="RushWeaponDisableCancelable" DurationFrames="45" DisableMove="true" DisableRotate="false" DisableAttack="false" Cancelable="true"/>
+		<Effect Name="EnemyDashDamageIncrease" Type="CRITICAL_CHANCE" Duration="2.0" Amount="1.0" ClearOnDamageInflictedInstances="1" Active="true" FrontFx="StatusIconEnragedCombat" BackFx="null" FlashFrontFxWhenExpiring="true" />
+	</Weapon>
+	<Projectile
+		Name="EnemyArtemisWeapon"
+		DetonateSound="null"
+		DetonateGraphic="BlinkTrailVerticalB-Artemis"
+		Type="STRAIGHT"
+		Fuse="0.075"
+		Range="250"
+		DamageLow="0"
+		DamageHigh="0"
+		DamageRadius="1.0"
+		DamageRadiusScaleY="0.65"
+		BlastSpeed="2000"
+		UseRadialImpact="false"
+		ImpactVelocity="400.0"
+		AutoAdjustForTarget="false"
+		CanBackstab="false"
+		NumPenetrations="999"
+		>
+		<Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			AttachedAnim="null"
+			RotateGeometry="true"
+			Grip="999999">
+			>
+			<Point X="48" Y="48"/>
+			<Point X="48" Y="-48"/>
+			<Point X="-48" Y="-48"/>
+			<Point X="-48" Y="48"/>
+		</Thing>
+	</Projectile>
+
+    <Weapon
+        Name="DionysusEnemyWeapon"
+        InheritFrom="1_BasePlayerSlowWeapon"
+        Type="GUN"
+        Projectile="DionysusEnemyField"
+        ChargeSound="null"
+        FireSound="null"
+        FullyAutomatic="false"
+        BarrelLength="0"
+        AutoLock="true"
+        ChargeGraphic="null"
+        FireGraphic="null"
+        DisableOwnerForDuration="0"
+        CooldownMin="0.5"
+        CooldownMax="0.5"
+		>
+    </Weapon>
+    <Projectile
+		Name="DionysusEnemyField"
+		AutoAdjustForTarget="false"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		CriticalPauseFrames="0"
+		Type="INSTANT"
+		DamageRadius="120"
+		DamageLow="1"
+		DamageHigh="1"
+		ImpactVelocity="0"
+		MultiDetonate="true"
+		Fuse="2.5"
+		TotalFuse="1"
+		Range="0"
+        ImmunityDuration="0.1"
+		UseStartLocation="true"
+		>
+        <Thing
+			Graphic="DionysusPuddle"
+			OffsetZ="0"
+			Grip="999999"
+			AttachedAnim="DefaultShadow"
+			>
+            <Point X="90" Y="0"/>
+            <Point X="0" Y="-45"/>
+            <Point X="-90" Y="0"/>
+            <Point X="0" Y="45"/>
+
+            >
+        </Thing>
+    </Projectile>
+
+    <Weapon
+        Name="EnemyAresWeapon"
+        InheritFrom="1_BasePlayerSlowWeapon"
+        Type="GUN"
+        Projectile="EnemyAresWeapon"
+        ClipSize="1"
+        ChargeSound="null"
+        FireSound="null"
+        RootOwnerWhileFiring="false"
+        BarrelLength="20"
+        ChargeGraphic="null"
+        FireGraphic="null"
+        DisableOwnerForDuration="0"
+        CooldownMin="20"
+        CooldownMax="25"
+        NumProjectiles="1"
+        ProjectileAngleOffset="90"
+        ProjectileInterval="1.0"
+        ProjectileOffset="30"
+		>
+    </Weapon>
+    <Projectile
+		Name="EnemyAresWeapon"
+		InheritFrom="1_BasePlayerSmallProjectile"
+		Type="STRAIGHT"
+		AffectsEnemies="true"
+		AffectsFriends="false"
+		AffectsSelf="false"
+		CheckObstacleImpact="true"
+		UnlimitedUnitPenetration="true"
+		Range="700"
+		Speed="100"
+		DamageRadius="80"
+		DamageLow="1"
+		DamageHigh="1"
+		ImpactVelocity="0"
+		MultiDetonate="true"
+		Fuse="0.1"
+		TotalFuse="10"
+		MaxAdjustRate="10"
+		ImpactFx="HitSparkSwordOrb"
+	>
+    <Thing
+		Graphic="AresBladeSpinIn"
+		OffsetZ="112"
+		Grip="999999"
+		AttachedAnim="DefaultShadow"
+        Scale="0.5"
+		>
+        <Point X="90" Y="0"/>
+        <Point X="0" Y="-45"/>
+        <Point X="-90" Y="0"/>
+        <Point X="0" Y="45"/>
+
+        >
+    </Thing>
+    </Projectile>
+
+    <Weapon
+        Name="EnemyAphroditeWeapon"
+        InheritFrom="1_BasePlayerSlowWeapon"
+        Type="BLINK"
+        Projectile="EnemyAphroditeWeapon"
+        WeaponRange="300"
+        BlinkMaxRange="400"
+        ReloadTime="3.0"
+        ReloadOnCreation="true"
+        CooldownMin="4"
+        CooldownMax="8"
+        ArsenalCooldown="0.0"
+        CancelMovement="false"
+        FullyAutomatic="false"
+        AutoLock="false"
+        UseTargetAngle="true"
+        BlockMoveInput="true"
+        IgnoreForceCooldown="true"
+        BlinkDetonateAtEndpoint="true"
+        FireSound="/SFX/Player Sounds/ZagreusDash"
+		>
+    </Weapon>
+    <Projectile
+		Name="EnemyAphroditeWeapon"
+		DetonateSound="null"
+		DetonateGraphic="BlinkTrailVerticalB-Aphrodite"
+		Type="STRAIGHT"
+		Fuse="0.075"
+        Range="250"
+		DamageLow="0"
+		DamageHigh="0"
+		DamageRadius="250.0"
+		DamageRadiusScaleY="0.65"
+		UseRadialImpact="false"
+		NumPenetrations="999"
+        AutoAdjustForTarget="false"
+		>
+        <Thing
+			Graphic="null"
+			OffsetZ="70"
+
+			AttachedAnim="null"
+			RotateGeometry="true"
+			Grip="999999">
+            >
+            <Point X="48" Y="48"/>
+            <Point X="48" Y="-48"/>
+            <Point X="-48" Y="-48"/>
+            <Point X="-48" Y="48"/>
+        </Thing>
+        <Effect Name="ReduceDamageOutput" Type="DAMAGE_OUTPUT" Duration="3" Modifier="0.5" Active="true" FrontFx="StatusIconVulnerableCombat" BackFx="AphroditeDebuffB" FlashFrontFxWhenExpiring="true"/>
+    </Projectile>
+
+</Weapons>

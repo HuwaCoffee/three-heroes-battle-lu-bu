@@ -1,0 +1,348 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<HelpText lang="fr">
+
+	<!-- Game Cleared / Runs Cleared -->
+	<Text Id="RunCleared_Message01" DisplayName="\nÀ suivre !" Description="{#AlertHeaderFormat}Félicitations ! {#PreviousFormat} Vous avez vaincu de nombreux ennemis et atteint les plus hauts niveaux des enfers... du moins parmi ceux disponibles à ce jour. \n \n Les aventures du Prince Zagreus se poursuivront à mesure que nous développons le jeu durant la phase d'accès anticipé. Merci de votre participation, et profitez de votre séjour chez {#AlertHeaderFormat}Hades{#PreviousFormat} ! \n \n {#AlertBoldFormat}Total des parties terminées : {$TimesCleared}"/>
+
+	<!-- Shell Screens -->
+	<!-- Main Menu / Start Screen -->
+	<Text Id="MainMenuScreen_BootAnnouncement" DisplayName="Accès anticipé" Description="{#AlertItalicFormat}Décembre 2018 -- Mise à jour de célébration du lancement ! \n \n Bienvenue chez {#AlertHeaderFormat}Hades{#PreviousFormat} ! Ce jeu est en {#AlertHighlightFormat}accès anticipé{#PreviousFormat}, ce qui signifie que nos projets et vos commentaires nourrissent sa réalisation. Nous prévoyons d'ajouter des personnages, des armes, des ennemis, des pouvoirs, des environnements et bien plus encore, sans compter l'enrichissement de l'histoire et l'optimisation générale de l'expérience de jeu. Nous prévoyons d'ajouter des fonctionnalités, des événements, des personnages, des armes, des pouvoirs, des environnements et bien plus encore, sans compter l'optimisation générale de l'expérience de jeu. \n \n {#AlertHighlightFormat}Remarque : {#PreviousFormat}Actuellement, le contenu du jeu est uniquement disponible en anglais. Nous souhaitons poursuivre la localisation du jeu. \n \n Jetez un œil au dernier {#AlertHighlightFormat}compte rendu des correctifs {#PreviousFormat}dans le menu principal pour vous tenir informé des modifications récentes. Nous serions ravis de savoir ce que vous en pensez ! Bonne chance pour sortir des enfers, \n \n \Column 430 {#AlertBoldFormat}~Supergiant Games"/>
+
+	<Text Id="MainMenuScreen_Announcement" DisplayName="Compte rendu des correctifs" Description="{#AlertHeaderFormat}Early Access Patch 002 - December 8, 2018 \n This patch contains fixes and balance changes based on initial reports and observations since launch. The Shield of Chaos had a little too much bite, and we'd like to see Cast attacks used more often. \n \n {#AlertItalicFormat}Gameplay &amp; Balance{#PreviousFormat} \n + {#AlertHighlightFormat}Shield of Chaos{#PreviousFormat}: reduced base damage slightly; removed Deflect as an innate property (Athena's Boons still can give it Deflect) \n + {#AlertHighlightFormat}Pulverizing Blow (Daedalus - Shield){#PreviousFormat}: reduced damage \n + {#AlertHighlightFormat}Peerless Parry (Daedalus - Shield){#PreviousFormat}: removed entirely; replaced with... \n + {#AlertHighlightFormat}Assault Flight (Daedalus - Shield){#PreviousFormat}: NEW upgrade added \n + {#AlertHighlightFormat}Phalanx Shot (Athena){#PreviousFormat}: increased base damage \n + {#AlertHighlightFormat}Storm Shot (Poseidon){#PreviousFormat}: increased damage radius and base damage \n + {#AlertHighlightFormat}Bolt Shot (Zeus){#PreviousFormat}: increased chain radius and base damage \n + {#AlertHighlightFormat}True Shot (Artemis){#PreviousFormat}: increased base damage \n + Reduced healing in the Asphodel guardian battle \n\n {#AlertItalicFormat}Presentation &amp; UI{#PreviousFormat} \n + Death Defiance presentation includes healing numbers \n + Improved death VFX for Bloodless \n + Added God Boon VFX to some Special attacks \n + Updated 'Codex Updated' indicator \n + Minor graphical improvements to some Tartarus chambers \n + Various cosmetic fixes \n\n {#AlertItalicFormat}Bug Fixes{#PreviousFormat} \n + Fix to a progression blocker when entering Blood Gates \n + Fix for a rare crash on start-up based on Windows language setting \n + Fixes for several rare gameplay crashes \n + Fix to an issue where in-game menus could become unresponsive \n + Fix to a rare visual issue with falling rubble from pillars \n + Removed vestigial click-to-move controls affecting some players \n + Reduced the max scale of damage VFX (it could get silly...) \n + Fix to an issue where gamepad controls appeared using mouse \n + Minor UI fixes in some languages \n + Minor text fixes \n\n {#AlertItalicFormat}Quote of the Patch{#PreviousFormat} \n 'But by this earth, and by the sky above, \n and by the waters of the Styx below, \n which is the strongest oath for blessed gods, \n I swear I will not plot more pain for you.' \n ~ The Odyssey (Homer; E. Wilson translation) \n\n\n {#AlertHeaderFormat}Early Access Patch 001 - December 7, 2018 \n Our first patch focuses on major issues reported by our players. \n\n {#AlertItalicFormat}Bug Fixes{#PreviousFormat} \n + Fixes for startup crashes for some users \n + Fixes for several rare crashes during gameplay \n + Fix for Mirror of Night tooltips sometimes not appearing \n + Fix for possible client lock-up in the Controls menu \n + Fix for Alt+F4 not working in some contexts \n + Various text fixes for non-English languages \n + Various cosmetic fixes \n\n {#AlertItalicFormat}Quote of the Patch{#PreviousFormat} \n 'And there, all in their order, are the sources and ends of gloomy earth and misty Tartarus and the unfruitful sea and starry heaven, loathsome and dank, which even the gods abhor.' \n ~ Theogony (Hesiod; E. Evelyn-White translation) \n\n\n {#AlertHeaderFormat}Hades : Version de lancement de l'accès anticipé (06/012/2018) \n \n Le jeu est lancé ! Nous nous engageons à soutenir activement les améliorations portées à {#AlertHeaderFormat}Hades {#PreviousFormat}tout au long de cette phase {#AlertHighlightFormat}d'accès anticipé{#PreviousFormat}. Consultez ici les comptes rendus récapitulant les dernières modifications. \n \n {#AlertHighlightFormat}Remarque : {#PreviousFormat}Les comptes rendus des correctifs seront uniquement disponibles en anglais, du moins au début. \n \n Les mises à jour importantes auront lieu environ tous les mois, les autres mises à jour seront plus fréquentes, notamment au moment des lancements. Merci de faire partie des premiers joueurs à plonger dans les profondeurs des enfers ! \n \n \Column 430 {#AlertBoldFormat}~Supergiant Games"/>
+
+	<!-- Main Menu - Additional Content -->
+	<Text Id="LastUpdate" DisplayName="Dernière mise à jour : 8-déc-2018"/>
+
+	<Text Id="DevBuildWatermark" DisplayName="v0."/>
+	<Text Id="NextUpdateCountdown" DisplayName="Prochaine mise à jour importante \n Lancement dans : {#NextUpdateCountFormat}"/>
+	<Text Id="NextUpdateCountdownPassed" DisplayName="Prochaine mise à jour importante \n BIENTÔT !"/>
+	<Text Id="NextUpdateCountdownSingular" DisplayName=" {#NextUpdateCountFormat}jour{#NextUpdateBaseFormat} !"/>
+	<Text Id="NextUpdateCountdownPlural" DisplayName=" {#NextUpdateCountFormat}jours{#NextUpdateBaseFormat} !"/>
+
+	<!-- Main Menu - Main Selections -->
+	<Text Id="MainMenuScreen_PlayGame" DisplayName="Jouer"/>
+	<Text Id="MainMenuScreen_Settings" DisplayName="Options"/>
+	<Text Id="MainMenuScreen_Controls" DisplayName="Commandes"/>
+	<Text Id="MainMenuScreen_Quit" DisplayName="Quitter"/>
+
+	<!-- Main Menu - External Links -->
+	<Text Id="MainMenuScreen_Feedback" DisplayName="Commentaires"/>
+	<Text Id="MainMenuScreen_Discuss" DisplayName="Discussions"/>
+	<Text Id="MainMenuScreen_Website" DisplayName="Site Web"/>
+	<Text Id="MainMenuScreen_Soundtrack" DisplayName="Bande-son"/>
+	<Text Id="MainMenuScreen_Store" DisplayName="Boutique"/>
+	<Text Id="MainMenuScreen_Store_Alt" DisplayName="Produits"/>
+	<Text Id="MainMenuScreen_MailingList" DisplayName="Liste de diffusion"/>
+	<Text Id="MainMenuScreen_MailingList_Alt" DisplayName="Newsletter"/>
+	<Text Id="MainMenuScreen_Discord" DisplayName="Discord"/>
+	<Text Id="MainMenuScreen_Twitter" DisplayName="Twitter"/>
+
+	<!-- Profile Screen -->
+	<Text Id="ProfileScreen_ContinueGame" DisplayName="Continuer"/>
+	<Text Id="ProfileScreen_StartNewGame" DisplayName="Nouvelle partie"/>
+	<Text Id="ProfileScreen_ResetGame" DisplayName="Nouvelle partie" Description="Recommencer au début ?  La progression sauvegardée dans cet emplacement de sauvegarde sera perdue."/>
+	<Text Id="ProfileScreen_SaveSlotsHeader" DisplayName="Emplacements de sauvegarde"/>
+	<Text Id="ProfileScreen_InProgressSave_LastPlayed" DisplayName="dernière utilisation : \Column 220 {#NameHighlightFormat}"/>
+	<Text Id="ProfileScreen_InProgressSave_Location" DisplayName="emplacement : \Column 220 {#NameHighlightFormat}"/>
+	<Text Id="ProfileScreen_InProgressSave_CompletedRuns" DisplayName="tentatives d'évasion : \Column 220 {#NameHighlightFormat}"/>
+	<Text Id="ProfileScreen_InProgressSave_TotalDarkness" DisplayName="obscurité totale : \Column 220 {#NameHighlightFormat}"/>
+	<Text Id="ProfileScreen_EmptySave" DisplayName="(Emplacement vide)"/>
+	<Text Id="ProfileScreen_Hint" DisplayName="Remarque : Votre progression est automatiquement sauvegardée lorsque le symbole @GUI\\Icons\\Hades_Symbol_01 apparaît."/>
+
+	<!-- SettingsMenuScreen -->
+
+	<Text Id="SettingsMenuScreen_Settings" DisplayName="Paramètres"/>
+	<Text Id="SettingsMenuScreen_DisplaySettings" DisplayName="Affichage"/>
+	<Text Id="SettingsMenuScreen_KeyMapping" DisplayName="Commandes"/>
+	<Text Id="SettingsMenuScreen_AboutUs" DisplayName="Crédits"/>
+
+	<!-- CreditsScreen / AboutScreen -->
+	<Text Id="AboutScreen_Title" DisplayName="Crédits"/>
+
+	<Text Id="AboutScreen_Credits" DisplayName="{#CreditH1}Supergiant Games \n\n\n {#CreditName} Amir Rao \Column 400 {#CreditName} Gavin Simon \n {#CreditTitle} Conception \Column 400 {#CreditTitle} Ingénierie et conception \n\n {#CreditName} Greg Kasavin \Column 400 {#CreditName} Andrew Wang \n {#CreditTitle} Conception et scénario \Column 400 {#CreditTitle} Ingénierie \n\n {#CreditName} Darren Korb \Column 400 {#CreditName} Jen Zee \n {#CreditTitle} Musique et son \Column 400 {#CreditTitle} Décors \n\n {#CreditName} Logan Cunningham \Column 400 {#CreditName} Michael Ailshie \n {#CreditTitle} Voice-over \Column 400 {#CreditTitle} Exploitation \n\n {#CreditName} Camilo Vanegas \Column 400 {#CreditName} Josh Barnett \n {#CreditTitle} Modélisation et animation 3D \Column 400 {#CreditTitle} UI et effets visuels \n\n {#CreditName} Morgan Wren \Column 400 {#CreditName} John-Paul Gabler \n {#CreditTitle} Assurance qualité et production externe \Column 400 {#CreditTitle} Studio \n\n {#CreditName} Dexter Friedman \Column 400 {#CreditName} Eduardo Gorinstein \n {#CreditTitle} Ingénierie plateformes \Column 400 {#CreditTitle} Conception \n\n {#CreditName} Alice Lai \Column 400 {#CreditName} Joanne Tran \n {#CreditTitle} Ingénierie et conception \Column 400 {#CreditTitle} Décors extérieurs \n\n {#CreditName} Caitlin Sales \Column 400 {#CreditName}Paige Carter \n {#CreditTitle} Magasin et soutien \Column 400 {#CreditTitle}Modélisation 3D \n\n\n {#CreditH2}Crédits additionnels \n\n\n {#CreditTitle}Décors additionnels \n {#CreditName} Andre Mina \n\n{#CreditTitle}Animation additionnelle \n {#CreditName} Hans Kristian Andersen \n\n {#CreditTitle}Montage son additionnel \n {#CreditName} Brad Hagmann \n\n {#CreditTitle}Assurance qualité additionnelle (Plastic Fern Studios) \n {#CreditName} Jay Fernandes \n {#CreditName}Margot Michaud \n {#CreditName}Mason Zedaker \n\n\n {#CreditH2}Voix \n\n\n {#CreditTitle}Lord Hades, Poseidon, Achilles, Charon et le narrateur \n {#CreditName}Logan Cunningham \n\n {#CreditTitle} Zagreus, Skelly et voix additionnelles \n {#CreditName}Darren Korb \n\n {#CreditTitle} Athena \n {#CreditName}Marianne Miller \n\n {#CreditTitle} Zeus \n {#CreditName}Peter Canavese \n\n {#CreditTitle} Ares \n {#CreditName}Cyrus Nemati \n\n {#CreditTitle} Artemis et Nyx \n {#CreditName}Jamie Landrum \n\n {#CreditTitle} Aphrodite et Dusa \n {#CreditName}Courtney Vineys \n\n {#CreditTitle} Megaera \n {#CreditName}Avalon Penrose \n\n {#CreditTitle} Sisyphus \n {#CreditName}Andrew Marks \n\n {#CreditTitle} Persephone \n {#CreditName}Kelly Moore \n\n {#CreditTitle} Hypnos et voix additionnelles \n {#CreditName}Greg Kasavin \n\n {#CreditTitle}Cerberus \n {#CreditName}Solo \n\n\n {#CreditH2}Remerciements particuliers \n\n\n {#CreditName}Steve Allison \n {#CreditName}Ashley Barrett \n {#CreditName}Danny Block \n {#CreditName}Greg Boyd \n {#CreditName}Stacey Dell \n {#CreditName}Sergey Galyonkin \n {#CreditName}Kassidy Gerber \n {#CreditName}Steve Goldstein \n {#CreditName}Mark Griffin \n {#CreditName}Tal Grinblat \n {#CreditName}Mac Ishanov \n {#CreditName}Geoff Keighley \n {#CreditName}Joe Kreiner \n {#CreditName}Marshall McNiven \n {#CreditName}Zak Phelps \n {#CreditName}James Unglesbee \n {#CreditName}Ann Wicks \n\n\n {#CreditH2}Remerciements très particuliers \n\n\n {#CreditName}À VOUS et à nos supporters en accès anticipé ! \n\n\n {#CreditH2}Trucs à la fin \n\n\n FMOD Studio, © Firelight Technologies 1994-2014 \n\n Optimisé par Mono, un moteur d'exécution haute performance développé par Xamarin. \n Copyright © 2011-2017, Xamarin Inc., Copyright © 2001-2010, Novell Inc. \n\n Hades est une licence © Supergiant Games 2018. \n Les codes, illustrations, musiques, doublages et autres éléments de programmation sont sous copyright Supergiant Games. \n\n\n\n Toutes les équipes Supergiant vous remercient d'avoir joué et de nous soutenir !"/>
+
+	<!-- Pause Screen -->
+	<Text Id="PauseScreen_Title" DisplayName="Pause"/>
+	<Text Id="PauseScreen_Resume" DisplayName="Continuer"/>
+	<Text Id="PauseScreen_LoadCheckpoint" DisplayName="Charger point de contrôle" Description="Revenir au dernier point de sauvegarde de la progression ?"/>
+	<Text Id="PauseScreen_Settings" DisplayName="Paramètres"/>
+	<Text Id="PauseScreen_DisplaySettings" DisplayName="Affichage"/>
+	<Text Id="PauseScreen_Controls" DisplayName="Commandes"/>
+	<Text Id="PauseScreen_Exit" DisplayName="Quitter"/>
+	<Text Id="PauseScreen_Exit_Alt" DisplayName="Retourner au menu principal"/>
+	<Text Id="PauseScreen_Abandon" DisplayName="Abandonner"/>
+	<Text Id="PauseScreen_ExitConfirm_ValidCheckpoint_Recent" DisplayName="Retourner au menu principal" Description="Retourner au menu principal ? \n \n Progression sauvegardée il y a moins d'une minute."/>
+	<Text Id="PauseScreen_ExitConfirm_ValidCheckpoint" DisplayName="Retourner au menu principal" Description="Retourner au menu principal ? \n \n Progression sauvegardée il y a "/>
+	<Text Id="PauseScreen_ExitConfirm_LastSaveSingular" DisplayName=" minute." />
+	<Text Id="PauseScreen_ExitConfirm_LastSavePlural" DisplayName=" minutes." />
+	<Text Id="PauseScreen_ExitConfirm_InvalidCheckpoint" DisplayName="Abandonner et retourner au menu principal" Description="Abandonner cette tentative d'évasion et retourner au menu principal ? \n \n {#ExitConfirmWarningFormat}ATTENTION : {#PreviousFormat}{#ExitConfirmItalicFormat}Votre progression depuis que vous avez quitté la Maison sera perdue ! {#PreviousFormat} Vous pouvez quitter en toute sécurité une fois que vous avez terminé les épreuves de chaque chambre."/>
+	<Text Id="PauseScreen_ExitConfirm_InvalidCheckpointFirstRun" DisplayName="Abandonner et retourner au menu principal" Description="Abandonner cette tentative d'évasion et retourner au menu principal ? \n \n {#ExitConfirmWarningFormat}ATTENTION : {#PreviousFormat}{#ExitConfirmItalicFormat}Votre progression actuelle sera perdue ! {#PreviousFormat} Vous pouvez quitter en toute sécurité une fois que vous avez terminé les épreuves de chaque chambre."/>
+
+	<!-- Key Mappings Screen / Controls Screen -->
+	<Text Id="KeyMappingScreen_Title" DisplayName="Commandes"/>
+
+	<Text Id="ControlScheme_Mouse" DisplayName="Configuration de la souris"/>
+	<Text Id="ControlScheme_WASD" DisplayName="Configuration du clavier"/>
+	<Text Id="ControlScheme_GamePad" DisplayName="Configuration de la manette"/>
+
+	<Text Id="KeyMappingScreen_MouseMoveDefaults" DisplayName="Paramètres par défaut de la souris"/>
+	<Text Id="KeyMappingScreen_KeyboardMoveDefaults" DisplayName="Paramètres ZQSD par défaut"/>
+	<Text Id="KeyMappingScreen_GamePadDefaults" DisplayName="Paramètres par défaut"/>
+
+	<Text Id="KeyMappingScreen_UnmappedControl" DisplayName="Commande non définie" Description="Une ou plusieurs commandes ne sont actuellement pas définies Continuer quand même ?"/>
+
+	<Text Id="MoveUp" DisplayName="Haut"/>
+	<Text Id="MoveDown" DisplayName="Bas"/>
+	<Text Id="MoveLeft" DisplayName="Gauche"/>
+	<Text Id="MoveRight" DisplayName="Droite"/>
+
+	<Text Id="Attack2" DisplayName="Attaque"/>
+	<Text Id="Attack1" DisplayName="Lancer"/>
+	<Text Id="Attack3" DisplayName="Spéciale"/>
+	<Text Id="Rush" DisplayName="Sprint"/>
+	<Text Id="Use" DisplayName="Interagir"/>
+	<Text Id="Codex" DisplayName="Ouvrir le codex"/>
+	<Text Id="AdvancedTooltip" DisplayName="Informations sur l'avantage"/>
+	<Text Id="Emote" DisplayName="Plaisanter"/>
+
+	<Text Id="Menu_PressAnyKey" DisplayName="Appuyer sur une touche"/>
+	<Text Id="Menu_PressAnyButton" DisplayName="Appuyer sur une touche"/>
+
+	<!-- Misc. Settings Screen -->
+	<Text Id="SettingsScreen_Options" DisplayName="Paramètres"/>
+	<Text Id="MiscSettingsScreen_Brightness" DisplayName="Luminosité"/>
+	<Text Id="MiscSettingsScreen_MusicVolume" DisplayName="Volume musique"/>
+	<Text Id="MiscSettingsScreen_SfxVolume" DisplayName="Volume effets"/>
+	<Text Id="MiscSettingsScreen_DialogueVolume" DisplayName="Volume voix"/>
+
+	<Text Id="MiscSettingsScreen_SubtitlesLabel" DisplayName="Sous-titres" Description="Afficher les sous-titres pendant les dialogues."/>
+	<Text Id="MiscSettingsScreen_VibrationLabel" DisplayName="Vibrations" Description="Activer les vibrations de la manette (avec les manettes compatibles)."/>
+	<Text Id="MiscSettingsScreen_BlinkKeyboardAimLabel" DisplayName="Sprint contrôlé" Description="Sprint vers le curseur (lors de l'utilisation des commandes souris/clavier)."/>
+	<Text Id="MiscSettingsScreen_DamageNumbersLabel" DisplayName="Nombre de dommages" Description="Vivez des sensations fortes et goûtez à la violence sous forme numérique."/>
+	<Text Id="MiscSettingsScreen_AnalyticsLabel" DisplayName="Transmettre des données" Description="Des données gameplay anonymes sont transmises à Supergiant afin de contribuer à l'optimisation du jeu."/>
+	<Text Id="MiscSettingsScreen_TwtichLabel" DisplayName="Mode streaming" Description="Active des fonctionnalités de streaming (nécessite de lier un compte Twitch)."/>
+	<Text Id="MiscSettingsScreen_RestoreDefaults" DisplayName="Réinitialiser"/>
+
+	<!-- Display Screen / ResolutionScreen -->
+	<Text Id="ResolutionScreen_Fullscreen" DisplayName="Plein écran" Description="Permet de basculer entre les modes d'affichage fenêtre et plein écran (peut améliorer la compatibilité)."/>
+	<Text Id="ResolutionScreen_NoBorder" DisplayName="Sans bordures" Description="Supprime les bordures de la fenêtre en mode d'affichage fenêtre."/>
+
+	<!-- Exit Confirmation -->
+	<Text Id="Shell_Confirm" DisplayName="Confirmer"/>
+	<Text Id="Shell_Back" DisplayName="Retour"/>
+
+	<Text Id="On" DisplayName="Oui"/>
+	<Text Id="Off" DisplayName="Non"/>
+	<Text Id="Restore Defaults" DisplayName="Rétablir paramètres par défaut"/>
+
+	<Text Id="ExitConfirm_Confirm" DisplayName="OK"/>
+	<Text Id="ExitConfim_Cancel" DisplayName="Annuler"/>
+
+	<!-- Save/Load & EasyStorage Messages -->
+
+	<Text Id="forceCanceledReselection" DisplayName="Aucun périphérique de stockage sélectionné. Un périphérique de stockage est nécessaire pour continuer."/>
+	<Text Id="forceDisconnectedReselectionMessage" DisplayName="Le périphérique de stockage est débranché. Un périphérique de stockage est nécessaire pour continuer."/>
+	<Text Id="No_Continue_without_device" DisplayName="Continuer sans sauvegarder"/>
+	<Text Id="promptForCancelledMessage" DisplayName="Aucun périphérique de stockage sélectionné. Votre progression ne sera pas sauvegardée. Sélectionner un périphérique ou continuer sans sauvegarder ?"/>
+	<Text Id="promptForDisconnectedMessage" DisplayName="Périphérique de stockage débranché. Sélectionner un périphérique ou continuer sans sauvegarder ?"/>
+	<Text Id="Reselect_Storage_Device" DisplayName="Resélectionner un périphérique de stockage ?"/>
+	<Text Id="Storage_Device_Required" DisplayName="Périphérique de stockage nécessaire."/>
+	<Text Id="StorageDevice_is_not_valid" DisplayName="Le périphérique de stockage n'est pas valide."/>
+	<Text Id="Yes_Select_new_device" DisplayName="Sélectionner un périphérique"/>
+	<Text Id="WarningSaveOverwrite" DisplayName="Les éventuelles sauvegardes sur ce périphérique seront écrasées."/>
+	<Text Id="ErrorFailedToSave" DisplayName="Impossible de sauvegarder la partie sur ce périphérique."/>
+
+	<!-- TCR Strings -->
+	<Text Id="Downloading" DisplayName="Téléchargement en cours"/>
+
+	<Text Id="SignedInAsGuest" DisplayName="Connecté en tant qu'invité. Connectez-vous à un profil de joueur autre qu'invité."/>
+	<Text Id="SignInChangeOccured" DisplayName="Un changement de compte est survenu. Vous allez être redirigé vers l'écran-titre."/>
+	<Text Id="NoStorageDeviceSelected" DisplayName="Aucun périphérique de stockage sélectionné. Votre progression ne sera pas sauvegardée. Sélectionner un périphérique ou continuer sans sauvegarder ?"/>
+	<Text Id="SelectDevice" DisplayName="Sélectionner un périphérique"/>
+	<Text Id="ResumeGame" DisplayName="Reprendre la partie"/>
+	<Text Id="SaveFileOverwriteWarning" DisplayName="Attention" Description="Vos données de sauvegarde sont corrompues : lecture impossible. Effacer les données de sauvegarde ?"/>
+	<Text Id="SaveFileOverwriteWarningRestoreFailed" DisplayName="Attention" Description="Vos données de sauvegarde sont corrompues et n'ont pas pu être restaurées à partir de la sauvegarde. Effacer les données de sauvegarde ?"/>
+	<Text Id="SaveFileRestoreBackup" DisplayName="Attention" Description="Vos données de sauvegarde sont corrompues : lecture impossible. Restaurer à partir de la sauvegarde ?"/>
+	<Text Id="ProfileErrorCorrupt" DisplayName="Attention" Description="Les paramètres du profil actuel sont corrompus : lecture impossible. Paramètres par défaut restaurés."/>
+
+	<Text Id="Loading" DisplayName="Vérification des données de sauvegarde" Description="\n Veuillez patienter pendant l'extraction de vos données de sauvegarde…"/>
+
+	<Text Id="ErrorOfflineProfile" DisplayName="Vous devez être identifié pour utiliser cette fonctionnalité."/>
+	<Text Id="ErrorMissingStorageDevice" DisplayName="Le périphérique de stockage n'a pas été détecté. Vérifiez votre périphérique de stockage."/>
+	<Text Id="ErrorAchievementFailed" DisplayName="Le profil d'utilisateur actif est indisponible : impossible de décerner un trophée."/>
+
+	<!-- PC Specific -->
+	<Text Id="ResChangeWarning" DisplayName="Conserver ces paramètres ? Les paramètres précédents seront rétablis dans 10 secondes."/>
+
+	<Text Id="Graphics" DisplayName="Paramètres graphiques"/>
+
+	<Text Id="Display" DisplayName="Affichage"/>
+
+	<Text Id="2x" DisplayName="x2"/>
+	<Text Id="4x" DisplayName="4X"/>
+	<Text Id="Vsync" DisplayName="Synchronisation verticale"/>
+
+	<Text Id="Gamepad" DisplayName="Manette"/>
+
+	<Text Id="MissingGamepad" DisplayName="Aucune manette détectée"/>
+
+	<Text Id="SoundtrackAvailable" DisplayName="Bande-son originale disponible sur :"/>
+
+	<!-- Gamepad Controls -->
+
+	<Text Id="START" DisplayName="START"/>
+	<Text Id="BACK" DisplayName="BACK"/>
+	<Text Id="OPTIONS" DisplayName="OPTIONS"/>
+	<Text Id="SHARE" DisplayName="SHARE"/>
+	<Text Id="DPadUp" DisplayName="BMD-Haut"/>
+	<Text Id="DPadDown" DisplayName="BMD-Bas"/>
+	<Text Id="DPadLeft" DisplayName="BMD-G"/>
+	<Text Id="DPadRight" DisplayName="BMD-D"/>
+	<Text Id="LeftStick" DisplayName="LS"/>
+	<Text Id="RightStick" DisplayName="RS"/>
+	<Text Id="LeftStickButton" DisplayName="LSB"/>
+	<Text Id="RightStickButton" DisplayName="RSB"/>
+	<Text Id="LeftTrigger" DisplayName="LT"/>
+	<Text Id="RightTrigger" DisplayName="RT"/>
+	<Text Id="LeftShoulder" DisplayName="LB"/>
+	<Text Id="RightShoulder" DisplayName="RB"/>
+
+	<!-- Mouse Controls -->
+
+	<Text Id="MouseButtonLeft" DisplayName="BGS"/>
+	<Text Id="MouseButtonRight" DisplayName="BDS"/>
+	<Text Id="MouseButtonMiddle" DisplayName="MB3"/>
+	<Text Id="XButton1" DisplayName="MB4"/>
+	<Text Id="XButton2" DisplayName="MB5"/>
+	<Text Id="WheelUp" DisplayName="Défil haut"/>
+	<Text Id="WheelDown" DisplayName="Défil bas"/>
+
+	<!-- Keyboard Controls -->
+
+	<Text Id="Escape" DisplayName="Échap"/>
+	<Text Id="Space" DisplayName="Esp"/>
+	<Text Id="PrintScreen" DisplayName="Impr"/>
+	<Text Id="CapsLock" DisplayName="Verr Maj"/>
+	<Text Id="Enter" DisplayName="Entr"/>
+
+	<Text Id="D0" DisplayName="0"/>
+	<Text Id="D1" DisplayName="1"/>
+	<Text Id="D2" DisplayName="2"/>
+	<Text Id="D3" DisplayName="3"/>
+	<Text Id="D4" DisplayName="4"/>
+	<Text Id="D5" DisplayName="5"/>
+	<Text Id="D6" DisplayName="6"/>
+	<Text Id="D7" DisplayName="7"/>
+	<Text Id="D8" DisplayName="8"/>
+	<Text Id="D9" DisplayName="9"/>
+
+	<Text Id="Text_Infinity_Symbol" DisplayName="∞"/>
+
+	<Text Id="NumPad0" DisplayName="NumPad0 -"/>
+	<Text Id="NumPad1" DisplayName="P1"/>
+	<Text Id="NumPad2" DisplayName="P2"/>
+	<Text Id="NumPad3" DisplayName="P3"/>
+	<Text Id="NumPad4" DisplayName="P4"/>
+	<Text Id="NumPad5" DisplayName="P5"/>
+	<Text Id="NumPad6" DisplayName="P6"/>
+	<Text Id="NumPad7" DisplayName="P7"/>
+	<Text Id="NumPad8" DisplayName="P8"/>
+	<Text Id="NumPad9" DisplayName="P9"/>
+
+	<Text Id="F1" DisplayName="F1"/>
+	<Text Id="F2" DisplayName="F2"/>
+	<Text Id="F3" DisplayName="F3"/>
+	<Text Id="F4" DisplayName="F4"/>
+	<Text Id="F5" DisplayName="F5"/>
+	<Text Id="F6" DisplayName="F6"/>
+	<Text Id="F7" DisplayName="F7"/>
+	<Text Id="F8" DisplayName="F8"/>
+	<Text Id="F9" DisplayName="F9"/>
+	<Text Id="F10" DisplayName="F10"/>
+	<Text Id="F11" DisplayName="F11"/>
+	<Text Id="F12" DisplayName="F12"/>
+
+	<Text Id="LeftAlt" DisplayName="Alt"/>
+	<Text Id="RightAlt" DisplayName="Alt"/>
+	<Text Id="LeftShift" DisplayName="Maj"/>
+	<Text Id="RightShift" DisplayName="Maj"/>
+	<Text Id="LeftControl" DisplayName="Ctrl"/>
+	<Text Id="RightControl" DisplayName="Ctrl"/>
+	<Text Id="Tab" DisplayName="Tab"/>
+
+	<Text Id="Insert" DisplayName="Inser"/>
+	<Text Id="Delete" DisplayName="Suppr"/>
+	<Text Id="Home" DisplayName="Début"/>
+	<Text Id="End" DisplayName="Fin"/>
+	<Text Id="PageUp" DisplayName="Pg. Préc"/>
+	<Text Id="PageDown" DisplayName="Pg. Suiv"/>
+
+	<Text Id="OemBackslash" DisplayName="/"/>
+	<Text Id="OemCloseBrackets" DisplayName="]"/>
+	<Text Id="OemComma" DisplayName=","/>
+	<Text Id="OemMinus" DisplayName="-"/>
+	<Text Id="OemOpenBrackets" DisplayName="["/>
+	<Text Id="OemPeriod" DisplayName="."/>
+	<Text Id="OemPipe" DisplayName="|"/>
+	<Text Id="OemPlus" DisplayName="+"/>
+	<Text Id="OemQuestion" DisplayName="?"/>
+	<Text Id="OemQuotes" DisplayName="“"/>
+	<Text Id="OemSemicolon" DisplayName=";"/>
+	<Text Id="OemTilde" DisplayName="OemTilde -"/>
+
+	<Text Id="SingleQuoteLeft" DisplayName="‘"/>
+
+	<Text Id="Add" DisplayName="+"/>
+	<Text Id="Subtract" DisplayName="-"/>
+	<Text Id="Divide" DisplayName="/"/>
+	<Text Id="Multiply" DisplayName="Multiply -"/>
+	<Text Id="Decimal" DisplayName="."/>
+	<Text Id="Blank" DisplayName="" Description=""/>
+
+	<Text Id="A" DisplayName="A -"/>
+	<Text Id="B" DisplayName="B -"/>
+	<Text Id="C" DisplayName="C -"/>
+	<Text Id="D" DisplayName="D -"/>
+	<Text Id="E" DisplayName="E -"/>
+	<Text Id="F" DisplayName="F -"/>
+	<Text Id="G" DisplayName="G -"/>
+	<Text Id="H" DisplayName="H -"/>
+	<Text Id="I" DisplayName="I -"/>
+	<Text Id="J" DisplayName="J -"/>
+	<Text Id="K" DisplayName="K -"/>
+	<Text Id="L" DisplayName="L -"/>
+	<Text Id="M" DisplayName="M -"/>
+	<Text Id="N" DisplayName="N -"/>
+	<Text Id="O" DisplayName="O -"/>
+	<Text Id="P" DisplayName="P -"/>
+	<Text Id="Q" DisplayName="Q -"/>
+	<Text Id="R" DisplayName="R -"/>
+	<Text Id="S" DisplayName="S -"/>
+	<Text Id="T" DisplayName="T -"/>
+	<Text Id="U" DisplayName="U -"/>
+	<Text Id="V" DisplayName="V -"/>
+	<Text Id="W" DisplayName="W -"/>
+	<Text Id="X" DisplayName="X -"/>
+	<Text Id="Y" DisplayName="Y -"/>
+	<Text Id="Z" DisplayName="Z -"/>
+	<Text Id="speciale" DisplayName="ë"/>
+	<Text Id="specialo" DisplayName="ó"/>
+
+	<!-- Debug Save/Load / Save Screen -->
+	<Text Id="LoadSaveScreen_SortAlphabetical" DisplayName="Trier par nom"/>
+	<Text Id="LoadSaveScreen_SortChronological" DisplayName="Trier par date"/>
+	<Text Id="LoadMapScreen_SortAlphabetical" DisplayName="Trier par nom"/>
+	<Text Id="LoadMapScreen_SortChronological" DisplayName="Trier par temps de chargement"/>
+
+	<!-- Misc. Error Messages That May Still Be in Use -->
+	<Text Id="InGameUI_Saving" DisplayName="Sauvegarde en cours..."/>
+	<Text Id="WaitingForDownload" DisplayName="En attente de téléchargement"/>
+	<Text Id="Supergiant" DisplayName="Supergiant"/>
+	<Text Id="SaveErrorNoSpace" DisplayName="Attention" Description="Espace insuffisant sur le périphérique de stockage. \n \n Réessayer ?"/>
+	<Text Id="SaveErrorCorrupt" DisplayName="Les données de sauvegarde sont corrompues : lecture impossible."/>
+	<Text Id="SaveErrorInvalidUserLogin" DisplayName="L'utilisateur s'est déconnecté : sauvegarde impossible sur le périphérique de stockage."/>
+	<Text Id="SaveErrorGeneric" DisplayName="Attention" Description="Impossible de sauvegarder la partie sur le périphérique de stockage. \n \n Réessayer ?"/>
+	<Text Id="Sign Out" DisplayName="Se déconnecter"/>
+	<Text Id="ConfirmResolution" DisplayName="Attention" Description="Voulez-vous conserver ces paramètres d'affichage ?"/>
+	<Text Id="RevertResolutionCountdown" DisplayName="Retour aux précédents paramètres d'affichage dans {ParamValue}..."/>
+</HelpText>

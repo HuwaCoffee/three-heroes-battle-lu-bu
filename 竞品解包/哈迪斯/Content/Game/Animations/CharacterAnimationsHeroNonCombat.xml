@@ -1,0 +1,578 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Animations>
+
+
+	<Animation
+		Name="WeaponBonusFx"
+		Type="Book"
+		FilePath="Fx\StunnedFrontLoop\StunnedFrontLoop"
+		NumFrames="30"
+		PlaySpeed="30"
+		Loop="true"
+		Red="0.6"
+		Green="0"
+		Blue="1"
+		Material="Unlit"
+		OffsetZ="60"
+		Scale="0.8"
+		ChildAnimation="null"
+		VisualFx="WeaponBonusParticle"
+		VisualFxIntervalMin="0.1"
+		VisualFxIntervalMax="0.3"
+	/>
+
+	<Animation
+		Name="WeaponBonusParticle"
+		Type="Constant"
+		FilePath="Particles\particle_darkness"
+		Material="Unlit"
+		GroupName="FX_Standing_Add"
+		StartScale="1"
+		EndScale="0"
+		VelocityMin="100"
+		VelocityMax="140"
+		RadialOffsetMin="30"
+		RadialOffsetMax="31"
+		Acceleration="-150"
+		StartScaleX="1.5"
+		EndScaleX="0.5"
+		ScaleY="0.5"
+		RandomDurationMin="0.4"
+		RandomDurationMax="1.2"
+		ScaleMin="0.4"
+		ScaleMax="1.4"
+		AngleFromOwner="Ignore"
+		AngleMin="0"
+		AngleMax="360"
+		LocationFromOwner="Take"
+		OffsetZ="40"
+	/>
+
+	<Animation
+		Name="WeaponLocked"
+		Type="Book"
+		FilePath="Fx\LevelUpMirrorOrbGlow\LevelUpMirrorOrbGlow"
+		Scale="2"
+		Alpha="0.5"
+		NumFrames="61"
+		PlaySpeed="30"
+		RandomStartFrame="true"
+		Loop="true"
+		ReRandomizeOnLoop="false"
+		Material="Unlit"
+		/>
+
+
+	<Animation
+		Name="WeaponReadyToUnlock"
+		Type="Book"
+		FilePath="Fx\LevelUpMirrorOrbGlow\LevelUpMirrorOrbGlow"
+		Scale="1.7"
+		Alpha="1"
+		NumFrames="61"
+		PlaySpeed="30"
+		RandomStartFrame="true"
+		Loop="true"
+		ReRandomizeOnLoop="false"
+		Material="Unlit"
+		/>
+
+	<Animation
+		Name="WeaponBowFloatingIdle" Type="BOOK" FilePath="Animations\\Weapons\\Bow\\Idle\\BowIdle"
+		OffsetZ="0"
+		Scale="0.8" OffsetY="-105"
+		NumFrames="150" NumAngles="1" Loop="true"
+		ChildAnimation="null"
+		ChainTo="null"
+		PlaySpeed="30"
+		AngleFromOwner="Ignore"
+		TransferFrameFromThis="true"
+		VideoTexture="WeaponBowFloatingIdle"
+		>
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+	<Animation
+		Name="WeaponBowFloatingIdleBonus"
+		InheritFrom="WeaponBowFloatingIdle"
+		ChildAnimation="WeaponBonusFx"
+	/>
+
+	<Animation
+		Name="WeaponBowFloatingIdleOff" Type="BOOK" FilePath="Animations\\Weapons\\Bow\\IdleOff\\BowIdleOff"
+		OffsetZ="0"
+		Scale="0.8" OffsetY="-105"
+		NumFrames="150" NumAngles="1" Loop="true"
+		ChildAnimation="null"
+		ChainTo="null"
+		PlaySpeed="30"
+		AngleFromOwner="Ignore"
+		TransferFrameFromThis="true"
+        Alpha="0.5"
+		VideoTexture="WeaponBowFloatingIdleOff"
+		>
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+
+
+
+
+	<Animation
+		Name="WeaponSpearFloatingIdle" Type="BOOK" FilePath="Animations\\Weapons\\Spear\\Idle\\SpearIdle"
+		OffsetZ="0"
+		Scale="0.8" OffsetY="-105"
+		NumFrames="150" NumAngles="1" Loop="true"
+		ChildAnimation="null"
+		ChainTo="null"
+		PlaySpeed="30"
+		AngleFromOwner="Ignore"
+		TransferFrameFromThis="true"
+		VideoTexture="WeaponSpearFloatingIdle"
+		>
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+	<Animation
+		Name="WeaponSpearFloatingIdleBonus"
+		InheritFrom="WeaponSpearFloatingIdle"
+		ChildAnimation="WeaponBonusFx"
+	/>
+
+	<Animation
+		Name="WeaponSpearFloatingIdleOff" Type="BOOK" FilePath="Animations\\Weapons\\Spear\\IdleOff\\SpearIdleOff"
+		OffsetZ="0"
+		Scale="0.8" OffsetY="-105"
+		NumFrames="150" NumAngles="1" Loop="true"
+		ChildAnimation="null"
+		ChainTo="null"
+		PlaySpeed="30"
+		AngleFromOwner="Ignore"
+		TransferFrameFromThis="true"
+        Alpha="0.5"
+		VideoTexture="WeaponSpearFloatingIdleOff"
+		>
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+
+
+
+	<Animation
+		Name="WeaponSwordFloatingIdle" Type="BOOK" FilePath="Animations\\Weapons\\Sword\\Idle\\SwordIdle"
+		OffsetZ="0"
+		Scale="0.8" OffsetY="-105"
+		NumFrames="150" NumAngles="1" Loop="true"
+		ChildAnimation="null"
+		ChainTo="null"
+		PlaySpeed="30"
+		AngleFromOwner="Ignore"
+		TransferFrameFromThis="true"
+		VideoTexture="WeaponSwordFloatingIdle"
+		>
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+    <Animation
+		Name="WeaponSwordFloatingIdleOff"
+		InheritFrom="WeaponSwordFloatingIdle"
+		Alpha="0.2"
+        AngleFromOwner="Ignore"
+		TransferFrameFromThis="true"
+	/>
+
+	<Animation
+		Name="WeaponSwordFloatingIdleBonus"
+		InheritFrom="WeaponSwordFloatingIdle"
+		ChildAnimation="WeaponBonusFx"
+	/>
+
+	<Animation
+		Name="WeaponSwordFloatingIdleOff_Red" Type="BOOK" FilePath="Animations\\Weapons\\Sword\\IdleOff\\SwordIdleOff"
+		OffsetZ="0"
+		Scale="0.8" OffsetY="-105"
+		NumFrames="150" NumAngles="1" Loop="true"
+		ChildAnimation="null"
+		ChainTo="null"
+		PlaySpeed="30"
+		AngleFromOwner="Ignore"
+		TransferFrameFromThis="true"
+        Alpha="0.5"
+		VideoTexture="WeaponSwordFloatingIdleOff"
+		>
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+
+
+
+
+	<Animation
+		Name="WeaponShieldFloatingIdle" Type="BOOK" FilePath="Animations\\Weapons\\Shield\\Idle\\ShieldIdle"
+		OffsetZ="0"
+		Scale="0.8" OffsetY="-105"
+		NumFrames="150" NumAngles="1" Loop="true"
+		ChildAnimation="null"
+		ChainTo="null"
+		PlaySpeed="30"
+		AngleFromOwner="Ignore"
+		TransferFrameFromThis="true"
+		VideoTexture="WeaponShieldFloatingIdle"
+		>
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+	<Animation
+		Name="WeaponShieldFloatingIdleBonus"
+		InheritFrom="WeaponShieldFloatingIdle"
+		ChildAnimation="WeaponBonusFx"
+	/>
+
+	<Animation
+		Name="WeaponShieldFloatingIdleOff" Type="BOOK" FilePath="Animations\\Weapons\\Shield\\IdleOff\\ShieldIdleOff"
+		OffsetZ="0"
+		Scale="0.8" OffsetY="-105"
+		NumFrames="150" NumAngles="1" Loop="true"
+		ChildAnimation="null"
+		ChainTo="null"
+		PlaySpeed="30"
+		AngleFromOwner="Ignore"
+		TransferFrameFromThis="true"
+        Alpha="0.5"
+		VideoTexture="WeaponShieldFloatingIdleOff"
+		>
+
+		<Material Ambient="0.0" Diffuse="0.0" Directionality="0.0"/>
+
+	</Animation>
+
+
+
+
+
+
+
+
+	<Animation
+		Name="ZagreusInteractionTalkAll" Type="BOOK" FilePath="Animations\\Zagreus\\InteractionTalk\\ZagreusInteractionTalk"
+		OffsetZ="0"
+		Scale="0.65" OffsetY="-105"
+		NumFrames="355" NumAngles="8" Loop="false"
+		ChildAnimation="null"
+		ChainTo="null"
+		VideoTexture="ZagreusInteractionTalk_Bink"
+		CancelOnOwnerMove="false"
+		SetOwnerEndAngle="true"
+		>
+	</Animation>
+
+  <Animation
+    Name="ZagreusWrathBurst"
+    InheritFrom="ZagreusInteractionTalkAll"
+    ChainTo="ZagreusIdle"
+    Type="Book"
+    Loop="false"
+    NumFrames="355"
+    StartFrame="221"
+    EndFrame="355"
+    HoldLastFrame="false"
+    TimeModifierFraction="0"
+    CancelOnOwnerMove="true"
+    PlayBackwards="true"
+    DisableOwnerRotation="true"
+    SetOwnerEndAngle="true"
+		/>
+
+  <Animation
+		Name="ZagreusInteractionTalkStart"
+		InheritFrom="ZagreusInteractionTalkAll"
+		ChainTo="ZagreusInteractionTalk_LoopHands"
+		Type="Book"
+		Loop="false"
+		NumFrames="355"
+		StartFrame="1"
+		EndFrame="30"
+	    CancelOnOwnerMove="true"
+		/>
+
+	<Animation
+		Name="ZagreusInteractionTalk_LoopHands"
+		InheritFrom="ZagreusInteractionTalkAll"
+		Type="Book"
+		Loop="true"
+		NumFrames="355"
+		StartFrame="31"
+		EndFrame="90"
+	    CancelOnOwnerMove="true"
+		/>
+
+		<Animation
+		Name="ZagreusInteractionTalk_TranstionWeightShift_Denial1"
+		InheritFrom="ZagreusInteractionTalkAll"
+		ChainTo="ZagreusInteractionTalk_HandsRelax"
+		Type="Book"
+		Loop="false"
+		NumFrames="355"
+		StartFrame="91"
+		EndFrame="160"
+		/>
+
+		<Animation
+		Name="ZagreusInteractionTalk_HandsRelax"
+		InheritFrom="ZagreusInteractionTalkAll"
+		ChainTo="ZagreusInteractionTalk_ReturnToIdle"
+		Type="Book"
+		Loop="false"
+		NumFrames="355"
+		StartFrame="161"
+		EndFrame="220"
+		/>
+
+		<Animation
+		Name="ZagreusInteractionTalk_Denial2"
+		InheritFrom="ZagreusInteractionTalkAll"
+		ChainTo="ZagreusIdle"
+		Type="Book"
+		Loop="false"
+		NumFrames="355"
+		StartFrame="221"
+		EndFrame="355"
+		HoldLastFrame="true"
+		/>
+
+	<!-- Curse command animations -->
+
+		<Animation
+		Name="ZagreusInteractionTalkStart_Curse"
+		InheritFrom="ZagreusInteractionTalkAll"
+		ChainTo="ZagreusInteractionTalk_LoopHands_Curse"
+		Type="Book"
+		Loop="false"
+		NumFrames="355"
+		StartFrame="1"
+		EndFrame="30"
+		CancelOnOwnerMove="true"
+		/>
+
+	<Animation
+		Name="ZagreusInteractionTalk_LoopHands_Curse"
+		InheritFrom="ZagreusInteractionTalkAll"
+		ChainTo="ZagreusInteractionTalk_ReturnToIdle"
+		Type="Book"
+		Loop="true"
+		NumFrames="355"
+		StartFrame="31"
+		EndFrame="90"
+		CancelOnOwnerMove="true"
+		/>
+
+
+	<!-- Animation combos to hook up -->
+
+		<!-- Idle to Talk transition -->
+		<Animation
+			Name="ZagreusInteractionTalkCombined_Start"
+			Type="Random"
+		>
+			<Random Name="ZagreusInteractionTalkStart"/>
+
+		</Animation>
+
+
+		<!-- OLD - Empathy Mode -->
+		<Animation
+			Name="ZagreusInteractionTalkCombined_Empathy"
+			Type="Random"
+		>
+			<Random Name="ZagreusInteractionTalk_LoopHands"/>
+
+		</Animation>
+
+
+		<!-- Denial Mode -->
+		<Animation
+			Name="ZagreusInteractionTalkCombined_Denial"
+			Type="Random"
+		>
+			<Random Name="ZagreusInteractionTalk_TranstionWeightShift_Denial1"/>
+			<Random Name="ZagreusInteractionTalk_Denial2"/>
+
+		</Animation>
+
+
+
+
+
+	<!-- New Empathy Mode -->
+	<Animation
+		Name="ZagreusTalkEmpathy" Type="BOOK" FilePath="Animations\\Zagreus\\TalkEmpathy\\ZagreusTalkEmpathy"
+		OffsetZ="0"
+		Scale="0.65" OffsetY="-105"
+		NumFrames="200" NumAngles="8" Loop="false"
+		ChildAnimation="null"
+		ChainTo="null"
+		VideoTexture="ZagreusTalkEmpathy_Bink"
+		CancelOnOwnerMove="true"
+		SetOwnerEndAngle="true"
+		>
+
+	</Animation>
+
+
+				<Animation
+				Name="ZagreusTalkEmpathyStart"
+				InheritFrom="ZagreusTalkEmpathy"
+				ChainTo="ZagreusTalkEmpathyLoop"
+				Type="Book"
+				Loop="false"
+				NumFrames="200"
+				StartFrame="1"
+				EndFrame="110"
+				/>
+
+				<Animation
+				Name="ZagreusTalkEmpathyLoop"
+				InheritFrom="ZagreusTalkEmpathy"
+				ChainTo="ZagreusTalkEmpathy_Return"
+				Type="Book"
+				Loop="true"
+				NumFrames="200"
+				StartFrame="111"
+				EndFrame="160"
+				/>
+
+
+				<Animation
+				Name="ZagreusTalkEmpathy_Return"
+				InheritFrom="ZagreusTalkEmpathy"
+				ChainTo="ZagreusIdle"
+				Type="Book"
+				Loop="false"
+				NumFrames="200"
+				StartFrame="160"
+				EndFrame="200"
+				/>
+
+
+
+
+    <Animation
+        Name="ZagreusExpressiveEmpathy"
+        InheritFrom="ZagreusTalkEmpathy"
+        ChainTo="ZagreusIdle"
+        Type="Book"
+        Loop="false"
+        NumFrames="200"
+        StartFrame="1"
+        EndFrame="200"
+				/>
+
+
+
+    <!-- New Denial Mode -->
+	<Animation
+		Name="ZagreusTalkDenial" Type="BOOK" FilePath="Animations\\Zagreus\\TalkDenial\\ZagreusTalkDenial"
+		OffsetZ="0"
+		Scale="0.65" OffsetY="-105"
+		NumFrames="355" NumAngles="8" Loop="false"
+		PlaySpeed="60"
+		ChildAnimation="null"
+		ChainTo="null"
+		VideoTexture="ZagreusTalkDenial_Bink"
+		CancelOnOwnerMove="true"
+		SetOwnerEndAngle="true"
+		AngleFromOwner="Maintain"
+		TransferFrameFromThis="true"
+		>
+	</Animation>
+
+
+	<Animation
+		Name="ZagreusTalkDenialStart"
+		InheritFrom="ZagreusTalkDenial"
+		ChainTo="ZagreusTalkDenial_Loop1"
+		Type="Book"
+		Loop="false"
+		NumFrames="355"
+		StartFrame="1"
+		EndFrame="30"
+		/>
+
+	<Animation
+		Name="ZagreusTalkDenial_Loop1"
+		InheritFrom="ZagreusTalkDenial"
+		ChainTo="ZagreusTalkDenial_WeightShift"
+		Type="Book"
+		Loop="true"
+		NumFrames="355"
+		StartFrame="31"
+		EndFrame="90"
+		/>
+
+	<Animation
+		Name="ZagreusTalkDenial_Part2"
+		InheritFrom="ZagreusTalkDenial"
+		ChainTo="ZagreusTalkDenial_WeightShift"
+		Type="Book"
+		Loop="false"
+		NumFrames="355"
+		StartFrame="31"
+		EndFrame="90"
+		/>
+
+	<Animation
+		Name="ZagreusTalkDenial_WeightShift"
+		InheritFrom="ZagreusTalkDenial"
+		ChainTo="ZagreusTalkDenial_Loop2"
+		Type="Book"
+		Loop="false"
+		NumFrames="355"
+		StartFrame="91"
+		EndFrame="160"
+		/>
+
+	<Animation
+		Name="ZagreusTalkDenial_Loop2"
+		InheritFrom="ZagreusTalkDenial"
+		ChainTo="ZagreusTalkDenial_WeightShift2"
+		Type="Book"
+		Loop="false"
+		NumFrames="355"
+		StartFrame="161"
+		EndFrame="220"
+		/>
+
+	<Animation
+		Name="ZagreusTalkDenial_WeightShift2"
+		InheritFrom="ZagreusTalkDenial"
+		ChainTo="ZagreusIdle"
+		Type="Book"
+		Loop="false"
+		NumFrames="355"
+		StartFrame="221"
+		EndFrame="355"
+		HoldLastFrame="false"
+		/>
+
+	<Animation
+		Name="ZagreusTalkDenialReturnToIdle"
+		InheritFrom="ZagreusTalkDenialStart"
+		ChainTo="ZagreusIdle"
+		PlayBackwards="true"
+		/>
+
+</Animations>

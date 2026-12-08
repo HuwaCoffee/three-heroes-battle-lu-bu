@@ -48,6 +48,8 @@ MonoBehaviour:
   uiTheme: {fileID: 7433441132597879392, guid: 6849712d645a11d4a92a354854ca4d4c, type: 3}
   font: {fileID: 12800000, guid: af449186229fad849b4b3b3db862e88c, type: 3}
   stoneMaterial: {fileID: 2100000, guid: def3d1f8f6246194d8130bbd0fb300b7, type: 2}
+  actorArt: {fileID: 11400000, guid: b06184d180b45935a42e0d0dabdceee1, type: 2}
+  actorPaper: {fileID: 2100000, guid: 5bf6f87a5fce29b4d8ab9418eaee779b, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

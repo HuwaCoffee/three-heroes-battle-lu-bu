@@ -1,0 +1,90 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Prefabs>
+
+	<Prefab
+		Name="NightSky"
+		Map="NightSky"
+		KeepIds="true"
+		IncludeIdPrefixes="Campaign Swath Wagon DifficultyStars MatchSite"
+		/>
+
+	<Prefab
+		Name="DifficultyStars"
+		Map="DifficultyStars"
+		KeepIds="true"
+		IncludeIdPrefixes="Campaign Swath Wagon NightSky MatchSite"
+		/>
+
+	<Prefab
+		Name="Wagon"
+		Map="Wagon"
+		KeepIds="true"
+		Embed="true"
+		IncludeIdPrefixes="Campaign Swath DifficultyStars NightSky"
+		/>
+
+	<Prefab
+		Name="Swath_01"
+		Map="Swath_01"
+		IncludeIdPrefixes="Campaign Swath NightSky DifficultyStars Wagon"
+		KeepIds="true"
+		Embed="true"/>
+
+	<Prefab
+		Name="Swath_02"
+		Map="Swath_02"
+		IncludeIdPrefixes="Campaign Swath NightSky DifficultyStars Wagon"
+		KeepIds="true"
+		Embed="true"/>
+
+	<Prefab
+		Name="Swath_03"
+		Map="Swath_03"
+		IncludeIdPrefixes="Campaign Swath NightSky DifficultyStars Wagon"
+		KeepIds="true"
+		Embed="true"/>
+
+
+	<Prefab
+		Name="Swath_04"
+		Map="Swath_04"
+		IncludeIdPrefixes="Campaign Swath NightSky DifficultyStars Wagon"
+		KeepIds="true"
+		Embed="true"/>
+
+	<Prefab
+		Name="Swath_05"
+		Map="Swath_05"
+		IncludeIdPrefixes="Campaign Swath NightSky DifficultyStars Wagon"
+		KeepIds="true"
+		Embed="true"/>
+
+	<Prefab
+		Name="Swath_06"
+		Map="Swath_06"
+		IncludeIdPrefixes="Campaign Swath NightSky DifficultyStars Wagon"
+		KeepIds="true"
+		Embed="true"/>
+
+	<Prefab
+		Name="Swath_07"
+		Map="Swath_07"
+		IncludeIdPrefixes="Campaign Swath NightSky DifficultyStars Wagon"
+		KeepIds="true"
+		Embed="true"/>
+
+	<Prefab
+		Name="Swath_08"
+		Map="Swath_08"
+		IncludeIdPrefixes="Campaign Swath NightSky DifficultyStars Wagon"
+		KeepIds="true"
+		Embed="true"/>
+
+	<Prefab
+		Name="Swath_09"
+		Map="Swath_09"
+		IncludeIdPrefixes="Campaign Swath NightSky DifficultyStars Wagon"
+		KeepIds="true"
+		Embed="true"/>
+
+</Prefabs>

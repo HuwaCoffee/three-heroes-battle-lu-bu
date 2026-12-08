@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ProfileScreens>
+
+	<ProfileScreen
+		Platform="default"
+		OpenSound="null"
+		CloseSound="null"
+		SelectionSound="/SFX/Menu Sounds/DialoguePanelOutMenu"
+		UseSelectionSoundWithMouse="false"
+		ForceShowCursor="true"
+		ShowControls="false"
+		TransitionOnTime="0.1"
+		TransitionOffTime="0.1"
+		>
+
+		<Back Justification="Left"  VerticalJustification="Top" Red="0" Green="0" Blue="0" Alpha="0.9" Width="1920" Height="1080"/>
+		<AnimatedBackground X="960" Y="540" Graphic="GUI\Shell\Box_HalfScreen" Scale="1.0" Justification="Center" VerticalJustification="Center"/>
+
+		<FullScreenFade
+			X="960" Y="540" Graphic="RoomTransitionIn" Justification="Center" VerticalJustification="Center"
+			FadeOpacity="0.0" FadeTarget="0.0"
+			/>
+
+		<TitleText
+			X="960" Y="168"
+			Justification="Center" VerticalJustification="Center"
+			DisplayNameId="MainMenuScreen_PlayGame"
+			Font="SpectralSCLightTitling"
+			NonEnglishFont="SpectralSCLight"
+			AlwaysUpperCase="false"
+			FontSize="40"
+			TextRed="0.87" TextGreen="0.87" TextBlue="0.87"
+			TextOutlineRed="0.1" TextOutlineGreen="0.1" TextOutlineBlue="0.1"
+			OutlineThickness="1"
+			ShadowRed="0.176" ShadowGreen="0.184" ShadowBlue="0.180"
+			ShadowOffsetY="2"
+			ShadowAlpha="0"
+			ShadowBlur="2"
+			/>
+
+		<ContinueGameButton
+			HelpTextId="ProfileScreen_ContinueGame"
+			X="960" Y="190" Justification="Center" VerticalJustification="Center"
+			TextOffsetX="0"
+			Graphic="null" SelectedOnAnimation="null"
+			SelectOnMouseOver="true" DeselectOnMouseOff="true"
+			UseTextArea="true"
+			DisabledTextRed="0.4" DisabledTextGreen="0.4" DisabledTextBlue="0.4"
+			AlwaysUpperCase="false"
+			TextJustification="Center"
+			SelectedTextScale="1.0"
+			NonEnglishScaleModifier="0.85"
+			TextOutlineRed="0" TextOutlineGreen="0" TextOutlineBlue="0"
+			OutlineThickness="2"
+			Font="AlegreyaSansSCExtraBold"
+			TextRed="0.9" TextGreen="0.9" TextBlue="0.9"
+			FontSize="50"
+			SelectedTextRed="0.9" SelectedTextGreen="0.7" SelectedTextBlue="0.2"
+			ShadowRed="0" ShadowGreen="0" ShadowBlue="0"
+			ShadowOffsetY="3"
+			ShadowOffsetX="0"
+			ShadowAlpha="1"
+			ShadowBlur="0"
+			PressSound="/SFX/Menu Sounds/TextReveal4"
+			FlashRed="0.9" FlashGreen="0.7" FlashBlue="0.2" ColorChangeSpeed="1.5"
+			/>
+
+		<StartNewGameButton
+			InheritFrom="ContinueGameButton"
+			Font="AlegreyaSansSCRegular"
+			AttachTo="PlayGameButton" OffsetY="100"
+			PressSound="/SFX/Menu Sounds/TextReveal4"
+			HelpTextId="ProfileScreen_StartNewGame"
+		/>
+
+		<SaveSpinnerHint
+			X="960" Y="930"
+			Justification="Center" VerticalJustification="Center"
+			DisplayNameId="ProfileScreen_Hint"
+			Font="AlegreyaSansSCRegular"
+			FontSize="20"
+			TextRed="0.75" TextGreen="0.75" TextBlue="0.75"
+			SelectedTextRed="0.808" SelectedTextGreen="0.1" SelectedTextBlue="0.1"
+			DisabledTextRed="0.2" DisabledTextGreen="0.2" DisabledTextBlue="0.2"
+			AlwaysUpperCase="false"
+			TextSymbolScale="0.4"
+			TextOutlineRed="0" TextOutlineGreen="0" TextOutlineBlue="0"
+			OutlineThickness="0"
+			ShadowRed="0" ShadowGreen="0" ShadowBlue="0"
+			ShadowOffsetY="0"
+			ShadowAlpha="0"
+			ShadowBlur="0"
+			Width="650"
+			Height="100"
+			NonEnglishScaleModifier="0.9"
+			/>
+
+		<ProfileButton
+			X="920" Y="360" SpacingY="200"
+			Graphic="GUI\Screens\SaveProfileSlot"
+			Scale="0.8"
+			ScaleX="0.92"
+			Justification="Center" VerticalJustification="Center"
+			SelectedGraphic="GUI\Screens\SaveProfileSlotHighlight"
+			Font="AlegreyaSansRegular"
+			TextRed="0.7" TextGreen="0.65" TextBlue="0.6"
+			FontSize="20"
+			LineSpacingBottom="8"
+			SelectedTextRed="0.808" SelectedTextGreen="0.6" SelectedTextBlue="0.3"
+			DisabledTextRed="0.2" DisabledTextGreen="0.2" DisabledTextBlue="0.2"
+			ActionSound="/SFX/Menu Sounds/GodBoonChoiceConfirm"
+			ToggleOnSound="/SFX/Menu Sounds/TextReveal4"
+			DisabledPressSound="/Leftovers/SFX/OutOfAmmo2"
+			TextJustification="Left"
+			TextOffsetX="-180"
+			TextOffsetY="3"
+			TextSymbolScale="0.75"
+			SelectOnMouseOver="true" DeselectOnMouseOff="true"
+			NonEnglishScaleModifier="0.85"
+			/>
+
+		<DeleteButton
+			X="1300" Y="360" SpacingY="200" Scale="1.0"
+			Justification="Center" VerticalJustification="Center"
+			Graphic="TrashButtonFlash"
+			UnderCursorOnAnimation="TrashButtonFlashHover"
+			UnderCursorOffAnimation="TrashButtonFlash"
+			ActionSound="/SFX/Menu Sounds/GodBoonChoiceConfirm"
+			/>
+
+		<ActiveMarker OffsetX="-270" Graphic="GUI\Shell\selector" Justification="Center" VerticalJustification="Center" Scale="1.0" OffsetY="3" MoveSpeed="8000"/>
+
+		<!-- Info Panel -->
+
+		<DimBox Justification="Left" VerticalJustification="Top" Red="0" Green="0" Blue="0" Alpha="0.4"/>
+		<InfoPanel X="960" Y="540" Justification="Left" VerticalJustification="Center" />
+		<InfoText X="960" Y="540" Justification="Left" VerticalJustification="Center" TextRed="1.0" TextGreen="1.0" TextBlue="1.0" Width="830" Height="1080"/>
+
+		<CancelButton
+			Graphic="CancelButtonFlash"
+			UnderCursorOnAnimation="CancelButtonFlashHover"
+			UnderCursorOffAnimation="CancelButtonFlash"
+			FreeFormSelectable="false"
+			Justification="Center" VerticalJustification="Center"
+			X="960" Y="1030"
+			FlashMin="0.0" FlashMax="0.5" FlashSpeed="1.2"
+			FlashRed="0.6" FlashGreen="0.4" FlashBlue="0.0"
+			MouseOverSound="/SFX/Menu Sounds/DialoguePanelOut"
+			PressSound="/SFX/Menu Sounds/GodBoonMenuClose"
+			/>
+
+	</ProfileScreen>
+
+</ProfileScreens>

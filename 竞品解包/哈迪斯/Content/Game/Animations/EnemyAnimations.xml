@@ -1,0 +1,551 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Animations>
+	<Animation
+		 Name="FxDebugArrow"
+		 FilePath="Particles\particle_arrow"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Scale="0.5"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="SpikeTrapIdle"
+		 FilePath="Tilesets\Traps\SpikeTrapUnpressed"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Scale="0.25"
+		 Material="Emissive"
+		 />
+
+	<Animation
+		 Name="SpikeTrapPressed"
+		 InheritFrom="SpikeTrapIdle"
+		 FilePath="Tilesets\Traps\SpikeTrapPressed"
+		 />
+
+	<Animation
+		 Name="SpikeTrapPreFire"
+		 InheritFrom="SpikeTrapIdle"
+		 CreateAnimation="TrapsDartPadPressedSmoke"
+		 FilePath="Tilesets\Traps\SpikeTrapPressed_AboutToFire"
+		 />
+
+	<Animation
+		 Name="SpikeTrapDeactivated"
+		 InheritFrom="SpikeTrapIdle"
+		 FilePath="Tilesets\Traps\SpikeTrapPressed_Deactivated"
+		 />
+
+	<Animation
+		 Name="SpikeCubeIdle"
+		 FilePath="Tilesets\Temple\Temple_Pillar_Section_01"
+		 Type="Constant"
+		 EndFrame="1"
+		 Loop="true"
+		 NumFrames="1"
+		 RandomDurationMax="1"
+		 RandomDurationMin="0.75"
+		 OffsetY="-40"
+		 EndScale="0.17"
+		 PingPongScale="true"
+		 StartScale="0.16"
+		 Material="Emissive"
+		 />
+
+	<Animation
+		 Name="SpikeCubeActivated"
+		 InheritFrom="SpikeCubeIdle"
+		 Duration="0.5"
+		 Loop="false"
+		 EndScale="0.16"
+		 StartScale="0.18"
+		 ShakeDistance="3"
+		 ShakeSpeed="400"
+		 />
+
+	<Animation
+		 Name="BlastCubeOnSpawn"
+		 ChildAnimation="BallDropPuff"
+		 FilePath="Tilesets\Temple\Temple_Urn_01"
+		 Type="Constant"
+		 Sound="/Leftovers/SFX/PlayerRespawnNEW"
+		 EndAlpha="1"
+		 Duration="0.35"
+		 EndFrame="1"
+		 NumFrames="1"
+		 OffsetY="-100"
+		 EndScale="0.4"
+		 Material="Emissive"
+		 />
+
+	<Animation
+		 Name="BlastCubeIdle"
+		 FilePath="Tilesets\Traps\Traps_BlastUrn_01"
+		 Type="Constant"
+		 Duration="1"
+		 EndFrame="1"
+		 NumFrames="1"
+		 OriginX="157"
+		 OriginY="337"
+		 Material="Emissive"
+		 />
+
+	<Animation
+		 Name="BlastCubeLit"
+		 InheritFrom="BlastCubeIdle"
+		 Sound="/SFX/BombFusePreExplode"
+		 StopSoundOnFinishFade="0.2"
+		 Duration="3"
+		 ShakeDistance="1"
+		 ShakeSpeed="150"
+		 />
+
+	<Animation
+		 Name="BreakableIdle1"
+		 FilePath="Tilesets\Temple\Temple_Urn_01"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 OffsetY="-50"
+		 Scale="0.2"
+		 />
+
+	<Animation
+		 Name="BreakableIdle2"
+		 InheritFrom="BreakableIdle1"
+		 FilePath="Tilesets\Temple\Temple_Urn_02"
+		 Scale="0.13"
+		 />
+
+	<Animation
+		 Name="BreakableIdle3"
+		 InheritFrom="BreakableIdle1"
+		 FilePath="Tilesets\Temple\Temple_Urn_03"
+		 OffsetY="-33"
+		 Scale="0.15"
+		 />
+
+	<Animation
+		 Name="BreakableAsphodelIdle"
+		 FilePath="Tilesets\Asphodel\Asphodel_Vase_01"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 OffsetY="-100"
+		 Scale="0.2"
+		 />
+
+	<Animation
+		 Name="BreakableAsphodelHeal"
+		 InheritFrom="BreakableAsphodelIdle"
+		 FilePath="Tilesets\Asphodel\Asphodel_Vase_02"
+		 VisualFx="HealthSparkleOutwardBreakable"
+		 VisualFxIntervalMax="0.1"
+		 VisualFxIntervalMin="0.2"
+		 OffsetY="-50"
+		 Scale="0.2"
+		 />
+
+	<Animation
+		 Name="BreakableHighValueIdle"
+		 FilePath="Tilesets\Tartarus\Tartarus_UrnExpensive_01"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 OffsetY="-50"
+		 Scale="0.12"
+		 />
+
+	<Animation
+		 Name="BreakableHighValueIdleSuper"
+		 FilePath="Tilesets\Tartarus\Tartarus_UrnExpensive_01"
+		 Type="Constant"
+		 VisualFx="MoneySparkleUrn"
+		 EndFrame="1"
+		 NumFrames="1"
+		 OffsetY="-50"
+		 Scale="0.12"
+		 VisualFxIntervalMax="0.1"
+		 VisualFxIntervalMin="0.05"
+		 />
+
+	<Animation
+		 Name="BaseThiefDeath"
+		 CreateAnimation="EnemyDeathFx"
+		 FilePath="Fx\Temple_Urn_01_ShatterA\Temple_Urn_01_ShatterA"
+		 GroupName="FX_Terrain"
+		 Type="Book"
+		 VisualFx="UrnFragments"
+		 AngleFromOwner="Ignore"
+		 UseOwnAngle="false"
+		 EaseIn="0.99"
+		 EaseOut="1"
+		 EndFrame="35"
+		 HoldLastFrame="true"
+		 NumFrames="35"
+		 RandomPlaySpeedMax="45"
+		 RandomPlaySpeedMin="30"
+		 OffsetY="4"
+		 OriginX="120"
+		 OriginY="204"
+		 SortFromOwner="Take"
+		 Scale="0.75"
+		 VisualFxCap="20"
+		 VisualFxIntervalMax="0.002"
+		 VisualFxIntervalMin="0.001"
+		 />
+
+	<Animation
+		 Name="BreakableDeath"
+		 CreateAnimation="BreakableDeathAnim"
+		 FilePath="Dev\blank_invisible"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 />
+
+	<Animation
+		 Name="BreakableDeathAnim"
+		 FilePath="Animations\BreakableDeathAnim\BreakableDeathAnim"
+		 Type="Random"
+		 EndFrame="1"
+		 NumFrames="1"
+		>
+		<Random Name="BreakableDeathA" />
+		<Random Name="BreakableDeathB" />
+	</Animation>
+
+	<Animation
+		 Name="BreakableDeathA"
+		 FilePath="Fx\Temple_Urn_01_ShatterA\Temple_Urn_01_ShatterA"
+		 GroupName="Standing"
+		 Type="Book"
+		 VisualFx="UrnFragments"
+		 AngleFromOwner="Ignore"
+		 UseOwnAngle="false"
+		 EaseIn="0.99"
+		 EaseOut="1"
+		 EndFrame="36"
+		 HoldLastFrame="false"
+		 NumFrames="36"
+		 RandomPlaySpeedMax="45"
+		 RandomPlaySpeedMin="30"
+		 OffsetY="4"
+		 OriginX="120"
+		 OriginY="204"
+		 SortFromOwner="Take"
+		 Scale="0.75"
+		 VisualFxCap="10"
+		 VisualFxIntervalMax="0.002"
+		 VisualFxIntervalMin="0.001"
+		 OnlyWhenVisible="true"
+		 ChainTo="BreakableDeathA_End"
+	     TransferDrawLayer="false"
+		 />
+
+	<Animation
+		Name="BreakableDeathA_End"
+		InheritFrom="BreakableDeathA"
+		GroupName="FX_Terrain"
+		Type="Constant"
+		VisualFx="null"
+		FilePath="Fx\Temple_Urn_01_ShatterA\Temple_Urn_01_ShatterA0036"
+		ChainTo="null"
+	/>
+
+	<Animation
+		 Name="BreakableDeathB"
+		 InheritFrom="BreakableDeathA"
+		 FilePath="Fx\Temple_Urn_01_ShatterB\Temple_Urn_01_ShatterB"
+		 EndFrame="20"
+		 NumFrames="20"
+		 ChainTo="BreakableDeathB_End"
+		 />
+
+	<Animation
+		Name="BreakableDeathB_End"
+		InheritFrom="BreakableDeathB"
+		GroupName="FX_Terrain"
+		Type="Constant"
+		VisualFx="null"
+		FilePath="Fx\Temple_Urn_01_ShatterB\Temple_Urn_01_ShatterB0020"
+		ChainTo="null"
+	/>
+
+
+	<Animation
+		 Name="UrnFragments"
+		 FilePath="Animations\UrnFragments\UrnFragments"
+		 Type="Random"
+		 EndFrame="1"
+		 NumFrames="1"
+		>
+		<Random Name="UrnFragment01" />
+		<Random Name="UrnFragment02" />
+		<Random Name="UrnFragment03" />
+		<Random Name="UrnFragment04" />
+		<Random Name="UrnFragment05" />
+	</Animation>
+
+	<Animation
+		 Name="UrnFragment01"
+		 FilePath="Particles\UrnFragment01"
+		 GroupName="Standing"
+		 Type="Constant"
+		 AngleFromOwner="Take"
+		 AngleMax="30.00"
+		 AngleMin="-30.00"
+		 EndFrame="1"
+		 NumFrames="1"
+		 RandomDurationMax="0.8"
+		 RandomDurationMin="0.4"
+		 RandomOffsetX="30"
+		 RandomOffsetY="30"
+		 LocationFromOwner="Take"
+		 Gravity="1000"
+		 VelocityMax="900"
+		 VelocityMin="300"
+		 RandomRotationSpeedMax="360.00"
+		 RandomRotationSpeedMin="-360.00"
+		 EndScale="0"
+		 ScaleMax="0.9"
+		 ScaleMin="0.4"
+		 Material="Unlit"
+		 RandomAccelerationMax="-500"
+		 RandomAccelerationMin="-2500"
+		 />
+
+	<Animation
+		 Name="UrnFragment02"
+		 InheritFrom="UrnFragment01"
+		 FilePath="Particles\UrnFragment02"
+		 />
+
+	<Animation
+		 Name="UrnFragment03"
+		 InheritFrom="UrnFragment01"
+		 FilePath="Particles\UrnFragment03"
+		 />
+
+	<Animation
+		 Name="UrnFragment04"
+		 InheritFrom="UrnFragment01"
+		 FilePath="Particles\UrnFragment04"
+		 />
+
+	<Animation
+		 Name="UrnFragment05"
+		 InheritFrom="UrnFragment01"
+		 FilePath="Particles\UrnFragment05"
+		 />
+
+	<Animation
+		 Name="BreakableDeathDust"
+		 FilePath="Fx\DustPuffA\DustPuffA"
+		 Type="Book"
+		 ColorFromOwner="Ignore"
+		 EndFrame="40"
+		 NumFrames="40"
+		 RandomPlaySpeedMax="60"
+		 RandomPlaySpeedMin="50"
+		 RandomFlipHorizontal="true"
+		 OffsetY="-120"
+		>
+		<Material
+			 Ambient="0.25"
+			 Diffuse="0"
+			 Directionality="0"
+			 />
+	</Animation>
+
+	<Animation
+		 Name="DartTrapIdle"
+		 InheritFrom="SpikeTrapIdle"
+		 FilePath="Tilesets\Traps\Traps_DartPadUnpressed"
+		 />
+
+	<Animation
+		 Name="DartTrapPreFire"
+		 InheritFrom="DartTrapIdle"
+		 CreateAnimation="TrapsDartPadPressedSmoke"
+		 FilePath="Tilesets\Traps\Traps_DartPadPressed_AboutToFire"
+		 />
+
+	<Animation
+		 Name="DartTrapPressed"
+		 InheritFrom="DartTrapIdle"
+		 FilePath="Tilesets\Traps\Traps_DartPadPressed"
+		 />
+
+	<Animation
+		 Name="TrapsDartPadPressedSmoke"
+		 FilePath="Fx\TrapsDartPadPressedSmoke\TrapsDartPadPressedSmoke"
+		 GroupName="FX_Terrain"
+		 Type="Book"
+		 EndFrame="55"
+		 NumFrames="55"
+		 PlaySpeed="60"
+		 Material="Unlit"
+		 />
+
+	<Animation
+		 Name="DartTrapDeactivated"
+		 InheritFrom="SpikeTrapIdle"
+		 FilePath="Tilesets\Traps\Traps_DartPadDeactivated"
+		 />
+
+	<Animation
+		 Name="DartTrapEmitterIdle"
+		 ChildAnimation="DartTrapEmitterTopIdle"
+		 FilePath="Tilesets\Traps\Traps_DartTrapBottom_Idle"
+		 AngleFromOwner="Ignore"
+		 Duration="1"
+		 EndFrame="1"
+		 Loop="true"
+		 NumFrames="1"
+		 OffsetY="-40"
+		 Scale="0.16"
+		 Material="Emissive"
+		 />
+
+	<Animation
+		 Name="DartTrapEmitterTopIdle"
+		 FilePath="Tilesets\Traps\Traps_DartTrapTop_Idle"
+		 AngleFromOwner="Ignore"
+		 EndFrame="1"
+		 NumFrames="1"
+		 OffsetY="-40"
+		 Scale="0.16"
+		 Material="Emissive"
+		 />
+
+	<Animation
+		 Name="DartTrapEmitterReturnToIdle"
+		 InheritFrom="DartTrapEmitterIdle"
+		 ChildAnimation="DartTrapEmitterTopReturnToIdle"
+		 Sound="/SFX/DartTrapEmitterDeactivateSlam"
+		 />
+
+	<Animation
+		 Name="DartTrapEmitterTopReturnToIdle"
+		 InheritFrom="DartTrapEmitterTopIdle"
+		 Duration="0.25"
+		 EaseIn="0.9"
+		 EaseOut="1"
+		 HoldLastFrame="true"
+		 StartOffsetY="-80"
+		 />
+
+	<Animation
+		 Name="DartTrapEmitterFire"
+		 ChildAnimation="DartTrapEmitterTopFire"
+		 FilePath="Tilesets\Traps\Traps_DartTrapBottom_Idle"
+		 AngleFromOwner="Ignore"
+		 Sound="/SFX/DartTrapEmitterActivateSlide"
+		 StopSoundOnFinishFade="0.2"
+		 Duration="1"
+		 EndFrame="1"
+		 Loop="true"
+		 NumFrames="1"
+		 OffsetY="-40"
+		 Scale="0.16"
+		 Material="Emissive"
+		 />
+
+	<Animation
+		 Name="DartTrapEmitterTopFire"
+		 ChainTo="DartTrapEmitterTopFiring"
+		 FilePath="Fx\Traps_DartTrapTop_Activate\Traps_DartTrapTop_Activate"
+		 Type="Book"
+		 AngleFromOwner="Ignore"
+		 Duration="0.125"
+		 EaseIn="0.9"
+		 EaseOut="1"
+		 EndFrame="28"
+		 LoopFramesOnly="true"
+		 NumFrames="28"
+		 PlaySpeed="60"
+		 EndOffsetY="-220"
+		 StartOffsetY="-140"
+		 TransferFrameFromThis="true"
+		 Scale="0.8"
+		 />
+
+	<Animation
+		 Name="DartTrapEmitterTopFiring"
+		 FilePath="Fx\Traps_DartTrapTop_Activate\Traps_DartTrapTop_Activate"
+		 Type="Book"
+		 AngleFromOwner="Ignore"
+		 EndFrame="28"
+		 HoldLastFrame="true"
+		 NumFrames="28"
+		 PlaySpeed="60"
+		 OffsetY="-220"
+		 Scale="0.8"
+		 />
+
+	<Animation
+		 Name="GasTrapIdle"
+		 FilePath="Tilesets\Asphodel\Asphodel_TrapFissure_01"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Scale="0.15"
+		 Material="Emissive"
+		 />
+
+	<Animation
+		 Name="GasTrapActivated"
+		 FilePath="Tilesets\Asphodel\Asphodel_TrapFissure_01"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Scale="0.15"
+		 Material="Emissive"
+		 CreateAnimation="TrapsDartPadPressedSmoke"
+		 />
+
+	<Animation
+		 Name="TrapFissureDisabled"
+		 FilePath="Tilesets\Asphodel\Asphodel_TrapFissureDisabled_01"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Scale="0.15"
+		 Material="Emissive"
+		 />
+
+	<Animation
+		 Name="WallSegmentIdle"
+		 FilePath="Tilesets\Temple\Temple_Cube_Marble_01"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 OffsetY="-60"
+		 Scale="0.2"
+		 Material="Emissive"
+		 />
+
+	<Animation
+		 Name="WallSegmentNarrow01Idle"
+		 FilePath="Tilesets\Temple\Temple_WallBrick_01"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 OffsetY="-580"
+		 Material="Emissive"
+		 />
+
+	<Animation
+		 Name="TartarusWallBrick03Destructible"
+		 FilePath="Tilesets\Tartarus\Tartarus_WallBrick_03_Destructible"
+		 Type="Constant"
+		 EndFrame="1"
+		 NumFrames="1"
+		 Material="Emissive"
+		 />
+
+</Animations>
