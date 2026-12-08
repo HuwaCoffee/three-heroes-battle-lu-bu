@@ -129,6 +129,27 @@ public sealed class NightTrial3DArenaTests
     }
 
     [Test]
+    public void ReopeningBoonRewardUsesCurrentDuoPrerequisites()
+    {
+        var loadout = new NightBoonLoadout();
+        var reward = new NightBoonReward(NightBoonGod.Thunder, default, 3, Seed);
+        loadout.Take(new NightBoon(NightBoonGod.Thunder, NightBoonSlot.Attack, 1));
+        var initial = reward.Open(0, default, loadout);
+        Assert.That(initial[2].Duo, Is.Zero);
+
+        loadout.Take(new NightBoon(NightBoonGod.Wind, NightBoonSlot.Dash, 1));
+        var eligible = reward.Open(0, default, loadout);
+        Assert.That(eligible[0].Slot, Is.EqualTo(initial[0].Slot));
+        Assert.That(eligible[2].Duo, Is.EqualTo(1));
+
+        loadout.Take(new NightBoon(NightBoonGod.Frost, NightBoonSlot.Attack, 1));
+        Assert.That(reward.TryClaim(0, default, 2, loadout), Is.False);
+        Assert.That(reward.Open(0, default, loadout)[2].Duo, Is.Zero);
+        Assert.That(reward.TryClaim(0, default, 2, loadout), Is.True);
+        Assert.That(loadout.HasDuo(1), Is.False);
+    }
+
+    [Test]
     public void SameSlotReplacesAndDuoRequiresBothPrerequisitesOnOneLoadout()
     {
         var first = new NightBoonLoadout();

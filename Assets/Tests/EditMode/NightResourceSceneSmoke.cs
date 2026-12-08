@@ -178,8 +178,21 @@ public class NightResourceSceneSmoke
             yield return null;
             Assert.That(Object.FindObjectsByType<NightEnemyController>(FindObjectsInactive.Exclude,
                 FindObjectsSortMode.None), Has.Length.EqualTo(2));
+            var primaryBoss = root.Q("boss-primary");
+            var secondaryBoss = root.Q("boss-secondary");
+            Assert.That(secondaryBoss.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+            Assert.That(primaryBoss.Q<Label>("boss-name").text, Is.EqualTo("巡夜掌闸人"));
+            Assert.That(secondaryBoss.Q<Label>("boss-name").text, Is.EqualTo("暮潮鸣卫"));
+
+            typeof(NightEnemy).GetProperty(nameof(NightEnemy.Hp)).SetValue(run.Enemies[0], 0);
+            yield return null;
+            Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.NightBoss));
+            Assert.That(primaryBoss.Q<Label>("boss-status").text, Is.EqualTo("已击败"));
+            Assert.That(secondaryBoss.Q("boss-fill").style.scale.value.value.x, Is.GreaterThan(0));
             ClickButton(root.Q<Button>("debug-clear"));
             Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.FinalGate));
+            yield return null;
+            Assert.That(root.Q("boss-hud").resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
             ClickButton(root.Q<Button>("debug-final"));
             Assert.That(expedition.Stage, Is.EqualTo(NightExpeditionStage.FinalBoss));
             yield return null;

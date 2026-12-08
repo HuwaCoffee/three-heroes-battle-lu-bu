@@ -62,11 +62,20 @@
                 <ui:Label name="last-stand-status" class="actor-stat hidden" />
             </ui:VisualElement>
             <ui:VisualElement name="boss-hud" class="boss-hud actor-hud">
-                <ui:VisualElement class="actor-caption row">
-                    <ui:Label name="boss-name" text="掌闸人" class="actor-name" /><ui:Label name="boss-status" class="actor-stat" />
+                <ui:VisualElement name="boss-primary">
+                    <ui:VisualElement class="actor-caption row">
+                        <ui:Label name="boss-name" text="掌闸人" class="actor-name" /><ui:Label name="boss-status" class="actor-stat" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="meter-track health"><ui:VisualElement name="boss-fill" class="meter-fill" /></ui:VisualElement>
+                    <ui:VisualElement class="meter-track poise"><ui:VisualElement name="poise-fill" class="meter-fill poise-fill" /></ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement class="meter-track health"><ui:VisualElement name="boss-fill" class="meter-fill" /></ui:VisualElement>
-                <ui:VisualElement class="meter-track poise"><ui:VisualElement name="poise-fill" class="meter-fill poise-fill" /></ui:VisualElement>
+                <ui:VisualElement name="boss-secondary" class="boss-secondary hidden">
+                    <ui:VisualElement class="actor-caption row">
+                        <ui:Label name="boss-name" class="actor-name" /><ui:Label name="boss-status" class="actor-stat" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="meter-track health"><ui:VisualElement name="boss-fill" class="meter-fill" /></ui:VisualElement>
+                    <ui:VisualElement class="meter-track poise"><ui:VisualElement name="poise-fill" class="meter-fill poise-fill" /></ui:VisualElement>
+                </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="centered banner-host"><ui:Label name="combat-banner" class="banner" /></ui:VisualElement>
             <ui:VisualElement class="centered toast-host"><ui:Label name="toast" class="toast" /></ui:VisualElement>

@@ -53,6 +53,7 @@ namespace NightTrial
         internal const int TeamSize = 3;
         internal const double Reach = 76;
         private readonly NightBoon[][] _offers = new NightBoon[TeamSize][];
+        private readonly int[] _offerRevisions = new int[TeamSize];
         private readonly bool[] _claimed = new bool[TeamSize];
         private readonly uint _seed;
         private readonly int _rank;
@@ -70,16 +71,29 @@ namespace NightTrial
             if (!IsAvailable(player) || NightPoint.Distance(position, Position) > Reach)
                 return Array.Empty<NightBoon>();
 
-            return _offers[player] ??= Roll(new NightRandom(unchecked(_seed + (uint)player * 2654435761u)), loadout);
+            if (_offers[player] == null || _offerRevisions[player] != loadout.Revision)
+            {
+                _offers[player] = Roll(new NightRandom(unchecked(_seed + (uint)player * 2654435761u)), loadout);
+                _offerRevisions[player] = loadout.Revision;
+            }
+            return _offers[player];
         }
 
         internal bool TryClaim(int player, NightPoint position, int choice, NightBoonLoadout loadout)
         {
+            if (!IsAvailable(player) ||
+                (_offers[player] != null && _offerRevisions[player] != loadout.Revision))
+                return false;
+
             var choices = Open(player, position, loadout);
             if ((uint)choice >= choices.Length)
                 return false;
 
-            loadout.Take(choices[choice]);
+            var boon = choices[choice];
+            if (boon.Duo > 0 && loadout.EligibleDuo(God) != boon.Duo)
+                return false;
+
+            loadout.Take(boon);
             _claimed[player] = true;
             return true;
         }

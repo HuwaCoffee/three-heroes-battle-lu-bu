@@ -165,13 +165,13 @@ namespace NightTrial
             }
 
             bool modifier = pad.buttonNorth.isPressed;
+            if (pad.buttonNorth.wasPressedThisFrame)
+                _interactOnRelease = true;
             if (_trial.State.BoonExpedition && modifier && pad.rightShoulder.wasPressedThisFrame)
             {
                 _interactOnRelease = false;
                 _attack(NightInputAction.GodCall);
             }
-            if (pad.buttonNorth.wasPressedThisFrame)
-                _interactOnRelease = true;
             if (pad.leftTrigger.wasPressedThisFrame)
             {
                 if (modifier)

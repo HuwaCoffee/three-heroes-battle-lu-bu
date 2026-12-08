@@ -10,9 +10,10 @@ namespace NightTrial
         private readonly NightTrialSystem _trial;
         private readonly NightTrialPresentation _assets;
         private readonly VisualElement _hud, _title, _pause, _boss, _nearby, _bag, _next, _heldTier;
-        private readonly VisualElement _health, _dash, _dashState, _wallet, _levelReady, _bossHealth, _poise;
+        private readonly VisualElement _health, _dash, _dashState, _wallet, _levelReady;
+        private readonly BossMeter _primaryBoss, _secondaryBoss;
         private readonly AbilityOrb _skill, _art;
-        private readonly Label _medicine, _roundTitle, _bossStatus, _banner, _toast, _nearbyLabel, _nearbyDetail, _heldName, _level;
+        private readonly Label _medicine, _roundTitle, _banner, _toast, _nearbyLabel, _nearbyDetail, _heldName, _level;
         private readonly Button _nearbyAction;
         private readonly Label _experience;
         private int _experienceValue = -1;
@@ -22,20 +23,18 @@ namespace NightTrial
         private readonly NightWeapon[] _lastSlots = new NightWeapon[NightRun.SlotCount];
         private readonly VisualElement _resources, _stamina, _fp;
         private readonly VisualElement _healthTrack, _staminaTrack, _fpTrack;
-        private readonly Label _playerName, _skillName, _artName, _offhandStatus, _lastStandStatus, _bossName;
-        private NightEnemy _shownEnemy;
+        private readonly Label _playerName, _skillName, _artName, _offhandStatus, _lastStandStatus;
         private NightAttributes _shownAttributes;
         private int _shownLevel;
         private int _lastStamina, _lastFp;
         private NightRun _currentRun;
         private NightPhase _phase;
-        private NightEnemyMode _enemyMode;
         private NightWeapon _heldWeapon;
         private NightLoot _nearItem;
-        private int _hp, _maxHp, _poiseValue, _medicineValue, _medicineCapacity, _round, _levelValue, _held = -1;
+        private int _hp, _maxHp, _medicineValue, _medicineCapacity, _round, _levelValue, _held = -1;
         private bool _claimed;
         private NightOffhand _offhand;
-        private bool _lastStandUsed, _weakened;
+        private bool _lastStandUsed;
 
         private readonly VisualElement _boonStrip, _levelBadge, _weaponShortcuts, _helpWeaponSwitch, _helpGodCall;
         private readonly Label[] _boonSlots = new Label[NightBoonCatalog.SlotCount];
@@ -88,15 +87,12 @@ namespace NightTrial
             root.Q("player-hud").Add(_boonStrip);
             _skill = new AbilityOrb(root.Q("skill-orb"), 0x8fc5ceff);
             _art = new AbilityOrb(root.Q("art-orb"), 0xeeb86eff);
-            _bossHealth = root.Q("boss-fill");
-            _poise = root.Q("poise-fill");
+            _primaryBoss = new BossMeter(_boss.Q("boss-primary"), assets);
+            _secondaryBoss = new BossMeter(_boss.Q("boss-secondary"), assets);
             _health.style.backgroundImage = assets.PlayerHealth;
-            _bossHealth.style.backgroundImage = assets.BossHealth;
             _medicine = root.Q<Label>("medicine");
             _roundTitle = root.Q<Label>("round-title");
             _level = root.Q<Label>("player-level");
-            _bossStatus = root.Q<Label>("boss-status");
-            _bossName = root.Q<Label>("boss-name");
             _banner = root.Q<Label>("combat-banner");
             _toast = root.Q<Label>("toast");
             _nearbyLabel = root.Q<Label>("nearby-label");
@@ -116,7 +112,6 @@ namespace NightTrial
         {
             var run = _trial.State;
             var p = run.Player;
-            var enemy = run.Enemy;
             bool rest = run.Phase == NightPhase.Rest;
             bool fight = run.Phase == NightPhase.Fight;
             bool reset = run != _currentRun;
@@ -158,17 +153,11 @@ namespace NightTrial
                 SetMessage(_godGauge, run.Boons[NightBoonSlot.Call].HasValue
                     ? $"T · 神力 {run.GodGauge}/100" : "神明援助 · 待获得");
             }
-            bool bossVisible = fight && enemy is { Hp: > 0 } && (run.Expedition == null || !enemy.IsMinion);
-            Show(_boss, bossVisible);
+            RefreshBossMeters(run);
             if (run.Expedition is { } expedition)
                 _roundTitle.text = expedition.Stage is NightExpeditionStage.FinalGate or NightExpeditionStage.FinalBoss ? "最终战" : $"第 {expedition.Day} 天";
             else
                 _roundTitle.text = $"第 {run.Round} 轮" + (rest ? " · 休整" : "");
-            if (_shownEnemy != enemy)
-            {
-                _shownEnemy = enemy;
-                _bossName.text = enemy?.Name ?? "";
-            }
             if (run.Phase == NightPhase.Title)
                 return;
 
@@ -249,18 +238,6 @@ namespace NightTrial
                 _medicineCapacity = run.MedicineCapacity;
                 _medicine.text = run.Expedition == null ? $"药瓶 ×{_medicineValue}" : $"药瓶 {_medicineValue}/{_medicineCapacity}";
             }
-            if (enemy != null && (reset || _poiseValue != enemy.Poise || _enemyMode != enemy.Mode || _weakened != (enemy.Weakened > 0)))
-            {
-                _poiseValue = enemy.Poise;
-                _enemyMode = enemy.Mode;
-                _weakened = enemy.Weakened > 0;
-            }
-            _bossStatus.text = run.RoleEffects.EnemyRootUntil > run.Frame && (run.Expedition == null || run.RoleEffects.RootTarget == enemy) ? "困缚"
-                : run.RoleEffects.MarkUntil > run.Frame && (run.Expedition == null || run.RoleEffects.MarkTarget == enemy) ? "破绽 · 易伤"
-                : enemy is { Bracing: true } ? "震地蓄势 · 正面防御"
-                : enemy is { GuardsFront: true } ? $"{_poiseValue} 韧性 · 正面防御"
-                : _weakened ? $"{_poiseValue} 韧性 · 攻击下降"
-                : _enemyMode == NightEnemyMode.Broken ? "破韧" : $"{_poiseValue} 韧性";
             if (run.Expedition == null)
                 Fill(_dash, 1 - (float)p.DashCooldown / run.Stats.Dash);
             _skill.SetProgress(1 - (float)p.SkillCooldown / (knight ? _trial.Settings.GrappleCooldown : _trial.Settings.SkillCooldown));
@@ -269,11 +246,6 @@ namespace NightTrial
                     ? $"猎阵 · {run.RoleEffects.TrapsLeft}/4" : "猎阵";
             _art.SetProgress(p.ActionKind == NightActionKind.BlastCharge
                 ? (float)p.ActionFrame / _trial.Settings.BlastFullCharge : (float)p.Energy / NightRun.MaxEnergy);
-            if (enemy != null)
-            {
-                Fill(_bossHealth, (float)enemy.Hp / enemy.HpLimit);
-                Fill(_poise, (float)enemy.Poise / enemy.PoiseLimit);
-            }
             for (int i = 0; i < _sparks.Length; i++)
                 _sparks[i].EnableInClassList("lit", i < p.Fire);
 
@@ -378,6 +350,55 @@ namespace NightTrial
                 NightLootKind.LostExperience => "F  回收",
                 _ => "F  拾取"
             };
+        }
+
+        private void RefreshBossMeters(NightRun run)
+        {
+            bool fight = run.Phase == NightPhase.Fight;
+            bool dualBoss = fight && run.BoonExpedition &&
+                run.Expedition.Stage == NightExpeditionStage.NightBoss && run.Enemies.Count == 2;
+            var current = run.Enemy;
+            bool showSingle = fight && current is { Hp: > 0 } && (run.Expedition == null || !current.IsMinion);
+            Show(_boss, dualBoss || showSingle);
+
+            var primary = dualBoss ? run.Enemies[0] : showSingle ? current : null;
+            _primaryBoss.Refresh(run, primary);
+            _secondaryBoss.Refresh(run, dualBoss ? run.Enemies[1] : null);
+        }
+
+        private sealed class BossMeter
+        {
+            private readonly VisualElement _root, _health, _poise;
+            private readonly Label _name, _status;
+
+            internal BossMeter(VisualElement root, NightTrialPresentation assets)
+            {
+                _root = root;
+                _health = root.Q("boss-fill");
+                _health.style.backgroundImage = assets.BossHealth;
+                _poise = root.Q("poise-fill");
+                _name = root.Q<Label>("boss-name");
+                _status = root.Q<Label>("boss-status");
+            }
+
+            internal void Refresh(NightRun run, NightEnemy enemy)
+            {
+                Show(_root, enemy != null);
+                if (enemy == null)
+                    return;
+
+                Fill(_health, (float)enemy.Hp / enemy.HpLimit);
+                Fill(_poise, enemy.Hp > 0 ? (float)enemy.Poise / enemy.PoiseLimit : 0);
+                SetMessage(_name, enemy.Name);
+                var effects = run.RoleEffects;
+                SetMessage(_status, enemy.Hp <= 0 ? "已击败"
+                    : effects.EnemyRootUntil > run.Frame && (run.Expedition == null || effects.RootTarget == enemy) ? "困缚"
+                    : effects.MarkUntil > run.Frame && (run.Expedition == null || effects.MarkTarget == enemy) ? "破绽 · 易伤"
+                    : enemy.Bracing ? "震地蓄势 · 正面防御"
+                    : enemy.GuardsFront ? $"{enemy.Poise} 韧性 · 正面防御"
+                    : enemy.Weakened > 0 ? $"{enemy.Poise} 韧性 · 攻击下降"
+                    : enemy.Mode == NightEnemyMode.Broken ? "破韧" : $"{enemy.Poise} 韧性");
+            }
         }
 
         private static void Fill(VisualElement element, float amount)
