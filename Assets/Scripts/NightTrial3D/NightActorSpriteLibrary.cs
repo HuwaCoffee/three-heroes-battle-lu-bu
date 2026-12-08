@@ -139,10 +139,12 @@ namespace NightTrial.World3D
 
     internal static class NightHeroSprites
     {
+        internal static bool SupportsRole(NightRole role) => role is NightRole.Hunter or NightRole.Rogue or NightRole.Knight;
+
         internal static Sprite SampleLocomotion(NightActorSpriteLibrary library, NightRole role, bool moving,
             double facing, float elapsed)
         {
-            if (!library || role is not (NightRole.Hunter or NightRole.Rogue or NightRole.Knight))
+            if (!library || !SupportsRole(role))
                 return null;
 
             string idle = role switch
@@ -160,7 +162,7 @@ namespace NightTrial.World3D
         {
             var player = run.Player;
             var role = run.Role;
-            if (role is not (NightRole.Hunter or NightRole.Rogue or NightRole.Knight))
+            if (!SupportsRole(role))
                 return null;
 
             ref readonly var action = ref player.Action;

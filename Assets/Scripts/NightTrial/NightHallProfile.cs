@@ -78,11 +78,11 @@ namespace NightTrial
         internal readonly NightTarget Target;
         internal readonly NightRelic Relic;
 
-        internal NightHallLaunch(NightHallProfile profile)
+        internal NightHallLaunch(NightHallProfile profile, NightRole? selectedRole = null)
         {
-            Role = (NightRole)profile.role;
+            Role = selectedRole ?? (NightRole)profile.role;
             Target = (NightTarget)profile.target;
-            int selected = profile.equipped[profile.role];
+            int selected = profile.equipped[(int)Role];
             if (profile.CanEquip(selected))
                 Relic = NightHallProfile.Relics[selected];
         }

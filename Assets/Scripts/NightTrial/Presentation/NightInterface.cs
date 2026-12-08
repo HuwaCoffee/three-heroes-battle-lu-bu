@@ -115,6 +115,8 @@ namespace NightTrial
             for (int i = 0; i < _roleButtons.Length; i++)
             {
                 var role = (NightRole)i;
+                if (!_trial.IsRoleAvailable(role))
+                    continue;
                 var weapon = NightRoster.StartingWeapon(role);
                 var button = new Button(() => _trial.SelectRole(role))
                 {
@@ -150,7 +152,7 @@ namespace NightTrial
         {
             _shownRole = role;
             for (int i = 0; i < _roleButtons.Length; i++)
-                _roleButtons[i].EnableInClassList("selected", i == (int)role);
+                _roleButtons[i]?.EnableInClassList("selected", i == (int)role);
         }
 
         internal void Refresh(bool overlayOpen = false)

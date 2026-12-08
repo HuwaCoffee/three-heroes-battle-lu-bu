@@ -23,6 +23,7 @@ namespace NightTrial
         private readonly NightInputBuffer _input = new();
         private NightMenu _menu;
         private NightRole _role;
+        private Predicate<NightRole> _roleFilter;
         internal bool RosterEnabled { get; private set; }
         internal bool ExpeditionByDefault => _expeditionByDefault;
 
@@ -51,19 +52,25 @@ namespace NightTrial
             SetArenaSpace(null);
         }
 
-        public void Initialize(NightTrialSettings settings, bool enableRoster = false)
+        public void Initialize(NightTrialSettings settings, bool enableRoster = false) =>
+            Initialize(settings, enableRoster, roleFilter: null);
+
+        internal void Initialize(NightTrialSettings settings, bool enableRoster, Predicate<NightRole> roleFilter)
         {
             Settings = settings != null ? settings : throw new ArgumentNullException(nameof(settings));
             _balance = NightCombatBalance.Load();
             RosterEnabled = enableRoster;
+            _roleFilter = roleFilter;
             _role = NightRole.Hunter;
             ReturnToTitle();
         }
 
+        internal bool IsRoleAvailable(NightRole role) =>
+            RosterEnabled && (uint)role < NightRoster.Count && (_roleFilter?.Invoke(role) ?? true);
+
         public bool SelectRole(NightRole role)
         {
-            if (!RosterEnabled || State.Phase != NightPhase.Title || HelpOpen ||
-                (uint)role >= NightRoster.Count || _role == role)
+            if (!IsRoleAvailable(role) || State.Phase != NightPhase.Title || HelpOpen || _role == role)
                 return false;
 
             _role = role;

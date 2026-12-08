@@ -75,7 +75,8 @@ namespace NightTrial.World3D
             enemyController.transform.localScale = actorScale;
             _trial.SetArenaSpace(_arena);
             _trial.SetExpeditionDefault(true);
-            _trial.Initialize(settings, enableRoster: true);
+            _trial.Initialize(settings, enableRoster: true,
+                roleFilter: actorArt ? NightHeroSprites.SupportsRole : null);
             _enemyViews.Add(enemyController);
             var startLabel = content.Q<Button>("start").Q<Label>();
             if (startLabel != null)

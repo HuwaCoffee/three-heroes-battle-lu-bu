@@ -18,9 +18,9 @@ namespace NightTrial.World3D
 
         private const string ArtExpeditionScene = "NightTrial3DArtPreview";
 
-        private enum Station { None, Targets, Relics, Heroes }
+        private enum Station { None, Targets, Relics, Heroes, PreviewHeroes }
         private static readonly Vector3[] Stations = { new(0, 0, 3), new(-4.8f, 0, 1.15f), new(4.65f, 0, 1.4f) };
-        private static readonly string[] StationNames = { "出征案", "遗物龛", "换英雄" };
+        private static readonly string[] StationNames = { "出征案", "遗物龛", "换英雄", "选择预览英雄" };
         private readonly List<Material> _materials = new();
         private readonly Label[] _stationLabels = new Label[3];
         private VisualElement _root, _overlay;
@@ -219,7 +219,7 @@ namespace NightTrial.World3D
                     AddButton("选择铁门掌闸人", () => SetTarget(NightTarget.IronGatekeeper), chosenTarget == NightTarget.IronGatekeeper);
                     AddButton("开始出征", () => Launch(NightHallLaunch.ExpeditionScene)).AddToClassList("launch");
                     if (actorArt && Application.CanStreamedLevelBeLoaded(ArtExpeditionScene))
-                        AddButton("素材预览出征", () => Launch(ArtExpeditionScene));
+                        AddButton("素材预览出征", OpenArtExpedition);
                     break;
                 case Station.Relics:
                     AddLabel(_menu, $"{NightRoster.Name((NightRole)_profile.role)} · 可佩戴一件 · 持有 {_profile.marks:N0} 印记", 14, "hall-context");
@@ -241,6 +241,14 @@ namespace NightTrial.World3D
                         var role = (NightRole)i;
                         AddButton($"{NightRoster.Name(role)}  ·  {NightRoster.SkillName(role)} / {NightRoster.ArtName(role)}",
                             () => SelectRole(role), i == _profile.role);
+                    }
+                    break;
+                case Station.PreviewHeroes:
+                    for (int i = 0; i < NightRoster.Count; i++)
+                    {
+                        var role = (NightRole)i;
+                        if (NightHeroSprites.SupportsRole(role))
+                            AddButton(NightRoster.Name(role), () => Launch(ArtExpeditionScene, role)).name = $"preview-role-{role}";
                     }
                     break;
             }
@@ -274,12 +282,20 @@ namespace NightTrial.World3D
             Open(Station.Heroes);
         }
 
-        private void Launch(string sceneName)
+        private void OpenArtExpedition()
+        {
+            if (NightHeroSprites.SupportsRole((NightRole)_profile.role))
+                Launch(ArtExpeditionScene);
+            else
+                Open(Station.PreviewHeroes);
+        }
+
+        private void Launch(string sceneName, NightRole? selectedRole = null)
         {
             if (_departing)
                 return;
             _departing = true;
-            NightHallLaunch.Pending = new NightHallLaunch(_profile);
+            NightHallLaunch.Pending = new NightHallLaunch(_profile, selectedRole);
             SceneManager.LoadScene(sceneName);
         }
 

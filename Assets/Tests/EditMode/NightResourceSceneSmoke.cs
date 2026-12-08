@@ -79,6 +79,56 @@ public class NightResourceSceneSmoke
     }
 
     [UnityTest]
+    public IEnumerator ArtPreviewOffersOnlyHeroesWithSpritesAndKeepsTheHallHero()
+    {
+        const string saveKey = "NightTrial.PilgrimHall.v1";
+        bool hadSave = PlayerPrefs.HasKey(saveKey);
+        string saved = PlayerPrefs.GetString(saveKey);
+        PlayerPrefs.SetString(saveKey, "{\"role\":4,\"target\":0,\"equipped\":[-1,-1,-1,-1,-1]}");
+        try
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/NightCampHall.unity");
+            yield return new EnterPlayMode();
+            yield return null;
+            var hall = Object.FindFirstObjectByType<NightCampHallController>();
+            var root = Object.FindFirstObjectByType<UIDocument>().rootVisualElement;
+            OpenHallStation(hall, "Targets");
+            yield return null;
+            ClickButton(root.Query<Button>().ToList().Find(button => button.text == "素材预览出征"));
+            yield return null;
+
+            Assert.That(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name, Is.EqualTo("NightCampHall"));
+            Assert.That(root.Q<Button>("preview-role-Hunter"), Is.Not.Null);
+            Assert.That(root.Q<Button>("preview-role-Rogue"), Is.Not.Null);
+            Assert.That(root.Q<Button>("preview-role-SmokeMage"), Is.Null);
+            Assert.That(root.Q<Button>("preview-role-Bard"), Is.Null);
+            ClickButton(root.Q<Button>("preview-role-Knight"));
+            yield return null;
+            yield return null;
+
+            Assert.That(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name, Is.EqualTo("NightTrial3DArtPreview"));
+            var trial = GameArchitecture.Interface.GetSystem<NightTrialSystem>();
+            Assert.That(trial.State.Role, Is.EqualTo(NightRole.Knight));
+            Assert.That(trial.IsRoleAvailable(NightRole.Bard), Is.False);
+            Assert.That(trial.IsRoleAvailable(NightRole.SmokeMage), Is.False);
+            Assert.That(NightHallProfile.Load().role, Is.EqualTo((int)NightRole.Bard));
+            var preview = Object.FindFirstObjectByType<UIDocument>().rootVisualElement;
+            Assert.That(preview.Q<Button>("role-Knight"), Is.Not.Null);
+            Assert.That(preview.Q<Button>("role-Bard"), Is.Null);
+            Assert.That(preview.Q<Button>("role-SmokeMage"), Is.Null);
+            yield return new ExitPlayMode();
+        }
+        finally
+        {
+            if (hadSave)
+                PlayerPrefs.SetString(saveKey, saved);
+            else
+                PlayerPrefs.DeleteKey(saveKey);
+            PlayerPrefs.Save();
+        }
+    }
+
+    [UnityTest]
     public IEnumerator HallCanChooseAHeroEquipARelicSetATargetAndReturnFromSettlement()
     {
         const string saveKey = "NightTrial.PilgrimHall.v1";

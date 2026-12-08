@@ -252,8 +252,13 @@ namespace NightTrial
                 else if (_trial.RosterEnabled && key is Key.LeftArrow or Key.RightArrow)
                 {
                     int offset = key == Key.LeftArrow ? -1 : 1;
-                    int role = ((int)_trial.State.Role + offset + NightRoster.Count) % NightRoster.Count;
-                    _trial.SelectRole((NightRole)role);
+                    int current = (int)_trial.State.Role;
+                    for (int step = 1; step < NightRoster.Count; step++)
+                    {
+                        int candidate = (current + offset * step + NightRoster.Count) % NightRoster.Count;
+                        if (_trial.SelectRole((NightRole)candidate))
+                            break;
+                    }
                 }
                 return;
             }
