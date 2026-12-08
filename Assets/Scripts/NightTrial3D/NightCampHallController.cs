@@ -97,7 +97,7 @@ namespace NightTrial.World3D
         {
             if (!_avatarSprite)
                 return;
-            var sprite = NightHeroSprites.Sample(actorArt, (NightRole)_profile.role, moving, _avatarFacing, Time.unscaledTime);
+            var sprite = NightHeroSprites.SampleLocomotion(actorArt, (NightRole)_profile.role, moving, _avatarFacing, Time.unscaledTime);
             _avatarSprite.enabled = sprite != null;
             _avatarModel.SetActive(!sprite);
             if (!sprite)

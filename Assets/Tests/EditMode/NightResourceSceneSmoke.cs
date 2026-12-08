@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using NightTrial;
 using NightTrial.World3D;
 using NUnit.Framework;
@@ -25,7 +26,7 @@ public class NightResourceSceneSmoke
             var root = Object.FindFirstObjectByType<UIDocument>().rootVisualElement;
             var avatar = GameObject.Find("英雄素材").GetComponent<SpriteRenderer>();
             OpenHallStation(hall, "Heroes");
-            foreach (var (label, clip) in new[] { ("猎人", "hunter-idle"), ("盗贼", "rogue-idle"), ("骑士", "knight-idle") })
+            foreach (var (label, clip) in new[] { ("猎人", "hunter-idle"), ("骑士", "knight-idle"), ("盗贼", "rogue-idle") })
             {
                 yield return null;
                 ClickButton(root.Query<Button>().ToList().Find(button => button.text.StartsWith(label)));
@@ -40,7 +41,8 @@ public class NightResourceSceneSmoke
             yield return null;
             Assert.That(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name, Is.EqualTo("NightTrial3DArtPreview"));
             var player = Object.FindFirstObjectByType<NightPlayerController>();
-            Assert.That(player.GetComponentInChildren<SpriteRenderer>().sprite.name, Is.EqualTo("knight-idle"));
+            var playerSprite = player.GetComponentInChildren<SpriteRenderer>();
+            Assert.That(playerSprite.sprite.name, Is.EqualTo("rogue-idle"));
 
             var trial = GameArchitecture.Interface.GetSystem<NightTrialSystem>();
             var expedition = trial.State.Expedition;
@@ -50,6 +52,20 @@ public class NightResourceSceneSmoke
             yield return null;
             var boss = Object.FindFirstObjectByType<NightEnemyController>();
             Assert.That(boss.GetComponentInChildren<SpriteRenderer>().sprite.name, Does.StartWith("hydra-"));
+
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var world = Object.FindFirstObjectByType<NightTrial3DController>();
+            var drawWorld = typeof(NightTrial3DController).GetMethod("DrawWorld", flags);
+            var attackFrames = new HashSet<Rect>();
+            trial.PushAction(NightInputAction.Light);
+            for (int tick = 0; tick < 10; tick++)
+            {
+                trial.Step();
+                drawWorld.Invoke(world, null);
+                if (playerSprite.sprite.name == "rogue-light")
+                    attackFrames.Add(playerSprite.sprite.rect);
+            }
+            Assert.That(attackFrames.Count, Is.GreaterThan(4), "Bow attacks should show draw and release frames before recovery.");
             yield return new ExitPlayMode();
         }
         finally

@@ -85,8 +85,7 @@ namespace NightTrial.World3D
             if (actorArt && player.Hp > 0 && (title || weapon.Kind == NightRoster.StartingWeapon(run.Role)))
             {
                 float elapsed = title ? clock : run.Frame / (float)NightGeometry.StepsPerSecond;
-                float progress = player.ActionFrame / (float)Mathf.Max(1, player.Action.Duration - 1);
-                sprite = NightHeroSprites.Sample(actorArt, run.Role, player.Moving, angle, elapsed, player.ActionKind, progress);
+                sprite = NightHeroSprites.Sample(actorArt, run, settings, angle, elapsed);
             }
             bool showModel = !vanished && !sprite;
             _model.SetVisible(showModel);

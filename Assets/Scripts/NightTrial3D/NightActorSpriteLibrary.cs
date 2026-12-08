@@ -20,6 +20,7 @@ namespace NightTrial.World3D
         {
             public string name;
             public int frameCount, directions;
+            public int releaseFrame, recoveryFrame;
             public float loopSeconds, pixelsPerUnit;
             public Frame[] frames;
             [NonSerialized] internal Texture2D Sheet;
@@ -37,24 +38,57 @@ namespace NightTrial.World3D
 
         internal Sprite Sample(string name, double facing, float elapsedOrProgress)
         {
-            _clips ??= LoadClips();
-            if (!_clips.TryGetValue(name, out var clip))
+            if (!TryGetClip(name, out var clip))
                 return null;
-
-            // 战斗角度从右往屏幕下方增加。素材的角度顺序从右往屏幕上方增加。
-            float turns = (float)(-facing / (2 * Math.PI));
-            int direction = Mathf.RoundToInt(Mathf.Repeat(turns, 1f) * clip.directions) % clip.directions;
             float progress = clip.loopSeconds > 0f
                 ? Mathf.Repeat(elapsedOrProgress / clip.loopSeconds, 1f)
                 : Mathf.Clamp01(elapsedOrProgress);
-            int step = Mathf.Min((int)(progress * clip.frameCount), clip.frameCount - 1);
+            return SampleFrame(clip, facing, (int)(progress * clip.frameCount));
+        }
+
+        internal Sprite SampleAttack(string name, double facing, in NightActionState action, NightAttackSpec attack,
+            NightComboTiming timing)
+        {
+            if (!TryGetClip(name, out var clip))
+                return null;
+            int firstActive = action.Windup + 1;
+            int firstRecovery = firstActive + attack.Active;
+            int last = clip.frameCount - 1;
+            int frame = action.Frame;
+            int lastTick = action.Windup + attack.Active + timing.Recovery - 1;
+
+            // 让素材的出手帧和战斗的第一判定帧对齐，并保留收招动作。
+            float step;
+            if (clip.recoveryFrame == 0)
+                step = Mathf.Lerp(0, last, frame / (float)Mathf.Max(1, lastTick));
+            else if (frame < firstActive)
+                step = Mathf.Lerp(0, clip.releaseFrame, frame / (float)firstActive);
+            else if (frame < firstRecovery)
+                step = Mathf.Lerp(clip.releaseFrame, clip.recoveryFrame, (frame - firstActive) / (float)attack.Active);
+            else
+                step = Mathf.Lerp(clip.recoveryFrame, last, (frame - firstRecovery) / (float)Mathf.Max(1, lastTick - firstRecovery));
+            return SampleFrame(clip, facing, Mathf.FloorToInt(step));
+        }
+
+        private bool TryGetClip(string name, out Clip clip)
+        {
+            _clips ??= LoadClips();
+            return _clips.TryGetValue(name, out clip);
+        }
+
+        private static Sprite SampleFrame(Clip clip, double facing, int frameIndex)
+        {
+            // 战斗角度从右往屏幕下方增加。素材的角度顺序从右往屏幕上方增加。
+            float turns = (float)(-facing / (2 * Math.PI));
+            int direction = Mathf.RoundToInt(Mathf.Repeat(turns, 1f) * clip.directions) % clip.directions;
+            int step = Mathf.Clamp(frameIndex, 0, clip.frameCount - 1);
             int index = direction * clip.frameCount + step;
             if (!clip.Sprites[index])
             {
                 var frame = clip.frames[index];
                 clip.Sprites[index] = Sprite.Create(clip.Sheet, new Rect(frame.x, frame.y, frame.w, frame.h),
                     new Vector2(frame.px, frame.py), clip.pixelsPerUnit, 0, SpriteMeshType.FullRect);
-                clip.Sprites[index].name = name;
+                clip.Sprites[index].name = clip.name;
             }
             return clip.Sprites[index];
         }
@@ -72,7 +106,8 @@ namespace NightTrial.World3D
             {
                 var clip = layout.clips[i];
                 if (!textures[i] || clip == null || clip.frameCount < 1 || clip.directions < 1 ||
-                    clip.frames?.Length != clip.frameCount * clip.directions)
+                    clip.frames?.Length != clip.frameCount * clip.directions || clip.releaseFrame < 0 ||
+                    clip.recoveryFrame < clip.releaseFrame || clip.recoveryFrame >= clip.frameCount)
                 {
                     Debug.LogError($"角色素材的第 {i + 1} 个动作缺少帧或贴图。", this);
                     continue;
@@ -104,8 +139,8 @@ namespace NightTrial.World3D
 
     internal static class NightHeroSprites
     {
-        internal static Sprite Sample(NightActorSpriteLibrary library, NightRole role, bool moving,
-            double facing, float elapsed, NightActionKind action = NightActionKind.None, float progress = 0f)
+        internal static Sprite SampleLocomotion(NightActorSpriteLibrary library, NightRole role, bool moving,
+            double facing, float elapsed)
         {
             if (!library || role is not (NightRole.Hunter or NightRole.Rogue or NightRole.Knight))
                 return null;
@@ -116,31 +151,46 @@ namespace NightTrial.World3D
                 NightRole.Rogue => "rogue-idle",
                 _ => "knight-idle"
             };
-            string attack = role switch
-            {
-                NightRole.Hunter => action == NightActionKind.Heavy ? "hunter-heavy" : "hunter-light",
-                NightRole.Rogue => action is NightActionKind.Heavy or NightActionKind.RogueBarrage ? "rogue-heavy" : "rogue-light",
-                _ => action switch
-                {
-                    NightActionKind.Light2 => "knight-light2",
-                    NightActionKind.Light3 => "knight-light3",
-                    NightActionKind.Heavy or NightActionKind.Parry => "knight-heavy",
-                    _ => "knight-light1"
-                }
-            };
-            switch (action)
-            {
-                case NightActionKind.Light1 or NightActionKind.Light2 or NightActionKind.Light3 or
-                    NightActionKind.Heavy or NightActionKind.Slash or NightActionKind.Parry or
-                    NightActionKind.RogueBarrage or NightActionKind.RogueShadow:
-                    return library.Sample(attack, facing, progress);
-                case NightActionKind.Dash or NightActionKind.HunterRush:
-                    return library.Sample("hero-dash", facing, progress);
-                case NightActionKind.Hurt:
-                    return library.Sample("hero-hurt", facing, progress);
-                default:
-                    return library.Sample(moving ? role == NightRole.Hunter ? "hunter-move" : "hero-move" : idle, facing, elapsed);
-            }
+            string move = role == NightRole.Hunter ? "hunter-move" : "hero-move";
+            return library.Sample(moving ? move : idle, facing, elapsed);
         }
+
+        internal static Sprite Sample(NightActorSpriteLibrary library, NightRun run, NightTrialSettings settings,
+            double facing, float elapsed)
+        {
+            var player = run.Player;
+            var role = run.Role;
+            if (role is not (NightRole.Hunter or NightRole.Rogue or NightRole.Knight))
+                return null;
+
+            ref readonly var action = ref player.Action;
+            var kind = action.Kind;
+            if (action.Weapon is { } weapon && settings.Attack(kind, weapon.Kind) is { } attack)
+                return library.SampleAttack(AttackClip(role, kind), facing, action, attack, attack.Timing(run.RosterEnabled));
+
+            int duration = kind == NightActionKind.Dash ? settings.DashDuration : action.Duration;
+            float progress = action.Frame / (float)Mathf.Max(1, duration - 1);
+            return kind switch
+            {
+                NightActionKind.Parry or NightActionKind.RogueBarrage or NightActionKind.RogueShadow =>
+                    library.Sample(AttackClip(role, kind), facing, progress),
+                NightActionKind.Dash or NightActionKind.HunterRush => library.Sample("hero-dash", facing, progress),
+                NightActionKind.Hurt => library.Sample("hero-hurt", facing, progress),
+                _ => SampleLocomotion(library, role, player.Moving, facing, elapsed)
+            };
+        }
+
+        private static string AttackClip(NightRole role, NightActionKind kind) => role switch
+        {
+            NightRole.Hunter => kind == NightActionKind.Heavy ? "hunter-heavy" : "hunter-light",
+            NightRole.Rogue => kind is NightActionKind.Heavy or NightActionKind.RogueBarrage ? "rogue-heavy" : "rogue-light",
+            _ => kind switch
+            {
+                NightActionKind.Light2 => "knight-light2",
+                NightActionKind.Light3 => "knight-light3",
+                NightActionKind.Heavy or NightActionKind.Parry => "knight-heavy",
+                _ => "knight-light1"
+            }
+        };
     }
 }
