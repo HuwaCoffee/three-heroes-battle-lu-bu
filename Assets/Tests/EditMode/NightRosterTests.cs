@@ -76,6 +76,117 @@ public sealed class NightRosterTests
         Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp - damage));
     }
 
+    [TestCase(7, false)]
+    [TestCase(8, true)]
+    [TestCase(36, true)]
+    public void ReferenceBowOnlyLaunchesOnAValidRelease(int releaseFrame, bool fires)
+    {
+        StartReferenceBow();
+        StartBowCharge();
+        Advance(releaseFrame - 1);
+        Assert.That(Run.RoleEffects.Bolts, Is.Empty);
+        Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp));
+
+        _trial.SetReferenceBowInput(held: false, released: true);
+        Advance(1);
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(fires ? NightActionKind.BowRelease : NightActionKind.BowCancel));
+        Assert.That(Run.RoleEffects.Bolts.Count, Is.EqualTo(fires ? 1 : 0));
+        Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp), "The release tick only creates the arrow.");
+        if (!fires)
+            return;
+
+        Assert.That(Run.Player.Action.Perfect, Is.EqualTo(releaseFrame == 36));
+        int damage = Run.RoleEffects.Bolts[0].BowDamage;
+        Advance(1);
+        Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp), "The target is outside the first swept step.");
+        Advance(4);
+        Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp - damage));
+        Assert.That(Run.RoleEffects.Bolts, Is.Empty, "A bow arrow is consumed by its first hit.");
+    }
+
+    [TestCase(18, 24)]
+    [TestCase(19, 36)]
+    public void ReferenceDashBowUsesTheEighteenTickShotWindow(int delay, int charge)
+    {
+        StartReferenceBow();
+        _trial.PushAction(NightInputAction.Dash);
+        Advance(1);
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.Dash));
+        Advance(delay - 1);
+        StartBowCharge();
+        Assert.That(Run.Player.Action.Duration, Is.EqualTo(charge));
+        Assert.That(Run.Player.Action.BowDash, Is.EqualTo(charge == 24));
+        Advance(charge - 1);
+        _trial.SetReferenceBowInput(held: false, released: true);
+        Advance(1);
+        Assert.That(Run.Player.Action.Perfect, Is.True);
+        Assert.That(Run.RoleEffects.Bolts[0].Attack.Kind,
+            Is.EqualTo(charge == 24 ? NightActionKind.Slash : NightActionKind.Light1));
+    }
+
+    [Test]
+    public void ReferenceBowDashCancelsChargeWithoutCreatingAnArrow()
+    {
+        StartReferenceBow();
+        StartBowCharge();
+        Advance(8);
+        _trial.PushAction(NightInputAction.Dash);
+        Advance(1);
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.Dash));
+        _trial.SetReferenceBowInput(held: false, released: true);
+        Advance(18);
+        Assert.That(Run.RoleEffects.Bolts, Is.Empty);
+        Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp));
+    }
+
+    [TestCase(8, 6)]
+    [TestCase(36, 12)]
+    [TestCase(45, 6)]
+    public void ReferenceBowRecoveryRespectsNormalAndPerfectDashCancel(int releaseFrame, int cancelFrame)
+    {
+        StartReferenceBow();
+        Run.Enemy.Position = new NightPoint(10000, 0);
+        StartBowCharge();
+        Advance(releaseFrame - 1);
+        _trial.SetReferenceBowInput(held: false, released: true);
+        Advance(1);
+        Assert.That(Run.Player.Action.Perfect, Is.EqualTo(releaseFrame == 36));
+        Advance(cancelFrame - 2);
+        _trial.PushAction(NightInputAction.Dash);
+        Advance(1);
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.BowRelease));
+        Advance(1);
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.Dash));
+    }
+
+    [Test]
+    public void RogueOutsideTheArtPreviewStillUsesDaggerAttacks()
+    {
+        Start(NightRole.Rogue);
+        _trial.PushAction(NightInputAction.Light);
+        Advance(1);
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.Light1));
+        Assert.That(Run.RoleEffects.Bolts, Is.Empty);
+    }
+
+    private void StartReferenceBow()
+    {
+        _trial.Initialize(_settings, enableRoster: true, roleFilter: null, referenceBowPreview: true);
+        Start(NightRole.Rogue);
+        Run.Player.Position = new NightPoint(-110, 0);
+        Run.Enemy.Position = new NightPoint(70, 0);
+        Run.Enemy.HitStop = 300;
+    }
+
+    private void StartBowCharge()
+    {
+        _trial.SetReferenceBowInput(held: true, released: false);
+        _trial.PushAction(NightInputAction.Light);
+        Advance(1);
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.BowCharge));
+        Assert.That(Run.Player.ActionFrame, Is.Zero);
+    }
+
     [Test]
     public void PerfectDodgeStillFuelsStaffHeavy()
     {

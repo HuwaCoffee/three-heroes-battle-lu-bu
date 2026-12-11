@@ -5,7 +5,7 @@ using QFramework;
 namespace NightTrial
 {
     public enum NightPhase { Title, Fight, Rest, Lost, Won }
-    public enum NightActionKind { None, Light1, Light2, Light3, Heavy, Slash, Dash, Skill, Art, Drink, Hurt, Parry, Grapple, GrapplePull, BlastCharge, BlastRecovery, GrappleLatch, BardConcert, RogueShadow, RogueBarrage, HunterRush, RoleCast }
+    public enum NightActionKind { None, Light1, Light2, Light3, Heavy, Slash, Dash, Skill, Art, Drink, Hurt, Parry, Grapple, GrapplePull, BlastCharge, BlastRecovery, GrappleLatch, BardConcert, RogueShadow, RogueBarrage, HunterRush, RoleCast, BowCharge, BowRelease, BowCancel }
     public enum NightEnemyMode { Intro, Seek, Telegraph, Recover, Stagger, Broken, Guard }
     public enum NightEnemyIntent { None, Sweep, Fan, Shockwave }
     public enum NightLootKind { Orb, Weapon, Medicine, Gate, Shrine, LostExperience, Supply, TreasureChest, StoneChest, SmithingStone, Anvil, Merchant, GaolSeal, Boon, Beacon, RestFlame }
@@ -38,6 +38,9 @@ namespace NightTrial
         internal bool ShelterStoneBought;
         public int SettlementMarks { get; internal set; }
         internal bool HallCampaign;
+        internal bool ReferenceBowPreview;
+        internal bool UsesReferenceBow => ReferenceBowPreview && Role == NightRole.Rogue &&
+            HeldWeapon.Kind == NightWeaponKind.Dagger;
         internal bool SettlementRecorded;
         internal bool NightRevivalUsed;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -152,6 +155,7 @@ namespace NightTrial
         public int Medicine { get; internal set; } = 1;
         public int Fire { get; internal set; }
         public int DashCooldown { get; internal set; }
+        internal int BowDashUntil = -1;
         public int SkillCooldown { get; internal set; }
         public NightActionKind ActionKind => Action.Kind;
         public int ActionFrame => Action.Frame;
@@ -284,6 +288,7 @@ namespace NightTrial
         internal int ParryContactFrame;
         internal bool ParriedMelee;
         internal bool StaffReverse;
+        internal bool BowDash;
         internal double GrappleShotProgress => System.Math.Clamp((double)(Frame - Windup) / System.Math.Max(1, Duration - Windup), 0, 1);
         internal double GrappleTravelProgress => GrappleProgressAt(Frame);
         internal NightPoint GrappleJumpVelocity

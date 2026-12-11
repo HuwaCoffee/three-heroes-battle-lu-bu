@@ -59,8 +59,9 @@ public class NightResourceSceneSmoke
             var drawWorld = typeof(NightTrial3DController).GetMethod("DrawWorld", flags);
             var attackFrames = new HashSet<Rect>();
             bool sawReferenceBow = false;
+            trial.SetReferenceBowInput(held: true, released: false);
             trial.PushAction(NightInputAction.Light);
-            for (int tick = 0; tick < 10; tick++)
+            for (int tick = 0; tick < 18; tick++)
             {
                 trial.Step();
                 drawWorld.Invoke(world, null);
@@ -140,10 +141,25 @@ public class NightResourceSceneSmoke
             trial.BeginHallExpedition(new NightHallLaunch(new NightHallProfile { role = (int)role }));
             drawWorld.Invoke(world, null);
             Assert.That(sprite.sprite.name, Is.EqualTo(idle));
+            if (role == NightRole.Rogue)
+            {
+                Assert.That(trial.State.UsesReferenceBow, Is.True);
+                trial.SetReferenceBowInput(held: true, released: false);
+            }
             dispatch.Invoke(world, new object[] { NightInputAction.Light });
             trial.Step();
             drawWorld.Invoke(world, null);
             Assert.That(sprite.sprite.name, Is.EqualTo(attack));
+            if (role == NightRole.Rogue)
+            {
+                for (int step = 0; step < 7; step++)
+                    trial.Step();
+                trial.SetReferenceBowInput(held: false, released: true);
+                trial.Step();
+                drawWorld.Invoke(world, null);
+                Assert.That(sprite.sprite.name, Is.EqualTo("ZagreusBowFire"));
+                Assert.That(trial.State.RoleEffects.Bolts.Count, Is.EqualTo(1));
+            }
         }
 
         trial.State.Phase = NightPhase.Title;
@@ -153,6 +169,18 @@ public class NightResourceSceneSmoke
         trial.Step();
         drawWorld.Invoke(world, null);
         Assert.That(sprite.sprite.name, Is.EqualTo("ZagreusDash"));
+
+        trial.State.Phase = NightPhase.Title;
+        trial.BeginHallExpedition(new NightHallLaunch(new NightHallProfile { role = (int)NightRole.Rogue }));
+        trial.SetReferenceBowInput(held: true, released: false);
+        dispatch.Invoke(world, new object[] { NightInputAction.Light });
+        trial.Step();
+        drawWorld.Invoke(world, null);
+        trial.SetReferenceBowInput(held: false, released: true);
+        trial.Step();
+        drawWorld.Invoke(world, null);
+        Assert.That(sprite.sprite.name, Is.EqualTo("ZagreusBowStartCancel"));
+        Assert.That(trial.State.RoleEffects.Bolts, Is.Empty);
         yield return new ExitPlayMode();
     }
 

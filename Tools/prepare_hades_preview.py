@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 
-VERSION = 1
+VERSION = 2
 TICKS_PER_SECOND = 60
 WEAPONS = {
     "Hunter": ("ShieldWeapon", "ShieldWeapon", "ShieldWeapon", "ShieldThrow", "ShieldWeaponDash"),
@@ -85,7 +85,9 @@ def build_catalog(content):
         else:
             raise ValueError(f"{name}: unsupported animation type or incomplete slide table")
         ends, indices, duration = [], [], 0
-        for index, hold in enumerate(holds):
+        order = range(frames - 1, -1, -1) if attrs.get("PlayBackwards") == "true" else range(frames)
+        for index in order:
+            hold = holds[index]
             if hold > 0:
                 duration += hold
                 ends.append(duration)
@@ -135,6 +137,11 @@ def build_catalog(content):
         add(role, "Stop", chain("ZagreusStop"))
         add(role, "Dash", chain("ZagreusDash"))
         add(role, "Hurt", chain("ZagreusOnHitFinal"))
+        if role == "Rogue":
+            attrs, _ = resolve(weapons, "BowWeapon")
+            add(role, "BowCharge", chain(attrs["ChargeStartAnimation"]))
+            add(role, "BowRelease", chain(attrs["FireGraphic"]))
+            add(role, "BowCancel", chain(attrs["ChargeCancelGraphic"]))
         for action, weapon in zip(ATTACKS, names):
             attrs, _ = resolve(weapons, weapon)
             prep = attrs.get("ChargeStartAnimation", attrs.get("ChargeGraphic"))

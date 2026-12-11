@@ -21,7 +21,7 @@ namespace NightTrial
         private readonly HashSet<Key> _down = new();
         private Gamepad _pad;
         private int _inputRevision;
-        private bool _mouseLightHeld, _padArtHeld, _interactOnRelease;
+        private bool _mouseLightHeld, _padArtHeld, _padBowHeld, _interactOnRelease;
 
         internal NightInputRouter(NightTrialSystem trial, NightInterface view, Action<NightControl> control,
             Action<NightInputAction> attack, Action<NightMenuAction, int> menu)
@@ -36,12 +36,17 @@ namespace NightTrial
         internal void Poll(bool pointerOverArena)
         {
             SyncClearedInput();
+            bool hadMouseLight = _mouseLightHeld;
+            var bowPad = _padBowHeld ? _pad : null;
             var keyboard = Keyboard.current;
             PollKeyboard(keyboard);
             PollGamepad();
             SyncClearedInput();
             PollMouse(pointerOverArena, keyboard?.ctrlKey.isPressed ?? false);
             _trial.SetArtHeld(_down.Contains(Key.R) || _padArtHeld);
+            bool bowReleased = (hadMouseLight && Mouse.current?.leftButton.wasReleasedThisFrame == true) ||
+                bowPad?.rightShoulder.wasReleasedThisFrame == true;
+            _trial.SetReferenceBowInput(_mouseLightHeld || _padBowHeld, bowReleased);
         }
 
         internal void PollMapMovement()
@@ -91,7 +96,7 @@ namespace NightTrial
                 return;
             _inputRevision = _trial.InputRevision;
             _down.Clear();
-            _interactOnRelease = _padArtHeld = _mouseLightHeld = false;
+            _interactOnRelease = _padArtHeld = _padBowHeld = _mouseLightHeld = false;
         }
 
         private void PollMouse(bool pointerOverArena, bool controlHeld)
@@ -139,7 +144,7 @@ namespace NightTrial
             if (_pad != pad)
             {
                 _pad = pad;
-                _interactOnRelease = _padArtHeld = false;
+                _interactOnRelease = _padArtHeld = _padBowHeld = false;
             }
             if (pad == null)
             {
@@ -151,6 +156,7 @@ namespace NightTrial
             var aim = new NightPoint(DeadZone(pad.rightStick.x.ReadUnprocessedValue()), -DeadZone(pad.rightStick.y.ReadUnprocessedValue()));
             _trial.SetSticks(move, aim);
             _padArtHeld &= pad.rightTrigger.isPressed;
+            _padBowHeld &= pad.rightShoulder.isPressed;
 
             if (pad.startButton.wasPressedThisFrame)
             {
@@ -196,7 +202,10 @@ namespace NightTrial
             if (!modifier)
             {
                 if (pad.rightShoulder.wasPressedThisFrame)
+                {
+                    _padBowHeld = _trial.State.UsesReferenceBow;
                     _attack(NightInputAction.Light);
+                }
                 if (pad.dpad.left.wasPressedThisFrame)
                     _control(NightControl.LeftGroup);
                 if (pad.dpad.right.wasPressedThisFrame)

@@ -75,8 +75,11 @@ namespace NightTrial.World3D
                 var direction = new Vector3((float)bolt.Direction.X, 0f, -(float)bolt.Direction.Y);
                 mesh.transform.SetPositionAndRotation(terrain.ProjectileToWorld(bolt.Position, bolt.Height), Quaternion.LookRotation(direction));
                 float weight = bolt.Attack.Kind == NightActionKind.Heavy ? 1.55f : 1f;
-                mesh.transform.localScale = new Vector3(.19f, .19f, .47f) * (_combatScale * weight);
-                RoleTint(mesh, Tint(NightCombat.ElementColor(bolt.Element)) * 1.6f);
+                var size = bolt.BowDamage > 0 ? new Vector3(.065f, .065f, .76f) : new Vector3(.19f, .19f, .47f);
+                uint color = bolt.BowDamage > 0 ? (bolt.Attack.Perfect ? 0xfff1beffu : 0xe2d2acffu)
+                    : NightCombat.ElementColor(bolt.Element);
+                mesh.transform.localScale = size * (_combatScale * weight);
+                RoleTint(mesh, Tint(color) * 1.6f);
             }
             foreach (var trace in effects.Traces)
             {

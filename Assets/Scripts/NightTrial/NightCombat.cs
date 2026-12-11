@@ -41,6 +41,7 @@ namespace NightTrial
             player.Air = default;
             _grappleLandingJumpFramesLeft = 0;
             player.Moving = false;
+            player.BowDashUntil = -1;
             player.Fire = player.DashCooldown = player.SkillCooldown = player.SkillBuff = player.Immune = player.Flash = 0;
             player.LastEnergy = player.LastPerfect = -1000;
             _run.FirstPerfectUsed = _run.FirstRefundUsed = _run.FirstRestUsed = false;
@@ -105,7 +106,7 @@ namespace NightTrial
             if (player.Action.End)
             {
                 player.Action = default;
-                if (_input.Light && BeginAttack(NightActionKind.Slash))
+                if (LightRequested && BeginAttack(NightActionKind.Slash))
                     return;
             }
             else if (player.ActionKind != NightActionKind.None)
@@ -179,7 +180,7 @@ namespace NightTrial
             }
             else if (_input.Has(NightInputAction.Heavy) && BeginAttack(NightActionKind.Heavy))
                 return;
-            else if (_input.Light && BeginAttack(NightActionKind.Light1))
+            else if (LightRequested && BeginAttack(NightActionKind.Light1))
                 return;
             else if (player.Moving)
             {
@@ -192,6 +193,8 @@ namespace NightTrial
         private void StepPlayerAction(NightPlayer player)
         {
             ref var action = ref player.Action;
+            if (_run.UsesReferenceBow && StepReferenceBow(player, ref action))
+                return;
             if ((action.Kind is NightActionKind.Grapple or NightActionKind.GrappleLatch or NightActionKind.GrapplePull) &&
                 TryCancelGrapple(action))
                 return;
@@ -212,12 +215,18 @@ namespace NightTrial
             StepRoleAction(ref action);
             if (action.Kind == NightActionKind.Dash)
             {
-                action.FollowUp |= _input.Light;
                 double speed = action.Frame <= 10 ? 12.5 - action.Frame * .36 : 4.8;
                 Move(player, NightPoint.Unit(action.Angle) * speed);
                 if (action.Frame <= 12 && action.Frame % 2 == 0)
                     _feedback.Trail(player);
                 action.End = action.Frame >= _settings.DashDuration;
+                if (_run.UsesReferenceBow)
+                {
+                    if (LightRequested)
+                        BeginAttack(NightActionKind.Slash);
+                    return;
+                }
+                action.FollowUp |= _input.Light;
                 if (action.Frame >= _settings.DashSlashStart && action.FollowUp)
                 {
                     int guard = Math.Max(0, _settings.DashGuardEnd - action.Frame);
@@ -269,6 +278,8 @@ namespace NightTrial
             player.Facing = angle;
             player.Action = new NightActionState { Kind = NightActionKind.Dash, Angle = angle, FollowUp = _input.Light };
             player.DashCooldown = _run.Stats.Dash;
+            if (_run.UsesReferenceBow)
+                player.BowDashUntil = _run.Frame + BowDashWindow;
             _input.Consume(NightInputAction.Dash);
             _feedback.Play(NightSound.Dash);
             _feedback.Ring(player.Position, 34, 0x9ad6cdff, 2, 12);
@@ -280,6 +291,9 @@ namespace NightTrial
         {
             var player = Player;
             var weapon = _run.HeldWeapon;
+            if (_run.UsesReferenceBow && kind is (NightActionKind.Light1 or NightActionKind.Light2 or
+                NightActionKind.Light3 or NightActionKind.Slash))
+                return BeginReferenceBow(player, weapon, _run.Frame <= player.BowDashUntil);
             _run.Attributes.AttackCost(weapon.Kind, kind, out int stamina, out int fp);
             if (!Spend(stamina, fp))
                 return false;
@@ -332,7 +346,7 @@ namespace NightTrial
                     ClearWeaponBullets(player.Position, action, FireSweepSpec(action, attack));
             }
             var timing = attack.Timing(_run.RosterEnabled);
-            if (timing.Chain > 0 && recovery >= timing.Chain && _input.Light)
+            if (timing.Chain > 0 && recovery >= timing.Chain && LightRequested)
             {
                 if (BeginAttack(action.Kind switch
                 {

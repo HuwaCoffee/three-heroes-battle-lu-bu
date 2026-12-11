@@ -8,7 +8,7 @@ namespace NightTrial.World3D
     internal sealed class NightHadesReferencePreview : IDisposable
     {
         private const string CacheDirectory = "HadesReferencePreview";
-        private const int CacheVersion = 1;
+        private const int CacheVersion = 2;
 
         [Serializable]
         private sealed class Catalog
@@ -78,7 +78,7 @@ namespace NightTrial.World3D
             try
             {
                 var catalog = JsonUtility.FromJson<Catalog>(File.ReadAllText(catalogPath));
-                if (catalog is not { version: CacheVersion, build: "11706", clips: not null, actions: not null })
+                if (catalog is not { version: 1 or CacheVersion, build: "11706", clips: not null, actions: not null })
                     throw new InvalidDataException("素材预览帧缓存的版本不匹配。");
                 return new NightHadesReferencePreview(path, catalog);
             }
@@ -107,6 +107,8 @@ namespace NightTrial.World3D
             {
                 if (action != _lastAction || actionFrame < _lastActionFrame)
                     Begin(action.ToString(), tick - actionFrame);
+                else if (action is NightActionKind.BowCharge or NightActionKind.BowRelease or NightActionKind.BowCancel)
+                    _startedAt = tick - actionFrame;
             }
             else
                 UpdateLocomotion(player.Moving, tick);

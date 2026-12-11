@@ -418,23 +418,37 @@ namespace NightTrial
             for (int i = 0; i < bolts.Count; i++)
             {
                 var bolt = bolts[i];
+                bool bow = bolt.BowDamage > 0;
+                if (bow && bolt.BowLaunchFrame == _run.Frame)
+                {
+                    bolts[remaining++] = bolt;
+                    continue;
+                }
                 bool heavy = bolt.Attack.Kind == NightActionKind.Heavy;
-                double step = Math.Min(bolt.Distance, heavy ? _settings.StaffBoltHeavySpeed : 18);
+                double speed = bow ? BowStep(bolt) : heavy ? _settings.StaffBoltHeavySpeed : 18;
+                double step = Math.Min(bolt.Distance, speed);
                 var end = bolt.Position + bolt.Direction * step;
-                if (!ArenaSpace.IsBulletInside(end) || !ArenaSpace.IsProjectilePathClear(bolt.Position, end, bolt.Height))
+                bool clear = ArenaSpace.IsBulletInside(end) &&
+                    ArenaSpace.IsProjectilePathClear(bolt.Position, end, bolt.Height);
+                if (!clear && !bow)
                     continue;
                 var enemy = FindBoltTarget(bolt, end, heavy ? _settings.StaffBoltHeavyRadius : 27);
                 if (enemy != null)
                 {
-                    if (bolt.CastBoon is { } boon)
+                    if (bow)
+                        HitWithReferenceArrow(bolt, enemy);
+                    else if (bolt.CastBoon is { } boon)
                         HitWithBoon(boon, enemy, Math.Atan2(bolt.Direction.Y, bolt.Direction.X), damage: bolt.CompanionDamage);
                     else if (bolt.CompanionDamage > 0)
                         HitEnemy(bolt.CompanionDamage, 2, Math.Atan2(bolt.Direction.Y, bolt.Direction.X), 0, 0, null, false, victim: enemy);
                     else
                         ResolveWeaponHit(enemy, bolt.Attack, bolt.Spec);
-                    _feedback.Burst(end, 35, ElementColor(bolt.Element), 6, .53);
+                    if (!bow)
+                        _feedback.Burst(end, 35, ElementColor(bolt.Element), 6, .53);
                     continue;
                 }
+                if (!clear)
+                    continue;
                 bolt.Position = end;
                 bolt.Distance -= step;
                 if (bolt.Distance > 0)
@@ -455,7 +469,8 @@ namespace NightTrial
             {
                 if (enemy.Hp <= 0 || !BoltHits(bolt, end, enemy, radius))
                     continue;
-                double gap = NightPoint.Distance(bolt.Position, enemy.Position);
+                var offset = enemy.Position - bolt.Position;
+                double gap = bolt.BowDamage > 0 ? offset.X * bolt.Direction.X + offset.Y * bolt.Direction.Y : offset.Length;
                 if (gap < distance)
                 {
                     closest = enemy;
@@ -467,6 +482,8 @@ namespace NightTrial
 
         private bool BoltHits(NightMagicBolt bolt, NightPoint end, NightEnemy enemy, int radius)
         {
+            if (bolt.BowDamage > 0)
+                return BowHits(bolt, end, enemy);
             var closest = ClosestPointOnSegment(enemy.Position, bolt.Position, end);
             return NightPoint.Distance(closest, enemy.Position) <= radius &&
                 CanReachProjectileTarget(closest, enemy.Position, bolt.Height);

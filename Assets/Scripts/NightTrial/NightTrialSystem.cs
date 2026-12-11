@@ -24,6 +24,7 @@ namespace NightTrial
         private NightMenu _menu;
         private NightRole _role;
         private Predicate<NightRole> _roleFilter;
+        private bool _referenceBowPreview;
         internal bool RosterEnabled { get; private set; }
         internal bool ExpeditionByDefault => _expeditionByDefault;
 
@@ -55,12 +56,14 @@ namespace NightTrial
         public void Initialize(NightTrialSettings settings, bool enableRoster = false) =>
             Initialize(settings, enableRoster, roleFilter: null);
 
-        internal void Initialize(NightTrialSettings settings, bool enableRoster, Predicate<NightRole> roleFilter)
+        internal void Initialize(NightTrialSettings settings, bool enableRoster, Predicate<NightRole> roleFilter,
+            bool referenceBowPreview = false)
         {
             Settings = settings != null ? settings : throw new ArgumentNullException(nameof(settings));
             _balance = NightCombatBalance.Load();
             RosterEnabled = enableRoster;
             _roleFilter = roleFilter;
+            _referenceBowPreview = referenceBowPreview;
             _role = NightRole.Hunter;
             ReturnToTitle();
         }
@@ -122,7 +125,10 @@ namespace NightTrial
         private void SetRun(uint seed, NightPhase phase, bool trialKit = true)
         {
             var attributes = _balance.roles[(int)(RosterEnabled ? _role : NightRole.Knight)];
-            _model.State = new NightRun(seed, phase, Settings, _role, RosterEnabled, attributes, trialKit);
+            _model.State = new NightRun(seed, phase, Settings, _role, RosterEnabled, attributes, trialKit)
+            {
+                ReferenceBowPreview = _referenceBowPreview
+            };
             _combat = new NightCombat(State, Settings, _input, Feedback, _arenaSpace);
             Feedback.ClearRun();
         }
@@ -272,6 +278,13 @@ namespace NightTrial
             if (pressed)
                 PushAction(NightInputAction.Light);
             _input.PointerLight = pressed && InPlay && _menu == null && !HelpOpen;
+        }
+
+        internal void SetReferenceBowInput(bool held, bool released)
+        {
+            if (!State.UsesReferenceBow || !InPlay || _menu != null || HelpOpen)
+                return;
+            _input.SetBowInput(held, released);
         }
 
         internal void ClearInput()

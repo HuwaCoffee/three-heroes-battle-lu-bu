@@ -176,6 +176,9 @@ namespace NightTrial.World3D
             {
                 NightActionKind.Parry or NightActionKind.RogueBarrage or NightActionKind.RogueShadow =>
                     library.Sample(AttackClip(role, kind), facing, progress),
+                NightActionKind.BowCharge => library.Sample("rogue-light", facing, progress * .45f),
+                NightActionKind.BowRelease => library.Sample("rogue-light", facing, .45f + progress * .55f),
+                NightActionKind.BowCancel => library.Sample("rogue-light", facing, (1f - progress) * .12f),
                 NightActionKind.Dash or NightActionKind.HunterRush => library.Sample("hero-dash", facing, progress),
                 NightActionKind.Hurt => library.Sample("hero-hurt", facing, progress),
                 _ => SampleLocomotion(library, role, player.Moving, facing, elapsed)
