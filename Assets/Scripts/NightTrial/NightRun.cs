@@ -38,9 +38,13 @@ namespace NightTrial
         internal bool ShelterStoneBought;
         public int SettlementMarks { get; internal set; }
         internal bool HallCampaign;
-        internal bool ReferenceBowPreview;
-        internal bool UsesReferenceBow => ReferenceBowPreview && Role == NightRole.Rogue &&
+        internal bool ReferenceWeaponsPreview;
+        internal bool UsesReferenceBow => ReferenceWeaponsPreview && Role == NightRole.Rogue &&
             HeldWeapon.Kind == NightWeaponKind.Dagger;
+        internal bool UsesReferenceMelee => ReferenceWeaponsPreview &&
+            ((Role == NightRole.Knight && HeldWeapon.Kind == NightWeaponKind.Greatsword) ||
+             (Role == NightRole.Hunter && HeldWeapon.Kind == NightWeaponKind.Blade));
+        internal bool UsesReferenceWeapons => UsesReferenceBow || UsesReferenceMelee;
         internal bool SettlementRecorded;
         internal bool NightRevivalUsed;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -289,6 +293,7 @@ namespace NightTrial
         internal bool ParriedMelee;
         internal bool StaffReverse;
         internal bool BowDash;
+        internal bool ReferenceMelee;
         internal double GrappleShotProgress => System.Math.Clamp((double)(Frame - Windup) / System.Math.Max(1, Duration - Windup), 0, 1);
         internal double GrappleTravelProgress => GrappleProgressAt(Frame);
         internal NightPoint GrappleJumpVelocity

@@ -13,8 +13,6 @@ namespace NightTrial
         private const int BowArrowSpeed = 3000;
         private const double BowArrowHalfWidth = 24;
 
-        private bool LightRequested => _run.UsesReferenceBow ? _input.Has(NightInputAction.Light) : _input.Light;
-
         private bool BeginReferenceBow(NightPlayer player, NightWeapon weapon, bool dashShot)
         {
             // Clear the shot window as soon as it is used. A cancelled shot needs a new press.
@@ -67,7 +65,7 @@ namespace NightTrial
             if (_input.Has(NightInputAction.Dash) && TryBeginDash(_input.Move))
                 return;
 
-            if (_input.BowHeld)
+            if (_input.ReferenceLightHeld)
             {
                 action.Angle = player.Facing = Aim();
                 Move(player, _input.Move * (WalkSpeed * (action.BowDash ? .5 : .1)));
@@ -76,7 +74,7 @@ namespace NightTrial
                 return;
             }
 
-            if (_input.BowReleased && action.Frame >= BowMinimumCharge)
+            if (_input.ReferenceLightReleased && action.Frame >= BowMinimumCharge)
             {
                 action.Angle = player.Facing = Aim();
                 FireReferenceArrow(player, ref action);

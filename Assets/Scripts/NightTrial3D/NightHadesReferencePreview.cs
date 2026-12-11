@@ -107,7 +107,8 @@ namespace NightTrial.World3D
             {
                 if (action != _lastAction || actionFrame < _lastActionFrame)
                     Begin(action.ToString(), tick - actionFrame);
-                else if (action is NightActionKind.BowCharge or NightActionKind.BowRelease or NightActionKind.BowCancel)
+                else if (player.Action.ReferenceMelee ||
+                    action is NightActionKind.BowCharge or NightActionKind.BowRelease or NightActionKind.BowCancel)
                     _startedAt = tick - actionFrame;
             }
             else

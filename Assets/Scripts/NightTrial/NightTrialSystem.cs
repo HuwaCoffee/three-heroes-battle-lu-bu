@@ -24,7 +24,7 @@ namespace NightTrial
         private NightMenu _menu;
         private NightRole _role;
         private Predicate<NightRole> _roleFilter;
-        private bool _referenceBowPreview;
+        private bool _referenceWeaponsPreview;
         internal bool RosterEnabled { get; private set; }
         internal bool ExpeditionByDefault => _expeditionByDefault;
 
@@ -57,13 +57,13 @@ namespace NightTrial
             Initialize(settings, enableRoster, roleFilter: null);
 
         internal void Initialize(NightTrialSettings settings, bool enableRoster, Predicate<NightRole> roleFilter,
-            bool referenceBowPreview = false)
+            bool referenceWeaponsPreview = false)
         {
             Settings = settings != null ? settings : throw new ArgumentNullException(nameof(settings));
             _balance = NightCombatBalance.Load();
             RosterEnabled = enableRoster;
             _roleFilter = roleFilter;
-            _referenceBowPreview = referenceBowPreview;
+            _referenceWeaponsPreview = referenceWeaponsPreview;
             _role = NightRole.Hunter;
             ReturnToTitle();
         }
@@ -127,7 +127,7 @@ namespace NightTrial
             var attributes = _balance.roles[(int)(RosterEnabled ? _role : NightRole.Knight)];
             _model.State = new NightRun(seed, phase, Settings, _role, RosterEnabled, attributes, trialKit)
             {
-                ReferenceBowPreview = _referenceBowPreview
+                ReferenceWeaponsPreview = _referenceWeaponsPreview
             };
             _combat = new NightCombat(State, Settings, _input, Feedback, _arenaSpace);
             Feedback.ClearRun();
@@ -280,11 +280,11 @@ namespace NightTrial
             _input.PointerLight = pressed && InPlay && _menu == null && !HelpOpen;
         }
 
-        internal void SetReferenceBowInput(bool held, bool released)
+        internal void SetReferenceLightInput(bool held, bool released)
         {
-            if (!State.UsesReferenceBow || !InPlay || _menu != null || HelpOpen)
+            if (!State.UsesReferenceWeapons || !InPlay || _menu != null || HelpOpen)
                 return;
-            _input.SetBowInput(held, released);
+            _input.SetReferenceLightInput(held, released);
         }
 
         internal void ClearInput()

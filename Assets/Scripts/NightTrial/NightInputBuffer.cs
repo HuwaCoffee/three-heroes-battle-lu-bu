@@ -19,13 +19,13 @@ namespace NightTrial
         internal bool WorldPointerHoveringEnemy;
         internal bool PointerLight;
         internal bool ArtHeld;
-        internal bool BowHeld { get; private set; }
-        internal bool BowReleased { get; private set; }
+        internal bool ReferenceLightHeld { get; private set; }
+        internal bool ReferenceLightReleased { get; private set; }
 
-        internal void SetBowInput(bool held, bool released)
+        internal void SetReferenceLightInput(bool held, bool released)
         {
-            BowReleased |= BowHeld && released && !held;
-            BowHeld = held;
+            ReferenceLightReleased |= ReferenceLightHeld && released && !held;
+            ReferenceLightHeld = held;
         }
 
         internal NightPoint Move
@@ -47,12 +47,12 @@ namespace NightTrial
         {
             Array.Clear(_actions, 0, _actions.Length);
             KeyboardMove = StickMove = StickAim = default;
-            PointerLight = ArtHeld = BowHeld = BowReleased = false;
+            PointerLight = ArtHeld = ReferenceLightHeld = ReferenceLightReleased = false;
         }
 
         internal void Step()
         {
-            BowReleased = false;
+            ReferenceLightReleased = false;
             for (int i = 0; i < _actions.Length; i++)
                 if (_actions[i] > 0)
                     _actions[i]--;

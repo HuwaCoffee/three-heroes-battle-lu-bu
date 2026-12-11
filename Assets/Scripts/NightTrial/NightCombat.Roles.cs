@@ -276,6 +276,7 @@ namespace NightTrial
 
         internal void StepRoleEffects()
         {
+            StepReferenceMeleeHits();
             int now = _run.Frame;
             if (_run.Phase == NightPhase.Fight && _run.Role == NightRole.SmokeMage && now >= Effects.NextManaPulse)
             {

@@ -87,7 +87,7 @@ public sealed class NightRosterTests
         Assert.That(Run.RoleEffects.Bolts, Is.Empty);
         Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp));
 
-        _trial.SetReferenceBowInput(held: false, released: true);
+        _trial.SetReferenceLightInput(held: false, released: true);
         Advance(1);
         Assert.That(Run.Player.ActionKind, Is.EqualTo(fires ? NightActionKind.BowRelease : NightActionKind.BowCancel));
         Assert.That(Run.RoleEffects.Bolts.Count, Is.EqualTo(fires ? 1 : 0));
@@ -117,7 +117,7 @@ public sealed class NightRosterTests
         Assert.That(Run.Player.Action.Duration, Is.EqualTo(charge));
         Assert.That(Run.Player.Action.BowDash, Is.EqualTo(charge == 24));
         Advance(charge - 1);
-        _trial.SetReferenceBowInput(held: false, released: true);
+        _trial.SetReferenceLightInput(held: false, released: true);
         Advance(1);
         Assert.That(Run.Player.Action.Perfect, Is.True);
         Assert.That(Run.RoleEffects.Bolts[0].Attack.Kind,
@@ -133,7 +133,7 @@ public sealed class NightRosterTests
         _trial.PushAction(NightInputAction.Dash);
         Advance(1);
         Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.Dash));
-        _trial.SetReferenceBowInput(held: false, released: true);
+        _trial.SetReferenceLightInput(held: false, released: true);
         Advance(18);
         Assert.That(Run.RoleEffects.Bolts, Is.Empty);
         Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp));
@@ -148,7 +148,7 @@ public sealed class NightRosterTests
         Run.Enemy.Position = new NightPoint(10000, 0);
         StartBowCharge();
         Advance(releaseFrame - 1);
-        _trial.SetReferenceBowInput(held: false, released: true);
+        _trial.SetReferenceLightInput(held: false, released: true);
         Advance(1);
         Assert.That(Run.Player.Action.Perfect, Is.EqualTo(releaseFrame == 36));
         Advance(cancelFrame - 2);
@@ -169,9 +169,216 @@ public sealed class NightRosterTests
         Assert.That(Run.RoleEffects.Bolts, Is.Empty);
     }
 
+    [TestCase(11, 14, NightActionKind.Light3)]
+    [TestCase(25, 21, NightActionKind.Light3)]
+    [TestCase(11, 22, NightActionKind.Light1)]
+    [TestCase(26, 0, NightActionKind.Light1)]
+    public void ReferenceSwordUsesTheSourceComboWindows(int afterFirst, int afterSecond, NightActionKind result)
+    {
+        StartReferenceMelee(NightRole.Knight);
+        PressLight();
+        Assert.That(Run.Player.Action.Windup, Is.EqualTo(4));
+        Advance(4 + afterFirst - 1);
+        PressLight();
+        if (afterSecond > 0)
+        {
+            Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.Light2));
+            Assert.That(Run.Player.Action.Windup, Is.EqualTo(10));
+            Advance(10 + afterSecond - 1);
+            PressLight();
+        }
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(result));
+        Assert.That(Run.Player.Action.Windup, Is.EqualTo(result == NightActionKind.Light3 ? 18 : 4));
+        Assert.That(Run.Player.ActionFrame, Is.Zero);
+    }
+
+    [TestCase(NightRole.Knight, NightActionKind.Light1, 4, 0, 130, -92, 10)]
+    [TestCase(NightRole.Knight, NightActionKind.Light2, 10, 2, 200, 0, 10)]
+    [TestCase(NightRole.Knight, NightActionKind.Light3, 18, 2, 200, 0, 10)]
+    [TestCase(NightRole.Knight, NightActionKind.Slash, 0, 2, 200, 0, 10)]
+    [TestCase(NightRole.Hunter, NightActionKind.Light1, 0, 1, 200, 0, 20)]
+    [TestCase(NightRole.Hunter, NightActionKind.Slash, 0, 1, 200, 0, 20)]
+    public void ReferenceMeleeSeparatesWindupFireAndContact(NightRole role, NightActionKind strike, int windup,
+        int delay, int x, int y, int damage)
+    {
+        StartReferenceMelee(role);
+        StartMeleeStrike(strike);
+        Run.Enemy.Position = new NightPoint(x, y);
+        int contact = windup + delay;
+        for (int frame = 0; frame < contact; frame++)
+        {
+            Assert.That(Run.Player.Action.Fire, Is.EqualTo(frame >= windup), $"fire at tick {frame}");
+            Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp), $"damage at tick {frame}");
+            Advance(1);
+        }
+        Assert.That(Run.Player.Action.Fire, Is.True);
+        Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp - damage));
+        Advance(32);
+        Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp - damage), "A strike only hits a target once.");
+    }
+
+    [TestCase(NightRole.Knight, NightActionKind.Light1, 3)]
+    [TestCase(NightRole.Knight, NightActionKind.Light2, 3)]
+    [TestCase(NightRole.Knight, NightActionKind.Light3, 16)]
+    [TestCase(NightRole.Knight, NightActionKind.Slash, 9)]
+    [TestCase(NightRole.Hunter, NightActionKind.Light1, 10)]
+    [TestCase(NightRole.Hunter, NightActionKind.Slash, 10)]
+    public void ReferenceMeleeDashCancelWaitsForTheHardLock(NightRole role, NightActionKind strike, int cancel)
+    {
+        StartReferenceMelee(role);
+        StartMeleeStrike(strike);
+        Run.Player.DashCooldown = 0;
+        Advance(Run.Player.Action.Windup + cancel - 2);
+        _trial.PushAction(NightInputAction.Dash);
+        Advance(1);
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(strike));
+        Advance(1);
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.Dash));
+    }
+
+    [TestCase(NightRole.Knight, 1, NightActionKind.Slash)]
+    [TestCase(NightRole.Knight, 24, NightActionKind.Slash)]
+    [TestCase(NightRole.Knight, 25, NightActionKind.Light1)]
+    [TestCase(NightRole.Hunter, 1, NightActionKind.Slash)]
+    [TestCase(NightRole.Hunter, 24, NightActionKind.Slash)]
+    [TestCase(NightRole.Hunter, 25, NightActionKind.Light1)]
+    public void ReferenceMeleeDashAttackRequiresAPressInsideTheSourceWindow(NightRole role, int delay, NightActionKind expected)
+    {
+        StartReferenceMelee(role);
+        _trial.PushAction(NightInputAction.Dash);
+        Advance(delay);
+        PressLight();
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void ReferenceSwordFinisherUnlocksAttackBeforeMovement()
+    {
+        StartReferenceMelee(NightRole.Knight);
+        StartMeleeStrike(NightActionKind.Light3);
+        Advance(18 + 15);
+        _trial.SetSticks(new NightPoint(1, 0), new NightPoint(1, 0));
+        var positionAfterLunge = Run.Player.Position;
+        PressLight();
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.Light1));
+        Advance(19);
+        Assert.That(Run.Player.Position.X, Is.EqualTo(positionAfterLunge.X));
+        Assert.That(Run.Player.Moving, Is.False);
+        Advance(1);
+        Assert.That(Run.Player.Position.X, Is.GreaterThan(positionAfterLunge.X));
+    }
+
+    [Test]
+    public void ReferenceSwordDashDuringChargePreventsTheAbortedHit()
+    {
+        StartReferenceMelee(NightRole.Knight);
+        Run.Enemy.Position = new NightPoint(130, 0);
+        PressLight();
+        Advance(2);
+        _trial.PushAction(NightInputAction.Dash);
+        Advance(1);
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.Dash));
+        Advance(30);
+        Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp));
+        PressLight();
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.Light1));
+    }
+
+    [Test]
+    public void ReferenceSwordThrustStaysActiveAfterTheRecoveryIsCancelled()
+    {
+        StartReferenceMelee(NightRole.Knight);
+        StartMeleeStrike(NightActionKind.Slash);
+        Run.Player.DashCooldown = 0;
+        Advance(8);
+        _trial.PushAction(NightInputAction.Dash);
+        Advance(1);
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.Dash));
+        Run.Enemy.Position = Run.Player.Position + new NightPoint(125, 0);
+        Advance(1);
+        Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp - 10));
+    }
+
+    [Test]
+    public void ReferenceShieldUsesOneTapAttackAndReloadsFromRelease()
+    {
+        StartReferenceMelee(NightRole.Hunter);
+        _trial.SetReferenceLightInput(held: true, released: false);
+        PressLight();
+        Advance(26);
+        _trial.PushAction(NightInputAction.Light);
+        Advance(1);
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.None));
+        _trial.SetReferenceLightInput(held: false, released: true);
+        Advance(23);
+        PressLight();
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.None));
+        PressLight();
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.Light1));
+        Assert.That(Run.Player.Action.Fire, Is.True);
+    }
+
+    [TestCase(false, 80, true)]
+    [TestCase(false, 111, false)]
+    [TestCase(true, 80, false)]
+    public void ReferenceShieldEllipseRespectsWidthAndWalls(bool blocked, int offset, bool hits)
+    {
+        StartReferenceMelee(NightRole.Hunter, blocked);
+        Run.Enemy.Position = new NightPoint(235, offset);
+        PressLight();
+        Advance(1);
+        Assert.That(Run.Enemy.Hp, Is.EqualTo(NightEnemy.MaxHp - (hits ? 20 : 0)));
+    }
+
+    [TestCase(NightRole.Knight)]
+    [TestCase(NightRole.Hunter)]
+    public void SwordAndShieldOutsideTheResourcePreviewKeepTheProjectAttacks(NightRole role)
+    {
+        Start(role, 200);
+        PressLight();
+        Assert.That(Run.Player.Action.ReferenceMelee, Is.False);
+        Assert.That(Run.Player.Action.Windup, Is.GreaterThan(0));
+        Assert.That(Run.Player.Action.Fire, Is.False);
+    }
+
+    private void StartReferenceMelee(NightRole role, bool blocked = false)
+    {
+        _trial.Initialize(_settings, enableRoster: true, roleFilter: null, referenceWeaponsPreview: true);
+        Start(role, 10000, stationaryEnemy: true, blocked: blocked);
+        Run.Enemy.HitStop = 300;
+    }
+
+    private void PressLight()
+    {
+        _trial.PushAction(NightInputAction.Light);
+        Advance(1);
+    }
+
+    private void StartMeleeStrike(NightActionKind strike)
+    {
+        if (strike == NightActionKind.Slash)
+        {
+            _trial.PushAction(NightInputAction.Dash);
+            Advance(1);
+        }
+        if (strike is NightActionKind.Light2 or NightActionKind.Light3)
+        {
+            PressLight();
+            Advance(4 + 10);
+        }
+        if (strike == NightActionKind.Light3)
+        {
+            PressLight();
+            Advance(10 + 13);
+        }
+        PressLight();
+        Assert.That(Run.Player.ActionKind, Is.EqualTo(strike));
+        Assert.That(Run.Player.ActionFrame, Is.Zero);
+    }
+
     private void StartReferenceBow()
     {
-        _trial.Initialize(_settings, enableRoster: true, roleFilter: null, referenceBowPreview: true);
+        _trial.Initialize(_settings, enableRoster: true, roleFilter: null, referenceWeaponsPreview: true);
         Start(NightRole.Rogue);
         Run.Player.Position = new NightPoint(-110, 0);
         Run.Enemy.Position = new NightPoint(70, 0);
@@ -180,7 +387,7 @@ public sealed class NightRosterTests
 
     private void StartBowCharge()
     {
-        _trial.SetReferenceBowInput(held: true, released: false);
+        _trial.SetReferenceLightInput(held: true, released: false);
         _trial.PushAction(NightInputAction.Light);
         Advance(1);
         Assert.That(Run.Player.ActionKind, Is.EqualTo(NightActionKind.BowCharge));

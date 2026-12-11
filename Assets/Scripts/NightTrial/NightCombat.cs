@@ -18,6 +18,7 @@ namespace NightTrial
 
         private NightPlayer Player => _run.Player;
         private NightEnemy Enemy => _run.Enemy;
+        private bool LightRequested => _run.UsesReferenceWeapons ? _input.Has(NightInputAction.Light) : _input.Light;
         internal INightArenaSpace ArenaSpace { private get; set; }
 
         internal NightCombat(NightRun run, NightTrialSettings settings, NightInputBuffer input, NightFeedback feedback,
@@ -42,6 +43,7 @@ namespace NightTrial
             _grappleLandingJumpFramesLeft = 0;
             player.Moving = false;
             player.BowDashUntil = -1;
+            ResetReferenceMelee();
             player.Fire = player.DashCooldown = player.SkillCooldown = player.SkillBuff = player.Immune = player.Flash = 0;
             player.LastEnergy = player.LastPerfect = -1000;
             _run.FirstPerfectUsed = _run.FirstRefundUsed = _run.FirstRestUsed = false;
@@ -103,6 +105,10 @@ namespace NightTrial
             _grappleLandingJumpFramesLeft = TickDown(_grappleLandingJumpFramesLeft);
             RecoverResources(player);
             StepAirMotion(player);
+            if (_run.ReferenceWeaponsPreview)
+                StepReferenceMeleeClock();
+            if (player.Action.ReferenceMelee && StepReferenceMelee(player, ref player.Action))
+                return;
             if (player.Action.End)
             {
                 player.Action = default;
@@ -119,7 +125,8 @@ namespace NightTrial
                 return;
 
             var movement = _input.Move;
-            player.Moving = movement.Length > MoveThreshold;
+            player.Moving = movement.Length > MoveThreshold &&
+                (!_run.UsesReferenceMelee || _meleeTick >= _swordMoveLockedUntil);
             if (_input.Has(NightInputAction.Jump) && !player.Air.Height.HasValue)
             {
                 BeginJump(player, landingJumpVelocity);
@@ -220,7 +227,7 @@ namespace NightTrial
                 if (action.Frame <= 12 && action.Frame % 2 == 0)
                     _feedback.Trail(player);
                 action.End = action.Frame >= _settings.DashDuration;
-                if (_run.UsesReferenceBow)
+                if (_run.UsesReferenceWeapons)
                 {
                     if (LightRequested)
                         BeginAttack(NightActionKind.Slash);
@@ -280,6 +287,8 @@ namespace NightTrial
             player.DashCooldown = _run.Stats.Dash;
             if (_run.UsesReferenceBow)
                 player.BowDashUntil = _run.Frame + BowDashWindow;
+            if (_run.UsesReferenceMelee)
+                OpenReferenceMeleeDashWindow();
             _input.Consume(NightInputAction.Dash);
             _feedback.Play(NightSound.Dash);
             _feedback.Ring(player.Position, 34, 0x9ad6cdff, 2, 12);
@@ -291,9 +300,13 @@ namespace NightTrial
         {
             var player = Player;
             var weapon = _run.HeldWeapon;
-            if (_run.UsesReferenceBow && kind is (NightActionKind.Light1 or NightActionKind.Light2 or
-                NightActionKind.Light3 or NightActionKind.Slash))
-                return BeginReferenceBow(player, weapon, _run.Frame <= player.BowDashUntil);
+            if (kind is NightActionKind.Light1 or NightActionKind.Light2 or NightActionKind.Light3 or NightActionKind.Slash)
+            {
+                if (_run.UsesReferenceBow)
+                    return BeginReferenceBow(player, weapon, _run.Frame <= player.BowDashUntil);
+                if (_run.UsesReferenceMelee)
+                    return BeginReferenceMelee(player, weapon);
+            }
             _run.Attributes.AttackCost(weapon.Kind, kind, out int stamina, out int fp);
             if (!Spend(stamina, fp))
                 return false;
