@@ -42,7 +42,8 @@ public class NightResourceSceneSmoke
             Assert.That(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name, Is.EqualTo("NightTrial3DArtPreview"));
             var player = Object.FindFirstObjectByType<NightPlayerController>();
             var playerSprite = player.GetComponentInChildren<SpriteRenderer>();
-            Assert.That(playerSprite.sprite.name, Is.EqualTo("rogue-idle"));
+            Assert.That(playerSprite.sprite.name, Is.EqualTo("rogue-idle").Or.EqualTo("ZagreusIdle"));
+            bool referenceActive = playerSprite.sprite.name == "ZagreusIdle";
 
             var trial = GameArchitecture.Interface.GetSystem<NightTrialSystem>();
             var expedition = trial.State.Expedition;
@@ -57,6 +58,7 @@ public class NightResourceSceneSmoke
             var world = Object.FindFirstObjectByType<NightTrial3DController>();
             var drawWorld = typeof(NightTrial3DController).GetMethod("DrawWorld", flags);
             var attackFrames = new HashSet<Rect>();
+            bool sawReferenceBow = false;
             trial.PushAction(NightInputAction.Light);
             for (int tick = 0; tick < 10; tick++)
             {
@@ -64,8 +66,12 @@ public class NightResourceSceneSmoke
                 drawWorld.Invoke(world, null);
                 if (playerSprite.sprite.name == "rogue-light")
                     attackFrames.Add(playerSprite.sprite.rect);
+                sawReferenceBow |= playerSprite.sprite.name == "ZagreusBowStart";
             }
-            Assert.That(attackFrames.Count, Is.GreaterThan(4), "Bow attacks should show draw and release frames before recovery.");
+            if (referenceActive)
+                Assert.That(sawReferenceBow, Is.True);
+            else
+                Assert.That(attackFrames.Count, Is.GreaterThan(4), "The fallback bow must show draw and release frames.");
             yield return new ExitPlayMode();
         }
         finally
@@ -76,6 +82,78 @@ public class NightResourceSceneSmoke
                 PlayerPrefs.DeleteKey(saveKey);
             PlayerPrefs.Save();
         }
+    }
+
+    [Test]
+    public void OriginalFramesHoldForTheirAuthoredTicks()
+    {
+        int[] ends = { 2, 5, 6 };
+        int[] frames = { 1, 6, 9 };
+        Assert.That(NightHadesReferencePreview.FindFrame(ends, frames, false, 0), Is.EqualTo(1));
+        Assert.That(NightHadesReferencePreview.FindFrame(ends, frames, false, 1), Is.EqualTo(1));
+        Assert.That(NightHadesReferencePreview.FindFrame(ends, frames, false, 2), Is.EqualTo(6));
+        Assert.That(NightHadesReferencePreview.FindFrame(ends, frames, false, 20), Is.EqualTo(9));
+        Assert.That(NightHadesReferencePreview.FindFrame(ends, frames, true, 6), Is.EqualTo(1));
+    }
+
+    [UnityTest]
+    public IEnumerator PreviewAttacksUseTheOriginalShieldBowAndSwordFrames()
+    {
+        string cache = System.Environment.GetEnvironmentVariable("HADES_REFERENCE_CACHE");
+        if (string.IsNullOrEmpty(cache))
+            Assert.Ignore("Set HADES_REFERENCE_CACHE to run the integration check with real decoded source frames.");
+
+        EditorSceneManager.OpenScene("Assets/Scenes/NightTrial3DArtPreview.unity");
+        yield return new EnterPlayMode();
+        yield return null;
+        var trial = GameArchitecture.Interface.GetSystem<NightTrialSystem>();
+        trial.BeginHallExpedition(new NightHallLaunch(new NightHallProfile { role = (int)NightRole.Knight }));
+        var world = Object.FindFirstObjectByType<NightTrial3DController>();
+        var player = Object.FindFirstObjectByType<NightPlayerController>();
+        var sprite = player.GetComponentInChildren<SpriteRenderer>();
+        const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        var drawWorld = typeof(NightTrial3DController).GetMethod("DrawWorld", flags);
+        var dispatch = typeof(NightTrial3DController).GetMethod("DispatchAttack", flags);
+        drawWorld.Invoke(world, null);
+        Assert.That(sprite.sprite.name, Is.EqualTo("ZagreusIdle"));
+
+        dispatch.Invoke(world, new object[] { NightInputAction.Light });
+        trial.Step();
+        drawWorld.Invoke(world, null);
+        Assert.That(trial.State.Player.ActionFrame, Is.Zero);
+        Assert.That(sprite.sprite.name, Is.EqualTo("ZagreusSwordCharge1"));
+
+        for (int step = 1; step <= 4; step++)
+        {
+            trial.Step();
+            drawWorld.Invoke(world, null);
+            Assert.That(sprite.sprite.name, Is.EqualTo(step < 4 ? "ZagreusSwordCharge1" : "ZagreusSwordAttack1"));
+        }
+
+        foreach (var (role, idle, attack) in new[]
+                 {
+                     (NightRole.Hunter, "ZagreusShieldIdle", "ZagreusShieldPunch"),
+                     (NightRole.Rogue, "ZagreusIdle", "ZagreusBowStart")
+                 })
+        {
+            trial.State.Phase = NightPhase.Title;
+            trial.BeginHallExpedition(new NightHallLaunch(new NightHallProfile { role = (int)role }));
+            drawWorld.Invoke(world, null);
+            Assert.That(sprite.sprite.name, Is.EqualTo(idle));
+            dispatch.Invoke(world, new object[] { NightInputAction.Light });
+            trial.Step();
+            drawWorld.Invoke(world, null);
+            Assert.That(sprite.sprite.name, Is.EqualTo(attack));
+        }
+
+        trial.State.Phase = NightPhase.Title;
+        trial.BeginHallExpedition(new NightHallLaunch(new NightHallProfile { role = (int)NightRole.Knight }));
+        drawWorld.Invoke(world, null);
+        dispatch.Invoke(world, new object[] { NightInputAction.Dash });
+        trial.Step();
+        drawWorld.Invoke(world, null);
+        Assert.That(sprite.sprite.name, Is.EqualTo("ZagreusDash"));
+        yield return new ExitPlayMode();
     }
 
     [UnityTest]

@@ -16,6 +16,18 @@
 
 每天探索和收圈共 14 分钟。第一夜结束后可继续探索并补齐构筑，第二夜的两个首领都倒下才进入归灯所。旧街口原型及其验证入口保留。当前可试玩流程为单人，奖励模型支持每名队员到场后独立领一次。
 
+## 素材预览出征的原版帧
+
+Windows 下先拉取仓库的 Git LFS 文件。从仓库根目录运行一次准备工具，传入已安装的 RAD Video Tools：
+
+```powershell
+python Tools/prepare_hades_preview.py --rad "C:\Program Files (x86)\RADVideo\radvideo64.exe"
+```
+
+工具读取仓库里的《哈迪斯》build 11706 原始 Bink 和 XML，生成 `Library/HadesReferencePreview` 本机缓存。可以给 Unity 进程设置 `HADES_REFERENCE_CACHE`，指向同格式缓存目录。生成后进入巡灯堂的「出征案 → 素材预览出征」即可按键触发。
+
+素材预览把猎人的普攻、特攻和冲刺斩映射到盾，盗贼映射到弓，骑士映射到剑。片段按原数据的帧索引、每帧停留、蓄力长度和后续片段播放。攻击触发、伤害和连击判定由渡夜自己的逻辑驱动，专属技艺沿用项目既有表现。没有生成缓存时，预览使用工程内原有贴图。
+
 ## 场景截图
 
 ### 玩家与 Boss 战斗的中心场景（`NightTrial3D.unity`）

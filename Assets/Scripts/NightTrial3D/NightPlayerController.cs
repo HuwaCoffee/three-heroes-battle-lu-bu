@@ -14,6 +14,8 @@ namespace NightTrial.World3D
 
         private readonly NightPilgrimMotion _motion = new();
         private NightPilgrimModel _model;
+        private NightHadesReferencePreview _referencePreview;
+        private bool _checkedReferencePreview;
         private MaterialPropertyBlock _spriteProperties;
 
         public IArchitecture GetArchitecture() => GameArchitecture.Interface;
@@ -85,7 +87,15 @@ namespace NightTrial.World3D
             if (actorArt && player.Hp > 0 && (title || weapon.Kind == NightRoster.StartingWeapon(run.Role)))
             {
                 float elapsed = title ? clock : run.Frame / (float)NightGeometry.StepsPerSecond;
-                sprite = NightHeroSprites.Sample(actorArt, run, settings, angle, elapsed);
+                if (!_checkedReferencePreview && gameObject.scene.name == "NightTrial3DArtPreview")
+                {
+                    _checkedReferencePreview = true;
+                    _referencePreview = NightHadesReferencePreview.Open();
+                }
+                int referenceTick = title ? Mathf.FloorToInt(clock * NightGeometry.StepsPerSecond) : run.Frame;
+                sprite = _referencePreview?.Sample(run, angle, referenceTick);
+                if (!sprite)
+                    sprite = NightHeroSprites.Sample(actorArt, run, settings, angle, elapsed);
             }
             bool showModel = !vanished && !sprite;
             _model.SetVisible(showModel);
@@ -106,6 +116,7 @@ namespace NightTrial.World3D
 
         private void OnDestroy()
         {
+            _referencePreview?.Dispose();
             _model?.Dispose();
         }
     }
