@@ -1,0 +1,186 @@
+using UnityEngine;
+using V=UnityEngine.Vector2;
+using static UnityEngine.Mathf;
+using System.Collections.Generic;
+
+public partial class Dusk
+{
+    void MoveHero(float dt,V mv,V aim,bool skill){
+        if(dashBuf>0&&dashCd<=0&&dash<=0){
+            dashBuf=0;attack=-1;dashDir=Unit(mv,aim);face=dashDir;
+            dash=.156f;dashCd=DashDelay;dashLink=.405f;inv=Max(inv,.245f);serial++;
+            Sound(2);if(Has(6)){Area(hero,147,42);Ring(hero,Mint,147,.32f);}
+        }
+        if(skill&&skillCd<=0){
+            skillBuf=0;skillCd=6;inv=Max(inv,.22f);shake=6;Sound(3);
+            Ring(hero,Gold,SkillRadius,.36f);Burst(hero,Gold,34,530);
+            Area(hero,SkillRadius,Has(13)?79:51);
+            if(Has(12)&&mobs.Exists(e=>(e.p-hero).magnitude<SkillRadius+e.r))Chain(hero);
+            if(Has(16))for(int i=0;i<12;i++)Fire(hero,Dir(i*PI/6),true,21);
+            if(Has(17)){dashCd=0;Heal(10);}
+        }
+        walking=false;
+        if(dash>0){
+            Effect(hero,V.zero,Mint,.17f,20,3);
+            hero+=dashDir*Min(dt,dash)*1250;dash-=dt;
+            if(Has(7))foreach(var e in mobs)if(e.hp>0&&e.mark!=serial&&(hero-e.p).magnitude<e.r+36){
+                Damage(e,30,dashDir);e.mark=serial;
+            }
+        }else{
+            if(attack<0&&atkBuf>0){
+                attack=dashLink>0?3:comboWindow>0?combo:0;
+                face=aim;attackTime=atkBuf=dashLink=0;serial++;
+                Sound(attack>=2?1:0);
+            }
+            if(attack>=0){
+                int a=attack;
+                float prev=attackTime;attackTime+=dt*Speed(a);
+                float u=Clamp01((attackTime-starts[a])/sweeps[a]);
+                float b=Clamp01((prev-starts[a])/sweeps[a]);
+                if(attackTime<starts[a]+sweeps[a]){
+                    if(!mobs.Exists(e=>e.hp>0&&(hero-e.p).magnitude<e.r+58&&V.Dot(e.p-hero,face)>0))
+                        hero+=face*dt*(a==3?390:121);
+                }
+                if(u>b){
+                    if(b==0){
+                        if(a>=2&&Has(0))Fire(hero,face,true,39);
+                        if(a==3&&Has(9))for(int i=-2;i<=2;i++)Fire(hero,Dir(Angle(face)+i*.32f),true,22);
+                    }
+                    float center=ArcAt(a,(u+b)*.5f);
+                    foreach(var e in mobs){
+                        if(e.hp<=0||e.mark==serial)continue;
+                        V d=e.p-hero;
+                        if(d.magnitude>Range(a)+e.r)continue;
+                        float delta=Abs(DeltaAngle(center*Rad2Deg,Angle(d)*Rad2Deg))*Deg2Rad;
+                        if(delta>spans[a]*(u-b)+Atan2(e.r+13,d.magnitude)&&d.magnitude>e.r+14)continue;
+                        e.mark=serial;
+                        Damage(e,powers[a]*(a==2&&Has(4)?1.85f:1),face,a>=2?380:182);
+                        if(testing)checkHits[a]++;
+                        bladeHits++;hitStop=Max(hitStop,a>=2?.057f:.031f);shake=Max(shake,a>=2?7:3);
+                        Burst(e.p,Color.white,a>=2?15:8,330);
+                        Effect(e.p,V.zero,Gold,.112f,a>=2?55:35,4);Sound(4);
+                        if(a==2&&Has(1)){Area(e.p,130,29);Ring(e.p,Mint,130,.25f);}
+                        if(Has(3)&&bladeHits%4==0)Chain(e.p);
+                        if(Has(10)&&a==3)Heal(4);
+                        if(Has(14)&&e.boss)Heal(1);
+                        if(Has(15))skillCd-=.6f;
+                    }
+                }
+                if(attackTime>=ends[a]){
+                    combo=a==3?(Has(11)?2:0):(a+1)%3;comboWindow=.37f;attack=-1;
+                }
+            }
+            float walkSpeed=attack<0?1:attackTime>=starts[attack]+sweeps[attack]?.86f:.36f;
+            hero+=mv*(dt*274*walkSpeed);
+            if(mv.sqrMagnitude>0){walking=true;step+=dt*15;if(attack<0)face=mv;}
+        }
+        hero=V.ClampMagnitude(hero,Radius);
+    }
+    void Heal(float n){
+        if(health>=life)return;
+        Effect(hero,V.up*86,Mint,.68f,17,2,"+"+CeilToInt(Min(life-health,n)));
+        health=Min(life,health+n);
+    }
+    void Damage(Enemy e,float n,V dir,float force=126){
+        e.hp-=n;e.flash=.103f;e.push+=dir*(e.boss?force*.1f:force);
+        if(!e.boss&&e.wind<=0&&e.charge<=0)e.stun=.09f;
+        Effect(e.p+new V(Random.Range(-18,18),-34),new V(Random.Range(-35,35),-114),n>=40?Gold:Ivory,.49f,n>=40?24:17,2,RoundToInt(n).ToString());
+        Burst(e.p,Mint,5,190);
+    }
+    void Area(V center,float r,float amount){
+        foreach(var e in mobs)if(e.hp>0&&(e.p-center).magnitude<=r+e.r)Damage(e,amount,Unit(e.p-center,face),260);
+    }
+    void Chain(V center){
+        int n=0;
+        foreach(var e in mobs)if(e.hp>0&&(e.p-center).magnitude<395){
+            Effect(e.p,V.zero,Mint,.19f,0,5);Damage(e,35,face);
+            if(++n>=4)break;
+        }
+    }
+    void Hurt(float n,V dir){
+        if(inv>0||health<=0){
+            if(testing&&dash>0)checkEvades++;
+            return;
+        }
+        inv=.7f;health-=n;bruise=.26f;shake=9;hitStop=.057f;
+        hero=V.ClampMagnitude(hero+dir*19,Radius);
+        Burst(hero,Red,15,233);Sound(3);
+    }
+    void EnemyAI(Enemy e,float dt){
+        e.age+=dt;e.flash-=dt;e.stun-=dt;e.rest-=dt;e.cd-=dt;
+        if(e.charge<=0&&e.wind<=0)e.p+=e.push*dt;
+        e.push*=Exp(-12*dt);
+        V d=hero-e.p;float dist=d.magnitude;
+        if(e.charge>0){
+            e.p+=e.dir*Min(dt,e.charge)*(e.length/.23f);e.charge-=dt;
+            if((e.p-hero).magnitude<e.width+10)Hurt(e.boss?19:14,e.dir);
+            e.p=V.ClampMagnitude(e.p,night?NightRadius:Radius);
+            if(e.charge<=0)e.rest=.68f;
+            return;
+        }
+        if(e.wind>0){
+            e.wind-=dt;
+            if(e.wind<=0){
+                e.rest=e.boss?.6f:.53f;e.cd=e.rest+(e.boss?.15f:.62f);
+                Sound(1);
+                switch(e.move){
+                    case 0:
+                        Effect(e.p,e.dir,Red,.19f,e.reach,6);
+                        if(dist<e.reach+10&&V.Dot(Unit(d,e.dir),e.dir)>Cos(1.26f))Hurt(e.boss?17:11,e.dir);
+                        break;
+                    case 1:
+                        int rays=e.boss?(day==2?13:9):1;
+                        for(int i=0;i<rays;i++)Fire(e.p,Dir(Angle(e.dir)+i*2*PI/rays),false,e.boss?12:9);
+                        break;
+                    case 2:e.charge=.23f;break;
+                    case 3:
+                        Ring(e.p,Red,e.reach,.28f);
+                        if(dist<e.reach+10)Hurt(21,Unit(d,V.down));
+                        if(day==2)for(int i=0;i<8;i++)Fire(e.p,Dir(i*PI*.25f),false,11);
+                        break;
+                }
+            }
+            return;
+        }
+        if(e.rest>0||e.stun>0||e.age<.3f)return;
+        e.dir=Unit(d,e.dir);
+        int move=e.type;
+        if(e.boss)move=(e.seq%4) switch{0=>2,1=>0,2=>1,_=>3};
+        float want=move==1?372:move==2?e.length-16:e.reach*.84f;
+        if(e.cd<=0&&dist<want){
+            e.move=move;e.seq++;
+            e.total=e.wind=(move==3?.92f:move==2?.75f:move==1?.78f:.58f)*(e.type==4?.86f:1);
+            if(e.boss)Sound(6);
+        }else{
+            if(dist>want*.75f)e.p+=e.dir*(dt*e.speed);
+            else if(e.type==1&&dist<162)e.p-=e.dir*(dt*e.speed);
+            foreach(var other in mobs)if(other!=e){
+                V sep=e.p-other.p;
+                if(sep.magnitude<e.r+other.r+10)e.p+=sep.normalized*(dt*87);
+            }
+            e.p=V.ClampMagnitude(e.p,night?NightRadius-25:Radius);
+        }
+    }
+    void Fire(V p,V dir,bool ally,float damage){
+        shots.Add(new Shot{p=p,v=dir*(ally?585:278),ally=ally,r=ally?26:11,life=ally?.88f:2.5f,damage=damage,
+            struck=ally?new HashSet<Enemy>():null});
+    }
+    void Projectiles(float dt){
+        for(int i=shots.Count-1;i>=0;i--){
+            var s=shots[i];s.life-=dt;s.p+=s.v*dt;
+            if(s.ally){
+                foreach(var e in mobs)if(e.hp>0&&(s.p-e.p).magnitude<e.r+s.r&&s.struck.Add(e))Damage(e,s.damage,s.v.normalized);
+            }else if((hero-s.p).magnitude<s.r+14){
+                Hurt(s.damage,s.v.normalized);s.life=0;
+            }
+            if(s.life<=0)shots.RemoveAt(i);
+        }
+    }
+    void Effect(V p,V v,Color c,float t,float size,int kind=0,string text=null){
+        fx.Add(new Fx{p=p,v=v,color=c,life=t,total=t,size=size,kind=kind,text=text});
+    }
+    void Ring(V p,Color c,float size,float t)=>Effect(p,V.zero,c,t,size,1);
+    void Burst(V p,Color c,int count,float speed){
+        for(int i=0;i<count;i++)Effect(p,Random.insideUnitCircle*speed,c,Random.Range(.11f,.34f),Random.Range(2f,6));
+    }
+}
