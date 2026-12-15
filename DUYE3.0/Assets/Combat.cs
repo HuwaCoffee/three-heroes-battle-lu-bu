@@ -12,7 +12,7 @@ public partial class Dusk
             Sound(2);if(Has(6)){Area(hero,147,42);Ring(hero,Mint,147,.32f);}
         }
         if(skill&&skillCd<=0){
-            skillBuf=0;skillCd=6;inv=Max(inv,.22f);shake=6;Sound(3);
+            skillBuf=0;skillCd=day==3&&vow==2?3:6;inv=Max(inv,.22f);shake=6;Sound(3);
             Ring(hero,Gold,SkillRadius,.36f);Burst(hero,Gold,34,530);
             Area(hero,SkillRadius,Has(13)?79:51);
             if(Has(12)&&mobs.Exists(e=>(e.p-hero).magnitude<SkillRadius+e.r))Chain(hero);
@@ -78,13 +78,33 @@ public partial class Dusk
     }
     void Heal(float n){
         if(health>=life)return;
-        Effect(hero,V.up*86,Mint,.68f,17,2,"+"+CeilToInt(Min(life-health,n)));
+        FloatNumber(hero,CeilToInt(Min(life-health,n)),true);
         health=Min(life,health+n);
     }
+    void FloatNumber(V at,float value,bool recovery){
+        int amount=RoundToInt(value);
+        V origin=at+new V(recovery?-44:24,recovery?-57:-32);
+        for(int i=fx.Count-1;i>=0;i--){
+            Fx f=fx[i];
+            if(f.kind!=2||f.total-f.life>.16f||recovery!=(f.color==Mint)||(f.p-origin).sqrMagnitude>48*48)continue;
+            if(int.TryParse(f.text,out int prev)){
+                f.text=(recovery?"+":"")+(prev+amount);
+                if(!recovery){f.size=22;f.color=Gold;}
+                return;
+            }
+        }
+        Effect(origin,new V(recovery?-21:26,-119),recovery?Mint:value>=40?Gold:Ivory,.46f,
+               recovery||value<40?16:22,2,(recovery?"+":"")+amount);
+    }
     void Damage(Enemy e,float n,V dir,float force=126){
+        n*=Power;
+        if(e.type==5&&e.hp>=e.max*.5f&&e.hp-n<e.max*.5f){
+            e.seq=0;e.wind=e.rest=e.charge=e.cd=0;
+            Tip("末钟回响  ·  靠近敲钟人");
+        }
         e.hp-=n;e.flash=.103f;e.push+=dir*(e.boss?force*.1f:force);
         if(!e.boss&&e.wind<=0&&e.charge<=0)e.stun=.09f;
-        Effect(e.p+new V(Random.Range(-18,18),-34),new V(Random.Range(-35,35),-114),n>=40?Gold:Ivory,.49f,n>=40?24:17,2,RoundToInt(n).ToString());
+        FloatNumber(e.p,n,false);
         Burst(e.p,Mint,5,190);
     }
     void Area(V center,float r,float amount){
@@ -106,15 +126,23 @@ public partial class Dusk
         hero=V.ClampMagnitude(hero+dir*19,Radius);
         Burst(hero,Red,15,233);Sound(3);
     }
+    V LimitEnemy(V p)=>night?focus+V.ClampMagnitude(p-focus,NightRadius-25):V.ClampMagnitude(p,Radius);
+    int Rays(Enemy e)=>e.boss?(day==1?9:day==2?13:16):1;
     void EnemyAI(Enemy e,float dt){
         e.age+=dt;e.flash-=dt;e.stun-=dt;e.rest-=dt;e.cd-=dt;
         if(e.charge<=0&&e.wind<=0)e.p+=e.push*dt;
         e.push*=Exp(-12*dt);
         V d=hero-e.p;float dist=d.magnitude;
+        if(!night&&e.site==null&&dist>660){e.p=V.MoveTowards(e.p,hero,dt*165);return;}
+        if(e.site!=null&&((e.p-e.site.p).magnitude>560||(hero-e.site.p).magnitude>730)){
+            e.wind=e.charge=0;
+            e.p=V.MoveTowards(e.p,e.site.p,dt*225);
+            return;
+        }
         if(e.charge>0){
             e.p+=e.dir*Min(dt,e.charge)*(e.length/.23f);e.charge-=dt;
             if((e.p-hero).magnitude<e.width+10)Hurt(e.boss?19:14,e.dir);
-            e.p=V.ClampMagnitude(e.p,night?NightRadius:Radius);
+            e.p=LimitEnemy(e.p);
             if(e.charge<=0)e.rest=.68f;
             return;
         }
@@ -124,19 +152,23 @@ public partial class Dusk
                 e.rest=e.boss?.6f:.53f;e.cd=e.rest+(e.boss?.15f:.62f);
                 Sound(1);
                 switch(e.move){
+                    case 4:
+                        Ring(e.p,Coral,430,.33f);
+                        if(dist>135&&dist<430)Hurt(26,Unit(d,V.down));
+                        break;
                     case 0:
                         Effect(e.p,e.dir,Red,.19f,e.reach,6);
                         if(dist<e.reach+10&&V.Dot(Unit(d,e.dir),e.dir)>Cos(1.26f))Hurt(e.boss?17:11,e.dir);
                         break;
                     case 1:
-                        int rays=e.boss?(day==2?13:9):1;
+                        int rays=Rays(e);
                         for(int i=0;i<rays;i++)Fire(e.p,Dir(Angle(e.dir)+i*2*PI/rays),false,e.boss?12:9);
                         break;
                     case 2:e.charge=.23f;break;
                     case 3:
                         Ring(e.p,Red,e.reach,.28f);
                         if(dist<e.reach+10)Hurt(21,Unit(d,V.down));
-                        if(day==2)for(int i=0;i<8;i++)Fire(e.p,Dir(i*PI*.25f),false,11);
+                        if(day>=2)for(int i=0;i<8;i++)Fire(e.p,Dir(i*PI*.25f),false,11);
                         break;
                 }
             }
@@ -145,11 +177,17 @@ public partial class Dusk
         if(e.rest>0||e.stun>0||e.age<.3f)return;
         e.dir=Unit(d,e.dir);
         int move=e.type;
-        if(e.boss)move=(e.seq%4) switch{0=>2,1=>0,2=>1,_=>3};
-        float want=move==1?372:move==2?e.length-16:e.reach*.84f;
+        if(e.boss){
+            int phase=e.seq%4;
+            if(day==1)move=phase==0||phase==2?2:phase==1?0:3;
+            else if(day==2)move=phase%2==0?1:phase==1?3:2;
+            else if(e.hp<e.max*.5f)move=phase switch{0=>4,1=>3,2=>1,_=>2};
+            else move=phase switch{0=>2,1=>0,2=>1,_=>3};
+        }
+        float want=move==4?420:move==1?372:move==2?e.length-16:e.reach*.84f;
         if(e.cd<=0&&dist<want){
             e.move=move;e.seq++;
-            e.total=e.wind=(move==3?.92f:move==2?.75f:move==1?.78f:.58f)*(e.type==4?.86f:1);
+            e.total=e.wind=(move==4?1.15f:move==3?.92f:move==2?.75f:move==1?.78f:.58f)*(e.type==4?.86f:e.type==5?.83f:1);
             if(e.boss)Sound(6);
         }else{
             if(dist>want*.75f)e.p+=e.dir*(dt*e.speed);
@@ -158,7 +196,7 @@ public partial class Dusk
                 V sep=e.p-other.p;
                 if(sep.magnitude<e.r+other.r+10)e.p+=sep.normalized*(dt*87);
             }
-            e.p=V.ClampMagnitude(e.p,night?NightRadius-25:Radius);
+            e.p=LimitEnemy(e.p);
         }
     }
     void Fire(V p,V dir,bool ally,float damage){

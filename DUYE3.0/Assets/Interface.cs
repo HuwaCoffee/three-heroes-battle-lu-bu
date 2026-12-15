@@ -3,14 +3,35 @@ using V=UnityEngine.Vector2;
 using static UnityEngine.Mathf;
 public partial class Dusk
 {
-    void Fill(float x,float y,float w,float h,Color c){
-        GUI.color=c;GUI.DrawTexture(new Rect(x,y,w,h),Texture2D.whiteTexture);GUI.color=Color.white;
-    }
-    GUIStyle label;
+    // UI and world share the same pixel matrix, including in the offscreen player check.
+    void Fill(float x,float y,float w,float h,Color c)=>Box(x,y,w,h,c);
+    static void LetterPoint(V uv,float x,float y){GL.TexCoord2(uv.x,uv.y);GL.Vertex3(x,y,0);}
     void Txt(float x,float y,float w,float h,string s,int size,Color c,bool middle=false,bool brush=false){
-        label.font=brush?title:font;label.fontSize=size;label.normal.textColor=c;
-        label.alignment=middle?TextAnchor.MiddleCenter:TextAnchor.MiddleLeft;
-        GUI.Label(new Rect(x,y,w,h),s,label);
+        Font faceFont=brush?title:font;
+        GL.End();
+        int px=Max(10,RoundToInt(size*scale));
+        faceFont.RequestCharactersInTexture(s,px,FontStyle.Normal);
+        glyph.mainTexture=faceFont.material.mainTexture;
+        glyph.SetPass(0);GL.Begin(GL.TRIANGLES);GL.Color(c);
+        string[] lines=s.Split('\n');
+        float lineHeight=size*1.38f;
+        float baseline=y+h*.5f+size*.35f-(lines.Length-1)*lineHeight*.5f;
+        foreach(string row in lines){
+            float length=0;
+            foreach(char ch in row)if(faceFont.GetCharacterInfo(ch,out CharacterInfo info,px))length+=info.advance/scale;
+            float shrink=Min(1,w/Max(length,1));
+            float pen=middle?x+(w-length*shrink)*.5f:x;
+            foreach(char ch in row){
+                if(!faceFont.GetCharacterInfo(ch,out CharacterInfo g,px))continue;
+                float x0=pen+g.minX*shrink/scale,x1=pen+g.maxX*shrink/scale;
+                float y0=baseline-g.maxY/scale,y1=baseline-g.minY/scale;
+                LetterPoint(g.uvTopLeft,x0,y0); LetterPoint(g.uvTopRight,x1,y0); LetterPoint(g.uvBottomRight,x1,y1);
+                LetterPoint(g.uvTopLeft,x0,y0); LetterPoint(g.uvBottomRight,x1,y1); LetterPoint(g.uvBottomLeft,x0,y1);
+                pen+=g.advance*shrink/scale;
+            }
+            baseline+=lineHeight;
+        }
+        GL.End();mat.SetPass(0);GL.Begin(GL.TRIANGLES);
     }
     void Center(float x,float y,string s,int size,Color c,bool brush=false)=>Txt(x-380,y-40,760,80,s,size,c,true,brush);
     void Panel(Rect r,Color c,float alpha=.94f){
@@ -23,174 +44,210 @@ public partial class Dusk
         if(primary||hot)Fill(r.x,r.y,r.width,r.height,hot?Ivory:c);
         Txt(r.x,r.y-1,r.width,r.height,s,19,primary||hot?Ink:c,true);
     }
-    Rect start=new Rect(82,527,345,59),resume=new Rect(387,550,236,54),abandon=new Rect(655,550,236,54);
-    Rect Shop(int i)=>new Rect(82,312+i*60,423,50);
-    Rect Card(int i)=>new Rect(166+i*326,229,296,302);
+    Rect start=new Rect(73,498,357,58),resume=new Rect(374,568,245,52),abandon=new Rect(661,568,245,52);
+    Rect lengthButton=new Rect(73,437,357,42),depart=new Rect(848,565,323,53);
+    Rect Shop(int i)=>new Rect(73,271+i*49,414,43);
+    Rect Card(int i)=>new Rect(156+i*328,205,312,327);
+    Rect Slot(int i)=>new Rect(133+(i%3)*343,225+(i/3)*102,328,89);
+    Rect SalvageButton=>new Rect(646,566,328,50);
+    Rect Reconsider=>new Rect(303,566,328,50);
+    Rect Vow(int i)=>new Rect(87,278+i*62,542,53);
+    Rect LevelButton=>new Rect(87,480,265,47);
+    Rect TrialButton=>new Rect(87,554,409,56);
     bool Click(V m){
         switch(page){
             case Page.Camp:
                 if(start.Contains(m))NewRun();
-                for(int i=0;i<3;i++)if(Shop(i).Contains(m))Buy(i);
-                if(new Rect(1173,659,82,42).Contains(m))RequestExit();
+                else if(lengthButton.Contains(m))quick=!quick;
+                else for(int i=0;i<3;i++)if(Shop(i).Contains(m))Buy(i);
+                if(new Rect(1150,650,105,46).Contains(m))RequestExit();
+                return true;
+            case Page.Council:
+                if(depart.Contains(m))Open(Page.Run);else Pin(m);
+                return true;
+            case Page.Run:
+                if(!mapOpen)return false;
+                if(depart.Contains(m))mapOpen=false;else Pin(m);
+                blockMouse=true;return false;
+            case Page.Refuge:
+                for(int i=0;i<3;i++)if(Vow(i).Contains(m))vow=i;
+                if(TrialButton.Contains(m))EnterFinal();
+                else if(LevelButton.Contains(m))Upgrade();
+                return true;
+            case Page.Exchange:
+                if(Reconsider.Contains(m))Open(Page.Choice);
+                else if(SalvageButton.Contains(m))Exchange(-1);
+                else for(int i=0;i<RelicSlots;i++)if(Slot(i).Contains(m)){Exchange(i);break;}
                 return true;
             case Page.Choice:
                 for(int i=0;i<3;i++)if(Card(i).Contains(m))Pick(i);
                 return true;
             case Page.Pause:
                 if(resume.Contains(m))Open(Page.Run);
-                if(abandon.Contains(m))EndRun(false,"带着余火返回营地");
+                else if(abandon.Contains(m))EndRun(false,"你带着钟灰离开了领地。");
                 return true;
             case Page.Result:
                 if(resume.Contains(m))Open(Page.Camp);
-                if(abandon.Contains(m))NewRun();
+                else if(abandon.Contains(m))NewRun();
                 return true;
         }
         return false;
     }
-    void OnGUI(){
-        if(Event.current.type!=EventType.Repaint)return;
-        var prev=RenderTexture.active;
-        if(checkTarget!=null)RenderTexture.active=checkTarget;
-        DrawUI();
-        RenderTexture.active=prev;
-    }
     void DrawUI(){
-        if(label==null)label=new GUIStyle();
-        GUI.matrix=Matrix4x4.TRS(offset,Quaternion.identity,new Vector3(scale,scale,1));
-        if(page==Page.Camp){
-            Txt(86,59,431,30,"DUYE3.0     /     山 火 营 地",16,Gold);
-            Txt(69,77,410,140,"渡夜",121,Ivory,false,true);
-            Fill(349,118,29,62,Hex(0xba392c));Txt(349,116,29,64,"试\n剑",20,Ivory,true,true);
-            Txt(85,214,520,35,"踏星夺印，守住两夜，带余火归来。",19,Steel);
-            Fill(82,269,419,1,A(Steel,.4f));
-            Txt(84,272,226,36,"营地修行   /   永久生效",15,Steel);
-            Txt(399,272,150,36,"余火   "+bank,17,Gold);
-            for(int i=0;i<3;i++){
-                Rect r=Shop(i);bool full=camp[i]>=4,ok=!full&&bank>=Price(i);
-                Fill(r.x,r.y,r.width,r.height,ok&&r.Contains(MousePoint())?Hex(0x33515a):A(Deep,.8f));
-                Fill(r.x,r.y,3,r.height,ok?Gold:Steel);
-                Txt(99,r.y,79,49,campNames[i],22,Ivory,false,true);
-                Txt(162,r.y,185,49,campInfo[i],15,Steel);
-                for(int j=0;j<4;j++)Fill(331+j*12,r.y+21,8,8,camp[i]>j?Gold:Hex(0x41606b));
-                Txt(382,r.y,120,49,full?"已圆满":(ok?"修行  ":"")+Price(i)+" 余火",15,ok?Gold:Steel,true);
+        if(page==Page.Camp){Home();return;}
+        if(page==Page.Refuge){Shelter();return;}
+        if(page==Page.Council||mapOpen){Atlas();return;}
+        if(page==Page.Run){HUD();return;}
+        Fill(0,0,1280,720,A(Black,page==Page.Result?.74f:.83f));
+        if(page==Page.Exchange){
+            Center(640,64,"圣物已满   /   选择要卸下的圣物",19,Gold);
+            Center(640,112,"新圣物  ·  "+nameOf[pending],33,Ivory,true);
+            Center(640,170,desc[pending].Replace("\n","，"),18,Group(pending/6));
+            for(int i=0;i<RelicSlots;i++){
+                int id=order[i];Rect r=Slot(i);bool hot=r.Contains(MousePoint());
+                Panel(r,hot?Ivory:Group(id/6),.92f);
+                if(hot)Fill(r.x,r.y,r.width,r.height,A(Gold,.17f));
+                Center(r.center.x,r.y+25,(i+1)+"     "+nameOf[id],19,Group(id/6));
+                Center(r.center.x,r.y+59,desc[id].Replace("\n","，"),14,Ivory);
             }
-            Button(start,"提 灯 出 发       ↵");
-            Txt(83,598,740,28,"WASD 移动     J 连斩     空格 冲刺     Q 灵爆",16,Ivory);
-            Txt(83,631,680,28,"每清一处据点获得 1 余火，结算后可在此修行。",14,Steel);
-            Txt(1173,659,82,42,"退出",16,Ivory,true);
+            Button(Reconsider,"重新选择    Esc",false);
+            Button(SalvageButton,"分解新圣物  +"+Salvage+" 魂灰    F");
+            Center(640,656,"按 1 至 9 或点击替换，卸下的圣物可再次出现。",16,Steel);
             return;
         }
-        if(page==Page.Run){
-            foreach(var f in fx)if(f.kind==2){
-                V z=ScreenPos(f.p)-V.up*24;
-                Center(z.x+1,z.y+2,f.text,(int)f.size,Black);
-                Center(z.x,z.y,f.text,(int)f.size,A(f.color,Clamp01(f.life*6)));
-            }
-            if(!night){
-                int row=0;
-                foreach(var s in sites){
-                    if(s.done)continue;
-                    if(s.active){
-                        int left=0;
-                        foreach(var e in mobs)if(e.site==s)left++;
-                        Fill(34,118+row*31,152,27,A(Ink,.84f));
-                        Txt(43,118+row*31,148,27,groups[s.type]+"据点    剩余 "+left,15,Group(s.type));
-                        row++;continue;
-                    }
-                    V q=ScreenPos(s.p);
-                    if(q.x<56||q.x>1225||q.y<225||q.y>645||(q.x>995&&q.y<370))continue;
-                    Fill(q.x-42,q.y-109,84,27,A(Ink,.86f));
-                    Center(q.x,q.y-96,groups[s.type],15,Group(s.type));
-                }
-                if(hero.magnitude<112&&elapsed>3)Center(640,593,"E   在此提前入夜",16,Gold);
-                MiniMap();
-            }
-            Txt(36,17,326,32,"DUYE3.0    /    "+(day==1?"壹":"贰")+(night?" · 夜":" · 昼"),21,Ivory,false,true);
-            Fill(36,54,248,13,Ink);Fill(38,56,244*Clamp01(health/life),9,health<30?Red:Mint);
-            Txt(294,45,130,29,CeilToInt(health)+" / "+(int)life,16,Ivory);
-            Txt(36,74,415,30,"据点  "+cleared+"     斩敌  "+kills+"     余火  "+embers,15,Steel);
-            if(night&&mobs.Count>0){
-                Center(640,34,BossName,24,Ivory,true);
-                Fill(450,57,380,10,Ink);Fill(451,58,378*Clamp01(mobs[0].hp/mobs[0].max),8,Red);
-            }else{
-                int sec=CeilToInt(clock);
-                Center(640,36,"入夜   "+(sec/60)+":"+(sec%60).ToString("00"),23,clock<15?Coral:Ivory);
-                Fill(503,57,274,4,Ink);Fill(503,57,274*clock/TimeLimit,4,Gold);
-                Center(640,82,clock>TimeLimit*.67f?"靠近据点，清敌取印":"夜雾收缩中  ·  向中央灯阵撤离",15,Gold);
-            }
-            if(hero.magnitude>Safe)Center(640,133,"夜雾侵蚀    /    立即回圈",23,Coral);
-            else if(tipTime>0)Center(640,131,tip,19,Ivory);
-            string action=attack==3?"冲刺斩":attack>=0?"连斩  "+(attack+1):dashLink>0?"可接冲刺斩":"连斩";
-            ActionSlot(35,"J",action,1,Mint);
-            ActionSlot(205,"空格",dashCd>0?dashCd.ToString("0.0")+" s":"冲刺",1-dashCd/DashDelay,Gold);
-            ActionSlot(365,"Q",skillCd>0?skillCd.ToString("0.0")+" s":"灵爆",1-skillCd/6,Blue);
-            Txt(543,646,720,27,"WASD  移动     按住 J 自动瞄准 / 左键定向     冲刺后接攻击",16,Ivory);
-            Txt(543,673,720,27,"Esc  暂停与查看构筑      M  "+(muted?"开启音效":"静音")+"      已得 "+order.Count+" 枚灵印",14,Steel);
-            return;
-        }
-        Fill(0,0,1280,720,A(Black,.8f));
         if(page==Page.Choice){
-            Center(640,103,dawn?"首夜已渡   /   回复 55 生命":"据点已清   /   余火 +1",18,Gold);
-            Center(640,160,"择一枚灵印",46,Ivory,true);
+            Center(640,94,dawn?"第一夜结束    /    恢复 55 生命":"遗物已收回     /     "+(day==1?"第一日":"第二日"),17,Gold);
+            Center(640,146,"选取圣物",41,Ivory,true);
             for(int i=0;i<3;i++){
-                int n=cards[i];Rect r=Card(i);bool hot=r.Contains(MousePoint());Color c=Group(n/6);
-                Panel(r,c);Fill(r.x,r.y,r.width,hot?6:3,c);
-                if(hot)Fill(r.x,r.y,r.width,r.height,A(c,.13f));
+                int id=cards[i];Rect r=Card(i);bool hot=r.Contains(MousePoint());
+                Color c=id<0?Ivory:Group(id/6);
+                Panel(r,hot?Ivory:c,.92f);
+                if(hot)Fill(r.x,r.y,r.width,r.height,A(c,.12f));
                 float x=r.center.x;
-                Center(x,277,"0"+(i+1)+"     /     "+groups[n/6],16,c);
-                Center(x,345,nameOf[n],43,Ivory,true);
-                Fill(x-24,387,48,1,c);Center(x,449,desc[n],19,Ivory);
+                Center(x,246,"0"+(i+1)+"     /     "+(id<0?"补给":groups[id/6]),16,c);
+                Medal(x,309,id,c);
+                Center(x,383,CardName(id),31,Ivory,true);
+                Center(x,456,CardInfo(id),18,Steel);
             }
-            Center(640,575,"按 1、2、3 或点击选择     /     选择时暂停计时",16,Steel);
-            Center(640,624,Loadout(),16,Mint);
+            Center(640,591,"1、2、3  或点击选择     ·     圣物 "+order.Count+" / "+RelicSlots+(order.Count==RelicSlots?"     ·     可替换或分解":"     ·     计时暂停"),17,Gold);
+            Center(640,650,Loadout(),15,Steel);return;
+        }
+        if(page==Page.Pause){
+            Panel(new Rect(271,70,738,580),Steel,.93f);
+            Center(640,132,"誓 约",39,Ivory,true);
+            Center(640,194,"按住 J 自动连击    左键定向    空格冲刺    冲刺后接攻击",17,Ivory);
+            Center(640,230,"Q 丧钟震波    E 圣瓶    F 交互    M 行军图    F1 "+(muted?"开启音效":"静音"),17,Gold);
+            Center(640,275,Stats(),16,Steel);
+            for(int i=0;i<order.Count;i++){
+                int id=order[i];float x=366+(i%5)*138,y=333+(i/5)*35;
+                Center(x,y,nameOf[id],18,Group(id/6));
+                if(new Rect(x-65,y-15,130,32).Contains(MousePoint()))Center(640,507,desc[id].Replace("\n","，"),17,Gold);
+            }
+            if(order.Count==0)Center(640,370,"尚未获得圣物",18,Steel);
+            Button(resume,"继续   Esc");Button(abandon,"返回避难所并结算",false);
         }else{
-            Panel(new Rect(278,81,724,555),Steel);
-            bool pause=page==Page.Pause;
-            Center(640,139,pause?"暂 歇   /   第 "+day+" 日":reason,19,Gold);
-            Center(640,205,pause?"行囊与招式":won?"渡夜成功":"归营结算",47,Ivory,true);
-            if(pause){
-                Center(640,279,"按住 J 自动连斩，左键朝光标挥刀。空格或右键冲刺，接攻击出冲刺斩。",17,Ivory);
-                Center(640,317,"Q 灵爆可短暂无敌。清据点取印，缩圈时回中心，守住两夜。",17,Ivory);
-                for(int i=0;i<order.Count;i++){
-                    int id=order[i];float x=355+(i%5)*142,y=371+(i/5)*37;
-                    Center(x,y,nameOf[id],19,Group(id/6));
-                    if(new Rect(x-64,y-16,128,32).Contains(MousePoint()))Center(640,495,desc[id].Replace("\n","，"),17,Gold);
-                }
-                if(order.Count==0)Center(640,436,"尚未获得灵印",18,Steel);
-                else Center(640,343,"将鼠标悬停在灵印上查看效果",14,Steel);
-                Button(resume,"继续    Esc");Button(abandon,"结束并结算",false);
-            }else{
-                Center(640,290,"渡夜  "+nightWins+"/2      据点  "+cleared+"      斩敌  "+kills+"      历时  "+(int)runTime+" 秒",20,Ivory);
-                Center(640,357,"余火  +"+earned+"     /     现有  "+bank,24,Gold);
-                Center(640,442,Loadout(),17,Mint);
-                Button(resume,"回营修行    Enter");Button(abandon,"再战    R",false);
-            }
+            Center(640,118,won?"钟 楼 已 寂":"远 征 终 结",57,Ivory,true);
+            Center(640,199,reason,22,Gold);
+            Center(640,268,"守夜  "+nightWins+"/2       据点  "+cleared+"       斩敌  "+kills+"       历时  "+TimeText(runTime),21,Ivory);
+            Center(640,326,"钟灰  +"+earned+"      /      持有 "+bank,20,Gold);
+            Center(640,392,Stats(),17,Steel);
+            Center(640,476,Loadout(),17,Ivory);
+            Button(resume,"避难所    Enter");Button(abandon,"再次出征    R",false);
         }
     }
+    string Stats()=>"誓阶 "+level+"    /    伤害 +"+RoundToInt(100*(Power-1))+"%    /    铸炉 "+forges+"    /    圣物 "+order.Count+"    /    魂灰 "+souls;
+    string TimeText(float seconds){int t=Max(0,CeilToInt(seconds));return (t/60)+":"+(t%60).ToString("00");}
+    string CardName(int i)=>i>=0?nameOf[i]:i==-1?"圣者遗骨":i==-2?"魂灰匣":"圣血";
+    string CardInfo(int i)=>i>=0?desc[i]:i==-1?"生命上限 +8":i==-2?"获得 100 魂灰":"恢复 40 生命";
     string Loadout(){
-        if(order.Count==0)return "尚未获得灵印";
+        if(order.Count==0)return "尚未获得圣物";
         string s="";
-        for(int i=0;i<order.Count;i++)s+=(i==7?"\n":i==0?"":"  ·  ")+nameOf[order[i]];
+        for(int i=0;i<order.Count;i++)s+=(i==0?"":i%6==0?"\n":"  ·  ")+nameOf[order[i]];
         return s;
+    }
+    void Home(){
+        Txt(74,41,580,28,"D U Y E      /      T H E   A S H E N   B E L L",14,Gold);
+        Txt(64,65,440,108,"渡 夜",85,Ivory,false,true);
+        Txt(75,169,440,42,"灰  钟  挽  歌",27,Gold,false,true);
+        Fill(74,225,415,1,A(Gold,.64f));
+        Txt(74,230,422,36,"破誓骑士    /    避难所                          钟灰  "+bank,16,Steel);
+        for(int i=0;i<3;i++){
+            Rect r=Shop(i);bool full=camp[i]>=4;
+            bool hot=r.Contains(MousePoint());
+            Fill(r.x,r.y,r.width,r.height,A(hot?Gold:Black,hot?.18f:.49f));
+            Fill(r.x,r.y,2,r.height,A(Gold,.7f));
+            Txt(r.x+13,r.y,120,43,campNames[i]+"  "+camp[i],17,Ivory);
+            Txt(r.x+131,r.y,211,43,campInfo[i],14,Steel);
+            Txt(r.x+331,r.y,82,43,full?"圆满":Price(i)+" 钟灰",15,Gold,true);
+        }
+        Button(lengthButton,quick?"短途     ·     90 秒 / 105 秒     ↔":"远征     ·     180 秒 / 210 秒     ↔",false);
+        Button(start,"出   征       Enter");
+        Txt(74,580,628,40,"穿越两夜灰雨，去钟楼找回失落的誓言。",17,Ivory);
+        Txt(74,628,650,36,"WASD  移动     J  连击     空格  冲刺     Q  震波     F1  "+(muted?"开启音效":"静音"),15,Steel);
+        Button(new Rect(1150,650,105,46),"退出",false);
+    }
+    void Shelter(){
+        Fill(0,0,702,720,A(Ink,.82f));
+        Txt(87,65,560,38,"第三日   /   钟塔前厅      ·      整备期间不计时",18,Gold);
+        Txt(83,105,599,81,"无冕的敲钟人",48,Ivory,false,true);
+        Txt(87,185,590,42,"半血后，钟声将灼烧外环。靠近他的脚下避开。",18,Steel);
+        Txt(87,234,580,34,"选择最后的誓言     1 / 2 / 3",17,Gold);
+        for(int i=0;i<3;i++)Button(Vow(i),Vows[i]+"       "+VowInfo[i],vow==i);
+        Button(LevelButton,"F 升级   ·   "+Cost+" 魂灰",false,souls>=Cost);
+        Txt(373,480,310,47,"誓阶 "+level+"     持有 "+souls+" 魂灰",17,Ivory);
+        Button(TrialButton,"推开钟楼大门     Enter");
+        Txt(87,627,615,36,"进入终战时补满生命与圣瓶。",17,Steel);
+    }
+    void HUD(){
+        foreach(var f in fx)if(f.kind==2){
+            V z=ScreenPos(f.p)-V.up*24;
+            Center(z.x+1,z.y+2,f.text,(int)f.size,Black);
+            Center(z.x,z.y,f.text,(int)f.size,A(f.color,Clamp01(f.life*6)));
+        }
+        Fill(20,19,307,89,A(Black,.71f));
+        Txt(36,23,285,29,"破誓骑士   ·   "+level+" 阶            魂灰 "+souls+(souls>=Cost?"  ↑":""),17,Gold);
+        Fill(36,58,192,9,Deep);Fill(36,58,192*Clamp01(health/life),9,health<30?Red:Hex(0xb54c40));
+        Txt(236,48,106,29,CeilToInt(health)+" / "+(int)life,15,Ivory);
+        Txt(36,72,284,30,"E   圣瓶  "+flasks+" / "+capacity+"     圣物 "+order.Count+"     钟灰 "+embers,15,Steel);
+        if(night&&mobs.Count>0){
+            var boss=mobs[0];Fill(922,19,338,89,A(Black,.76f));Center(1091,40,BossName,21,Ivory,true);
+            Fill(939,58,304,8,Ink);Fill(940,59,302*Clamp01(boss.hp/boss.max),7,Red);
+            Center(1091,88,(day==3?"终战":"第 "+day+" 夜")+"   /   "+(revive?"替身圣烛尚存":"圣烛已熄灭"),15,Gold);
+            if(boss.wind>0&&boss.move==4)Center(640,52,"靠近首领，避开外环",20,Gold);
+        }else if(!night){
+            Center(640,35,"第 "+day+" 日    ·    "+Phase+"    "+TimeText(NextPhase),21,Gold);
+            Center(640,69,"距入夜  "+TimeText(clock),17,clock<30?Coral:Ivory);
+            Fill(503,90,274,3,Ink);Fill(503,90,274*clock/TimeLimit,3,Gold);
+            Site near=Nearby();
+            int row=0;
+            foreach(var s in sites){
+                V z=ScreenPos(s.p);
+                if(s.done&&s.type!=Altar)continue;
+                if(s.active){
+                    if((s.p-hero).magnitude>780)continue;
+                    Fill(27,123+row*38,222,34,A(Black,.77f));
+                    Txt(38,123+row++*38,222,34,Place[s.type]+"   守军 "+s.wave+"/"+s.waves+"   余 "+mobs.FindAll(e=>e.site==s).Count,16,Gold);
+                }else{
+                    if(z.x<72||z.x>1208||z.y<205||z.y>634||z.x>975&&z.y<378)continue;
+                    Fill(z.x-60,z.y-90,120,27,A(Black,.77f));
+                    Center(z.x,z.y-77,Place[s.type]+" · "+s.status,14,SiteColor(s));
+                }
+            }
+            if(near!=null&&!near.active){
+                string prompt=near.type==Altar?(near.done?"升级   "+souls+" / "+Cost+" 魂灰":"祷告，恢复生命与圣瓶"):Loot[near.type];
+                Fill(416,548,448,41,A(Black,.88f));Center(640,568,"F     "+prompt,18,Gold);
+            }
+            Navigate();
+        }
+        if(Outside(hero))Center(640,119,"灰雨侵蚀   ·   立即回圈",21,Coral);
+        else if(tipTime>0&&(!night||mobs.Count==0||mobs[0].move!=4||mobs[0].wind<=0))Center(640,night?51:119,tip,17,Gold);
+        ActionSlot(30,"J",attack==3?"冲刺斩":attack>=0?"连击 "+(attack+1):dashLink>0?"可接冲刺斩":"连击",1,Ivory);
+        ActionSlot(201,"空格",dashCd>0?dashCd.ToString("0.0")+" s":"冲刺",1-dashCd/DashDelay,Gold);
+        ActionSlot(372,"Q",skillCd>0?skillCd.ToString("0.0")+" s":"丧钟震波",1-skillCd/(day==3&&vow==2?3:6),Blue);
+        Txt(561,650,690,39,"WASD  移动     按住 J 自动连击     左键定向     E 圣瓶     "+(night?"":"M 行军图     ")+"Esc 暂停",16,Steel);
     }
     void ActionSlot(float x,string key,string word,float u,Color c){
         Fill(x,644,147,49,A(Ink,.86f));Fill(x,691,147*Clamp01(u),3,c);
         Txt(x+11,643,46,48,key,17,c);Txt(x+52,643,98,48,word,16,Ivory);
-    }
-    void MiniMap(){
-        V p=new V(1156,123);
-        Panel(new Rect(1054,21,204,204),Steel,.82f);
-        for(int i=0;i<76;i++){
-            V q=p+Dir(i*PI/38)*Safe*.085f;
-            Fill(q.x,q.y,2,2,Coral);
-        }
-        Fill(p.x-3,p.y-3,6,6,Ivory);
-        foreach(var s in sites){
-            V q=p+s.p*.085f;
-            if(!s.done)Center(q.x,q.y,groups[s.type].Substring(0,1),16,Group(s.type));
-        }
-        V z=p+hero*.085f;
-        Fill(z.x-6,z.y-6,12,12,Ink);Fill(z.x-4,z.y-4,8,8,Color.white);
-        Center(1155,244,"白点为你  ·  红圈内安全",14,Ivory);
     }
 }

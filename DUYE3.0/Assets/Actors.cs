@@ -4,64 +4,33 @@ using static UnityEngine.Mathf;
 
 public partial class Dusk
 {
-    void Fighter(V p,float s,bool campfire){
-        float time=visual;
-        int a=campfire?-1:attack;
-        float h=campfire?1:face.x<0?-1:1;
-        float stride=!campfire&&walking?Sin(step)*7:0;
-        V x=V.right*(h*s),y=V.up*s;
-        V root=p-y*(Abs(stride)*.37f);
-        V body=root-y*27+x*(campfire?0:dash>0?13:a>=0?5:0);
-        V head=body-y*(17+Sin(time*3)*.95f);
-        Color cloth=Hex(0x214656),light=Hex(0x599594),scarf=Hex(0xf04e32);
-        Color silk=!campfire&&bruise>0?Red:Ivory;
-        Oval(p,27*s,9*s,A(Black,.66f));
-        if(!campfire){
-            Circle(p,26,2,A(inv>0?Ivory:Mint,.84f));
-            Gem(p-y*76,5,5,Mint);
+    void Fighter(V p){
+        int a=attack;
+        float h=face.x<0?-1:1;
+        float stride=walking?Sin(step):0;
+        V x=V.right*h,y=V.up;
+        V root=p-y*(Abs(stride)*5+Sin(visual*3)*1.25f)+x*(dash>0?11:a>=0?4:0);
+        Oval(p,32,10,A(Black,.78f));
+        Circle(p,30,1.6f,A(inv>0?Ivory:Gold,.84f));
+        Glow(root-y*52,55,72,A(Gold,.17f));
+        SpriteAt(retinue,root-x*9+y*3,new Rect(6,1,541,607),1220,1289,108,h,bruise>0?Coral:Color.white);
+        // Small sparks and a swaying, broken oath chain mark the player in a crowd.
+        V anchor=root-x*13-y*45;
+        for(int i=0;i<7;i++){
+            V link=anchor+new V(h*(-2+Sin(i*.6f+visual*5)*1.4f),3.2f);
+            Line(anchor,link,1,Gold);anchor=link;
         }
-        for(int i=-1;i<=1;i+=2){
-            V foot=p+x*(i*(9+stride))-y*(i<0?Max(0,stride):Max(0,-stride));
-            Line(body,foot-y*2,10*s,Black);Line(foot-y*10,foot-y*5,7*s,light);
-            Line(foot-x*4,foot+x*6,5*s,Ink);
-        }
-        V back=body-y*9;
-        for(int k=0;k<2;k++){
-            V b=back;
-            for(int i=1;i<=18;i++){
-                float q=i/18f;
-                V z=back-x*q*(k==1?57:83)+y*(Sin(q*7-time*5+k)*q*9+q*(k==1?17:-2));
-                Quad(b-y*(5-3*q),b+y*(6-4*q),z+y*(6-5*q),z-y*(5-4*q),k==1?Hex(0xb52e29):scarf);
-                if(k==0)Line(b-y*(5-3*q),z-y*(5-4*q),s,Gold);b=z;
-            }
-        }
-        Quad(body-x*12-y*7,body+x*10-y*7,root+x*18-y*8,root-x*25-y*4,Black);
-        Tri(body-x*12-y*8,body+x*8-y*6,root-x*22-y*7,cloth);
-        Tri(body+x*7-y*8,root+x*15-y*10,root-x*9-y*6,light);
-        Tri(body-x*6,body+x*10-y*6,root+x*9-y*8,silk);
-        Line(root-x*13-y*19,root+x*12-y*18,5*s,Ink);
-        Line(root-x*13-y*19,root+x*12-y*18,1.5f*s,Gold);
-        Oval(head,13*s,14*s,Black,10);
-        Tri(head+x*5-y*5,head+x*15-y*3,head+x*7+y*9,silk);
-        Line(head+x*4,head+x*13-y*2,2*s,Mint);
-        Line(body-x*12-y*8,body+x*10-y*6,6*s,scarf);
-        V brim=head-y*5;
-        Tri(brim-x*28,brim+x*26+y*2,brim-x*3-y*16,Black);
-        Tri(brim-x*27-y*2,brim+x*25,brim-x*3-y*17,Hex(0xc39252));
-        Tri(brim-x*13-y,brim+x*24,brim-x*3-y*17,Gold);
-        Tri(brim+x*8-y,brim+x*24,brim-x*3-y*17,Ivory);
-        Line(brim-x*28,brim+x*26+y*2,2.5f*s,Ink);
-        Line(brim-x*28-y*3,brim+x*26-y,1.5f*s,Gold);
-        Line(brim-x*18,brim-x*18+y*14,s,Gold);Gem(brim-x*18+y*14,2*s,4*s,Coral);
-        V hub=p-y*25;
-        V d=x*.93f+y*.31f;
-        float len=62;
+        Gem(anchor,2,4,Gold);
+        Gem(root-y*120,5,7,Gold);Gem(root-y*120,3,4,Ink);
+        V hub=root-y*44+x*4;
+        V d=x*.89f+y*.43f;
+        float len=73;
         if(a>=0){
             float frac=Clamp01((attackTime-starts[a])/sweeps[a]);
             float ang=ArcAt(a,frac);
             d=Proj(Dir(ang));len=Range(a);
             float fade=1-Clamp01((attackTime-starts[a]-sweeps[a])/(ends[a]-starts[a]-sweeps[a]));
-            Color color=a==2?Gold:Mint;
+            Color color=a==2?Gold:Ivory;
             for(int i=0;i<22;i++){
                 float q=i/22f,prev=frac-q*.71f;
                 if(prev<=0)break;
@@ -74,65 +43,38 @@ public partial class Dusk
         }
         V perp=Turn(d);
         V hand=hub+d*19;
-        if(!campfire&&a>=0&&attackTime>starts[a]+sweeps[a]){
+        if(a>=0&&attackTime>starts[a]+sweeps[a]){
             float t=Clamp01((attackTime-starts[a]-sweeps[a])/(ends[a]-starts[a]-sweeps[a]));
             len=Lerp(len,62,t*t);
         }
-        Line(body,hand,8*s,cloth);Line(hub+d*9,hub+d*29,4*s,Black);
-        Line(hand+perp*6+d*6,hand-perp*6+d*6,3*s,Gold);
+        Line(hub,hand,9,Deep);Line(hub-y*2,hand-y*2,3,Steel);Line(hub+d*9,hub+d*29,4,Black);
+        Line(hand+perp*6+d*6,hand-perp*6+d*6,3,Gold);
         Tri(hub+d*26,hub+d*26+perp*6,hub+d*len,Blue);
-        Line(hub+d*26,hub+d*len,2.4f*s,Ivory);
+        Line(hub+d*26,hub+d*len,2.4f,Ivory);
     }
     void EnemyArt(Enemy e){
         V p=ScreenPos(e.p);
-        float s=e.boss?1.8f:e.type==2?1.15f:.94f;
+        if(p.x< -150||p.x>1430||p.y< -50||p.y>980)return;
         float side=e.dir.x<0?-1:1;
-        V x=V.right*s*side,y=V.up*s;
-        V b=p-y*(25+Sin(e.age*6)*2)+x*(e.charge>0?13:e.wind>0?-4:0);
-        V head=b-y*12+x*3;
-        Color armor=e.flash>0?Ivory:e.type==1?Hex(0x633759):e.type==4?Hex(0x602e5d):Hex(0x783942);
-        Color rim=e.flash>0?Ivory:e.type==1?Hex(0xed80a4):Coral;
-        Oval(p,23*s,9*s,A(Black,.66f));
-        if(e.type==4){
-            for(int k=0;k<5;k++){
-                V u=Dir(PI*(1.1f+.20f*k)+.06f*Sin(visual*2+k));
-                V q=head+u*(49+3*Sin(visual*3+k))*s;
-                Line(head+u*32*s,q,1,Gold);
-                Glow(q,25,29,A(Coral,.6f));
-                Gem(q,8,15,Red);Gem(q,4,10,Ivory);
-            }
+        float h=e.boss?(e.type==5?204:168):e.captain?130:e.type==2?103:87;
+        float bob=e.wind>0?3:e.rest>0?0:Abs(Sin(e.age*7))*4;
+        V at=p+new V(side*(e.charge>0?13:e.wind>0?-6:0),-bob+2);
+        Oval(p,h*.31f,h*.086f,A(Black,.78f));
+        if(e.boss||e.captain){
+            Glow(p-V.up*h*.52f,h*.72f,h*.89f,A(e.type==4?Blue:Coral,.21f));
+            Arc(at-V.up*h*.75f,h*.32f,0,PI*2,1.2f,A(Gold,.8f),1,48);
         }
+        Color tone=e.flash>0?new Color(1,0,1,1):Color.white;
         if(e.boss){
-            Arc(head,39*s,0,PI*2,2,A(Gold,.55f),1);
-            for(int j=0;j<12;j++)Gem(head+Dir(j*PI/6+visual*.5f)*39*s,3,6,Gold);
-        }
-        for(int i=-1;i<=1;i+=2){
-            Line(b,p+x*10*i,10*s,Black);
-            Tri(b+x*(19*i)-y*8,b-x*9*i-y*11,p+x*24*i,Ink);
-            Quad(b+x*(21*i)-y*11,b+x*8*i-y*8,p+x*7*i-y*7,p+x*21*i-y*9,armor);
-            Tri(b+x*26*i-y*9,b+x*6*i-y*15,b+x*11*i+y*4,Black);
-            Line(b+x*25*i-y*10,b+x*7*i-y*16,2*s,rim);
-            if(e.type!=1)Tri(head+x*17*i-y*23,head+x*6*i,head+x*13*i-y*3,e.boss?Gold:rim);
-        }
-        Gem(b,15*s,17*s,Black);
-        if(e.type==1)Gem(head,16*s,22*s,armor);
-        else Oval(head,14*s,15*s,armor,8);
-        Gem(head+y*3,12*s,12*s,Black);
-        Line(head-x*7-y*2,head+x*4+y*2,3*s,Red);
-        Line(head+x*4+y*2,head+x*10-y*3,3*s,Gold);
-        Gem(head+y*9+x*3,4*s,6*s,rim);
-        V grip=b+x*19+y*8;
-        if(e.move==1&&e.wind>0||e.type==1){
-            Glow(grip,21*s,21*s,Red);Gem(grip,6*s,10*s,Ivory);
+            Rect r=e.type switch{3=>new Rect(2,1,480,884),4=>new Rect(540,1,596,874),_=>new Rect(1144,1,628,883)};
+            SpriteAt(lords,at-V.right*side*h*.054f,r,1774,887,h,side,tone);
         }else{
-            V vec=e.wind>0?-y-x*.29f:e.rest>0?x+y*.32f:x*.89f-y*.54f;
-            Line(grip-vec*9,grip+vec*26,4*s,Black);
-            Tri(grip+vec*9-Turn(vec)*6,grip+vec*40,grip+vec*18+Turn(vec)*5,rim);
-            Line(grip+vec*9-Turn(vec)*6,grip+vec*40,2*s,Gold);
+            Rect r=e.type switch{0=>new Rect(651,2,543,606),1=>new Rect(0,616,552,672),_=>new Rect(633,615,572,673)};
+            SpriteAt(retinue,at,r,1220,1289,h,side,tone);
+            float w=e.captain?75:42;
+            Box(p.x-w/2-1,p.y+9,w+2,5,Black);
+            Box(p.x-w/2,p.y+10,w*Clamp01(e.hp/e.max),3,e.captain?Gold:Red);
         }
-        if(!e.boss){
-            Box(p.x-20,p.y+10,40,5,Black);
-            Box(p.x-19,p.y+11,38*Clamp01(e.hp/e.max),3,Red);
-        }
+        if(e.wind>0)Glow(at-V.up*(h*.57f),h*.24f,h*.28f,A(Red,1-e.wind/e.total));
     }
 }

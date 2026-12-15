@@ -12,7 +12,7 @@ public static class Release
         string main = "Assets/DUYE3.0.unity";
         if (!File.Exists(main)) {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
-            var o = new GameObject("DUYE3.0 · 归灯",typeof(Camera),typeof(AudioListener),typeof(Dusk));
+            var o = new GameObject("DUYE3.0 · 灰钟",typeof(Camera),typeof(AudioListener),typeof(Dusk));
             o.tag = "MainCamera";
             var cam = o.GetComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor;

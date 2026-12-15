@@ -4,72 +4,95 @@ using static UnityEngine.Mathf;
 
 public partial class Dusk
 {
+    readonly System.Collections.Generic.List<(V a,V b)> roads=new System.Collections.Generic.List<(V,V)>();
+    void Roadside(){
+        // The faint lines on the atlas correspond to these broken cobbled causeways.
+        foreach(var road in roads){
+            V v=road.b-road.a;
+            float near=Clamp01(V.Dot(cam-road.a,v)/v.sqrMagnitude);
+            if((road.a+v*near-cam).sqrMagnitude>1000*1000)continue;
+            V f=v.normalized,side=Turn(f);
+            for(int i=4;i*48<v.magnitude-180;i++){
+                V p=ScreenPos(road.a+f*(48*i));
+                if(p.x< -150||p.x>1430||p.y< -135||p.y>836)continue;
+                V dx=Proj(f)*22,dy=Proj(side);
+                float wear=Hash(i+(int)road.a.x);
+                if(wear<.12f)continue;
+                Quad(p-dx-dy*68,p+dx-dy*68,p+dx+dy*68,p-dx+dy*68,A(Gold,.035f+.067f*wear));
+                for(int j=-1;j<=1;j+=2){
+                    V q=p+dy*(j*(76+wear*4));
+                    Line(q-dx,q+dx,7,A(Ink,.46f));
+                    Line(q-dx-V.up*2,q+dx-V.up*2,3,A(Steel,.38f));
+                    if((i+j)%8!=0)continue;
+                    Oval(q,25,6,A(Black,.52f));
+                    Line(q,q-V.up*39,16,Deep);Line(q-V.right*5,q-V.up*38-V.right*5,3,Steel);
+                    Gem(q-V.up*39,13,7,Steel);Gem(q-V.up*34,13,6,Ink);
+                    Glow(q-V.up*47,28,38,A(Coral,.57f));
+                    Gem(q-V.up*46,3,7+Sin(visual*7+i)*2,Gold);
+                }
+            }
+        }
+    }
     void Arena(){
-        V center=ScreenPos(V.zero);
-        Color ground=night?Hex(0x142336):day==1?Hex(0x18393e):Hex(0x283044);
-        Box(0,0,1280,720,ground);
-        Glow(center,1100,830,A(night?Blue:Mint,.106f));
-        float t=visual;
-        for(int i=0;i<550;i++){
-            V p=ScreenPos(new V(Hash(i+390)*3300-1650,Hash(i-451)*3300-1650));
-            if(p.x< -120||p.y< -100||p.x>1400||p.y>820)continue;
-            Oval(p,Hash(i-39)*99+29,Hash(i+451)*37+18,A(Ink,.12f),7);
-            for(int j=0;j<7;j++){
-                V q=p+new V(Hash(i*9-j)*110-55,Hash(i+j*53)*48-24);
-                Tri(q,q+new V(4,0),q+new V(7+Sin(t*2+i)*3,-Hash(55*i-j)*14),A(Steel,.22f));
-                if(j==1)Gem(q,4,2,A(Gold,.5f));
+        V center=ScreenPos(CenterOfStorm);
+        // Mirrored UVs hide seams. World-anchored stains and ash keep movement readable.
+        stone.wrapMode=TextureWrapMode.Mirror;
+        Picture(stone,V.zero,1280,720,new Rect((cam.x-mid.x-shakeVec.x)/1460,(cam.y-(mid.y+shakeVec.y)/Y)/1460,1280f/1460,720f/(1460*Y)),
+            night?Hex(0x8887a3):day==1?Hex(0xbec3c7):Hex(0xc4aba0));
+        for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){
+            int x=RoundToInt(cam.x/460)+i,y=RoundToInt(cam.y/460)+j,k=x*47+y;
+            V p=ScreenPos(new V(x*460+Hash(k)*250,y*460+Hash(k+377)*170));
+            Glow(p,300,198,A(k%2==0?Ink:Wine,.21f));
+            for(int a=0;a<8;a++){
+                V q=p+new V(Hash(k+a)*175,Hash(k-a)*75);
+                Line(q,q+new V(9*Hash(k),-4-Hash(k+a)*18),1.6f,A(Steel,.29f));
             }
         }
-        foreach(var s in sites){
-            V dir=s.p.normalized;
-            for(int k=3;k<s.p.magnitude/39-2;k++){
-                V p=ScreenPos(dir*k*39+Turn(dir)*(10*Sin(k*.58f)));
-                V u=Proj(dir)*17,v=Proj(Turn(dir))*(32+Hash(k+523)*24);
-                Quad(p-u-v,p-u+v,p+u+v,p+u-v,A(Steel,.066f));
-                Line(p-u-v,p-u+v,1,A(Steel,.19f));
-            }
-        }
-        for(int i=0;i<3;i++)Circle(center,96+i*10,2,A(Gold,.38f));
-        for(int j=0;j<12;j++)Gem(center+Proj(Dir(j*PI/6))*106,4,5,Gold);
-        for(int j=0;j<8;j++){
-            V d=Dir(j*PI/4);
-            Tri(center+Proj(d)*87,center+Proj(Turn(d))*14,center-Proj(Turn(d))*14,A(Gold,.14f));
-        }
-        if(!night)foreach(var s in sites){
-            V p=ScreenPos(s.p);
-            Color tint=s.done?Steel:Group(s.type);
-            Oval(p,128,87,A(Ink,.24f),32);
-            Circle(p,129,2,A(tint,.33f));Circle(p,123,1,A(tint,.34f));
-            if(!s.done){
-                for(int j=0;j<4;j++){
-                    float a=j*PI*.5f;
-                    Arc(p,128,a-.23f,a+.23f,5,A(tint,.72f));
-                    Gem(p+Proj(Dir(a))*128,5,7,tint);
-                }
-                if(!s.active){
-                    Glow(p,118,72,A(tint,.25f));
-                    Fade(p.x-5,p.y-187,10,187,A(tint,0),A(tint,.53f));
-                    Gem(p-V.up*(42+Sin(t*4)*5),13,21,tint);
-                    Gem(p-V.up*(42+Sin(t*4)*5),9,15,Deep);
-                    Gem(p-V.up*(42+Sin(t*4)*5),5,9,tint);
+        if(!night){
+            Roadside();
+            foreach(Site site in sites){
+                V p=ScreenPos(site.p);
+                if(p.x< -390||p.x>1670||p.y< -180||p.y>1220)continue;
+                Color c=SiteColor(site);
+                int monument=site.type switch{Chapel=>0,Forge=>2,Altar=>3,1=>3,2=>0,_=>1};
+                float size=site.type==Keep?350:site.type==Altar?164:222;
+                Monument(p+new V(12,-68),monument,size,site.done?.55f:1);
+                if(site.done&&site.type!=Altar)continue;
+                Circle(p,111,1,A(c,.63f));Circle(p,115,2,A(c,.24f));
+                for(int j=0;j<8;j++)Gem(p+Proj(Dir(j*PI/4))*112,3,5,A(c,.77f));
+                if(site.active)continue;
+                Glow(p,97,48,A(c,.45f));
+                if(site.ready||!site.combat){
+                    Fade(p.x-9,p.y-109,18,109,A(c,0),A(c,.61f));
+                    Gem(p-V.up*(34+4*Sin(visual*3)),9,16,c);
                 }
             }
-        }
-        for(int i=0;i<96;i++){
-            V d=Dir(i*PI/48);V p=ScreenPos(d*(Radius+53+Hash(i)*76));
-            if(p.x< -220||p.x>1500||p.y< -100||p.y>980)continue;
-            Oval(p,136,75,A(Ink,.43f),8);
-            Pines(p,76+Hash(i+1)*134,Color.Lerp(Deep,Black,Hash(i+12)));
-        }
-        for(int i=0;i<12;i++){
-            V p=ScreenPos(Dir(i*PI/6+.21f)*993);
-            Line(p,p-V.up*70,6,Black);Lamp(p-V.up*65,.82f);
+            if(lost>0){
+                V p=ScreenPos(grave);Glow(p,64,95,A(Blue,.68f));
+                Line(p,p-V.up*60,6,Steel);Line(p+new V(-15,-41),p+new V(15,-41),5,Ivory);
+            }
+            V end=ScreenPos(focus);
+            Circle(end,NightRadius,2,A(Gold,.48f));
+            for(int i=0;i<12;i++)Gem(end+Proj(Dir(i*PI/6))*NightRadius,6,9,A(Gold,.83f));
+        }else{
+            Monument(center-new V(329,135),3,253,.85f);
+            Monument(center+new V(313,-163),day==3?0:1,305,.85f);
+            for(int i=0;i<16;i++){
+                V d=Proj(Dir(i*PI/8));
+                Gem(center+d*389,6,10,A(Gold,.7f));Line(center+d*271,center+d*370,1,A(Gold,.24f));
+            }
+            Circle(center,382,2,A(Gold,.5f));Circle(center,279,1,A(Steel,.44f));
         }
         float r=Safe;
-        if(r<Radius+5){
-            Arc(center,3700,0,2*PI,3700-r,A(Hex(0x490f31),.54f),Y,140);
-            Arc(center,r,0,2*PI,3,A(Coral,.84f),Y,140);
-            Arc(center,r+14,0,2*PI,9,A(Red,.17f),Y,140);
+        if((cam-CenterOfStorm).magnitude+990>=r){
+            Arc(center,15000,0,2*PI,15000-r,A(Hex(0x211229),.73f),Y,300);
+            Arc(center,r,0,2*PI,4,A(Blue,.95f),Y,300);
+            Arc(center,r+27,0,2*PI,26,A(Blue,.18f),Y,300);
+            for(int i=0;i<92;i++){
+                V drop=new V(Hash(i)*1330,Repeat(Hash(i+112)*799+visual*420,799));
+                V delta=drop-center;delta.y/=Y;
+                if(delta.magnitude>r)Line(drop,drop+new V(-13,34),1,A(Blue,.53f));
+            }
         }
         foreach(var e in mobs)Warn(e);
         foreach(var f in fx)if(f.kind==3){
@@ -85,7 +108,7 @@ public partial class Dusk
                 Line(p-s.v*.071f,p,8,Red);Oval(p,12,12,Red);Oval(p,7,7,Ivory);
             }
         }
-        Fighter(ScreenPos(hero),1,false);
+        Fighter(ScreenPos(hero));
         foreach(var f in fx){
             V p=ScreenPos(f.p);float l=f.life/f.total;Color c=A(f.color,l);
             switch(f.kind){
@@ -100,7 +123,7 @@ public partial class Dusk
                 case 6:Arc(p-V.up*16,f.size,Angle(f.v)-1.26f,Angle(f.v)+1.26f,16*l,c);break;
             }
         }
-        Petals(24);
+        Ash(48);
         Fade(0,0,1280,108,A(Black,.75f),A(Black,0));Fade(0,611,1280,109,A(Black,0),A(Black,.84f));
         if(bruise>0){Fade(0,0,1280,172,A(Red,.44f),A(Red,0));Fade(0,548,1280,172,A(Red,0),A(Red,.44f));}
     }
@@ -109,7 +132,10 @@ public partial class Dusk
         if(e.wind<=0)return;
         float u=1-e.wind/e.total;
         Color warn=Color.Lerp(Red,Gold,u*u);
-        if(e.move==0||e.move==3){
+        if(e.move==4){
+            Arc(p,430,0,PI*2,295,A(Red,.24f));
+            Arc(p,430,0,PI*2,295*u,A(Red,.39f));Circle(p,135,4,Gold);
+        }else if(e.move==0||e.move==3){
             float arc=e.move==0?1.26f:PI;
             Arc(p,e.reach,a-arc,a+arc,e.reach,A(Red,.27f));
             Arc(p,e.reach*u,a-arc,a+arc,e.reach*u,A(Red,.29f));
@@ -125,12 +151,12 @@ public partial class Dusk
                 Line(q-b*.5f,q+d*.06f,3,warn);Line(q+b*.5f,q+d*.06f,3,warn);
             }
         }else{
-            int count=e.boss?(day==2?13:9):1;
+            int count=Rays(e);
             for(int i=0;i<count;i++){
                 V d=Proj(Dir(a+i*PI*2/count))*(e.boss?305:538);
                 Line(p,p+d,4,A(Red,.5f));Line(p,p+d*u,2,warn);
             }
         }
-        Gem(p-V.up*(e.boss?117:73),6,12,warn);
+        Gem(p-V.up*(e.boss?196:103),6,12,warn);
     }
 }

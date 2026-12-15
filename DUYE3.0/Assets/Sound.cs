@@ -42,6 +42,8 @@ public partial class Dusk
     void OnDestroy(){
         if(speaker!=null)speaker.Stop();
         foreach(var clip in sounds)if(clip!=null)Destroy(clip);
+        if(glyph!=null)Destroy(glyph);
+        if(paint!=null)Destroy(paint);
         if(mat!=null)Destroy(mat);
         if(font!=null)Destroy(font);
         if(title!=null)Destroy(title);

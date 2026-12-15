@@ -5,9 +5,9 @@ using static UnityEngine.Mathf;
 
 public partial class Dusk : MonoBehaviour
 {
-    enum Page { Camp, Run, Choice, Pause, Result }
+    enum Page { Camp, Run, Choice, Pause, Result, Council, Refuge, Exchange }
     Page page;
-    const float Y=.68f, Radius=1060, NightRadius=370;
+    const float Y=.68f, Radius=6100, NightRadius=415;
     static V mid=new V(640,357);
     static V Proj(V p)=>new V(p.x,p.y*Y);
     static V Dir(float r)=>new V(Cos(r),Sin(r));
@@ -21,25 +21,19 @@ public partial class Dusk : MonoBehaviour
     int day,combo,attack=-1,kills,cleared,embers,bank,earned,nightWins;
     bool night,won,walking,muted;
     string tip="",reason;
-    float TimeLimit=>day==1?49:55;
-    float Safe=>night?NightRadius:Lerp(Radius+40,NightRadius,Clamp01(1.5f-clock/TimeLimit*1.5f));
-    string BossName=>day==1?"赤面 · 守渡人":"蚀月 · 千灯王";
+    string BossName=>day==1?"断誓者 · 奥德里克":day==2?"空席主教 · 缪勒":"无冕的敲钟人";
     int[] camp=new int[3];
-    string[] campNames={"长生","疾行","归元"};
-    string[] campInfo={"生命上限 +12","冲刺冷却 −5%","清除据点多回 4 血"};
+    string[] campNames={"铁血誓词","远征誓词","施济誓词"};
+    string[] campInfo={"生命上限 +12","冲刺冷却 −5%","清剿后额外恢复 4 生命"};
     int Price(int i)=>3+camp[i]*3;
-    class Site {
-        public V p;
-        public int type;
-        public bool active,done;
-    }
     class Enemy {
         public V p,dir,push;
         public float hp,max,cd,wind,total,rest,flash,stun,r,speed,age,charge;
         public int type,move,seq,mark=-1;
         public Site site;
+        public bool captain;
         public bool boss=>type>=3;
-        public float reach=>boss?(type==4?201:175):100;
+        public float reach=>boss?(type==5?227:type==4?201:175):100;
         public float width=>boss?62:45;
         public float length=>boss?380:275;
     }
@@ -56,23 +50,25 @@ public partial class Dusk : MonoBehaviour
         public int kind;
         public string text;
     }
-    List<Site> sites=new List<Site>();
     List<Enemy> mobs=new List<Enemy>();
     List<Shot> shots=new List<Shot>();
     List<Fx> fx=new List<Fx>();
     HashSet<int> have=new HashSet<int>();
     List<int> order=new List<int>();
+    const int RelicSlots=9;
+    const int Salvage=90;
     int[] cards=new int[3];
+    int pending;
     bool Has(int i)=>have.Contains(i);
-    readonly string[] groups={"刀术","身法","灵印"};
+    readonly string[] groups={"钢铁","猎影","圣祷"};
     readonly string[] nameOf={
-        "破浪","回锋","断潮","惊蛰","连山","追月",
-        "留影","穿云","飞燕","掠火","借势","回雪",
-        "雷引","震岳","汲魂","鸣雷","灯花","潮生"};
+        "裂风之刃","余震","巨人的臂铠","雷痕","处刑仪式","迅捷铭文",
+        "灰烬替身","荆棘斗篷","渡鸦之翼","碎镜","红棘契约","断罪步伐",
+        "引雷圣骨","圣堂回响","血税","告解","星芒祭","殉道者之赦"};
     readonly string[] desc={
-        "第三刀与冲刺斩\n向前发出穿透剑气","第三刀命中时\n在敌人脚下再斩一圈","所有刀招范围 +28%\n包括冲刺斩","每第 4 次刀击命中\n引发连锁闪电","第三刀伤害 +85%\n冲击更强","普攻速度 +25%\n加快整套连击",
-        "冲刺起点留下残影\n爆开造成范围伤害","冲刺穿过敌人时\n造成 30 点伤害","冲刺冷却缩短 35%\n更频繁地闪避","冲刺斩释放 5 道\n扇形穿透剑气","冲刺斩命中时\n回复 4 点生命","冲刺斩命中后\n下一刀直接打出第三刀",
-        "灵爆命中敌人时\n引发连锁闪电","灵爆半径 +35%\n伤害提高 55%","击败敌人恢复 5 血\n首领战每刀回 1 血","每次刀击命中\n灵爆冷却减少 0.6 秒","灵爆同时放出\n12 道穿透剑气","每次释放灵爆\n重置冲刺并恢复 10 血"};
+        "第三击与冲刺斩\n射出贯穿敌人的锋芒","第三击命中时\n在目标脚下引发余震","近战范围增加 28%\n对冲刺斩同样生效","每 4 次近战命中\n引发连锁闪电","第三击的伤害\n提高 85%","普通连击速度\n提高 25%",
+        "在冲刺起点留下灰影\n爆裂造成范围伤害","冲刺穿过敌人时\n造成 30 点伤害","冲刺冷却缩短 35%","冲刺斩向前释放\n5 道贯穿碎片","冲刺斩每次命中\n恢复 4 点生命","冲刺斩结束后\n可直接衔接第三击",
+        "丧钟震波击中敌人时\n引发连锁闪电","震波半径增加 35%\n伤害提高 55%","击杀恢复 5 生命\n近战命中首领再回 1","每次近战命中\n震波冷却减少 0.6 秒","释放震波时\n向四周射出 12 道碎片","使用震波时\n重置冲刺并恢复 10 生命"};
     int bladeHits,serial;
     float SkillRadius=>Has(13)?300:222;
     float DashDelay=>(.86f-camp[1]*.043f)*(Has(8)?.65f:1);
@@ -104,87 +100,111 @@ public partial class Dusk : MonoBehaviour
         if(camp[i]>=4||bank<Price(i))return;
         bank-=Price(i);camp[i]++;Save();Sound(5);
     }
-    void Open(Page p){page=p;lockTime=.18f;}
+    void Open(Page p){
+        page=p;lockTime=.18f;atkBuf=dashBuf=skillBuf=0;
+        blockMouse=Input.GetMouseButton(0);
+    }
     void Tip(string s){tip=s;tipTime=2.4f;}
     void NewRun(){
         have.Clear();order.Clear();day=1;nightWins=bladeHits=serial=kills=cleared=embers=0;
         runTime=step=0;life=health=100+camp[0]*12;
-        StartDay();
+        BeginPilgrimage();
     }
     void ResetMoves(){
         attack=-1;combo=0;dash=dashCd=dashLink=atkBuf=dashBuf=comboWindow=skillCd=skillBuf=hitStop=shake=bruise=0;
         shakeVec=V.zero;walking=false;inv=1;
     }
-    void StartDay(){
-        Open(Page.Run);dawn=false;ResetMoves();hero=cam=V.zero;face=V.right;
-        sites.Clear();mobs.Clear();shots.Clear();fx.Clear();
-        night=false;clock=TimeLimit;elapsed=0;
-        float theta=day==1?0:.44f;
-        for(int i=0;i<6;i++)sites.Add(new Site{p=Dir(theta+i*PI/3)*(i%2==0?405:785),type=(i+day-1)%3});
-        Tip(day==1?"靠近光柱，击败守军，三选一强化":"第二日   /   保留已有强化，准备迎战千灯王");
-        Sound(5);
-    }
     Enemy Spawn(int type,V pos,Site home=null){
-        float hp=new float[]{74,64,114,1340,2940}[type]*(day==2&&type<3?1.59f:1);
+        float hp=new float[]{74,64,114,4750,9500,14500}[type]*(day==2&&type<3?1.55f:1);
         var e=new Enemy{type=type,p=pos,dir=Unit(hero-pos,V.left),site=home,hp=hp,max=hp,
-            cd=.52f+.12f*(mobs.Count%4),speed=new float[]{118,88,104,116,145}[type],
-            r=type>=3?37:type==2?24:18};
+            cd=.52f+.12f*(mobs.Count%4),speed=new float[]{118,88,104,125,138,158}[type],
+            r=type>=3?40:type==2?24:18};
         mobs.Add(e);Ring(pos,Red,56,.34f);return e;
     }
-    void StartNight(){
-        night=true;clock=0;elapsed=0;
-        mobs.Clear();shots.Clear();fx.Clear();ResetMoves();
-        hero=V.ClampMagnitude(hero,235);
-        cam=V.zero;
-        Spawn(day+2,-Unit(hero,V.down)*202);
-        Tip("入夜   /   "+BossName);Sound(3);
-    }
-    void Offer(int type){
+    // An exhausted deck still gives a useful choice. No duplicate relics or empty rolls.
+    void Offer(int type,bool afterBoss=false){
+        dawn=afterBoss;
         var pool=new List<int>();
-        for(int i=0;i<18;i++)if(!Has(i))pool.Add(i);
+        for(int i=0;i<nameOf.Length;i++)if(!Has(i))pool.Add(i);
         for(int i=0;i<3;i++){
+            if(pool.Count==0){cards[i]=-1-i;continue;}
             var theme=pool.FindAll(x=>x/6==type);
             var src=i<2&&theme.Count>0?theme:pool;
             cards[i]=src[Random.Range(0,src.Count)];pool.Remove(cards[i]);
         }
         Open(Page.Choice);Sound(5);
     }
-    bool dawn;
+    bool dawn,blockMouse;
     void Pick(int i){
-        int id=cards[i];have.Add(id);order.Add(id);
-        if(dawn){day++;StartDay();dawn=false;}
-        else {Open(Page.Run);inv=Max(.65f,inv);Tip("获得「"+nameOf[id]+"」");Sound(5);}
-        atkBuf=dashBuf=0;
+        int id=cards[i];
+        if(id>=0&&order.Count>=RelicSlots){pending=id;Open(Page.Exchange);return;}
+        if(id>=0){have.Add(id);order.Add(id);}
+        else if(id==-1){life+=8;Heal(8);}
+        else if(id==-2)souls+=100;
+        else Heal(40);
+        ResumeJourney("获得「"+CardName(id)+"」");
+    }
+    void Exchange(int slot){
+        if(page!=Page.Exchange)return;
+        if(slot<0){souls+=Salvage;ResumeJourney("圣物分解  ·  魂灰 +"+Salvage);return;}
+        have.Remove(order[slot]);order[slot]=pending;have.Add(pending);
+        ResumeJourney("已装备「"+nameOf[pending]+"」");
+    }
+    void ResumeJourney(string message){
+        if(dawn){dawn=false;day++;StartDay();}
+        else {Open(Page.Run);inv=Max(.65f,inv);Tip(message);}
     }
     void EndRun(bool win,string cause){
         won=win;reason=cause;earned=embers+(win?5:0);
-        bank+=earned;Save();Open(Page.Result);Sound(win?5:3);
+        bank+=earned;Save();mapOpen=false;Open(Page.Result);Sound(win?5:3);
     }
     void Update(){
         float dt=Min(Time.unscaledDeltaTime,.043f);visual+=dt;lockTime-=dt;
         if(testing){CheckFrame();return;}
-        if(Input.GetKeyDown(KeyCode.M)){muted=!muted;Save();}
+        if(!Input.GetMouseButton(0))blockMouse=false;
+        bool enter=Input.GetKeyDown(KeyCode.Return);
+        bool esc=Input.GetKeyDown(KeyCode.Escape);
+        bool map=Input.GetKeyDown(KeyCode.M)||Input.GetKeyDown(KeyCode.Tab);
+        if(Input.GetKeyDown(KeyCode.F1)){muted=!muted;Save();}
         if(lockTime<=0){
-            if(Input.GetKeyDown(KeyCode.Escape)){
-                if(page==Page.Pause)Open(Page.Run);else if(page==Page.Run)Open(Page.Pause);
+            if(page==Page.Run&&!night&&(map||(esc&&mapOpen))){
+                mapOpen=!mapOpen;blockMouse=true;return;
+            }
+            if(esc){
+                if(page==Page.Exchange)Open(Page.Choice);
+                else if(page==Page.Pause)Open(Page.Run);else if(page==Page.Run)Open(Page.Pause);
+                else if(page==Page.Council)Open(Page.Run);
                 return;
             }
             if(Input.GetMouseButtonDown(0)&&Click(MousePoint()))return;
-            if(page==Page.Camp&&Input.GetKeyDown(KeyCode.Return)){NewRun();return;}
-            if(page==Page.Result){
-                if(Input.GetKeyDown(KeyCode.R))NewRun();
-                else if(Input.GetKeyDown(KeyCode.Return))Open(Page.Camp);
+            if(page==Page.Camp&&enter){NewRun();return;}
+            if(page==Page.Council&&(enter||map)){Open(Page.Run);return;}
+            if(page==Page.Refuge){
+                if(enter)EnterFinal();
+                else if(Input.GetKeyDown(KeyCode.F))Upgrade();
+                else for(int i=0;i<3;i++)if(Input.GetKeyDown(KeyCode.Alpha1+i))vow=i;
                 return;
             }
-            if(page==Page.Choice)for(int i=0;i<3;i++)if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+i))){Pick(i);return;}
+            if(page==Page.Result){
+                if(Input.GetKeyDown(KeyCode.R))NewRun();
+                else if(enter)Open(Page.Camp);
+                return;
+            }
+            if(page==Page.Exchange){
+                if(Input.GetKeyDown(KeyCode.F))Exchange(-1);
+                else for(int i=0;i<RelicSlots;i++)if(Input.GetKeyDown(KeyCode.Alpha1+i)){Exchange(i);break;}
+                return;
+            }
+            if(page==Page.Choice)for(int i=0;i<3;i++)if(Input.GetKeyDown(KeyCode.Alpha1+i)){Pick(i);return;}
         }
         if(page!=Page.Run)return;
         V mv=new V((Input.GetKey(KeyCode.D)?1:0)-(Input.GetKey(KeyCode.A)?1:0),(Input.GetKey(KeyCode.S)?1:0)-(Input.GetKey(KeyCode.W)?1:0));
         V mouse=MousePoint()-ScreenPos(hero);mouse.y/=Y;
         bool j=Input.GetKey(KeyCode.J);
-        if(!night&&hero.magnitude<112&&elapsed>3&&Input.GetKeyDown(KeyCode.E)){StartNight();return;}
-        Tick(dt,mv.normalized,j?AutoAim(mv):Unit(mouse,face),j||Input.GetMouseButton(0),
-            Input.GetKeyDown(KeyCode.Space)||Input.GetMouseButtonDown(1)||Input.GetKeyDown(KeyCode.K),
+        if(Input.GetKeyDown(KeyCode.E))Drink();
+        if(!night&&!mapOpen&&Input.GetKeyDown(KeyCode.F)){Interact();if(page!=Page.Run)return;}
+        Tick(dt,mv.normalized,j?AutoAim(mv):Unit(mouse,face),j||(!blockMouse&&!mapOpen&&Input.GetMouseButton(0)),
+            Input.GetKeyDown(KeyCode.Space)||(!mapOpen&&Input.GetMouseButtonDown(1))||Input.GetKeyDown(KeyCode.K),
             Input.GetKeyDown(KeyCode.Q)||Input.GetKeyDown(KeyCode.L));
     }
     V AutoAim(V mv){
@@ -201,34 +221,24 @@ public partial class Dusk : MonoBehaviour
         inv-=dt;bruise-=dt;dashCd-=dt;dashLink-=dt;skillCd-=dt;comboWindow-=dt;
         shake=Max(0,shake-dt*37);shakeVec=Random.insideUnitCircle*shake;
         for(int i=fx.Count-1;i>=0;i--){var f=fx[i];f.life-=dt;f.p+=f.v*dt;if(f.life<=0)fx.RemoveAt(i);}
-        if(!night){
-            if(clock>6&&sites.TrueForAll(s=>s.done)){clock=6;Tip("据点已清   /   返回中央灯阵");}
-            clock-=dt;
-            if(clock<=0){StartNight();return;}
-            foreach(var s in sites)if(!s.active&&(hero-s.p).magnitude<216){
-                s.active=true;
-                for(int i=0;i<3+day;i++)Spawn(i==1?1:i==3||i==4?2:0,s.p+Dir(1.3f+i*2.4f)*118,s);
-            }
+        potionCd-=dt;
+        if(!night&&AdvanceDay(dt))return;
+        if((hero-CenterOfStorm).magnitude>Safe){
+            health-=dt*(night?21:7);bruise=.06f;
+            if(health<=0){Fall("葬身灰雨");return;}
         }
-        if(hero.magnitude>Safe){health-=dt*(night?21:10);bruise=.06f;if(health<=0){EndRun(false,"迷失在夜雾中");return;}}
         MoveHero(dt,mv,aim,skillBuf>0);
-        skillBuf-=dt;
-        dashBuf-=dt;atkBuf-=dt;
-        cam=V.Lerp(cam,night?hero*.22f:hero,1-Exp(-10*dt));
-        foreach(var e in mobs)if(e.hp>0)EnemyAI(e,dt);
+        skillBuf-=dt;dashBuf-=dt;atkBuf-=dt;
+        cam=V.Lerp(cam,CameraGoal(),1-Exp(-10*dt));
+        foreach(var e in mobs)if(e.hp>0&&(e.boss||(e.p-hero).sqrMagnitude<1450*1450))EnemyAI(e,dt);
         Projectiles(dt);
-        if(health<=0){EndRun(false,night?"倒在"+BossName+"面前":"倒在渡口守军手中");return;}
+        if(health<=0){Fall(night?"死于"+BossName+"之手":"倒在灰钟领");return;}
         for(int i=mobs.Count-1;i>=0;i--){
             var e=mobs[i];if(e.hp>0)continue;
             mobs.RemoveAt(i);kills++;Burst(e.p,Gold,16,220);if(Has(14))Heal(5);
-            if(e.boss){
-                nightWins++;embers+=3;
-                if(day==2){EndRun(true,"两夜已渡，灯火长明");return;}
-                dawn=true;Heal(55);Offer(-1);return;
-            }
+            if(e.boss){DefeatBoss();return;}
+            souls+=e.captain?60:10+day*2;
         }
-        foreach(var s in sites)if(!night&&s.active&&!s.done&&!mobs.Exists(e=>e.site==s)){
-            cleared++;embers++;s.done=true;Heal(11+camp[2]*4);dawn=false;Offer(s.type);return;
-        }
+        if(!night)CheckSites();
     }
 }
