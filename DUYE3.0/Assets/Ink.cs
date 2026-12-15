@@ -25,6 +25,7 @@ public partial class Dusk
         belfry=Resources.Load<Texture2D>("Belfry");stone=Resources.Load<Texture2D>("Masonry");
         ruins=Resources.Load<Texture2D>("Monuments");retinue=Resources.Load<Texture2D>("Retinue");
         lords=Resources.Load<Texture2D>("Regents");
+        LoadPoses();
         font=Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei","SimHei","Arial"},23);
         title=Font.CreateDynamicFontFromOSFont(new[]{"STZhongsong","SimSun","Microsoft YaHei"},64);
     }
@@ -77,7 +78,8 @@ public partial class Dusk
     // Atlas rectangles use original pixel coordinates with their origin at the top left.
     static void UV(V p,float u,float v){GL.TexCoord2(u,1-v);Pt(p);}
     void Picture(Texture2D image,V pos,float width,float height,Rect uv,Color tint){
-        GL.End();paint.mainTexture=image;paint.SetPass(0);GL.Begin(GL.TRIANGLES);GL.Color(tint);
+        GL.End();paint.mainTexture=image;
+        paint.SetFloat("_Matte",image==guards||image==strideAtlas||image==movesAtlas||image==swings?1:0);paint.SetPass(0);GL.Begin(GL.TRIANGLES);GL.Color(tint);
         V a=pos,b=pos+V.right*width,c=pos+new V(width,height),d=pos+V.up*height;
         UV(a,uv.xMin,uv.yMin);UV(b,uv.xMax,uv.yMin);UV(c,uv.xMax,uv.yMax);
         UV(a,uv.xMin,uv.yMin);UV(c,uv.xMax,uv.yMax);UV(d,uv.xMin,uv.yMax);

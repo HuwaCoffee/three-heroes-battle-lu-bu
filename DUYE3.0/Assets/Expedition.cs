@@ -79,7 +79,7 @@ public partial class Dusk
         StartDay();
     }
     void StartDay(){
-        Open(Page.Council);ResetMoves();night=false;elapsed=0;clock=TimeLimit;mapOpen=false;
+        Open(Page.Council);pledge=null;ResetMoves();night=false;elapsed=0;clock=TimeLimit;mapOpen=false;
         mobs.Clear();mobs.AddRange(resting);resting.Clear();shots.Clear();fx.Clear();
         if(day==2)hero=focus;
         for(int i=0;i<40;i++){
@@ -119,6 +119,7 @@ public partial class Dusk
             }
             Tip("送葬巡队接近  ·  击退可收集魂灰");
         }
+        if(pledge!=null&&PledgeTime<=0){pledge=null;Proc("晨誓已过期");}
         if(lost>0&&(grave-hero).magnitude<95){souls+=lost;Tip("寻回 "+lost+" 魂灰");lost=0;}
         foreach(var s in sites)
             if(!s.active&&!s.done&&!s.ready&&s.combat&&(hero-s.p).sqrMagnitude<285*285)SpawnWave(s);
@@ -140,13 +141,13 @@ public partial class Dusk
         Site s=Nearby();
         if(s==null||s.active)return;
         if(s.type==Altar){
-            checkpoint=s.p;route.Remove(s);
+            ClaimPledge(s);checkpoint=s.p;route.Remove(s);
             if(!s.done){s.done=true;health=life;flasks=capacity;Tip("已祷告，恢复生命与圣瓶  ·  再按 F 升级");Sound(5);}
             else Upgrade();
             return;
         }
         if(s.done||(!s.ready&&s.combat))return;
-        s.done=true;s.ready=false;route.Remove(s);embers+=s.type==Keep?3:1;
+        ClaimPledge(s);s.done=true;s.ready=false;route.Remove(s);embers+=s.type==Keep?3:1;
         if(s.type==Chapel){capacity++;flasks=capacity;Tip("圣瓶上限增至 "+capacity+"  ·  已补满");Sound(5);}
         else if(s.type==Forge){forges++;Tip("重铸誓印  ·  本局伤害 +10%");Sound(5);}
         else {
@@ -191,12 +192,12 @@ public partial class Dusk
         hero=focus+V.ClampMagnitude(hero-focus,245);cam=focus;
         V entrance=Unit(focus-hero,V.right);
         if(Abs(entrance.y)>.58f)entrance=Unit(new V(.88f,entrance.y*.42f),V.right);
-        Spawn(day+2,focus+entrance*225);
-        Tip(day==3?"最后一响  ·  半血后当心外环":"钟声已至  ·  此战可复生一次");Sound(3);
+        Spawn(day==3?5+hunt:day+2,focus+entrance*225);
+        Tip(day==3?Advice[hunt]:"钟声已至  ·  此战可复生一次");Sound(3);
     }
     void DefeatBoss(){
         embers+=3;souls+=160;shots.Clear();fx.Clear();
-        if(day==3){EndRun(true,"钟舌已断，灰雨止息。");return;}
+        if(day==3){EndRun(true,Quarry[hunt]+"已倒下，灰雨止息。");return;}
         nightWins++;Heal(55);
         if(day==1)Offer(-1,true);
         else {Open(Page.Refuge);Sound(5);}

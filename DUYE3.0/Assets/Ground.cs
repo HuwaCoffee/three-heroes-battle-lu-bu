@@ -96,8 +96,7 @@ public partial class Dusk
         }
         foreach(var e in mobs)Warn(e);
         foreach(var f in fx)if(f.kind==3){
-            V p=ScreenPos(f.p);
-            Tri(p+V.left*18,p+V.right*18,p-V.up*61,A(Mint,.36f*f.life/f.total));
+            DrawPose(movesAtlas,motions[1],ScreenPos(f.p),.30f,f.size,A(Mint,.49f*f.life/f.total));
         }
         foreach(var e in mobs)EnemyArt(e);
         foreach(var s in shots){
@@ -132,7 +131,11 @@ public partial class Dusk
         if(e.wind<=0)return;
         float u=1-e.wind/e.total;
         Color warn=Color.Lerp(Red,Gold,u*u);
-        if(e.move==4){
+        if(e.move==5){
+            V dest=ScreenPos(focus-Unit(e.p-focus,V.right)*279);
+            Circle(dest,92,2,Blue);Circle(dest,90*(1-u),3,Blue);
+            Line(p,dest,2,A(Blue,.46f));
+        }else if(e.move==4){
             Arc(p,430,0,PI*2,295,A(Red,.24f));
             Arc(p,430,0,PI*2,295*u,A(Red,.39f));Circle(p,135,4,Gold);
         }else if(e.move==0||e.move==3){

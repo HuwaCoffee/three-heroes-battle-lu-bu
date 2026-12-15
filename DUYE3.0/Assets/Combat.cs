@@ -8,10 +8,12 @@ public partial class Dusk
     void MoveHero(float dt,V mv,V aim,bool skill){
         if(dashBuf>0&&dashCd<=0&&dash<=0){
             dashBuf=0;attack=-1;dashDir=Unit(mv,aim);face=dashDir;
+            cast=recoil=0;ghostTimer=0;
             dash=.156f;dashCd=DashDelay;dashLink=.405f;inv=Max(inv,.245f);serial++;
             Sound(2);if(Has(6)){Area(hero,147,42);Ring(hero,Mint,147,.32f);}
         }
         if(skill&&skillCd<=0){
+            cast=.255f;recoil=0;OnPulse();
             skillBuf=0;skillCd=day==3&&vow==2?3:6;inv=Max(inv,.22f);shake=6;Sound(3);
             Ring(hero,Gold,SkillRadius,.36f);Burst(hero,Gold,34,530);
             Area(hero,SkillRadius,Has(13)?79:51);
@@ -21,15 +23,21 @@ public partial class Dusk
         }
         walking=false;
         if(dash>0){
-            Effect(hero,V.zero,Mint,.17f,20,3);
+            if(ghostTimer<=0){
+                Effect(hero,V.zero,Mint,.155f,dashDir.x<0?-1:1,3);
+                ghostTimer=.027f;
+            }
             hero+=dashDir*Min(dt,dash)*1250;dash-=dt;
+            if(dash<=0&&Joined(1)){
+                Area(hero,148,33);Ring(hero,Blue,148,.24f);Proc("流火");
+            }
             if(Has(7))foreach(var e in mobs)if(e.hp>0&&e.mark!=serial&&(hero-e.p).magnitude<e.r+36){
                 Damage(e,30,dashDir);e.mark=serial;
             }
         }else{
             if(attack<0&&atkBuf>0){
                 attack=dashLink>0?3:comboWindow>0?combo:0;
-                face=aim;attackTime=atkBuf=dashLink=0;serial++;
+                face=aim;attackTime=atkBuf=dashLink=0;pursued=false;serial++;
                 Sound(attack>=2?1:0);
             }
             if(attack>=0){
@@ -54,7 +62,10 @@ public partial class Dusk
                         float delta=Abs(DeltaAngle(center*Rad2Deg,Angle(d)*Rad2Deg))*Deg2Rad;
                         if(delta>spans[a]*(u-b)+Atan2(e.r+13,d.magnitude)&&d.magnitude>e.r+14)continue;
                         e.mark=serial;
-                        Damage(e,powers[a]*(a==2&&Has(4)?1.85f:1),face,a>=2?380:182);
+                        OnBlade(e,a);
+                        float power=powers[a]*(a==2&&Has(4)?1.85f:a==3&&HasPair(1)?1.35f:1);
+                        if(a==2&&Master(0))power*=1.4f;
+                        Damage(e,power,face,a>=2?380:182);
                         if(testing)checkHits[a]++;
                         bladeHits++;hitStop=Max(hitStop,a>=2?.057f:.031f);shake=Max(shake,a>=2?7:3);
                         Burst(e.p,Color.white,a>=2?15:8,330);
@@ -72,8 +83,9 @@ public partial class Dusk
             }
             float walkSpeed=attack<0?1:attackTime>=starts[attack]+sweeps[attack]?.86f:.36f;
             hero+=mv*(dt*274*walkSpeed);
-            if(mv.sqrMagnitude>0){walking=true;step+=dt*15;if(attack<0)face=mv;}
+            if(mv.sqrMagnitude>0){walking=true;gait=Repeat(gait+dt*17*walkSpeed,8);if(attack<0)face=mv;}
         }
+        if(Abs(face.x)>.07f)heading=face.x<0?-1:1;
         hero=V.ClampMagnitude(hero,Radius);
     }
     void Heal(float n){
@@ -97,7 +109,8 @@ public partial class Dusk
                recovery||value<40?16:22,2,(recovery?"+":"")+amount);
     }
     void Damage(Enemy e,float n,V dir,float force=126){
-        n*=Power;
+        n*=Power*(e.fracture>0?1.25f:1);
+        if(e.type==6)n*=e.ward>0?.42f:e.stun>0?1.5f:1;
         if(e.type==5&&e.hp>=e.max*.5f&&e.hp-n<e.max*.5f){
             e.seq=0;e.wind=e.rest=e.charge=e.cd=0;
             Tip("末钟回响  ·  靠近敲钟人");
@@ -122,13 +135,18 @@ public partial class Dusk
             if(testing&&dash>0)checkEvades++;
             return;
         }
-        inv=.7f;health-=n;bruise=.26f;shake=9;hitStop=.057f;
+        recoil=.18f;cast=0;inv=.7f;health-=n;bruise=.26f;shake=9;hitStop=.057f;
         hero=V.ClampMagnitude(hero+dir*19,Radius);
         Burst(hero,Red,15,233);Sound(3);
     }
     V LimitEnemy(V p)=>night?focus+V.ClampMagnitude(p-focus,NightRadius-25):V.ClampMagnitude(p,Radius);
-    int Rays(Enemy e)=>e.boss?(day==1?9:day==2?13:16):1;
+    int Rays(Enemy e)=>e.type==7?(e.hp<e.max*.5f?24:18):e.boss?(day==1?9:day==2?13:16):1;
     void EnemyAI(Enemy e,float dt){
+        e.fracture-=dt;
+        if(e.type==6&&e.ward<=0){
+            e.wardDelay-=dt;
+            if(e.wardDelay<=0){e.ward=6;Ring(e.p,Blue,138,.27f);}
+        }
         e.age+=dt;e.flash-=dt;e.stun-=dt;e.rest-=dt;e.cd-=dt;
         if(e.charge<=0&&e.wind<=0)e.p+=e.push*dt;
         e.push*=Exp(-12*dt);
@@ -152,6 +170,7 @@ public partial class Dusk
                 e.rest=e.boss?.6f:.53f;e.cd=e.rest+(e.boss?.15f:.62f);
                 Sound(1);
                 switch(e.move){
+                    case 5:QueenShift(e);break;
                     case 4:
                         Ring(e.p,Coral,430,.33f);
                         if(dist>135&&dist<430)Hurt(26,Unit(d,V.down));
@@ -176,18 +195,21 @@ public partial class Dusk
         }
         if(e.rest>0||e.stun>0||e.age<.3f)return;
         e.dir=Unit(d,e.dir);
+        if(Abs(e.dir.x)>.09f)e.facing=e.dir.x<0?-1:1;
         int move=e.type;
         if(e.boss){
             int phase=e.seq%4;
             if(day==1)move=phase==0||phase==2?2:phase==1?0:3;
             else if(day==2)move=phase%2==0?1:phase==1?3:2;
+            else if(e.type==6)move=phase switch{0=>2,1=>3,2=>0,_=>e.hp<e.max*.5f?2:0};
+            else if(e.type==7)move=phase switch{0=>1,1=>3,2=>5,_=>1};
             else if(e.hp<e.max*.5f)move=phase switch{0=>4,1=>3,2=>1,_=>2};
             else move=phase switch{0=>2,1=>0,2=>1,_=>3};
         }
-        float want=move==4?420:move==1?372:move==2?e.length-16:e.reach*.84f;
+        float want=move==5?540:move==4?420:move==1?372:move==2?e.length-16:e.reach*.84f;
         if(e.cd<=0&&dist<want){
             e.move=move;e.seq++;
-            e.total=e.wind=(move==4?1.15f:move==3?.92f:move==2?.75f:move==1?.78f:.58f)*(e.type==4?.86f:e.type==5?.83f:1);
+            e.total=e.wind=(move==5?.86f:move==4?1.15f:move==3?.92f:move==2?.75f:move==1?.78f:.58f)*(e.type==4?.86f:e.type>=5?.83f:1);
             if(e.boss)Sound(6);
         }else{
             if(dist>want*.75f)e.p+=e.dir*(dt*e.speed);

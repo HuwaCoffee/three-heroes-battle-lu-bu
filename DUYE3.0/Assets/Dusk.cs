@@ -17,11 +17,11 @@ public partial class Dusk : MonoBehaviour
     V hero,cam,face=V.right,dashDir,shakeVec;
     V ScreenPos(V p)=>mid+Proj(p-cam)+shakeVec;
     float health,life,inv,bruise,dash,dashCd,dashLink,atkBuf,dashBuf,comboWindow,skillCd,skillBuf,hitStop,shake;
-    float clock,elapsed,visual,lockTime,tipTime,step,attackTime,runTime;
+    float clock,elapsed,visual,lockTime,tipTime,attackTime,runTime;
     int day,combo,attack=-1,kills,cleared,embers,bank,earned,nightWins;
     bool night,won,walking,muted;
     string tip="",reason;
-    string BossName=>day==1?"断誓者 · 奥德里克":day==2?"空席主教 · 缪勒":"无冕的敲钟人";
+    string BossName=>day==1?"断誓者 · 奥德里克":day==2?"空席主教 · 缪勒":Quarry[hunt];
     int[] camp=new int[3];
     string[] campNames={"铁血誓词","远征誓词","施济誓词"};
     string[] campInfo={"生命上限 +12","冲刺冷却 −5%","清剿后额外恢复 4 生命"};
@@ -32,8 +32,10 @@ public partial class Dusk : MonoBehaviour
         public int type,move,seq,mark=-1;
         public Site site;
         public bool captain;
+        public float fracture,wardDelay;
+        public int facing=1,ward;
         public bool boss=>type>=3;
-        public float reach=>boss?(type==5?227:type==4?201:175):100;
+        public float reach=>boss?(type==5?227:type==6?212:type==4?201:175):100;
         public float width=>boss?62:45;
         public float length=>boss?380:275;
     }
@@ -106,19 +108,22 @@ public partial class Dusk : MonoBehaviour
     }
     void Tip(string s){tip=s;tipTime=2.4f;}
     void NewRun(){
-        have.Clear();order.Clear();day=1;nightWins=bladeHits=serial=kills=cleared=embers=0;
-        runTime=step=0;life=health=100+camp[0]*12;
+        have.Clear();order.Clear();SyncBuild();day=1;nightWins=bladeHits=serial=kills=cleared=embers=0;
+        runTime=0;life=health=100+camp[0]*12;
         BeginPilgrimage();
     }
     void ResetMoves(){
         attack=-1;combo=0;dash=dashCd=dashLink=atkBuf=dashBuf=comboWindow=skillCd=skillBuf=hitStop=shake=bruise=0;
         shakeVec=V.zero;walking=false;inv=1;
+        gait=cast=recoil=ghostTimer=notice=0;heading=1;pursued=false;
     }
     Enemy Spawn(int type,V pos,Site home=null){
-        float hp=new float[]{74,64,114,4750,9500,14500}[type]*(day==2&&type<3?1.55f:1);
+        float hp=new float[]{74,64,114,4750,9500,14500,12400,10900}[type]*(day==2&&type<3?1.55f:1);
         var e=new Enemy{type=type,p=pos,dir=Unit(hero-pos,V.left),site=home,hp=hp,max=hp,
-            cd=.52f+.12f*(mobs.Count%4),speed=new float[]{118,88,104,125,138,158}[type],
+            cd=.52f+.12f*(mobs.Count%4),speed=new float[]{118,88,104,125,138,158,130,154}[type],
             r=type>=3?40:type==2?24:18};
+        e.facing=e.dir.x<0?-1:1;
+        e.ward=type==6?6:0;
         mobs.Add(e);Ring(pos,Red,56,.34f);return e;
     }
     // An exhausted deck still gives a useful choice. No duplicate relics or empty rolls.
@@ -151,6 +156,7 @@ public partial class Dusk : MonoBehaviour
         ResumeJourney("已装备「"+nameOf[pending]+"」");
     }
     void ResumeJourney(string message){
+        SyncBuild();
         if(dawn){dawn=false;day++;StartDay();}
         else {Open(Page.Run);inv=Max(.65f,inv);Tip(message);}
     }
@@ -173,12 +179,18 @@ public partial class Dusk : MonoBehaviour
             if(esc){
                 if(page==Page.Exchange)Open(Page.Choice);
                 else if(page==Page.Pause)Open(Page.Run);else if(page==Page.Run)Open(Page.Pause);
-                else if(page==Page.Council)Open(Page.Run);
+                else if(page==Page.Council)Depart();
                 return;
             }
             if(Input.GetMouseButtonDown(0)&&Click(MousePoint()))return;
-            if(page==Page.Camp&&enter){NewRun();return;}
-            if(page==Page.Council&&(enter||map)){Open(Page.Run);return;}
+            if(page==Page.Camp){
+                if(enter){NewRun();return;}
+                if(Input.GetKeyDown(KeyCode.RightArrow))hunt=(hunt+1)%3;
+                if(Input.GetKeyDown(KeyCode.LeftArrow))hunt=(hunt+2)%3;
+                for(int i=0;i<3;i++)if(Input.GetKeyDown(KeyCode.Alpha1+i))hunt=i;
+                return;
+            }
+            if(page==Page.Council&&(enter||map)){Depart();return;}
             if(page==Page.Refuge){
                 if(enter)EnterFinal();
                 else if(Input.GetKeyDown(KeyCode.F))Upgrade();
@@ -221,7 +233,7 @@ public partial class Dusk : MonoBehaviour
         inv-=dt;bruise-=dt;dashCd-=dt;dashLink-=dt;skillCd-=dt;comboWindow-=dt;
         shake=Max(0,shake-dt*37);shakeVec=Random.insideUnitCircle*shake;
         for(int i=fx.Count-1;i>=0;i--){var f=fx[i];f.life-=dt;f.p+=f.v*dt;if(f.life<=0)fx.RemoveAt(i);}
-        potionCd-=dt;
+        potionCd-=dt;notice-=dt;cast-=dt;recoil-=dt;ghostTimer-=dt;
         if(!night&&AdvanceDay(dt))return;
         if((hero-CenterOfStorm).magnitude>Safe){
             health-=dt*(night?21:7);bruise=.06f;
