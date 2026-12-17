@@ -21,6 +21,7 @@ public partial class Dusk
         gallery=System.Array.IndexOf(args,"-duyeGallery")>=0;recordFrames=gallery||System.Array.IndexOf(args,"-duyeFrames")>=0;
         recordMotion=System.Array.IndexOf(args,"-duyeMotion")>=0;
         if(testing){
+            checkSword=System.Array.IndexOf(args,"-duyeSword")>=0;
             strideCheck=System.Array.IndexOf(args,"-duyeStride")>=0;
             explore=System.Array.IndexOf(args,"-duyeExplore")>=0;
             hunt=System.Array.IndexOf(args,"-duyeIron")>=0?1:System.Array.IndexOf(args,"-duyeTide")>=0?2:0;
@@ -288,6 +289,7 @@ public partial class Dusk
     }
     void CheckFrame(){
         if(waiting||Time.frameCount<5)return;
+        if(checkSword){SwordReel();return;}
         if(strideCheck){StrideReel();return;}
         if(Capture(0,"camp"))return;
         if(gallery){Tour();return;}

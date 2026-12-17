@@ -119,7 +119,7 @@ public partial class Dusk : MonoBehaviour
     void ResetMoves(){
         attack=-1;combo=0;dash=dashCd=dashLink=atkBuf=dashBuf=comboWindow=skillCd=skillBuf=hitStop=shake=bruise=0;
         shakeVec=V.zero;walking=false;inv=1;
-        gait=cast=recoil=ghostTimer=notice=0;heading=1;depthFacing=0;pursued=false;
+        gait=cast=recoil=ghostTimer=notice=0;heading=1;depthFacing=0;pursued=false;lastSword=-1;dashLanded=false;
     }
     Enemy Spawn(int type,V pos,Site home=null){
         float hp=new float[]{74,64,114,21100,45800,81300,85400,75400}[type]*(day==2&&type<3?1.55f:1);

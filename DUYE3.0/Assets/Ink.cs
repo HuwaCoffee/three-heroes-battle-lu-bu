@@ -86,7 +86,7 @@ public partial class Dusk
     static void UV(V p,float u,float v){GL.TexCoord2(u,1-v);Pt(p);}
     void Picture(Texture2D image,V pos,float width,float height,Rect uv,Color tint){
         GL.End();paint.mainTexture=image;
-        paint.SetFloat("_Matte",image==guards||image==strideAtlas||image==movesAtlas||image==swings?1:0);paint.SetPass(0);GL.Begin(GL.TRIANGLES);GL.Color(tint);
+        paint.SetFloat("_Matte",image==guards?1:0);paint.SetPass(0);GL.Begin(GL.TRIANGLES);GL.Color(tint);
         V a=pos,b=pos+V.right*width,c=pos+new V(width,height),d=pos+V.up*height;
         UV(a,uv.xMin,uv.yMin);UV(b,uv.xMax,uv.yMin);UV(c,uv.xMax,uv.yMax);
         UV(a,uv.xMin,uv.yMin);UV(c,uv.xMax,uv.yMax);UV(d,uv.xMin,uv.yMax);

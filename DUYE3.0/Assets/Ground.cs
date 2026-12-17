@@ -37,7 +37,7 @@ public partial class Dusk
             }
         foreach(var e in mobs)Warn(e);
         foreach(var f in fx)if(f.kind==3){
-            DashPose(ScreenPos(f.p),f.v,f.size,1,A(Mint,.49f*f.life/f.total));
+            DashPose(ScreenPos(f.p),f.v,f.size,A(Mint,.34f*f.life/f.total));
         }
         ActorLayer();
         foreach(var s in shots){

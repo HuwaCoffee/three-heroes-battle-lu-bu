@@ -6,9 +6,10 @@ using System.Collections.Generic;
 public partial class Dusk
 {
     void MoveHero(float dt,V mv,V aim,bool skill){
+        dashLanded=false;
         if(dashBuf>0&&dashCd<=0&&dash<=0){
             dashBuf=0;attack=-1;dashDir=Unit(mv,aim);face=dashDir;depthFacing=DepthOf(dashDir);
-            cast=recoil=0;ghostTimer=0;
+            cast=recoil=0;ghostTimer=0;lastSword=-1;
             dash=.156f;dashCd=DashDelay;dashLink=.405f;inv=Max(inv,.245f);serial++;
             Sound(2);if(Has(6)){Area(hero,147,42);Ring(hero,Mint,147,.32f);}
         }
@@ -24,11 +25,12 @@ public partial class Dusk
         walking=false;
         if(dash>0){
             if(ghostTimer<=0){
-                Effect(hero,dashDir,Mint,.155f,dashDir.x<0?-1:1,3);
+                Effect(hero,dashDir,Mint,.155f,1-dash/.156f,3);
                 ghostTimer=.027f;
             }
             Travel(dashDir*Min(dt,dash)*1250);dash-=dt;
-            if(dash<=0&&Joined(1)){
+            dashLanded=dash<=0;
+            if(dashLanded&&Joined(1)){
                 Area(hero,148,33);Ring(hero,Blue,148,.24f);Proc("流火");
             }
             if(Has(7))foreach(var e in mobs)if(e.hp>0&&e.mark!=serial&&(hero-e.p).magnitude<e.r+36&&CanHit(e)){
@@ -78,6 +80,7 @@ public partial class Dusk
                     }
                 }
                 if(attackTime>=ends[a]){
+                    FinishSword(a);
                     combo=a==3?(Has(11)?2:0):(a+1)%3;comboWindow=.37f;attack=-1;
                 }
             }
