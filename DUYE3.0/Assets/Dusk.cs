@@ -5,9 +5,9 @@ using static UnityEngine.Mathf;
 
 public partial class Dusk : MonoBehaviour
 {
-    enum Page { Camp, Run, Choice, Pause, Result, Council, Refuge, Exchange }
+    enum Page { Camp, Run, Choice, Pause, Result, Refuge, Exchange }
     Page page;
-    const float Y=.68f, Radius=6100, NightRadius=415;
+    const float Y=.68f, Radius=18000, NightRadius=3000;
     static V mid=new V(640,357);
     static V Proj(V p)=>new V(p.x,p.y*Y);
     static V Dir(float r)=>new V(Cos(r),Sin(r));
@@ -15,7 +15,7 @@ public partial class Dusk : MonoBehaviour
     static float Angle(V v)=>Atan2(v.y,v.x);
     static V Unit(V p,V fallback)=>p.sqrMagnitude<.01f?fallback:p.normalized;
     V hero,cam,face=V.right,dashDir,shakeVec;
-    V ScreenPos(V p)=>mid+Proj(p-cam)+shakeVec;
+    V ScreenPos(V p)=>GroundPoint(p);
     float health,life,inv,bruise,dash,dashCd,dashLink,atkBuf,dashBuf,comboWindow,skillCd,skillBuf,hitStop,shake;
     float clock,elapsed,visual,lockTime,tipTime,attackTime,runTime;
     int day,combo,attack=-1,kills,cleared,embers,bank,earned,nightWins;
@@ -31,7 +31,11 @@ public partial class Dusk : MonoBehaviour
         public float hp,max,cd,wind,total,rest,flash,stun,r,speed,age,charge;
         public int type,move,seq,mark=-1;
         public Site site;
-        public bool captain;
+        public bool captain,objective,alert,returning;
+        public V home;
+        public int reward;
+        public float lostSight,shiftTimer,contact;
+        public List<V> path=new List<V>();
         public float fracture,wardDelay;
         public int facing=1,ward;
         public bool boss=>type>=3;
@@ -84,7 +88,7 @@ public partial class Dusk : MonoBehaviour
         QualitySettings.vSyncCount=0;
         Application.targetFrameRate=120;
         InitCheck();
-        InitArt();
+        InitArt();InitProvince();PrepareShore();
         InitAudio();
         bank=Load("bank");
         for(int i=0;i<3;i++) camp[i]=Load("level"+i);
@@ -110,21 +114,21 @@ public partial class Dusk : MonoBehaviour
     void NewRun(){
         have.Clear();order.Clear();SyncBuild();day=1;nightWins=bladeHits=serial=kills=cleared=embers=0;
         runTime=0;life=health=100+camp[0]*12;
-        BeginPilgrimage();
+        choosing=invalidBeach=false;BeginPilgrimage();
     }
     void ResetMoves(){
         attack=-1;combo=0;dash=dashCd=dashLink=atkBuf=dashBuf=comboWindow=skillCd=skillBuf=hitStop=shake=bruise=0;
         shakeVec=V.zero;walking=false;inv=1;
-        gait=cast=recoil=ghostTimer=notice=0;heading=1;pursued=false;
+        gait=cast=recoil=ghostTimer=notice=0;heading=1;depthFacing=0;pursued=false;
     }
     Enemy Spawn(int type,V pos,Site home=null){
-        float hp=new float[]{74,64,114,4750,9500,14500,12400,10900}[type]*(day==2&&type<3?1.55f:1);
+        float hp=new float[]{74,64,114,21100,45800,81300,85400,75400}[type]*(day==2&&type<3?1.55f:1);
         var e=new Enemy{type=type,p=pos,dir=Unit(hero-pos,V.left),site=home,hp=hp,max=hp,
             cd=.52f+.12f*(mobs.Count%4),speed=new float[]{118,88,104,125,138,158,130,154}[type],
             r=type>=3?40:type==2?24:18};
         e.facing=e.dir.x<0?-1:1;
         e.ward=type==6?6:0;
-        mobs.Add(e);Ring(pos,Red,56,.34f);return e;
+        mobs.Add(e);if(e.boss)Ring(pos,Red,56,.34f);return e;
     }
     // An exhausted deck still gives a useful choice. No duplicate relics or empty rolls.
     void Offer(int type,bool afterBoss=false){
@@ -179,18 +183,21 @@ public partial class Dusk : MonoBehaviour
             if(esc){
                 if(page==Page.Exchange)Open(Page.Choice);
                 else if(page==Page.Pause)Open(Page.Run);else if(page==Page.Run)Open(Page.Pause);
-                else if(page==Page.Council)Depart();
+                else if(page==Page.Camp)choosing=invalidBeach=false;
                 return;
             }
             if(Input.GetMouseButtonDown(0)&&Click(MousePoint()))return;
             if(page==Page.Camp){
                 if(enter){NewRun();return;}
+                if(map){choosing=!choosing;invalidBeach=false;return;}
+                if(Input.GetKeyDown(KeyCode.UpArrow))SelectShore(beach-1);
+                if(Input.GetKeyDown(KeyCode.DownArrow))SelectShore(beach+1);
+                if(choosing)return;
                 if(Input.GetKeyDown(KeyCode.RightArrow))hunt=(hunt+1)%3;
                 if(Input.GetKeyDown(KeyCode.LeftArrow))hunt=(hunt+2)%3;
                 for(int i=0;i<3;i++)if(Input.GetKeyDown(KeyCode.Alpha1+i))hunt=i;
                 return;
             }
-            if(page==Page.Council&&(enter||map)){Depart();return;}
             if(page==Page.Refuge){
                 if(enter)EnterFinal();
                 else if(Input.GetKeyDown(KeyCode.F))Upgrade();
@@ -211,17 +218,17 @@ public partial class Dusk : MonoBehaviour
         }
         if(page!=Page.Run)return;
         V mv=new V((Input.GetKey(KeyCode.D)?1:0)-(Input.GetKey(KeyCode.A)?1:0),(Input.GetKey(KeyCode.S)?1:0)-(Input.GetKey(KeyCode.W)?1:0));
-        V mouse=MousePoint()-ScreenPos(hero);mouse.y/=Y;
+        V mouse=MousePoint()-HeroScreen;
         bool j=Input.GetKey(KeyCode.J);
         if(Input.GetKeyDown(KeyCode.E))Drink();
         if(!night&&!mapOpen&&Input.GetKeyDown(KeyCode.F)){Interact();if(page!=Page.Run)return;}
-        Tick(dt,mv.normalized,j?AutoAim(mv):Unit(mouse,face),j||(!blockMouse&&!mapOpen&&Input.GetMouseButton(0)),
+        Tick(dt,mv.normalized,j?AutoAim(mv):CursorAim(mouse),j||(!blockMouse&&!mapOpen&&Input.GetMouseButton(0)),
             Input.GetKeyDown(KeyCode.Space)||(!mapOpen&&Input.GetMouseButtonDown(1))||Input.GetKeyDown(KeyCode.K),
             Input.GetKeyDown(KeyCode.Q)||Input.GetKeyDown(KeyCode.L));
     }
     V AutoAim(V mv){
         V f=Unit(mv,face);float best=330;
-        foreach(var e in mobs){V d=e.p-hero;if(d.magnitude<best&&e.hp>0){best=d.magnitude;f=Unit(d,f);}}
+        foreach(var e in mobs){V d=e.p-hero;if(d.sqrMagnitude<best*best&&e.hp>0&&CanHit(e)){best=d.magnitude;f=Unit(d,f);}}
         return f;
     }
     void Tick(float dt,V mv,V aim,bool cut,bool evade,bool skill){
@@ -239,18 +246,20 @@ public partial class Dusk : MonoBehaviour
             health-=dt*(night?21:7);bruise=.06f;
             if(health<=0){Fall("葬身灰雨");return;}
         }
+        V lastPosition=hero;
         MoveHero(dt,mv,aim,skillBuf>0);
         skillBuf-=dt;dashBuf-=dt;atkBuf-=dt;
-        cam=V.Lerp(cam,CameraGoal(),1-Exp(-10*dt));
-        foreach(var e in mobs)if(e.hp>0&&(e.boss||(e.p-hero).sqrMagnitude<1450*1450))EnemyAI(e,dt);
+        ScrollCamera(dt,V.ClampMagnitude((hero-lastPosition)/Max(.001f,dt*274),1));
+        foreach(var e in mobs)if(e.hp>0&&(e.boss||e.alert||e.returning||(e.p-hero).sqrMagnitude<950*950))EnemyAI(e,dt);
         Projectiles(dt);
         if(health<=0){Fall(night?"死于"+BossName+"之手":"倒在灰钟领");return;}
         for(int i=mobs.Count-1;i>=0;i--){
             var e=mobs[i];if(e.hp>0)continue;
             mobs.RemoveAt(i);kills++;Burst(e.p,Gold,16,220);if(Has(14))Heal(5);
-            if(e.boss){DefeatBoss();return;}
-            souls+=e.captain?60:10+day*2;
+            if(e.boss){if(testing)Debug.Log("NIGHT duration "+day+" "+elapsed+" hp="+health+" level="+level);DefeatBoss();return;}
+            souls+=e.reward;
+            if(e.objective&&e.site!=null)e.site.left--;
         }
-        if(!night)CheckSites();
+        if(!night){CheckSites();Guide(dt);}
     }
 }

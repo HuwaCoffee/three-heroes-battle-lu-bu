@@ -69,7 +69,14 @@ public partial class Dusk
         if(!mat)return;
         GL.PushMatrix();GL.LoadPixelMatrix(-offset.x/scale,1280+offset.x/scale,720+offset.y/scale,-offset.y/scale);
         mat.SetPass(0);GL.Begin(GL.TRIANGLES);
-        if(page==Page.Camp||page==Page.Refuge||page==Page.Result)Landscape();else Arena();
+        if(page==Page.Camp||page==Page.Refuge||page==Page.Result)Landscape();
+        else if(!mapOpen){
+            GL.End();GL.PushMatrix();painting=true;
+            GL.MultMatrix(Matrix4x4.TRS(new Vector3(mid.x*(1-zoom),mid.y*(1-zoom),0),Quaternion.identity,new Vector3(zoom,zoom,1)));
+            mat.SetPass(0);GL.Begin(GL.TRIANGLES);Arena();GL.End();GL.PopMatrix();
+            painting=false;mat.SetPass(0);GL.Begin(GL.TRIANGLES);
+            FrameShade();
+        }
         DrawUI();
         if(offset.x>0){Box(-3000,-1000,3000,3000,Black);Box(1280,-1000,3000,3000,Black);}
         if(offset.y>0){Box(0,-3000,1280,3000,Black);Box(0,720,1280,3000,Black);}

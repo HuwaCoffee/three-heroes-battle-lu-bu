@@ -8,97 +8,89 @@ public partial class Dusk
     const int Keep=3, Chapel=4, Forge=5, Altar=6;
     static readonly string[] Place={"铁卫营","鸦巢","隐修院","黑垒","礼拜堂","铸炉","祭坛"};
     static readonly string[] Mark={"铁","鸦","祷","垒","泉","炉","塔"};
-    static readonly string[] Loot={"钢铁圣物 · 连击与范围","猎影圣物 · 冲刺与回复","圣祷圣物 · 丧钟震波","精英领主 · 圣物与生命上限","圣瓶上限 +1，补满圣瓶","夺回铸炉 · 本局伤害 +10%","首次祷告回满状态，可反复升级"};
+    static readonly string[] Loot={"钢铁圣物 · 连击与范围","猎影圣物 · 冲刺与回复","圣祷圣物 · 丧钟震波","击败领主和两名近卫 · 圣物与生命上限","圣瓶上限 +1，补满圣瓶","夺回铸炉 · 本局伤害 +10%","首次祷告回满状态，可反复升级"};
     static readonly string[] Vows={"荆冠","圣血","挽钟"};
-    static readonly string[] VowInfo={"所有伤害提高 18%","生命上限 +45，圣瓶 +1","震波冷却缩短至 3 秒"};
+    static readonly string[] VowInfo={"伤害加成增加 18 个百分点","生命上限 +45，圣瓶 +1","震波冷却缩短至 3 秒"};
     class Site {
         public V p;
-        public int type,wave;
+        public int type,theme,left;
+        public string key,name;
+        public V Goal=>type==Keep&&!ready&&!done?p+new V(0,-440):p;
         public bool active,ready,done;
         public bool combat=>type<=Keep||type==Forge;
-        public int waves=>type==Keep?3:type==Forge?1:2;
+        public int Budget=>ready||done?0:type==Keep?105:type==Forge?28:combat?30:5;
+        public string Title=>name+"  ·  "+(type==Keep?"大营":combat&&type!=Forge?"小营":Place[type]);
+        public string Prize=>type!=Keep?Loot[type]:(theme==3?"混合":themes[theme])+"圣物 · 生命上限 +10";
+        static readonly string[] themes={"钢铁","猎影","圣祷"};
         public string status=>type==Altar?(done?"已祷告":"可休整"):done?"已领取":ready?"待领取":active?"交战中":combat?"未清剿":"可探索";
     }
     readonly List<Site> sites=new List<Site>();
-    readonly List<Site> route=new List<Site>();
+    Site marker;
     readonly List<Enemy> resting=new List<Enemy>();
     int souls,level,forges,flasks,capacity,lost,vow;
     bool mapOpen,quick,revive;
     V focus,checkpoint,grave,landing;
-    float potionCd,procession;
-    int escorts;
-    float TimeLimit=>quick?(day==1?90:105):(day==1?180:210);
+    float potionCd;
+    float TimeLimit=>quick?(day==1?90:105):540;
     int Cost=>70+(level-1)*30;
     float Power=>1+.06f*(level-1)+.1f*forges+(day==3&&vow==0?.18f:0);
-    // Two closing fronts separated by a travel window. Both always contain the next circle.
-    float First=>Mathf.InverseLerp(.30f,.51f,elapsed/TimeLimit);
-    float Second=>Mathf.InverseLerp(.74f,1,elapsed/TimeLimit);
-    V CenterOfStorm=>night?focus:focus*(.5f*(First+Second));
-    float Safe=>night?NightRadius:Radius-(Radius-3280)*First-(3280-NightRadius)*Second;
-    string Phase=>First<=0?"搜寻遗物":First<1?"第一轮灰雨":Second<=0?"转移至钟楼":"最后收缩";
-    float NextPhase=>TimeLimit*(First<=0?.30f:First<1?.51f:Second<=0?.74f:1)-elapsed;
-    bool Outside(V p)=>(p-CenterOfStorm).magnitude>Safe;
-    V TowardCircle=>First<1?focus*.5f:focus;
+    float FirstAt=>165f/540*TimeLimit;
+    float SettledAt=>285f/540*TimeLimit;
+    float LastAt=>420f/540*TimeLimit;
+    float Front(float t)=>InverseLerp(FirstAt,SettledAt,t);
+    float Closing(float t)=>InverseLerp(LastAt,TimeLimit,t);
+    float Second=>Closing(elapsed);
+    V CenterOfStorm=>night?focus:focus*Front(elapsed);
+    float Boundary(float t)=>Radius-6400*Front(t)-8600*Closing(t);
+    float Safe=>night?NightRadius:Boundary(elapsed);
+    string Phase=>elapsed<FirstAt?"搜寻遗物":elapsed<SettledAt?"第一轮灰雨":elapsed<LastAt?"转移至钟楼":"最后收缩";
+    float NextPhase=>(elapsed<FirstAt?FirstAt:elapsed<SettledAt?SettledAt:elapsed<LastAt?LastAt:TimeLimit)-elapsed;
+    bool Outside(V p)=>(p-CenterOfStorm).sqrMagnitude>Safe*Safe;
     Site Nearby(){
-        foreach(Site s in sites)if((hero-s.p).sqrMagnitude<215*215&&(!s.done||s.type==Altar))return s;
+        foreach(Site s in sites)if(!onBridge&&(hero-s.p).sqrMagnitude<215*215&&(!s.done||s.type==Altar)&&(!s.combat||s.ready)&&Visible(hero,s.p))return s;
         return null;
     }
     Site Target(){
-        if(route.Count>0)return route[0];
+        if(marker!=null)return marker;
         Site next=null;
         float closest=float.MaxValue;
         foreach(Site s in sites){
             if(s.done||s.type==Altar||Outside(s.p))continue;
-            float d=(s.p-hero).sqrMagnitude;
+            float d=(s.Goal-hero).sqrMagnitude;
             if(d<closest){closest=d;next=s;}
         }
         return next;
     }
     void BeginPilgrimage(){
         souls=lost=forges=0;level=1;vow=0;capacity=flasks=2;
-        sites.Clear();resting.Clear();route.Clear();mobs.Clear();
-        float turn=Random.value*2*PI;
-        // Each band has a different mix. The same locations, loot and wounded guards persist overnight.
-        roads.Clear();
-        int[][] bands={new[]{0,1,2,3,4,6},new[]{0,1,2,3,0,5,6,1,4,2},
-            new[]{3,1,2,4,0,3,5,2,0,1,6,3,5,4}};
-        for(int b=0;b<bands.Length;b++){
-            int[] deck=bands[b];
-            for(int i=deck.Length-1;i>0;i--){int k=Random.Range(0,i+1);(deck[k],deck[i])=(deck[i],deck[k]);}
-            for(int i=0;i<deck.Length;i++){
-                float angle=turn+b*.75f+(i+Random.Range(-.12f,.12f))*PI*2/deck.Length;
-                sites.Add(new Site{type=deck[i],p=Dir(angle)*(1470+1820*b+Random.Range(-195,195))});
-            }
+        sites.Clear();resting.Clear();marker=null;mobs.Clear();
+        foreach(var m in province.points){
+            int g=m.kind=="铁"?0:m.kind=="鸦"?1:m.kind=="祷"?2:3;
+            int type=m.id[0] switch {'L'=>Keep,'A'=>Altar,'F'=>Forge,'H'=>Chapel,'S'=>g,_=>-1};
+            if(type<0)continue;
+            var site=new Site{type=type,key=m.id,name=m.name,p=m.Pos,theme=g};
+            sites.Add(site);
+            if(site.combat)Garrison(site);
         }
-        var start=sites.Find(s=>s.p.magnitude>4300&&s.type<Keep);
-        landing=start.p+start.p.normalized*510;
-        sites.Add(new Site{p=V.zero,type=Altar});
-        foreach(Site s in sites)foreach(Site other in sites)
-            if(other.p.x>s.p.x&&(other.p-s.p).magnitude<2380)roads.Add((s.p,other.p));
-        hero=landing;
+        resting.AddRange(mobs);
+        landing=hero=chosen;
         StartDay();
     }
     void StartDay(){
-        Open(Page.Council);pledge=null;ResetMoves();night=false;elapsed=0;clock=TimeLimit;mapOpen=false;
+        Open(Page.Run);firstVisit=true;ResetMoves();night=onBridge=false;elapsed=0;clock=TimeLimit;mapOpen=false;
         mobs.Clear();mobs.AddRange(resting);resting.Clear();shots.Clear();fx.Clear();
-        if(day==2)hero=focus;
-        for(int i=0;i<40;i++){
-            focus=Dir(Random.value*2*PI)*Random.Range(1450,2300);
-            if(!sites.Exists(s=>(s.p-focus).magnitude<865)&&(hero-focus).magnitude>750)break;
+        if(day==2){
+            hero=focus;
+            foreach(var s in sites)s.active=false;
+            foreach(var e in mobs){
+                if(e.hp>=e.max){e.max*=1.95f;e.hp=e.max;}
+                e.speed*=1.08f;e.alert=e.returning=false;e.wind=e.charge=0;e.path.Clear();
+            }
         }
-        checkpoint=cam=hero;face=-hero.normalized;flasks=capacity;potionCd=0;
-        procession=TimeLimit*.40f;escorts=0;route.Clear();Tip("M  查看行军图     ·     F  交互     ·     E  饮用圣瓶");Sound(5);
-    }
-    void SpawnWave(Site s){
-        s.active=true;s.wave++;
-        bool elite=s.type==Keep;
-        int count=(elite?4:3)+(day==2?1:0)+(s.p.magnitude>4250?1:0);
-        for(int i=0;i<count;i++){
-            bool captain=(elite||s.type==Forge)&&s.wave==s.waves&&i==0;
-            int kind=captain?2:i==0&&s.type<Keep?s.type:(i+s.wave+s.type)%3;
-            var e=Spawn(kind,s.p+Dir(i*(PI*2/count)+s.wave*.8f)*(140+35*(i%2)),s);
-            if(captain){e.captain=true;e.hp=e.max*=4;e.r=32;e.speed=132;}
-        }
+        focus=NightPoint(day);
+        checkpoint=hero;face=-hero.normalized;flasks=capacity;potionCd=0;
+        marker=null;marchLine.Clear();navRefresh=reviewAt=0;sideTrip=null;SnapCamera();NightWatch();Guide(0);
+        Tip((day==1?beachNames[beach]:"第二日  ·  折旗长街")+"    /    M  行军图     F  交互     E  圣瓶");Sound(5);
     }
     bool AdvanceDay(float dt){
         clock=Max(0,TimeLimit-elapsed);
@@ -106,31 +98,18 @@ public partial class Dusk
         if(!testing&&Input.GetKeyDown(KeyCode.F8))clock=0;
 #endif
         if(clock<=0){StartNight();return true;}
-        if(elapsed>=procession&&clock>9&&!Outside(hero)&&
-            !mobs.Exists(e=>(hero-e.p).sqrMagnitude<880*880)){
-            procession=elapsed+(quick?20:17);
-            escorts++;
-            V march=Unit(focus-hero,V.right);
-            V start=hero+march*360;
-            for(int i=0;i<day+2;i++){
-                V p=start+Turn(march)*(i-(day+1)*.5f)*112;
-                var e=Spawn(i%3,V.ClampMagnitude(p,Radius));
-                if(i==0&&escorts%2==0){e.captain=true;e.hp=e.max*=3;e.r=33;}
-            }
-            Tip("送葬巡队接近  ·  击退可收集魂灰");
-        }
-        if(pledge!=null&&PledgeTime<=0){pledge=null;Proc("晨誓已过期");}
         if(lost>0&&(grave-hero).magnitude<95){souls+=lost;Tip("寻回 "+lost+" 魂灰");lost=0;}
-        foreach(var s in sites)
-            if(!s.active&&!s.done&&!s.ready&&s.combat&&(hero-s.p).sqrMagnitude<285*285)SpawnWave(s);
         return false;
     }
     void CheckSites(){
         foreach(var s in sites){
-            if(!s.active||mobs.Exists(e=>e.site==s&&e.hp>0))continue;
-            if(s.wave<s.waves){SpawnWave(s);continue;}
-            s.active=false;s.ready=true;cleared++;
-            Heal(11+camp[2]*4);Tip("守军已灭  ·  回到金色遗物旁按 F 领取");
+            if(!s.combat||s.ready||s.done)continue;
+            if(s.left>0){
+                if(s.active&&(hero-s.Goal).sqrMagnitude>2600*2600)s.active=false;
+                continue;
+            }
+            s.active=false;s.ready=true;cleared++;navRefresh=0;
+            Heal(11+camp[2]*4);Tip(s.name+" 已攻下  ·  回到金色遗物旁按 F 领取");
         }
     }
     void Upgrade(){
@@ -141,18 +120,18 @@ public partial class Dusk
         Site s=Nearby();
         if(s==null||s.active)return;
         if(s.type==Altar){
-            ClaimPledge(s);checkpoint=s.p;route.Remove(s);
+            Visit(s);checkpoint=s.p;if(marker==s)marker=null;
             if(!s.done){s.done=true;health=life;flasks=capacity;Tip("已祷告，恢复生命与圣瓶  ·  再按 F 升级");Sound(5);}
             else Upgrade();
             return;
         }
         if(s.done||(!s.ready&&s.combat))return;
-        ClaimPledge(s);s.done=true;s.ready=false;route.Remove(s);embers+=s.type==Keep?3:1;
+        Visit(s);s.done=true;s.ready=false;if(marker==s)marker=null;embers+=s.type==Keep?3:1;
         if(s.type==Chapel){capacity++;flasks=capacity;Tip("圣瓶上限增至 "+capacity+"  ·  已补满");Sound(5);}
         else if(s.type==Forge){forges++;Tip("重铸誓印  ·  本局伤害 +10%");Sound(5);}
         else {
-            if(s.type==Keep){life+=15;Heal(15);}
-            Offer(s.type);
+            if(s.type==Keep){life+=10;Heal(10);}
+            Offer(s.theme);
         }
     }
     void Drink(){
@@ -166,33 +145,27 @@ public partial class Dusk
         }else{
             grave=hero;lost=souls;souls=0;
             if(level>1){level--;life-=9;}
-            hero=Outside(checkpoint)?CenterOfStorm:checkpoint;
+            hero=Outside(checkpoint)?Stand(CenterOfStorm):checkpoint;
             health=life;flasks=capacity;Tip("已在庇护地醒来  ·  前往墓标寻回魂灰");
         }
-        cam=hero;ResetMoves();inv=2;shots.Clear();fx.Clear();mapOpen=false;
+        onBridge=false;SnapCamera();ResetMoves();inv=2;shots.Clear();fx.Clear();mapOpen=false;
     }
     void StartNight(){
         resting.Clear();
         foreach(var e in mobs)if(e.site!=null)resting.Add(e);
         StartBoss();
     }
-    V CameraGoal(){
-        if(!night)return hero;
-        if(mobs.Count==0)return focus;
-        V boss=mobs[0].p;
-        V goal=V.Lerp(focus,hero,.28f);
-        // Preserve the high crown and the player's feet even at opposite ends of the arena.
-        goal.y=Clamp(Min(goal.y,boss.y+165),hero.y-350,hero.y+303);
-        goal.x=Clamp(goal.x,hero.x-610,hero.x+610);
-        return goal;
-    }
     void StartBoss(){
         Open(Page.Run);night=revive=true;mapOpen=false;clock=elapsed=potionCd=0;
         mobs.Clear();shots.Clear();fx.Clear();ResetMoves();
-        hero=focus+V.ClampMagnitude(hero-focus,245);cam=focus;
+        onBridge=false;
+        if((hero-focus).sqrMagnitude>NightRadius*NightRadius)hero=Stand(focus+Unit(hero-focus,V.right)*1220);
         V entrance=Unit(focus-hero,V.right);
-        if(Abs(entrance.y)>.58f)entrance=Unit(new V(.88f,entrance.y*.42f),V.right);
-        Spawn(day==3?5+hunt:day+2,focus+entrance*225);
+        V start=Stand(focus+entrance*335);
+        if(Final)start=Stand(new V(71,176));
+        var lord=Spawn(day==3?5+hunt:day+2,start);
+        if(quick)lord.hp=lord.max*=.27f;
+        lord.home=start;lord.shiftTimer=day==1?7:6;SnapCamera();
         Tip(day==3?Advice[hunt]:"钟声已至  ·  此战可复生一次");Sound(3);
     }
     void DefeatBoss(){
@@ -203,7 +176,7 @@ public partial class Dusk
         else {Open(Page.Refuge);Sound(5);}
     }
     void EnterFinal(){
-        day=3;focus=V.zero;hero=new V(-182,50);
+        day=3;focus=V.zero;hero=new V(-182,780);
         if(vow==1){life+=45;capacity++;}
         health=life;flasks=capacity;resting.Clear();StartBoss();
     }

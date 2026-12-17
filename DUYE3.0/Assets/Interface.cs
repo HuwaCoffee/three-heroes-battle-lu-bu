@@ -44,8 +44,8 @@ public partial class Dusk
         if(primary||hot)Fill(r.x,r.y,r.width,r.height,hot?Ivory:c);
         Txt(r.x,r.y-1,r.width,r.height,s,19,primary||hot?Ink:c,true);
     }
-    Rect start=new Rect(73,498,357,58),resume=new Rect(374,568,245,52),abandon=new Rect(661,568,245,52);
-    Rect lengthButton=new Rect(73,437,357,42),depart=new Rect(848,565,323,53);
+    Rect start=new Rect(73,543,414,52),resume=new Rect(374,568,245,52),abandon=new Rect(661,568,245,52);
+    Rect lengthButton=new Rect(73,433,414,40),depart=new Rect(848,565,323,53);
     Rect QuarryButton(int i)=>new Rect(554+i*189,558,180,43);
     Rect Shop(int i)=>new Rect(73,271+i*49,414,43);
     Rect Card(int i)=>new Rect(156+i*328,205,312,327);
@@ -58,14 +58,13 @@ public partial class Dusk
     bool Click(V m){
         switch(page){
             case Page.Camp:
+                if(choosing){PickBeach(m);return true;}
+                if(beachButton.Contains(m)){choosing=true;invalidBeach=false;return true;}
                 for(int i=0;i<3;i++)if(QuarryButton(i).Contains(m)){hunt=i;return true;}
                 if(start.Contains(m))NewRun();
                 else if(lengthButton.Contains(m))quick=!quick;
                 else for(int i=0;i<3;i++)if(Shop(i).Contains(m))Buy(i);
                 if(new Rect(1150,650,105,46).Contains(m))RequestExit();
-                return true;
-            case Page.Council:
-                if(depart.Contains(m))Depart();else Pin(m);
                 return true;
             case Page.Run:
                 if(!mapOpen)return false;
@@ -96,9 +95,9 @@ public partial class Dusk
         return false;
     }
     void DrawUI(){
-        if(page==Page.Camp){Home();return;}
+        if(page==Page.Camp){if(choosing)BeachMap();else Home();return;}
         if(page==Page.Refuge){Shelter();return;}
-        if(page==Page.Council||mapOpen){Atlas();return;}
+        if(mapOpen){Atlas();return;}
         if(page==Page.Run){HUD();return;}
         Fill(0,0,1280,720,A(Black,page==Page.Result?.74f:.83f));
         if(page==Page.Exchange){
@@ -200,7 +199,8 @@ public partial class Dusk
             Txt(r.x+131,r.y,211,43,campInfo[i],14,Steel);
             Txt(r.x+331,r.y,82,43,full?"圆满":Price(i)+" 钟灰",15,Gold,true);
         }
-        Button(lengthButton,quick?"短途     ·     90 秒 / 105 秒     ↔":"远征     ·     180 秒 / 210 秒     ↔",false);
+        Button(lengthButton,quick?"短途     ·     90 秒 / 105 秒     ↔":"远征     ·     9 分钟 / 9 分钟     ↔",false);
+        Button(beachButton,"落点    "+beachNames[beach]+"      /      M  更换",false);
         Button(start,"出   征       Enter");
         Fill(535,499,600,186,A(Ink,.89f));
         Fill(535,499,600,1,A(Gold,.74f));
@@ -208,7 +208,7 @@ public partial class Dusk
         for(int i=0;i<3;i++)Button(QuarryButton(i),Quarry[i],hunt==i);
         Txt(555,612,550,31,Advice[hunt],17,Ivory);
         Txt(555,644,550,28,Routes[hunt],15,Gold);
-        Txt(74,580,628,40,"穿越两夜灰雨，去钟楼找回失落的誓言。",17,Ivory);
+        Txt(74,602,416,30,"↑ ↓  切换落点      ·      出征后按 M 查看行军图",15,Gold);
         Txt(74,628,650,36,"WASD  移动     J  连击     空格  冲刺     Q  震波     F1  "+(muted?"开启音效":"静音"),15,Steel);
         Button(new Rect(1150,650,105,46),"退出",false);
     }
@@ -242,12 +242,19 @@ public partial class Dusk
             var boss=mobs[0];Fill(922,19,338,89,A(Black,.76f));Center(1091,40,BossName,21,Ivory,true);
             Fill(939,58,304,8,Ink);Fill(940,59,302*Clamp01(boss.hp/boss.max),7,Red);
             Center(1091,88,(day==3?"终战":"第 "+day+" 夜")+"   /   "+(revive?"替身圣烛尚存":"圣烛已熄灭"),15,Gold);
+            V bossPoint=ScreenPos(boss.p);
+            if(bossPoint.x<32||bossPoint.x>1248||bossPoint.y<58||bossPoint.y>688){
+                V dir=(bossPoint-HeroScreen).normalized;
+                V mark=HeroScreen+dir*135;
+                Center(mark.x,mark.y+23,"首领",15,Ivory);
+            }
             if(boss.type==6){
                 for(int i=0;i<6;i++)Fill(943+50*i,115,46,5,i<boss.ward?Blue:Deep);
-                Center(1090,139,boss.ward>0?"铁棺   ·   第三击破盾":"已破盾   "+Max(0,boss.wardDelay).ToString("0.0")+" 秒",15,Gold);
+                Center(1090,139,boss.ward>0?(Master(0)?"第三击破盾":"第三击削盾 3 格"):"已破盾   "+Max(0,boss.wardDelay).ToString("0.0")+" 秒",15,Gold);
             }
             if(boss.wind>0&&boss.move==4)Center(640,52,"靠近首领，避开外环",20,Gold);
         }else if(!night){
+            Fill(453,18,374,83,A(Black,.59f));
             Center(640,35,"第 "+day+" 日    ·    "+Phase+"    "+TimeText(NextPhase),21,Gold);
             Center(640,69,"距入夜  "+TimeText(clock),17,clock<30?Coral:Ivory);
             Fill(503,90,274,3,Ink);Fill(503,90,274*clock/TimeLimit,3,Gold);
@@ -257,24 +264,31 @@ public partial class Dusk
                 V z=ScreenPos(s.p);
                 if(s.done&&s.type!=Altar)continue;
                 if(s.active){
-                    if((s.p-hero).magnitude>780)continue;
+                    if((s.p-hero).magnitude>(s.type==Keep?1840:1050))continue;
                     Fill(27,123+row*38,222,34,A(Black,.77f));
-                    Txt(38,123+row++*38,222,34,Place[s.type]+"   守军 "+s.wave+"/"+s.waves+"   余 "+mobs.FindAll(e=>e.site==s).Count,16,Gold);
+                    Txt(38,123+row++*38,222,34,s.name+" · "+(s.type==Keep?"核心 ":"守军 ")+s.left,16,Gold);
                 }else{
-                    if(z.x<72||z.x>1208||z.y<205||z.y>634||z.x>975&&z.y<378)continue;
-                    Fill(z.x-60,z.y-90,120,27,A(Black,.77f));
-                    Center(z.x,z.y-77,Place[s.type]+" · "+s.status,14,SiteColor(s));
+                    if(z.x<92||z.x>1188||z.y<205||z.y>634||z.x>975&&z.y<378)continue;
+                    if(Mathf.Abs(z.x-HeroScreen.x)<126&&Mathf.Abs(z.y-77-HeroScreen.y+42)<86)continue;
+                    Fill(z.x-88,z.y-90,176,27,A(Black,.77f));
+                    Center(z.x,z.y-77,s.name+" · "+s.status,14,SiteColor(s));
                 }
             }
             if(near!=null&&!near.active){
-                string prompt=near.type==Altar?(near.done?"升级   "+souls+" / "+Cost+" 魂灰":"祷告，恢复生命与圣瓶"):Loot[near.type];
+                string prompt=near.type==Altar?(near.done?"升级   "+souls+" / "+Cost+" 魂灰":"祷告，恢复生命与圣瓶"):near.Prize;
                 Fill(416,548,448,41,A(Black,.88f));Center(640,568,"F     "+prompt,18,Gold);
             }
-            if(pledge!=null)Txt(32,177,305,28,"晨誓   "+Place[pledge.type]+"     "+TimeText(PledgeTime),16,Gold);
             Navigate();
         }
+        if(night&&mobs.Count>0){
+            V toward=ScreenPos(mobs[0].p)-HeroScreen;
+            if(toward.magnitude>345)Arrow(HeroScreen+toward.normalized*135,toward,Gold,14);
+        }
+        if(!night&&onBridge){Fill(460,135,360,32,A(Black,.76f));Center(640,151,crossingNames[spanIndex]+"  ·  高桥    /    沿桥面通往两岸",16,Gold);}
         if(Outside(hero))Center(640,119,"灰雨侵蚀   ·   立即回圈",21,Coral);
-        else if(tipTime>0&&(!night||mobs.Count==0||mobs[0].move!=4||mobs[0].wind<=0))Center(640,night?51:119,tip,17,Gold);
+        else if(tipTime>0&&(!night||mobs.Count==0||mobs[0].move!=4||mobs[0].wind<=0)){
+            Fill(391,night?34:102,498,34,A(Black,.68f));Center(640,night?51:119,tip,17,Gold);
+        }
         for(int i=0;i<3;i++){
             float x=30+i*111;
             Fill(x,599,104,31,A(Black,.74f));

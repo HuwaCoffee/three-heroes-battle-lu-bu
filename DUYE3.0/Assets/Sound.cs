@@ -45,10 +45,13 @@ public partial class Dusk
         if(glyph!=null)Destroy(glyph);
         if(paint!=null)Destroy(paint);
         if(mat!=null)Destroy(mat);
+        if(hillside!=null)Destroy(hillside);
+        if(atlasMap!=null)Destroy(atlasMap);
+        if(shoreMap!=null)Destroy(shoreMap);
         if(font!=null)Destroy(font);
         if(title!=null)Destroy(title);
     }
     void Sound(int k){
-        if(!muted)speaker.PlayOneShot(sounds[k],k==4?.65f:.51f);
+        if(!muted&&!testing)speaker.PlayOneShot(sounds[k],k==4?.65f:.51f);
     }
 }

@@ -6,14 +6,13 @@ public partial class Dusk
 {
     // Hunt order is also the final boss atlas order (types 5, 6, 7).
     int hunt;
-    Site pledge;
-    float PledgeTime=>TimeLimit*.30f-elapsed;
+    bool firstVisit;
     const int Bounty=120;
     static readonly string[] Quarry={"无冕的敲钟人","铁棺公爵","溺海女王"};
     static readonly int[] Counter={1,0,2};
     static readonly string[] Advice={
         "半血后贴近首领避开外环，猎影四件可打断。",
-        "连击第三击破盾。盾碎后趁他失衡追击。",
+        "第三击削盾 3 格。盾碎后趁他失衡追击。",
         "她会移形并释放弹幕，留住震波贴身清弹。"};
     static readonly string[] Routes={
         "鸦巢   /   猎影 4 件，冲刺斩打断外环钟声",
@@ -84,7 +83,7 @@ public partial class Dusk
     }
     void OnPulse(){
         if(Joined(2)){
-            foreach(Enemy e in mobs)if(e.hp>0&&e.fracture>0&&(e.p-hero).magnitude<SkillRadius+e.r){
+            foreach(Enemy e in mobs)if(e.hp>0&&CanHit(e)&&e.fracture>0&&(e.p-hero).magnitude<SkillRadius+e.r){
                 e.fracture=0;Damage(e,110,face);Ring(e.p,Gold,128,.28f);Proc("圣裁  ·  引爆裂甲");
             }
         }
@@ -92,34 +91,32 @@ public partial class Dusk
         int removed=0;
         for(int i=shots.Count-1;i>=0;i--){
             Shot s=shots[i];
-            if(s.ally||(s.p-hero).magnitude>SkillRadius+52)continue;
+            if(s.ally||onBridge||!Visible(hero,s.p)||(s.p-hero).magnitude>SkillRadius+52)continue;
             shots.RemoveAt(i);Burst(s.p,Blue,5,210);removed++;
         }
         if(removed==0)return;
         if(!Master(2)){Proc("净界  ·  消除 "+removed+" 枚");return;}
-        Proc("净界  ·  反击 "+removed+" 枚");
+        Proc("净界  ·  消除 "+removed+" 枚");
         Enemy nearest=null;
-        foreach(var e in mobs)if(e.hp>0&&(nearest==null||(e.p-hero).sqrMagnitude<(nearest.p-hero).sqrMagnitude))nearest=e;
+        foreach(var e in mobs)if(e.hp>0&&CanHit(e)&&(nearest==null||(e.p-hero).sqrMagnitude<(nearest.p-hero).sqrMagnitude))nearest=e;
         if(nearest!=null){
+            Proc("净界  ·  净化 "+removed+"  反击 "+Min(removed,8));
             for(int i=0;i<Min(removed,8);i++){
                 V from=hero+Dir(i*2.4f)*62;
                 Fire(from,Unit(nearest.p-from,face),true,37);
             }
         }
     }
-    void Depart(){
-        pledge=route.Count>0&&!route[0].done?route[0]:null;
-        Open(Page.Run);
-        if(pledge!=null)Tip("晨誓  ·  首次收圈前完成"+Place[pledge.type]+"可得 "+Bounty+" 魂灰");
-    }
-    void ClaimPledge(Site s){
-        if(pledge!=s||PledgeTime<=0)return;
-        pledge=null;souls+=Bounty;Proc("晨誓已成    魂灰 +"+Bounty);
+    // No route, assignment or prerequisite. Keep the original early visit income.
+    void Visit(Site s){
+        if(!firstVisit||s.done||elapsed>=FirstAt)return;
+        firstVisit=false;souls+=Bounty;Proc("今日初访    魂灰 +"+Bounty);
     }
     bool pursued;
     // The queen telegraphs a sidestep before firing.
+    V QueenLanding(Enemy e)=>Stand(focus+new V(e.p.x>focus.x?-1100:1100,e.p.y>focus.y?-310:310));
     void QueenShift(Enemy e){
-        V dest=focus-Unit(e.p-focus,V.right)*279;
+        V dest=QueenLanding(e);
         Ring(e.p,Blue,131,.36f);Burst(e.p,Blue,24,185);
         e.p=dest;Ring(dest,Blue,125,.35f);
         e.dir=Unit(hero-dest,V.right);

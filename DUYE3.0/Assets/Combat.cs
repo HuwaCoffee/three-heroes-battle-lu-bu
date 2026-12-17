@@ -7,7 +7,7 @@ public partial class Dusk
 {
     void MoveHero(float dt,V mv,V aim,bool skill){
         if(dashBuf>0&&dashCd<=0&&dash<=0){
-            dashBuf=0;attack=-1;dashDir=Unit(mv,aim);face=dashDir;
+            dashBuf=0;attack=-1;dashDir=Unit(mv,aim);face=dashDir;depthFacing=DepthOf(dashDir);
             cast=recoil=0;ghostTimer=0;
             dash=.156f;dashCd=DashDelay;dashLink=.405f;inv=Max(inv,.245f);serial++;
             Sound(2);if(Has(6)){Area(hero,147,42);Ring(hero,Mint,147,.32f);}
@@ -24,14 +24,14 @@ public partial class Dusk
         walking=false;
         if(dash>0){
             if(ghostTimer<=0){
-                Effect(hero,V.zero,Mint,.155f,dashDir.x<0?-1:1,3);
+                Effect(hero,dashDir,Mint,.155f,dashDir.x<0?-1:1,3);
                 ghostTimer=.027f;
             }
-            hero+=dashDir*Min(dt,dash)*1250;dash-=dt;
+            Travel(dashDir*Min(dt,dash)*1250);dash-=dt;
             if(dash<=0&&Joined(1)){
                 Area(hero,148,33);Ring(hero,Blue,148,.24f);Proc("流火");
             }
-            if(Has(7))foreach(var e in mobs)if(e.hp>0&&e.mark!=serial&&(hero-e.p).magnitude<e.r+36){
+            if(Has(7))foreach(var e in mobs)if(e.hp>0&&e.mark!=serial&&(hero-e.p).magnitude<e.r+36&&CanHit(e)){
                 Damage(e,30,dashDir);e.mark=serial;
             }
         }else{
@@ -46,8 +46,8 @@ public partial class Dusk
                 float u=Clamp01((attackTime-starts[a])/sweeps[a]);
                 float b=Clamp01((prev-starts[a])/sweeps[a]);
                 if(attackTime<starts[a]+sweeps[a]){
-                    if(!mobs.Exists(e=>e.hp>0&&(hero-e.p).magnitude<e.r+58&&V.Dot(e.p-hero,face)>0))
-                        hero+=face*dt*(a==3?390:121);
+                    if(!mobs.Exists(e=>e.hp>0&&(hero-e.p).magnitude<e.r+58&&CanHit(e)&&V.Dot(e.p-hero,face)>0))
+                        Travel(face*dt*(a==3?390:121));
                 }
                 if(u>b){
                     if(b==0){
@@ -58,7 +58,7 @@ public partial class Dusk
                     foreach(var e in mobs){
                         if(e.hp<=0||e.mark==serial)continue;
                         V d=e.p-hero;
-                        if(d.magnitude>Range(a)+e.r)continue;
+                        if(d.magnitude>Range(a)+e.r||!CanHit(e))continue;
                         float delta=Abs(DeltaAngle(center*Rad2Deg,Angle(d)*Rad2Deg))*Deg2Rad;
                         if(delta>spans[a]*(u-b)+Atan2(e.r+13,d.magnitude)&&d.magnitude>e.r+14)continue;
                         e.mark=serial;
@@ -82,11 +82,13 @@ public partial class Dusk
                 }
             }
             float walkSpeed=attack<0?1:attackTime>=starts[attack]+sweeps[attack]?.86f:.36f;
-            hero+=mv*(dt*274*walkSpeed);
-            if(mv.sqrMagnitude>0){walking=true;gait=Repeat(gait+dt*17*walkSpeed,8);if(attack<0)face=mv;}
+            V origin=hero;
+            Travel(mv*(dt*274*walkSpeed));
+            if(mv.sqrMagnitude>0&&attack<0)face=mv;
+            Locomotion(hero-origin,mv);
         }
-        if(Abs(face.x)>.07f)heading=face.x<0?-1:1;
-        hero=V.ClampMagnitude(hero,Radius);
+        if((attack>=0||dash>0||cast>0)&&Abs(face.x)>.07f)heading=face.x<0?-1:1;
+
     }
     void Heal(float n){
         if(health>=life)return;
@@ -115,17 +117,18 @@ public partial class Dusk
             e.seq=0;e.wind=e.rest=e.charge=e.cd=0;
             Tip("末钟回响  ·  靠近敲钟人");
         }
+        if(!e.boss){e.alert=true;e.lostSight=0;if(e.site!=null)e.site.active=true;}
         e.hp-=n;e.flash=.103f;e.push+=dir*(e.boss?force*.1f:force);
         if(!e.boss&&e.wind<=0&&e.charge<=0)e.stun=.09f;
         FloatNumber(e.p,n,false);
         Burst(e.p,Mint,5,190);
     }
     void Area(V center,float r,float amount){
-        foreach(var e in mobs)if(e.hp>0&&(e.p-center).magnitude<=r+e.r)Damage(e,amount,Unit(e.p-center,face),260);
+        foreach(var e in mobs)if(e.hp>0&&(e.p-center).magnitude<=r+e.r&&!onBridge&&Visible(center,e.p))Damage(e,amount,Unit(e.p-center,face),260);
     }
     void Chain(V center){
         int n=0;
-        foreach(var e in mobs)if(e.hp>0&&(e.p-center).magnitude<395){
+        foreach(var e in mobs)if(e.hp>0&&(e.p-center).magnitude<395&&!onBridge&&Visible(center,e.p)){
             Effect(e.p,V.zero,Mint,.19f,0,5);Damage(e,35,face);
             if(++n>=4)break;
         }
@@ -136,10 +139,59 @@ public partial class Dusk
             return;
         }
         recoil=.18f;cast=0;inv=.7f;health-=n;bruise=.26f;shake=9;hitStop=.057f;
-        hero=V.ClampMagnitude(hero+dir*19,Radius);
+        Travel(dir*19);
         Burst(hero,Red,15,233);Sound(3);
     }
-    V LimitEnemy(V p)=>night?focus+V.ClampMagnitude(p-focus,NightRadius-25):V.ClampMagnitude(p,Radius);
+    bool Mobilise(Enemy e,float dist,float dt){
+        float leash=e.captain?2200:e.site!=null&&e.site.type==Keep?1500:1100;
+        if(e.returning){
+            var goal=Next(e.p,e.home,e.path);
+            e.p=Slide(e.p,V.ClampMagnitude(goal-e.p,dt*257));
+            if((e.p-e.home).sqrMagnitude<30*30){e.returning=false;e.alert=false;e.p=e.home;e.path.Clear();}
+            return false;
+        }
+        if(!e.alert){
+            if(dist>(e.type==1?535:460)||!CanHit(e))return false;
+            e.alert=true;
+            if(e.site!=null)e.site.active=true;
+            e.cd=.31f;
+        }
+        if(dist>780||!CanHit(e))e.lostSight+=dt;else e.lostSight=0;
+        if((e.p-e.home).sqrMagnitude>leash*leash||e.lostSight>3){
+            e.alert=false;e.returning=true;e.lostSight=e.wind=e.charge=0;e.path.Clear();
+            return false;
+        }
+        return true;
+    }
+    bool HasAttackSlot(bool caster){
+        int count=0;
+        foreach(var e in mobs)if(e.hp>0&&(e.wind>0||e.charge>0)&&(e.type==1)==caster)count++;
+        return count<(caster?2:3);
+    }
+    void Follow(Enemy e,V goal,float speed,float dt){
+        V waypoint=Next(e.p,goal,e.path);
+        e.p=Slide(e.p,V.ClampMagnitude(waypoint-e.p,speed*dt));
+    }
+    // Relocate through real streets between patterns. The lord remains hittable in transit.
+    bool Reposition(Enemy e,float dt){
+        if(e.type==7)return false;
+        e.shiftTimer-=dt;
+        if(e.shiftTimer<=0&&e.contact<=0){
+            e.contact=4.8f;e.shiftTimer=day==1?13:11;
+            float flank=e.p.x<focus.x?1:-1;
+            e.home=Stand(focus+(day==1?new V(flank*1180,flank>0?278:-470):
+                day==2?new V(flank*472,e.p.y<focus.y?394:-746):
+                new V(flank*1080,e.p.y<focus.y?540:-405)));
+            e.path.Clear();Ring(e.home,Gold,144,.6f);
+        }
+        if(e.contact<=0)return false;
+        e.contact-=dt;
+        if((e.p-e.home).sqrMagnitude<104*104){e.contact=0;e.cd=0;return false;}
+        e.dir=Unit(e.home-e.p,e.dir);
+        e.facing=e.dir.x<0?-1:1;
+        Follow(e,e.home,day==1?487:375,dt);
+        return true;
+    }
     int Rays(Enemy e)=>e.type==7?(e.hp<e.max*.5f?24:18):e.boss?(day==1?9:day==2?13:16):1;
     void EnemyAI(Enemy e,float dt){
         e.fracture-=dt;
@@ -148,20 +200,21 @@ public partial class Dusk
             if(e.wardDelay<=0){e.ward=6;Ring(e.p,Blue,138,.27f);}
         }
         e.age+=dt;e.flash-=dt;e.stun-=dt;e.rest-=dt;e.cd-=dt;
-        if(e.charge<=0&&e.wind<=0)e.p+=e.push*dt;
+        if(e.charge<=0&&e.wind<=0)e.p=Slide(e.p,e.push*dt);
         e.push*=Exp(-12*dt);
         V d=hero-e.p;float dist=d.magnitude;
-        if(!night&&e.site==null&&dist>660){e.p=V.MoveTowards(e.p,hero,dt*165);return;}
-        if(e.site!=null&&((e.p-e.site.p).magnitude>560||(hero-e.site.p).magnitude>730)){
-            e.wind=e.charge=0;
-            e.p=V.MoveTowards(e.p,e.site.p,dt*225);
-            return;
-        }
+        if(!e.boss&&!Mobilise(e,dist,dt))return;
         if(e.charge>0){
-            e.p+=e.dir*Min(dt,e.charge)*(e.length/.23f);e.charge-=dt;
-            if((e.p-hero).magnitude<e.width+10)Hurt(e.boss?19:14,e.dir);
-            e.p=LimitEnemy(e.p);
-            if(e.charge<=0)e.rest=.68f;
+            V prev=e.p;e.p=Slide(e.p,e.dir*Min(dt,e.charge)*(e.length/.23f));
+            if((prev-e.p).sqrMagnitude<1&&e.charge>.025f){e.charge=0;e.stun=.75f;}e.charge-=dt;
+            if((e.p-hero).magnitude<e.width+10&&CanHit(e))Hurt(e.boss?19:14,e.dir);
+
+            if(e.charge<=0){
+                e.rest=.68f;
+                if(day==1&&e.boss&&e.hp<e.max*.5f&&e.stun<=0&&e.move==2){
+                    e.move=6;e.wind=e.total=.68f;e.dir=Unit(hero-e.p,e.dir);e.facing=e.dir.x<0?-1:1;
+                }
+            }
             return;
         }
         if(e.wind>0){
@@ -173,20 +226,20 @@ public partial class Dusk
                     case 5:QueenShift(e);break;
                     case 4:
                         Ring(e.p,Coral,430,.33f);
-                        if(dist>135&&dist<430)Hurt(26,Unit(d,V.down));
+                        if(dist>135&&dist<430&&CanHit(e))Hurt(26,Unit(d,V.down));
                         break;
                     case 0:
                         Effect(e.p,e.dir,Red,.19f,e.reach,6);
-                        if(dist<e.reach+10&&V.Dot(Unit(d,e.dir),e.dir)>Cos(1.26f))Hurt(e.boss?17:11,e.dir);
+                        if(dist<e.reach+10&&CanHit(e)&&V.Dot(Unit(d,e.dir),e.dir)>Cos(1.26f))Hurt(e.boss?17:11,e.dir);
                         break;
                     case 1:
                         int rays=Rays(e);
                         for(int i=0;i<rays;i++)Fire(e.p,Dir(Angle(e.dir)+i*2*PI/rays),false,e.boss?12:9);
                         break;
-                    case 2:e.charge=.23f;break;
+                    case 6:case 2:e.charge=.23f;break;
                     case 3:
                         Ring(e.p,Red,e.reach,.28f);
-                        if(dist<e.reach+10)Hurt(21,Unit(d,V.down));
+                        if(dist<e.reach+10&&CanHit(e))Hurt(21,Unit(d,V.down));
                         if(day>=2)for(int i=0;i<8;i++)Fire(e.p,Dir(i*PI*.25f),false,11);
                         break;
                 }
@@ -194,6 +247,14 @@ public partial class Dusk
             return;
         }
         if(e.rest>0||e.stun>0||e.age<.3f)return;
+        if(e.boss&&!Final&&(e.p-focus).sqrMagnitude>2200*2200){
+            e.home=focus;e.contact=4;e.shiftTimer=7;
+            Follow(e,focus,394,dt);return;
+        }
+        if(e.boss&&Reposition(e,dt))return;
+        if(!CanHit(e)||e.boss&&dist>780){
+            Follow(e,hero,e.boss?354:e.speed,dt);return;
+        }
         e.dir=Unit(d,e.dir);
         if(Abs(e.dir.x)>.09f)e.facing=e.dir.x<0?-1:1;
         int move=e.type;
@@ -207,30 +268,33 @@ public partial class Dusk
             else move=phase switch{0=>2,1=>0,2=>1,_=>3};
         }
         float want=move==5?540:move==4?420:move==1?372:move==2?e.length-16:e.reach*.84f;
-        if(e.cd<=0&&dist<want){
+        var screen=ScreenPos(e.p);
+        if(e.cd<=0&&dist<want&&screen.x>14&&screen.x<1266&&screen.y>42&&screen.y<686&&(e.boss||HasAttackSlot(e.type==1))){
             e.move=move;e.seq++;
             e.total=e.wind=(move==5?.86f:move==4?1.15f:move==3?.92f:move==2?.75f:move==1?.78f:.58f)*(e.type==4?.86f:e.type>=5?.83f:1);
             if(e.boss)Sound(6);
         }else{
-            if(dist>want*.75f)e.p+=e.dir*(dt*e.speed);
-            else if(e.type==1&&dist<162)e.p-=e.dir*(dt*e.speed);
-            foreach(var other in mobs)if(other!=e){
+            if(dist>want*.75f)e.p=Slide(e.p,e.dir*(dt*e.speed));
+            else if(e.type==1&&dist<162)e.p=Slide(e.p,-e.dir*(dt*e.speed));
+            foreach(var other in mobs)if(other!=e&&(other.p-e.p).sqrMagnitude<120*120){
                 V sep=e.p-other.p;
-                if(sep.magnitude<e.r+other.r+10)e.p+=sep.normalized*(dt*87);
+                if(sep.magnitude<e.r+other.r+10)e.p=Slide(e.p,sep.normalized*(dt*87));
             }
-            e.p=LimitEnemy(e.p);
+
         }
     }
     void Fire(V p,V dir,bool ally,float damage){
+        if(ally&&onBridge)return;
         shots.Add(new Shot{p=p,v=dir*(ally?585:278),ally=ally,r=ally?26:11,life=ally?.88f:2.5f,damage=damage,
             struck=ally?new HashSet<Enemy>():null});
     }
     void Projectiles(float dt){
         for(int i=shots.Count-1;i>=0;i--){
             var s=shots[i];s.life-=dt;s.p+=s.v*dt;
+            if(!OpenAt(s.p)){shots.RemoveAt(i);continue;}
             if(s.ally){
-                foreach(var e in mobs)if(e.hp>0&&(s.p-e.p).magnitude<e.r+s.r&&s.struck.Add(e))Damage(e,s.damage,s.v.normalized);
-            }else if((hero-s.p).magnitude<s.r+14){
+                foreach(var e in mobs)if(e.hp>0&&(s.p-e.p).magnitude<e.r+s.r&&Visible(s.p,e.p)&&s.struck.Add(e))Damage(e,s.damage,s.v.normalized);
+            }else if(!onBridge&&(hero-s.p).magnitude<s.r+14&&Visible(s.p,hero)){
                 Hurt(s.damage,s.v.normalized);s.life=0;
             }
             if(s.life<=0)shots.RemoveAt(i);

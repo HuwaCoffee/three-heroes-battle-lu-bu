@@ -4,10 +4,26 @@ using static UnityEngine.Mathf;
 
 public partial class Dusk
 {
-    Texture2D strideAtlas,swings,movesAtlas,guards,regentMoves,nemesis;
+    Texture2D strideAtlas,traverse,otherStride,swings,movesAtlas,guards,regentMoves,nemesis;
     float gait,cast,recoil,ghostTimer;
-    int heading=1;
+    int heading=1,depthFacing;
+    // Eight drawings cover a full stride. Travel is measured after collision resolution.
+    const float unitsPerStride=152;
+    V cameraLead;
+    void Locomotion(V motion,V intent){
+        float distance=motion.magnitude;
+        walking=distance>.001f;
+        if(walking)gait=Repeat(gait+distance*8/unitsPerStride,8);
+        if(attack>=0||cast>0||recoil>0){depthFacing=0;return;}
+        // Retain the last facing on release. Resolve a slide by its actual travel direction.
+        V dir=walking?motion:intent;
+        if(dir.sqrMagnitude<.000001f)return;
+        depthFacing=DepthOf(dir);
+        if(depthFacing==0&&Abs(dir.x)>.0001f)heading=dir.x<0?-1:1;
+    }
     void LoadPoses(){
+        otherStride=Resources.Load<Texture2D>("TraverseB");
+        traverse=Resources.Load<Texture2D>("Traverse");
         strideAtlas=Resources.Load<Texture2D>("Stride");
         swings=Resources.Load<Texture2D>("Melee");
         movesAtlas=Resources.Load<Texture2D>("Motion");
@@ -30,6 +46,22 @@ public partial class Dusk
         new(897,1,410,432,1160,424,1245,187),new(1335,2,429,429,1596,423,1711,151),
         new(2,447,453,428,244,864,376,589),new(459,447,416,428,704,864,819,595),
         new(896,447,419,428,1161,864,1267,606),new(1334,447,432,428,1599,864,1725,587)};
+    // Idle and four half-stride keys for south and north. Feet are on a common ground
+    // line, including the airborne pose, so landing does not shift the character.
+    static readonly Pose[] alongRoad={
+        new(3,4,294,473,167,466,88,260),new(302,4,287,473,482,468,449,180),
+        new(612,4,292,473,782,466,733,225),new(919,4,288,473,1084,468,1007,240),
+        new(1222,4,298,473,1390,466,1291,190),
+        new(7,511,297,476,158,976,244,770),new(329,511,281,476,456,978,537,711),
+        new(635,511,285,476,756,977,835,720),new(937,511,283,476,1063,978,1157,740),
+        new(1243,511,289,476,1364,974,1442,624)};
+    // The other leg leads without flipping the plume, cloak or the carrying hand.
+    static readonly Pose[] returnStride={
+        alongRoad[0],new(302,4,290,473,482,468,388,220),
+        new(612,4,292,473,780,467,694,235),new(919,4,288,473,1085,468,1001,248),
+        new(1222,4,305,473,1392,465,1371,151),alongRoad[5],
+        new(329,511,281,476,455,978,544,717),new(635,511,285,476,755,978,840,724),
+        new(937,511,283,476,1061,978,1153,734),new(1243,511,289,476,1364,978,1444,623)};
     static readonly Pose[] attacks={
         new(4,1,330,356,217,352,122,69),new(369,1,326,355,572,352,610,107),
         new(732,4,351,352,922,351,1059,117),new(1089,2,338,353,1294,351,1370,156),
@@ -68,11 +100,23 @@ public partial class Dusk
         if(a==3)return k==0?4:k==1?5:k==2?2:3;
         return a*4+k;
     }
+    static int DepthOf(V v)=>Abs(v.y)>Abs(v.x)*1.45f?(v.y<0?-1:1):0;
+    void DashPose(V p,V direction,float side,int phase,Color tint){
+        int depth=DepthOf(direction);
+        if(depth==0)DrawPose(movesAtlas,motions[phase],p,.30f,side,tint);
+        else{
+            int key=(depth<0?5:0)+(phase==0?3:phase==1?4:1);
+            DrawPose(traverse,alongRoad[key],p,.232f,1,tint);
+        }
+    }
     void Fighter(V p){
         int a=attack;
         int h=heading;
         V x=V.right*h,y=V.up;
-        V root=p-y*1.2f*Sin(runTime*3);
+        V root=p;
+        bool upright=a<0&&dash<=0&&cast<=0&&recoil<=0;
+        bool longitudinal=upright&&depthFacing!=0;
+        if(upright&&walking)root-=y*(.8f+1.8f*Cos(gait*PI*.5f+.45f));
         Oval(p,33,10,A(Black,.78f));
         Circle(p,30,1.35f,A(inv>0?Ivory:Gold,.56f));
         Glow(root-y*52,55,72,A(Gold,.17f));
@@ -81,8 +125,9 @@ public partial class Dusk
             DrawPose(movesAtlas,motions[echoFrame],root-y*(16*(1-cast/.255f)),.356f,h,A(Gold,.43f*Clamp01(cast*8)));
         }
         V grip;
+        Pose rear=default;Texture2D behind=null;
         if(dash>0){
-            DrawPose(movesAtlas,motions[PhaseFrame(1-dash/.156f,3)],root,.30f,h,Color.white);
+            DashPose(root,dashDir,h,PhaseFrame(1-dash/.156f,3),Color.white);
             return;
         }
         if(a>=0){
@@ -94,16 +139,28 @@ public partial class Dusk
             int n=cast>0?3+PhaseFrame(1-cast/.255f,3):6+PhaseFrame(1-recoil/.18f,3);
             DrawPose(movesAtlas,motions[n],root,.299f,h,cast>0?Ivory:Color.white);
             return;
+        }else if(longitudinal){
+            int stride=(int)gait;
+            int key=(depthFacing<0?5:0)+(walking?1+stride%4:0);
+            bool returning=walking&&stride>=4;
+            var pose=returning?returnStride[key]:alongRoad[key];
+            var atlas=returning?otherStride:traverse;
+            x=V.right*(depthFacing<0?1:-1);
+            if(depthFacing<0){
+                behind=atlas;rear=pose;
+                grip=root+(pose.grip-pose.feet)*.232f;
+            }else grip=DrawPose(atlas,pose,root,.232f,1,Color.white);
         }else if(walking){
             int i=((int)gait)%8;
-            grip=DrawPose(strideAtlas,runFrames[i],root-y*(2+Sin(PI*.5f*gait)*2.4f),.246f,h,Color.white);
+            grip=DrawPose(strideAtlas,runFrames[i],root,.246f,h,Color.white);
         }else{
             SpriteAt(retinue,root-x*9+y*3,new Rect(6,1,541,607),1220,1289,108,h,Color.white);
             grip=root+x*18-y*50;
         }
         Gem(root-y*120,5,7,Gold);Gem(root-y*120,3,4,Ink);
         V tip=grip+x*47+y*27;
-        if(a<0&&walking)tip+=y*(Sin(gait*PI/4)*8);
+        if(longitudinal)tip=grip+x*31+y*(walking?31+Sin(gait*PI/4)*4:36);
+        else if(a<0&&walking)tip+=y*(Sin(gait*PI/4)*6);
         if(a>=0){
             float u=Clamp01((attackTime-starts[a])/sweeps[a]);
             float recover=Clamp01((attackTime-starts[a]-sweeps[a])/(ends[a]-starts[a]-sweeps[a]));
@@ -132,10 +189,11 @@ public partial class Dusk
         Line(guard-cross*8,guard+cross*8,2.7f,Gold);
         Tri(guard-cross*3,guard+cross*3,tip,Steel);
         Tri(guard,guard-cross*3,tip,Ivory);
+        if(behind!=null)DrawPose(behind,rear,root,.232f,1,Color.white);
     }
     void EnemyArt(Enemy e){
         V p=ScreenPos(e.p);
-        if(p.x< -190||p.x>1470||p.y< -60||p.y>1000)return;
+        if(p.x< -394||p.x>1680||p.y< -241||p.y>1200)return;
         float side=e.facing;
         float h=e.boss?(e.type>=5?189:164):e.captain?130:e.type==2?103:87;
         bool marching=e.wind<=0&&e.rest<=0&&e.charge<=0&&e.stun<=0;
@@ -164,6 +222,9 @@ public partial class Dusk
             float w=e.captain?75:42;
             Box(p.x-w/2-1,p.y+9,w+2,5,Black);
             Box(p.x-w/2,p.y+10,w*Clamp01(e.hp/e.max),3,e.captain?Gold:Red);
+        }
+        if(e.objective&&e.site!=null&&e.site.type==Keep){
+            Gem(p-V.up*(h+22),7,10,Gold);Gem(p-V.up*(h+22),4,6,Ink);
         }
         if(e.wind>0)Glow(at-V.up*(h*.57f),h*.24f,h*.28f,A(Red,1-e.wind/e.total));
         if(e.fracture>0)Gem(p+new V(0,19),4,6,Gold);
