@@ -17,6 +17,9 @@ public partial class Dusk
         public string key,name;
         public V Goal=>type==Keep&&!ready&&!done?p+new V(0,-440):p;
         public bool active,ready,done;
+        public Watch watch;
+        // Optional sentries can still fight after the core falls. The reward stays available.
+        public void RaiseAlarm(){if(!ready&&!done)active=true;}
         public bool combat=>type<=Keep||type==Forge;
         public int Budget=>ready||done?0:type==Keep?105:type==Forge?28:combat?30:5;
         public string Title=>name+"  ·  "+(type==Keep?"大营":combat&&type!=Forge?"小营":Place[type]);
@@ -85,6 +88,7 @@ public partial class Dusk
             foreach(var e in mobs){
                 if(e.hp>=e.max){e.max*=1.95f;e.hp=e.max;}
                 e.speed*=1.08f;e.alert=e.returning=false;e.wind=e.charge=0;e.path.Clear();
+                if(e.watch!=null)ResetPost(e);
             }
         }
         focus=NightPoint(day);
@@ -105,6 +109,10 @@ public partial class Dusk
         foreach(var s in sites){
             if(!s.combat||s.ready||s.done)continue;
             if(s.left>0){
+                if(s.watch!=null&&s.active){
+                    s.active=false;
+                    foreach(var guard in s.watch.guards)if(guard.hp>0&&guard.alert){s.active=true;break;}
+                }
                 if(s.active&&(hero-s.Goal).sqrMagnitude>2600*2600)s.active=false;
                 continue;
             }

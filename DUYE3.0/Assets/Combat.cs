@@ -120,9 +120,10 @@ public partial class Dusk
             e.seq=0;e.wind=e.rest=e.charge=e.cd=0;
             Tip("末钟回响  ·  靠近敲钟人");
         }
-        if(!e.boss){e.alert=true;e.lostSight=0;if(e.site!=null)e.site.active=true;}
+        if(e.watch!=null)Engage(e,true);
+        else if(!e.boss){e.alert=true;e.lostSight=0;e.site?.RaiseAlarm();}
         e.hp-=n;e.flash=.103f;e.push+=dir*(e.boss?force*.1f:force);
-        if(!e.boss&&e.wind<=0&&e.charge<=0)e.stun=.09f;
+        if(!e.boss&&e.wind<=0&&e.charge<=0)e.stun=e.watch==null?.09f:Max(e.stun,.09f);
         FloatNumber(e.p,n,false);
         Burst(e.p,Mint,5,190);
     }
@@ -156,7 +157,7 @@ public partial class Dusk
         if(!e.alert){
             if(dist>(e.type==1?535:460)||!CanHit(e))return false;
             e.alert=true;
-            if(e.site!=null)e.site.active=true;
+            e.site?.RaiseAlarm();
             e.cd=.31f;
         }
         if(dist>780||!CanHit(e))e.lostSight+=dt;else e.lostSight=0;
@@ -206,8 +207,12 @@ public partial class Dusk
         if(e.charge<=0&&e.wind<=0)e.p=Slide(e.p,e.push*dt);
         e.push*=Exp(-12*dt);
         V d=hero-e.p;float dist=d.magnitude;
-        if(!e.boss&&!Mobilise(e,dist,dt))return;
+        if(!e.boss){
+            bool engaged=e.watch!=null?WatchDuty(e,dist,dt):Mobilise(e,dist,dt);
+            if(!engaged)return;
+        }
         if(e.charge>0){
+            if(e.watch!=null){LancerRush(e,dt);return;}
             V prev=e.p;e.p=Slide(e.p,e.dir*Min(dt,e.charge)*(e.length/.23f));
             if((prev-e.p).sqrMagnitude<1&&e.charge>.025f){e.charge=0;e.stun=.75f;}e.charge-=dt;
             if((e.p-hero).magnitude<e.width+10&&CanHit(e))Hurt(e.boss?19:14,e.dir);
@@ -261,6 +266,7 @@ public partial class Dusk
         e.dir=Unit(d,e.dir);
         if(Abs(e.dir.x)>.09f)e.facing=e.dir.x<0?-1:1;
         int move=e.type;
+        if(e.watch!=null&&WatchFootwork(e,dist,dt))return;
         if(e.boss){
             int phase=e.seq%4;
             if(day==1)move=phase==0||phase==2?2:phase==1?0:3;
@@ -272,7 +278,9 @@ public partial class Dusk
         }
         float want=move==5?540:move==4?420:move==1?372:move==2?e.length-16:e.reach*.84f;
         var screen=ScreenPos(e.p);
-        if(e.cd<=0&&dist<want&&screen.x>14&&screen.x<1266&&screen.y>42&&screen.y<686&&(e.boss||HasAttackSlot(e.type==1))){
+        if(e.cd<=0&&dist<want&&screen.x>14&&screen.x<1266&&screen.y>42&&screen.y<686
+           &&(e.boss||HasAttackSlot(e.type==1))&&(e.watch==null||WatchOpening(e))){
+            if(e.watch!=null){e.site.watch.nextStart=runTime+AttackGap;e.watch.pinned=0;}
             e.move=move;e.seq++;
             e.total=e.wind=(move==5?.86f:move==4?1.15f:move==3?.92f:move==2?.75f:move==1?.78f:.58f)*(e.type==4?.86f:e.type>=5?.83f:1);
             if(e.boss)Sound(6);

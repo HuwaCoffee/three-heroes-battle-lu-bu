@@ -31,6 +31,7 @@ public partial class Dusk : MonoBehaviour
         public float hp,max,cd,wind,total,rest,flash,stun,r,speed,age,charge;
         public int type,move,seq,mark=-1;
         public Site site;
+        public Sentry watch;
         public bool captain,objective,alert,returning;
         public V home;
         public int reward;
@@ -250,7 +251,19 @@ public partial class Dusk : MonoBehaviour
         MoveHero(dt,mv,aim,skillBuf>0);
         skillBuf-=dt;dashBuf-=dt;atkBuf-=dt;
         ScrollCamera(dt,V.ClampMagnitude((hero-lastPosition)/Max(.001f,dt*274),1));
-        foreach(var e in mobs)if(e.hp>0&&(e.boss||e.alert||e.returning||(e.p-hero).sqrMagnitude<950*950))EnemyAI(e,dt);
+        foreach(var e in mobs){
+            if(e.hp<=0)continue;
+            if(e.watch==null){
+                if(e.boss||e.alert||e.returning||(e.p-hero).sqrMagnitude<950*950)EnemyAI(e,dt);
+            }else{
+                if(!e.alert&&!e.returning&&e.watch.inspect<=0&&(e.home-hero).sqrMagnitude>1600*1600)continue;
+                V before=e.p;
+                EnemyAI(e,dt);
+                float distance=(e.p-before).magnitude;
+                e.watch.moving=distance>.001f;
+                e.watch.steps=Repeat(e.watch.steps+distance/64f,2);
+            }
+        }
         Projectiles(dt);
         if(health<=0){Fall(night?"死于"+BossName+"之手":"倒在灰钟领");return;}
         for(int i=mobs.Count-1;i>=0;i--){

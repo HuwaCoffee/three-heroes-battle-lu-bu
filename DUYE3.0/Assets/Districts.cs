@@ -18,6 +18,7 @@ public partial class Dusk {
             void Lamp(int x,int y)=>Add(x,y,17,117);
             switch(m.id[0]){
             case 'S':
+                if(m.id=="S1"){BuildMarket(p);break;}
                 int k=int.Parse(m.id.Substring(1))%3;
                 Add(-407,-262,3,363,118,62);Add(-20,-367,3,286,93,40);
                 Add(-582,65,15,164,66,28);Add(94,-252,16,201);Lamp(-223,-182);
@@ -120,6 +121,7 @@ public partial class Dusk {
             V start=Stand(s.p+posts[i]);
             var e=Spawn(k,start,s);
             e.home=start;e.captain=elite;e.objective=core;
+            if(s.key=="S1")PostGuard(e,i);
             e.reward=s.type==Keep?(i==0?50:i<3?25:i<9?7:6):pool/posts.Length+(i<pool%posts.Length?1:0);
             e.hp=e.max=(elite?(s.type==Keep?6380:1220):s.type==Keep?(core?1140:524):s.type==Forge?355:452)*(k==1?.86f:1);
             if(quick)e.hp=e.max*=.24f;

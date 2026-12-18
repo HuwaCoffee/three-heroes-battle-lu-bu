@@ -7,7 +7,8 @@ Shader "Dusk/Highlands" {
  #pragma fragment frag
  #pragma target 3.0
  #include "UnityCG.cginc"
- sampler2D _MainTex, _Salt, _Court, _Slate, _Nave;
+ sampler2D _MainTex, _Salt, _Court, _Slate, _Nave, _Market;
+ float4 _Quay;
  float4 _Place;
  float4 _Hour;
  struct App {float4 vertex:POSITION;float2 uv:TEXCOORD0;float4 color:COLOR;};
@@ -52,6 +53,13 @@ Shader "Dusk/Highlands" {
    float waterlip=max(abs(saltuv.x-.5),abs(saltuv.y-.5));
    land=lerp(land,court,(1-smoothstep(.32,.49,lip))*_Place.z);
    land=lerp(land,salt,(1-smoothstep(.32,.49,waterlip))*.98);
+   // Feather the market paving back into the river bank. Keep the bridge's approach intact.
+   float2 yard=(p-_Quay.xy)/float2(2020,1940);
+   float2 rim=abs(yard);
+   float apron=max(max(rim.x,rim.y),.67*(rim.x+rim.y));
+   float2 inset=yard*1.60/(1+1.2*length(yard));
+   float3 market=tex2D(_Market,saturate(inset*float2(1,-1)+float2(.5,.518))).rgb;
+   land=lerp(land,market*float3(.85,.92,.98),1-smoothstep(.315,.475,apron+(n-.5)*.086));
    land=lerp(land,paving*float3(1.18,1.2,1.28),_Hour.z*.77);
    float3 sea=water*float3(.77,1.,.95)+float3(.03,.095,.08);
    sea=lerp(sea,float3(.38,.49,.56)+water*.27,saturate((high-.13)*4));

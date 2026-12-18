@@ -105,7 +105,7 @@ public partial class Dusk
         if(p.x< -394||p.x>1680||p.y< -241||p.y>1200)return;
         float side=e.facing;
         float h=e.boss?(e.type>=5?189:164):e.captain?130:e.type==2?103:87;
-        bool marching=e.wind<=0&&e.rest<=0&&e.charge<=0&&e.stun<=0;
+        bool marching=e.wind<=0&&e.rest<=0&&e.charge<=0&&e.stun<=0&&(e.watch==null||e.watch.moving);
         float bob=marching?Abs(Sin(e.age*8))*4:0;
         V at=p+new V(side*(e.charge>0?13:e.wind>0?-5:0),-bob+2);
         Oval(p,h*.31f,h*.086f,A(Black,.78f));
@@ -124,7 +124,8 @@ public partial class Dusk
             SpriteAt(lords,at-V.right*side*h*.054f,r,1774,887,h,side,tone);
         }else{
             int frame=action==1?2:action==2?3:((int)(e.age*8))%2;
-            if(action==3||marching&&Sin(e.age*8)>.65f){
+            if(e.watch!=null&&action==0)frame=marching?(int)e.watch.steps:0;
+            if(action==3||marching&&(e.watch==null?Sin(e.age*8)>.65f:e.watch.steps>.7f&&e.watch.steps<1.18f)){
                 Rect r=e.type switch{0=>new Rect(651,2,543,606),1=>new Rect(0,616,552,672),_=>new Rect(633,615,572,673)};
                 SpriteAt(retinue,at,r,1220,1289,h,side,tone);
             }else DrawPose(guards,guardsAtlas[e.type*4+frame],at,h/(e.type==2?390:325),side,tone);
@@ -136,6 +137,7 @@ public partial class Dusk
             Gem(p-V.up*(h+22),7,10,Gold);Gem(p-V.up*(h+22),4,6,Ink);
         }
         if(e.wind>0)Glow(at-V.up*(h*.57f),h*.24f,h*.28f,A(Red,1-e.wind/e.total));
+        if(e.watch!=null)WatchMark(e,p,h);
         if(e.fracture>0)Gem(p+new V(0,19),4,6,Gold);
         if(e.type==6&&e.ward>0){
             for(int i=0;i<e.ward;i++){

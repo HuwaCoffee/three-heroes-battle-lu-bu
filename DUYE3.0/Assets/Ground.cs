@@ -84,7 +84,7 @@ public partial class Dusk
             Arc(p,(e.reach+10),a-arc,a+arc,4,warn);
             if(e.move==0)for(int j=-1;j<=1;j+=2)Line(p,p+Proj(Dir(a+arc*j))*(e.reach+10),2,warn);
         }else if(e.move==2||e.move==6){
-            V d=Proj(e.dir)*e.length,b=Proj(Turn(e.dir))*(e.width+10);
+            V d=Proj(e.dir)*(e.watch!=null?Lane(e,e.length,true):e.length),b=Proj(Turn(e.dir))*(e.width+10);
             Quad(p-b,p+b,p+d+b,p+d-b,A(Red,.25f));
             Quad(p-b,p+b,p+d*u+b,p+d*u-b,A(Red,.33f));
             Line(p+b,p+b+d,3,warn);Line(p-b,p-b+d,3,warn);
@@ -95,7 +95,7 @@ public partial class Dusk
         }else{
             int count=Rays(e);
             for(int i=0;i<count;i++){
-                V d=Proj(Dir(a+i*PI*2/count))*(e.boss?305:538);
+                V d=Proj(Dir(a+i*PI*2/count))*(e.watch!=null?Lane(e,538,false):e.boss?305:538);
                 Line(p,p+d,4,A(Red,.5f));Line(p,p+d*u,2,warn);
             }
         }

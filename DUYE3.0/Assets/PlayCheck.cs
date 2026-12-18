@@ -21,6 +21,7 @@ public partial class Dusk
         gallery=System.Array.IndexOf(args,"-duyeGallery")>=0;recordFrames=gallery||System.Array.IndexOf(args,"-duyeFrames")>=0;
         recordMotion=System.Array.IndexOf(args,"-duyeMotion")>=0;
         if(testing){
+            checkFord=System.Array.IndexOf(args,"-duyeFord")>=0;
             checkSword=System.Array.IndexOf(args,"-duyeSword")>=0;
             strideCheck=System.Array.IndexOf(args,"-duyeStride")>=0;
             explore=System.Array.IndexOf(args,"-duyeExplore")>=0;
@@ -202,7 +203,15 @@ public partial class Dusk
         var keep=sites.Find(s=>s.type==Keep);
         foreach(var e in mobs)if(e.site==keep&&e.objective)e.hp=0;
         Tick(1/60f,V.zero,V.left,false,false,false);
-        bool partialClear=keep.ready&&mobs.Exists(e=>e.site==keep&&!e.objective);
+        var outer=mobs.Find(e=>e.site==keep&&!e.objective);
+        bool partialClear=keep.ready&&outer!=null;
+        if(partialClear){
+            hero=keep.p;
+            Damage(outer,1,V.zero);
+            partialClear=outer.alert&&!keep.active&&Nearby()==keep;
+            Interact();
+            partialClear&=keep.done&&page==Page.Choice;
+        }
         ok&=partialClear;
         Debug.Log("TRAVEL pass="+ok+" points="+valid+" guards="+guards+"/"+guardCount+" deck="+deck+" under="+under+" blocked="+blocked+" storm="+timer+" keep="+partialClear);
         return ok;
@@ -289,6 +298,7 @@ public partial class Dusk
     }
     void CheckFrame(){
         if(waiting||Time.frameCount<5)return;
+        if(checkFord){FordReel();return;}
         if(checkSword){SwordReel();return;}
         if(strideCheck){StrideReel();return;}
         if(Capture(0,"camp"))return;
@@ -362,7 +372,12 @@ public partial class Dusk
                 }
                 Site nearby=Nearby();
                 if(nearby!=null&&!nearby.done){
-                    Interact();visits++;
+                    Interact();
+                    if(!nearby.done){
+                        Debug.LogError("Failed to collect "+nearby.key+" active="+nearby.active+" ready="+nearby.ready);
+                        waiting=true;Application.Quit(3);return;
+                    }
+                    visits++;
                     if(nearby.type==Altar){attended++;while(souls>=Cost)Upgrade();}
                     Debug.Log("VISIT "+nearby.key+" at "+elapsed+" lv="+level+" hp="+health+" left="+clock);
                     continue;

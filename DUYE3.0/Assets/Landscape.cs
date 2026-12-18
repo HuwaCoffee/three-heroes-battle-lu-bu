@@ -13,9 +13,12 @@ public partial class Dusk {
     void BakeLand(){
         abbey=Resources.Load<Texture2D>("Abbey");hedges=Resources.Load<Texture2D>("Hedges");
         viaduct=Resources.Load<Texture2D>("Viaduct");
+        saltMarket=Resources.Load<Texture2D>("SaltMarket");
         hillside=new Material(Resources.Load<Shader>("Highlands")){mainTexture=Resources.Load<Texture2D>("Terraces")};
         hillside.SetTexture("_Court",Resources.Load<Texture2D>("Bellcourt"));
         hillside.SetTexture("_Salt",Resources.Load<Texture2D>("Estuary"));
+        hillside.SetTexture("_Market",Resources.Load<Texture2D>("Quay"));
+        hillside.SetVector("_Quay",new Vector4(market.x,market.y,1,0));
         hillside.SetTexture("_Slate",Resources.Load<Texture2D>("Slate"));
         hillside.SetTexture("_Nave",Resources.Load<Texture2D>("Piazza"));
         atlasMap=new Texture2D(Side,Side,TextureFormat.RGBA32,false);
@@ -60,6 +63,7 @@ public partial class Dusk {
         GL.End();mat.SetPass(0);GL.Begin(GL.TRIANGLES);
     }
     void Scenery(){
+        MarketFloor();
         visible.Clear();
         foreach(var l in structures)if(l.final==Final&&Abs(l.p.x-cam.x)<1510&&Abs(l.p.y-cam.y)<2420)visible.Add(l);
         if(!Final){
@@ -79,6 +83,8 @@ public partial class Dusk {
                 }else if(r<.25f){art=r>.18f?14:13;size=74+z*123;}
                 else if(r<.57f){art=12;size=43+z*61;}
                 else continue;
+                // Keep decorative rocks out of the three combat lanes.
+                if(art!=12&&Abs(p.x-market.x)<600&&Abs(p.y-market.y)<605)continue;
                 var l=wild[n++];l.p=p;l.art=art;l.size=size;
                 visible.Add(l);
             }
@@ -90,7 +96,11 @@ public partial class Dusk {
             if(p.x< -345-h*.6f||p.x>1625+h*.6f||p.y< -310||p.y-h>968)continue;
             bool behindHero=l.p.y>hero.y-40&&Abs(l.p.x-hero.x)<h*.48f&&p.y-HeroScreen.y<h+80;
             float fade=behindHero&&h>115?.30f:1;
-            if(h>165){
+            if(l.art>=Wagon){
+                float w=l.art==Wagon?158:l.art==Stockade?140:h*.67f;
+                Glow(p+new V(9,19),w,w*.48f,A(Black,.74f));
+                Glow(p+new V(34,34),w*1.15f,w*.49f,A(Black,.55f));
+            }else if(h>165){
                 Glow(p+new V(.065f*h,0),h*.45f,h*.105f,A(Black,.47f*fade));
                 Glow(p+new V(.23f*h,h*.038f),h*.59f,h*.205f,A(Black,.46f*fade));
             }
@@ -109,6 +119,7 @@ public partial class Dusk {
             if(e.p.y<l.p.y&&Abs(l.p.x-e.p.x)<h*.48f&&p.y-ScreenPos(e.p).y<h+90){fade=Min(fade,.36f);break;}
         }
         Color tint=night?Hex(0x9daed8):day==2?Hex(0xe1ebff):Color.white;
+        if(l.art>=Wagon){MarketModel(l,p,tint);return;}
         if(l.art>=9&&l.art<=14)tint*=.90f;
         float ratio=l.art==6?1.36f:l.art==13?1.17f:1;
         float w=h*ratio;
