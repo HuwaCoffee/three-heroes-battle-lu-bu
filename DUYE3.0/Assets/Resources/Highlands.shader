@@ -7,7 +7,9 @@ Shader "Dusk/Highlands" {
  #pragma fragment frag
  #pragma target 3.0
  #include "UnityCG.cginc"
- sampler2D _MainTex, _Salt, _Court, _Slate, _Nave, _Market;
+ sampler2D _MainTex, _Salt, _Court, _Slate, _Nave, _Market, _Masonry;
+ float4 _Yard;
+ float _Blend;
  float4 _Quay;
  float4 _Place;
  float4 _Hour;
@@ -61,6 +63,29 @@ Shader "Dusk/Highlands" {
    float3 market=tex2D(_Market,saturate(inset*float2(1,-1)+float2(.5,.518))).rgb;
    land=lerp(land,market*float3(.85,.92,.98),1-smoothstep(.315,.475,apron+(n-.5)*.086));
    land=lerp(land,paving*float3(1.18,1.2,1.28),_Hour.z*.77);
+   // Local ground follows the height mesh. Feather into the road before the banks.
+   if(_Blend>0){
+     float2 local=(p-_Yard.xy)*float2(1,-1)/max(_Yard.z,1);
+     float lipYard=length(local*float2(.92,1.14))+(n-.5)*.16;
+     float influence=_Blend*(1-smoothstep(.52,.96,lipYard));
+     float2 patchUV=local*.49+.5;
+     float3 base=land;
+     if(_Yard.w<1.5){ // reed causeway
+       base=tex2D(_Salt,patchUV).rgb*float3(.83,.97,1.05);
+     }else if(_Yard.w<2.5){ // high pass
+       base=tex2D(_Slate,float2(.27+patchUV.x*.58,patchUV.y)).rgb*float3(.91,.91,.82);
+     }else if(_Yard.w<3.5){ // cloister rosette
+       base=tex2D(_Masonry,local*.40+float2(.655,.512)).rgb*float3(1.26,1.27,1.29);
+     }else if(_Yard.w<4.5){ // soot and heated flagstones
+       base=lerp(stone,paving,.34)*float3(.92,.76,.66)*(.68+n*.36);
+     }else if(_Yard.w<5.5){ // crosswise quays
+       float3 wet=tex2D(_Salt,patchUV.yx).rgb;
+       base=lerp(wet,stone,.76*(1-smoothstep(.06,.58,abs(local.y))))*float3(.83,.91,.95);
+     }else{
+       base=lerp(tex2D(_Court,patchUV).rgb,paving,.66)*float3(.94,.88,.78);
+     }
+     land=lerp(land,base,influence*.87);
+   }
    float3 sea=water*float3(.77,1.,.95)+float3(.03,.095,.08);
    sea=lerp(sea,float3(.38,.49,.56)+water*.27,saturate((high-.13)*4));
    sea+=float3(.28,.24,.15)*saturate((water.r-.4)*6)*(.65+.35*waves.y);

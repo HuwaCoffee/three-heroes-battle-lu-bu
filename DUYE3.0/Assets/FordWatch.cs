@@ -4,12 +4,13 @@ using static UnityEngine.Mathf;
 using System.Collections.Generic;
 
 public partial class Dusk {
-    // The ferry garrison has its own alert and attack budget. No scene-wide broadcast.
+    // One watch per camp or gate. A hit never alerts a different watch.
     sealed class Watch {
         public readonly List<Enemy> guards=new List<Enemy>(5);
         public float nextStart;
     }
     sealed class Sentry {
+        public Watch team;
         public V forward,patrol,interest,lastSeen;
         public float inspect,notice,callout,crash,pause,steps,pinned,turnAfter;
         public int flank;
@@ -17,14 +18,12 @@ public partial class Dusk {
     }
     const float FrontSight=450,SideSight=300,RearSight=180,SoundReach=305;
     const float SearchTime=2.65f,WatchLeash=960,AttackGap=.38f,ChargeRunup=195;
-    void PostGuard(Enemy e,int i){
-        var team=e.site.watch??=new Watch();
-        team.guards.Add(e);
-        // The western lancer patrols the alley. The two sentries on the quay face out.
+    void PostGuard(Enemy e,Watch team,V forward,V patrol){
         e.watch=new Sentry{
-            forward=Unit(new V(i switch{0=>-.35f,1=>.15f,2=>.8f,3=>.25f,_=>-.24f},1),V.up),
-            patrol=e.home+(i==4?new V(8,182):V.zero),flank=i%2==0?1:-1
+            team=team,forward=Unit(forward,V.up),patrol=e.home+patrol,
+            flank=team.guards.Count%2==0?1:-1
         };
+        team.guards.Add(e);
         ResetPost(e);
     }
     void ResetPost(Enemy e){
@@ -49,11 +48,11 @@ public partial class Dusk {
             e.cd=struck?.20f:.31f;
             e.path.Clear();w.callout=.38f;
         }
-        e.returning=false;e.alert=true;e.site.RaiseAlarm();
+        e.returning=false;e.alert=true;e.site?.RaiseAlarm();
         w.lastSeen=hero;e.lostSight=w.notice=w.inspect=0;
         if(!struck)return;
         // Only the victim's immediate neighbours hear the blow. Never pass a hero pointer.
-        foreach(var other in e.site.watch.guards){
+        foreach(var other in w.team.guards){
             if(other==e||other.hp<=0||other.alert||other.returning||other.watch.inspect>0)continue;
             if((other.p-e.p).sqrMagnitude>SoundReach*SoundReach)continue;
             other.watch.interest=e.p;other.watch.inspect=1.35f;other.path.Clear();
@@ -115,8 +114,9 @@ public partial class Dusk {
         return false;
     }
     bool WatchOpening(Enemy e){
-        if(runTime<e.site.watch.nextStart)return false;
-        foreach(var ally in e.site.watch.guards){
+        var team=e.watch.team;
+        if(runTime<team.nextStart)return false;
+        foreach(var ally in team.guards){
             if(ally!=e&&ally.hp>0&&(ally.type==1)==(e.type==1)&&(ally.wind>0||ally.charge>0))return false;
         }
         return true;
@@ -153,7 +153,7 @@ public partial class Dusk {
             return false;
         }
         if(dist>355){w.pinned=0;return false;}
-        foreach(var ally in e.site.watch.guards){
+        foreach(var ally in w.team.guards){
             if(ally==e||ally.hp<=0||ally.type==1||!ally.alert)continue;
             if(ally.wind>0||ally.charge>0||(ally.rest>0&&(ally.p-hero).sqrMagnitude<145*145)){
                 FlankStep(e,e.type==2?238:188,60,dt);

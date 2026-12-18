@@ -21,6 +21,7 @@ public partial class Dusk {
         hillside.SetVector("_Quay",new Vector4(market.x,market.y,1,0));
         hillside.SetTexture("_Slate",Resources.Load<Texture2D>("Slate"));
         hillside.SetTexture("_Nave",Resources.Load<Texture2D>("Piazza"));
+        hillside.SetTexture("_Masonry",stone);
         atlasMap=new Texture2D(Side,Side,TextureFormat.RGBA32,false);
         var pixels=new Color32[terrain.Length];
         for(int i=Side+1;i<terrain.Length-Side-1;i++){
@@ -45,13 +46,36 @@ public partial class Dusk {
         GL.Color(Final?new Color(1,vault[i]?.97f:.32f,.5f,.68f):relief[i]);
         GL.TexCoord2(p.x,p.y);GL.Vertex3(q.x,q.y,0);
     }
+    // Blend a short-range surface into the existing province. Wide keeps retain
+    // their stair courtyards. Only the active yard suppresses random large trees.
+    Vector4 yard;
     void TerrainPass(){
         GL.End();hillside.SetVector("_Hour",new Vector4(visual,day==2?1:0,night?1:0,0));
         Vector4 courtyard=Vector4.zero;
-        if(!night)foreach(var s in sites){
-            if(s.type!=Keep||s.key=="L4"||(s.p-cam).sqrMagnitude>2950*2950)continue;
-            courtyard=new Vector4(s.p.x,s.p.y,s.key=="L2"||s.key=="L3"?1:.65f,0);
+        yard=Vector4.zero;
+        float weight=0;
+        if(night){
+            Yard floor=Final?hunt switch{0=>Yard.Cloister,1=>Yard.Foundry,_=>Yard.Marsh}
+                             :day==1?Yard.Square:Yard.Cloister;
+            yard=new Vector4(focus.x,focus.y,1760,(float)floor);
+            weight=1;
+        }else{
+            float best=0;
+            foreach(var s in sites){
+                if(!s.combat||s.key=="S1")continue;
+                float distance=(s.p-cam).magnitude;
+                bool keep=s.type==Keep;
+                float radius=keep?1600:950;
+                float fade=1-Smooth((distance-radius-420)/780);
+                if(fade<=0||fade<best)continue;
+                best=fade;
+                yard=new Vector4(s.p.x,s.p.y,radius,(float)camps[s.key].ground);
+                weight=fade*(keep?.66f:1);
+                float steps=keep&&s.key!="L4"?(s.key=="L2"||s.key=="L3"?1:.65f):0;
+                courtyard=new Vector4(s.p.x,s.p.y,steps*fade,0);
+            }
         }
+        hillside.SetVector("_Yard",yard);hillside.SetFloat("_Blend",weight);
         hillside.SetVector("_Place",courtyard);
         hillside.SetPass(0);GL.Begin(GL.TRIANGLES);
         int left=G(cam.x-1080),right=G(cam.x+1080),top=G(cam.y-1740),bottom=G(cam.y+1740);
@@ -85,6 +109,7 @@ public partial class Dusk {
                 else continue;
                 // Keep decorative rocks out of the three combat lanes.
                 if(art!=12&&Abs(p.x-market.x)<600&&Abs(p.y-market.y)<605)continue;
+                if(Abs(p.x-yard.x)<yard.z*.96f&&Abs(p.y-yard.y)<yard.z*.73f)continue;
                 var l=wild[n++];l.p=p;l.art=art;l.size=size;
                 visible.Add(l);
             }
@@ -96,15 +121,32 @@ public partial class Dusk {
             if(p.x< -345-h*.6f||p.x>1625+h*.6f||p.y< -310||p.y-h>968)continue;
             bool behindHero=l.p.y>hero.y-40&&Abs(l.p.x-hero.x)<h*.48f&&p.y-HeroScreen.y<h+80;
             float fade=behindHero&&h>115?.30f:1;
-            if(l.art>=Wagon){
+            if(l.art>=Wagon&&l.art<=Stall){
                 float w=l.art==Wagon?158:l.art==Stockade?140:h*.67f;
                 Glow(p+new V(9,19),w,w*.48f,A(Black,.74f));
                 Glow(p+new V(34,34),w*1.15f,w*.49f,A(Black,.55f));
-            }else if(h>165){
-                Glow(p+new V(.065f*h,0),h*.45f,h*.105f,A(Black,.47f*fade));
-                Glow(p+new V(.23f*h,h*.038f),h*.59f,h*.205f,A(Black,.46f*fade));
+            }else if(h>165||l.solid!=V.zero){
+                V foot=p-V.up*(l.art==6||l.art==13?h*.078f:0);
+                Glow(foot,h*.44f,h*.085f,A(Black,.59f*fade));
+                Glow(foot+new V(.14f*h,h*.028f),h*.62f,h*.19f,A(Black,.39f*fade));
             }
-            if(l.art==17||l.art==1||l.art==7)Glow(p,h*.73f,h*.46f,A(Hex(0xed9036),.20f));
+            if(l.art==17||l.art==1||l.art==7||l.art==Smithy)Glow(p,h*.73f,h*.46f,A(Hex(0xed9036),.20f));
+            if(l.solid!=V.zero&&l.art!=Stockade&&l.art!=Wagon)ScatterAt(l,p);
+        }
+    }
+    // Anchor grit, fallen leaves and cinders to solid bases, away from open lanes.
+    // Deterministic samples never consume the gameplay random stream.
+    void ScatterAt(Landmark l,V p){
+        bool heat=l.art==1||l.art==Smithy,wet=l.art==4;
+        Color fleck=heat?Hex(0xff9540):wet?Hex(0xadd5cd):Hex(0xd3a059);
+        int seed=RoundToInt(l.p.x*13+l.p.y*37);
+        float edge=l.solid.x+26;
+        for(int j=0;j<26;j++){
+            float t=Hash(seed+j*71),r=Hash(seed+j*31+11);
+            V v=p+new V((2*t-1)*edge*1.16f,r*r*49+4);
+            float size=1.4f+2.9f*Hash(seed+j+32);
+            Gem(v+V.up*1.55f,size*1.42f,size*.7f,A(Black,.36f));
+            Gem(v,size,size*.49f,A(fleck,.29f+r*.28f));
         }
     }
     void Model(Landmark l){
@@ -114,12 +156,32 @@ public partial class Dusk {
         int i=l.art%9;
         int tx=i%3,ty=i/3;
         float fade=1;
-        if(h>118&&l.p.y>hero.y-40&&Abs(l.p.x-hero.x)<h*.49f&&p.y-HeroScreen.y<h+86)fade=.26f;
-        if(h>160)foreach(var e in crowd){
-            if(e.p.y<l.p.y&&Abs(l.p.x-e.p.x)<h*.48f&&p.y-ScreenPos(e.p).y<h+90){fade=Min(fade,.36f);break;}
+        // Fade only if the projected silhouette actually covers a character.
+        // Low reeds and carts can conceal a health bar as easily as a tall wall.
+        float reach=h*(l.art==6?.65f:.46f);
+        float Obstruction(V q){
+            float dx=Abs(q.x-p.x),dy=p.y-q.y;
+            return Smooth((reach+18-dx)/39)*Smooth((h+18-dy)/58);
+        }
+        if(l.p.y>=hero.y)fade=1-.72f*Obstruction(HeroScreen);
+        foreach(var e in crowd){
+            if(e.p.y<l.p.y&&Abs(l.p.x-e.p.x)<reach+18)
+                fade=Min(fade,1-.64f*Obstruction(ScreenPos(e.p)));
         }
         Color tint=night?Hex(0x9daed8):day==2?Hex(0xe1ebff):Color.white;
-        if(l.art>=Wagon){MarketModel(l,p,tint);return;}
+        int art=l.art;
+        if(l.final&&art==5)art=hunt==1?BlackTower:hunt==2?OldChapel:5;
+        if(art==1||art==Smithy){
+            V hearth=p+new V(h*(art==1?-.16f:-.08f),-h*.18f);
+            Glow(hearth,h*.46f,h*.19f,A(Hex(0xff8226),.34f*fade));
+            for(int j=0;j<11;j++){
+                float u=Repeat(visual*(.4f+.29f*Hash(j))+Hash(j+71),1);
+                V spark=hearth+new V(h*(.46f*(Hash(j+13)-.5f)+u*.08f),h*(.31f-.20f*u));
+                Gem(spark,1.6f,2.8f,A(Hex(0xffc05a),fade*(1-u)));
+            }
+        }
+        if(art>=OldChapel){Monument(p,art-OldChapel,h,A(tint,fade));return;}
+        if(art>=Wagon){MarketModel(l,p,tint);return;}
         if(l.art>=9&&l.art<=14)tint*=.90f;
         float ratio=l.art==6?1.36f:l.art==13?1.17f:1;
         float w=h*ratio;
@@ -180,8 +242,11 @@ public partial class Dusk {
         crowd.Sort((a,b)=>a.p.y.CompareTo(b.p.y));
         int i=0;bool shown=false;
         foreach(var e in crowd){
+            if(!shown&&!onBridge&&e.p.y>hero.y){
+                while(i<visible.Count&&visible[i].p.y<=hero.y)Model(visible[i++]);
+                Fighter(HeroScreen);shown=true;
+            }
             while(i<visible.Count&&visible[i].p.y<=e.p.y)Model(visible[i++]);
-            if(!shown&&!onBridge&&e.p.y>hero.y){Fighter(HeroScreen);shown=true;}
             EnemyArt(e);
         }
         if(!shown&&!onBridge){

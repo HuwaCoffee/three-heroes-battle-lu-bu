@@ -88,6 +88,17 @@ public partial class Dusk
         GL.End();paint.mainTexture=image;
         paint.SetFloat("_Matte",image==guards?1:0);paint.SetPass(0);GL.Begin(GL.TRIANGLES);GL.Color(tint);
         V a=pos,b=pos+V.right*width,c=pos+new V(width,height),d=pos+V.up*height;
+        // Keep a visible foot on occluded scenery. Losing the whole sprite
+        // would make a solid wall look like an open exit.
+        if(tint.a<.99f&&(image==abbey||image==hedges||image==ruins||image==saltMarket)){
+            const float cut=.71f;
+            V left=V.Lerp(a,d,cut),right=V.Lerp(b,c,cut);
+            float v=Lerp(uv.yMin,uv.yMax,cut);
+            UV(left,uv.xMin,v);UV(right,uv.xMax,v);
+            GL.Color(A(tint,.94f));UV(c,uv.xMax,uv.yMax);UV(c,uv.xMax,uv.yMax);UV(d,uv.xMin,uv.yMax);
+            GL.Color(tint);UV(left,uv.xMin,v);
+            d=left;c=right;uv.yMax=v;
+        }
         UV(a,uv.xMin,uv.yMin);UV(b,uv.xMax,uv.yMin);UV(c,uv.xMax,uv.yMax);
         UV(a,uv.xMin,uv.yMin);UV(c,uv.xMax,uv.yMax);UV(d,uv.xMin,uv.yMax);
         GL.End();mat.SetPass(0);GL.Begin(GL.TRIANGLES);
@@ -97,11 +108,10 @@ public partial class Dusk
         Picture(image,foot-new V(w*.5f,h),w,h,
             new Rect(src.x/texW,src.y/texH,src.width/texW,src.height/texH),tint);
     }
-    void Monument(V foot,int index,float height,float alpha=1){
+    void Monument(V foot,int index,float height,Color tint){
         Rect r=index switch{0=>new Rect(0,1,626,621),1=>new Rect(637,1,623,621),
             2=>new Rect(0,629,627,617),_=>new Rect(633,629,626,617)};
-        Oval(foot-V.up*(height*.1f),height*.48f,height*.12f,A(Black,.34f*alpha));
-        SpriteAt(ruins,foot,r,1261,1247,height,1,A(Color.white,alpha));
+        SpriteAt(ruins,foot+V.up*(height*.07f),r,1261,1247,height,1,tint);
     }
     void Landscape(){
         Picture(belfry,V.zero,1280,720,new Rect(0,0,1,1),Color.white);

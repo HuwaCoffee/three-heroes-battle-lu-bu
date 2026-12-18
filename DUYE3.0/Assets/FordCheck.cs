@@ -5,6 +5,7 @@ using static UnityEngine.Mathf;
 public partial class Dusk {
     // Standalone opt-in. Test the actual field including its height, obstacles and projectiles.
     bool checkFord;
+    Site westPost;
     const float FordStep=1f/60;
     Site StartFord(V offset){
         NewRun();hero=market+offset;SnapCamera();inv=10;tipTime=0;
@@ -40,6 +41,18 @@ public partial class Dusk {
         shots.Clear();Fire(market,V.right,false,9);
         for(int j=0;j<40;j++)Projectiles(FordStep);
         bool shield=shots.Count==0;
+        // A hidden guard inside the radius is not a hit. Lightning must not
+        // pull the exposed lancer just outside the radius through this false hit.
+        var yard=StartFord(new V(126,-82));
+        have.Add(12);order.Add(12);SyncBuild();
+        MoveHero(FordStep,V.zero,V.down,true);
+        bool pulse=OpenAt(hero)&&yard.watch.guards.TrueForAll(g=>g.hp==g.max&&!g.alert);
+        hero=yard.watch.guards[1].home;
+        skillCd=0;
+        MoveHero(FordStep,V.zero,V.down,true);
+        pulse&=yard.watch.guards[1].hp<yard.watch.guards[1].max-51;
+        ok&=pulse;
+        Debug.Log($"FORD pulseCover={pulse}");
         Debug.Log($"FORD terrain={ok} cover={cover} rear={rear} notice={notice} sound={sound} memory={search} home={home} crash={crash} shield={shield}");
         return ok&&cover&&rear&&notice&&sound&&search&&home&&crash&&shield;
     }
@@ -82,7 +95,7 @@ public partial class Dusk {
             int f=frames++;
             visual=f/60f;
             if(f==246)StartFord(new V(0,760));
-            if(f==540){StartFord(new V(-455,614));inv=0;}
+            if(f==540){westPost=StartFord(new V(-455,614));inv=0;}
             if(f<540){
                 V target=market+(f>=246?new V(415,310):V.zero);
                 V move=V.ClampMagnitude((target-hero)/(274*FordStep),1);
@@ -92,8 +105,8 @@ public partial class Dusk {
                 Enemy closest=null;
                 float near=float.MaxValue;
                 bool dodge=false;
-                foreach(var guard in mobs){
-                    if(guard.watch==null)continue;
+                foreach(var guard in westPost.watch.guards){
+                    if(guard.hp<=0)continue;
                     float d=(guard.p-hero).magnitude;
                     if(guard.wind>0&&guard.wind<.102f&&d<218)dodge=true;
                     if(d<near&&CanHit(guard)){near=d;closest=guard;}

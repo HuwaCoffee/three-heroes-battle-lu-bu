@@ -17,8 +17,8 @@ public partial class Dusk
             cast=.255f;recoil=0;OnPulse();
             skillBuf=0;skillCd=day==3&&vow==2?3:6;inv=Max(inv,.22f);shake=6;Sound(3);
             Ring(hero,Gold,SkillRadius,.36f);Burst(hero,Gold,34,530);
-            Area(hero,SkillRadius,Has(13)?79:51);
-            if(Has(12)&&mobs.Exists(e=>(e.p-hero).magnitude<SkillRadius+e.r))Chain(hero);
+            bool hit=Area(hero,SkillRadius,Has(13)?79:51);
+            if(hit&&Has(12))Chain(hero);
             if(Has(16))for(int i=0;i<12;i++)Fire(hero,Dir(i*PI/6),true,21);
             if(Has(17)){dashCd=0;Heal(10);}
         }
@@ -120,15 +120,20 @@ public partial class Dusk
             e.seq=0;e.wind=e.rest=e.charge=e.cd=0;
             Tip("末钟回响  ·  靠近敲钟人");
         }
-        if(e.watch!=null)Engage(e,true);
-        else if(!e.boss){e.alert=true;e.lostSight=0;e.site?.RaiseAlarm();}
+        if(!e.boss)Engage(e,true);
         e.hp-=n;e.flash=.103f;e.push+=dir*(e.boss?force*.1f:force);
         if(!e.boss&&e.wind<=0&&e.charge<=0)e.stun=e.watch==null?.09f:Max(e.stun,.09f);
         FloatNumber(e.p,n,false);
         Burst(e.p,Mint,5,190);
     }
-    void Area(V center,float r,float amount){
-        foreach(var e in mobs)if(e.hp>0&&(e.p-center).magnitude<=r+e.r&&!onBridge&&Visible(center,e.p))Damage(e,amount,Unit(e.p-center,face),260);
+    bool Area(V center,float r,float amount){
+        if(onBridge)return false;
+        bool hit=false;
+        foreach(var e in mobs)if(e.hp>0&&(e.p-center).magnitude<=r+e.r&&Visible(center,e.p)){
+            Damage(e,amount,Unit(e.p-center,face),260);
+            hit=true;
+        }
+        return hit;
     }
     void Chain(V center){
         int n=0;
@@ -145,32 +150,6 @@ public partial class Dusk
         recoil=.18f;cast=0;inv=.7f;health-=n;bruise=.26f;shake=9;hitStop=.057f;
         Travel(dir*19);
         Burst(hero,Red,15,233);Sound(3);
-    }
-    bool Mobilise(Enemy e,float dist,float dt){
-        float leash=e.captain?2200:e.site!=null&&e.site.type==Keep?1500:1100;
-        if(e.returning){
-            var goal=Next(e.p,e.home,e.path);
-            e.p=Slide(e.p,V.ClampMagnitude(goal-e.p,dt*257));
-            if((e.p-e.home).sqrMagnitude<30*30){e.returning=false;e.alert=false;e.p=e.home;e.path.Clear();}
-            return false;
-        }
-        if(!e.alert){
-            if(dist>(e.type==1?535:460)||!CanHit(e))return false;
-            e.alert=true;
-            e.site?.RaiseAlarm();
-            e.cd=.31f;
-        }
-        if(dist>780||!CanHit(e))e.lostSight+=dt;else e.lostSight=0;
-        if((e.p-e.home).sqrMagnitude>leash*leash||e.lostSight>3){
-            e.alert=false;e.returning=true;e.lostSight=e.wind=e.charge=0;e.path.Clear();
-            return false;
-        }
-        return true;
-    }
-    bool HasAttackSlot(bool caster){
-        int count=0;
-        foreach(var e in mobs)if(e.hp>0&&(e.wind>0||e.charge>0)&&(e.type==1)==caster)count++;
-        return count<(caster?2:3);
     }
     void Follow(Enemy e,V goal,float speed,float dt){
         V waypoint=Next(e.p,goal,e.path);
@@ -207,10 +186,7 @@ public partial class Dusk
         if(e.charge<=0&&e.wind<=0)e.p=Slide(e.p,e.push*dt);
         e.push*=Exp(-12*dt);
         V d=hero-e.p;float dist=d.magnitude;
-        if(!e.boss){
-            bool engaged=e.watch!=null?WatchDuty(e,dist,dt):Mobilise(e,dist,dt);
-            if(!engaged)return;
-        }
+        if(!e.boss&&!WatchDuty(e,dist,dt))return;
         if(e.charge>0){
             if(e.watch!=null){LancerRush(e,dt);return;}
             V prev=e.p;e.p=Slide(e.p,e.dir*Min(dt,e.charge)*(e.length/.23f));
@@ -279,8 +255,8 @@ public partial class Dusk
         float want=move==5?540:move==4?420:move==1?372:move==2?e.length-16:e.reach*.84f;
         var screen=ScreenPos(e.p);
         if(e.cd<=0&&dist<want&&screen.x>14&&screen.x<1266&&screen.y>42&&screen.y<686
-           &&(e.boss||HasAttackSlot(e.type==1))&&(e.watch==null||WatchOpening(e))){
-            if(e.watch!=null){e.site.watch.nextStart=runTime+AttackGap;e.watch.pinned=0;}
+           &&(e.boss||WatchOpening(e))){
+            if(e.watch!=null){e.watch.team.nextStart=runTime+AttackGap;e.watch.pinned=0;}
             e.move=move;e.seq++;
             e.total=e.wind=(move==5?.86f:move==4?1.15f:move==3?.92f:move==2?.75f:move==1?.78f:.58f)*(e.type==4?.86f:e.type>=5?.83f:1);
             if(e.boss)Sound(6);

@@ -84,11 +84,14 @@ public partial class Dusk
         mobs.Clear();mobs.AddRange(resting);resting.Clear();shots.Clear();fx.Clear();
         if(day==2){
             hero=focus;
-            foreach(var s in sites)s.active=false;
+            foreach(var s in sites){
+                s.active=false;
+                if(s.watch!=null)s.watch.nextStart=0;
+            }
             foreach(var e in mobs){
                 if(e.hp>=e.max){e.max*=1.95f;e.hp=e.max;}
-                e.speed*=1.08f;e.alert=e.returning=false;e.wind=e.charge=0;e.path.Clear();
-                if(e.watch!=null)ResetPost(e);
+                e.speed*=1.08f;
+                ResetPost(e);
             }
         }
         focus=NightPoint(day);
