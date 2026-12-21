@@ -50,7 +50,7 @@ public partial class Dusk {
     // their stair courtyards. Only the active yard suppresses random large trees.
     Vector4 yard;
     void TerrainPass(){
-        GL.End();hillside.SetVector("_Hour",new Vector4(visual,day==2?1:0,night?1:0,0));
+        GL.End();hillside.SetVector("_Hour",new Vector4(visual,day==2?1:0,night?1:0,DuskLight));
         Vector4 courtyard=Vector4.zero;
         yard=Vector4.zero;
         float weight=0;
@@ -168,7 +168,7 @@ public partial class Dusk {
             if(e.p.y<l.p.y&&Abs(l.p.x-e.p.x)<reach+18)
                 fade=Min(fade,1-.64f*Obstruction(ScreenPos(e.p)));
         }
-        Color tint=night?Hex(0x9daed8):day==2?Hex(0xe1ebff):Color.white;
+        Color tint=night?Hex(0xbdc9e1):day==2?Hex(0xebf1ff):Color.white;
         int art=l.art;
         if(l.final&&art==5)art=hunt==1?BlackTower:hunt==2?OldChapel:5;
         if(art==1||art==Smithy){

@@ -38,8 +38,26 @@ public partial class Dusk {
         return Final?V.zero:points["P"].Pos;
     }
     bool Visible(V a,V b){
-        int n=CeilToInt((b-a).magnitude/30);
-        for(int k=1;k<=n;k++)if(!OpenAt(V.Lerp(a,b,k/(float)n)))return false;
+        // Walk every crossed cell. Fixed-distance samples missed thin slices of a
+        // corner, so auto-aim could see a target that the actual projectile could not.
+        if(!OpenAt(a)||!OpenAt(b))return false;
+        int x=G(a.x),y=G(a.y),ex=G(b.x),ey=G(b.y);
+        int sx=x<ex?1:-1,sy=y<ey?1:-1;
+        float dx=Abs(b.x-a.x),dy=Abs(b.y-a.y);
+        float tx=((x-Half)*Pitch+sx*Pitch*.5f-a.x)*sx*dy;
+        float ty=((y-Half)*Pitch+sy*Pitch*.5f-a.y)*sy*dx;
+        var floor=Floor;
+        while(x!=ex||y!=ey){
+            if(x!=ex&&y!=ey&&tx==ty){
+                if(!floor[Index(x+sx,y)]||!floor[Index(x,y+sy)])return false;
+                x+=sx;y+=sy;tx+=Pitch*dy;ty+=Pitch*dx;
+            }else if(x!=ex&&(y==ey||tx<ty)){
+                x+=sx;tx+=Pitch*dy;
+            }else{
+                y+=sy;ty+=Pitch*dx;
+            }
+            if(!floor[Index(x,y)])return false;
+        }
         return true;
     }
     bool CanHit(Enemy e)=>!onBridge&&Visible(hero,e.p);
@@ -159,7 +177,7 @@ public partial class Dusk {
     bool ArriveSafely(V start,V end,ref float t){
         if(!Path(start,end,tripLine))return false;
         foreach(var p in tripLine){
-            t+=(p-start).magnitude/274;
+            t+=(p-start).magnitude/RunSpeed;
             if(t+12>=ClosingTime(p))return false;
             start=p;
         }
@@ -172,17 +190,18 @@ public partial class Dusk {
         if(sideTrip!=null&&(sideTrip.done||Outside(sideTrip.p)||clock<tripSeconds+8))sideTrip=null;
         if(elapsed<reviewAt)return;
         reviewAt=elapsed+2.5f;sideTrip=null;
-        float best=clock;
+        float best=float.MaxValue;
         foreach(var s in sites){
             if(s.done||Outside(s.p)||s.type==Altar)continue;
-            float travel=((s.Goal-hero).magnitude+(s.Goal-focus).magnitude)/274;
-            if(travel+s.Budget+12>best)continue;
+            float travel=((s.Goal-hero).magnitude+(s.Goal-focus).magnitude)/RunSpeed;
+            if(travel+s.Budget+12>clock)continue;
             float time=elapsed;
             if(!ArriveSafely(hero,s.Goal,ref time))continue;
             time+=s.Budget;
             if(time+12>=ClosingTime(s.Goal)||!ArriveSafely(s.Goal,focus,ref time))continue;
-            if(time-elapsed+12>=best)continue;
-            best=time-elapsed+12;sideTrip=s;tripSeconds=CeilToInt(time-elapsed);
+            float score=time-elapsed-PathPriority(s);
+            if(time-elapsed+12>=clock||score>=best)continue;
+            best=score;sideTrip=s;tripSeconds=CeilToInt(time-elapsed);
         }
     }
     void Guide(float dt){
@@ -192,7 +211,12 @@ public partial class Dusk {
         SuggestStop();
         var site=Target();
         bool retreat=Outside(hero)||Second>0;
-        if(!retreat&&marker==null&&(site==null||!site.active)){
+        if(RoadHint(site,out var routeGoal)){
+            aimPoint=routeGoal;
+            Directions(hero,aimPoint,onBridge,marchLine);
+            return;
+        }
+        if(!retreat&&marker==null&&(site==null||!site.active&&!GrowthSite(site))){
             marchLine.Clear();aimPoint=hero;return;
         }
         aimPoint=retreat||site==null?focus:site.Goal;

@@ -4,7 +4,7 @@ using static UnityEngine.Mathf;
 
 public partial class Dusk
 {
-    Texture2D guards,regentMoves,nemesis;
+    Texture2D regentMoves,nemesis;
     float gait,cast,recoil,ghostTimer;
     int heading=1,depthFacing;
     V strideFacing=V.right;
@@ -15,18 +15,23 @@ public partial class Dusk
     void Locomotion(V motion,V intent){
         float distance=motion.magnitude;
         walking=distance>.001f;
-        if(walking)gait=Repeat(gait+distance*8/unitsPerStride,8);
+        if(walking)gait=Repeat(gait+distance*8/(Sprinting?sprintStride:unitsPerStride),8);
+        // Keep the last visible heading when stopping after sliding along cover.
+        V dir=walking?motion.normalized:intent;
+        if(attack<0&&dir.sqrMagnitude>=.000001f){
+            face=dir;
+            // Movement retires the recovery pose, not the buffered chain or its relic effects.
+            if(atkBuf<=0)lastDirection=-1;
+        }
         if(attack>=0||cast>0||recoil>0){depthFacing=0;return;}
-        // Retain the last facing on release. Resolve a slide by its actual travel direction.
-        V dir=walking?motion:intent;
         if(dir.sqrMagnitude<.000001f)return;
         strideFacing=dir;
         depthFacing=DepthOf(dir);
         if(depthFacing==0&&Abs(dir.x)>.0001f)heading=dir.x<0?-1:1;
     }
     void LoadPoses(){
-        LoadSword();
-        guards=Resources.Load<Texture2D>("GuardAction");
+        LoadSword();LoadFieldArt();
+        LoadCompany();
         regentMoves=Resources.Load<Texture2D>("RegentAction");
         nemesis=Resources.Load<Texture2D>("Nemesis");
     }
@@ -40,10 +45,6 @@ public partial class Dusk
             frame=new Rect(x,y,w,h);feet=new V(footX,footY);
         }
     }
-    static readonly Pose[] guardsAtlas={
-        new(64,2,257,338,199,332),new(403,2,273,338,539,332),new(742,2,263,337,877,332),new(1053,2,390,338,1200,332),
-        new(65,346,263,334,196,670),new(402,345,274,335,536,670),new(741,343,262,338,875,670),new(1044,343,399,337,1207,670),
-        new(24,683,302,401,195,1073),new(388,685,301,399,534,1073),new(702,685,299,399,865,1073),new(1006,687,435,395,1195,1073)};
     static readonly Pose[] bosses={
         new(2,1,376,369,222,366),new(414,1,456,367,594,366),new(878,4,368,363,1074,366),
         new(7,374,350,409,206,770),new(362,386,504,400,613,770),new(872,391,379,402,1084,770),
@@ -68,21 +69,33 @@ public partial class Dusk
         Picture(sheet.sheet,p+f.offset,f.size.x,f.size.y,f.uv,tint);
     }
     void DashPose(V p,V direction,float phase,Color color){
+        if(job!=Job.Knight){
+            PoseAt(CompanySheet(Costume(job)),p,Octant(direction),33+RoundToInt(Clamp01(phase)*7),1,color);return;
+        }
         var sheet=cuts[4];
         SupportPose(p,direction,sheet.wind+RoundToInt(Clamp01(phase)*(sheet.sweep-1)),color);
     }
     void Fighter(V p){
-        Oval(p,33,10,A(Black,.78f));
-        Circle(p,30,1.35f,A(inv>0?Ivory:Gold,.56f));
-        Glow(p-V.up*52,55,72,A(Gold,.17f));
+        ActorPigment(p,114);
+        Glow(p,34,10,A(Black,.92f));Glow(p,23,6,A(Black,.86f));
+        if(inv>0)Arc(p,32,.22f,PI-.22f,1.55f,A(Ivory,.61f));
         var sheet=cuts[4];
         int firstCast=sheet.wind+sheet.sweep;
         int firstHurt=firstCast+sheet.returning;
         int castKey=firstCast+RoundToInt(Clamp01(1-cast/.255f)*(sheet.returning-1));
-        if(cast>0&&(attack>=0||dash>0))
+        if(job==Job.Knight&&cast>0&&(attack>=0||dash>0))
             SupportPose(p-V.up*(16*(1-cast/.255f)),face,castKey,A(Gold,.43f*Clamp01(cast*8)));
-        if(dash>0){
-            DashPose(p,dashDir,1-dash/.156f,Color.white);
+        if(job!=Job.Knight)TravellerPose(p);
+        else if(dash>0){
+            DashPose(p,dashDir,DashProgress,Color.white);
+        }else if(action!=KnightAction.Free){
+            KnightPose(p);
+        }else if(_whirl>0&&(attack<0||attack==3)){
+            // Select successive baked facings through the moving cut, anchored at the actual feet.
+            var sweep=cuts[3];
+            float swing=(_spinTotal-_whirl)*14.8f;
+            int key=sweep.wind+RoundToInt((sweep.sweep-1)*(.31f+.38f*Repeat(swing/PI,1)));
+            DrawSwordPose(p,3,Octant(Dir(_spinFrom+swing)),key);
         }else if(attack>=0){
             SwordAttack(p,attack);
         }else if(cast>0||recoil>0){
@@ -93,51 +106,75 @@ public partial class Dusk
             DashPose(p,dashDir,1,Color.white);
         }else if(walking&&!(atkBuf>0&&comboWindow>0&&lastSword>=0)){
             int key=RoundToInt(gait*sheet.wind/8)%sheet.wind;
-            SupportPose(p,strideFacing,key,Color.white);
+            if(Sprinting)FieldPose(3,p,strideFacing,key,1,Color.white);
+            else SupportPose(p,strideFacing,key,Color.white);
         }else{
             SwordGuard(p);
         }
-        Gem(p-V.up*120,5,7,Gold);Gem(p-V.up*120,3,4,Ink);
+        EndPigment();
+        Gem(p-V.up*120,5,7,OnPath?PathTint:Gold);Gem(p-V.up*120,3,4,Ink);
+        if(_coal>0)Gem(p-V.up*120,2,3,FlameCore);
     }
 
     void EnemyArt(Enemy e){
         V p=ScreenPos(e.p);
         if(p.x< -394||p.x>1680||p.y< -241||p.y>1200)return;
         float side=e.facing;
-        float h=e.boss?(e.type>=5?189:164):e.captain?130:e.type==2?103:87;
+        float h=EnemyHeight(e);
         bool marching=e.wind<=0&&e.rest<=0&&e.charge<=0&&e.stun<=0&&(e.watch==null||e.watch.moving);
         float bob=marching?Abs(Sin(e.age*8))*4:0;
         V at=p+new V(side*(e.charge>0?13:e.wind>0?-5:0),-bob+2);
-        Oval(p,h*.31f,h*.086f,A(Black,.78f));
+        ActorPigment(p,h);
+        Glow(p,h*.34f,h*.088f,A(Black,.90f));
+        Glow(p,h*.19f,h*.051f,A(Black,.72f));
+        if(e==hoverHook&&action==KnightAction.Free&&skillCd<=0&&(e.p-hero).sqrMagnitude>=HookMin*HookMin){
+            for(int k=0;k<4;k++){
+                float a=k*PI*.5f;
+                Arc(p,h*.39f,a-.44f,a+.44f,3,Gold);
+            }
+        }
         if(e.boss||e.captain){
             Glow(p-V.up*h*.52f,h*.72f,h*.89f,A(e.type==4||e.type==7?Blue:Coral,.21f));
             Arc(at-V.up*h*.75f,h*.32f,0,PI*2,1.2f,A(Gold,.8f),1,48);
         }
+        // Reveal only the portion overlapping the player. Enemy feet, facing and telegraphs stay in place.
+        bool overlap=!onBridge&&e.p.y>hero.y&&p.y-HeroScreen.y<h+28&&Abs(p.x-HeroScreen.x)<h*.6f+54;
+        if(overlap)paint.SetVector("_HeroReveal",new Vector4(HeroScreen.x,HeroScreen.y-50,1f/67,1f/90));
         Color tone=e.flash>.035f?new Color(1,0,1,1):Color.white;
-        int action=e.wind>0?1:e.charge>0||e.rest>.38f?2:e.rest>.14f||e.stun>0?3:0;
+        int enemyPose=e.wind>0?1:e.charge>0||e.rest>.38f?2:e.rest>.14f||e.stun>0?3:0;
         if(e.type>=6){
-            DrawPose(nemesis,rivals[(e.type-6)*4+action],at,h/435,side,tone);
-        }else if(e.boss&&action>0){
-            DrawPose(regentMoves,bosses[(e.type-3)*3+action-1],at,h/(e.type==5?425:385),side,tone);
+            DrawPose(nemesis,rivals[(e.type-6)*4+enemyPose],at,h/435,side,tone);
+        }else if(e.boss&&enemyPose>0){
+            DrawPose(regentMoves,bosses[(e.type-3)*3+enemyPose-1],at,h/(e.type==5?425:385),side,tone);
         }else if(e.boss){
             Rect r=e.type switch{3=>new Rect(2,1,480,884),4=>new Rect(540,1,596,874),_=>new Rect(1144,1,628,883)};
             SpriteAt(lords,at-V.right*side*h*.054f,r,1774,887,h,side,tone);
         }else{
-            int frame=action==1?2:action==2?3:((int)(e.age*8))%2;
-            if(e.watch!=null&&action==0)frame=marching?(int)e.watch.steps:0;
-            if(action==3||marching&&(e.watch==null?Sin(e.age*8)>.65f:e.watch.steps>.7f&&e.watch.steps<1.18f)){
-                Rect r=e.type switch{0=>new Rect(651,2,543,606),1=>new Rect(0,616,552,672),_=>new Rect(633,615,572,673)};
-                SpriteAt(retinue,at,r,1220,1289,h,side,tone);
-            }else DrawPose(guards,guardsAtlas[e.type*4+frame],at,h/(e.type==2?390:325),side,tone);
-            float w=e.captain?75:42;
+            GuardPose(e,p,tone);
+            bool elite=Officer(e)>=0;
+            float w=e.captain?75:elite?57:42;
             Box(p.x-w/2-1,p.y+9,w+2,5,Black);
-            Box(p.x-w/2,p.y+10,w*Clamp01(e.hp/e.max),3,e.captain?Gold:Red);
+            Box(p.x-w/2,p.y+10,w*Clamp01(e.hp/e.max),3,e.captain?Gold:elite?Blue:Red);
+            if(e.armour>0){
+                Box(p.x-w/2-1,p.y+14,w+2,6,Black);
+                Box(p.x-w/2,p.y+15,w*e.armour/e.armourMax,4,Gold);
+                Gem(p+new V(-w/2-5,16),4,6,Gold);
+            }
         }
-        if(e.objective&&e.site!=null&&e.site.type==Keep){
-            Gem(p-V.up*(h+22),7,10,Gold);Gem(p-V.up*(h+22),4,6,Ink);
+        EndPigment();
+        if(overlap)paint.SetVector("_HeroReveal",Vector4.zero);
+        if(e.objective&&e.site!=null&&e.site.hasCore){
+            V badge=p-V.up*(h+34);
+            Glow(badge,18,20,A(Gold,.58f));Gem(badge,10,13,Ink);Gem(badge,8,11,Gold);Gem(badge,4,6,Ink);
         }
         if(e.wind>0)Glow(at-V.up*(h*.57f),h*.24f,h*.28f,A(Red,1-e.wind/e.total));
         if(e.watch!=null)WatchMark(e,p,h);
+        if(e.exposed>0){
+            Circle(p,39,2,Coral);
+            for(int i=0;i<4;i++)Gem(p+Proj(Dir(PI*.5f*i))*39,4,6,Gold);
+        }
+        if(e.bound>0){Circle(p,45,5,Blue);Circle(p-V.up*14,41,3,Ivory);}
+        if(e.weaken>0)Gem(p+new V(10,19),4,8,Coral);
         if(e.fracture>0)Gem(p+new V(0,19),4,6,Gold);
         if(e.type==6&&e.ward>0){
             for(int i=0;i<e.ward;i++){

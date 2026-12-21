@@ -9,11 +9,10 @@ public partial class Dusk
     static readonly string[] beachNames={"白盐南岸","芦苇滩","南堤","炉湾","东汊"};
     const float shoreScale=.041f, reachFromAnchor=1320;
     static readonly V shoreOrigin=new V(640,-80);
-    static readonly Rect beachButton=new Rect(73,485,414,42);
     static readonly Rect backButton=new Rect(1038,640,155,43);
     readonly byte[] beachCells=new byte[Side*Side];
     Texture2D shoreMap;
-    bool choosing,invalidBeach;
+    bool invalidBeach;
     int beach;
     V chosen;
     static V ShorePoint(V p)=>shoreOrigin+p*shoreScale;
@@ -67,13 +66,13 @@ public partial class Dusk
         SelectShore(0);
     }
     bool PickBeach(V click){
-        if(backButton.Contains(click)){choosing=invalidBeach=false;return true;}
+        if(backButton.Contains(click)){MenuBack();return true;}
         V p=ShoreWorld(click);
         int i=Id(p);
         if(beachCells[i]==0){invalidBeach=true;return false;}
         beach=beachCells[i]-1;
         chosen=(p-beaches[beach]).sqrMagnitude<110*110?beaches[beach]:Cell(i);
-        choosing=invalidBeach=false;
+        MenuBack();
         return true;
     }
     void BeachMap(){
@@ -103,7 +102,7 @@ public partial class Dusk
         Txt(567,27,647,37,"点击浅绿色区域选定位置     ·     金色菱标为当前落点",18,Gold,true);
         Fill(0,614,1280,106,Ink);Fill(0,614,1280,1,A(Gold,.64f));
         Txt(66,637,290,45,"当前    "+beachNames[beach],23,Gold);
-        Txt(365,638,644,43,invalidBeach?"这里无法落地，请点击浅绿色区域":"选定后返回避难所    ·    直接按 Enter 从当前落点出征",17,invalidBeach?Coral:Steel);
+        Txt(365,638,644,43,invalidBeach?"这里无法落地，请点击浅绿色区域":"↑ ↓ 切换落点    ·    Enter 确定并返回",17,invalidBeach?Coral:Steel);
         Button(backButton,"返回    Esc",false);
     }
 }

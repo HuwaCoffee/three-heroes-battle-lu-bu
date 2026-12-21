@@ -13,7 +13,7 @@ public partial class Dusk
     static readonly string[] Advice={
         "半血后贴近首领避开外环，猎影四件可打断。",
         "第三击削盾 3 格。盾碎后趁他失衡追击。",
-        "她会移形并释放弹幕，留住震波贴身清弹。"};
+        "她会移形并释放弹幕，圣祷两件可贴身按 Q 清弹。"};
     static readonly string[] Routes={
         "鸦巢   /   猎影 4 件，冲刺斩打断外环钟声",
         "铁卫营   /   钢铁 4 件，第三击直接击碎铁棺",
@@ -22,7 +22,7 @@ public partial class Dusk
     static readonly string[] Gifts={
         "第三击标记敌人，3 秒内受伤提高 25%",
         "冲刺斩命中后缩短冲刺冷却，伤害 +35%",
-        "震波清除范围内敌弹"};
+        "震波清弹，贴身可原地放"};
     static readonly string[] Masters={"第三击增伤 40%，粉碎铁棺","冲刺斩打断外环，命中追加追击","净化的弹幕化作反击碎片"};
     bool Master(int g)=>school[g]>=4;
     static readonly string[] Links={"断翼","流火","圣裁"};

@@ -8,9 +8,9 @@ public partial class Dusk
     const int Keep=3, Chapel=4, Forge=5, Altar=6;
     static readonly string[] Place={"铁卫营","鸦巢","隐修院","黑垒","礼拜堂","铸炉","祭坛"};
     static readonly string[] Mark={"铁","鸦","祷","垒","泉","炉","塔"};
-    static readonly string[] Loot={"钢铁圣物 · 连击与范围","猎影圣物 · 冲刺与回复","圣祷圣物 · 丧钟震波","击败领主和两名近卫 · 圣物与生命上限","圣瓶上限 +1，补满圣瓶","夺回铸炉 · 本局伤害 +10%","首次祷告回满状态，可反复升级"};
+    static readonly string[] Loot={"钢铁圣物 · 连击与范围","猎影圣物 · 冲刺与回复","圣祷圣物 · 技能震波","击败领主和两名近卫 · 圣物与生命上限","圣瓶上限 +1，补满圣瓶","夺回铸炉 · 本局伤害 +10%","首次祷告回满状态，可反复升级"};
     static readonly string[] Vows={"荆冠","圣血","挽钟"};
-    static readonly string[] VowInfo={"伤害加成增加 18 个百分点","生命上限 +45，圣瓶 +1","震波冷却缩短至 3 秒"};
+    static readonly string[] VowInfo={"伤害加成增加 18 个百分点","生命上限 +45，圣瓶 +1","主动技能冷却缩短至 3 秒"};
     class Site {
         public V p;
         public int type,theme,left;
@@ -21,9 +21,11 @@ public partial class Dusk
         // Optional sentries can still fight after the core falls. The reward stays available.
         public void RaiseAlarm(){if(!ready&&!done)active=true;}
         public bool combat=>type<=Keep||type==Forge;
-        public int Budget=>ready||done?0:type==Keep?105:type==Forge?28:combat?30:5;
+        public bool ford=>key=="S1";
+        public bool hasCore=>ford||type==Keep;
+        public int Budget=>ready||done?0:ford?20:type==Keep?105:type==Forge?28:combat?30:5;
         public string Title=>name+"  ·  "+(type==Keep?"大营":combat&&type!=Forge?"小营":Place[type]);
-        public string Prize=>type!=Keep?Loot[type]:(theme==3?"混合":themes[theme])+"圣物 · 生命上限 +10";
+        public string Prize=>ford?"南侧枪兵、东侧射手 · 钢铁圣物":type!=Keep?Loot[type]:(theme==3?"混合":themes[theme])+"圣物 · 生命上限 +10";
         static readonly string[] themes={"钢铁","猎影","圣祷"};
         public string status=>type==Altar?(done?"已祷告":"可休整"):done?"已领取":ready?"待领取":active?"交战中":combat?"未清剿":"可探索";
     }
@@ -36,7 +38,7 @@ public partial class Dusk
     float potionCd;
     float TimeLimit=>quick?(day==1?90:105):540;
     int Cost=>70+(level-1)*30;
-    float Power=>1+.06f*(level-1)+.1f*forges+(day==3&&vow==0?.18f:0);
+    float Power=>(1+.06f*(level-1)+.1f*forges+(day==3&&vow==0?.18f:0))*(1+quality*.05f);
     float FirstAt=>165f/540*TimeLimit;
     float SettledAt=>285f/540*TimeLimit;
     float LastAt=>420f/540*TimeLimit;
@@ -75,12 +77,13 @@ public partial class Dusk
             sites.Add(site);
             if(site.combat)Garrison(site);
         }
+        PostSaltRoad();
         resting.AddRange(mobs);
         landing=hero=chosen;
         StartDay();
     }
     void StartDay(){
-        Open(Page.Run);firstVisit=true;ResetMoves();night=onBridge=false;elapsed=0;clock=TimeLimit;mapOpen=false;
+        Open(Page.Run);firstVisit=true;lastStand=job==Job.Knight;ResetMoves();night=onBridge=false;elapsed=0;clock=TimeLimit;mapOpen=false;
         mobs.Clear();mobs.AddRange(resting);resting.Clear();shots.Clear();fx.Clear();
         if(day==2){
             hero=focus;
@@ -95,9 +98,11 @@ public partial class Dusk
             }
         }
         focus=NightPoint(day);
+        ResetBell();
+        _routeWarningEnd=0;
         checkpoint=hero;face=-hero.normalized;flasks=capacity;potionCd=0;
         marker=null;marchLine.Clear();navRefresh=reviewAt=0;sideTrip=null;SnapCamera();NightWatch();Guide(0);
-        Tip((day==1?beachNames[beach]:"第二日  ·  折旗长街")+"    /    M  行军图     F  交互     E  圣瓶");Sound(5);
+        Tip(day==1&&beach==0?"F 取潮印，唤醒"+PathTitle+"   ·   向北穿桥攻下白盐渡":(day==1?"攻下首个营地，唤醒"+PathTitle:"第二日  ·  折旗长街")+"    /    M 行军图    F 领取    E 圣瓶");Sound(5);
     }
     bool AdvanceDay(float dt){
         clock=Max(0,TimeLimit-elapsed);
@@ -109,6 +114,7 @@ public partial class Dusk
         return false;
     }
     void CheckSites(){
+        CheckBell();
         foreach(var s in sites){
             if(!s.combat||s.ready||s.done)continue;
             if(s.left>0){
@@ -129,20 +135,33 @@ public partial class Dusk
     }
     void Interact(){
         Site s=Nearby();
-        if(s==null||s.active)return;
+        if(s==null){
+            if(NearBeacon()>=0)OpenTide();else CallWatch();
+            return;
+        }
+        if(s.active)return;
         if(s.type==Altar){
             Visit(s);checkpoint=s.p;if(marker==s)marker=null;
-            if(!s.done){s.done=true;health=life;flasks=capacity;Tip("已祷告，恢复生命与圣瓶  ·  再按 F 升级");Sound(5);}
+            if(!s.done){
+                s.done=true;lastStand=job==Job.Knight;mana=MaxMana;health=life;flasks=capacity;
+                Tip("生命、圣瓶"+(lastStand?"与护命":job==Job.Mage?"与法力":"")+"已恢复  ·  再按 F 升级");Sound(5);
+            }
             else Upgrade();
             return;
         }
         if(s.done||(!s.ready&&s.combat))return;
         Visit(s);s.done=true;s.ready=false;if(marker==s)marker=null;embers+=s.type==Keep?3:1;
         if(s.type==Chapel){capacity++;flasks=capacity;Tip("圣瓶上限增至 "+capacity+"  ·  已补满");Sound(5);}
-        else if(s.type==Forge){forges++;Tip("重铸誓印  ·  本局伤害 +10%");Sound(5);}
+        else if(s.type==Forge){
+            forges++;
+            Tip("重铸誓印  ·  伤害 +10%    /    "+TemperBenefit);Sound(5);
+        }
         else {
             if(s.type==Keep){life+=10;Heal(10);}
-            Offer(s.theme);
+            if(job==Job.Hunter&&quality<3&&Random.value<travellers.findUpgrade){
+                quality++;Proc("猎行刀升至"+qualities[quality]+"  ·  伤害 +"+quality*5+"%");notice=2.5f;
+            }
+            OfferNodes(s);
         }
     }
     void Drink(){
@@ -163,10 +182,11 @@ public partial class Dusk
     }
     void StartNight(){
         resting.Clear();
-        foreach(var e in mobs)if(e.site!=null)resting.Add(e);
+        foreach(var e in mobs)if(e.site!=null||e.roadGuard)resting.Add(e);
         StartBoss();
     }
     void StartBoss(){
+        _watchLine.Clear();
         Open(Page.Run);night=revive=true;mapOpen=false;clock=elapsed=potionCd=0;
         mobs.Clear();shots.Clear();fx.Clear();ResetMoves();
         onBridge=false;
@@ -183,7 +203,7 @@ public partial class Dusk
         embers+=3;souls+=160;shots.Clear();fx.Clear();
         if(day==3){EndRun(true,Quarry[hunt]+"已倒下，灰雨止息。");return;}
         nightWins++;Heal(55);
-        if(day==1)Offer(-1,true);
+        if(day==1)OfferNodes(null,true);
         else {Open(Page.Refuge);Sound(5);}
     }
     void EnterFinal(){

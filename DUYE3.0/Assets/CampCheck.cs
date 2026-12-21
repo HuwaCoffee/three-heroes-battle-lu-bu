@@ -40,7 +40,7 @@ public partial class Dusk {
             if(shots.Count==0&&rush.stun>0&&OpenAt(rush.p))covers++;
             shots.Clear();
         }
-        ok&=objectives==s.left&&s.left==(s.type==Keep?3:team.Count)&&covers>=2&&patrols>0;
+        ok&=objectives==s.left&&s.left==(s.ford?2:s.type==Keep?3:team.Count)&&covers>=2&&patrols>0;
         if(listener==null)return false;
         Damage(victim,1,V.zero);
         bool heard=victim.alert&&listener.watch.inspect>0&&!listener.alert&&listener.watch.interest==victim.p;
@@ -60,7 +60,7 @@ public partial class Dusk {
         bool ok=Path(hero,s.Goal,probePath);
         for(int f=0;f<690;f++){
             V step=Next(hero,s.Goal,probePath)-hero;
-            V mv=V.ClampMagnitude(step/(274*FordStep),1);
+            V mv=V.ClampMagnitude(step/(WalkSpeed*FordStep),1);
             Tick(FordStep,mv,face,false,false,false);
             int melee=0,ranged=0,total=0,awake=0,near=0,alerts=0,index=0;
             foreach(var g in s.watch.guards){
@@ -164,6 +164,8 @@ public partial class Dusk {
             foreach(var ally in s.watch.guards)ok&=ally.watch.inspect==0&&!ally.returning;
         }
         ok&=count==23&&guards==152&&CheckWorldRules();
+        ok&=CheckCompany();
+        ok&=CheckTides();
         Debug.Log($"CAMPS pass={ok} sites={count} guards={guards} entries={count*3}");
         return ok;
     }

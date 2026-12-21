@@ -140,16 +140,21 @@ public partial class Dusk
         return mid+(q+shakeVec)*(painting?1:zoom);
     }
     V HeroScreen=>GroundPoint(hero,onBridge);
-    V CursorAim(V delta){
+    V CursorVector(V delta){
         delta/=zoom;
         V hit=hero+new V(delta.x,delta.y/Y);
         for(int i=0;i<4;i++)hit.y=hero.y+(delta.y+Foot(hit,onBridge)-Foot(hero,onBridge))/Y;
-        return Unit(hit-hero,face);
+        return hit-hero;
     }
     // Pull back at the aqueduct and during the approach to the upper court.
     void ViewTarget(V mv,out V goal,out float scale){
         goal=hero+mv*96+V.down*39;
         scale=.79f;
+        if(_training){
+            scale=.93f;
+            goal=hero+V.ClampMagnitude(new V(_solo?-105:90,42)-hero,380)*.72f;
+            return;
+        }
         if(night){
             scale=.72f;
             if(mobs.Count!=0)goal=hero+V.ClampMagnitude((mobs[0].p-hero)*.39f,356);

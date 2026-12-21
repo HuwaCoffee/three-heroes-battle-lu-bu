@@ -14,7 +14,7 @@ public partial class Dusk {
     bool CheckWatch(){
         var post=StartFord(new V(0,0));
         var sentries=post.watch.guards;
-        bool ok=post.left==5&&sentries.Count==5&&OpenAt(hero);
+        bool ok=post.left==2&&sentries.Count==5&&OpenAt(hero);
         foreach(var g in sentries)ok&=OpenAt(g.p)&&Path(hero,g.p,probePath);
         // Both side guards are in range but cannot see the centre through the stock and wagon.
         bool cover=!CanHit(sentries[2])&&!CanHit(sentries[4])&&CanHit(sentries[1]);
@@ -45,11 +45,11 @@ public partial class Dusk {
         // pull the exposed lancer just outside the radius through this false hit.
         var yard=StartFord(new V(126,-82));
         have.Add(12);order.Add(12);SyncBuild();
-        MoveHero(FordStep,V.zero,V.down,true);
+        Pulse();
         bool pulse=OpenAt(hero)&&yard.watch.guards.TrueForAll(g=>g.hp==g.max&&!g.alert);
         hero=yard.watch.guards[1].home;
         skillCd=0;
-        MoveHero(FordStep,V.zero,V.down,true);
+        Pulse();
         pulse&=yard.watch.guards[1].hp<yard.watch.guards[1].max-51;
         ok&=pulse;
         Debug.Log($"FORD pulseCover={pulse}");
@@ -62,7 +62,7 @@ public partial class Dusk {
         float previous=-10,gap=10;
         bool ok=true;
         for(int f=0;f<420;f++){
-            V mv=V.ClampMagnitude((market+target-hero)/(274*FordStep),1);
+            V mv=V.ClampMagnitude((market+target-hero)/(WalkSpeed*FordStep),1);
             Tick(FordStep,mv,V.down,false,false,false);
             int front=0,ranged=0,near=0,aware=0,starts=0;
             foreach(var g in s.watch.guards){
@@ -83,7 +83,8 @@ public partial class Dusk {
     }
     void FordReel(){
         if(frames==0){
-            bool ok=CheckWatch();
+            bool ok=CheckKnight();
+            ok&=CheckWatch();
             ok&=CheckApproach(0,V.zero);
             ok&=CheckApproach(1,new V(415,310));
             ok&=CheckApproach(2,new V(-455,140));
@@ -98,7 +99,7 @@ public partial class Dusk {
             if(f==540){westPost=StartFord(new V(-455,614));inv=0;}
             if(f<540){
                 V target=market+(f>=246?new V(415,310):V.zero);
-                V move=V.ClampMagnitude((target-hero)/(274*FordStep),1);
+                V move=V.ClampMagnitude((target-hero)/(WalkSpeed*FordStep),1);
                 Tick(FordStep,move,AutoAim(move),false,false,false);
             }else{
                 // Enter the western alley under normal damage rules using only movement and combat inputs.

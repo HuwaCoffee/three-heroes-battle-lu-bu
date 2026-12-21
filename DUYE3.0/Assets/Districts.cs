@@ -10,6 +10,7 @@ public partial class Dusk {
         structures.Add(new Landmark{p=p,art=art,size=size,solid=new V(w,d),final=hall});
     }
     void BuildPlaces(){
+        LaySaltRoad();
         foreach(var m in province.points){
             V p=m.Pos;
             void Add(int x,int y,int art,int size,int w=0,int d=0)=>PlaceArt(p+new V(x,y),art,size,w,d);
@@ -75,10 +76,13 @@ public partial class Dusk {
     void Garrison(Site s){
         var posts=camps[s.key].posts;
         s.watch=new Watch();
-        s.left=s.type==Keep?3:posts.Length;
+        s.left=0;
         int pool=s.type==Keep?160:s.type==Forge?60:70;
         for(int i=0;i<posts.Length;i++){
-            bool core=s.type!=Keep||i<3,elite=i==0&&(s.type==Keep||s.type==Forge);
+            // Ford posts 1 and 3 are the southern lancer and the eastern shooter (zero based).
+            bool core=s.ford?(i==1||i==3):s.type!=Keep||i<3;
+            if(core)s.left++;
+            bool elite=i==0&&(s.type==Keep||s.type==Forge);
             int k=elite?2:(i+s.theme+4)%3;
             V start=Stand(s.p+posts[i].offset);
             var e=Spawn(k,start,s);
@@ -86,6 +90,8 @@ public partial class Dusk {
             PostGuard(e,s.watch,posts[i].forward,posts[i].patrol);
             e.reward=s.type==Keep?(i==0?50:i<3?25:i<9?7:6):pool/posts.Length+(i<pool%posts.Length?1:0);
             e.hp=e.max=(elite?(s.type==Keep?6380:1220):s.type==Keep?(core?1140:524):s.type==Forge?355:452)*(k==1?.86f:1);
+            if(s.ford)e.hp=e.max=k==1?135:k==2?190:155;
+            if(s.key=="S2")e.hp=e.max=(k==2?1.33f:k==1?.82f:1)*saltRoad.outpostHealth;
             if(quick)e.hp=e.max*=.24f;
             if(elite){e.r=33;e.speed=146;}
         }

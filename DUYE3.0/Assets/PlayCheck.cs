@@ -9,6 +9,7 @@ public partial class Dusk
     RenderTexture checkTarget;
     bool testing,waiting,recordFrames,recordMotion,gallery,explore;
     int motionFrame;
+    V? _checkMapCursor;
     Texture2D film;
     RenderTexture filmTarget;
     string folder;
@@ -18,10 +19,20 @@ public partial class Dusk
         string[] args=System.Environment.GetCommandLineArgs();
         int k=System.Array.IndexOf(args,"-duyeTest");
         testing=k>=0&&k+1<args.Length;
+        if(!testing&&System.Array.IndexOf(args,"-duyeShortRun")>=0)quick=true;
         gallery=System.Array.IndexOf(args,"-duyeGallery")>=0;recordFrames=gallery||System.Array.IndexOf(args,"-duyeFrames")>=0;
         recordMotion=System.Array.IndexOf(args,"-duyeMotion")>=0;
         if(testing){
             checkCamps=System.Array.IndexOf(args,"-duyeCamps")>=0;
+            checkGems=System.Array.IndexOf(args,"-duyeGems")>=0;
+            _fireCheck=System.Array.IndexOf(args,"-duyeFire")>=0;
+            _burnRun=System.Array.IndexOf(args,"-duyeBurn")>=0;
+            _chooseEmbers=_burnRun||_fireCheck;
+            int combatTrial=System.Array.IndexOf(args,"-duyePath");
+            if(combatTrial>=0&&combatTrial+1<args.Length&&int.TryParse(args[combatTrial+1],out int roleIndex)){
+                _pathRun=true;job=(Job)Mathf.Clamp(roleIndex,0,4);_chooseEmbers=false;
+            }
+            _vigilCheck=System.Array.IndexOf(args,"-duyeVigil")>=0;
             checkFord=System.Array.IndexOf(args,"-duyeFord")>=0;
             checkSword=System.Array.IndexOf(args,"-duyeSword")>=0;
             strideCheck=System.Array.IndexOf(args,"-duyeStride")>=0;
@@ -142,10 +153,10 @@ public partial class Dusk
         int count=0;float clearance=99999;
         var saved=chosen;int savedIndex=beach;
         for(int k=0;k<beaches.Length;k++){
-            Open(Page.Camp);Click(beachButton.center);ok&=choosing;
-            V old=chosen;Click(ShorePoint(V.zero));ok&=choosing&&chosen==old;
-            Click(ShorePoint(beaches[k]));ok&=!choosing&&beach==k;
-            Click(start.center);ok&=hero==beaches[k]&&hero==checkpoint&&marker==null&&!mapOpen&&page==Page.Run;
+            Open(Page.Camp);Click(planLink.center);Click(beachButton.center);ok&=page==Page.Shore;
+            V old=chosen;Click(ShorePoint(V.zero));ok&=page==Page.Shore&&chosen==old;
+            Click(ShorePoint(beaches[k]));ok&=page==Page.Plan&&beach==k;
+            Click(planCommit.center);ok&=page==Page.Table;Click(commit.center);ok&=hero==beaches[k]&&hero==checkpoint&&marker==null&&!mapOpen&&page==Page.Run;
             ok&=Path(hero,NightPoint(1),probePath)&&Path(hero,points["P"].Pos,probePath);
             for(int j=0;j<12;j++)Tick(1/60f,V.zero,face,false,false,false);
             ok&=health==life&&clock<TimeLimit&&clock>TimeLimit-1;
@@ -159,7 +170,7 @@ public partial class Dusk
         }
         ok&=clearance>610&&testCell>=0;
         if(testCell>=0){
-            Open(Page.Camp);Click(beachButton.center);Click(ShorePoint(Cell(testCell)));Click(start.center);
+            Open(Page.Camp);Click(planLink.center);Click(beachButton.center);Click(ShorePoint(Cell(testCell)));Click(planCommit.center);Click(commit.center);
             ok&=hero==Cell(testCell)&&checkpoint==hero&&page==Page.Run;
         }
         chosen=saved;beach=savedIndex;
@@ -257,8 +268,8 @@ public partial class Dusk
             case 21:spanIndex=1;hero=SpanCenter;onBridge=true;break;
             case 22:spanIndex=2;hero=SpanCenter;onBridge=true;break;
             case 23:onBridge=false;hero=spansAt[2]+new V(0,490);break;
-            case 24:Open(Page.Camp);Click(beachButton.center);Capture(25,"shore");return;
-            case 25:Click(ShorePoint(beaches[4]));Click(start.center);Capture(26,"east");return;
+            case 24:Open(Page.Camp);Click(planLink.center);Click(beachButton.center);Capture(25,"shore");return;
+            case 25:Click(ShorePoint(beaches[4]));Click(planCommit.center);Click(commit.center);Capture(26,"east");return;
             case 26:hero=landing;SnapCamera();Tick(1/60f,V.down,V.down,false,true,false);Capture(27,"northDash");return;
             case 27:ResetMoves();Tick(1/60f,V.up,V.up,false,true,false);Capture(28,"southDash");return;
             default:waiting=true;RequestExit();return;
@@ -299,6 +310,9 @@ public partial class Dusk
     }
     void CheckFrame(){
         if(waiting||Time.frameCount<5)return;
+        if(_fireCheck){FireCheck();return;}
+        if(_vigilCheck){VigilCheck();return;}
+        if(checkGems){GemReel();return;}
         if(checkCamps){CampReel();return;}
         if(checkFord){FordReel();return;}
         if(checkSword){SwordReel();return;}
@@ -307,11 +321,28 @@ public partial class Dusk
         if(gallery){Tour();return;}
         for(int i=0;i<500;i++){
             if(frames++>225000){Debug.LogError("Check timed out at "+runTime+" / "+page+" / day "+day+" / "+hero);Application.Quit(2);return;}
-            if(page==Page.Camp){Click(QuarryButton(hunt).center);Click(start.center);continue;}
+            if(page==Page.Camp){Click(start.center);continue;}
+            if(page==Page.Table){
+                if(_pathRun&&(seen&(1<<24))==0){visual+=1;Capture(24,"role");return;}
+                Click(commit.center);continue;
+            }
             if(page==Page.Run&&!night&&daysVisited<day){
                 if(mapOpen||elapsed!=0||marker!=null){Debug.LogError("Unexpected daily prompt");Application.Quit(3);return;}
                 daysVisited++;visit=0;extraStop=null;
                 Debug.Log("DAWN "+day+" direct spawn="+hero+" clock="+clock);
+                if((_burnRun||_pathRun)&&day==1&&NearBeacon()>=0){
+                    Interact();
+                    if(page==Page.Tide&&Capture(19,"firstTide"))return;
+                }
+                continue;
+            }
+            if(page==Page.Tide&&(_burnRun||_pathRun)){
+                BurnStill("tide",37);
+                Click(Card(1).center);
+                if(recordMotion){
+                    mapOpen=true;var ford=sites.Find(s=>s.ford);
+                    Pin(Point(ford.p));BurnStill("map",34);Pin(Point(ford.p));mapOpen=false;
+                }
                 continue;
             }
             if(page==Page.Choice){
@@ -319,7 +350,23 @@ public partial class Dusk
                 if(dawn&&Capture(2,"dawn"))return;
                 int pick=choices++%3;
                 if(!Master(CounterType))for(int j=0;j<3;j++)if(cards[j]/6==CounterType){pick=j;break;}
-                Pick(pick);continue;
+                if((_burnRun||_pathRun)&&_pathOffer){
+                    foreach(var e in FireGoal){
+                        int index=System.Array.IndexOf(_pathCards,e);
+                        if(index<0)continue;
+                        pick=index;break;
+                    }
+                    Debug.Log((_burnRun?"FLAME":"VIGIL")+" pick "+_rewardSite+" "+NodeName(_pathCards[pick]));
+                    if(_pathCount==0||dawn||_pathCount==PathLimit-1)BurnStill(_rewardSite,52);
+                }
+                bool showMap=recordMotion&&_pathRun&&_pathOffer&&_pathCount==0&&!night;
+                Pick(pick);
+                if(showMap&&page==Page.Run&&RouteTabs){
+                    mapOpen=true;_checkMapCursor=PathPin(0).center;
+                    BurnStill("next camp",52);
+                    _checkMapCursor=null;mapOpen=false;
+                }
+                continue;
             }
             if(page==Page.Exchange){
                 if(Capture(17,"exchange"))return;
@@ -330,16 +377,24 @@ public partial class Dusk
             if(page==Page.Pause){page=Page.Run;continue;}
             if(page==Page.Refuge){
                 if(Capture(14,"shelter"))return;
+                BurnStill("final",35);
                 Debug.Log("CHECK hunt "+hunt+" build "+string.Join("/",school));
                 while(souls>=Cost)Upgrade();
                 EnterFinal();continue;
             }
             if(page==Page.Result){
                 if(Capture(3,"result"))return;
+                if(recordMotion&&(_burnRun||_pathRun)){BurnStill("clear",57);FinishFireFilm();}
                 Debug.Log("CHECK hits "+string.Join("/",checkHits)+" evades="+checkEvades+" visits="+visits+" altars="+attended);
                 Debug.Log("CLOCK combat="+runTime+" realSteps="+playedTicks/60f+" choices="+choices+" level="+level+" atGate="+atGate/60f);
                 Debug.Log("CHECK contract="+hunt+" won="+won+" nightWins="+nightWins+" bank="+bank+" day="+day+" hp="+health);
                 bool ok=won&&nightWins==2&&daysVisited==2&&cleared>=4&&order.Count>=4;
+                if(_burnRun)Debug.Log($"FLAME expedition {PathList()} harm={_fireDamage} peak={_firePeak} turns={_fireTurns} bursts={_fireBursts} bells={_forgeBells}");
+                if(_burnRun)ok&=_pathCount>=3&&_firePeak==3&&_fireTurns>0&&_fireDamage>0;
+                if(_pathRun){
+                    Debug.Log($"VIGIL route={PathList()} casts={_styleCasts} harm={_styleDamage} count={_pathCount} won={won} nights={nightWins}");
+                    ok&=NativePath&&!Burning&&_pathCount>=3&&_styleDamage>0&&_styleCasts>0;
+                }
                 Open(Page.Camp);Buy(0);NewRun();
                 ok&=life==112&&order.Count==0&&cleared==0&&marker==null;
                 Open(Page.Run);souls=123;Fall("test");
@@ -386,9 +441,13 @@ public partial class Dusk
                 }
             }
             float near=9999;
+            if((_burnRun||_pathRun)&&destination==null&&!quick&&!night&&!retreat&&CanRingBell&&Nearby()==null&&health>life*.4f){
+                Interact();continue;
+            }
             foreach(var e in mobs){
                 float d=(e.p-hero).magnitude;
                 bool needed=destination!=null&&destination==e.site&&e.objective;
+                if((_burnRun||_pathRun)&&_watchLine.Contains(e))needed=true;
                 if(d<near&&(night||needed&&d<2400||d<407&&e.alert)&&!retreat){near=d;targetEnemy=e;}
                 if(e.wind>0&&e.wind<.119f&&d<237&&e.move!=4)danger=true;
             }
@@ -408,14 +467,38 @@ public partial class Dusk
             if(night&&elapsed>.22f&&Capture(6+day,"boss"+day))return;
             if(!night&&clock<11&&Capture(15,"circle"))return;
             V mv=(goal-hero).magnitude>(near<9999&&CanHit(targetEnemy)?65:12)?(waypoint-hero).normalized:V.zero;
-            if(recordMotion&&((day==1&&choices==0&&motionFrame<460)||(day==3&&elapsed<4.5f&&motionFrame<830))){
+            if(_burnRun){
+                if(!night&&_pathCount==1&&Capture(20,"trail"))return;
+                if(RingCount==3&&BackReady&&Capture(21,"fold"))return;
+                if(night&&RingCount==3&&day==3&&Capture(22,"wheel"))return;
+                if(!night&&_watchLine.Count>0&&Capture(23,"guards"))return;
+                if(recordMotion&&BurnFootage())return;
+            }
+            if(_pathRun){
+                if(night&&day==3&&_visualKick>.09f&&Capture(25,"burst"))return;
+                if(!night&&_visualKick>.08f&&Capture(26,"nature"))return;
+                if(recordMotion&&BurnFootage())return;
+            }
+            if(!_pathRun&&!_burnRun&&recordMotion&&((day==1&&choices==0&&motionFrame<460)||(day==3&&elapsed<4.5f&&motionFrame<830))){
                 if(elapsed==0&&day==3)Debug.Log("CHECK final footage starts at "+motionFrame);
                 visual=motionFrame/60f;
                 MotionFrame();
             }
             bool attackNow=near<188&&targetEnemy!=null&&CanHit(targetEnemy);
             if(!night&&mv==V.zero&&near>=9999&&(hero-focus).sqrMagnitude<60*60)atGate++;
-            playedTicks++;Tick(1/60f,danger?AutoAim(mv):mv,AutoAim(mv),attackNow,danger,near<174);
+            bool roll=danger;
+            if(_burnRun&&Burning&&!onBridge){
+                if(BackReady)roll=_backWindow<firePath.window-.19f;
+                else if(near<206&&dashCd<=0&&attack!=2&&frames%9==0)roll=true;
+            }
+            if(_pathRun){
+                bool close=near<218&&targetEnemy!=null&&CanHit(targetEnemy);
+                if((job==Job.Knight||job==Job.Hunter)&&close&&attack!=2&&frames%11==0&&dashCd<=0)roll=true;
+                bool press=close&&!roll&&(skillCd<=0||CanReturn&&shadowWindow<.89f);
+                V aim=AutoAim(mv);
+                bool art=MasterArt&&close&&!roll&&((energy==100&&!MoreTraps&&frames%13==0)||CanFinish);
+                playedTicks++;Tick(1/60f,roll?aim:mv,aim,attackNow,roll,press,art,false,near,aim);
+            }else {playedTicks++;Tick(1/60f,roll?AutoAim(mv):mv,AutoAim(mv),attackNow,roll,near<174&&!roll);}
         }
     }
 }

@@ -11,7 +11,7 @@ public partial class Dusk {
     }
     sealed class Sentry {
         public Watch team;
-        public V forward,patrol,interest,lastSeen;
+        public V forward,patrol,interest,lastSeen,motion;
         public float inspect,notice,callout,crash,pause,steps,pinned,turnAfter;
         public int flank;
         public bool outbound,moving;
@@ -28,7 +28,7 @@ public partial class Dusk {
     }
     void ResetPost(Enemy e){
         var w=e.watch;
-        e.p=e.home;e.alert=e.returning=false;e.lostSight=e.wind=e.charge=e.rest=e.stun=0;
+        e.p=e.home;e.weaken=e.exposed=e.bound=0;e.alert=e.returning=false;e.lostSight=e.wind=e.charge=e.rest=e.stun=0;
         e.push=V.zero;e.path.Clear();
         w.inspect=w.notice=w.callout=w.crash=w.pinned=w.turnAfter=w.steps=0;
         w.outbound=true;w.moving=false;w.pause=.65f;
@@ -185,7 +185,7 @@ public partial class Dusk {
         float step=Min(dt,e.charge)*(e.length/.23f);
         float moved=Lane(e,step,true);
         e.p+=e.dir*moved;
-        if((e.p-hero).magnitude<e.width+10&&CanHit(e))Hurt(14,e.dir);
+        if((e.p-hero).magnitude<e.width+10&&CanHit(e))Hurt(Outgoing(e,14),e.dir);
         e.charge-=dt;
         if(moved<step){
             e.charge=0;e.stun=e.watch.crash=.75f;

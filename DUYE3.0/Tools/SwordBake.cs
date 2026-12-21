@@ -11,9 +11,16 @@ using System.Numerics;
 using static System.MathF;
 using P=System.Numerics.Vector3;
 
-public sealed class SwordBake {
-    const float deg=PI/180, pitch=.68f, rise=.7332121f, density=1.35f;
-    const int AA=2, size=520, W=size*AA, mid=W/2;
+public sealed partial class SwordBake {
+    const float deg=PI/180;
+#if COUNCIL
+    // Lower, closer camera for the full-body portraits at the round table.
+    const float pitch=.38f, rise=.9249865f, density=2.65f;
+    const int AA=2, size=1024, W=size*AA, mid=W/2;
+#else
+    const float pitch=.68f, rise=.7332121f, density=1.35f;
+    const int AA=2, size=608, W=size*AA, mid=W/2;
+#endif
     const byte Iron=1, Steel=2, Rim=3, Bronze=4, Gold=5, Hide=6, Black=7, Red=8, Fold=9, Silk=10, Hair=11, Pearl=12, Blade=13, Blue=14, Dark=15, Edge=16;
     static readonly int[] colors={0,0x514b4a,0x958981,0xc5b9a6,0x93603b,0xe6b66c,0x482a23,0x261e21,0x842535,0x52182a,0xba3c40,0xd1bfa9,0xf5e5d0,0xd6e4eb,0x7396af,0x231e23,0xfff8e1};
     static readonly P X=P.UnitX,Y=P.UnitY,Z=P.UnitZ;
@@ -46,6 +53,9 @@ public sealed class SwordBake {
     P Project(P a)=>new P(mid+P.Dot(a,screenX)*density*AA,mid+P.Dot(a,screenY)*density*AA,P.Dot(a,view));
     void Tri(P a,P v,P c,byte m){P n=Normal(v-a,c-a);Tri(a,v,c,n,n,n,m);}
     void Tri(P a,P v,P c,P n,P o,P q,byte m) {
+#if COUNCIL_RIG
+        if(exporting){Record(a,n,v,o,c,q,m);return;}
+#endif
         a=Project(a); v=Project(v)-a; c=Project(c)-a;
         float det=v.X*c.Y-v.Y*c.X;
         if(Abs(det)<.0001f)return;
@@ -131,10 +141,16 @@ public sealed class SwordBake {
             light+=.32f*(1-Smooth((reflected+.23f)*7))-.21f+.055f*Cos(18*reflected);
             h+=PowBand(n.X*1.5f+n.Y*.35f-.48f,.11f)*42;
         }
-        P baseColor=Col(colors[m]);
+        P baseColor=Col(Palette[m]);
         P result=baseColor*light+new P(.94f,.99f,1.04f)*(h+rim*(metal?44:25))+new P(5,4,9);
+#if COUNCIL
+        // Warm candlelight along the shoulders and cool grazing light from the windows.
+        float lamp=Pow(Sat(-n.X*.85f-n.Y*.44f+n.Z*.22f),3);
+        result+=new P(61,36,13)*lamp+new P(18,29,47)*Sat(.45f*n.X-.8f*n.Y)*rim;
+        result+=baseColor*.07f;
+#endif
         result*=ao;
-        if(m==Edge)result=Col(colors[Edge]);
+        if(m==Edge)result=Col(Palette[Edge]);
         if(m==Blade||m==Blue)result=P.Max(result,baseColor*.80f);
         if(m==Gold||m==Pearl)result=P.Max(result,baseColor*.58f);
         float ink=Sat((edge-.8f)*.21f);
@@ -147,6 +163,9 @@ public sealed class SwordBake {
     }
     P tip,hand;
     Frame Finish() {
+#if COUNCIL_RIG
+        if(exporting)return null;
+#endif
         if(l<16||r>=W-16||t<16||b>=W-16||l>=r)throw new Exception("Sprite outside bake bounds");
         int x0=l/AA-1,y0=t/AA-1,w=r/AA-x0+2,h=b/AA-y0+2;
         var data=new byte[w*h*4];
@@ -209,6 +228,9 @@ public sealed class SwordBake {
         Ball(elbow,6.85f,Iron);
         Ball(elbow+side*3,4.56f,Bronze);
         Ball(elbow+side*6,2.6f,Rim);
+#if COUNCIL_RIG
+        Part(weapon?4:6,elbow);
+#endif
         Rod(elbow,palm,5.7f,4.5f,Hide);
         Tube(elbow+v*3,palm-v*4,side,7.4f,7,4.9f,4.6f,Steel,14,.14f);
         Rod(elbow+v*2.7f,elbow+v*4.1f,7.8f,7.6f,Bronze,12);
@@ -218,6 +240,9 @@ public sealed class SwordBake {
             P q=palm+Z*(j*2.25f)+side*1.3f;
             Rod(q-v*2.4f,q+v*3,4.2f,3.45f,weapon?Steel:Iron);
         }
+#if COUNCIL_RIG
+        Part(weapon?3:5,top);
+#endif
         // Layered pauldrons with a rolled gilt border and a boss on the outside.
         P p=top+side*.8f;
         Ball(p,front,side,Z,11.6f,10.1f,10.9f,Steel);
@@ -359,18 +384,22 @@ public sealed class SwordBake {
     // Support frames share the attack rig. The stride wraps, dash ends in cut 3's
     // exact entry pose, spell and recoil return to guard without changing the weapon.
     const int steps=24,dodges=10,pulses=12,hits=8;
-    static P Foot(float phase,int sign){
+    // Keep the same guard through rest, running, and the ends of the four cuts.
+    // Elevation already tilts the blade upward in the .68-pitch projection.
+    const float guardLift=15,guardAngle=2,guardYaw=12,guardArm=-9,guardReach=26;
+    static P Foot(float phase,int sign,bool sprint=false){
         float v=phase+(sign<0?.5f:0); v-=Floor(v);
         // The planted foot covers the same distance as the root, in reverse.
-        float x=23-v*152,h=0;
+        float reach=sprint?27:23,stride=sprint?172:152;
+        float x=reach-v*stride,h=0;
         if(v>.34f){
             float f=(v-.34f)/.66f;
-            x=Mix(23-.34f*152,23,Smooth(f))-16*Sin(f*2*PI);
+            x=Mix(reach-.34f*stride,reach,Smooth(f))-(sprint?18:16)*Sin(f*2*PI);
             h=Sin(PI*f)*(15+8*Cos(PI*f));
         }
         return new P(x,sign*8,h);
     }
-    Frame Movement(int yaw,int n){
+    Frame Movement(int yaw,int n,bool sprint=false){
         bool run=n<steps,dodge=!run&&n<steps+dodges;
         bool casting=n>=steps+dodges&&n<steps+dodges+pulses;
         float phase=run?n/(float)steps:dodge?(n-steps)/(float)(dodges-1):
@@ -382,13 +411,13 @@ public sealed class SwordBake {
         float strike=run?0:Sin(PI*Pow(phase,.66f)),d=Smooth(phase);
         float twist=run?8+beat*18:dodge?10-32*strike:casting?10+strike*35:10-strike*25;
         float hipTurn=run?-beat*14:twist*.47f-8;
-        float bend=run?19+2*bounce:dodge?Mix(22,44,d)+11*strike:6+strike*(casting?7:-21);
+        float bend=run?(sprint?25:17)+2*bounce:dodge?Mix(22,44,d)+11*strike:6+strike*(casting?7:-21);
         P axis=Dir(twist,90-bend),front=Dir(twist,-bend),side=F(twist+90);
         float z=run?60+bounce*3:dodge?Mix(56,47,d)-6*strike:61-strike*(casting?5:9);
         P hips=new P(dodge?5*strike:run?0:casting?strike*4:-7*strike,6*Sin(hipTurn*deg),z);
         P chest=hips+axis*34;
         foreach(int k in new[]{-1,1}){
-            P foot=run?Foot(phase,k):new P(-k*10,12*k,0);
+            P foot=run?Foot(phase,k,sprint):new P(-k*10,12*k,0);
             if(dodge)foot+=new P((k<0?14:-19)*d,k*(2*strike),k<0?strike*8:0);
             P root=hips+F(hipTurn+90)*9*k;
             float dist=P.Distance(root,foot+Z*7);
@@ -400,27 +429,30 @@ public sealed class SwordBake {
         float wave=run?Sin(2*PI*phase):strike;
         float flow=run?.48f+.08f*bounce:dodge?.75f+.25f*d:.12f+strike*.44f;
         Mantle(chest+axis*4,twist*.63f,lag*.55f,wave*6,flow,wave*.75f);
+#if COUNCIL_RIG
+        Part(2,chest+Z*8);
+#endif
         Helm(chest+Z*18+front*3+axis*2,twist*.32f,run?5+bounce*3:dodge?12:4+strike*(casting?-14:21),lag*.82f,flow,wave*3);
         P right=chest+side*20,left=chest-side*20;
         P other=left+Dir(twist-27,-48)*27;
-        P palm=right+Dir(12,-25)*23;
-        float angle=6,slope=-26;
+        P palm=right+Dir(guardArm,-10)*guardReach;
+        float angle=guardAngle,slope=guardLift;
         if(run){
-            palm=right+Dir(12,-49-beat*26)*29;
+            palm=right+Dir(-3,(sprint?-29:-21)-beat*8)*29;
             other=left+Dir(-25,-47+beat*42)*30;
-            angle=10+beat*7;slope=-22-beat*8;
+            angle=guardAngle+beat*1.5f;slope=(sprint?9:12)-beat*2;
         }else if(dodge){
             other-=front*26*strike;
-            palm=right+Dir(Mix(12,-40,d),-28-14*strike)*(26+6*d);
-            angle=Mix(6,-63,d);slope=Mix(-26,-6,d);
+            palm=right+Dir(Mix(guardArm,-40,d),Mix(-10,-28,d)-14*strike)*Mix(guardReach,32,d);
+            angle=Mix(guardAngle,-63,d);slope=Mix(guardLift,-6,d);
         }else if(casting){
             other=left+Dir(-15,-48+56*strike)*(27+14*strike);
-            palm=right+Dir(12+38*strike,-25+36*strike)*(23+11*strike);
-            angle=6+64*strike;slope=-26+103*strike;
+            palm=right+Dir(Mix(guardArm,48,strike),-10+24*strike)*Mix(guardReach,34,strike);
+            angle=Mix(guardAngle,70,strike);slope=Mix(guardLift,77,strike);
         }else{
             other+=front*7*strike+Z*14*strike;
             palm+=side*8*strike-front*13*strike;
-            angle=6+33*strike;slope=-26+13*strike;
+            angle=Mix(guardAngle,45,strike);slope=Mix(guardLift,-13,strike);
         }
         Arm(left,other,front,-side,false);Arm(right,palm,front,side,true);
         Sword(palm,Dir(angle,slope),Dir(angle,slope+90)*.32f+F(angle+90));
@@ -438,49 +470,49 @@ public sealed class SwordBake {
         }
         return Mix(follow,back,Smooth(t-1));
     }
-        // The finishing guard of each slash is also the starting guard of the next.
+    // The finishing guard of each slash is also the starting guard of the next.
     static float Guard(int a,float t,int property) {
-        int from=a==1?1:a==2?2:0,to=a<2?a+1:0;
+        int from=a==1?1:a==2?2:0,to=a<2?a+1:a==3?2:0;
         int stance=t<.5f?from:to;
-        float idle=property==0?6:property==1?-26:property==2?10:12;
-        float angle=stance==1?(property==0?58:property==1?-15:property==2?23:33):
-                    stance==2?(property==0?-54:property==1?29:property==2?-42:-42):idle;
+        float idle=property==0?guardAngle:property==1?guardLift:property==2?guardYaw:guardArm;
+        float angle=stance==1?(property==0?38:property==1?-4:property==2?23:24):
+                    stance==2?(property==0?-42:property==1?29:property==2?-42:-42):idle;
         return Mix(angle,idle,Smooth(t-2));
     }
     static float BodyYaw(int a,float t){
-        float u=t+.125f*Smooth(t+1)*Smooth(2-t);float start=Guard(a,-1,2),end=Guard(a,Max(t,1),2);
+        float u=t+.23f*Smooth(t+1)*Smooth(2-t);float start=Guard(a,-1,2),end=Guard(a,Max(t,1),2);
         return a switch{
-            0=>Keys(u,start,-61,-15,34,end),
+            0=>Keys(u,start,-68,2,51,end),
             1=>Keys(u,start,51,-19,-80,end),
             2=>Keys(u,start,-61,2,67,end),
-            _=>Keys(u,10,-83,-19,53,10)
+            _=>Keys(u,10,-83,-19,53,end)
         };
     }
     Frame Draw(int a,int yaw,float time){
         Camera(yaw);
         bool heavy=a==2,dash=a==3,backhand=a==1;
         float t=time;
-        float u=Sat(t),w=Smooth(t+1),relax=Smooth(t-1);
+        float u=Smooth(t),w=Smooth(t+1),relax=Smooth(t-1);
         float arc=new[]{1.25f,1.51f,2.05f,1.84f}[a]/deg*(backhand?-1:1);
         float angle=t<0?Mix(dash?-63:Guard(a,t,0),-arc,w):t<1?Mix(-arc,arc,u):Mix(arc,Guard(a,t,0),relax);
         float lift=a switch{
-            0=>Keys(t,-26,27,4,-17,Guard(a,Max(t,1),1)),
-            1=>Keys(t,-15,-13,1,27,Guard(a,Max(t,1),1)),
-            2=>Keys(t,29,67,4,-15,-26),
-            _=>Keys(t,-6,-11,1,21,-26)
+            0=>Keys(t,guardLift,39,4,-17,Guard(a,Max(t,1),1)),
+            1=>Keys(t,-4,-13,1,27,Guard(a,Max(t,1),1)),
+            2=>Keys(t,29,67,4,-15,guardLift),
+            _=>Keys(t,-6,-11,1,21,Guard(a,Max(t,1),1))
         };
         float load=w*(1-relax),lead=Weight(t,-.16f,.7f)*(1-Weight(t,1.15f,1.98f));
         float flow=dash?Mix(1,.12f,Smooth((t-.4f)/1.6f)):.12f+load*.15f+lead*.24f;
         float sway=(BodyYaw(a,t-.5f)-BodyYaw(a,t))*load;
         float yawBody=BodyYaw(a,t);
-        float yawHip=yawBody*.47f-8;
+        float yawHip=BodyYaw(a,t+.10f*load)*.63f-8;
         float bend=heavy?Keys(t,6,-9,24,37,6):dash?Keys(t,44,49,35,20,6):Keys(t,6,-5,23,20,6);
         float squat=heavy?Keys(t,0,4,8,14,0):dash?Keys(t,14,16,13,8,0):Keys(t,0,5,6,8,0);
-        P hips=new P((heavy?10:8)*lead-5*load,6*Sin(yawHip*deg),61-squat);
+        P hips=new P((heavy?24:22)*lead-9*load,6*Sin(yawHip*deg),61-squat);
         P axis=Dir(yawBody,90-bend),front=Dir(yawBody,-bend),side=F(yawBody+90);
         P chest=hips+axis*34;
-        float shift=lead*(dash?11:heavy?8:6);
-        float stomp=Sat((t+.47f)/1.02f),drag=Sat((t-.35f)/1.12f);
+        float shift=lead*(dash?17:15);
+        float stomp=Sat((t+.85f)/1.03f),drag=Sat((t-.35f)/1.12f);
         float slide=Weight(t,1.25f,2);
         int footSide=backhand?1:-1;
         foreach(int k in new[]{-1,1}){
@@ -494,19 +526,30 @@ public sealed class SwordBake {
             if(P.Distance(root,ankle+Z*7)>58)ankle=root+N(ankle+Z*7-root)*58-Z*7;
             Leg(root,ankle,k*Mix(19,forward?9:31,load)+yawHip*.29f,k);
         }
+#if COUNCIL_RIG
+        Part(1,hips);
+#endif
         Body(hips,chest,front,side,axis);
+#if COUNCIL_RIG
+        Part(8,chest);
+#endif
         float delayed=Mix(yawBody,BodyYaw(a,t-.39f),load);
         Mantle(chest+axis*4,Math.Clamp(yawBody*.68f,-50,50),delayed*.55f,sway*.39f,flow,load*t);
         float nod=heavy?Keys(t,4,-21,19,27,4):dash?Keys(t,12,15,12,7,4):4+lead*9;
+#if COUNCIL_RIG
+        Part(2,chest+Z*8);
+#endif
         Helm(chest+Z*18+front*3+axis*2,yawBody*.32f,nod,delayed*.82f,flow,Sin(t*3)*3*load);
         P weaponDir=Dir(angle,lift);
         P rs=chest+side*20,ls=chest-side*20;
         // Right hand leads the cutting edge. The left hand closes on the lower grip on the heavy cut.
-        float ext=Keys(t,23,24,40,30,23);
-        float off=Keys(t,-25,-32,-7,-23,-25);
+        float ext=Keys(t,a==0?guardReach:23,24,40,30,heavy?guardReach:23);
+        float off=Keys(t,a==0?-10:-25,-18,-7,-23,heavy?-10:-25);
         float armAngle=Mix(dash&&t<0?-40:Guard(a,t,3),angle*(backhand?.79f:.85f)-9,load);
         if(dash){off=Keys(t,-28,-39,-16,5,-25);ext=Keys(t,32,36,41,38,23);}
         if(backhand)off=Keys(t,-25,-33,3,4,-25);
+        // The optional relaxation tail must reach exactly the idle hand, even after a dash.
+        ext=Mix(ext,guardReach,Smooth(t-2));off=Mix(off,-10,Smooth(t-2));
         P palm=rs+Dir(armAngle,off)*ext;
         P freeHand=ls+Dir(yawBody-27,-48)*27;
         float balance=load*(backhand?-1:1);
@@ -523,8 +566,17 @@ public sealed class SwordBake {
             palm=Mix(palm,center,closing);
             freeHand=Mix(freeHand,center-weaponDir*9,closing);
         }
+#if COUNCIL_RIG
+        Part(5,ls);
+#endif
         Arm(ls,freeHand,front,-side,false);
+#if COUNCIL_RIG
+        Part(3,rs);
+#endif
         Arm(rs,palm,front,side,true);
+#if COUNCIL_RIG
+        Part(7,palm);
+#endif
         Sword(palm,weaponDir,Dir(angle, lift+90)*.32f+F(angle+90));
         return Finish();
     }
@@ -588,12 +640,13 @@ public sealed class SwordBake {
             Contact(Path.Combine(dir,"preview.png"),samples,6);
             return;
         }
+        BakeField(dir,settings);
         using var book=new BinaryWriter(File.Create(Path.Combine(dir,"SwordFrames.bytes")));
         book.Write(0x31535744);book.Write(density);
         for(int a=0;a<5;a++){
             bool support=a==4;
             int wind=support?steps:counts[a,0],cut=support?dodges:counts[a,1],settle=support?pulses:counts[a,2];
-            int n=wind+cut+settle+(support?hits:a<2?9:1);
+            int n=wind+cut+settle+(support?hits:a==2?1:9);
             var all=new Frame[8*n];
             Parallel.For<SwordBake>(0,all.Length,settings,()=>new SwordBake(),(i,_,worker)=>{
                 int k=i%n;

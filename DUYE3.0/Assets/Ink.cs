@@ -10,7 +10,7 @@ public partial class Dusk
         Ivory=Hex(0xfff4d9),Steel=Hex(0xb8b3ac),Blue=Hex(0xabbce2),Coral=Hex(0xf49158),Black=Hex(0x08080b);
     Color Group(int i)=>i==0?Gold:i==1?Mint:Blue;
     Material mat,paint,glyph;
-    Texture2D belfry,stone,ruins,retinue,lords;
+    Texture2D belfry,stone,ruins,lords;
     static Color Wine=Hex(0x823527);
     Color SiteColor(Site s)=>s.done?Steel:s.ready?Gold:s.type<3?Group(s.type):
         s.type==Keep?Coral:s.type==Chapel?Hex(0xb5e5ce):s.type==Forge?Hex(0xefbc8a):Ivory;
@@ -20,10 +20,12 @@ public partial class Dusk
     V MousePoint()=>(new V(Input.mousePosition.x,Screen.height-Input.mousePosition.y)-offset)/scale;
     void InitArt(){
         mat=new Material(Resources.Load<Shader>("Ink"));
+        var flameShader=Resources.Load<Shader>("Firewheel");
+        if(flameShader&&flameShader.isSupported)_firePaint=new Material(flameShader);
         glyph=new Material(Resources.Load<Shader>("Letterpress"));
         paint=new Material(Resources.Load<Shader>("Pigment"));
         belfry=Resources.Load<Texture2D>("Belfry");stone=Resources.Load<Texture2D>("Masonry");
-        ruins=Resources.Load<Texture2D>("Monuments");retinue=Resources.Load<Texture2D>("Retinue");
+        ruins=Resources.Load<Texture2D>("Monuments");
         lords=Resources.Load<Texture2D>("Regents");
         LoadPoses();
         font=Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei","SimHei","Arial"},23);
@@ -67,14 +69,17 @@ public partial class Dusk
     static float Hash(int i){unchecked{uint n=(uint)(i*16807+37919);n=(n^(n>>13))*1274126177u;return ((n^(n>>16))&65535)/65536f;}}
     void OnPostRender(){
         if(!mat)return;
+        if(page==Page.Table)RenderHall();
         GL.PushMatrix();GL.LoadPixelMatrix(-offset.x/scale,1280+offset.x/scale,720+offset.y/scale,-offset.y/scale);
         mat.SetPass(0);GL.Begin(GL.TRIANGLES);
-        if(page==Page.Camp||page==Page.Refuge||page==Page.Result)Landscape();
+        if(page==Page.Table)RoundScene();
+        else if(AtMenu||page==Page.Refuge||page==Page.Result)Landscape();
         else if(!mapOpen){
-            GL.End();GL.PushMatrix();painting=true;
+            GL.End();GL.PushMatrix();painting=true;BeginPaint();
             GL.MultMatrix(Matrix4x4.TRS(new Vector3(mid.x*(1-zoom),mid.y*(1-zoom),0),Quaternion.identity,new Vector3(zoom,zoom,1)));
             mat.SetPass(0);GL.Begin(GL.TRIANGLES);Arena();GL.End();GL.PopMatrix();
-            painting=false;mat.SetPass(0);GL.Begin(GL.TRIANGLES);
+            painting=false;paint.SetVector("_SkyGrade",Vector4.zero);EndPigment();
+            mat.SetPass(0);GL.Begin(GL.TRIANGLES);
             FrameShade();
         }
         DrawUI();
@@ -84,9 +89,17 @@ public partial class Dusk
     }
     // Atlas rectangles use original pixel coordinates with their origin at the top left.
     static void UV(V p,float u,float v){GL.TexCoord2(u,1-v);Pt(p);}
-    void Picture(Texture2D image,V pos,float width,float height,Rect uv,Color tint){
+    void Picture(Texture image,V pos,float width,float height,Rect uv,Color tint){
         GL.End();paint.mainTexture=image;
-        paint.SetFloat("_Matte",image==guards?1:0);paint.SetPass(0);GL.Begin(GL.TRIANGLES);GL.Color(tint);
+        if(_castFoot.w>0&&tint.a>.8f&&bookLight.shadows>0){
+            var cast=_castFoot;cast.w=2;paint.SetVector("_CastFoot",cast);
+            paint.SetPass(0);GL.Begin(GL.TRIANGLES);GL.Color(Color.white);
+            V right=pos+V.right*width,bottom=pos+V.up*height,corner=bottom+V.right*width;
+            UV(pos,uv.xMin,uv.yMin);UV(right,uv.xMax,uv.yMin);UV(corner,uv.xMax,uv.yMax);
+            UV(pos,uv.xMin,uv.yMin);UV(corner,uv.xMax,uv.yMax);UV(bottom,uv.xMin,uv.yMax);GL.End();
+        }
+        paint.SetVector("_CastFoot",_castFoot);
+        paint.SetFloat("_Matte",0);paint.SetPass(0);GL.Begin(GL.TRIANGLES);GL.Color(tint);
         V a=pos,b=pos+V.right*width,c=pos+new V(width,height),d=pos+V.up*height;
         // Keep a visible foot on occluded scenery. Losing the whole sprite
         // would make a solid wall look like an open exit.
@@ -114,7 +127,8 @@ public partial class Dusk
         SpriteAt(ruins,foot+V.up*(height*.07f),r,1261,1247,height,1,tint);
     }
     void Landscape(){
-        Picture(belfry,V.zero,1280,720,new Rect(0,0,1,1),Color.white);
+        if(page==Page.Plan||page==Page.Refuge)Picture(belfry,new V(0,-181),2030,1142,new Rect(0,0,1,1),Color.white);
+        else Picture(belfry,V.zero,1280,720,new Rect(0,0,1,1),Color.white);
         for(int i=0;i<60;i++)Box(i*11,0,11.2f,720,A(Black,.68f*(1-i/60f)));
         Fade(0,460,1280,260,A(Black,0),A(Black,.81f));
         Ash(90);

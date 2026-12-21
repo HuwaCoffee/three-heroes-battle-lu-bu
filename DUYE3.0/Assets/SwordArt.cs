@@ -19,7 +19,7 @@ public partial class Dusk
         public int Last=>wind+sweep+returning;
     }
     readonly SwordCut[] cuts=new SwordCut[5];
-    int lastSword=-1,lastDirection;
+    int lastSword=-1,lastDirection=-1;
     static int Octant(V direction)=>RoundToInt(Angle(direction)*(4/PI))&7;
 
     void LoadSword(){
@@ -73,8 +73,8 @@ public partial class Dusk
         Picture(clip.sheet,p+f.offset,f.size.x,f.size.y,f.uv,Color.white);
     }
     void SwordGuard(V p) {
-        // Between two chained hits retain the finishing stance, even on a movement input.
-        if(lastSword>=0&&comboWindow>0){
+        // If the player moved since the swing, never snap back to its old direction.
+        if(lastSword>=0&&lastDirection>=0&&comboWindow>0){
             var clip=cuts[lastSword];
             int relax=clip.stride-1-clip.Last;
             float u=Clamp01((.19f-comboWindow)/.18f);

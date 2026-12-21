@@ -7,6 +7,7 @@ Shader "Dusk/Highlands" {
  #pragma fragment frag
  #pragma target 3.0
  #include "UnityCG.cginc"
+ #include "VigilLight.cginc"
  sampler2D _MainTex, _Salt, _Court, _Slate, _Nave, _Market, _Masonry;
  float4 _Yard;
  float _Blend;
@@ -14,8 +15,8 @@ Shader "Dusk/Highlands" {
  float4 _Place;
  float4 _Hour;
  struct App {float4 vertex:POSITION;float2 uv:TEXCOORD0;float4 color:COLOR;};
- struct Pixel {float4 pos:SV_POSITION;float2 p:TEXCOORD0;float4 c:TEXCOORD1;};
- Pixel vert(App v){Pixel o;o.pos=UnityObjectToClipPos(v.vertex);o.p=v.uv;o.c=v.color;return o;}
+ struct Pixel {float4 pos:SV_POSITION;float2 p:TEXCOORD0;float4 c:TEXCOORD1;float2 q:TEXCOORD2;};
+ Pixel vert(App v){Pixel o;o.pos=UnityObjectToClipPos(v.vertex);o.p=v.uv;o.c=v.color;o.q=v.vertex.xy;return o;}
  float2 reflectTile(float2 p){return .008+.483*(1-abs(frac(p*.5)*2-1));}
  float hash(float2 p){return frac(sin(dot(p,float2(42.5,17.3)))*2361.45);}
  float clouds(float2 p){
@@ -96,7 +97,17 @@ Shader "Dusk/Highlands" {
    col*=.47+v.c.a*.8;
    col=lerp(col,col*float3(.80,.87,1.05)+float3(.01,.028,.057),_Hour.y);
    col=lerp(col,col*float3(.46,.57,.78)+float3(.021,.026,.068),_Hour.z);
-   return float4(col,1);
+   // Late day warms the lit side of each cloud, while recesses cool before the bell.
+   float dusk=_Hour.w*(1-_Hour.z);
+   col*=lerp(float3(1,1,1),lerp(float3(.66,.68,.88),float3(1.19,.80,.53),smoothstep(.35,.62,sun)),dusk);
+   if(_Blend>.01){
+     float w=(1-smoothstep(.41,1.1,length((p-_Yard.xy)/_Yard.z)))*_Blend;
+     float3 tint=_Yard.w<1.5?float3(.78,1.07,.98):_Yard.w<2.5?float3(1.05,.99,.91):
+        _Yard.w<3.5?float3(1.04,1,1.1):_Yard.w<4.5?float3(1.10,.84,.73):
+        _Yard.w<5.5?float3(.68,.92,1.12):float3(1.05,.99,.90);
+     col*=lerp(float3(1,1,1),tint,w);
+   }
+   return float4(printed(col,v.q,0.),1);
  }
  ENDCG
  }}
