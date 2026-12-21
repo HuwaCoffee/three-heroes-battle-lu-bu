@@ -102,6 +102,19 @@ public partial class Dusk {
         }
     }
     void WorldAir(){
+        // Thin parallax banks of cold mist with sparse copper cinders.
+        for(int i=0;i<14;i++){
+            float x=Repeat(Hash(i*23)*2130-cam.x*.29f+visual*(i%2==0?16:-11),2600)-620;
+            float h=Repeat(Hash(172-i)*1580-cam.y*.13f+visual*2,1420)-357;
+            float veil=Smooth(Abs(h-HeroScreen.y)/255);
+            Glow(new V(x,h),385+Hash(i)*232,76+57*Hash(i+2),A(night?Hex(0x89a2c2):Hex(0xb0bcca),.094f*veil));
+        }
+        for(int i=0;i<48;i++){
+            float t=Repeat(visual*(.06f+.1f*Hash(i))+Hash(i+17),1);
+            V p=new V(Repeat(Hash(i+33)*2020+35*Sin(i+t*7)-cam.x*.26f,2020)-370,Repeat(1420*(1-t)-cam.y*.17f,1420)-335);
+            float a=Sin(PI*t)*Smooth((p-HeroScreen).magnitude/248);
+            Glow(p,9,11,A(Coral,a*.32f));Gem(p,.8f,1.6f,A(Gold,a*.86f));
+        }
         Yard y=night?Final?hunt switch{0=>Yard.Cloister,1=>Yard.Foundry,_=>Yard.Quay}:day==1?Yard.Square:Yard.Cloister:Yard.Heath;
         float weight=night?1:.53f;
         if(!night){

@@ -95,6 +95,7 @@ public partial class Dusk {
                 if(b.type==Missile.Crest&&HasTrait(PathNode.Finisher)&&b.amount>=vigils.rend*4){
                     Stamp(SealFx.Wave,e.p,e.p,.26f,118);BurstAt(e.p,118,vigils.rend*.55f,e);
                 }
+                if(b.type==Missile.Crest)_visualKick=.24f;
                 StyleDamage(e,b.amount);if(--b.through<=0)break;
             }
             b.p=end;b.distance-=travel;
@@ -103,8 +104,10 @@ public partial class Dusk {
     }
     void OpenWhirl(){
         if(!NativePath||job!=Job.Knight||onBridge||_whirl>vigils.whirlSeconds-.22f)return;
+        NodeUsed(PathNode.Orbit);
         _spinFrom=Angle(face);_spinTotal=_whirl=vigils.whirlSeconds;
-        _whirlPulse=0;_extension=_spinHit=0;AccentHit(.45f);
+        // Starting the spin is not a hit. The main weapon owns hit stop and camera recoil.
+        _whirlPulse=0;_extension=_spinHit=0;_styleCasts++;
     }
     void BladeSurge(){
         if(_force==0)return;
@@ -112,11 +115,12 @@ public partial class Dusk {
         float power=vigils.rend*(1+charges*(Learned(PathNode.Finisher)?1.35f:.79f));
         // Additional fronts buy width. The middle blade is visited first by the reverse sweep.
         var fan=new Volley();
+        NodeUsed(PathNode.Fork);
         if(Learned(PathNode.Fork))for(int i=-1;i<=1;i+=2)
             ShootEdge(Missile.Crest,hero,Dir(Angle(face)+i*.62f),power*.60f,383,36,8,0,fan);
         ShootEdge(Missile.Crest,hero,face,power,374+56*charges,38+charges*11,8,0,fan);
         if(Learned(PathNode.Echo)&&charges==3)ShootEdge(Missile.Crest,hero,face,power*.7f,526,63,8,.18f);
-        Proc("断潮  ·  "+charges+" 势");AccentHit(1.3f);
+        Proc("断潮  ·  "+charges+" 势");_styleCasts++;
     }
     void WhirlStep(float dt){
         if(_whirl<=0)return;
@@ -131,7 +135,9 @@ public partial class Dusk {
             }
             if(Learned(PathNode.Brand))e.fracture=Max(e.fracture,2);
             StyleDamage(e,vigils.edge);
+            _missCount=0; // The spin connected even when the blade passed clear.
             if(_spinHit++==0){
+                _visualKick=.24f;
                 _force=Min(3,_force+1);
                 if(Learned(PathNode.Flow)){dashCd=Max(0,dashCd-.22f);GainEnergy(5);}
             }
@@ -145,6 +151,7 @@ public partial class Dusk {
         if(e==null||e.hp<=0)return;
         int before=Marks(e);
         bool rogue=job==Job.Rogue,bard=job==Job.Bard;
+        if(rogue)NodeUsed(PathNode.Orbit);
         float duration=rogue?vigils.venomSeconds+(Learned(PathNode.Orbit)?1.5f:0):
             bard?vigils.dirgeSeconds+(Learned(PathNode.Brand)?2:0):4;
         e.verses=Min(MarkCap,before+n);e.verseEnd=runTime+duration;
@@ -166,6 +173,7 @@ public partial class Dusk {
             int n=Marks(e);if(n==0||!InReach(e,origin,r))continue;
             hits++;Stamp(SealFx.Chain,origin,e.p,.26f,24);
             float amount=vigils.chorus*n*(n==3&&Learned(PathNode.Finisher)?1.7f:1)*(1+_chorusBonus);
+            Strike(e.p,StrikeLight.Chime,108,RoleColor,.76f);
             StyleDamage(e,amount);Stamp(SealFx.Toll,e.p,e.p,.44f,108);
             if(Learned(PathNode.Echo))Stamp(SealFx.Quiet,e.p,e.p,.32f,89,amount*.6f);
             if(Learned(PathNode.Flow)){skillCd=Max(0,skillCd-.33f);GainEnergy(3);}
@@ -176,9 +184,11 @@ public partial class Dusk {
     void Shatter(Enemy e){
         int n=Marks(e);if(n<(Learned(PathNode.Finisher)?3:2))return;
         float damage=vigils.breakIce*(n==3?(Learned(PathNode.Finisher)?1.9f:1.26f):1);
+        NodeUsed(PathNode.Orbit);
         float r=Learned(PathNode.Orbit)?191:126;
         ClearVerse(e);
         Stamp(SealFx.Blades,hero,e.p,.29f,58);
+        Strike(e.p,StrikeLight.Frost,r,IceBlue,1);
         Stamp(SealFx.Crystal,e.p,e.p,.38f,r);
         StyleDamage(e,damage);
         foreach(var other in mobs)if(other!=e&&InReach(other,e.p,r)){
@@ -192,6 +202,7 @@ public partial class Dusk {
     void Extract(Enemy e){
         int n=Marks(e);if(n==0)return;
         float power=vigils.excision*n*(Learned(PathNode.Finisher)&&e.hp<e.max*.5f?1.8f:1);
+        Strike(e.p,StrikeLight.Split,82,RoleColor,1,face);
         ClearVerse(e);StyleDamage(e,power);
         if(Learned(PathNode.Flow))skillCd=Max(0,skillCd-.45f*n);
         Stamp(SealFx.Blades,e.p,e.p,.32f,82);AccentHit();Proc("拔毒  ·  "+n+" 层");
@@ -219,6 +230,7 @@ public partial class Dusk {
         }
     }
     void Detonate(Peg t){
+        NodeUsed(PathNode.Orbit);NodeUsed(PathNode.Fork);
         float radius=Learned(PathNode.Orbit)?204:157;
         int count=0;bool boss=false;
         foreach(var e in mobs){
@@ -228,6 +240,7 @@ public partial class Dusk {
             if(Learned(PathNode.Orbit)&&!e.boss&&!e.captain&&e.charge<=0&&e.wind<=0)e.stun=Max(e.stun,.54f);
             StyleDamage(e,vigils.shrapnel*(t.forced&&Learned(PathNode.Finisher)?1.7f:1));
         }
+        Strike(t.p,StrikeLight.Thorn,radius,HotAmber);
         Stamp(SealFx.Trap,t.p,t.p,.38f,radius);
         AccentHit(count>0?1.18f:.28f);
         if(Learned(PathNode.Echo))foreach(var p in _pegs){
@@ -264,6 +277,7 @@ public partial class Dusk {
             }
             if(hit){skillCd=Max(0,skillCd-.44f);Stamp(SealFx.Blades,from,hero,.23f,30);}
         }
+        if(job==Job.Hunter||job==Job.Mage)NodeUsed(PathNode.Step);
         if(job==Job.Hunter){
             PlantPeg(from);if(Learned(PathNode.Step))PlantPeg(hero);
         }else if(job==Job.Mage&&Learned(PathNode.Step)){
@@ -274,10 +288,11 @@ public partial class Dusk {
         }else if(job==Job.Bard&&Learned(PathNode.Step)){
             int left=3;
             foreach(var e in mobs)if(InReach(e,hero,186)){
-                AddVerse(e,1);Stamp(SealFx.Chain,hero,e.p,.29f,25);if(--left==0)break;
+                NodeUsed(PathNode.Step);AddVerse(e,1);Stamp(SealFx.Chain,hero,e.p,.29f,25);if(--left==0)break;
             }
         }else if(clear&&(job==Job.Rogue||job==Job.Knight)){
             foreach(var e in mobs)if(e.hp>0&&Segment(e.p,from,hero,out float u)<e.r+31&&Visible(e.p,V.Lerp(from,hero,u))){
+                NodeUsed(PathNode.Step);
                 if(job==Job.Knight){
                     _force=Min(3,_force+(Learned(PathNode.Step)?2:1));
                     if(Learned(PathNode.Step))OpenWhirl();
@@ -302,7 +317,7 @@ public partial class Dusk {
                 if(Learned(PathNode.Fork)){
                     int left=2;
                     foreach(var other in mobs)if(other!=e&&InReach(other,e.p,369)){
-                        Stamp(SealFx.Hawk,e.p,other.p,.32f,19);AddVerse(other,1);StyleDamage(other,36);
+                        NodeUsed(PathNode.Fork);Stamp(SealFx.Hawk,e.p,other.p,.32f,19);AddVerse(other,1);StyleDamage(other,36);
                         if(--left==0)break;
                     }
                 }
@@ -312,6 +327,7 @@ public partial class Dusk {
             AddVerse(e,1+(move==0&&Learned(PathNode.Brand)?1:0));
             if(move==2||move==3)Shatter(e);
             else if(first){
+                NodeUsed(PathNode.Fork);
                 int n=Learned(PathNode.Fork)?2:1;
                 var fan=new Volley();fan.hits.Add(e);
                 for(int j=-n;j<=n;j++)ShootEdge(Missile.Ice,e.p,Dir(Angle(forward)+j*.39f),vigils.splinter,254,17,n,0,fan);
@@ -320,6 +336,7 @@ public partial class Dusk {
             bool back=Behind(e,hero);
             AddVerse(e,back?(Learned(PathNode.Brand)?3:2):1);
             if(first&&back&&Learned(PathNode.Fork)){
+                NodeUsed(PathNode.Fork);
                 var fan=new Volley();fan.hits.Add(e);
                 for(int i=-1;i<=1;i+=2)ShootEdge(Missile.Venom,e.p,Dir(Angle(forward)+.6f*i),24,258,17,5,0,fan);
             }
@@ -373,6 +390,7 @@ public partial class Dusk {
         if(job==Job.Bard||job==Job.Rogue&&Learned(PathNode.Spread)){
             int others=0;
             bool song=job==Job.Bard;
+            if(song)NodeUsed(PathNode.Orbit);
             float radius=song?(Learned(PathNode.Orbit)?420:283):170;
             foreach(var g in mobs)if(g!=e&&InReach(g,e.p,radius)){
                 AddVerse(g,song?1:2);Stamp(SealFx.Hawk,e.p,g.p,.38f,19);

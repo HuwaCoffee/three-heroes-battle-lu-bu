@@ -14,13 +14,26 @@ public partial class Dusk {
         int delta=playedTicks-_lastRecorded;
         if(delta>=0&&delta<=1&&motionFrame>0)_filmFX.Add(((motionFrame-1)*1470+delta*735,code));
     }
+    readonly System.Collections.Generic.Dictionary<int,int> _outerEnds=new System.Collections.Generic.Dictionary<int,int>();
+    void StopFilmOuter(){
+        for(int c=_filmFX.Count-1;c>=0;c--){
+            var cue=_filmFX[c];
+            if(cue.sound!=(int)BellCue.Outer)continue;
+            if(!_outerEnds.ContainsKey(cue.sample))_outerEnds[cue.sample]=Mathf.Max(cue.sample,(motionFrame-1)*1470+Mathf.Clamp(playedTicks-_lastRecorded,0,2)*735);
+            break;
+        }
+    }
     void FinishFireFilm(){
         float[] output=new float[1470*motionFrame];
         for(int i=0;i<sounds.Length;i++){
-            float[] samples=new float[sounds[i].samples];sounds[i].GetData(samples,0);
-            foreach(var cue in _filmFX)if(cue.sound==i)
-                for(int k=0;k<samples.Length&&cue.sample+k<output.Length;k++)
-                    output[cue.sample+k]+=samples[k]*(i==4?.65f:.51f);
+            if(!_filmFX.Exists(c=>c.sound==i))continue;
+            float[] samples=new float[sounds[i].samples];
+            if(!sounds[i].GetData(samples,0))throw new System.InvalidOperationException("Unreadable effect "+i);
+            foreach(var cue in _filmFX)if(cue.sound==i){
+                int end=i==(int)BellCue.Outer&&_outerEnds.TryGetValue(cue.sample,out var stop)?stop:output.Length;
+                for(int k=0;k<samples.Length&&cue.sample+k<end&&cue.sample+k<output.Length;k++)
+                    output[cue.sample+k]+=samples[k]*Gain(i);
+            }
         }
         using(var stream=new System.IO.BinaryWriter(System.IO.File.Create(System.IO.Path.Combine(folder,"combat.s16"))))
             foreach(float sample in output)stream.Write((short)(30500*System.Math.Tanh(sample*1.37)));

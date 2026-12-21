@@ -38,6 +38,23 @@ float3 printed(float3 c,float2 q,float figure){
     pigment+=min(light,.79)*(.22+pigment*.84)*_InkFinish.x;
     float haze=smoothstep(310.,-122.,q.y);
     pigment=lerp(pigment,lerp(float3(.70,.674,.57),float3(.35,.42,.54),n),haze*.143*(1.-figure*.64));
-    return lerp(c,pigment,_SkyGrade.z);
+    // Overcast iron sky. Warm shafts rake across cold stone in world coordinates.
+    float lum=pigmentValue(pigment);
+    float3 mineral=lerp(float3(.057,.079,.102),float3(.036,.054,.089),n);
+    float3 dayMid=lerp(float3(.32,.335,.35),float3(.39,.279,.236),d);
+    float3 middle=lerp(dayMid,float3(.247,.296,.355),n);
+    float3 peak=lerp(float3(.91,.831,.734),float3(.85,.878,.945),n);
+    float l=saturate(lum*(1.06+.08*n));
+    float3 grade=lerp(mineral,middle,smoothstep(.03,.58,l));
+    grade=lerp(grade,peak,smoothstep(.48,.98,l));
+    float3 cloth=pigment-lum;
+    float shaft=smoothstep(.52,.9,shade);
+    float3 land=grade+cloth*lerp(.44,.40,n);
+    land*=.89+.165*shaft;
+    land+=float3(.075,.045,.021)*shaft*(1.-n)*smoothstep(.18,.7,y);
+    land+=float3(.066,.041,.016)*light;
+    float3 person=lerp(pigment,c,.51)+cloth*.104;
+    person*=1.019;
+    return lerp(c,lerp(land,person,figure),_SkyGrade.z);
 }
 #endif

@@ -11,7 +11,7 @@ public partial class Dusk
         shrineLink=new Rect(100,520,318,50),quitLink=new Rect(100,576,318,50),
         soundLink=new Rect(92,643,187,44),returnLink=new Rect(38,28,132,43);
     static readonly Rect lengthButton=new Rect(91,359,471,52),beachButton=new Rect(91,428,471,52),
-        planCommit=new Rect(91,575,471,60),tablePlan=new Rect(880,521,348,60);
+        planCommit=new Rect(91,575,471,60),tablePlan=new Rect(805,497,415,57);
     static Rect QuarryButton(int i)=>new Rect(91+160*i,197,151,46);
     static Rect Shop(int i)=>new Rect(91,253+98*i,471,80);
     static Rect MenuItem(int i)=>i switch{0=>start,1=>BenchHome,2=>planLink,3=>shrineLink,_=>quitLink};
@@ -53,7 +53,7 @@ public partial class Dusk
                 if(enter)HomeAction(homeFocus);
                 return;
             case Page.Table:
-                if(horizontal!=0)SelectJob((int)job+horizontal);
+                if(horizontal!=0&&!CloseLook)SelectJob((int)job+horizontal);
                 if(Input.GetKeyDown(KeyCode.X)){SwitchPath();return;}
                 if(Input.GetKeyDown(KeyCode.V)){PreviewAtTable();return;}
                 if(Input.GetKeyDown(KeyCode.F))OpenPlan();
@@ -83,7 +83,7 @@ public partial class Dusk
             case Page.Camp:
                 if(FireHome.Contains(m)){PreviewStyle();return;}
                 for(int i=0;i<5;i++)if(MenuItem(i).Contains(m)){HomeAction(i);return;}
-                if(soundLink.Contains(m)){muted=!muted;Save();}
+                if(soundLink.Contains(m))ToggleMute();
                 break;
             case Page.Plan:
                 if(beachButton.Contains(m))OpenShore();
@@ -161,8 +161,8 @@ public partial class Dusk
             if(i==1){
                 BenchCell(r,StoneTone(Stone.Anchor),active);
                 CutStone(new V(r.x+24,r.center.y),Stone.Anchor,17);
-                Txt(r.x+48,r.y,175,r.height,"宝 石 试 炼",21,active?Ivory:StoneTone(Stone.Anchor),false,true);
-                Txt(r.x+205,r.y,101,r.height,homeFocus==1?"Enter":"G   试配",16,Mint,true);
+                Txt(r.x+48,r.y,175,r.height,"宝 石 搭 配",21,active?Ivory:StoneTone(Stone.Anchor),false,true);
+                Txt(r.x+205,r.y,101,r.height,homeFocus==1?"Enter":"G",16,Mint,true);
                 continue;
             }
             if(active){
@@ -172,9 +172,9 @@ public partial class Dusk
                 if(i==homeFocus)Txt(r.xMax-86,r.y,57,r.height,"Enter",16,Gold,true);
             }
             Txt(r.x+41,r.y,242,r.height,i==2?"行 程 设 置":i==3?"誓 词 强 化":"退 出 游 戏",21,active?Gold:Ivory,false,true);
-            if(i==2&&homeFocus!=2)Txt(r.x+191,r.y,102,r.height,quick?"短途":"标准远征",15,Steel,true);
+            if(i==2&&homeFocus!=2)Txt(r.x+191,r.y,102,r.height,quick?"短途":"标准",15,Steel,true);
         }
-        Txt(100,643,186,44,muted?"F1    音效已关":"F1    音效已开",15,soundLink.Contains(MousePoint())?Gold:Steel);
+        Txt(100,643,186,44,muted?"F1    全部静音":"F1    声音已开",15,soundLink.Contains(MousePoint())?Gold:Steel);
     }
     void PlanUI(){
         Fill(0,0,652,720,A(Black,.69f));
@@ -186,7 +186,7 @@ public partial class Dusk
         Rule(91,335,471);
         Option(lengthButton,"时长",quick?"短途   ·   90 秒 / 105 秒":"远征   ·   9 分钟 / 9 分钟","空格");
         Option(beachButton,"落点",beachNames[beach],"M");
-        MainButton(planCommit,planBack==Page.Table?"回到圆桌":"前往圆桌");
+        MainButton(planCommit,planBack==Page.Table?"回到选角":"前往选角");
         V foot=new V(947,557);
         Glow(foot-V.up*170,360,365,A(Black,.78f));
         Glow(foot,224,54,A(Black,.96f));Portrait(foot,hunt,377);

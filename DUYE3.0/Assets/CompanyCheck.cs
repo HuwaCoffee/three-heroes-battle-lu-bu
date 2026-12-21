@@ -32,6 +32,18 @@ public partial class Dusk
             guest.Animate(1.57f,true,false);
             Expect(guest.pose[4]!=handAtRest&&guest.pose[0]==Matrix4x4.identity,"moving arm, planted boots");
             for(int j=0;j<roles.Length;j++)Expect(hallStage.figures[j].root==fixedRoots[j],"world anchor fixed");
+            // Sweep every rig through a full turn and sample the complete idle animation.
+            hallStage.Aim(i,1,1);
+            float top=720,bottom=0;
+            for(int k=0;k<40;k++)for(int step=0;step<16;step++){
+                guest.Animate(k*.125f,true,false,step*22.5f);
+                V point=hallStage.ScreenPoint(guest.ToolTip);
+                top=Min(top,point.y);bottom=Max(bottom,point.y);
+            }
+            Debug.Log("INSPECT role="+i+" tip="+top+".."+bottom);
+            Expect(top>=1&&bottom<=560,"weapon in frame during inspection "+i);
+            guest.Animate(visual,true,false);
+            hallStage.Aim(Orbit,FocusBlend,0);
         }
         Click(nextSeat.center);visual+=.08f;
         float moving=Orbit;

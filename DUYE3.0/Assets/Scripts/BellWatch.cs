@@ -10,6 +10,7 @@ public partial class Dusk {
     bool ByBell=>!night&&!onBridge&&(hero-focus).sqrMagnitude<244*244&&Visible(hero,focus);
     bool CanRingBell=>ByBell&&_watchRound<3&&_watchLine.Count==0&&clock>=15;
     void ResetBell(){
+        BeginBellLog();
         _watchRound=0;_watchLine.Clear();
         if(day==1)_forgeBells=0;
     }
@@ -40,6 +41,7 @@ public partial class Dusk {
         if(_watchLine.Count!=0)return;
         Heal(15);GainEnergy(12);Sound(5);
         if(_watchRound==3){
+            _thirdWatchAt=elapsed;
             _forgeBells++;
             Tip("守军击退    ·    "+TemperBenefit);
         }else Tip("守军击退  ·  恢复 15 生命、12 能量    /    可回钟下再战");
@@ -66,8 +68,8 @@ public partial class Dusk {
             V to=ScreenPos(nearest.p)-HeroScreen;
             if(to.magnitude>315&&(hero-focus).magnitude<1650)Arrow(HeroScreen+to.normalized*123,to,FlameGold,10);
         }else if(CanRingBell&&Nearby()==null&&NearBeacon()<0){
-            BandUI(359,550,562,44,FlameGold);
-            Txt(361,550,558,44,"F   挑战守军 "+(_watchRound+1)+"/3   ·   胜三阵强化"+PathTitle+"    /    入夜即止",17,FlameCore,true);
+            BandUI(444,550,392,44,FlameGold);
+            Txt(450,550,380,44,"F   挑战守军 "+(_watchRound+1)+"/3   ·   胜三阵获强化",17,FlameCore,true);
         }
     }
 }

@@ -100,6 +100,7 @@ public partial class Dusk
     void AimBlast(){
         V target=BlastCenter(),p=ScreenPos(target);
         float r=BlastRadius(ChargeFraction);
+        DrawCharge(p,r);
         // Only draw the forward portion of the impact disc.
         float center=Angle(face),half=Acos(-Clamp(V.Distance(hero,target)/r,0,1));
         Arc(p,r,center-half,center+half,r,A(Coral,.12f));

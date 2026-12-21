@@ -6,6 +6,7 @@ public partial class Dusk {
     Material _firePaint;
     static readonly Color FlameGold=Hex(0xffba4e),FlameCore=Hex(0xfff2ae),FlameOrange=Hex(0xff7026);
     void FireQuad(V p,float r,float seed,float alpha,float flash=0){
+        alpha*=FriendlyAlpha(p,r);
         const float q=1.48f;
         float w=r*q,h=w*Y;
         GL.Color(new Color(Repeat(seed/(2*PI),1),.38f,Clamp01(flash),Clamp01(alpha)));

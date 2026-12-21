@@ -81,9 +81,10 @@ public partial class Dusk
                 for(int i=0;i<3;i++)if(Card(i).Contains(m))Pick(i);
                 return true;
             case Page.Pause:
+                if(MixClick(m))return true;
                 if(BenchPause.Contains(m))EditGems();
-                else if(overviewTab.Contains(m))helpTab=false;
-                else if(controlsTab.Contains(m))helpTab=true;
+                else if(overviewTab.Contains(m))helpTab=_mixTab=false;
+                else if(controlsTab.Contains(m)){helpTab=true;_mixTab=false;}
                 else if(resume.Contains(m))Open(Page.Run);
                 else if(abandon.Contains(m))EndRun(false,"你带着钟灰离开了领地。");
                 return true;
@@ -114,11 +115,11 @@ public partial class Dusk
                 int g=id/6;
                 string lost=g==pending/6?"":school[g]==4?"   失去专精":school[g]==2?"   失去"+Signs[g]:"";
                 Txt(r.x+13,r.y+7,r.width-26,34,(i+1)+"   "+nameOf[id]+lost,17,Accent(g),true);
-                Txt(r.x+12,r.y+42,r.width-24,33,desc[id].Replace("\n","，"),14,Ivory,true);
+                Txt(r.x+12,r.y+42,r.width-24,33,hot||Inspecting?Plain(desc[id]):_relicBrief[id],15,Ivory,true);
             }
             Button(Reconsider,"重新选择    Esc",false);
             Button(SalvageButton,"分解新圣物  +"+Salvage+" 魂灰    F");
-            Center(640,656,"按 1 至 9 或点击替换，卸下的圣物可再次出现。",16,Steel);
+            Center(640,651,_pathOffer&&_pathPicked>=0?"替换或分解均获得「"+NodeName(_pathCards[_pathPicked])+"」    ·    重新选择不会结算":"按 1 至 9 或点击替换，卸下的圣物可再次出现。",16,Steel);
             return;
         }
         if(page==Page.Tide){TidePanel();return;}
@@ -193,10 +194,10 @@ public partial class Dusk
                 if(s.done&&s.type!=Altar)continue;
                 if(s.active){
                     if((s.p-hero).magnitude>(s.type==Keep?1840:1050))continue;
-                    Fill(27,123+row*38,222,34,A(Black,.77f));
-                    Txt(38,123+row++*38,204,34,s.name+" · "+(s.hasCore?"核心 ":"守军 ")+s.left+(GrowthSite(s)?"   / "+NodeName(SiteNode(s,0)):""),16,Gold);
+                    BandUI(24,97+row*36,176,32,Gold,.8f);
+                    Txt(32,97+row++*36,160,32,(s.hasCore?"金菱守卫":"守军")+"  ×  "+s.left,16,Gold,true);
                 }else{
-                    if(s==near||z.x<92||z.x>1188||z.y<205||z.y>634||z.x>975&&z.y<378)continue;
+                    if(_inCombat||s==near||z.x<92||z.x>1188||z.y<205||z.y>634||z.x>975&&z.y<378)continue;
                     if(Mathf.Abs(z.x-HeroScreen.x)<126&&Mathf.Abs(z.y-77-HeroScreen.y+42)<86)continue;
                     Fill(z.x-88,z.y-90,176,27,A(Black,.77f));
                     Center(z.x,z.y-77,s.name+" · "+s.status,14,SiteColor(s));
@@ -204,22 +205,22 @@ public partial class Dusk
             }
             if(near!=null&&!near.active){
                 string prompt=near.type==Altar?(near.done?"升级   "+souls+" / "+Cost+" 魂灰":"祷告，恢复生命与圣瓶"):near.Prize;
-                if(GrowthSite(near))prompt=SitePreview(near)+"   +   圣物";
-                BandUI(383,557,514,41,Gold);Txt(389,557,502,41,"F     "+prompt,18,Gold,true);
+                if(GrowthSite(near))prompt="选取强化";
+                if(Teaching&&near.ready&&near.type<=Keep)prompt="选取强化";
+                BandUI(483,557,314,41,Gold);Txt(489,557,302,41,"F     "+prompt,18,Gold,true);
             }
             if(near==null)TidePrompt();
             BellHUD();
-            Navigate();
+            Navigate();FirstPointer();
         }
         if(night&&mobs.Count>0){
             V toward=ScreenPos(mobs[0].p)-HeroScreen;
             if(toward.magnitude>345)Arrow(HeroScreen+toward.normalized*135,toward,Gold,14);
         }
-        if(!night&&onBridge){Fill(460,135,360,32,A(Black,.76f));Center(640,151,crossingNames[spanIndex]+"  ·  高桥    /    沿桥面通往两岸",16,Gold);}
+        if(!night&&onBridge){Fill(460,135,360,32,A(Black,.76f));Center(640,151,crossingNames[spanIndex]+"  ·  高桥    /    到岸后再攻击、施法",16,Gold);}
         if(Outside(hero))Center(640,119,"灰雨侵蚀   ·   立即回圈",21,Coral);
-        else if(tipTime>0&&_watchLine.Count==0&&(!night||mobs.Count==0||mobs[0].move!=4||mobs[0].wind<=0)){
-            Fill(391,night?34:102,498,34,A(Black,.68f));Center(640,night?51:119,tip,17,Gold);
-        }
+        else GuideBand();
+        FlashBenefitUI();
         FieldBar();
     }
 }

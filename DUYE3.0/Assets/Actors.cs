@@ -77,6 +77,8 @@ public partial class Dusk
     }
     void Fighter(V p){
         ActorPigment(p,114);
+        // 1 = enemy, 1.25 = player, 2 = cast shadow. Keep the same sprite and pivot.
+        _castFoot.w=1.25f;
         Glow(p,34,10,A(Black,.92f));Glow(p,23,6,A(Black,.86f));
         if(inv>0)Arc(p,32,.22f,PI-.22f,1.55f,A(Ivory,.61f));
         var sheet=cuts[4];
@@ -112,7 +114,8 @@ public partial class Dusk
             SwordGuard(p);
         }
         EndPigment();
-        Gem(p-V.up*120,5,7,OnPath?PathTint:Gold);Gem(p-V.up*120,3,4,Ink);
+        Arc(p,31,.16f,PI-.16f,2.8f,A(Black,.88f));Arc(p,30,.16f,PI-.16f,1.6f,Ivory);
+        if(_coal>0)Gem(p-V.up*120,5,7,Gold);
         if(_coal>0)Gem(p-V.up*120,2,3,FlameCore);
     }
 
@@ -150,9 +153,17 @@ public partial class Dusk
             Rect r=e.type switch{3=>new Rect(2,1,480,884),4=>new Rect(540,1,596,874),_=>new Rect(1144,1,628,883)};
             SpriteAt(lords,at-V.right*side*h*.054f,r,1774,887,h,side,tone);
         }else{
-            GuardPose(e,p,tone);
+            // Only the sprite recoils. Keep the feet, HP strip and collision at the simulated point.
+            V recoilOffset=V.zero;
+            if(e.weightTime>0){
+                float t=1-e.weightTime/.19f;
+                recoilOffset=V.up*(7*Sin(PI*Clamp01(t*2.35f)))+Proj(e.weightDir)*(9*Sin(PI*t));
+            }
+            GuardPose(e,p+recoilOffset,tone);
             bool elite=Officer(e)>=0;
-            float w=e.captain?75:elite?57:42;
+            bool marked=e.objective&&e.site!=null&&e.site.hasCore;
+            float w=e.captain?75:elite?57:marked?54:42;
+            if(marked){Box(p.x-w/2-2,p.y+8,w+4,7,Gold);Gem(p+new V(w/2+4,11),4,5,Gold);}
             Box(p.x-w/2-1,p.y+9,w+2,5,Black);
             Box(p.x-w/2,p.y+10,w*Clamp01(e.hp/e.max),3,e.captain?Gold:elite?Blue:Red);
             if(e.armour>0){
@@ -165,7 +176,10 @@ public partial class Dusk
         if(overlap)paint.SetVector("_HeroReveal",Vector4.zero);
         if(e.objective&&e.site!=null&&e.site.hasCore){
             V badge=p-V.up*(h+34);
-            Glow(badge,18,20,A(Gold,.58f));Gem(badge,10,13,Ink);Gem(badge,8,11,Gold);Gem(badge,4,6,Ink);
+            Glow(badge,34,36,A(Coral,.65f));Gem(badge,13,17,Black);
+            Gem(badge,10,13,Hex(0xffc454));Gem(badge,5,8,Ivory);
+            Line(badge+new V(-16,0),badge+new V(-8,9),2,Gold);
+            Line(badge+new V(16,0),badge+new V(8,9),2,Gold);
         }
         if(e.wind>0)Glow(at-V.up*(h*.57f),h*.24f,h*.28f,A(Red,1-e.wind/e.total));
         if(e.watch!=null)WatchMark(e,p,h);

@@ -23,8 +23,15 @@ Shader "Dusk/Highlands" {
    float2 a=floor(p),f=frac(p);f=f*f*(3-2*f);
    return lerp(lerp(hash(a),hash(a+float2(1,0)),f.x),lerp(hash(a+float2(0,1)),hash(a+1),f.x),f.y);
  }
+ float4 _ImpactLens;
  float4 frag(Pixel v):SV_Target{
    float2 p=v.p;
+   if(_ImpactLens.w>0.001){
+     float2 from=p-_ImpactLens.xy;
+     float radial=max(.01,length(from));
+     float d=(radial-_ImpactLens.z)*.065;
+     p+=from/radial*(_ImpactLens.w*sin(2.9*d)*exp(-d*d));
+   }
    float n=clouds(p*.009)*.32+clouds(p*.024)*.18+clouds(p*.004)*.50;
    float2 q=float2(p.x,-p.y);
    float2 tilt=float2(.88*q.x+.47*q.y,.88*q.y-.47*q.x);

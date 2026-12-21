@@ -22,7 +22,7 @@ public sealed partial class SwordBake {
     const int AA=2, size=608, W=size*AA, mid=W/2;
 #endif
     const byte Iron=1, Steel=2, Rim=3, Bronze=4, Gold=5, Hide=6, Black=7, Red=8, Fold=9, Silk=10, Hair=11, Pearl=12, Blade=13, Blue=14, Dark=15, Edge=16;
-    static readonly int[] colors={0,0x514b4a,0x958981,0xc5b9a6,0x93603b,0xe6b66c,0x482a23,0x261e21,0x842535,0x52182a,0xba3c40,0xd1bfa9,0xf5e5d0,0xd6e4eb,0x7396af,0x231e23,0xfff8e1};
+    static readonly int[] colors={0,0x37353b,0x777575,0xbdb19f,0x775136,0xd8ae68,0x442f25,0x211e22,0x892030,0x401521,0xac4042,0xc8b99e,0xeee0ce,0xc2ced4,0x708491,0x231e23,0xfff5da};
     static readonly P X=P.UnitX,Y=P.UnitY,Z=P.UnitZ;
     static P F(float a)=>new P(Cos(a*deg),Sin(a*deg),0);
     static P Rot(P v,float a)=>F(a)*v.X+F(a+90)*v.Y+Z*v.Z;
@@ -130,31 +130,33 @@ public sealed partial class SwordBake {
             else if(depth[i+d]-z>3)occlusion+=.056f;
         }
         foreach(int d in far)if(mat[i+d]!=0&&depth[i+d]>z+5)occlusion+=.032f;
-        float ao=Max(.35f,1-occlusion);
-        float highlight=Sat(P.Dot(n,glint));
-        bool metal=m<=Gold||m>=Blade&&m!=Dark;
-        float h=metal?Pow(highlight,22)*124+Pow(highlight,120)*85:Pow(highlight,12)*19;
-        float high=Sat(.53f-.57f*n.Y+.19f*n.X);
-        float light=.49f+.62f*lit+.13f*high;
+        // Keep a very dark cavity at overlaps. Narrow reflection bands follow the forged normals.
+        float ao=Max(.22f,1-1.43f*occlusion);
+        bool metal=IsMetal(m);
+        float shine=Sat(P.Dot(n,glint));
+        float grain=Sin(.51f*z+1.37f*(i%W)+.61f*(i/W));
+        float h=metal?Pow(shine,31)*136+Pow(shine,106)*92:Pow(shine,18)*16;
+        float skylight=Sat(.22f-.66f*n.Y+.25f*n.X);
+        float light=.34f+.73f*lit+.13f*skylight;
         if(metal){
             float reflected=2*n.Y*n.Z;
-            light+=.32f*(1-Smooth((reflected+.23f)*7))-.21f+.055f*Cos(18*reflected);
-            h+=PowBand(n.X*1.5f+n.Y*.35f-.48f,.11f)*42;
+            light+=.49f*(1-Smooth((reflected+.30f)*6))-.22f+.089f*Cos(17*reflected);
+            h+=PowBand(n.X*1.44f+n.Y*.43f-.46f,.086f)*53;
+            h+=PowBand(reflected+.74f,.095f)*30;
+            if(m==Mail)h*=.22f;
         }
-        P baseColor=Col(Palette[m]);
-        P result=baseColor*light+new P(.94f,.99f,1.04f)*(h+rim*(metal?44:25))+new P(5,4,9);
-#if COUNCIL
-        // Warm candlelight along the shoulders and cool grazing light from the windows.
-        float lamp=Pow(Sat(-n.X*.85f-n.Y*.44f+n.Z*.22f),3);
-        result+=new P(61,36,13)*lamp+new P(18,29,47)*Sat(.45f*n.X-.8f*n.Y)*rim;
-        result+=baseColor*.07f;
-#endif
-        result*=ao;
-        if(m==Edge)result=Col(Palette[Edge]);
-        if(m==Blade||m==Blue)result=P.Max(result,baseColor*.80f);
-        if(m==Gold||m==Pearl)result=P.Max(result,baseColor*.58f);
-        float ink=Sat((edge-.8f)*.21f);
-        return Mix(result,new P(37,25,28),ink*(m>=Blade?.43f:.78f));
+        float torch=Sat(-n.X*.71f-n.Y*.56f-n.Z*.25f);
+        P baseColor=Col(Tint(m));
+        float scuff=grain*(metal?5:3);
+        if(m==Mail)scuff+=14*Cos((i/W)*2.5f)*Sin((i%W)*2.1f);
+        P result=baseColor*light+new P(.91f,.968f,1.06f)*(h+rim*(metal?55:22))+new P(5,5,9);
+        result+=new P(94,56,21)*(torch*torch*torch*(metal?1:.58f))+new P(11,19,32)*skylight;
+        result=(result+new P(scuff))*ao;
+        if(m==Edge||m==Azure)result=Col(Tint(m));
+        if(m==Blade||m==Blue)result=P.Max(result,baseColor*.72f);
+        if(m==Gold||m==Pearl||m==OldGold)result=P.Max(result,baseColor*.45f);
+        float ink=Sat((edge-.4f)*.24f);
+        return Mix(result,new P(21,17,23),ink*(m==Edge||m==Blade?.32f:.67f));
     }
     static float PowBand(float a,float w)=>Sat(1-Abs(a)/w);
     sealed class Frame {
@@ -193,7 +195,7 @@ public sealed partial class SwordBake {
     void Leg(P hip,P foot,float yaw,int side) {
         P front=F(yaw),outward=F(yaw+90)*side;
         P ankle=foot+Z*7;
-        P knee=Joint(hip,ankle,front+outward*.39f,30,29);
+        P knee=Joint(hip,ankle,front+outward*.36f,34,33);
         P u=N(knee-hip),v=N(ankle-knee);
         Ball(foot+Z*3+front*4,front,outward,Z,12,6.4f,3.7f,Hide);
         Tube(foot+Z*1+front*4,foot+Z*2.7f+front*4,front,12,6.7f,12,6.6f,Black);
@@ -210,11 +212,28 @@ public sealed partial class SwordBake {
         Rod(ankle-v*5,ankle-v*2,6.1f,6,Iron);
         Rod(ankle-v*3,ankle-v*2,6.45f,6.45f,Bronze);
         P p1=knee+front*7,p2=ankle+front*5;
+        P fin=knee+outward*6+front*5;
+        Lock(fin-v*5,fin+front*4+outward*5,fin-v*10+outward*4,front,outward,2.45f,Steel,Latten);
+        Rod(p1+outward*3.8f,p2+outward*2,.67f,.39f,Bronze);
         Rod(p1,p2,1.25f,.7f,Rim,6);
-        Ball(knee+front*2,front,outward,Z,8.8f,8.4f,8.2f,Iron);
-        Ball(knee+front*5,front,outward,Z,6.9f,7,7.7f,Steel,8);
-        Rod(knee+front*7+Z*6,knee+front*12,1.25f,1,Bronze);
-        Ball(knee+front*6+outward*6,1.35f,Gold);
+        Ball(knee,front,outward,Z,7.54f,7.65f,7.41f,Black,12);
+        // The hinged knee plate has an embossed rib over a padded joint.
+        P Poleyn(float x,float t){
+            float a=(x*2-1)*1.62f,b=Abs(x*2-1);
+            return knee+Z*((.5f-t)*(22-11*b)+1-b*2)
+                +front*(Cos(a)*(8.8f+Sin(t*PI)*1.95f+1.96f*Exp(-b*6)))
+                +outward*(Sin(a)*(8.21f+1.27f*Sin(t*PI)));
+        }
+        SkinGrid(16,8,Poleyn,Smoked);
+        Cord(x=>Poleyn(x,.06f),Latten,.55f,.55f,16);
+        Cord(x=>Poleyn(x,.96f),Bronze,.61f,.61f,16);
+        Cord(t=>Poleyn(.5f,t)+front*.18f,Steel,.83f,.43f,8);
+        Ball(Poleyn(.84f,.52f),1.28f,OldGold);
+        for(int j=0;j<2;j++){
+            P q=knee+v*(12+9*j);
+            Rod(q,q+v*2,7.36f-j*.8f,7.23f-j*.8f,Hide,14);
+            Ball(q+v+outward*(7.09f-j*.74f),1.17f,Bronze);
+        }
     }
     void Arm(P top,P palm,P front,P side,bool weapon){
         P elbow=Joint(top,palm,-front*.5f+side*.88f-Z*.84f,20.7f,20.8f);
@@ -225,33 +244,19 @@ public sealed partial class SwordBake {
             Rod(c,c+u*3.7f,8.4f-j*.64f,8.1f-j*.64f,j==0?Steel:Iron,12);
             Rod(c+u*3.45f,c+u*4,8.25f-j*.64f,8.24f-j*.64f,j==0?Gold:Steel,12);
         }
-        Ball(elbow,6.85f,Iron);
-        Ball(elbow+side*3,4.56f,Bronze);
-        Ball(elbow+side*6,2.6f,Rim);
+        Ball(elbow,6.27f,Smoked);
+        Rod(elbow+side*3,elbow+side*6.8f,5.34f,3.8f,Oxide,8);
+        Rod(elbow+side*6.78f,elbow+side*9,3.84f,.73f,Latten,8);
 #if COUNCIL_RIG
         Part(weapon?4:6,elbow);
 #endif
         Rod(elbow,palm,5.7f,4.5f,Hide);
-        Tube(elbow+v*3,palm-v*4,side,7.4f,7,4.9f,4.6f,Steel,14,.14f);
-        Rod(elbow+v*2.7f,elbow+v*4.1f,7.8f,7.6f,Bronze,12);
-        Rod(palm-v*6,palm-v*4,5.8f,5.1f,Gold);
-        Ball(palm,v,N(Cross(v,Z)),N(Cross(v,Cross(v,Z))),5.4f,5.7f,5.8f,Hide);
-        for(int j=-1;j<=1;j++){
-            P q=palm+Z*(j*2.25f)+side*1.3f;
-            Rod(q-v*2.4f,q+v*3,4.2f,3.45f,weapon?Steel:Iron);
-        }
+        Vambrace(elbow,palm,side,true);
+        Glove(palm,v,side,Steel);
 #if COUNCIL_RIG
         Part(weapon?3:5,top);
 #endif
-        // Layered pauldrons with a rolled gilt border and a boss on the outside.
-        P p=top+side*.8f;
-        Ball(p,front,side,Z,11.6f,10.1f,10.9f,Steel);
-        Tube(p-Z*4,p+Z*2,front,12.75f,11.27f,11.8f,10.2f,Iron,16,.055f);
-        Tube(p-Z*4.65f,p-Z*3.1f,front,13,11.6f,12.94f,11.44f,Gold,16);
-        Tube(p+Z*1,p+Z*2,front,12.35f,10.95f,12.1f,10.6f,Bronze,16);
-        for(int k=-1;k<=1;k++)Ball(p+front*(k*6)+side*(10.68f-Abs(k)*1.2f)-Z*1.1f,1.22f,Gold);
-        Rod(p-front*8+Z*8,p+Z*11,1.1f,.78f,Rim);
-        Rod(p+Z*11,p+front*8+Z*8,.78f,1.1f,Rim);
+        Pauldron(top+side*1.8f,front,side,Z);
     }
     void Body(P hips,P chest,P front,P side,P up){
         Tube(hips, chest, front,12,15,13.8f,19.8f,Black);
@@ -274,19 +279,8 @@ public sealed partial class SwordBake {
                 Ball(p+front*12+axis*3,1,Gold);
             }
         }
-        P tag=waist+front*13-up*3;
-        Quad(tag-side*5,tag+side*5,tag+front*3+side*6-up*19,tag+front*4-side*5-up*24,Red);
-        Rod(tag,tag+front*4-up*19,1,.4f,Bronze);
-        P heart=chest-up*6;
-        Ball(heart,front,side,up,16,20,15.75f,Steel,18);
-        Tube(heart-up*13,heart-up*10,front,13.8f,17.7f,14.2f,18.4f,Iron,16);
-        P crest=heart+front*16.6f;
-        Rod(crest+up*7,crest-up*3,1.35f,1.4f,Gold);
-        Rod(crest-up*3,crest-up*13-front*5,1.4f,.82f,Bronze);
-        for(int i=-1;i<=1;i+=2)for(int j=0;j<3;j++){
-            Rod(crest-up*(1+j*2.7f),heart+front*(9+j*1.2f)+side*(16-j*2.2f)*i+up*(7-j*4),1.54f,.84f,j==0?Gold:Bronze);
-        }
-        Ball(crest,2.55f,Gold);Ball(crest+front*1.75f,1.51f,Fold);
+        Ball(chest-up*6,front,side,up,14,18,15,Mail,18);
+        Gorget(hips,chest,front,side,up);
         Tube(chest+up*2,chest+up*8,front,15.3f,16.6f,9.9f,11.6f,Red);
         Tube(chest+up*6,chest+up*9,front,12.6f,13.4f,9.6f,11.8f,Fold);
         foreach(int sign in new[]{-1,1}){
@@ -296,66 +290,14 @@ public sealed partial class SwordBake {
     }
     void Helm(P p,float yaw,float nod,float lag,float flow,float bob) {
         P f=Dir(yaw,-nod),s=F(yaw+90),u=Normal(f,s);
-        Ball(p,f,s,u,11.9f,10.87f,13.36f,Steel,20);
-        Tube(p-u*9,p+u*1,f,10.8f,10.3f,12.12f,11.5f,Iron,16);
-        P nose=p+f*14;
-        for(int i=-1;i<=1;i+=2){
-            P ear=p+s*(10.7f*i);
-            Quad(ear-u*6,nose-u*11,nose-u*.1f,ear+u,Iron);
-            Quad(ear+u*1.4f,nose-u*.2f+f,nose+u*3.8f+f,ear+u*4.4f,Black);
-            Quad(ear+u*4.4f,nose+u*3.8f+f,p+f*10+u*8,ear*.65f+p*.35f+u*7.6f,Steel);
-            Rod(ear+u*4.4f,nose+u*3.85f+f,1.5f,1.15f,Gold);
-            Rod(ear+u*.8f,nose-u*.55f+f,.85f,.91f,Rim);
-            Rod(ear-u*6,nose-u*11,1.36f,.85f,Bronze);
-            for(int k=0;k<4;k++){
-                P slit=Mix(nose,ear,.18f+k*.147f)+f*.8f+s*(.7f*i);
-                Rod(slit-u*2,slit-u*(7-.62f*k),.57f,.6f,Black,5);
-            }
-            Ball(ear+u*2,2.24f,Bronze);Ball(ear+s*(1.6f*i)+u*2,1.2f,Gold);
-        }
-        Rod(nose+u*4+f,nose-u*11,.94f,.84f,Bronze);
-        Rod(p+f*12+u*5,p+f*7+u*12,1.33f,1.39f,Bronze);
-        Rod(p+f*7+u*12,p-f*6+u*13,1.39f,1.24f,Gold);
-        Rod(p+u*11,p+u*16,4,3.1f,Bronze);
-        // The horsehair sweeps behind the helmet, with a delayed lateral response.
-        P anchor=p+u*15;
-        for(int j=-7;j<=7;j++){
-            float k=j/7f,phase=Sin(j*37.4f);
-            P old=anchor;
-            for(int m=1;m<=9;m++){
-                float t=m/9f;
-                float length=37+phase*5+4*Cos(k*3);
-                P to=anchor+Z*(Sin(t*PI)*11.4f-t*t*(19+phase*5-flow*10)+k*2+bob*t*t)
-                    -F(yaw+(lag-yaw)*t*.7f)*(t*length)+s*((7.1f*k+phase*2.45f)*Sin(2.5f*t)+k*t*4);
-                float r=(1-Abs(k)*.29f)*(2.8f-t*1.74f);
-                Rod(old,to,r,m==9?.1f:r*.92f,j%3==0?Pearl:j%3==1?Rim:Hair,6);old=to;
-            }
-        }
+        Ball(p-f*.8f,f,s,u,10.98f,10.18f,13.27f,Smoked,20);
+        Tube(p-u*13,p-u*4,f,10,11.18f,11.2f,10.5f,Mail,22);
+        Visor(p,f,s,u);
+        Rod(p+u*12,p+u*16,3.86f,2.94f,Bronze,14);
+        Rod(p+u*15,p+u*16,3.56f,3.26f,OldGold,12);
+        Plume(p+u*15,yaw,lag,flow,bob,s);
     }
-    void Mantle(P neck,float chest,float lag,float sway,float flow,float t){
-        const int num=26,rows=12;
-        P cloth(float a,float v){
-            float turn=Mix(chest,lag,Smooth(v*1.5f)),waves=Cos(a*15+v*1.1f+t);
-            float drop=(67-flow*29)*(1-.105f*a*a)+Sin(a*21+1)*1.6f+3*Sin(t*3+a*5);
-            P start=neck-F(chest)*9.9f+F(chest+90)*a*17;
-            return start-F(turn)*(v*(31+flow*36)+Sin(PI*v)*6.8f+(2+v*3.3f)*waves+v*v*2*Cos(a*9))
-                 +F(turn+90)*(v*a*11+v*v*sway+Sin(v*PI)*a*6)
-                 -Z*(drop*v-3*Sin(PI*v)+v*waves*2.7f);
-        }
-        for(int j=0;j<num;j++){
-            float a=2f*j/num-1,v=2f*(j+1)/num-1;
-            float len=1-.075f*(1+Sin(7.1f*j))*.5f-(j%6==0?.14f:0);
-            float off=1-.075f*(1+Sin(7.1f*(j+1)))*.5f-((j+1)%6==0?.14f:0);
-            P p=cloth(a,0),q=cloth(v,0);
-            for(int i=1;i<=rows;i++){
-                float f=i/(float)rows;
-                P c=cloth(a,f*len),d=cloth(v,f*off);
-                byte m=j==0||j==num-1?Bronze:j%5==2?Fold:j%5==4?Silk:Red;
-                Quad(p,q,d,c,m);if(i==rows)Rod(c,d,.57f,.54f,Bronze,5);
-                p=c;q=d;
-            }
-        }
-    }
+    void Mantle(P neck,float chest,float lag,float sway,float flow,float t)=>BlackBanner(neck,chest,lag,sway,flow,t);
     void Sword(P palm,P dir,P axis){
         P side=Normal(dir,axis),flat=Normal(side,dir);
         hand=palm;
@@ -366,9 +308,11 @@ public sealed partial class SwordBake {
         Ball(heel,3.15f,Gold);
         Rod(guard-dir*2,guard+dir*4,3.8f,3.18f,Bronze);
         for(int i=-1;i<=1;i+=2) {
-            P end=guard+side*i*12-dir*3.6f;
+            P end=guard+side*i*14-dir*4.6f;
+            Lock(guard+side*i*3,guard+side*i*10+dir*3,guard+side*i*18-dir*7,dir,flat,2.2f,Latten,Steel);
+            Rod(root+flat*2*i,root+dir*58+flat*1.6f*i,1,.17f,Smoked);
             Rod(guard,end,2.56f,1.55f,Gold);Ball(end,1.88f,Bronze);
-            P a=root+side*(3.97f*i),b=tip-dir*10+side*(2.27f*i);
+            P a=root+side*(4.62f*i),b=tip-dir*10+side*(2.7f*i);
             Rod(a,b,.67f,.52f,Edge,6);
             Rod(b,tip,.52f,.08f,Edge,6);
             for(int j=-1;j<=1;j+=2){
@@ -413,15 +357,15 @@ public sealed partial class SwordBake {
         float hipTurn=run?-beat*14:twist*.47f-8;
         float bend=run?(sprint?25:17)+2*bounce:dodge?Mix(22,44,d)+11*strike:6+strike*(casting?7:-21);
         P axis=Dir(twist,90-bend),front=Dir(twist,-bend),side=F(twist+90);
-        float z=run?60+bounce*3:dodge?Mix(56,47,d)-6*strike:61-strike*(casting?5:9);
+        float z=run?67+bounce*3:dodge?Mix(63,54,d)-6*strike:68-strike*(casting?5:9);
         P hips=new P(dodge?5*strike:run?0:casting?strike*4:-7*strike,6*Sin(hipTurn*deg),z);
-        P chest=hips+axis*34;
+        P chest=hips+axis*37;
         foreach(int k in new[]{-1,1}){
             P foot=run?Foot(phase,k,sprint):new P(-k*10,12*k,0);
             if(dodge)foot+=new P((k<0?14:-19)*d,k*(2*strike),k<0?strike*8:0);
             P root=hips+F(hipTurn+90)*9*k;
             float dist=P.Distance(root,foot+Z*7);
-            if(dist>58)foot=root+N(foot+Z*7-root)*58-Z*7;
+            if(dist>66)foot=root+N(foot+Z*7-root)*66-Z*7;
             Leg(root,foot,k*(run?9:19)+hipTurn*.29f,k);
         }
         Body(hips,chest,front,side,axis);
@@ -508,9 +452,9 @@ public sealed partial class SwordBake {
         float yawHip=BodyYaw(a,t+.10f*load)*.63f-8;
         float bend=heavy?Keys(t,6,-9,24,37,6):dash?Keys(t,44,49,35,20,6):Keys(t,6,-5,23,20,6);
         float squat=heavy?Keys(t,0,4,8,14,0):dash?Keys(t,14,16,13,8,0):Keys(t,0,5,6,8,0);
-        P hips=new P((heavy?24:22)*lead-9*load,6*Sin(yawHip*deg),61-squat);
+        P hips=new P((heavy?24:22)*lead-9*load,6*Sin(yawHip*deg),68-squat);
         P axis=Dir(yawBody,90-bend),front=Dir(yawBody,-bend),side=F(yawBody+90);
-        P chest=hips+axis*34;
+        P chest=hips+axis*37;
         float shift=lead*(dash?17:15);
         float stomp=Sat((t+.85f)/1.03f),drag=Sat((t-.35f)/1.12f);
         float slide=Weight(t,1.25f,2);
@@ -523,7 +467,7 @@ public sealed partial class SwordBake {
             if(dash)xx+=(forward?14:-19)*(1-Weight(t,-.1f,1.1f));
             P ankle=new P(xx,yy,liftFoot);
             P root=hips+F(yawHip+90)*9*k;
-            if(P.Distance(root,ankle+Z*7)>58)ankle=root+N(ankle+Z*7-root)*58-Z*7;
+            if(P.Distance(root,ankle+Z*7)>66)ankle=root+N(ankle+Z*7-root)*66-Z*7;
             Leg(root,ankle,k*Mix(19,forward?9:31,load)+yawHip*.29f,k);
         }
 #if COUNCIL_RIG

@@ -121,7 +121,7 @@ public partial class Dusk {
     }
     void OnNewSocket(int before){
         if(LinkCount<=before)return;
-        _linkNotice=5;
+        _linkNotice=2;
         Sound(5);
     }
 }

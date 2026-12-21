@@ -183,26 +183,33 @@ public partial class Dusk {
         }
         return true;
     }
+    string _detourReason;
+    string DetourResult=>marker!=null?"pin":health<=life*.45f?"low_hp":sideTrip!=null?sideTrip.key:_detourReason;
     void SuggestStop(){
         if(quick||onBridge||elapsed<SettledAt||clock<40||(hero-focus).sqrMagnitude>2600*2600||Outside(hero)){
+            _detourReason=quick?"short":onBridge?"bridge":elapsed<SettledAt?"early":clock<40?"late":Outside(hero)?"rain":"far";
             sideTrip=null;return;
         }
-        if(sideTrip!=null&&(sideTrip.done||Outside(sideTrip.p)||clock<tripSeconds+8))sideTrip=null;
+        if(sideTrip!=null&&(sideTrip.done||Outside(sideTrip.p)||clock<tripSeconds+8)){sideTrip=null;_detourReason="expired";}
         if(elapsed<reviewAt)return;
         reviewAt=elapsed+2.5f;sideTrip=null;
+        int considered=0,late=0,outbound=0,back=0;
         float best=float.MaxValue;
         foreach(var s in sites){
             if(s.done||Outside(s.p)||s.type==Altar)continue;
+            considered++;
             float travel=((s.Goal-hero).magnitude+(s.Goal-focus).magnitude)/RunSpeed;
-            if(travel+s.Budget+12>clock)continue;
+            if(travel+s.Budget+12>clock){late++;continue;}
             float time=elapsed;
-            if(!ArriveSafely(hero,s.Goal,ref time))continue;
+            if(!ArriveSafely(hero,s.Goal,ref time)){outbound++;continue;}
             time+=s.Budget;
-            if(time+12>=ClosingTime(s.Goal)||!ArriveSafely(s.Goal,focus,ref time))continue;
+            if(time+12>=ClosingTime(s.Goal)||!ArriveSafely(s.Goal,focus,ref time)){back++;continue;}
             float score=time-elapsed-PathPriority(s);
-            if(time-elapsed+12>=clock||score>=best)continue;
+            if(time-elapsed+12>=clock){late++;continue;}
+            if(score>=best)continue;
             best=score;sideTrip=s;tripSeconds=CeilToInt(time-elapsed);
         }
+        _detourReason=considered==0?"no_open_site":back>0?"return_unsafe":outbound>0?"outbound_unsafe":late>0?"budget":"none";
     }
     void Guide(float dt){
         navRefresh-=dt;

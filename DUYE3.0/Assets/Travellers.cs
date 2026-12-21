@@ -47,7 +47,8 @@ public partial class Dusk
         float power=Lerp(.45f,1,Clamp01(actionTime/roleDuration));
         float radius=185+65*power;
         artBuf=0;FinishAction();
-        Ring(hero,Gold,radius,.43f);Ring(hero,RoleColor,radius*.86f,.26f);
+        Strike(hero,StrikeLight.Chime,radius,RoleColor);
+        if(!glass){Ring(hero,Gold,radius,.43f);Ring(hero,RoleColor,radius*.86f,.26f);}
         Burst(hero,Gold,24,330);
         ClassArt(hero);
         if(Area(hero,radius,travellers.finale*power)){hitStop=.06f;shake=6;Sound(4);}
@@ -128,7 +129,8 @@ public partial class Dusk
             if(mana<FieldCost){Proc("法力不足  ·  需要 6 点");return;}
             if(!AimGround(hookAim,hookRange,350,180,out fieldAt))return;
             mana-=FieldCost;reacted=false;fieldKind=element;fieldPulse=0;fieldTime=3;
-            Ring(fieldAt,ElementColor(fieldKind),118,.35f);
+            Strike(fieldAt,fieldKind==0?StrikeLight.Frost:fieldKind==1?StrikeLight.Cinder:StrikeLight.Venom,118,FieldDye);
+            if(!glass)Ring(fieldAt,ElementColor(fieldKind),118,.35f);
         }else if(job==Job.Rogue){
             prey=ShadowTarget();
             if(prey==null){Proc("指向近处敌人  ·  背后需有空地");return;}
@@ -192,6 +194,7 @@ public partial class Dusk
             while(waves<scatter.Length&&actionTime>=(waves+1)*7/60f){
                 V point=artPoint+Turn(face)*scatter[waves++];
                 if(!OpenAt(point)||!Visible(hero,point))point=artPoint;
+                Strike(point,StrikeLight.Split,90,RoleColor,.76f,face);
                 Ring(point,RoleColor,90,.19f);
                 for(int i=-1;i<=1;i++)Effect(point+Turn(face)*i*31,face,RoleColor,.16f,42,8);
                 foreach(var e in mobs)if(e.hp>0&&(e.p-point).magnitude<=90+e.r&&Visible(point,e.p)){
@@ -208,6 +211,7 @@ public partial class Dusk
             }
             Effect(hero,face,RoleColor,.2f,.2f,3);
             shadowOrigin=hero;shadowWindow=1.65f;
+            Strike(e.p,StrikeLight.Split,102,RoleColor,1,face);
             hero=to;face=Unit(e.p-hero,face);Backstab(e);Damage(e,travellers.shadow*1.3f,face,95);
             if(NativePath){AddVerse(e,Learned(PathNode.Brand)?3:2);Stamp(SealFx.Blades,shadowOrigin,hero,.26f,52);}
             GainEnergy(10);hitStop=.04f;Sound(4);
@@ -251,7 +255,9 @@ public partial class Dusk
                 // Pulse at 0, .5, ..., 2.5 seconds even with variable frame times.
                 fieldTime=Max(0,fieldTime-dt);
                 while(fieldPulse<3&&3-fieldTime>=fieldPulse){
-                    fieldPulse+=.5f;Ring(fieldAt,ElementColor(fieldKind),118,.36f);
+                    if(!glass)Ring(fieldAt,ElementColor(fieldKind),118,.36f);
+                    else if(fieldPulse>0)Strike(fieldAt,StrikeLight.Cut,41,FieldDye,.64f);
+                    fieldPulse+=.5f;
                     foreach(var e in mobs)if(e.hp>0&&(e.p-fieldAt).magnitude<=118+e.r&&Visible(fieldAt,e.p))
                         Damage(e,fieldKind==1?travellers.firePulse:travellers.pulse,Unit(e.p-fieldAt,face),0);
                 }
@@ -286,7 +292,9 @@ public partial class Dusk
                     e.exposed=e.wind=e.charge=0;e.bound=1.5f;e.push=V.zero;
                     Proc("猎阵收紧  ·  禁锢 1.5 秒");
                 }else e.exposed=4;
-                Ring(t.at,pin?Blue:Gold,82,.25f);Burst(t.at,Gold,14,210);Sound(4);
+                Strike(t.at,StrikeLight.Thorn,82,pin?Blue:Gold,.78f);
+                if(!glass)Ring(t.at,pin?Blue:Gold,82,.25f);
+                Burst(t.at,Gold,14,210);Sound(4);
                 snares.RemoveAt(i);break;
             }
         }

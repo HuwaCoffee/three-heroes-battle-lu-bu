@@ -18,11 +18,18 @@ public partial class Dusk
     void InitCheck(){
         string[] args=System.Environment.GetCommandLineArgs();
         int k=System.Array.IndexOf(args,"-duyeTest");
+        _traceRun=System.Array.IndexOf(args,"-duyeTrace")>=0;
         testing=k>=0&&k+1<args.Length;
         if(!testing&&System.Array.IndexOf(args,"-duyeShortRun")>=0)quick=true;
         gallery=System.Array.IndexOf(args,"-duyeGallery")>=0;recordFrames=gallery||System.Array.IndexOf(args,"-duyeFrames")>=0;
         recordMotion=System.Array.IndexOf(args,"-duyeMotion")>=0;
         if(testing){
+            _abCheck=System.Array.IndexOf(args,"-duyeAB")>=0;
+            _menuProbe=System.Array.IndexOf(args,"-duyeMenuExit")>=0;
+            _mixProbe=System.Array.IndexOf(args,"-duyeMix")>=0;
+            int rate=System.Array.IndexOf(args,"-duyeRate");
+            if(rate>=0&&rate+1<args.Length&&int.TryParse(args[rate+1],out int fps))
+                Application.targetFrameRate=Mathf.Clamp(fps,30,120);
             checkCamps=System.Array.IndexOf(args,"-duyeCamps")>=0;
             checkGems=System.Array.IndexOf(args,"-duyeGems")>=0;
             _fireCheck=System.Array.IndexOf(args,"-duyeFire")>=0;
@@ -310,6 +317,9 @@ public partial class Dusk
     }
     void CheckFrame(){
         if(waiting||Time.frameCount<5)return;
+        if(_mixProbe){AudioPlaybackCheck();return;}
+        if(_menuProbe){MenuExitCheck();return;}
+        if(_abCheck){CheckSample();return;}
         if(_fireCheck){FireCheck();return;}
         if(_vigilCheck){VigilCheck();return;}
         if(checkGems){GemReel();return;}
@@ -329,6 +339,7 @@ public partial class Dusk
             if(page==Page.Run&&!night&&daysVisited<day){
                 if(mapOpen||elapsed!=0||marker!=null){Debug.LogError("Unexpected daily prompt");Application.Quit(3);return;}
                 daysVisited++;visit=0;extraStop=null;
+                if(day==1)Debug.Log($"ROUTE version={Application.version} seed=317 job={job} hunt={hunt} shore={beach} short={quick} plan={string.Join(",",quick?shortA:planA)}/{string.Join(",",quick?shortB:planB)}");
                 Debug.Log("DAWN "+day+" direct spawn="+hero+" clock="+clock);
                 if((_burnRun||_pathRun)&&day==1&&NearBeacon()>=0){
                     Interact();
@@ -395,6 +406,7 @@ public partial class Dusk
                     Debug.Log($"VIGIL route={PathList()} casts={_styleCasts} harm={_styleDamage} count={_pathCount} won={won} nights={nightWins}");
                     ok&=NativePath&&!Burning&&_pathCount>=3&&_styleDamage>0&&_styleCasts>0;
                 }
+                _routeEnded=true;
                 Open(Page.Camp);Buy(0);NewRun();
                 ok&=life==112&&order.Count==0&&cleared==0&&marker==null;
                 Open(Page.Run);souls=123;Fall("test");

@@ -60,6 +60,7 @@ public partial class Dusk {
             FireHit(e,amount);hit=true;
         }
         _fireBursts++;
+        Strike(at,StrikeLight.Cinder,radius,HotAmber,.77f);
         Effect(at,V.zero,Gold,.32f,radius,15);
         Burst(at,FlameGold,8,282);
         if(hit){
@@ -94,13 +95,14 @@ public partial class Dusk {
             if(e.hp<=0||(e.p-hero).sqrMagnitude>Pow(firePath.radius+e.r,2)||!CanHit(e))continue;
             hit=true;FireHit(e,firePath.impact);
         }
-        AddRing(hero);
+        AddRing(hero);NodeUsed(PathNode.Orbit);NodeUsed(PathNode.Fork);
         if(Learned(PathNode.Fork)){
             AddRing(hero,(Turn(dir)+dir*.37f)*462);
             AddRing(hero,(-Turn(dir)+dir*.37f)*462);
         }
         _canMark=canReturn&&Learned(PathNode.Step)&&(hero-start).sqrMagnitude>60*60;
         if(_canMark){
+            NodeUsed(PathNode.Step);
             _recall=start;
             if(hit)PrimeBack();
         }

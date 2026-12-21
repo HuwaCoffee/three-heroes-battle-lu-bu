@@ -149,27 +149,27 @@ public partial class Dusk
     // Pull back at the aqueduct and during the approach to the upper court.
     void ViewTarget(V mv,out V goal,out float scale){
         goal=hero+mv*96+V.down*39;
-        scale=.79f;
+        scale=1.031f;
         if(_training){
-            scale=.93f;
+            scale=1.086f;
             goal=hero+V.ClampMagnitude(new V(_solo?-105:90,42)-hero,380)*.72f;
             return;
         }
         if(night){
-            scale=.72f;
+            scale=.835f;
             if(mobs.Count!=0)goal=hero+V.ClampMagnitude((mobs[0].p-hero)*.39f,356);
             return;
         }
         float crossing=1-Smooth(((hero-Ford).magnitude-578)/830);
         if(crossing>0){
-            scale=Lerp(scale,.64f,crossing);
+            scale=Lerp(scale,.784f,crossing);
             if(!onBridge)goal+=V.down*(190*crossing);
         }
         if(InsideKeep()){
-            scale=.735f;
+            scale=.79f;
             V tower=points["L2"].Pos;
             float view=1-Smooth(((hero-tower-new V(0,-660)).magnitude-742)/523);
-            scale=Lerp(scale,.625f,view);
+            scale=Lerp(scale,.685f,view);
             goal+=new V(0,-308*view);
         }
     }

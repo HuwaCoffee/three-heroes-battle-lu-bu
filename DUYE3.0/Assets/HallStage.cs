@@ -12,9 +12,9 @@ public partial class Dusk {
     // fixed scenery and the five rigged figures can appear in the round-table shot.
     sealed class HallStage {
         public const float Radius=246;
-        const float Focal=998,Pitch=.444f;
+        const float Focal=970,Pitch=.376f;
         const int Width=900,Height=720;
-        public const float Center=434;
+        public const float Center=398;
         public readonly Camera camera;
         public readonly RenderTexture target;
         readonly CommandBuffer commands;
@@ -53,24 +53,24 @@ public partial class Dusk {
             foreach(var g in figures)commands.DrawMesh(g.body,g.root,g.skin,0,0);
             commands.DrawMesh(lights,M.identity,hall,0,1);
         }
-        public void Aim(float orbit,float close){
+        public void Aim(float orbit,float close,float inspect){
             radial=Radial(orbit*PI*.4f);
             right=new P(-radial.z,0,radial.x);
-            float slope=Pitch+.032f*(1-close),flat=Sqrt(1-slope*slope);
+            float slope=Lerp(Pitch+.071f*(1-close),.183f,inspect),flat=Sqrt(1-slope*slope);
             up=P.up*flat-radial*slope;
             forward=-radial*flat-P.up*slope;
-            eye=P.up*Lerp(26,21,close)-forward*Lerp(921,794,close);
+            eye=P.up*Lerp(Lerp(26,4,close),22,inspect)-forward*Lerp(Lerp(947,812,close),601,inspect);
             camera.transform.SetPositionAndRotation(eye,Q.LookRotation(forward,up));
         }
         public V ScreenPoint(P p){
             P d=p-eye;
             return new V(Center,Height*.5f)+new V(P.Dot(d,right),-P.Dot(d,up))*(Focal/P.Dot(d,forward));
         }
-        public void Draw(float t,int chosen,int hover){
+        public void Draw(float t,int chosen,int hover,float turn){
             selected=chosen;
             hall.SetVector("_Radial",radial);hall.SetFloat("_Clock",t);
             hall.SetVector("_Focus",Anchor(chosen));hall.SetVector("_Hot",hover>=0?Anchor(hover):new P(5000,0,0));
-            foreach(var g in figures)g.Animate(t,chosen==g.id,hover==g.id);
+            foreach(var g in figures)g.Animate(t,chosen==g.id,hover==g.id,g.id==chosen?turn:0);
             camera.Render();
         }
         public void Release(){
@@ -97,7 +97,7 @@ public partial class Dusk {
                 for(int j=0;j<pivot.Length;j++)pivot[j]=ReadPoint(r);
                 tip=ReadPoint(r);
                 int count=r.ReadInt32(),n=r.ReadInt32();
-                if(count<100||count>65000||n<3||n>400000||n%3!=0)throw new InvalidDataException("Invalid character mesh");
+                if(count<100||count>160000||n<3||n>720000||n%3!=0)throw new InvalidDataException("Invalid character mesh");
                 var verts=new P[count];var normals=new P[count];var colors=new Color32[count];var tags=new V[count];
                 for(int j=0;j<count;j++){
                     verts[j]=ReadPoint(r);normals[j]=ReadPoint(r);
@@ -110,7 +110,7 @@ public partial class Dusk {
                     triangles[j]=r.ReadInt32();
                     if((uint)triangles[j]>=count)throw new InvalidDataException("Invalid triangle");
                 }
-                body=new Mesh{name=roles[id],vertices=verts,normals=normals,colors32=colors,uv=tags,triangles=triangles};
+                body=new Mesh{name=roles[id],indexFormat=count>65535?IndexFormat.UInt32:IndexFormat.UInt16,vertices=verts,normals=normals,colors32=colors,uv=tags,triangles=triangles};
                 body.UploadMeshData(true);
             }
             static M About(P p,Q q)=>M.TRS(p-q*p,q,P.one);
@@ -136,7 +136,7 @@ public partial class Dusk {
             }
             // All rotations use the baked shoulder, elbow, wrist and neck. Neither boot
             // inherits the upper body's breathing, and each held item follows its grip.
-            public void Animate(float now,bool active,bool hot){
+            public void Animate(float now,bool active,bool hot,float yaw=0){
                 float t=Repeat(now*(id==1?.276f:id==3?.235f:.203f)+id*.137f,1);
                 float breath=Sin(t*PI*4),look=Sin(t*PI*2),gesture=Beat(t,.45f,.34f);
                 float turn=Beat(t,.58f,.22f),level=.85f+.15f*breath;
@@ -150,10 +150,10 @@ public partial class Dusk {
                     case Job.Knight: // Raise the sword, inspect the edge, lower it.
                         Joint(1,0,-2*breath,look*3+9*gesture,0);
                         Joint(2,1,-7*gesture,look*9-9*gesture,0);
-                        Joint(3,1,13*gesture,-6*gesture,1);
-                        Joint(4,3,21*gesture,0,-8*gesture);
+                        Joint(3,1,10*gesture,-6*gesture,1);
+                        Joint(4,3,16*gesture,0,-8*gesture);
                         Joint(5,1,-7*gesture,0,0);Joint(6,5,5*gesture,0,0);
-                        Joint(7,4,9*gesture+3*look,12*turn,23*turn);
+                        Joint(7,4,-1*gesture+3*look,40+5*gesture+8*turn,11+15*turn);
                         Joint(8,1,4*breath,4*look,0);
                         break;
                     case Job.Bard: // The instrument is supported by the left hand and chest.
@@ -167,7 +167,7 @@ public partial class Dusk {
                         Joint(2,1,12*turn,-13*gesture,-3*look);
                         Joint(3,1,12*gesture,0,4*look);
                         Joint(4,3,7*gesture,0,0);Joint(7,4,-16*gesture,4*look,21+5*look);
-                        ReachLeft(pivot[5]+new P(10,7,-32),gesture);
+                        ReachLeft(pivot[5]+new P(10,7,-32),.23f+.77f*gesture);
                         Light=gesture;
                         break;
                     case Job.Rogue: // Crouch and glance aside while reversing the blade.
@@ -182,10 +182,14 @@ public partial class Dusk {
                         Joint(2,1,5*gesture,23*look,0);
                         ReachLeft(pivot[2]+new P(7+look*6,18,-19),gesture);
                         Joint(3,1,-6*gesture,0,0);Joint(4,3,2*breath,0,0);
-                        Joint(7,4,-19*gesture,9*look,0);
+                        Joint(7,4,-18*gesture-19,9*look-9,0);
                         break;
                 }
-                skin.SetMatrixArray("_Pose",pose);skin.SetFloat("_Lit",active?1:hot?.86f:.52f);
+                if(yaw!=0){
+                    M spin=M.Rotate(Q.AngleAxis(yaw,P.up));
+                    for(int j=0;j<pose.Length;j++)pose[j]=spin*pose[j];
+                }
+                skin.SetMatrixArray("_Pose",pose);skin.SetFloat("_Lit",active?1:hot?.8f:.49f);
                 skin.SetFloat("_Clock",now);
                 skin.SetFloat("_Charge",id==2?gesture*level:0);
             }

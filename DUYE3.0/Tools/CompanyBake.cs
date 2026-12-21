@@ -6,7 +6,7 @@ public sealed partial class SwordBake {
     const byte Skin=17,Wood=18,InkHair=19,Trim=20;
     static int[] Dye(int cloth,int dark,int seam,int armor,int light,int accent,int edge){
         return new[]{0,armor,light,0xd8e2df,0x98633b,0xf2c677,0x684330,0x211c24,cloth,dark,seam,
-            0xbd9270,0xffeed1,0xc6dde8,accent,0x241e28,edge,0xd4996c,0xd89b51,0x44292a,seam};
+            0xbd9270,0xffeed1,0xc6dde8,accent,0x241e28,edge,0xbd9075,0x98663a,0x372625,seam};
     }
     static readonly int[][] Officers={
         Dye(0x873040,0x4a1627,0xcf6544,0x423340,0x947675,0x80594a,0xffe497),
@@ -121,83 +121,50 @@ public sealed partial class SwordBake {
     const int Bard=1,Mage=2,Rogue=3,Hunter=4;
     static readonly int[][] Travellers={
         null,
-        Dye(0x295359,0x24393c,0xe8ad44,0x375734,0xd4c29f,0x518880,0xffe9a4),
-        Dye(0x614c75,0x352a46,0xc38e9b,0x48395b,0xa88aa1,0x4580b5,0x9cefff),
-        Dye(0x384d44,0x1d2e30,0x9bb761,0x33443c,0x789579,0x65aaa1,0xb4ffdd),
-        Dye(0xa24d2d,0x373b49,0xdd9158,0x424e5d,0x92a7ae,0x709ca7,0xffdd98)
+        Dye(0x245145,0x183934,0xc6a368,0x3c4c34,0x998972,0x518880,0xffe9a4),
+        Dye(0x573b5a,0x2f1f38,0xb18d79,0x443443,0x91839b,0x4580b5,0x9cefff),
+        Dye(0x27463e,0x182528,0x698462,0x33443c,0x789579,0x65aaa1,0xb4ffdd),
+        Dye(0x8a4624,0x3d2823,0xb78352,0x424e5d,0x92a7ae,0x709ca7,0xffdd98)
     };
     void TravellerHead(int id,P p,float yaw,float nod,float drift){
         P f=Dir(yaw,-nod),s=F(yaw+90),u=Normal(f,s);
-        if(id==Hunter){
-            Ball(p,f,s,u,13,12,15,Steel,18);
-            Tube(p-u*3,p+u*4,f,13,13,14,13,Black,16);
-            Tube(p-u*12,p-u*3,f,10,9,14,13,Steel,12,.12f);
-            Rod(p+f*14+u*4,p+u*16,1.6f,2.6f,Gold);
-            Rod(p+u*16,p-f*12+u*7,2.6f,1.5f,Bronze);
-            for(int k=-1;k<=1;k+=2){
-                Rod(p+s*k*10+u*6,p+f*14+u*4,1.4f,1,Gold);
-                Rod(p+f*13+s*k*2,p+f*11+s*k*8+u,1.1f,.5f,Edge);
-                Ball(p+s*k*12,3.5f,Bronze);
-                Rod(p+s*k*12,p+s*k*14+u*11-f*14,3,.3f,Gold);
-            }
-            return;
-        }
-        if(id==Rogue){
-            Tube(p-u*12,p+u*6,f,15,14,14,14,Red,14,.12f);
-            Tube(p+u*6,p+u*25-f*12,s,14,14,.6f,.8f,Fold,10);
-            Ball(p+f*7,f,s,u,10,11.2f,12,Black);
-            for(int k=-1;k<=1;k+=2){
-                P a=p+u*12+f*14,b=p+s*k*13+f*9-u*3;
-                Tri(a,b,p-f*12+u*25,Red);Tri(b,p-f*9+s*k*12,p-f*12+u*25,Red);
-                Rod(a,b,1.3f,1,Trim);Rod(b,p+s*k*13-u*14,1,.8f,Trim);
-                Rod(p+f*17+s*k*2,p+f*15+s*k*7+u*1.2f,1,.65f,Edge);
-                Quad(p+f*18-u*2,p+f*15-u*13,p+s*k*12-u*10,b,Fold);
-            }
-            return;
-        }
-        byte hair=id==Bard?InkHair:Black;
-        Ball(p,f,s,u,10.8f,10,13,Skin,16);
-        Ball(p-f*4+u*4,f,s,u,10.7f,12,13,hair,14);
-        Ball(p+f*10-u,2.05f,Skin);
-        for(int k=-1;k<=1;k+=2){
-            Ball(p+s*10*k-u*2,2.6f,Skin);
-            Ball(p+s*11*k-u*5,1.5f,Gold);
-            P eye=p+f*10+s*(k*4)+u;
-            Ball(eye,1.3f,Black);Rod(eye+u*2.2f-s*k*2,eye+u*3+s*k*2,1,.8f,hair);
-            for(int i=0;i<4;i++)Ball(p+s*k*9+u*(7-i*3)+f*(8-i*1.8f),3.6f,hair);
-        }
-        if(id==Bard){
-            Ball(p+u*12-s*3-f*2,f,s,u,15,17,9,Iron,16);
-            Tube(p+u*8,p+u*10,f,19,16,17,15,Iron,16);
-            Tube(p+u*10,p+u*12,f,15,15,15,15,Bronze,16);
-            P a=p+u*10+s*14,b=a-f*14+s*7+u*13,c=b-f*14+u*(6+3*drift);
-            Ball(a,3.1f,Gold);Rod(a,b,1.1f,.9f,Bronze);
-            Quad(a,b-u*5,c,b+u*5,Trim);Rod(b,c,1,.2f,Pearl);
-        }else{
-            Ball(p+u*11-f*2,f,s,u,11,12,6,hair);
-            Rod(p+u*13-f*4,p+u*19-f*5,4,3,Gold);
-            Ball(p+u*21-f*6,6,hair);
-            Rod(p+u*19-s*11-f*5,p+u*21+s*11-f*5,1.3f,.5f,Gold);
-            Rod(p+f*9-u*8,p+f*9-u*21,5,.7f,InkHair);
-            for(int k=-1;k<=1;k+=2)Rod(p+s*k*10+f*3+u*4,p+s*k*14+f*6-u*19,1.7f,.7f,Rim);
-        }
+        if(id==Hunter){Wolf(p,f,s,u);return;}
+        if(id!=Rogue)Human(id,p,f,s,u,drift);
+        if(id==Bard)Hat(p,f,s,u,drift);else Hood(id,p,f,s,u);
     }
     void ClothArm(int id,P a,P handP,P f,P outwards){
         P elbow=Joint(a,handP,-f*.42f+outwards*.78f-Z,21,21),v=N(handP-elbow);
-        Rod(a,elbow,6.5f,5.4f,Fold);
-        Ball(a,8.5f,id==Bard?Trim:Red);
-        Tube(a,elbow,f,8.5f,8,id==Mage?9:6,6,id==Bard?Steel:Red,12,.1f);
+        P axis=N(elbow-a),x=Normal(axis,f),y=Normal(x,axis);
+        P Sleeve(float angle,float t){
+            float phi=2*PI*angle;
+            float radius=Mix(7.43f,id==Mage?8.46f:5.49f,t)+Sin(PI*t)*(1.72f+.54f*Cos(phi*9))+Sin(phi*2+t*17)*.62f;
+            return Mix(a,elbow,t)+(x*Cos(phi)+y*Sin(phi))*radius;
+        }
+        SkinGrid(sides,9,Sleeve,id==Hunter?Umber:Red,true);
+        Ball(a,8.16f,id==Hunter?Pelt:Fold);
+        Ball(elbow,5.76f,id==Hunter?Hide:Fold);
+        for(int j=0;j<2;j++)Cord(t=>Sleeve(t,.15f+j*.61f),j==0?Bronze:Latten,.66f,.66f,18);
+        if(id==Hunter||id==Rogue){
+            for(int j=0;j<3;j++){
+                P pos=a+axis*(2+j*3.56f);
+                Tube(pos,pos+axis*3.54f,f,10-j*.71f,9.52f-j*.68f,10.25f-j*.79f,9.92f-j*.68f,Smoked,16,.054f);
+                Rod(pos+outwards*(9.83f-j*.57f)+f*4,pos+outwards*(9.83f-j*.57f)-f*4,.47f,.66f,Latten);
+            }
+        }
 #if COUNCIL_RIG
         Part(part+1,elbow);
 #endif
-        Rod(elbow,elbow+v*3,7.3f,7,Gold);
-        Rod(elbow+v*3,handP,5.6f,4,id==Bard?Skin:id==Mage?Red:Hide);
-        if(id==Mage)Tube(elbow+v*5,handP-v*5,f,7,6,10,10,Red,10,.12f);
-        Rod(handP-v*7,handP-v*5,id==Mage?10:5.2f,id==Mage?10:5.2f,Bronze);
-        Ball(handP,5,id==Rogue?Hide:Skin);
+        Rod(elbow,handP,5.8f,4.1f,id==Mage?Red:Hide);
+        if(id==Mage){
+            Tube(elbow+v*3,handP-v*6,f,7,6,9.74f,9.73f,Red,24,.032f);
+            Rod(handP-v*7.3f,handP-v*6.37f,10,10,Latten,24);
+            Rod(handP-v*6.1f,handP-v*5.85f,9.31f,9.31f,Fold,24);
+            Rod(handP-v*11,handP-v*10,9.29f,9.23f,Bronze,20);
+        }else Vambrace(elbow,handP,outwards,id==Hunter);
+        Glove(handP,v,outwards,id==Rogue||id==Hunter?Hide:Skin);
     }
     void Footwear(P hip,P foot,int k){
-        P front=F(k*9),ankle=foot+Z*7,knee=Joint(hip,ankle,front+Y*k*.28f,30,29);
+        P front=F(k*9),ankle=foot+Z*7,knee=Joint(hip,ankle,front+Y*k*.28f,34,33);
         Rod(hip,knee,8.4f,6.1f,Black);
         Ball(knee,6.3f,Fold);
         P v=N(ankle-knee);
@@ -209,54 +176,14 @@ public sealed partial class SwordBake {
         Rod(foot+front*10+Z*7-Y*5,foot+front*10+Z*7+Y*5,1.1f,1.1f,Bronze);
     }
     void Coat(int id,P hip,P chest,P f,P s,P u,float lag){
-        Tube(hip,chest,f,12,15,14,19,Red,16,.09f);
-        Tube(hip,hip-u*(id==Mage?34:16),f,12,15,19,id==Mage?24:19,Red,16,.13f);
-        Tube(hip+u*3,hip+u*8,f,13,16,13.1f,16.2f,Hide,16);
-        Ball(hip+u*6+f*13,3.3f,Gold);
-        for(int k=-1;k<=1;k+=2){
-            P q=chest+s*k*12+f*9;
-            Rod(q,hip-s*k*10+f*10+u*6,k==1?2.1f:1.2f,1.5f,k==1?Hide:Bronze);
-            Ball(q,2.4f,Gold);
-            P edge=hip+s*k*6+f*13;
-            Quad(edge,edge+s*k*6,edge+s*k*9-u*(id==Mage?43:18)+f*3,edge-u*(id==Mage?49:23)+f*6,Trim);
-            if(id==Mage){
-                P collar=chest+s*k*13-f*4;
-                Tube(collar-u*6,collar+u*20-f*6+s*k*7,f,10,8,5,1,Silk,7);
-                Rod(collar+f*9,collar+u*20-f*6+s*k*7,1.5f,.8f,Gold);
-            }
-        }
-        Ball(hip+s*16-u*2, f,s,u,7,6,9,Hide);
-        Tube(chest-u*3,chest+u*5,f,15,21,11,13,id==Bard?Trim:Silk,14,.1f);
-        Rod(chest+u*4,chest+u*9,9,8,Fold);
-        Tattered(chest+u*2,f,s,id==Mage?73:id==Rogue?42:30,lag);
-        if(id==Rogue){
-            P from=chest-s*13+u*3;
-            for(int i=0;i<2;i++){
-                P mid=from-X*31+Y*(lag*12+i*8)-Z*(i*9);
-                P end=mid-X*(33-i*8)+Y*(lag*12)-Z*(9-i*6);
-                Quad(from,mid,mid-Z*7,from-Z*6,Trim);Tri(mid,mid-Z*7,end,Silk);
-            }
-        }
-        if(id==Bard){
-            P q=chest-s*16;
-            Quad(q+f*14,q-f*14,q-f*18-u*17-s*8,q+f*13-u*12-s*5,Trim);
-            Rod(q+f*14,q+f*13-u*12-s*5,1.6f,1,Gold);
-        }
+        Robe(id,hip,chest,f,s,u,lag);
     }
     void Lute(P origin,P f,P axis){
         P u=Normal(f,axis);
+        Fiddle(origin,f,axis);
         // Four strings run from the bridge over the sound hole to the pegs.
-        foreach(int k in new[]{-1,1}){
-            P q=origin+axis*(k*9);
-            float w=k<0?15:12;
-            Tube(q-f*5,q+f*4,axis,13,w,13,w,Hide,18);
-            Tube(q+f*4,q+f*5,axis,13,w,13,w,Gold,18);
-            Tube(q+f*5,q+f*6,axis,12,w-1,12,w-1,Wood,18);
-        }
         Rod(origin+axis*12,origin+axis*54,4.1f,3.2f,Hide,8);
         Rod(origin+axis*50,origin+axis*62,5,5,Wood,6);
-        Rod(origin+axis*4+f*6,origin+axis*4+f*6.6f,6,6,Bronze,16);
-        Rod(origin+axis*4+f*6.6f,origin+axis*4+f*7,4.9f,4.9f,Black,16);
         Rod(origin-axis*12+u*6+f*7,origin-axis*12-u*6+f*7,1.5f,1.5f,InkHair);
         for(int j=0;j<4;j++){
             float y=j*1.5f-2.25f;
@@ -271,6 +198,17 @@ public sealed partial class SwordBake {
         Rod(p-v*11,p+v*8,2,2,Hide);Ball(p-v*11,3,Gold);
         Rod(p+v*7+n*9,p+v*7-n*9,1.9f,2,Gold);
         P last=p+v*8;
+        Jewel(p+v*7+u*2,u,n,v,2.5f,4.2f,Blue);
+        for(int i=-1;i<=1;i+=2)
+            Lock(p+v*6,p+n*i*10+v*8,p+n*i*11+v*(i<0?2:17),v,u,2,Steel,Bronze);
+        if(!shortBlade){
+            P edge=p+v*56+n*3;
+            Lock(p+v*16,edge+n*6,p+v*78+n*12,n,u,6.1f,Smoked,Steel,9);
+            for(int j=0;j<5;j++){
+                P notch=p+v*(12+5*j)+n*4.4f;
+                Tri(notch,notch+v*5,notch-v*2+n*4.4f,Steel);
+            }
+        }
         for(int j=1;j<=6;j++){
             float t=j/6f;
             P q=p+v*(8+(length-8)*t)+n*(t*t*(shortBlade?2:12));
@@ -298,13 +236,13 @@ public sealed partial class SwordBake {
         float lean=(id==Rogue?16:7)+(stride?(sprint?17:10):0)+load*(dodge?39:hurt?-28:spell?-9:15);
         float turn=twist*.48f-beat*17;
         P up=Dir(twist,90-lean),front=Dir(twist,-lean),side=F(twist+90);
-        P hip=new P((hurt?-12:attack?12:5)*load,0,58+bob-load*(dodge?15:8));
-        P chest=hip+up*34;
+        P hip=new P((hurt?-12:attack?12:5)*load,0,(id==Mage?71:id==Bard?69:id==Rogue?62:66)+bob-load*(dodge?15:8));
+        P chest=hip+up*37;
         foreach(int k in new[]{-1,1}){
-            P foot=stride?Foot(phase,k,sprint):new P(-k*(10+load*(dodge?22:13)),k*12,0);
+            P foot=stride?Foot(phase,k,sprint):new P(-k*((id==Mage?5:id==Bard?7:id==Rogue?14:10)+load*(dodge?22:13)),k*(id==Mage?9:id==Hunter?16:12),0);
             if(ult&&id==Rogue)foot+=Z*load*(k==1?25:13);
             P root=hip+F(turn+90)*9*k;
-            if(P.Distance(root,foot+Z*7)>58)foot=root+N(foot+Z*7-root)*58-Z*7;
+            if(P.Distance(root,foot+Z*7)>66)foot=root+N(foot+Z*7-root)*66-Z*7;
             Footwear(root,foot,k);
         }
         float drift=Sin(phase*2*PI)+(sprint?1:0);
@@ -331,17 +269,13 @@ public sealed partial class SwordBake {
             Lute(body,f,neck);hand=right;tip=body+neck*62;
         }else if(id==Mage){
             right=r+Dir(12+28*swing,-25+load*51)* (26+9*load);
-            left=Mix(left,l+Dir(-16,32)*37,load);
+            left=Mix(l+Dir(-25,-20+beat*37)*28,l+Dir(-16,32)*37,load);
             P wand=Dir(5+35*swing,76-load*(spell?74:62));
             hand=right;tip=right+wand*51;
             Rod(right-wand*40,tip,2.2f,1.6f,Hide);
             Rod(right-wand*42,right-wand*36,2.8f,2.5f,Gold);
             Rod(tip-wand*12,tip-wand*6,3.8f,3.4f,Bronze);
-            for(int k=0;k<4;k++){
-                P spoke=F(90*k+twist);
-                Rod(tip-wand*7,tip+wand*9+spoke*8,2,.5f,Gold);
-            }
-            Ball(tip+wand*3,6.7f,Blue);Ball(tip+wand*4,5.8f,Edge);
+            FrozenFocus(tip,wand,side,twist);
         }else{
             float angle=attack?(id==Rogue?58:79)*swing:spell?(-46+progress*122)*load:2;
             float slope=13+load*(cut==2?56-92*progress:spell?36:10-29*progress);
@@ -367,6 +301,13 @@ public sealed partial class SwordBake {
         Part(5,l);
 #endif
         ClothArm(id,l,left,front,-side);
+        // A reverse-grip parrying dagger belongs to the left sleeve. Keep all attack
+        // traces tied to the main-hand knife.
+        if(id==Rogue){
+            P grip=hand,point=tip;
+            Knife(left,N(-Z*.64f-front*.71f-side*.42f+Z*load*.26f),true);
+            hand=grip;tip=point;
+        }
         return Finish();
     }
     Frame Companion(int yaw,int key){
@@ -374,13 +315,22 @@ public sealed partial class SwordBake {
         float beat=Sin(key*PI/4);
         hand=tip=default;
         if(key<8){
-            Ball(Z*16,X,Y,Z,26-beat*2,25-beat*2,19+beat*3,Blue,18);
+            for(int j=0;j<9;j++){
+                P d=F(40*j+beat*6);
+                P root=Z*12+d*17;
+                Tube(root,root+Z*(24+9*Cos(j*4)+beat*3)+d*9,d,7,6,.12f,.12f,j%3==0?Azure:Blue,6);
+            }
+            Ball(Z*16,X,Y,Z,24-beat*2,23-beat*2,19+beat*3,Blue,18);
             Ball(Z*26+X*3,X,Y,Z,19,17,12+beat*3,Blade);
             for(int i=-1;i<=1;i+=2)Ball(X*23+Y*i*8+Z*19,2.8f,Black);
             Ball(X*9+Y*8+Z*(34+beat*3),3,Edge);
         }else if(key<16){
             P c=Z*(42+beat*5);
-            Ball(c,13,Red);Ball(c+X*6,10,Gold);
+            Ball(c,12,Red);Ball(c+X*6,9,Gold);
+            for(int i=-1;i<=1;i+=2)for(int j=0;j<6;j++){
+                P end=c+Y*i*(34-j*2)-X*(5+4*j)+Z*(beat*(21-j)+6);
+                Lock(c,c+Y*i*19+Z*12,end,X,Z,3.6f,j%2==0?Gold:Red,Silk);
+            }
             for(int i=0;i<7;i++){
                 P v=F(i*360/7f+45*key);
                 Rod(c+v*10,c+v*14+Z*(28+Sin(i)*9),6,.1f,i%2==0?Gold:Red);
@@ -393,6 +343,12 @@ public sealed partial class SwordBake {
             }
             Rod(-X*28,X*28,3,3,Hide);Rod(-Y*28,Y*28,3,3,Hide);
             Rod(Z,Z*5,12,11,Gold);
+            for(int k=-1;k<=1;k+=2)for(int i=0;i<8;i++){
+                P d=F(k*(12+22*i));
+                P a=d*27;
+                P end=a+Z*(key==16?7:22)-d*6;
+                Rod(a,end,2.81f,.16f,Latten,6);
+            }
         }
         return Finish();
     }

@@ -132,7 +132,8 @@ public partial class Dusk
             }
         }
         if(job==Job.Rogue&&action==KnightAction.Ultimate)Circle(ScreenPos(artPoint),90,2,RoleColor);
-        if(fieldTime>0){
+        if(fieldTime>0&&glass)Rune(ScreenPos(fieldAt));
+        else if(fieldTime>0){
             V at=ScreenPos(fieldAt);Color c=ElementColor(fieldKind);
             Oval(at,118,118*Y,A(c,.13f),42);
             Circle(at,118,3,c);Circle(at,107,1.4f,c);

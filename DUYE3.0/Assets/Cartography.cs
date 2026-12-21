@@ -91,50 +91,45 @@ public partial class Dusk
         V player=Point(hero);
         Seal(player,7,Color.white,14);Fill(player.x-3,player.y-3,6,6,Color.white);
         BandUI(741,27,508,658,Gold,.96f);
-        Txt(772,44,436,37,"第 "+day+" 日    /    距入夜 "+TimeText(clock),17,Gold);
-        Txt(770,86,449,56,"行 军 图",39,Ivory,false,true);
-        Txt(776,149,440,35,"今夜    "+BossName,18,Ivory);
-        Txt(776,187,440,32,Routes[hunt],16,Steel);
-        Rule(777,237,435);
+        Txt(776,60,242,56,"行军图",39,Ivory,false,true);
+        Txt(983,64,233,48,"第 "+day+" 日    入夜 "+TimeText(clock),18,Gold,true);
+        Txt(776,132,443,35,TonightLine,18,Ivory);
+        Rule(777,199,435);
         Site shown=hover??Target();
         if(shown!=null){
-            Txt(776,258,443,40,shown.Title+"   /   "+shown.status,23,SiteColor(shown),false,true);
-            Txt(776,297,443,35,shown.type==Chapel&&!shown.done?"圣瓶 "+capacity+" → "+(capacity+1)+" 瓶，立即补满":shown.Prize,17,Ivory);
-            string storm=Outside(shown.p)?"已在灰雨中":"约 "+Max(0,FloorToInt(ClosingTime(shown.p)-elapsed))+" 秒后出圈";
-            Txt(776,334,443,32,(shown.combat&&!shown.ready&&!shown.done?"剩余目标 "+shown.left+"     ·     ":"")+storm,16,Steel);
+            Txt(776,219,443,47,shown.Title+"    "+shown.status,26,SiteColor(shown),false,true);
+            Txt(776,278,443,37,shown.type==Chapel&&!shown.done?"圣瓶 +1，立即补满":shown.Prize,19,Ivory);
+            string storm=Outside(shown.p)?"已在灰雨中":Max(0,FloorToInt(ClosingTime(shown.p)-elapsed))+" 秒后出圈";
+            Txt(776,320,443,32,(shown.combat&&!shown.ready&&!shown.done?"剩余目标 "+shown.left+"     ·     ":"")+storm,16,Steel);
         }
-        string preview=SitePreview(shown);
-        Txt(776,367,443,28,preview.Length>0?preview:OnPath?PathList():"取潮印或攻下营地，唤醒"+PathTitle,16,PathTint);
-        string nav=_routeWarningEnd>visual?_routeWarning:marker!=null?"已标记   "+marker.name+"     ·    点击地点取消":
-            RouteTabs?"点左下方强化，寻找来得及折返的据点":
-            !CanGrow&&day==1&&!_emberRoute?"首日三项已齐   ·   首夜胜利可继续选取":"点击地点标记路线";
-        Txt(776,396,443,26,nav,14,Gold);
-        Rule(777,428,435);
+        string nav=_routeWarningEnd>visual?_routeWarning:marker!=null?"已标记   "+marker.name+"     ·    再点取消":"点击地点标记路线";
+        Txt(776,371,443,35,nav,17,Gold);
+        Rule(777,423,435);
         if(inspected.HasValue){
             var node=inspected.Value;
-            Txt(776,435,139,32,NodeName(node),21,PathTint,false,true);
-            Txt(918,437,301,29,previewSite==null?"当前圈内暂无此强化":"点选后标记预计来得及折返的据点",14,Gold);
-            Txt(776,470,440,54,NodeRule(node),17,Ivory);
-            Txt(776,527,440,28,"可从地图上的橙菱据点获得强化",14,Steel);
+            Txt(776,437,443,36,NodeName(node)+(previewSite==null?"   ·   圈内暂无":"   ·   点击追踪"),20,PathTint);
+            Txt(776,479,440,57,NodeRule(node),17,Ivory);
+        }else if(Inspecting){
+            Txt(776,430,445,28,ContractLine,15,Gold);
+            Txt(776,459,445,27,"蓝圈 安全区    虚线 下一圈    橙菱 强化    青菱 潮印",15,Steel);
+            Txt(776,484,445,27,"白点 自己    金环 契约推荐    ! 可领取    × 已领取",15,Steel);
+            for(int i=0;i<7;i++)Txt(776+i%4*112,512+(i/4)*24,110,24,Mark[i]+"  "+Place[i],14,i<3?Accent(i):i==Keep?Coral:Ivory);
         }else{
-            Txt(776,441,444,29,"白点  自己    蓝圈  安全区    虚线  下一圈    橙菱  强化",15,Steel);
-            Txt(776,471,444,29,"金环  契约推荐    !  可领取    ×  已领取    青菱  潮印",15,Steel);
-            for(int i=0;i<7;i++){
-                float x=776+i%4*112,y=506+(i/4)*27;
-                Txt(x,y,110,24,Mark[i]+"  "+Place[i],14,i<3?Accent(i):i==Keep?Coral:Ivory);
-            }
+            string preview=SitePreview(shown);
+            if(preview.Length>0)Txt(776,446,443,33,preview,17,PathTint);
+            Txt(776,503,443,33,"按住 Shift   图例与契约",16,Steel);
         }
-        Button(depart,"收起行军图     M");
-        Txt(776,634,439,32,"地图开启时战斗继续    ·    Esc 收起",15,Steel,true);
+        Button(depart,"M    收起行军图");
+        Txt(776,634,439,32,"查看地图时战斗继续",15,Steel,true);
     }
     void Navigate(){
-        V p=new V(1154,126);
-        Oval(p,102,102,A(Black,.76f),64);
-        const float ratio=93f/Radius;
+        V p=new V(1174,104);
+        Oval(p,82,82,A(Black,.76f),64);
+        const float ratio=74f/Radius;
         float extent=Side*Pitch*ratio;
-        MapDisk(p,96,extent,.85f);
-        Seal(p,100,A(Gold,.65f),64);Seal(p,96,A(Steel,.58f),64);
-        Gem(p-V.up*100,4,7,Gold);
+        MapDisk(p,76,extent,.85f);
+        Seal(p,80,A(Gold,.65f),64);Seal(p,76,A(Steel,.58f),64);
+        Gem(p-V.up*80,4,7,Gold);
         Seal(p+CenterOfStorm*ratio,Safe*ratio,Blue,62);
         foreach(var s in sites)if(!s.done||s.type==Altar){
             V q=p+s.p*ratio;if(s.theme==CounterType)Seal(q,5,Gold,6);Fill(q.x-2,q.y-2,4,4,SiteColor(s));
@@ -152,17 +147,9 @@ public partial class Dusk
         V d=dest-hero;
         string name=retreat||next==null?points[day==1?"N1":"N2"].name:(marker!=null?"标记 · ":"附近 · ")+next.name;
         if(!retreat&&marker==null&&_roadHint!=null)name=_roadHint;
-        BandUI(1042,231,221,31,Gold,.76f);
-        Center(p.x,245,name+(guide?"   "+CeilToInt((marchLine.Count==0?d.magnitude:PathLength(hero,marchLine))/TravelSpeed)+" 秒":""),15,Gold);
-        if(sideTrip!=null&&!sideTrip.done&&marker==null&&health>life*.45f){
-            Fill(1037,273,228,53,A(Black,.79f));
-            Txt(1040,273,222,26,sideTrip.name+(GrowthSite(sideTrip)?"  ·  "+NodeName(SiteNode(sideTrip,0)):"")+"   M 查看",15,Mint,true);
-            Center(p.x,311,"往返含清剿约 "+tripSeconds+" 秒",14,Ivory);
-            Seal(p+sideTrip.p*ratio,7,Mint,12);
-        }else if(!retreat&&GrowthSite(next)&&_roadHint==null){
-            BandUI(1042,264,221,29,FlameGold,.72f);
-            Txt(1046,264,213,29,"可选 "+NodeName(SiteNode(next,0))+"   ·   M 看路线",15,FlameGold,true);
-        }
+        BandUI(1084,192,180,30,Gold,.8f);
+        Txt(1089,192,170,30,_inCombat&&!retreat?"M   行军图":"M    "+name+(guide?"   "+CeilToInt((marchLine.Count==0?d.magnitude:PathLength(hero,marchLine))/TravelSpeed)+" 秒":""),15,Gold,true);
+        if(sideTrip!=null&&!sideTrip.done&&marker==null&&health>life*.45f)Seal(p+sideTrip.p*ratio,7,Mint,12);
         if(guide&&d.magnitude>332&&(_roadHint==null||!mobs.Exists(g=>g.roadGuard&&g.alert&&!g.returning))){
             V step=dest;
             foreach(var wp in marchLine)if((wp-hero).magnitude>76){step=wp;break;}

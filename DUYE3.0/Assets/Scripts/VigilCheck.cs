@@ -108,12 +108,45 @@ public partial class Dusk {
         return ok;
     }
 
+    // -duyeTest <dir> -duyeVigil -duyeStorm [-duyeMotion]
+    bool _stormTest;
+    void StormReview(){
+        const int section=144;
+        int clip=_showcase/section,n=_showcase%section;
+        if(clip==6){
+            if(filmTarget){RenderTexture.ReleaseTemporary(filmTarget);Destroy(film);}
+            Debug.Log("STORM pass="+(glass!=null)+" frames="+motionFrame);
+            waiting=true;RequestExit();return;
+        }
+        if(n==0){
+            job=clip==0?Job.Mage:clip<=2?Job.Knight:clip==3?Job.Rogue:clip==4?Job.Hunter:Job.Bard;
+            PreviewStyle();_pattern.off=true;
+            if(clip==2)mobs[0].armour=5;
+        }
+        for(int k=0;k<6&&n<section;k++,n++){
+            bool roll=clip==2&&n==63||clip==4&&n==15;
+            bool ult=clip==1&&n==9||clip==3&&n==72||clip==5&&(n==6||n==87);
+            bool q=clip==0&&n==16||clip==3&&(n==12||n==53)||clip==4&&n==61;
+            bool slash=clip==0&&n>55||clip==2&&n>7||clip==4&&n>38;
+            V d=AutoAim(V.zero);
+            Tick(1/60f,V.zero,d,slash,roll,q,ult,clip==1&&n<67,125,d);
+            visual=_showcase++/60f;
+            if(recordMotion&&n%2==0)MotionFrame();
+            if(recordFrames&&(n==19||n==23||n==25||n==41||n==68||n==76||n==97||n==116)){
+                Debug.Log("FX "+clip+" "+n+" count="+shockCount+" kind="+(shockCount>0?echoes[0].kind.ToString():"none"));
+                StartCoroutine(Snap("impact"+clip+"-"+n));return;
+            }
+        }
+    }
     void VigilCheck(){
         if(_vigilSlide==0){
             if(!CheckPaths()){waiting=true;Application.Quit(16);return;}
             _vigilSlide++;job=Job.Knight;Open(Page.Camp);
-            if(!recordMotion&&!recordFrames){waiting=true;RequestExit();return;}
+            _stormTest=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-duyeStorm")>=0;
+            if(_stormTest&&!glass){Debug.LogError("Missing StormGlass shader");Application.Quit(18);return;}
+            if(!recordMotion&&!recordFrames&&!_stormTest){waiting=true;RequestExit();return;}
         }
+        if(_stormTest){StormReview();return;}
         if(recordMotion){
             for(int k=0;k<6;k++){
                 const int length=270;

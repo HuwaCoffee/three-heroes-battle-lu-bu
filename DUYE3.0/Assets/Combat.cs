@@ -15,6 +15,7 @@ public partial class Dusk
             dashBuf=0;attack=-1;comboWindow=0;dashDir=returning?Unit(_recall-hero,-face):Unit(mv,aim);
             face=dashDir;depthFacing=DepthOf(dashDir);
             cast=recoil=0;ghostTimer=0;lastSword=-1;
+            RelicUsed(6);RelicUsed(8);
             StartFireDash(returning);
             _styleDash=NativePath&&!onBridge;
             dash=returning?_backTravel:.156f;
@@ -41,7 +42,7 @@ public partial class Dusk
                 Area(hero,148,33);Ring(hero,Blue,148,.24f);Proc("流火");
             }
             if(Has(7))foreach(var e in mobs)if(e.hp>0&&e.mark!=serial&&(hero-e.p).magnitude<e.r+36&&CanHit(e)){
-                Damage(e,30,dashDir);e.mark=serial;
+                RelicUsed(7);Damage(e,30,dashDir);e.mark=serial;
             }
         }else{
             if(attack<0&&atkBuf>0){
@@ -49,7 +50,7 @@ public partial class Dusk
                 if(job==Job.Bard)StartVerse(attack);
                 linkedHeavy=attack==2&&lastSword==3;
                 face=aim;attackTime=atkBuf=dashLink=0;pursued=bladeConnected=false;serial++;
-                Sound(attack>=2?1:0);
+                if(job==Job.Knight)BladeCue(BellCue.Swing);else Sound(attack>=2?1:0);
             }
             if(attack>=0){
                 int a=attack;
@@ -62,6 +63,9 @@ public partial class Dusk
                 }
                 if(u>b){
                     if(b==0){
+                        if(!onBridge){
+                            RelicUsed(2);if(a!=3)RelicUsed(5);if(a>=2)RelicUsed(0);if(a==3)RelicUsed(9);
+                        }
                         OpenTideStrike(a);
                         ClassSwing(a);
                         if(job==Job.Mage&&!onBridge)CastBolt(a);
@@ -84,6 +88,7 @@ public partial class Dusk
                     }
                 }
                 if(attackTime>=ends[a]){
+                    if(job==Job.Knight&&!bladeConnected&&_inCombat)_missCount++;
                     FinishSword(a);
                     combo=a==3?(bladeConnected?2:0):(a+1)%3;comboWindow=.37f;attack=-1;
                 }
@@ -106,10 +111,12 @@ public partial class Dusk
                 bardHits+=a==3?2:1;
                 if(BardReady)Proc("第三击  ·  周身回响");
             }
+            GuideContact(a,linked);
             GainEnergy(a>=2?10:6);
-            if(a==3){Sound(7);Proc("冲刺命中  ·  J 接重击");}
+            if(a==3)Proc("冲刺命中  ·  "+AttackKey+" 接重击");
             if(linked&&Has(11))dashCd=Max(0,dashCd-.35f);
         }
+        bool protectedBefore=e.armour>0||e.ward>0;
         OnBlade(e,a);
         float power=powers[a]*(a==2&&Has(4)?1.85f:a==3&&HasPair(1)?1.35f:1);
         if(a==2&&Master(0))power*=1.4f;
@@ -123,12 +130,26 @@ public partial class Dusk
         if(first)FireFinish(e,a);
         if(testing)checkHits[a]++;
         bladeHits++;
+        if(a==2){RelicUsed(1);RelicUsed(4);}
+        if(bladeHits%4==0&&!onBridge)RelicUsed(3);
+        if(a==3)RelicUsed(10);
+        if(linked&&first)RelicUsed(11);
+        if(e.boss)RelicUsed(14);
+        RelicUsed(15);
         if(first&&job!=Job.Mage){
             float stop=a==2?saltRoad.heavyStop:a==3?saltRoad.dashStop:saltRoad.lightStop;
             hitStop=Max(hitStop,stop);shake=Max(shake,a==2?6:2);
         }
-        Burst(e.p,Color.white,a>=2?15:8,330);
-        Effect(e.p,V.zero,Gold,.112f,a>=2?55:35,4);if(first)Sound(4);
+        if(a==2&&!e.boss){
+            e.weightTime=.19f;e.weightDir=Unit(toward,face);
+        }
+        Burst(e.p,a==2?Gold:Color.white,a>=2?15:8,330);
+        if(glass)Strike(e.p,StrikeLight.Cut,a==2?73:a==3?59:39,Burning?HotAmber:RoleColor,a==2?1:.84f,toward);
+        else Effect(e.p,V.zero,a==2?Gold:Ivory,a==2?.145f:.088f,a==2?58:30,4);
+        if(first){
+            if(job!=Job.Knight)Sound(4);
+            else if(!protectedBefore||e.armour>0||e.ward>0)BladeCue(a==2?BellCue.Weight:BellCue.Cut);
+        }
         if(a==2&&Has(1)){Area(e.p,130,29);Ring(e.p,Mint,130,.25f);}
         if(Has(3)&&bladeHits%4==0)Chain(e.p,e);
         if(Has(10)&&a==3)Heal(4);
@@ -142,7 +163,8 @@ public partial class Dusk
     }
     void FloatNumber(V at,float value,bool recovery){
         int amount=RoundToInt(value);
-        V origin=at+new V(recovery?-44:24,recovery?-57:-32);
+        float side=recovery?-1:at.x<hero.x?-1:1;
+        V origin=at+new V(side*(recovery?44:39),recovery?-57:-49);
         for(int i=fx.Count-1;i>=0;i--){
             Fx f=fx[i];
             if(f.kind!=2||f.total-f.life>.16f||recovery!=(f.color==Mint)||(f.p-origin).sqrMagnitude>48*48)continue;
@@ -152,7 +174,7 @@ public partial class Dusk
                 return;
             }
         }
-        Effect(origin,new V(recovery?-21:26,-119),recovery?Mint:value>=40?Gold:Ivory,.46f,
+        Effect(origin,new V(side*32,-119),recovery?Mint:value>=40?Gold:Ivory,.46f,
                recovery||value<40?16:22,2,(recovery?"+":"")+amount);
     }
     void Damage(Enemy e,float n,V dir,float force=126,bool fire=false){
@@ -231,6 +253,7 @@ public partial class Dusk
     }
     int Rays(Enemy e)=>e.type==7?(e.hp<e.max*.5f?24:18):e.boss?(day==1?9:day==2?13:16):1;
     void EnemyAI(Enemy e,float dt){
+        e.weightTime=Max(0,e.weightTime-dt);
         e.fracture-=dt;e.weaken-=dt;
         if(job!=Job.Knight){
             if(RoleControl(e,dt))return;
@@ -255,7 +278,7 @@ public partial class Dusk
             if(e.charge<=0){
                 e.rest=.68f;
                 if(day==1&&e.boss&&e.hp<e.max*.5f&&e.stun<=0&&e.move==2){
-                    e.move=6;e.wind=e.total=.68f;e.dir=Unit(hero-e.p,e.dir);e.facing=e.dir.x<0?-1:1;
+                    e.move=6;e.wind=e.total=.68f;WindSound(e);e.dir=Unit(hero-e.p,e.dir);e.facing=e.dir.x<0?-1:1;
                 }
             }
             return;
@@ -264,12 +287,13 @@ public partial class Dusk
             e.wind-=dt;
             if(e.wind<=0){
                 e.rest=e.boss?.6f:.53f;e.cd=e.rest+(e.boss?.15f:.62f);
-                Sound(1);
+                if(e.move==1)ArrowSound();else if(e.move!=4)Sound(1);
                 switch(e.move){
                     case 5:QueenShift(e);break;
                     case 4:
-                        Ring(e.p,Coral,430,.33f);
-                        if(dist>135&&dist<430&&CanHit(e))Hurt(Outgoing(e,26),Unit(d,V.down));
+                        EndOuter(false);
+                        Ring(e.p,Coral,RingReach,.33f);
+                        if(RingHurts(dist)&&CanHit(e))Hurt(Outgoing(e,26),Unit(d,V.down));
                         break;
                     case 0:
                         Effect(e.p,e.dir,Red,.19f,e.reach,6);
@@ -277,7 +301,7 @@ public partial class Dusk
                         break;
                     case 1:
                         int rays=Rays(e);
-                        for(int i=0;i<rays;i++)Fire(e.p,Dir(Angle(e.dir)+i*2*PI/rays),false,Outgoing(e,e.boss?12:9));
+                        for(int i=0;i<rays;i++)Fire(e.p,RayAxis(e,i),false,Outgoing(e,e.boss?12:9));
                         break;
                     case 6:case 2:e.charge=.23f;break;
                     case 3:
@@ -318,7 +342,7 @@ public partial class Dusk
             if(e.watch!=null){e.watch.team.nextStart=runTime+AttackGap;e.watch.pinned=0;}
             e.move=move;e.seq++;
             e.total=e.wind=(move==5?.86f:move==4?1.15f:move==3?.92f:move==2?.75f:move==1?.78f:.58f)*(e.type==4?.86f:e.type>=5?.83f:1);
-            if(e.boss)Sound(6);
+            WindSound(e);
         }else{
             if(dist>want*.75f)e.p=Slide(e.p,e.dir*(dt*e.speed));
             else if(e.type==1&&dist<162)e.p=Slide(e.p,-e.dir*(dt*e.speed));
@@ -331,7 +355,7 @@ public partial class Dusk
     }
     void Fire(V p,V dir,bool ally,float damage){
         if(ally&&onBridge)return;
-        shots.Add(new Shot{p=p,v=dir*(ally?585:278),ally=ally,r=ally?26:11,life=ally?.88f:2.5f,damage=damage,
+        shots.Add(new Shot{p=p,v=dir*(ally?585:ArrowSpeed),ally=ally,r=ally?26:11,life=ally?.88f:ArrowTime,damage=damage,
             struck=ally?new HashSet<Enemy>():null});
     }
     void Projectiles(float dt){
@@ -339,7 +363,7 @@ public partial class Dusk
             var s=shots[i];
             if(s.life<=0){shots.RemoveAt(i);continue;}
             V start=s.p;
-            s.p+=s.v*(s.weapon>=0||s.tideWave?Min(s.life,dt):dt);s.life-=dt;
+            s.p+=s.v*(!s.ally||s.weapon>=0||s.tideWave?Min(s.life,dt):dt);s.life-=dt;
             if(!Visible(start,s.p)){shots.RemoveAt(i);continue;}
             if(s.tideWave){
                 if(!onBridge)ResolveCrest(s,start);

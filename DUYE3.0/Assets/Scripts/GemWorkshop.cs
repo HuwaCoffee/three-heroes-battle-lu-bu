@@ -6,9 +6,9 @@ public partial class Dusk {
     Pattern _draft;
     int _socket;
     Page _gemBack;
-    static readonly Rect BenchHome=new Rect(100,402,318,54),BenchTable=new Rect(633,614,191,43),
+    static readonly Rect BenchHome=new Rect(100,402,318,54),BenchTable=new Rect(306,631,184,45),
         BenchPause=new Rect(907,57,146,42),BenchRefuge=new Rect(802,593,339,50),
-        BenchHUD=new Rect(1007,638,245,58);
+        BenchHUD=new Rect(1156,638,96,58);
     static readonly Rect SuggestGem=new Rect(58,631,158,54),SwitchGem=new Rect(226,631,140,54),
         CancelGem=new Rect(857,631,146,54),ApplyGem=new Rect(1015,631,207,54);
     static Rect StoneBox(int i)=>new Rect(58,148+i*89,307,79);
@@ -142,11 +142,11 @@ public partial class Dusk {
         }
         Txt(58,24,236,56,"誓 石 工 坊",37,Ivory,false,true);
         Txt(279,28,348,54,RoleName+"   /   "+(_training?"试炼庭 · 全孔开放":"第 "+day+(night?" 夜":" 日")+" · 暂停中"),17,Gold);
-        string progress=_training?"试炼配置随角色带入出征，出征时逐孔激活":
+        string progress=_training?"搭配随角色保留":
             "潮印 "+_tier+"   +   圣物 "+order.Count+"      /      "+(LinkCount==3?"三孔已全开":"再得 "+(LinkGoal(LinkCount)-_tier-order.Count)+" 件开第 "+(LinkCount+1)+" 孔");
         Txt(654,27,570,53,progress,17,Mint,true);
         Rule(58,88,1164);
-        BenchTitle(58,"主石  /  选择招式","1 – 3",307);
+        BenchTitle(58,"主石","1 – 3",307);
         for(int i=0;i<3;i++){
             var box=StoneBox(i);var s=(Stone)i;
             Color c=StoneTone(s);
@@ -162,8 +162,10 @@ public partial class Dusk {
             var r=TriggerBox(i);
             bool lit=(int)_draft.binding==i;
             BenchCell(r,Accent(i),lit);
-            Txt(r.x+14,r.y,47,r.height,i==0?"J":i==1?"空格":"Q",16,Accent(i));
-            Txt(r.x+70,r.y,205,r.height,BindingNote((Binding)i),16,lit?Ivory:Steel);
+            var mark=i==0?MoveMark.Heavy:(MoveMark)i;
+            MarkGlyph(new V(r.x+22,r.center.y),13,mark,_markTones[(int)mark]);
+            Txt(r.x+36,r.y,42,r.height,i==0?"J":i==1?"空格":"Q",16,_markTones[(int)mark],true);
+            Txt(r.x+88,r.y,186,r.height,BindingNote((Binding)i),16,lit?Ivory:Steel);
             if(lit)Gem(new V(r.xMax-18,r.center.y),4,7,Accent(i));
         }
         BenchTitle(873,"辅石  /  镶入第 "+(_socket+1)+" 孔","4 – 9",349);
@@ -180,14 +182,17 @@ public partial class Dusk {
             string label=hot?(slot==_socket?"卸下":slot>=0?"交换位置":"镶入"):(slot<0?"":(active?"生效":_draft.off?"停用":"预装")+"  "+(slot+1));
             Txt(box.x+212,box.y+3,79,30,label,14,active?Mint:Steel,true);
             Txt(box.xMax-42,box.y+3,34,30,""+(i+4),16,Steel,true);
-            Txt(box.x+70,box.y+31,box.width-80,31,SupportText(gem),15,Ivory);
+            string brief=gem switch {
+                Support.Chain=>"跳向更多敌人",Support.Echo=>"延时再触发一次",Support.Focus=>"增伤，缩小范围",
+                Support.Draw=>"聚拢轻敌",Support.Drain=>"回复生命和能量",_=>"追踪最初目标"};
+            Txt(box.x+70,box.y+31,box.width-80,31,hot||Inspecting?SupportText(gem):brief,15,hot||Inspecting?Ivory:Steel);
         }
         LinkWheel(main);GemReadout(main);
         Rule(58,613,1164);
         WorkshopKey(SuggestGem,"F   推荐搭配",false,Gold);
         WorkshopKey(SwitchGem,_draft.off?"X   启用":"X   停用",false,_draft.off?Coral:Steel);
-        Txt(373,628,474,29,"点击孔位或用 ← → 选孔，再点击辅石镶入或交换",15,Ivory,true);
-        Txt(373,656,474,29,NativePath?PathTitle+"   ·   "+PathBond:_training?"同孔再选可卸下  ·  试炼应用后重置靶场":"同孔再选可卸下  ·  预装孔开启时自动生效",14,Steel,true);
+        Txt(373,628,474,29,"← → 选孔   ·   点击辅石镶入或卸下",15,Ivory,true);
+        Txt(373,656,474,29,Inspecting&&NativePath?PathTitle+"   ·   "+PathBond:"按住 Shift   详细数值",14,Steel,true);
         WorkshopKey(CancelGem,"Esc   取消",false,Steel);
         WorkshopKey(ApplyGem,_training?"Enter   开始试炼":"Enter   应用搭配",true,Gold);
     }
@@ -206,6 +211,12 @@ public partial class Dusk {
             Stone.Meteor=>gemLinks.fallDelay.ToString("0.##")+" 秒后陨火坠落\n半径 "+radius+" 内造成 "+amt+" 范围伤害",
             _=>"在自身周围 "+radius+" 内搜寻敌人\n依次放出 3 枚飞刃，每枚 "+amt+" 伤害"
         };
+        if(!Inspecting&&!new Rect(x,438,w,160).Contains(MousePoint())){
+            Txt(x+10,480,w-20,54,_draft.off?"停用中":StoneText(_draft.stone),17,tint,true);
+            Fill(x+30,542,w-60,1,A(tint,.23f));
+            if(!_draft.off)Txt(x+11,551,w-22,34,"单体全中 "+SoloDamage(_draft,count).ToString("0.#")+"    ·    冷却 "+cd+" 秒",16,Ivory,true);
+            return;
+        }
         Txt(x+10,481,w-20,55,detail,17,tint,true);
         Fill(x+30,542,w-60,1,A(tint,.23f));
         int family=(int)_draft.binding;

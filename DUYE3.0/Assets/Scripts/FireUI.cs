@@ -55,56 +55,24 @@ public partial class Dusk {
             for(int i=-1;i<2;i+=2)Spark(p+new V(i*.4f,.29f)*r,r*.44f);
         }
     }
-    void PathChoice(){
-        Center(640,48,_rewardSite+"     /     "+RoleName+"    "+(_pathCount+1)+" / "+PathLimit,17,PathTint);
-        Center(640,101,PathTitle,39,Ivory,true);
-        Rule(450,139,380);
-        int focusCard=-1;
-        for(int i=0;i<3;i++){
-            PathNode e=_pathCards[i];int id=cards[i];
-            Rect r=Card(i);float x=r.center.x;
-            bool hot=r.Contains(MousePoint());
-            if(hot)focusCard=i;
-            Color c=hot?Ivory:PathTint,family=id<0?Gold:Accent(id/6);
-            Panel(r,A(c,hot?1:.51f),.958f);
-            Fade(r.x,r.y,r.width,225,A(c,hot?.215f:.109f),A(c,0));
-            Fill(r.x,r.y,r.width,hot?4:2,c);
-            Txt(r.x+22,179,52,30,"0"+(i+1),17,c);
-            if(_emberRoute)FireSigil(new V(x,248),e,46,c,visual*.69f+i*.5f);
-            else PathSeal(new V(x,248),e,c);
-            Center(x,326,NodeName(e),29,Ivory,true);
-            Txt(r.x+11,346,r.width-22,57,NodeRule(e),17,Ivory,true);
-            Fill(r.x+25,412,r.width-50,1,A(family,.36f));
-            Center(x,441,(id<0?"补给":groups[id/6])+"   /   "+CardName(id),18,family);
-            Txt(r.x+12,460,r.width-24,45,CardInfo(id),15,Steel,true);
-        }
-        string h=focusCard>=0&&cards[focusCard]>=0?PreviewGift(cards[focusCard]):"上方强化与下方圣物一起获得";
-        if(!_emberRoute&&_pathCount==2)h="第三项强化  ·  R 觉醒    /    "+MasterText;
-        Center(640,558,h,16,Gold);
-        Center(640,595,_pathCount==0?(_emberRoute?"空格穿过敌群，留下燃烧的路径与持续 "+FireDuration.ToString("0.##")+" 秒的旋转火环":NativeHint):PathList(),17,PathTint);
-        Center(640,642,"按 1、2、3 或点击选取    ·    "+(_emberRoute?"本局保留":"首日三项    /    首夜再选    /    次日补齐")+"    ·    计时已暂停",16,Steel);
-    }
     void FireHUD(){
         if(!Burning)return;
         bool back=BackReady;
         Color c=back||_rewardFlash>0?FlameCore:FlameGold;
-        BandUI(370,602,531,29,c,.83f);
-        Txt(380,602,79,29,"焚影 "+_pathCount+"/"+PathLimit,14,c,true);
+        BandUI(524,602,232,29,c,.85f);
+        Txt(529,602,58,29,"焚影",15,c,true);
         int n=0;
         foreach(var ring in _rings){
             if(!ring.Main)continue;
-            V q=new V(477+(n++)*23,616);
+            V q=new V(600+(n++)*23,616);
             Seal(q,8,A(FlameOrange,.52f),16);
             Arc(q,9,-PI*.5f,PI*(2*Clamp01(ring.time/ring.total)-.5f),2.7f,c,1,18);
             Gem(q,2,4,FlameCore);
         }
-        for(;n<3;n++)Seal(new V(477+n*23,616),7,A(Steel,.42f),14);
-        string text=back?"再按空格  ·  折返":_coal>0?"火种在手   ·   追击或重击清弹":
-            _rewardFlash>0?"穿环   ·   冲刺冷却缩短":Learned(PathNode.Finisher)&&RingCount>0?"J  重击收束火环":_comingBack?"回燃  ·  折返中":
-            Learned(PathNode.Step)?"空格穿敌   ·   再按折返":"空格踏火   ·   按住 J 接追击";
-        Txt(544,602,274,29,text,15,back?FlameCore:Ivory,true);
-        Txt(815,602,78,29,_training?"4  焚影":"Esc 构筑",14,Steel,true);
-        if(back)Fill(544,629,274*Clamp01(_backWindow/firePath.window),2,FlameCore);
+        for(;n<3;n++)Seal(new V(600+n*23,616),7,A(Steel,.42f),14);
+        string text=back?EvadeKey+" 折返":_coal>0?"重击清弹":Learned(PathNode.Finisher)&&RingCount>0?"重击收环":_comingBack?"折返中":EvadeKey+" 踏火";
+        Txt(665,602,86,29,text,15,back?FlameCore:Ivory,true);
+        if(back)Fill(665,629,86*Clamp01(_backWindow/firePath.window),2,FlameCore);
     }
     void BuildSummary(){
         int hot=-1;
@@ -119,6 +87,7 @@ public partial class Dusk {
         string hint=hot>0?NodeRule(_pathBuild[hot-1]).Replace("\n","，"):hot==0?"空格穿敌留下火径与火环，完美闪避获得火种，追击或重击清除正面弹幕":
             "火环持续 "+FireDuration.ToString("0.##")+" 秒    ·    宝石命中环中敌人引燃并续时    ·    悬停查看强化";
         if(NativePath&&hot<=0)hint=hot==0?Cues[(int)job]:MasterArt?"R 觉醒   ·   "+MasterText+"  /  "+TemperBenefit:PathBond+"    ·    "+TemperBenefit+"    ·    悬停查看强化";
+        if(hot<0&&!Inspecting)hint=MasterArt?"R 觉醒  ·  "+MasterText:NativePath?NativeHint:"冲刺穿敌留下火环";
         Txt(246,490,788,30,hint,15,Ivory,true);
     }
     bool RouteTabs=>_pathCount>0&&CanGrow&&Second<=0&&!Outside(hero);
@@ -166,8 +135,7 @@ public partial class Dusk {
         bool hot=r.Contains(MousePoint());
         BandUI(r.x,r.y,r.width,r.height,hot?Ivory:FlameGold,.83f);
         FireSigil(new V(r.x+47,r.center.y),PathNode.Orbit,27,FlameGold,visual*.94f);
-        Txt(r.x+91,r.y+7,242,34,"五职演武    /    "+Styles[(int)job],20,hot?Ivory:FlameCore,false,true);
-        Txt(r.x+91,r.y+41,245,26,"V   直接试招     ·     C   切换职业",15,Steel);
+        Txt(r.x+101,r.y,230,r.height,"V    角色试招",22,hot?Ivory:FlameCore,false,true);
     }
     void PreviewFire(){
         if(!_training){

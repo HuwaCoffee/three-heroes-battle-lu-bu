@@ -5,9 +5,9 @@ public partial class Dusk {
     [System.Serializable]
     sealed class BookLight {
         [Range(0,1)] public float ink=.82f;
-        [Range(0,1)] public float paint=.81f;
-        [Range(0,2)] public float lanterns=1.06f;
-        [Range(0,.65f)] public float shadows=.39f;
+        [Range(0,1)] public float paint=.94f;
+        [Range(0,2)] public float lanterns=1.24f;
+        [Range(0,.65f)] public float shadows=.52f;
     }
     [SerializeField,Header("灰钟 · 手绘光影")] private BookLight bookLight=new BookLight();
     readonly Vector4[] _places=new Vector4[6],_lamps=new Vector4[6];
@@ -22,6 +22,7 @@ public partial class Dusk {
     }
     void BeginPaint(){
         _lampCount=0;
+        StormLights();
         bool after=night;
         if(Burning){
             foreach(var ring in _rings)if(ring.Main)LightAt(ring.centre,FlameOrange,204,.41f*Clamp01(ring.time*3));
@@ -34,7 +35,7 @@ public partial class Dusk {
                 LightAt(t.b,PathTint,173,.48f*Clamp01(t.life*5));
             }
         }
-        if(after)LightAt(hero,YardLight(Yard.Cloister),217,.17f);
+        LightAt(hero,after?Hex(0xa6c1de):Hex(0xffdda3),after?213:171,after?.18f:.105f);
         foreach(var l in structures){
             if(_lampCount>=6)break;
             if(l.final!=Final||l.art!=17&&l.art!=Smithy&&l.art!=1||Abs(l.p.x-cam.x)>1075||Abs(l.p.y-cam.y)>1280)continue;

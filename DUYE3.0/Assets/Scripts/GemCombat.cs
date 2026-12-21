@@ -160,7 +160,7 @@ public partial class Dusk {
             side=side,time=0,duration=.12f+V.Distance(hero,target.p)/1600});
     }
     void StepStones(float dt){
-        _gemWait=Max(0,_gemWait-dt);_gemFlash-=dt;_linkNotice-=dt;
+        _gemWait=Max(0,_gemWait-dt);_gemFlash-=dt;
         if(onBridge){ClearImprints();return;}
         for(int i=_echoes.Count-1;i>=0;i--){
             var hit=_echoes[i];hit.delay-=dt;

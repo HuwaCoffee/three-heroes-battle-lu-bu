@@ -19,6 +19,8 @@ public partial class Dusk
     V offset=>new V((Screen.width-1280*scale)/2,(Screen.height-720*scale)/2);
     V MousePoint()=>(new V(Input.mousePosition.x,Screen.height-Input.mousePosition.y)-offset)/scale;
     void InitArt(){
+        StormInit();
+        _nocturne=Resources.Load<Texture2D>("Nocturne");
         mat=new Material(Resources.Load<Shader>("Ink"));
         var flameShader=Resources.Load<Shader>("Firewheel");
         if(flameShader&&flameShader.isSupported)_firePaint=new Material(flameShader);

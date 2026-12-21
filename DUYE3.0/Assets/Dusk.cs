@@ -33,7 +33,8 @@ public partial class Dusk : MonoBehaviour
         public Site site;
         public Sentry watch;
         public bool captain,objective,alert,returning,roadGuard,roadElite,emberSpent;
-        public float armour,armourMax;
+        public float armour,armourMax,weightTime;
+        public V weightDir;
         public V home;
         public int reward;
         public float lostSight,shiftTimer,contact;
@@ -102,10 +103,10 @@ public partial class Dusk : MonoBehaviour
         Application.targetFrameRate=120;
         InitCheck();
         InitArt();InitProvince();PrepareShore();
-        InitAudio();
         bank=Load("bank");
         for(int i=0;i<3;i++) camp[i]=Load("level"+i);
         muted=Load("mute")==1;
+        InitAudio();
     }
     int Load(string k)=>testing?0:PlayerPrefs.GetInt("duye."+k,0);
     void Save(){
@@ -113,6 +114,9 @@ public partial class Dusk : MonoBehaviour
         PlayerPrefs.SetInt("duye.bank",bank);
         for(int i=0;i<3;i++)PlayerPrefs.SetInt("duye.level"+i,camp[i]);
         PlayerPrefs.SetInt("duye.mute",muted?1:0);
+        PlayerPrefs.SetInt("duye.music",_music);
+        PlayerPrefs.SetInt("duye.effects",_effects);
+        PlayerPrefs.SetInt("duye.motion",_motion);
         PlayerPrefs.Save();
     }
     void Buy(int i){
@@ -120,8 +124,9 @@ public partial class Dusk : MonoBehaviour
         bank-=Price(i);camp[i]++;Save();Sound(5);
     }
     void Open(Page p){
+        if(p!=Page.Run)_idleSpan=0;
         if(p==Page.Camp)homeFocus=0;
-        if(p==Page.Pause)helpTab=false;
+        if(p==Page.Pause)helpTab=_mixTab=false;
         page=p;lockTime=.18f;atkBuf=dashBuf=skillBuf=artBuf=0;
         blockMouse=Input.GetMouseButton(0);
     }
@@ -139,6 +144,7 @@ public partial class Dusk : MonoBehaviour
         invalidBeach=false;BeginPilgrimage();
     }
     void ResetMoves(){
+        shockCount=shockSeed=0;
         ClearStyle();
         ClearFireMotion();
         ResetStones();
@@ -188,14 +194,16 @@ public partial class Dusk : MonoBehaviour
         ResumeJourney("已装备「"+nameOf[pending]+"」");
     }
     void ResumeJourney(string message){
+        Cue(BellCue.Choose);
         message=ConfirmNode(message);
+        RewardNotice(message);
         SyncBuild();
         if(dawn){dawn=false;day++;StartDay();Tip(message);}
         else {Open(Page.Run);inv=Max(.65f,inv);navRefresh=0;Guide(0);Tip(message);}
     }
     void EndRun(bool win,string cause){
         won=win;reason=cause;earned=embers+(win?5:0);
-        bank+=earned;Save();mapOpen=false;Open(Page.Result);Sound(win?5:3);
+        bank+=earned;Save();mapOpen=false;Open(Page.Result);EnterScore(Score.Silent);Cue(win?BellCue.Choose:BellCue.Fall);
     }
     void Update(){
         float dt=Min(Time.unscaledDeltaTime,.043f);visual+=dt;lockTime-=dt;
@@ -204,10 +212,13 @@ public partial class Dusk : MonoBehaviour
         bool enter=Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.KeypadEnter);
         bool esc=Input.GetKeyDown(KeyCode.Escape);
         bool map=Input.GetKeyDown(KeyCode.M)||Input.GetKeyDown(KeyCode.Tab);
-        if(Input.GetKeyDown(KeyCode.F1)){muted=!muted;Save();}
+        if(Input.GetKeyDown(KeyCode.F1))ToggleMute();
         if(lockTime<=0){
             if(GemKeys(enter,esc))return;
-            if(page==Page.Pause&&Input.GetKeyDown(KeyCode.Tab)){helpTab=!helpTab;return;}
+            if(page==Page.Pause&&Input.GetKeyDown(KeyCode.Tab)){
+                if(_mixTab)_mixTab=false;else if(helpTab){helpTab=false;_mixTab=true;}else helpTab=true;
+                return;
+            }
             if(page==Page.Run&&!night&&(map||(esc&&mapOpen))){
                 mapOpen=!mapOpen;blockMouse=true;return;
             }
@@ -246,6 +257,8 @@ public partial class Dusk : MonoBehaviour
         V mv=new V((Input.GetKey(KeyCode.D)?1:0)-(Input.GetKey(KeyCode.A)?1:0),(Input.GetKey(KeyCode.S)?1:0)-(Input.GetKey(KeyCode.W)?1:0));
         V mouse=MousePoint()-HeroScreen;
         bool j=Input.GetKey(KeyCode.J);
+        if(j||Input.GetKeyDown(KeyCode.Space)||Input.GetKeyDown(KeyCode.K))_usesMouse=false;
+        else if(!mapOpen&&(!blockMouse&&Input.GetMouseButton(0)||Input.GetMouseButtonDown(1)))_usesMouse=true;
         if(!mapOpen&&job==Job.Mage&&Input.GetKeyDown(KeyCode.Z)){
             element=(element+1)%3;Proc(elements[element]+"  ·  "+summons[element]);
         }
@@ -287,9 +300,10 @@ public partial class Dusk : MonoBehaviour
         // A very fast second tap must survive the rest of the outward animation.
         if(evade)dashBuf=_hotDash&&!_comingBack&&Learned(PathNode.Step)?Max(.15f,dash+.055f):.15f;
         if(hitStop>0){hitStop-=dt;return;}
+        StepEchoes(dt);
         elapsed+=dt;runTime+=dt;tipTime-=dt;
         inv-=dt;bruise-=dt;dashCd-=dt;dashLink-=dt;skillCd-=dt;comboWindow-=dt;
-        shake=Max(0,shake-dt*37);shakeVec=Random.insideUnitCircle*shake;
+        shake=Max(0,shake-dt*37);shakeVec=Random.insideUnitCircle*shake*(_motion==2?1:_motion==1?.30f:0);
         for(int i=fx.Count-1;i>=0;i--){var f=fx[i];f.life-=dt;f.p+=f.v*dt;if(f.life<=0)fx.RemoveAt(i);}
         potionCd-=dt;notice-=dt;cast-=dt;recoil-=dt;ghostTimer-=dt;
         if(!night&&AdvanceDay(dt))return;
@@ -325,11 +339,12 @@ public partial class Dusk : MonoBehaviour
         if(health<=0){Fall(night?"死于"+BossName+"之手":"倒在灰钟领");return;}
         for(int i=mobs.Count-1;i>=0;i--){
             var e=mobs[i];if(e.hp>0)continue;
-            mobs.RemoveAt(i);kills++;Burst(e.p,Gold,16,220);if(Has(14))Heal(5);
+            mobs.RemoveAt(i);kills++;Burst(e.p,Gold,16,220);if(Has(14)){RelicUsed(14);Heal(5);}
             if(e.boss){if(testing)Debug.Log("NIGHT duration "+day+" "+elapsed+" hp="+health+" level="+level);DefeatBoss();return;}
             souls+=e.reward;
             if(e.objective&&e.site!=null)e.site.left--;
         }
-        if(!night){CheckSites();Guide(dt);}
+        if(!night){CheckSites();Guide(dt);ObserveBell(dt,mv);}
+        GuideCombat(dt);
     }
 }

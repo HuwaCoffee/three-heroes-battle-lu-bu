@@ -91,7 +91,8 @@ public partial class Dusk {
         Burst(g.p,Gold,5,134);
         if(g.armour>0){FloatNumber(g.p,lost,false);return true;}
         g.wind=g.charge=g.rest=0;g.stun=.84f;g.cd=1.04f;g.fracture=Max(g.fracture,2.2f);
-        Ring(g.p,Gold,96,.23f);Burst(g.p,Gold,16,248);Sound(7);
+        Strike(g.p,StrikeLight.Glass,96,Gold);
+        Ring(g.p,Gold,96,.23f);Burst(g.p,Gold,16,248);BladeCue(BellCue.Shatter);
         Effect(g.p,V.up*-26,Gold,.65f,18,2,"破甲");
         Proc("破甲  ·  失衡，受到伤害提高 25%");
         return false;

@@ -27,7 +27,7 @@ public partial class Dusk {
     }
     void TideSummary(bool help){
         if(_tier==0){
-            if(help)Center(640,540,"南岸至潮痕哨    ·    靠近青色潮印按 F 选择强化",16,Mint);
+            if(help)Center(640,540,beach==0?"南岸至潮痕哨    ·    靠近青色潮印按 F 选择强化":"营地清剿后，靠近金色遗物按 F 领取强化",16,Mint);
             return;
         }
         float left=640-(96+_tier*152)*.5f;
@@ -42,61 +42,7 @@ public partial class Dusk {
             Txt(256,449,768,77,TideInfo(i,_tides[i]),17,Ivory,true);
         }
     }
-    void TideSeal(V p,int id,Color c){
-        Glow(p,98,94,A(c,.2f));
-        Seal(p,54,A(c,.77f),64);
-        Seal(p,63,A(c,.31f),64,true);
-        for(int k=0;k<4;k++)Gem(p+Dir(k*PI*.5f)*54,3,5,c);
-        if(id==3||id==6){
-            V last=p+new V(-31,22);
-            for(int k=0;k<3;k++){
-                V next=p+new V(-11+20*k,k==1?11:-18);
-                Line(last,next,3,c);Gem(last,5,8,Ivory);last=next;
-            }
-            Gem(last,5,8,c);
-        }else if(id==0||id==5){
-            int count=id==5?1:3;
-            for(int k=0;k<count;k++){
-                V d=Dir(-PI*.5f+(k-(count-1)*.5f)*.57f);
-                V q=p+V.up*24;
-                Tri(q,q+d*48+Turn(d)*5,q+d*63,c);
-                Line(q+d*26,q+d*55,2,Ivory);
-                Gem(q+d*58,4,6,Ivory);
-            }
-        }else{
-            int n=id==7?8:id==2?3:id==8?5:6;
-            for(int k=0;k<n;k++){
-                V d=Dir(PI*2*k/n-PI*.5f);
-                V a=p+d*12;
-                Tri(a,p+d*37+Turn(d)*(id==2?17:1),a+Turn(d)*(id==1?12:7),c);
-                if(id==4||id==8)Gem(p+d*38,2,4,Ivory);
-            }
-            Gem(p,7,12,c);Gem(p,3,6,Ivory);
-        }
-    }
-    void TidePanel(){
-        Center(640,48,BankNames[_pendingBank]+"   /   "+RoleName+"    ·    "+(_tier+1)+" / 3",17,Mint);
-        Center(640,102,"潮 印    ·    "+TideSteps[_tier],38,Ivory,true);
-        Rule(451,140,378);
-        for(int i=0;i<3;i++){
-            Rect r=Card(i);bool hot=r.Contains(MousePoint());
-            float x=r.center.x;bool flame=_emberRoute&&_tier==0&&i==1;
-            Color c=flame?FlameGold:Accent(i);
-            Panel(r,hot?Ivory:A(c,.56f),.95f);
-            Fade(r.x,r.y,r.width,220,A(c,hot?.29f:.13f),A(c,0));
-            Fill(r.x,r.y,r.width,hot?4:2,hot?Ivory:c);
-            Center(x,197,"0"+(i+1),17,c);
-            if(flame)FireSigil(new V(x,282),PathNode.Orbit,56,c,visual*.72f);
-            else TideSeal(new V(x,282),_tier*3+i,c);
-            Center(x,379,TideName(_tier,i),29,Ivory,true);
-            Txt(r.x+12,400,r.width-24,76,TideInfo(_tier,i),16,Steel,true);
-            Fill(r.x+32,482,r.width-64,1,A(c,.3f));
-            Center(x,501,flame?"焚影起手   ·   按 2 选取":hot?"点击选取":"按 "+(i+1)+" 选取",15,c);
-        }
-        Center(640,555,_tier==0&&!_emberRoute?PathTitle+"   ·   "+NativeHint:_tier==0?"本局保留    ·    不占圣物栏位":"已装备    "+TideList(),17,PathTint);
-        Center(640,590,SlotsFor(_tier+order.Count+1)>LinkCount?"本次选取会开启第 "+(LinkCount+1)+" 个宝石辅助孔":"G  可在战斗中暂停并镶嵌宝石",15,Gold);
-        Center(640,626,"1、2、3  或点击选择     ·     Esc 暂不领取     ·     计时已暂停",17,Gold);
-    }
+    void TidePanel()=>RewardDeck(true);
     void DrawBeacons(){
         for(int i=0;i<Beacons.Length;i++){
             if(_collected[i])continue;
@@ -114,8 +60,8 @@ public partial class Dusk {
     void TidePrompt(){
         int i=NearBeacon();
         if(i<0)return;
-        BandUI(444,557,392,41,Mint);
-        Center(640,577,"F    "+BankNames[i]+"   ·   选取潮印  "+(_tier+1)+" / 3",18,Mint);
+        BandUI(529,557,222,41,Mint);
+        Center(640,577,"F    选取潮印",18,Mint);
     }
     void DrawCrest(Shot s,V p){
         p-=V.up*18;

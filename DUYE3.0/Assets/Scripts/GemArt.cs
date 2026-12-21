@@ -145,26 +145,17 @@ public partial class Dusk {
         Color c=_pattern.off?Steel:StoneTone(_pattern.stone);
         BandUI(r.x,r.y,r.width,r.height,hot?Ivory:c,.92f);
         if(hot||_gemFlash>0)Fill(r.x,r.y,r.width,r.height,A(c,hot?.17f:_gemFlash*.55f));
-        CutStone(new V(r.x+27,r.center.y),_pattern.stone,19);
-        string cd=_pattern.off?"已关":!StoneAwake?"未醒":_gemWait>0?_gemWait.ToString("0.0")+"s":"就绪";
-        Txt(r.x+54,r.y+3,143,25,"G   "+GemTitle(_pattern)+"   "+cd,16,c);
-        for(int i=0;i<3;i++){
-            V p=new V(r.x+196+i*15,r.y+17);
-            Gem(p,4.6f,6.5f,i<LinkCount?SupportTone(_pattern[i]):Steel);
-            if(i>=LinkCount||_pattern[i]==Support.Empty)Gem(p,3,4.5f,Ink);
-        }
-        string trigger=_pattern.binding==Binding.Finisher?"J 重击":_pattern.binding==Binding.Step?"空格":"Q 技能";
-        string status=Resonant(_pattern)&&!_pattern.off?"  ·  共鸣":"";
-        Txt(r.x+53,r.y+28,184,25,hot?"点击或按 G  调整宝石":!StoneAwake?"取潮印或攻下营地唤醒":_training?trigger+"    ·    G 镶嵌":trigger+status+"     "+(night?"":"M 地图    ")+"Esc 暂停",14,Ivory);
+        CutStone(new V(r.x+24,r.center.y),_pattern.stone,16);
+        string cd=_pattern.off?"停用":!StoneAwake?"未醒":_gemWait>0?_gemWait.ToString("0.0")+"s":"就绪";
+        Txt(r.x+45,r.y+4,44,24,"G",17,Ivory,true);
+        Txt(r.x+43,r.y+27,48,24,cd,14,c,true);
         Fill(r.x+1,r.yMax-3,(r.width-2)*(_pattern.off?0:1-Clamp01(_gemWait/Max(.01f,_gemCycle))),2,c);
-        if(_linkNotice>0&&!_training){
-            BandUI(r.x,590,r.width,36,Gold);
-            var item=_pattern[LinkCount-1];
-            string label=item==Support.Empty||_pattern.off?"G 镶嵌":SupportNames[(int)item]+" 生效";
-            Txt(r.x,590,r.width,36,"第 "+LinkCount+" 孔开启   ·   "+label,16,Gold,true);
+        if(hot||_linkNotice>0&&!_training&&!_underThreat&&!_inCombat){
+            string trigger=_pattern.binding==Binding.Finisher?AttackKey+" 重击":_pattern.binding==Binding.Step?EvadeKey:"Q 技能";
+            BandUI(1005,590,247,36,Gold);
+            Txt(1010,590,237,36,hot?GemTitle(_pattern)+"   ·   "+trigger:"新宝石孔已开启    G 镶嵌",16,Gold,true);
         }
     }
-
     void StoneGround(){
         foreach(var stamp in _imprints){
             if(stamp.stone==Stone.Blades)continue;

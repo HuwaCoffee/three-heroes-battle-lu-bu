@@ -68,6 +68,7 @@ public partial class Dusk {
         }
     }
     void PracticeDummy(Enemy e,float dt){
+        e.weightTime=Max(0,e.weightTime-dt);
         e.age+=dt;e.flash-=dt;e.stun-=dt;e.bound-=dt;e.exposed-=dt;e.fracture-=dt;e.weaken-=dt;
         e.push=V.zero;e.watch.callout=0;
         if(Concert&&e!=tethered&&CanHit(e)){
@@ -151,9 +152,9 @@ public partial class Dusk {
         WorkshopKey(QuickPattern(4),"5    "+Styles[(int)job],NativePath,StyleInk[(int)job]);
         if(Burning)hint="向靶群连按两次空格，穿敌折返    ·    按住 J 接追击、重击收环";
         if(NativePath)hint=Cues[(int)job];
-        BandUI(307,534,666,63,OnPath?PathTint:c,.91f);
-        Txt(311,536,658,28,hint,17,Ivory,true);
-        Txt(311,566,658,25,OnPath?PathList()+"   /   Esc 离开":"1–5  快速试招      G  自由镶嵌      Esc  离开试炼      ·      不结算奖励",15,Gold,true);
+        BandUI(307,553,666,41,OnPath?PathTint:c,.91f);
+        Txt(323,553,543,41,hint,16,Ivory,true);
+        Txt(871,553,98,41,"Esc  离开",15,Gold,true);
         FieldBar();
     }
     void PracticeBar(){

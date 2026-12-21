@@ -215,6 +215,7 @@ public partial class Dusk
         inv=Max(inv,.22f);shake=6;Sound(3);
         Ring(hero,Gold,SkillRadius,.36f);Burst(hero,Gold,34,530);
         bool hit=Area(hero,SkillRadius,Has(13)?79:51);
+        if(hit)RelicUsed(12);RelicUsed(13);RelicUsed(16);RelicUsed(17);
         if(hit&&Has(12))Chain(hero);
         if(Has(16))for(int i=0;i<12;i++)Fire(hero,Dir(i*PI/6),true,21);
         if(Has(17)){dashCd=_fireRecovery=0;Heal(10);}
@@ -236,7 +237,8 @@ public partial class Dusk
         float radius=BlastRadius(blastPower);
         energy=0;action=KnightAction.Recoil;actionTime=0;
         inv=Max(inv,.22f);shake=9+blastPower*6;Sound(9);
-        Effect(center,face,Coral,.46f,radius,7);
+        Strike(center,StrikeLight.Cinder,radius,HotAmber,.83f+.25f*blastPower,face);
+        if(!glass)Effect(center,face,Coral,.46f,radius,7);
         Burst(center,Gold,38,440);Burst(center,Red,26,590);
         foreach(var e in mobs){
             V d=e.p-hero;

@@ -57,6 +57,10 @@ public partial class Dusk
     }
     Site Target(){
         if(marker!=null)return marker;
+        if(Teaching&&_firstCamp!=null&&!_firstCamp.done&&!Outside(_firstCamp.Goal)
+           &&(_firstCamp.active||(_firstCamp.Goal-hero).sqrMagnitude<(_firstCamp.Goal-landing).sqrMagnitude+1400*1400)){
+            if(_firstCamp.active||_firstCamp.ready||!sites.Exists(s=>s.active&&s!=_firstCamp))return _firstCamp;
+        }
         Site next=null;
         float closest=float.MaxValue;
         foreach(Site s in sites){
@@ -98,11 +102,12 @@ public partial class Dusk
             }
         }
         focus=NightPoint(day);
-        ResetBell();
+        ResetBell();TravelScore();
         _routeWarningEnd=0;
         checkpoint=hero;face=-hero.normalized;flasks=capacity;potionCd=0;
+        if(day==1)FirstObjective();
         marker=null;marchLine.Clear();navRefresh=reviewAt=0;sideTrip=null;SnapCamera();NightWatch();Guide(0);
-        Tip(day==1&&beach==0?"F 取潮印，唤醒"+PathTitle+"   ·   向北穿桥攻下白盐渡":(day==1?"攻下首个营地，唤醒"+PathTitle:"第二日  ·  折旗长街")+"    /    M 行军图    F 领取    E 圣瓶");Sound(5);
+        tipTime=0;if(day==2)Tip("第二日  ·  折旗长街    /    M 行军图    F 领取    E 圣瓶");Sound(5);
     }
     bool AdvanceDay(float dt){
         clock=Max(0,TimeLimit-elapsed);
@@ -110,6 +115,7 @@ public partial class Dusk
         if(!testing&&Input.GetKeyDown(KeyCode.F8))clock=0;
 #endif
         if(clock<=0){StartNight();return true;}
+        DistantBell();
         if(lost>0&&(grave-hero).magnitude<95){souls+=lost;Tip("寻回 "+lost+" 魂灰");lost=0;}
         return false;
     }
@@ -169,6 +175,7 @@ public partial class Dusk
         flasks--;Heal(55);potionCd=.85f;Sound(5);
     }
     void Fall(string cause){
+        if(!night||revive)Cue(BellCue.Fall);
         if(night){
             if(!revive){EndRun(false,cause);return;}
             revive=false;hero=focus;health=life*.65f;Tip("替身圣烛已熄灭  ·  此战无法再次复生");
@@ -178,15 +185,17 @@ public partial class Dusk
             hero=Outside(checkpoint)?Stand(CenterOfStorm):checkpoint;
             health=life;flasks=capacity;Tip("已在庇护地醒来  ·  前往墓标寻回魂灰");
         }
+        _idleSpan=0;
         onBridge=false;SnapCamera();ResetMoves();inv=2;shots.Clear();fx.Clear();mapOpen=false;
     }
     void StartNight(){
+        FinishBellLog();
         resting.Clear();
         foreach(var e in mobs)if(e.site!=null||e.roadGuard)resting.Add(e);
         StartBoss();
     }
     void StartBoss(){
-        _watchLine.Clear();
+        _watchLine.Clear();_rewardLeft=0;EnterScore(Score.Watch);
         Open(Page.Run);night=revive=true;mapOpen=false;clock=elapsed=potionCd=0;
         mobs.Clear();shots.Clear();fx.Clear();ResetMoves();
         onBridge=false;
@@ -197,7 +206,7 @@ public partial class Dusk
         var lord=Spawn(day==3?5+hunt:day+2,start);
         if(quick)lord.hp=lord.max*=.27f;
         lord.home=start;lord.shiftTimer=day==1?7:6;SnapCamera();
-        Tip(day==3?Advice[hunt]:"钟声已至  ·  此战可复生一次");Sound(3);
+        Tip(day==3?Advice[hunt]:"钟声已至  ·  此战可复生一次");
     }
     void DefeatBoss(){
         embers+=3;souls+=160;shots.Clear();fx.Clear();

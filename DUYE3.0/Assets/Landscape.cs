@@ -217,7 +217,8 @@ public partial class Dusk {
                 if(side*d.x>742&&side*d.x<1330&&Abs(d.y)<235)rampOpacity=Min(rampOpacity,.45f);
             }
             void Vertex(V foot,float t,float v,float opacity){
-                GL.Color(A(Color.white,rampOpacity*opacity*Smooth((1-t)/.21f)));
+                float alpha=Lerp(fade,rampOpacity,Smooth(t/.45f));
+                GL.Color(A(Color.white,alpha*opacity*Smooth((1-t)/.21f)));
                 UV(foot+V.up*((v-.25f)*650),.06f+.427f*t,v);
             }
             void Strip(V a,V b,float t,float u,float y0,float y1,float alpha){
@@ -233,7 +234,17 @@ public partial class Dusk {
             }
             GL.End();mat.SetPass(0);GL.Begin(GL.TRIANGLES);
         }
-        Picture(viaduct,p-new V(820,368),1640,625,new Rect(0,0,1,1),A(Color.white,fade));
+        // Dither-free feather along the joint between the deck and its two ramps.
+        GL.End();paint.mainTexture=viaduct;paint.SetPass(0);GL.Begin(GL.TRIANGLES);
+        for(int k=0;k<44;k++){
+            void Edge(int ix,float v){
+                float u=ix/44f;
+                GL.Color(A(Color.white,fade*Smooth(Min(u,1-u)*17)));
+                UV(p+new V(1640*u-820,625*v-368),u,v);
+            }
+            Edge(k,0);Edge(k+1,0);Edge(k,1);Edge(k+1,0);Edge(k+1,1);Edge(k,1);
+        }
+        GL.End();mat.SetPass(0);GL.Begin(GL.TRIANGLES);
     }
     readonly List<Enemy> crowd=new List<Enemy>();
     void ActorLayer(){

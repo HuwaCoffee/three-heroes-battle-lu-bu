@@ -29,7 +29,7 @@ public partial class Dusk {
     void ResetPost(Enemy e){
         var w=e.watch;
         e.p=e.home;e.weaken=e.exposed=e.bound=0;e.alert=e.returning=false;e.lostSight=e.wind=e.charge=e.rest=e.stun=0;
-        e.push=V.zero;e.path.Clear();
+        e.weightTime=0;e.push=V.zero;e.path.Clear();
         w.inspect=w.notice=w.callout=w.crash=w.pinned=w.turnAfter=w.steps=0;
         w.outbound=true;w.moving=false;w.pause=.65f;
         Look(e,w.forward);

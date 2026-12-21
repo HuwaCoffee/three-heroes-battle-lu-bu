@@ -36,7 +36,7 @@ public partial class Dusk {
         if(_tier==1&&option==0&&job==Job.Mage&&element==0)element=1;
         Open(Page.Run);inv=Max(inv,.65f);navRefresh=0;Guide(0);
         Ring(point,Mint,110,.36f);Burst(point,Gold,14,198);Sound(5);
-        Tip("潮印 "+_tier+" / 3    "+label+"    ·    "+(_roadHint!=null?"前往"+_roadHint:"本局保留"));
+        Tip("获得  ·  "+label);
     }
 
     // A cast outlives the swing when projectiles are still in flight. Family members share

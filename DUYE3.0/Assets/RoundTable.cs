@@ -4,21 +4,36 @@ using static UnityEngine.Mathf;
 
 public partial class Dusk
 {
+    Texture2D _nocturne;
+    [SerializeField,Tooltip("按住 Shift 靠近查看模型，A / D 旋转。")]
+    private bool inspectGuest=true;
+    float _inspectAmount,_guestAngle;
+    bool CloseLook=>inspectGuest&&Inspecting;
     HallStage hallStage;
     float lastCameraTime=-1;
-    static readonly Rect commit=new Rect(880,604,348,59),previousSeat=new Rect(265,601,66,60),nextSeat=new Rect(535,601,66,60);
-    static Rect SeatDot(int i)=>new Rect(343+36*i,612,36,38);
+    static readonly Rect commit=new Rect(805,582,415,68),previousSeat=new Rect(179,556,62,57),nextSeat=new Rect(556,556,62,57);
+    Rect SeatDot(int i)=>new Rect(263+56*i,563,47,47);
     float arriveAt,turnAt,turnFrom,turnTo,turnLength;
     float startZoom;
     float FocusBlend=>startZoom*(1-Smooth(TurnProgress/.48f))+Smooth((TurnProgress-.44f)/.56f);
     void AimHall(){
         if(lastCameraTime==visual)return;
-        hallStage.Aim(Orbit,FocusBlend);
+        float dt=Clamp(visual-lastCameraTime,0,.066f);
+        if(!testing){
+            _inspectAmount=MoveTowards(_inspectAmount,CloseLook?1:0,dt*3.7f);
+            if(CloseLook){
+                float turn=(Input.GetKey(KeyCode.D)||Input.GetKey(KeyCode.RightArrow)?1:0)-
+                           (Input.GetKey(KeyCode.A)||Input.GetKey(KeyCode.LeftArrow)?1:0);
+                _guestAngle=Repeat(_guestAngle+turn*112*dt+180,360)-180;
+            }else if(_inspectAmount<=0)_guestAngle=0;
+        }
+        hallStage.Aim(Orbit,FocusBlend,Smooth(_inspectAmount));
         lastCameraTime=visual;
     }
     float TurnProgress=>Smooth((visual-turnAt)/turnLength);
     float Orbit=>Lerp(turnFrom,turnTo,TurnProgress);
     void EnterTable(){
+        _inspectAmount=_guestAngle=0;
         hallStage??=new HallStage();
         lastCameraTime=-1;
         startZoom=0;arriveAt=turnAt=visual;turnLength=.76f;
@@ -34,7 +49,7 @@ public partial class Dusk
         float delta=Repeat(to-current+n*.5f,n)-n*.5f;
         startZoom=FocusBlend;turnFrom=current;turnTo=current+delta;turnAt=visual;
         turnLength=.49f+.22f*Abs(delta);
-        job=(Job)to;Sound(5);
+        _inspectAmount=_guestAngle=0;job=(Job)to;Sound(5);
     }
 
     struct Seat {
@@ -46,7 +61,7 @@ public partial class Dusk
         AimHall();
         var anchor=HallStage.Anchor(index);
         V foot=hallStage.ScreenPoint(anchor);
-        V head=hallStage.ScreenPoint(anchor+Vector3.up*133);
+        V head=hallStage.ScreenPoint(anchor+Vector3.up*146);
         float height=foot.y-head.y;
         return new Seat{foot=foot,depth=Vector3.Dot(anchor,hallStage.radial)/HallStage.Radius,
             bounds=new Rect((head.x+foot.x)*.5f-height*.37f,head.y,height*.74f,height*1.09f)};
@@ -61,7 +76,12 @@ public partial class Dusk
         return id;
     }
     void RenderHall(){
-        AimHall();hallStage.Draw(visual,(int)job,SeatAt(MousePoint()));
+        AimHall();hallStage.Draw(visual,(int)job,SeatAt(MousePoint()),_guestAngle*Smooth(_inspectAmount));
+    }
+    static Rect PortraitCrop(int seat,bool bust){
+        float size=bust?.48f:.986f;
+        float faceX=seat switch{0=>.505f,1=>.526f,2=>.477f,3=>.505f,_=>.54f};
+        return new Rect((seat%3+(bust?faceX-.24f:.007f))/3f,(seat/3+(bust?.028f:.007f))*.5f,size/3f,size*.5f);
     }
     void RoundScene(){
         Fill(0,0,1280,720,Black);
@@ -91,61 +111,57 @@ public partial class Dusk
                 Txt(tag.x-52,tag.y-15,104,30,roles[i],16,Ivory,true);
             }
         }
-        Fade(0,559,895,109,A(Black,0),A(Black,.81f));
+        Fade(0,510,895,158,A(Black,0),A(Black,.81f));
         Fade(0,668,895,52,A(Black,.81f),A(Black,.97f));
         Ash(50);
-        for(int i=0;i<37;i++)Fill(740+i*4,0,4.15f,720,A(Black,Smooth(i/35f)));
+        for(int i=0;i<31;i++)Fill(714+i*3,0,3.15f,720,A(Black,Smooth(i/29f)));
+        Fill(804,0,94,720,Black);
     }
+    static readonly string[] _roleLessons={"穿身旋斩，重击放出剑浪","攻击留下咒音，重击引发共鸣","法弹叠霜，重击碎冰","绕背叠毒，回影收割","冲刺布桩，引敌踩入陷阱"};
+    static readonly string[] _roleActs={"拉回轻敌，或钩住落点飞身靠近","加速攻击，让附近的咒音共鸣","布下法阵，引爆冰霜","闪到敌后，再按一次返回","穿过猎桩引爆，击中敌人使其易伤"};
+    static readonly string[] _roleFinals={"向前轰击，长按蓄力","聚集敌人，再按一次引爆","召唤元素伙伴","跃起避敌，投下飞刃","连续布下四次猎阵"};
     void TableUI(){
         int i=(int)job;
-        float x=880;
-        Txt(x,46,155,31,"圆 桌 选 角",17,Gold);
-        Color ink=_chooseEmbers?FlameGold:StyleInk[i];
-        Gem(new V(x+210,62),3,5,ink);
-        Txt(x+224,46,122,31,_chooseEmbers?"焚影":Styles[i],17,ink);
-        Txt(x-3,87,246,71,RoleName,46,Ivory,false,true);
-        Txt(x+233,109,115,42,weaponNames[i],19,Gold,true);
-        Txt(x,161,352,32,_chooseEmbers?"空格穿敌留火，收集火环与折返强化":NativeHint,16,Steel);
-        Rule(x,209,348);
-        string passive=i switch{0=>"护命",1=>"轻步",2=>"回魔",3=>"背刺",_=>"寻宝"};
-        string note=job==Job.Hunter?string.Format(passives[i],RoundToInt(travellers.findUpgrade*100)):passives[i];
-        Talent(228,"被动",passive,note);
-        Talent(322,"Q",SkillName,job==Job.Knight&&legacyPulse?"以自身为圆心释放震波":_chooseEmbers?techniques[i]:StyleTechniques[i]);
-        if(_chooseEmbers)Talent(416,"R",ArtName,ultimates[i]);
-        else{
-            Talent(416,"R",ArtName,"");
-            Txt(x+210,418,138,27,"三项强化后觉醒",14,ink,true);
-            Txt(x,451,349,22,ultimates[i],15,Steel);
-            Txt(x,475,349,22,MasterText,15,ink);
+        float x=805;
+        Color c=_chooseEmbers?FlameGold:StyleInk[i];
+        Txt(x,64,396,30,_chooseEmbers?"焚 影":Styles[i],19,c);
+        Txt(x-3,101,420,77,RoleName,54,Ivory,false,true);
+        Txt(x,182,419,40,_chooseEmbers?"穿敌留火，折返引爆":_roleLessons[i],21,Gold);
+        Rule(x,243,415);
+        for(int j=0;j<3;j++){
+            float y=265+j*65;
+            string key=j==0?"被动":j==1?"Q":"R";
+            Color t=j==0?Gold:j==1?Blue:Coral;
+            Txt(x,y,49,45,key,17,t,true);
+            string detail=j==0?(i==4?string.Format(passives[i],RoundToInt(travellers.findUpgrade*100)):passives[i]):
+                j==1?(_chooseEmbers?techniques[i]:i==0&&legacyPulse?"近身释放震波":_roleActs[i]):_roleFinals[i];
+            Txt(x+62,y,367,45,detail,18,Ivory);
         }
-        Rule(x,511,348);
+        Rule(x,477,415);
         Rect plan=tablePlan;
-        bool hot=plan.Contains(MousePoint());
-        Txt(x,plan.y+1,232,28,(quick?"短途":"远征")+"    /    "+beachNames[beach],16,Ivory);
-        Txt(x,plan.y+28,232,27,Quarry[hunt],15,Steel);
-        Txt(x+229,plan.y,111,plan.height,"F  行程设置",16,hot?Ivory:Gold,true);
-        Chevron(new V(1222,plan.center.y),1,5,hot?Ivory:Gold);
+        Txt(plan.x,plan.y,285,plan.height,(quick?"短途":"远征")+"   ·   "+beachNames[beach],17,Steel);
+        Txt(plan.xMax-130,plan.y,130,plan.height,"F   行程  ›",17,plan.Contains(MousePoint())?Ivory:Gold,true);
         MainButton(commit,"确认出征");
-        WorkshopKey(BenchTable,"G   宝石试炼",false,StoneTone(Stone.Anchor));
+        WorkshopKey(BenchTable,"G    配宝石",false,Mint);
         for(int side=-1;side<=1;side+=2){
             Rect r=side<0?previousSeat:nextSeat;
-            bool lit=r.Contains(MousePoint());
-            if(lit)Glow(r.center,38,28,A(Gold,.34f));
-            Chevron(r.center,side,10,lit?Ivory:Gold);
+            bool hot=r.Contains(MousePoint());
+            if(hot)Glow(r.center,35,29,A(Gold,.3f));
+            Chevron(r.center-V.up*7,side,9,hot?Ivory:Gold);
+            Txt(r.x-1,r.y+37,r.width,23,side<0?"A":"D",14,Steel,true);
         }
         for(int j=0;j<roles.Length;j++){
-            Rect r=SeatDot(j);
-            bool lit=r.Contains(MousePoint());
-            Gem(r.center,j==i?7:5,j==i?10:6,lit?Ivory:j==i?Gold:Steel);
-            if(j!=i)Gem(r.center,3,4,Black);
+            Rect r=SeatDot(j);bool current=i==j,hot=r.Contains(MousePoint());
+            Color tint=current?Gold:hot?Ivory:Hex(0x625749);
+            Fill(r.x-1,r.y-1,r.width+2,r.height+2,tint);
+            if(_nocturne)Picture(_nocturne,r.position,r.width,r.height,PortraitCrop(j,true),
+                current||hot?Color.white:new Color(.63f,.59f,.58f));
+            if(current){Gem(new V(r.center.x,r.y-3),6,8,Ink);Gem(new V(r.center.x,r.y-3),3.6f,5.4f,Gold);}
         }
-        Txt(218,656,430,34,"A / D   切换     ·     点击角色选择",16,Ivory,true);
+        if(inspectGuest){
+            BandUI(548,29,217,40,Gold,.71f);
+            Txt(548,29,217,40,CloseLook?"A  /  D    旋转模型":"按住 Shift    近看模型",16,CloseLook?Gold:Ivory,true);
+        }
         DrawPathSelector();
-    }
-    void Talent(float y,string key,string name,string detail){
-        Fill(880,y+3,51,27,A(Gold,.12f));
-        Txt(880,y+2,51,28,key,16,Gold,true);
-        Txt(946,y-2,260,35,name,21,Ivory,false,true);
-        Txt(880,y+34,349,46,detail,16,Steel);
     }
 }

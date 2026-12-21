@@ -37,16 +37,21 @@ public partial class Dusk
                     if(Outside(hero))Line(drop,drop+new V(-13,34),1,A(Blue,.69f));
                 }
             }
+        PrepareWarnings();
         StoneGround();
         if(job!=Job.Knight)RoleGround();
         FireGround();
         PaintedFloor();
+        StormFloor();
+        Slipstream();
+        StormAir(false);
         if(action==KnightAction.Charge)AimBlast();
         foreach(var e in mobs)Warn(e);
         foreach(var f in fx)if(f.kind==3){
             DashPose(ScreenPos(f.p),f.v,f.size,A(f.color,.37f*f.life/f.total));
         }
         ActorLayer();
+        StormAir(true);
         if(Burning&&!onBridge){
             Gem(HeroScreen-V.up*120,6,8,A(Black,.78f));
             Gem(HeroScreen-V.up*120,4,6,_coal>0?FlameCore:FlameGold);
@@ -86,7 +91,8 @@ public partial class Dusk
                 case 1:Circle(p,f.size*(1-l*l),9*l,c);break;
                 case 4:
                     p-=V.up*32;
-                    Gem(p,4,f.size*l,Ivory);Gem(p,f.size*l,4,Ivory);Glow(p,72,52,A(Gold,l*.64f));break;
+                    float flash=l*FriendlyAlpha(p,72);
+                    Gem(p,4,f.size*l,A(f.color,flash));Gem(p,f.size*l,4,A(f.color,flash));Glow(p,72,52,A(Gold,flash*.64f));break;
                 case 5:Line(p,p+new V(20,-112),6,c);Line(p+new V(20,-112),p+new V(-11,-103),7,c);Line(p+new V(-11,-103),p+new V(73,-380),5,c);break;
                 case 10:TideArc(f,l);break;
                 case 9:{
@@ -105,12 +111,13 @@ public partial class Dusk
             }
         }
         WorldAir();
+        WarningOverlay();
     }
     void Warn(Enemy e){
         V p=ScreenPos(e.p);float a=Angle(e.dir);
         if(e.wind<=0)return;
         float u=1-e.wind/e.total;
-        bool bright=Burning&&_rings.Count>0||NativePath&&(_whirl>0||_pegs.Count>0||_traces.Count>0);
+        bool bright=shockCount>0||Burning&&_rings.Count>0||NativePath&&(_whirl>0||_pegs.Count>0||_traces.Count>0);
         Color warn=bright?Color.Lerp(Hex(0xff344e),Hex(0xffcebd),u*u):Color.Lerp(Red,Gold,u*u);
         Color border=A(Hex(0x450c1d),.78f);
         if(e.move==5){
@@ -118,10 +125,7 @@ public partial class Dusk
             Circle(dest,92,2,Blue);Circle(dest,90*(1-u),3,Blue);
             Line(p,dest,2,A(Blue,.46f));
         }else if(e.move==4){
-            Arc(p,430,0,PI*2,295,A(Red,.24f));
-            Arc(p,430,0,PI*2,295*u,A(Red,.39f));
-            if(bright)Circle(p,138,9,border);
-            Circle(p,135,4,Gold);
+            OuterBand(e,false);
         }else if(e.move==0||e.move==3){
             float arc=e.move==0?1.26f:PI;
             Arc(p,(e.reach+10),a-arc,a+arc,(e.reach+10),A(Red,.27f));
@@ -138,13 +142,6 @@ public partial class Dusk
             for(int j=1;j<=3;j++){
                 V q=p+d*(.25f*j+u*.16f);
                 Line(q-b*.5f,q+d*.06f,3,warn);Line(q+b*.5f,q+d*.06f,3,warn);
-            }
-        }else{
-            int count=Rays(e);
-            for(int i=0;i<count;i++){
-                V d=Proj(Dir(a+i*PI*2/count))*(e.watch!=null?Lane(e,538,false):e.boss?305:538);
-                if(bright)Line(p,p+d,6,A(border,.54f));
-                Line(p,p+d,4,A(Red,.5f));Line(p,p+d*u,2,warn);
             }
         }
         Gem(p-V.up*(EnemyHeight(e)+13),6,12,warn);

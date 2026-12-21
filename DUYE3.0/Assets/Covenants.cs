@@ -14,6 +14,10 @@ public partial class Dusk
         "半血后贴近首领避开外环，猎影四件可打断。",
         "第三击削盾 3 格。盾碎后趁他失衡追击。",
         "她会移形并释放弹幕，圣祷两件可贴身按 Q 清弹。"};
+    string TonightLine=>"今夜对手    "+BossName+(day==1?"    ·    侧闪冲锋":"    ·    躲开弹幕");
+    static readonly string[] FinalPlan={
+        "猎影四件，冲刺斩打断外环","钢铁四件，第三击击破铁棺","圣祷四件，清弹后反击"};
+    string ContractLine=>"终战准备    "+Quarry[hunt]+"    ·    "+FinalPlan[hunt];
     static readonly string[] Routes={
         "鸦巢   /   猎影 4 件，冲刺斩打断外环钟声",
         "铁卫营   /   钢铁 4 件，第三击直接击碎铁棺",
@@ -64,13 +68,13 @@ public partial class Dusk
             if(Master(1))Fire(hero,Unit(target.p-hero,face),true,45);
         }
         if(target.type==5&&a==3&&target.move==4&&target.wind>0&&Master(1)){
-            BreakGuard(target,1.1f);Proc("钟声中断");
+            EndOuter(true);BreakGuard(target,1.1f);Proc("钟声中断");
         }
         if(target.type==6&&target.ward>0){
             int impact=a==2?(Master(0)?6:3):a==3&&Joined(0)?3:1;
             target.ward=Max(0,target.ward-impact);
             if(target.ward==0){
-                BreakGuard(target,1.7f);
+                BladeCue(BellCue.Shatter);BreakGuard(target,1.7f);
                 target.wardDelay=9;Proc("铁棺破碎  ·  失衡");
             }
         }

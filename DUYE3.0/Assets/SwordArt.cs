@@ -97,7 +97,7 @@ public partial class Dusk
             int tail=Max(clip.wind,head-CeilToInt(clip.sweep*.48f));
             for(int j=head;j>tail;j--){
                 SwordPose s=clip.keys[row+j],e=clip.keys[row+j-1];
-                float opacity=(j-tail)/(float)(head-tail)*fade*fade;
+                float opacity=(j-tail)/(float)(head-tail)*fade*fade*FriendlyAlpha(p,Range(a));
                 V x=p+s.tip,y=p+e.tip;
                 Quad(x,y,p+V.Lerp(e.grip,e.tip,.48f),p+V.Lerp(s.grip,s.tip,.48f),A(tint,opacity*.28f));
                 Line(x,y,a==2?3.4f:2.2f,A(Ivory,.88f*opacity));
@@ -105,11 +105,17 @@ public partial class Dusk
             // Only this translucent outer arc expands with the range relic.
             float radius=Range(a),span=.54f;
             V hub=p-V.up*35;
-            for(int i=0;i<18;i++){
+            if(glass){
+                float headAngle=ArcAt(a,u),sweepAngle=headAngle-ArcAt(a,Max(0,u-span));
+                GlassPass(1);
+                Curl(hub,radius*.985f,headAngle,sweepAngle,0,0,a>=2?33:21,attackTime,
+                     Burning?HotAmber:a==3?Mint:Gold,fade*FriendlyAlpha(hub,radius)*strikeLight*(a>=2?.97f:.69f),0);
+                GlassPass(-1);
+            }else for(int i=0;i<18;i++){
                 float q=i/18f,prev=u-span*q;
                 if(prev<=0)break;
                 float from=ArcAt(a,prev),to=ArcAt(a,Max(0,prev-span/18));
-                float opacity=(1-q)*fade*fade;
+                float opacity=(1-q)*fade*fade*FriendlyAlpha(hub,radius);
                 Arc(hub,radius,from,to,(a>=2?24:15)*(1-q),A(tint,.16f*opacity),Y,2);
                 Arc(hub,radius,from,to,3*(1-q),A(tint,.43f*opacity),Y,2);
             }

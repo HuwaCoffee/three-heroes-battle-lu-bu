@@ -53,15 +53,22 @@ SubShader {
                     float band=(floor(shade*6.)+smoothstep(.18,.82,frac(shade*6.)))/6.;
                     float outline=saturate(1.-min(min(a.a,b.a),min(c.a,d.a)));
                     float crease=smoothstep(.07,.28,shade-pigmentValue(rgb));
-                    float3 drawn=lerp(rgb,mean,.29)+(band-shade)*.59;
+                    float3 drawn=lerp(rgb,mean,.17)+(band-shade)*.26;
                     drawn=lerp(drawn,float3(.108,.066,.056),.27*crease+.57*outline);
                     drawn-=max(0.,shade-.62)*.32;
                     drawn+=(paper(floor(f.uv*_MainTex_TexelSize.zw))-.5)*.051;
-                    float rim=(1.-c.a)*.22+(1.-a.a)*.085;
+                    float rim=(1.-c.a)*.25+(1.-a.a)*.15;
                     drawn+=lerp(float3(1.,.8,.53),float3(.57,.75,1.),_SkyGrade.y)*rim;
+                    if(_CastFoot.w>1.125){
+                        float shoulder=smoothstep(.07,.78,(_CastFoot.y-f.screen.y)/max(_CastFoot.z,1.));
+                        float3 edge=lerp(float3(.96,.77,.45),float3(.76,.85,1.),_SkyGrade.y);
+                        drawn+=edge*((.122+.285*shoulder)*outline+.059*shoulder);
+                        drawn+=.047*rgb;
+                    }
                     rgb=lerp(rgb,drawn,_InkFinish.y);
                 }
                 col.rgb=printed(rgb,f.screen,who);
+                if(who>.5)col.rgb=lerp(col.rgb,col.rgb*1.052-.009,.76);
             }
             if(hit)return fixed4(lerp(col.rgb,fixed3(1,.891,.68),.48),col.a);
             return col*min(1,f.c);

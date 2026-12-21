@@ -78,10 +78,14 @@ public partial class Dusk {
     string ConfirmNode(string message){
         if(!_pathOffer||_pathPicked<0)return message;
         PathNode e=_pathCards[_pathPicked];
+        int relic=cards[_pathPicked];
+        if(_pathCount==0&&!_training){
+            _newNode=e;
+            _newRelic=relic>=0&&Has(relic)?relic:-1;
+        }
         LearnNode(e);
         _pathOffer=false;_pathPicked=-1;
-        if(MasterArt&&_pathCount==3)return NodeName(e)+"  ·  R 觉醒    "+MasterText;
-        return NodeName(e)+"   ·   "+NodeRule(e).Replace("\n"," ");
+        return "强化「"+NodeName(e)+"」  +  "+message+(MasterArt&&_pathCount==3?"    ·    R 觉醒":"");
     }
     string PathList(){
         if(!OnPath)return "";

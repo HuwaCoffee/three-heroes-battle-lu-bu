@@ -3,9 +3,9 @@ public sealed partial class SwordBake
     // White Salt Ford. X forward, Y right, Z up.
     int role=-1;
     static readonly int[][] swatches={
-        new[]{0,0x423c38,0x81766b,0xffd7ad,0xa87344,0xfac583,0x513226,0x211c21,0x9b4028,0x55261b,0xe36836,0xdeb778,0xffbd55,0xd2c1ac,0x917464,0x2b2724,0xffde89},
-        new[]{0,0x332e47,0x68597b,0xbfb0cb,0x937049,0xe8c883,0x433044,0x1b1424,0x604381,0x37254d,0x9e71b3,0xc5a3de,0xc1a1ff,0xc7a4ff,0x6a438d,0x1e1826,0xfaddff},
-        new[]{0,0x374048,0x727d83,0xc7d1c9,0xa17a42,0xf4cd76,0x513e31,0x221f24,0xab782d,0x604026,0xf4c454,0xf2cc81,0xffb14c,0xdce3e4,0x698697,0x24252a,0xffcf63}
+        new[]{0,0x423c38,0x81766b,0xffd7ad,0xa87344,0xfac583,0x513226,0x211c21,0x832f21,0x331e1c,0xae5632,0xdeb778,0xffbd55,0xd2c1ac,0x917464,0x2b2724,0xffde89},
+        new[]{0,0x332e47,0x68597b,0xbfb0cb,0x937049,0xe8c883,0x433044,0x1b1424,0x443358,0x21192c,0x835981,0xc5a3de,0xc1a1ff,0xc7a4ff,0x6a438d,0x1e1826,0xfaddff},
+        new[]{0,0x374048,0x727d83,0xc7d1c9,0xa17a42,0xf4cd76,0x513e31,0x221f24,0x766036,0x392c26,0xc49d5c,0xf2cc81,0xffb14c,0xdce3e4,0x698697,0x24252a,0xffcf63}
     };
     int[] Palette=>dyes??(role<0?colors:swatches[role]);
     void Tattered(P p,P f,P s,float len,float wave){
@@ -30,7 +30,16 @@ public sealed partial class SwordBake
         P U=Normal(f,s);
         // Shared dark face and a pair of hot eye slits.
         Ball(p,f,s,U,11,11,14,Black);
+        for(int k=-1;k<=1;k+=2){
+            P cheek=p+f*10+s*k*7-U*3;
+            Lock(cheek+s*k*3,cheek+f*4-U*4,cheek-s*k*2-U*15,s*k,f,3.8f,Iron,Smoked);
+            Rod(cheek+U*3,cheek-U*9-s*k*3,.74f,.41f,Bronze);
+        }
         if(role==0){
+            for(int k=-1;k<=1;k+=2){
+                P ha=p-f*6+s*k*9+U*6;
+                Cord(t=>ha-f*t*12+s*k*12*t+U*18*t*t,Bone,3.32f,.08f,6,7);
+            }
             Tube(p+U*2,p+U*12,f,16,15,6,6,Iron,16,.09f);
             Tube(p+U*1,p+U*3,f,17,16,16,15,Bronze,16);
             Tube(p+U*3,p+U*4,f,16.5f,15.5f,16,15,Steel,16);
@@ -52,8 +61,16 @@ public sealed partial class SwordBake
                 Tri(b,c,p-f*6+s*i*14+U*7,Silk);
                 Rod(a,b,1.25f,1.5f,Bronze);Rod(b,c,1.5f,.6f,Bronze);
             }
+            for(int j=-2;j<=2;j++){
+                var tip=p+U*(22+5*(2-Abs(j)))+s*j*8-f*12;
+                Rod(p+s*j*6+U*9,tip,2.4f,.11f,Latten,6);
+            }
             Ball(p+U*19-f*29,2.1f,Gold);
         }else{
+            for(int j=0;j<9;j++){
+                var a=p-f*7+s*(j-4)*2.5f+U*15;
+                Lock(a,a+U*17-f*7,a-f*(24+5*Noise1(j))+U*12,s,U,2.7f,Red,Fold);
+            }
             // Ribbed bell helmet.
             Tube(p+U,p+U*18,f,14,14,10,10,Iron,16,.14f);
             Tube(p+U*18,p+U*20,f,11,11,5,5,Bronze,16);
@@ -81,6 +98,11 @@ public sealed partial class SwordBake
             P d=s*Sin(PI*i/6)+u*Cos(PI*i/6);
             Ball(center+n*5+d*22,1.25f,Gold);
             if(i%3==0)Rod(center+n*6,center+n*6+d*18,3,.4f,Gold);
+        }
+        for(int j=0;j<8;j++){
+            float a=j*PI/4;
+            P d=s*Sin(a)+u*Cos(a),z=Normal(d,n);
+            Lock(center+n*6,center+n*9+d*14,center+n*7+d*20,z,n,2.9f,Latten,Smoked);
         }
         Ball(center+n*6,n,s,u,6,9,9,Bronze,12);
         Rod(center+n*10,center+n*18,4,.35f,Rim);
@@ -153,12 +175,12 @@ public sealed partial class SwordBake
         float hipAngle=twist*.52f-beat*18;
         float lean=hurt?-23:id==2?12+13*wind+21*strike:10-13*wind+16*strike;
         P axis=Dir(twist,90-lean),f=Dir(twist,-lean),s=F(twist+90);
-        P hip=new P(-6*wind+strike*10-(hurt?9:0),0,57-6*wind-8*strike+bob-(hurt?9:0));
-        P chest=hip+axis*33;
+        P hip=new P(-6*wind+strike*10-(hurt?9:0),0,63-6*wind-8*strike+bob-(hurt?9:0));
+        P chest=hip+axis*36;
         foreach(int k in new[]{-1,1}){
             P foot=walk?Foot(phase,k):new P(-k*(13+5*wind+6*strike)+5*strike,k*(13+3*wind),0);
             P root=hip+F(hipAngle+90)*k*10;
-            if(P.Distance(root,foot+Z*7)>58)foot=root+N(foot+Z*7-root)*58-Z*7;
+            if(P.Distance(root,foot+Z*7)>66)foot=root+N(foot+Z*7-root)*66-Z*7;
             Leg(root,foot,k*15+hipAngle*.25f,k);
         }
         Body(hip,chest,f,s,axis);
@@ -207,12 +229,12 @@ public sealed partial class SwordBake
         float tense=Max(draw,thrust);
         float twist=Mix(guardYaw,18,tense)-44*draw+47*thrust,lean=6-14*draw+23*thrust,hip=twist*.63f-8;
         P axis=Dir(twist,90-lean),f=Dir(twist,-lean),s=F(twist+90);
-        P hips=new P(-8*draw+16*thrust,6*Sin(hip*deg),61-8*tense);
-        P chest=hips+axis*34;
+        P hips=new P(-8*draw+16*thrust,6*Sin(hip*deg),68-8*tense);
+        P chest=hips+axis*37;
         foreach(int k in new[]{-1,1}){
             P root=hips+F(hip+90)*9*k;
             P foot=new P(-k*(10+12*tense),k*(12+5*tense),0);
-            if(P.Distance(root,foot+Z*7)>58)foot=root+N(foot+Z*7-root)*58-Z*7;
+            if(P.Distance(root,foot+Z*7)>66)foot=root+N(foot+Z*7-root)*66-Z*7;
             Leg(root,foot,k*19+hip*.29f,k);
         }
         Body(hips,chest,f,s,axis);

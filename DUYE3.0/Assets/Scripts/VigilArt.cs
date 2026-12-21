@@ -6,6 +6,7 @@ public partial class Dusk {
     // A ribbon is tapered from a translucent tail to a bright moving cutting edge.
     // Its width is in the same projected world units as Range, not screen pixels.
     void SteelArc(V p,float r,float angle,float length,float width,Color ink,float opacity){
+        opacity*=FriendlyAlpha(p,r);
         V head=p+Proj(Dir(angle))*r;
         Glow(head,32,20,A(ink,opacity*.31f),16);
         const int segments=28;
@@ -63,9 +64,11 @@ public partial class Dusk {
             float o=Clamp01(_whirl/.16f);
             V p=HeroScreen-V.up*28;
             Glow(HeroScreen,BladeReach*1.13f,BladeReach*.72f,A(c,.19f*o));
+            if(!glass){
             SteelArc(p,BladeReach,a,3.63f,39,c,o);
             SteelArc(p,BladeReach*.80f,a+2.72f,3.07f,25,c,.93f*o);
             SteelArc(p,BladeReach*1.045f,a-.7f,1.86f,7,Gold,.67f*o);
+            }
             for(int i=0;i<20;i++){
                 float t=Repeat(i*.641f+visual*.78f,1),b=a-t*5;
                 V q=p+Proj(Dir(b))*(BladeReach*(.76f+.37f*Hash(i)));
@@ -83,7 +86,7 @@ public partial class Dusk {
                 Line(a,b,1.55f,A(c,.72f));Gem(V.Lerp(a,b,Repeat(visual,1)),3,5,FlameCore);
             }
         }
-        if(job==Job.Mage&&fieldTime>0){
+        if(!glass&&job==Job.Mage&&fieldTime>0){
             V z=ScreenPos(fieldAt);float spin=visual*.54f;
             InlaidStar(z,116,8,spin,c,.74f);Circle(z,104,1.8f,A(c,.6f));
         }
@@ -131,6 +134,7 @@ public partial class Dusk {
                 continue;
             }
             if(t.type==SealFx.Hawk||t.type==SealFx.Chain||t.type==SealFx.Spark||t.type==SealFx.Blades)continue;
+            if(glass&&(t.type==SealFx.Trap||t.type==SealFx.Crystal&&t.width>=126||t.type==SealFx.Toll&&t.width==108))continue;
             Glow(p,r*1.42f,r,A(c,.55f*l));
             if(t.type==SealFx.Toll){
                 for(int j=0;j<3;j++)Circle(p,r*(1-.16f*j),4.5f*l,A(c,l));

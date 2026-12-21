@@ -63,6 +63,12 @@ public partial class Dusk {
         void Book(P p,float yaw,int rgb){
             Box3(p,yaw,34,1.3f,45,Cloth,rgb);
             Box3(p+U*1.3f,yaw,32,6,43,Wax,0xbc9166);
+            for(int i=0;i<3;i++)Box3(p+U*(2+i*1.59f),yaw,32.4f,.31f,43.29f,Wood,0x8a6143);
+            Box3(p+Tangent(yaw)*16,yaw,3,8,45,Cloth,rgb);
+            for(int i=-1;i<=1;i+=2){
+                Box3(p+Tangent(yaw)*16+D(yaw)*16*i,yaw,3.38f,8.72f,3.21f,Metal,brass);
+                Box3(p+D(yaw)*22*i,yaw,4.12f,8.9f,1.86f,Metal,brass);
+            }
             Box3(p+U*7.3f,yaw,34,1.3f,45,Cloth,rgb);
             Box3(p+U*8.6f,yaw,21,.4f,31,Metal,brass);
             Box3(p+U*9.05f,yaw,20,.4f,30,Cloth,rgb);
@@ -76,9 +82,19 @@ public partial class Dusk {
                 Band(p,14,9,47,Wood,dark,8);
                 Cylinder(p+U*6,15,3,Metal,brass,8);
                 Band(p+U*47,9,23,17,Wood,oak,8);
-                Box3(p+U*4,a,33,4,33,Wood,dark);
+                Band(p+U*2,19,14.68f,6,Wood,oak,16);
+                Band(p+U*10,14.6f,12.45f,5,Metal,0x94714c,16);
+                Band(p+U*39,11.52f,12.69f,5,Metal,brass,16);
+                Band(p+U*43,12.3f,16,6,Wood,oak,16);
+                for(int k=0;k<8;k++){
+                    P v=D(k*PI*.25f+a);
+                    Band(p+U*11+v*12.66f,1.63f,.83f,27,Metal,0x88613e,6);
+                }
+                Cylinder(p,19,3,Wood,dark,16);
             }
+            Band(U*52,130,147,5,Metal,0x896444,120);
             Band(U*55,141,164,12,Wood,dark,120);
+            Band(U*62,156,161,2,Metal,brass,120);
             Cylinder(U*66,166,2,Metal,brass,120);
             Band(U*68,165,165,11,Wood,oak,120);
             Band(U*79,166,166,2,Metal,brass,120);
@@ -87,7 +103,13 @@ public partial class Dusk {
             Band(U*81.5f,146,145,0,Metal,brass,160);
             for(int j=0;j<48;j++){
                 float a=j*PI/24;
-                Box3(D(a)*165+U*70,a,3,6,2,Metal,brass);
+                P q=D(a)*166f+U*73.46f,side=Tangent(a);
+                Face(q+U*4,q+side*2.74f,q-U*4,q-side*2.74f,Metal,brass);
+                for(int k=-1;k<=1;k+=2){
+                    P b=q+side*k*2.8f;
+                    Face(b+U*.74f,b+side*k*7.9f+U*3,b+side*k*6+U*1.13f,b-U*.53f,Metal,0x967140);
+                    Face(b-U*.74f,b+side*k*7.9f-U*3,b+side*k*6-U*1.13f,b+U*.53f,Metal,0x967140);
+                }
             }
             // Asymmetric objects act as landmarks during the orbit.
             P surface=U*81.5f;
@@ -119,8 +141,8 @@ public partial class Dusk {
                     P p=620*D(a+wide*(u-.5f)),q=620*D(a+wide*(v-.5f));
                     int i=Vertex(p,-p.normalized,Wall,0xffffff,new V(u0+uw*u,.696f));
                     Vertex(q,-q.normalized,Wall,0xffffff,new V(u0+uw*v,.696f));
-                    Vertex(q+U*308,-q.normalized,Wall,0xffffff,new V(u0+uw*v,1));
-                    Vertex(p+U*308,-p.normalized,Wall,0xffffff,new V(u0+uw*u,1));
+                    Vertex(q+U*382,-q.normalized,Wall,0xffffff,new V(u0+uw*v,1));
+                    Vertex(p+U*382,-p.normalized,Wall,0xffffff,new V(u0+uw*u,1));
                     Pair(i,i+1,i+2,i+3);
                 }
                 float angle=a+PI*.1f;
@@ -134,11 +156,23 @@ public partial class Dusk {
                 if(j%2==1){
                     P flag=pole-D(angle)*35+U*68;
                     int tint=stones[j/2];
-                    Box3(flag,angle,58,208,2,Cloth,tint);
+                    P warp=Tangent(angle),inward=-D(angle);
+                    P Banner(float f,float t){
+                        float low=Abs(f)*29-16+2*Sin(9*f);
+                        float fold=2.92f*Sin(f*12+t*2)+.91f*Sin(f*27-3*t);
+                        return flag+warp*(f*33)+inward*(5+fold+6*(1-t))+U*Lerp(low,286,t);
+                    }
+                    for(int e=0;e<40;e++)for(int row=0;row<9;row++){
+                        float a0=e/20f-1,a1=(e+1)/20f-1;
+                        float vTop=row/9f,vBottom=(row+1)/9f;
+                        bool trim=e==2||e==37;
+                        Face(Banner(a0,vTop),Banner(a1,vTop),Banner(a1,vBottom),Banner(a0,vBottom),trim?Metal:Cloth,trim?brass:tint);
+                        if(row==0)Face(Banner(a0,0),Banner(a1,0),Banner(a1,.016f)+inward,Banner(a0,.016f)+inward,Metal,brass);
+                    }
                     for(int sign=-1;sign<2;sign+=2){
-                        Box3(flag+Tangent(angle)*25*sign,angle,2,208,4,Metal,brass);
-                        P q=flag-D(angle)*2+U*58;
-                        Face(q+U*32,q+Tangent(angle)*17*sign,q-U*32,q+Tangent(angle)*11*sign,Metal,brass);
+                        P q=flag+inward*16+U*55;
+                        Face(q+U*35,q+warp*17*sign,q-U*35,q+warp*13*sign,Metal,brass);
+                        Face(q+U*18,q+warp*6*sign,q-U*18,q+warp*2*sign,Metal,0xcca266);
                     }
                 }
                 P ledge=D(a)*505;
