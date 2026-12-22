@@ -1,0 +1,265 @@
+using UnityEngine;
+using System.Collections.Generic;
+using static UnityEngine.Mathf;
+using V=UnityEngine.Vector3;
+using R=UnityEngine.Random;
+public partial class Ash {
+ class Batch {
+  List<V> v=new(16384);List<Color32> c=new(16384);List<Vector2> uv=new(16384);List<int> ix=new(24576);
+  Mesh mesh;public Batch(string shader){
+   var go=new GameObject(shader,typeof(MeshFilter),typeof(MeshRenderer));mesh=new Mesh();mesh.MarkDynamic();
+   mesh.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;
+   go.GetComponent<MeshFilter>().sharedMesh=mesh;
+   go.GetComponent<MeshRenderer>().sharedMaterial=new Material(Resources.Load<Shader>(shader));
+  }
+  public void Flush(){
+   mesh.Clear();mesh.SetVertices(v);mesh.SetTriangles(ix,0);mesh.SetUVs(0,uv);mesh.SetColors(c);
+   v.Clear();c.Clear();ix.Clear();uv.Clear();
+  }
+  public void Quad(V a,V b,V d,V e,Color ca,Color cb,bool soft=false,float offset=0){
+    int n=v.Count;v.Add(a);v.Add(b);v.Add(d);v.Add(e);c.Add(ca);c.Add(cb);c.Add(cb);c.Add(ca);
+    if(soft){uv.Add(new Vector2(offset-1,-1));uv.Add(new Vector2(offset+1,-1));uv.Add(new Vector2(offset+1,1));uv.Add(new Vector2(offset-1,1));}
+    else for(int j=0;j<4;j++)uv.Add(Vector2.zero);
+    ix.Add(n);ix.Add(n+1);ix.Add(n+2);ix.Add(n);ix.Add(n+2);ix.Add(n+3);
+  }
+  public void Disc(V p,float r,Color co,bool ground=false){
+    V a=X*r,b=(ground?Z:Vup)*r;Quad(p-a-b,p+a-b,p+a+b,p-a+b,co,co,true);
+  }
+  public void Beam(V a,V b,float w,Color col,float end=1){
+   V d=V.Cross(b-a,Eye).normalized*w*.5f;Quad(a-d,b-d*end,b+d*end,a+d,col,col);
+  }
+  public void Fire(V a,V b,float width,Color col,float taper=.24f){
+    V d=V.Cross(b-a,Eye).normalized*width;
+    Quad(a-d,a+d,b+d*taper,b-d*taper,col,col,true,4);
+  }
+  public void Halo(V p,float r,float w,Color col,float start=0,float length=2*PI,int n=54,float jitter=0){
+   V a=Dir(start);float prev=0;
+   for(int i=1;i<=n;i++){
+    V b=Dir(start+i*length/n);float j=Sin(i*42.167f)*jitter;
+    float fade=length<6?Sin(PI*i/n):1;
+    Color shade=A(col,col.a*fade);
+    Quad(p+a*(r+prev),p+b*(r+j),p+b*(r+j+w),p+a*(r+prev+w),shade,shade);
+    a=b;prev=j;
+   }
+  }
+ }
+ static V Vup=new(0,.66913f,sy),Eye=new(0,sy,-.66913f);
+ static Color A(Color c,float a){c.a=Clamp01(a);return c;}
+ Batch glow,dark;
+ class Job{public V p,d;public float delay,r,total;public int kind,tag,damage;}
+ class Fx{public V p,v,b;public Color c;public int kind;public float life,full,r,spin;}
+ struct Tail{public V a,b;public float birth;}
+ class TextFX{public V p;public string text;public Color c;public int amount,source=-1;public bool big;public float life;}
+ List<Job> jobs=new();List<Fx> fx=new();List<Tail> trail=new();List<TextFX> nums=new();
+ void InitFX(){
+   var floor=new GameObject("Chapel",typeof(MeshFilter),typeof(MeshRenderer));var m=new Mesh();
+   V a=X*14.4f,b=Z*(8.1f/sy);
+   m.vertices=new[]{-a-b,a-b,a+b,-a+b};m.uv=new[]{Vector2.zero,Vector2.right,Vector2.one,Vector2.up};m.triangles=new[]{0,1,2,0,2,3};
+   floor.GetComponent<MeshFilter>().sharedMesh=m;
+   var mat=new Material(Resources.Load<Shader>("Floor"));mat.mainTexture=Resources.Load<Texture2D>("Court");
+   if(!mat.mainTexture)mat.mainTexture=StoneFloor();
+   floor.GetComponent<MeshRenderer>().sharedMaterial=mat;glow=new Batch("Glow");dark=new Batch("Smoke");
+ }
+ static Texture2D StoneFloor(){
+   const int size=768;
+   var tex=new Texture2D(size,size,TextureFormat.RGB24,true);
+   var pixels=new Color32[size*size];
+   for(int y=0;y<size;y++)for(int x=0;x<size;x++){
+     float u=(x-384)/26.67f,v=(y-384)/35.24f;
+     float r=Sqrt(u*u+v*v),theta=Atan2(v,u);
+     float shade=.67f+Mathf.PerlinNoise(x*.03f,y*.03f)*.55f;
+     if(r>4.6f&&((x+y/32%2*24)%48<1||y%32<1))shade*=.48f;
+     Color color=Ink(0x39404a)*shade;
+     if(Abs(r-4.6f)<.042f||Abs(r-4.22f)<.03f||Abs(r-1)<.046f||Abs(r-7.5f)<.035f||
+       r>4.22f&&r<4.6f&&Cos(theta*32)>.84f||Abs(r-2.5f-.7f*Cos(8*theta))<.04f)color=Ink(0xa47848);
+     pixels[y*size+x]=color;
+   }
+   tex.SetPixels32(pixels);tex.Apply(true,true);return tex;
+ }
+ void ClearFX(){nums.Clear();jobs.Clear();fx.Clear();trail.Clear();glow.Flush();dark.Flush();}
+ void DamageText(V p,int damage,int source){
+   for(int i=nums.Count-1;i>=0;i--){
+    var t=nums[i];
+    if(t.source==source&&t.life>.49f&&Dist(t.p,p)<2.77f){
+     t.amount+=damage;t.text=t.amount.ToString();t.big=t.amount>=100;t.p=V.Lerp(t.p,p,.26f);return;
+    }
+   }
+   nums.Add(new TextFX{p=p,source=source,amount=damage,text=damage.ToString(),c=source==2?jade:source==1?Ink(0xffa36e):source==3?gold:Color.white,big=damage>=100,life=.69f});
+ }
+ void Popup(V p,string s,Color c,bool big){nums.Add(new TextFX{p=p+X*R.Range(-.26f,.26f),text=s,c=c,big=big,life=.74f});}
+ Fx Add(int kind,V p,float life,float r,Color c){
+   var f=new Fx{kind=kind,p=p,life=life,full=life,c=c,r=r,spin=R.value*6.28f};fx.Add(f);return f;
+ }
+ void Spray(V p,Color c,int n,float force){
+   for(int i=0;i<n;i++){
+    var f=Add(0,p,R.Range(.16f,.61f),R.Range(.015f,.047f),Color.Lerp(c,Color.white,R.value*.55f));
+    f.v=(Dir(R.value*PI*2)*R.Range(.36f,1.89f)+Y*R.Range(.26f,1.77f))*force;
+   }
+ }
+ void Rocks(V p,float scale,int n){
+   for(int i=0;i<n;i++){
+    var f=Add(1,p+Y*.12f,R.Range(.57f,1.23f),R.Range(.04f,.192f)*scale,Ink(0x453a34));
+    f.v=(Dir(R.value*PI*2)*R.Range(.56f,4.61f)+Y*R.Range(2.4f,7.47f))*scale;
+   }
+ }
+ void Stain(V p,float r)=>Add(3,p+Y*.032f,4.8f,r,Ink(0x270c09));
+ void LineFx(V a,V b,float width,Color c,float life)=>Add(2,a,life,width,c).b=b;
+ void Ring(V p,float r,Color c,float dur)=>Add(4,p+Y*.095f,dur,r,c);
+ void Arc(V p,V d,float r,Color c,float dur)=>Add(5,p,dur,r,c).b=d;
+ void Bright(V p,Color c,float power){flare=power;floc=p;fcolor=c;}
+ void Impact(V p,Color c,float kick){
+   shake=Max(shake,kick);shakeZoom=kick*.9f;flash=Max(flash,kick*.39f);
+   Bright(p,c,2.25f);Spray(p+Y*.36f,c,27,6.32f);Add(6,p+Y*.32f,.39f,2.94f,c);
+ }
+ void Spells(float dt){
+   Blades(dt);
+   for(int i=jobs.Count-1;i>=0;i--){
+    var j=jobs[i];j.delay-=dt;
+    if(j.kind==3){
+     j.p+=j.d*dt*5.23f;
+     if(Dist(h.p+Y*.86f,j.p)<.61f){Hurt(14,j.p-j.d);j.delay=0;}
+    }
+    if(j.delay>0)continue;
+    jobs.RemoveAt(i);V p=j.p;
+    if(j.kind==4)Slam(j.p,j.r,19);
+   }
+ }
+ void Warn(V p,float r,float t){
+   p+=Y*.064f;
+   dark.Disc(p,r*1.22f,A(Ink(0x9f0515),.49f),true);
+   glow.Halo(p,r,.052f,A(danger,.94f));glow.Halo(p,r*.93f,.022f,A(fire,.83f));
+   glow.Halo(p,r*Clamp01(t),.11f,A(danger,.8f));
+ }
+ void DrawFX(float dt){
+   for(int i=nums.Count-1;i>=0;i--){var n=nums[i];n.life-=dt;n.p+=Y*1.74f*dt;if(n.life<=0)nums.RemoveAt(i);}
+   for(int i=0;i<126;i++){
+    float x=Repeat(Sin(i*37.1f)*19+timer*.31f,28)-14,z=Repeat(i*1.273f+timer*.245f,21)-10.5f;
+    V a=new V(x,1.2f+.81f*Sin(i+timer),z);
+    glow.Beam(a,a+Y*.049f+X*.019f,.025f,A(gold,.48f+.41f*Cos(2*timer+i)));
+   }
+   foreach(int side in sides)for(int i=0;i<18;i++){
+    float q=Repeat(timer*(.48f+i*.012f)+i*.317f,1);
+    V p=X*(side*13.37f+.26f*Sin(i*4+q*7))+Z*.71f+Y*q*1.94f;
+    glow.Disc(p,.32f*(1-q),A(fire,.38f));glow.Beam(p,p+Y*.09f,.025f,A(gold,1-q));
+   }
+   dark.Disc(h.p+Y*.025f,.79f,A(Color.black,.94f),true);
+   glow.Halo(h.p+Y*.043f,.678f,.026f,A(gold,.69f));
+   float ha=Atan2(h.d.x,h.d.z);
+   glow.Halo(h.p+Y*.05f,.701f,.08f,gold,ha-.32f,.64f,12);
+   foreach(var e in mob){
+    if(e.wait>0)continue;
+    dark.Disc(e.p+Y*.024f,.69f*e.size,A(Color.black,.95f),true);
+    if(e.enraged){
+     V at=e.rig.head.position+Y*.47f-Eye*.48f;
+     for(int l=0;l<38;l++){
+      float a=l*(2*PI/38),b=a+2*PI/38;
+      V d=X*Cos(a)+Vup*Sin(a),n=X*Cos(b)+Vup*Sin(b);
+      glow.Beam(at+d*.97f,at+n*.97f,.053f,fire);
+      glow.Beam(at+d*.88f,at+n*.88f,.026f,gold);
+      glow.Beam(at+d,at+d*(1.1f+.23f*Abs(Cos(a*5+timer))),.046f,gold,0);
+     }
+    }
+    if(e.act>0&&!e.fired){
+     float q=e.phase/.49f;
+     if(e.kind>=3){
+      if(e.move==1){
+       V d=V.Cross(e.d,Y)*.55f;
+       foreach(int s in sides)glow.Beam(e.origin+d*s+Y*.08f,e.target+d*s+Y*.08f,.042f,danger);
+      }
+      Warn(e.move==1||e.move==2?e.target:e.p,e.kind==3?3.1f:e.move==2?2.25f:4.24f,e.move==1?e.phase/.62f:q);
+     }else if(e.kind==2){
+      glow.Beam(e.p+Y*.69f,e.p+Y*.69f+e.d*10,.026f,A(violet,.68f));glow.Disc(e.rig.tip,.79f,A(violet,q));
+     }else{
+      glow.Halo(e.p+Y*.05f,2.1f,.052f,A(danger,.88f),Atan2(e.d.x,e.d.z)-1.51f,3.02f,22);
+      glow.Disc(e.rig.tip,.51f,A(danger,q));
+     }
+    }
+   }
+   DrawBlades();
+   foreach(var j in jobs){
+    if(j.kind==3){
+     glow.Beam(j.p,j.p-j.d*1.42f,.26f,violet,0);glow.Disc(j.p,.79f,violet);glow.Disc(j.p,.324f,Color.white);
+    }else if(j.kind==4)Warn(j.p,j.r,1-j.delay/1.2f);
+   }
+   if(finale>0){
+    glow.Fire(fallen-Y,fallen+Y*14,2.36f*finale,A(fire,finale*.81f),.28f);
+    glow.Fire(fallen-Y,fallen+Y*12,.79f*finale,A(gold,finale),.1f);
+   }
+   if(h.act==5||h.act==6||h.act==1&&h.phase>.08f&&h.phase<.88f)trail.Add(new Tail{a=h.rig.guard,b=h.rig.tip,birth=timer});
+   while(trail.Count>0&&timer-trail[0].birth>.142f)trail.RemoveAt(0);
+   for(int i=1;i<trail.Count;i++){
+    var a=trail[i-1];var b=trail[i];Color col=h.act==6?jade:h.act==5?fire:gold;
+    float op=Clamp01(1-(timer-a.birth)/.142f);
+    glow.Quad(a.a,b.a,b.b,a.b,A(col,op*.34f),A(col,op*.42f));
+    glow.Beam(a.b,b.b,.083f,A(col,op));glow.Beam(a.b,b.b,.028f,A(Color.white,op));
+    glow.Beam(V.Lerp(a.b,a.a,.21f),V.Lerp(b.b,b.a,.21f),.031f,A(col,op*.7f));
+   }
+   for(int i=fx.Count-1;i>=0;i--){
+    Fx f=fx[i];f.life-=dt;if(f.life<=0){fx.RemoveAt(i);continue;}
+    float q=f.life/f.full,t=1-q,r=f.r;V p=f.p;
+    if(f.kind<=1){
+     f.v.y-=dt*19;f.p+=f.v*dt;if(f.p.y<.052f){f.p.y=.052f;f.v.y=Abs(f.v.y)*.32f;f.v*=.51f;}
+     if(f.kind==0){
+      glow.Beam(p,p-f.v*.041f,r,A(f.c,Min(1,q*2)),.06f);glow.Disc(p,.127f,A(f.c,q*.45f));
+     }else{
+      Stone(p,r*Min(1,q*3),f.spin+t*9);dark.Disc(new V(p.x,.045f,p.z),r*2,A(Color.black,q*.72f),true);
+     }
+    }else if(f.kind==2)glow.Beam(p,f.b,r*q,A(f.c,q*.47f));
+    else if(f.kind==3)dark.Disc(p,r*1.56f,A(f.c,.64f*q),true);
+    else if(f.kind==4){
+      float rad=r*(1-q*q*q);
+      glow.Halo(p,rad,.078f*q,A(f.c,q*.57f),0,PI*2,86,.019f);
+      glow.Halo(p,rad*.93f,.027f,A(Color.white,q*.47f));
+    }else if(f.kind==5){
+      float start=Atan2(f.b.x,f.b.z)-1.35f;
+      glow.Halo(p,r,.098f,A(f.c,q),start,2.72f,42);
+      if(f.c==gold){
+        glow.Halo(p,r-.13f,.038f,A(Color.white,q),start+.13f,2.42f,36);
+        for(int k=0;k<36;k++){
+          V u=Dir(start+k*2.72f/36),v=Dir(start+(k+1)*2.72f/36);
+          float w=Sin(PI*k/36)*.72f;
+          glow.Quad(p+u*r,p+v*r,p+v*(r-w),p+u*(r-w),A(gold,q*.45f),A(fire,0));
+        }
+      }
+    }
+    else if(f.kind==6){glow.Disc(p,r*1.62f,A(f.c,q*.65f),true);glow.Disc(p,r*.57f,A(gold,q*.8f),true);glow.Fire(p-Y*.2f,p+Y*r*.6f,.48f,A(f.c,q));}
+    else if(f.kind==7){
+      V d=f.b,across=V.Cross(d,Y);
+      float rise=Min(1,t*15)*Min(1,q*2);
+      for(int s=-1;s<=1;s+=2){
+       V rock=p+across*s*(.36f+Sin(f.spin)*.13f)+Y*.104f;
+       Stone(rock+Y*(rise*.32f),rise*.449f,f.spin+s);
+       glow.Fire(rock-Y*.21f,rock+Y*rise*(1.52f+Sin(f.spin)*.61f)-d*.28f,.58f,A(fire,q*.87f));
+      }
+      V a=p+Y*.16f+across*Sin(f.spin)*.26f;
+      V prev=a-d*.63f;
+      for(int k=1;k<=7;k++){
+       V next=a+d*(k*.178f-.63f)+across*Sin(k*4.29f+f.spin)*.098f;
+       glow.Beam(prev,next,.129f,A(sun,q*.8f),.7f);glow.Beam(prev,next,.059f,A(gold,q));
+       if(k==4)glow.Beam(next,next+across*.51f+d*.41f,.046f,A(fire,q),0);
+       prev=next;
+      }
+      glow.Disc(p+Y*.14f,1.15f,A(fire,q*.41f),true);
+    }else if(f.kind==8){
+     for(int k=0;k<24;k++){
+      V d=Dir(k*.2618f+f.spin);
+      V a=p+d*(r*(1-q*q)*.78f)+Y*.116f;
+      float ht=(1.92f+Sin(k*13.8f)*.98f)*q;
+      glow.Fire(a-Y*.25f-d*.46f,a+d*ht*1.02f+Y*ht*1.28f,1.11f*q,A(fire,q*.94f));
+      glow.Fire(a-Y*.31f,a+d*ht*.61f+Y*ht*.71f,.57f,A(gold,q*.89f));
+      dark.Disc(a+Y*.2f,1.08f,A(Ink(0x39211c),q*.7f));
+     }
+    }
+   }
+   dark.Flush();glow.Flush();
+ }
+ static int[] sides={-1,1};
+ void Stone(V p,float r,float a){
+   V x=Dir(a)*r,z=Dir(a+1.57f)*r,u=Y*r*1.6f;
+   V t=p+u*.73f+x*.45f;
+   dark.Quad(p-x-z*.74f,p+x-z,p+x+z*.4f,p-x+z,Ink(0x251d1c),Ink(0x442e24));
+   dark.Quad(p-x-z*.74f,t,t+z*.64f,p-x+z,Ink(0x473d39),Ink(0x897165));
+   dark.Quad(t,t+z*.64f,p+x+z*.4f,p+x-z,Ink(0x493129),Ink(0x291b17));
+   dark.Quad(p-x-z*.74f,p+x-z,t,t,Ink(0x18141a),Ink(0x2d2422));
+ }
+}

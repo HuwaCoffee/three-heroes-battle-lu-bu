@@ -1,0 +1,287 @@
+using UnityEngine;
+using System.Collections.Generic;
+using static UnityEngine.Mathf;
+using V=UnityEngine.Vector3;
+using R=UnityEngine.Random;
+using System.IO;
+
+public partial class Ash:MonoBehaviour{
+ enum Mode {Title,Fight,Pick,Pause,Won,Lost,Help}
+ Mode mode;
+ class Unit{
+  public Rig rig;
+  public V p,d=Z,v,target,origin;
+  public int kind,act,move,cycle;
+  public float hp,max,size,speed,cool,stun,dash,iframe,hurt,pace,run,phase,duration,wait;
+  public bool enraged,fired;
+  public Unit(int k,V start){
+   kind=k;p=start;size=k==0?1.21f:k==4?2.02f:k==3?1.44f:k==1?.87f:.96f;
+   hp=max=k==0?250:k==4?3650:k==3?470:k==1?89:105;
+   speed=k==1?R.Range(2.04f,2.82f):k==2?1.89f:k==3?1.85f:2.52f;
+   rig=new Rig(k,size);pace=R.value*PI*2;
+  }
+  public void Tick(float dt){
+   p+=v*dt;v*=Exp(-9*dt);cool-=dt;stun-=dt;dash-=dt;iframe-=dt;hurt=Max(0f,hurt-dt);
+   if(act>0)phase+=dt/duration;
+  }
+  public void Walk(float dt,V velocity){
+   run=MoveTowards(run,Clamp01(velocity.magnitude*.39f),dt*8);
+   pace+=dt*(7+run*6.8f);p+=velocity*dt;
+  }
+  public void Start(int a,float length){act=a;phase=0;duration=length;fired=false;origin=p;}
+ }
+ Unit h,boss;
+ List<Unit> mob=new();
+ Camera cam;
+ V focus,walk,aim,mouseWorld;
+ bool[] perk=new bool[12];int[] offer=new int[3];List<int> got=new();
+
+ int round,kills,chain,best,quota,buffer,slashes,waveKills;float timer,delay,burstTime,spawnT,hold,shake,shakeGain=1,zoom=1,bufTime,hitred,shakeZoom,flash,flare,noticeT;
+ float[] cd=new float[4],cap={1,6.5f,1,1.05f};
+ int[] uses=new int[4],hits=new int[4],amount=new int[4];
+ bool mouseAim,muted,auto,clean;float finale;V fallen;
+ string notice="";float noticeColor;
+ V floc;Color fcolor;
+ float clock;
+ const float sy=.7431448f;
+ static readonly Color ice=Ink(0x53caff),fire=Ink(0xff6818),sun=Ink(0xff3411),gold=Ink(0xffd686),danger=Ink(0xff2140),violet=Ink(0xcf77ff);
+ static V ClampArena(V p){
+  p.z=Clamp(p.z,-8.25f,8.04f);float x=12.62f-1.06f*Max(0,Abs(p.z)-5);
+  p.x=Clamp(p.x,-x,x);p.y=0;return p;
+ }
+ static float Dist(V a,V b)=>(a-b).magnitude;
+ void Awake(){
+   cam=GetComponent<Camera>();cam.orthographic=true;cam.nearClipPlane=.1f;cam.farClipPlane=90;
+   cam.transform.rotation=Quaternion.Euler(48,0,0);
+   QualitySettings.vSyncCount=0;Application.targetFrameRate=120;QualitySettings.antiAliasing=4;
+   steel=new Material(Resources.Load<Shader>("Steel")); InitFX();InitUI();AudioInit();
+   auto=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-ashVerify")>=0;
+   if(auto){R.InitState(317);Application.runInBackground=true;Application.targetFrameRate=240;StartCoroutine(Check());}
+   Menu();
+ }
+ void Clear(){
+   HideHero();if(h!=null)h.rig.Dispose();h=boss=null;foreach(var e in mob)e.rig.Dispose();mob.Clear();
+   ClearFX();Shader.SetGlobalFloat("_Night",0);Shader.SetGlobalVector("_Flare",Vector4.zero);
+ }
+ void Menu(){Clear();mode=Mode.Title;Music("Title");ShowHero();}
+ void StartRun(){
+  Clear();ResetBlade();h=new Unit(0,-Z*1.1f);h.d=Dir(.58f);focus=new V();walk=V.zero;mouseAim=false;
+  kills=best=chain=round=slashes=0;timer=delay=burstTime=shake=flash=hitred=hold=bufTime=flare=shakeZoom=0;
+  perk=new bool[12];got.Clear();uses=new int[4];hits=new int[4];amount=new int[4];
+  cd=new float[4];cap=new[]{1,6.5f,1,1.05f};zoom=1;clean=false;
+  Music("Watch");Next();View(1);h.rig.Pose(h,0);DrawFX(0);
+ }
+ void Tell(string s,int c=0,float len=1.6f){notice=s;noticeColor=c;noticeT=len;}
+ void Next(){
+   mode=Mode.Fight;finale=0;round++;delay=0;spawnT=0;waveKills=0;bufTime=0;chain=0;
+   h.hp=Min(h.max,h.hp+70);h.iframe=.75f;
+   for(int i=0;i<4;i++)cd[i]=0;
+   if(round==5){
+    quota=0;boss=Spawn(4,ClampArena(h.p.z>0?-Z*4.5f:Z*4.5f));boss.cool=1.05f;
+    Play("Near");Music("Watch");Tell("无 冕 者   ·   铸 钟 之 王",2,2.45f);
+   }else{
+    quota=new[]{0,22,33,46,58}[round];
+    if(round==1)Tell("按住 Q 双斩攒剑势，E 卷入怪群，满势按 R",1,5);
+    else Tell(new[]{"","","先击杀紫袍祭司，避开飞弹","空格穿过重锤的红色预警","守住最后一波，准备迎战铸钟之王"}[round],0,3);
+    Reinforce();
+   }
+ }
+ Unit Spawn(int k,V pos){
+  var e=new Unit(k,pos);e.d=(h.p-pos).normalized;e.cool=.83f+R.value;e.wait=.43f;mob.Add(e);
+  e.rig.Pose(e,timer);e.rig.root.gameObject.SetActive(false);Add(6,pos+Y*.081f,.51f,1.4f,k==2?violet:fire);Spray(pos,k==2?violet:gold,9,1.9f);return e;
+ }
+ void Reinforce(){
+   int n=Min(quota,round*2+7);
+   for(int j=0;j<n;j++){
+    V p=V.zero;
+    for(int a=0;a<18;a++){
+     p=ClampArena(h.p+Dir(j*2*PI/n+R.Range(-.31f,.31f)+timer*.55f)*R.Range(round==1?4.7f:5.6f,round==1?7.8f:9.8f));
+     if(Dist(h.p,p)>4.3f&&!mob.Exists(e=>Dist(e.p,p)<1.08f))break;
+    }
+    Spawn(round>=3&&j==0?3:round>1&&j%5==1?2:1,p);
+   }
+   quota-=n;spawnT=5.15f;
+ }
+ void Draft(){
+   mode=Mode.Pick;Play("Choose");ClearFX();bufTime=0;
+   List<int> all=new();for(int i=0;i<12;i++)if(!perk[i])all.Add(i);
+   for(int i=0;i<3;i++){
+    var slots=all.FindAll(x=>x/4==i);var list=slots.Count==0?all:slots;
+    int j=list[R.Range(0,list.Count)];offer[i]=j;all.Remove(j);
+   }
+   pickTime=Time.realtimeSinceStartup;
+ }
+ void Pick(int n){
+   int a=offer[n];perk[a]=true;got.Add(a);
+   Play("Choose",.82f,1.22f);
+   StopBlade();h.act=0;h.dash=0;h.v=V.zero;flare=0;trail.Clear();Next();
+ }
+ void OnApplicationFocus(bool yes){if(!yes&&!auto&&mode==Mode.Fight)Pause();}
+ void Pause(){mode=Mode.Pause;bufTime=0;}
+ bool Key(KeyCode k)=>Input.GetKeyDown(k);
+ bool Down(KeyCode k)=>Input.GetKey(k);
+ void Update(){
+   float dt=Min(Time.unscaledDeltaTime,.05f);clock+=dt;
+   SoundStep(dt);MenuInput();if(mode==Mode.Title||mode==Mode.Help)ShowHero();
+   if(mode==Mode.Fight){
+    if(auto){if(finale<=0)Bot();dt=1/60f;}
+    else Controls();
+    if(mode==Mode.Fight){
+     if(hold>0){hold-=dt;dt*=.12f;}
+     float left=dt;
+     while(left>0&&mode==Mode.Fight){float s=Min(left,1/80f);Sim(s);left-=s;}
+     if(h!=null){
+      View(dt);h.rig.Pose(h,timer);foreach(var e in mob)if(e.wait<=0)e.rig.Pose(e,timer);
+      DrawFX(dt);
+     }
+    }
+   }
+ }
+ void View(float dt){
+   float ar=cam.aspect,limit=Min(8.1f,14.4f/ar);
+   float half=Min(limit,Max(5.02f,(boss!=null?7.55f:6.48f)*zoom+Max(0,1.66f-ar)*2.2f));
+   cam.orthographicSize=half-shakeZoom*shakeGain;
+   V desire=(h.act==6?omniCenter:h.p)*.91f+(boss==null?V.zero:(boss.p-h.p)*.26f);
+   float dx=Max(0,14.4f-half*ar),dz=Max(0,(8.1f-half)/sy);
+   desire.x=Clamp(desire.x,-dx,dx);desire.z=Clamp(desire.z+.48f,-dz,dz);
+   focus=V.Lerp(focus,desire,1-Exp(-10*dt));
+   focus.x=Clamp(focus.x,-dx,dx);focus.z=Clamp(focus.z,-dz,dz);
+   V j=Dir(87*clock)*shake*shakeGain;
+   cam.transform.position=focus+j-cam.transform.forward*37;
+   Shader.SetGlobalVector("_Flare",new Vector4(floc.x,1.71f,floc.z,flare));Shader.SetGlobalColor("_Torch",fcolor);
+ }
+ V Pointer(){
+   var r=cam.ScreenPointToRay(Input.mousePosition);return r.origin+r.direction*(-r.origin.y/r.direction.y);
+ }
+ void Controls(){
+   walk=V.ClampMagnitude(X*((Down(KeyCode.D)?1:0)-(Down(KeyCode.A)?1:0))+Z*((Down(KeyCode.W)?1:0)-(Down(KeyCode.S)?1:0)),1);
+   zoom=Clamp(zoom-Input.mouseScrollDelta.y*.06f,.78f,1.36f);
+   mouseWorld=Pointer();
+   mouseAim=Input.GetMouseButton(0);
+   if(Key(KeyCode.Space))Queue(7);
+   else if(Key(KeyCode.R))Queue(6);
+   else if(Key(KeyCode.E)||Input.GetMouseButtonDown(1))Queue(5);
+   else if((Down(KeyCode.Q)||Down(KeyCode.J)||mouseAim)&&bufTime<=0)Queue(1);
+ }
+ void Queue(int action){
+   if(h.act==6)return;
+   if(action==6&&spirit<100){if(!auto)Tell("剑势未满    ·    双斩和风暴命中可积攒",0,.88f);return;}
+   if(action==1&&h.act!=0&&!(h.act==1&&h.phase>.76f))return;
+   if(action==5&&(cd[1]>.22f||h.act==5)||action==7&&cd[3]>.18f)return;
+   buffer=action;bufTime=action==1?.23f:.52f;
+ }
+ Unit Nearest(V p){
+  Unit a=null;float d=1000;foreach(var e in mob)if(e.hp>0&&e.wait<=0){float m=Dist(p,e.p);if(m<d){d=m;a=e;}}return a;
+ }
+ void Hit(Unit e,int n,int source,V from,float push){
+   if(e.hp<=0||e.wait>0)return;
+   if(e.hurt<=0){
+    Spray(e.p+Y*e.size,source==2?jade:source==1?fire:gold,7,3.18f);
+    if(lastHit<=0){Play(source==0?"Cut"+R.Range(0,2):"Weight1",.42f,R.Range(.92f,1.19f));lastHit=.07f;}
+   }
+   hits[source]++;amount[source]+=Min(n,CeilToInt(e.hp));e.hp-=n;e.hurt=.112f;
+   if(e.kind<=2){e.stun=Max(e.stun,.234f);e.act=0;e.v+=(e.p-from).normalized*push;}
+   if(source==0){hold=Max(hold,second?.035f:.018f);shake=Max(shake,second?.067f:.032f);}
+   DamageText(e.p+Y*e.size*2.32f,Min(n,CeilToInt(e.hp+n)),source);
+   if(e.hp<=0){
+    kills++;waveKills++;chain++;burstTime=2.55f;best=Max(best,chain);h.hp=Min(h.max,h.hp+1.1f);
+    Spray(e.p+Y*.58f,fire,13,4.2f);Rocks(e.p,.64f,7);Stain(e.p,.62f);
+   }
+ }
+ float lastHit;
+ void Hurt(float n,V from){
+   if(h.iframe>0||h.hp<=0)return;
+   h.hp-=n;h.iframe=.54f;h.hurt=.16f;hitred=.39f;shake=.13f;
+   h.p=ClampArena(h.p+(h.p-from).normalized*.21f);Play("Break",.74f);
+   Popup(h.p+Y*2.39f,"–"+n,danger,true);Spray(h.p+Y,fire,14,4.7f);
+ }
+ void Enemy(Unit e,float dt){
+   if(e.wait>0){e.wait-=dt;if(e.wait<=0)e.rig.root.gameObject.SetActive(true);return;}
+   e.Tick(dt);V d=h.p-e.p;float dist=d.magnitude;V dir=dist>.01f?d/dist:e.d;
+   bool king=e.kind==4,big=e.kind>=3,mage=e.kind==2;
+   if(king&&!e.enraged&&e.hp<=e.max*.5f){
+    e.enraged=true;e.act=0;e.cool=1;e.stun=.64f;Shader.SetGlobalFloat("_Night",1);
+    Tell("日 蚀   ·   躲开连续落锤",2,2.1f);Play("Far");Music("Pulse");Impact(e.p,sun,.2f);
+    for(int i=0;i<6;i++)Spawn(i%3==0?2:1,ClampArena(e.p+Dir(i*PI/3)*4.5f));
+   }
+   V speed=V.zero;
+   if(e.stun<=0){
+    if(e.act==0){
+     e.d=PlanarTurn(e.d,dir,dt*8);
+     float range=king?4:big?2.97f:mage?8.9f:1.84f;
+     if(e.cool<=0&&(dist<range||king)){
+      e.d=dir;e.target=h.p;e.move=king?(dist>5.7f?1:e.cycle++%(e.enraged?4:3)):0;
+      float len=king?(e.enraged?1.29f:1.69f):big?1.68f:mage?1.45f:1.15f;
+      e.Start(big&&e.move!=1?5:1,len);
+      if(big)Play("Charge",.52f,.7f);
+     }else if(dist>range*.81f)speed=dir*e.speed*(e.enraged?1.46f:1);
+     else if(mage&&dist<4)speed=-dir*1.82f;
+    }else{
+     if(e.move==1&&e.phase>.42f&&e.phase<.62f)e.p=V.Lerp(e.origin,e.target,Seg(e.phase,.42f,.62f));
+     if(!e.fired&&e.phase>=(e.move==1?.62f:.49f)){
+      e.fired=true;
+      if(mage){
+       jobs.Add(new Job{kind=3,p=e.p+Y*.86f,d=e.d,delay=2.2f});Play("Arrow",.61f);
+      }else if(big){
+       float radius=king?(e.move==2?2.25f:4.24f):3.1f;
+       V site=e.move==2?e.target:e.p;
+       Slam(site,radius,king?32:23);
+       if(king&&(e.enraged||e.move==2)){
+        for(int i=0;i<(e.move==3?8:4);i++)jobs.Add(new Job{kind=4,delay=.84f+i*.11f,p=ClampArena(site+Dir(i*PI/(e.move==3?4:2))*(e.move==3?5.6f:3.6f)),r=1.82f});
+       }
+      }else{
+       if(Dist(h.p,e.p)<2.22f&&V.Dot(e.d,dir)>.04f)Hurt(11,e.p);
+       Arc(e.p+Y,e.d,2.11f,danger,.18f);
+      }
+     }
+     if(e.phase>=1){e.cool=king?(e.enraged?.53f:.86f):mage?1.89f:1.05f;e.act=0;}
+    }
+   }
+   e.Walk(dt,speed);e.p=ClampArena(e.p);
+ }
+ void Slam(V p,float radius,int n){
+   Impact(p,danger,.156f);Ring(p,radius,danger,.39f);Rocks(p,1.3f,13);Play("Weight0",.85f,.66f);
+   if(Dist(h.p,p)<radius)Hurt(n,p);
+ }
+ void Sim(float dt){
+   if(finale>0){
+     finale-=dt;timer+=dt*.28f;shake*=Exp(-dt*7);flash*=Exp(-dt*6);shakeZoom*=Exp(-dt*4);
+     flare*=Exp(-dt*2);noticeT-=dt;h.iframe=0;h.hurt=0;
+     Shader.SetGlobalFloat("_Night",Clamp01(finale));
+     if(finale<=0)Finish(true);
+     return;
+   }
+   timer+=dt;lastHit-=dt;noticeT-=dt;hitred-=dt;shake*=Exp(-11*dt);shakeZoom*=Exp(-9*dt);flash*=Exp(-11*dt);flare*=Exp(-5*dt);
+   if((burstTime-=dt)<=0)chain=0;
+   Player(dt);Spells(dt);
+   for(int i=mob.Count-1;i>=0;i--){
+    Unit e=mob[i];if(e.hp<=0){mob.RemoveAt(i);e.rig.Dispose();continue;}
+    Enemy(e,dt);
+    if(e.wait>0)continue;
+    for(int j=0;j<i;j++){
+     Unit other=mob[j];V v=e.p-other.p;float gap=.32f*(other.size+e.size),d=v.magnitude;
+     if(d<gap){V move=v.normalized*Min((gap-d)*.45f,dt*2.6f);if(e.kind!=4)e.p+=move;if(other.kind!=4)other.p-=move;}
+    }
+    V off=e.p-h.p;
+    if(h.act!=6&&h.dash<=0&&off.magnitude<.49f*(1+e.size)){
+     if(e.kind<4)e.p+=off.normalized*dt*3.9f;else h.p=ClampArena(h.p-off.normalized*dt*4.1f);
+    }
+   }
+   if(boss!=null&&boss.hp<=0){
+     fallen=boss.p;finale=1.52f;hold=0;h.iframe=2;h.act=0;h.run=0;h.dash=0;
+     foreach(var enemy in mob)enemy.rig.Dispose();mob.Clear();jobs.Clear();StopBlade();
+     Impact(fallen,gold,.29f);Rocks(fallen,1.8f,36);Ring(fallen,8.9f,gold,1.32f);Ring(fallen,5.35f,fire,1.1f);
+     Add(8,fallen,.92f,5.6f,gold);Spray(fallen+Y*1.7f,gold,86,7.38f);Play("Far",1,.8f);Play("Shatter0");
+     Tell("铸   钟   之   王      ·      陨   落",2,1.5f);return;
+   }
+   if(h.hp<=0){Finish(false);return;}
+   if(quota>0&&((spawnT-=dt)<=0||mob.Count<=3))Reinforce();
+   if(quota==0&&mob.Count==0&&round<5&&(delay+=dt)>.8f)Draft();
+ }
+ void Finish(bool win){
+    mode=win?Mode.Won:Mode.Lost;Play(win?"Choose":"Fall");Music("Title");pickTime=Time.realtimeSinceStartup;
+ }
+}
+
+
+
