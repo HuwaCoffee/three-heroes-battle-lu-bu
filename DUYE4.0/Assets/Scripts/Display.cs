@@ -24,6 +24,8 @@ public partial class Ash {
  static Color ivory=Ink(0xffefd3),fog=Ink(0xc4c4c3),brass=Ink(0xc7a365),shadow=Ink(0x0a0b0f),line=Ink(0x605142);
  Font titleFont,regular;float W,H,sc,cx,cy,pickTime;Vector2 mp;
  bool click;Material ink,glyph;
+ Mode? pendingClick;
+ Vector2 clickPosition;
  Dictionary<string,AudioClip> clips=new();AudioSource music;AudioSource[] voices=new AudioSource[16];int voice;
  float volume=.72f;
  void AudioInit(){
@@ -48,6 +50,13 @@ public partial class Ash {
  }
  void MenuInput(){
   if(auto)return;
+  // Capture the press during Update. The editor may render after the input edge has cleared.
+  bool leftPressed=Input.GetMouseButtonDown(0);
+  ReadLeftButton(Input.GetMouseButton(0),leftPressed);
+  if(mode!=Mode.Fight&&leftPressed){
+    pendingClick=mode;
+    clickPosition=Input.mousePosition;
+  }
   if(Key(KeyCode.F11))Screen.fullScreenMode=Screen.fullScreen?FullScreenMode.Windowed:FullScreenMode.FullScreenWindow;
   if(Key(KeyCode.M))muted=!muted;
   if(Key(KeyCode.F2)&&mode==Mode.Fight)clean=!clean;
@@ -197,11 +206,14 @@ public partial class Ash {
    paints++;
    GL.PushMatrix();
    sc=Min(Screen.width/1440f,Screen.height/900f);W=Screen.width/sc;H=Screen.height/sc;cx=W*.5f;cy=H*.5f;
-   GL.LoadPixelMatrix(0,W,H,0);mp=new Vector2(Input.mousePosition.x/sc,H-Input.mousePosition.y/sc);
+   GL.LoadPixelMatrix(0,W,H,0);
+   click=pendingClick==mode;
+   pendingClick=null;
+   Vector2 pointer=click?clickPosition:(Vector2)Input.mousePosition;
+   mp=new Vector2(pointer.x/sc,H-pointer.y/sc);
    Paint();GL.PopMatrix();
  }
  void Paint(){ 
-   click=Input.GetMouseButtonDown(0)&&!auto;
    if(mode==Mode.Title||mode==Mode.Help){Front();return;}
    if(mode==Mode.Roster){RosterScreen();return;}
    if(h==null)return;

@@ -35,6 +35,25 @@ public partial class Ash {
    Require(worst<.4f&&backstep<.002f&&legMax-legMin>.65f);
    Require(Mathf.Abs(pelvis.localPosition.z-anchor)<.05f&&h.run<.01f);
  }
+ void CheckMenuClick(){
+   var previousMode=mode;
+   foreach(var menu in new[]{Mode.Pick,Mode.Roster,Mode.Pause,Mode.Lost,Mode.Won}){
+     mode=menu;ReadLeftButton(true,true);
+     mode=Mode.Fight;
+     for(int i=0;i<8;i++){
+       ReadLeftButton(true,false);
+       Require(!mouseAim&&!_attackPressed);
+     }
+     ReadLeftButton(false,false);
+     ReadLeftButton(true,true);Require(mouseAim&&_attackPressed);
+     ReadLeftButton(true,false);Require(mouseAim&&!_attackPressed);
+     mode=menu;ReadLeftButton(true,true);
+     mode=Mode.Fight;ReadLeftButton(true,true);
+     Require(mouseAim&&_attackPressed);
+   }
+   ReadLeftButton(false,false);mode=previousMode;
+   Debug.Log("MENU CHECK held click blocked, fresh press and hold accepted");
+ }
  void CheckTwinAim(){
    foreach(var enemy in mob)enemy.wait=10;
    var target=mob[0];
@@ -274,6 +293,7 @@ public partial class Ash {
      if(role!=0&&tree==1)Require(cap[1]==4);
      Debug.Log("TREE "+tree+" hits="+string.Join(",",hits)+" build="+string.Join(",",got));
    }
+   CheckMenuClick();
    if(role==0){StartRun();CheckMovement();StartRun();CheckTwinMovement();StartRun();CheckTwinAim();}
    else CheckNewHero();
    OpenRoster();ChooseRole(0);Deploy();Require(role==0&&got.Count==0&&arrows.Count==0&&spirit==30);

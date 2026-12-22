@@ -154,14 +154,22 @@ public partial class Ash:MonoBehaviour{
  V Pointer(){
    var r=cam.ScreenPointToRay(Input.mousePosition);return r.origin+r.direction*(-r.origin.y/r.direction.y);
  }
+ bool _menuLeftHeld,_attackPressed;
+ void ReadLeftButton(bool held,bool pressed){
+   // Sample before MenuInput can switch to Fight. A new press is valid even
+   // when its preceding release fell between two Update calls.
+   if(mode!=Mode.Fight)_menuLeftHeld=held||pressed;
+   else if(!held||pressed)_menuLeftHeld=false;
+   bool combat=mode==Mode.Fight&&!_menuLeftHeld;
+   _attackPressed=combat&&pressed;
+   mouseAim=combat&&(held||(role==0&&pressed));
+ }
  void Controls(){
    walk=V.ClampMagnitude(X*((Down(KeyCode.D)?1:0)-(Down(KeyCode.A)?1:0))+Z*((Down(KeyCode.W)?1:0)-(Down(KeyCode.S)?1:0)),1);
    zoom=Clamp(zoom-Input.mouseScrollDelta.y*.06f,.78f,1.36f);
    mouseWorld=Pointer();
-   bool mousePressed=Input.GetMouseButtonDown(0);
-   mouseAim=Input.GetMouseButton(0)||(role==0&&mousePressed);
    bool held=Down(KeyCode.Q)||Down(KeyCode.J)||mouseAim;
-   bool pressed=Key(KeyCode.Q)||Key(KeyCode.J)||mousePressed;
+   bool pressed=Key(KeyCode.Q)||Key(KeyCode.J)||_attackPressed;
    if(Key(KeyCode.Space))Queue(7);
    else if(Key(KeyCode.R))Queue(6);
    else if(Key(KeyCode.E)||Input.GetMouseButtonDown(1))Queue(5);
