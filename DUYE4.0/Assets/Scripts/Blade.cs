@@ -17,7 +17,7 @@ public partial class Ash {
  class Wake {public V p;public float life=.76f,tick;}
  readonly List<Wave> waves=new();
  readonly List<Wake> wakes=new();
- void StopBlade(){waves.Clear();wakes.Clear();previous=null;bufTime=0;trail.Clear();}
+ void StopBlade(){arrows.Clear();waves.Clear();wakes.Clear();previous=null;bufTime=0;trail.Clear();}
  void ResetBlade(){
    StopBlade();spirit=30;second=false;
    cam.transform.rotation=Quaternion.Euler(48,0,0);
@@ -38,8 +38,8 @@ public partial class Ash {
  void Player(float dt){
    h.Tick(dt);cd[1]-=dt;cd[3]-=dt;
    if(h.act!=0&&h.phase>=1){
-     if(h.act==5&&perk[6])for(int i=0;i<10;i++)WaveAt(h.p,Dir(i*PI/5),72);
-     if(h.act==6)EndOmni();
+     if(role==0&&h.act==5&&perk[6])for(int i=0;i<10;i++)WaveAt(h.p,Dir(i*PI/5),72);
+     if(role==0&&h.act==6)EndOmni();
      h.act=0;
    }
    if(bufTime>0&&h.dash<=0&&h.act!=6){
@@ -52,15 +52,18 @@ public partial class Ash {
        bufTime=0;
        if(Nearest(h.p)==null){Tell("等待敌人现身   ·   剑势保留",0,1);}
        else{
+         if(role!=0)BeginArt(6);else{
          spirit=0;omniCenter=h.p;previous=null;strikeIndex=0;steps=perk[8]?11:7;
          Face();h.Start(6,OmniWind+steps*Blink+.08f);h.iframe=h.duration+.31f;uses[2]++;trail.Clear();
-         Play("Near",.77f,1.65f);Bright(h.p,jade,1.35f);Ring(h.p,2.3f,jade,.24f);
+         Play("Near",.77f,1.65f);Bright(h.p,jade,1.35f);Ring(h.p,2.3f,jade,.24f);}
        }
      }else if(a==5&&cd[1]<=0){
+       if(role!=0)BeginArt(5);else{
        Face();bufTime=0;cd[1]=cap[1];h.Start(5,SpinLife);spinNext=SpinWind;
-       strikeIndex=0;uses[1]++;h.iframe=.26f;Play("Outer",.82f,1.24f);trail.Clear();
+       strikeIndex=0;uses[1]++;h.iframe=.26f;Play("Outer",.82f,1.24f);trail.Clear();}
      }else if(a==1&&h.act==0){
-       Face();bufTime=0;h.Start(1,TwinTime);second=false;strikeIndex=0;uses[0]++;trail.Clear();
+       if(role!=0)BeginArt(1);else{
+       Face();bufTime=0;h.Start(1,TwinTime);second=false;strikeIndex=0;uses[0]++;trail.Clear();}
      }
    }
    bufTime-=dt;
@@ -69,6 +72,8 @@ public partial class Ash {
    if(h.dash>0){
      V from=h.p;speed=h.d*Lerp(20,13,1-h.dash/.235f);
      LineFx(from+Y*.65f,from+speed*dt+Y*.65f,.73f,gold,.16f);
+   }else if(role!=0&&h.act!=0){
+     speed=PlayArt();
    }else if(h.act==1){
      // Both cuts plant the feet. Retargeting changes facing only.
      speed=V.zero;
@@ -172,6 +177,7 @@ public partial class Ash {
    waves.Add(new Wave{p=p,d=d.sqrMagnitude<.01f?h.d:d,life=.53f,damage=damage});uses[3]++;
  }
  void Blades(float dt){
+   if(role!=0){AdvanceArrows(dt);return;}
    for(int i=waves.Count-1;i>=0;i--){
      var w=waves[i];w.life-=dt;w.p+=w.d*dt*17;
      foreach(var e in mob)if(e.wait<=0&&e.hp>0&&Dist(e.p,w.p)<1.37f&&w.hit.Add(e))Hit(e,w.damage,3,w.p,1);
@@ -209,6 +215,7 @@ public partial class Ash {
    }
  }
  void DrawBlades(){
+   if(role!=0){DrawArts();return;}
    if(h.act==5)Swirl(h.p,SpinRadius,fire,Min(1,h.phase*10,(1-h.phase)*14));
    if(h.act==6)glow.Disc(h.p+Y,1.75f,A(jade,.45f));
    foreach(var w in waves){

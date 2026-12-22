@@ -17,3 +17,7 @@
 *.glb
 *.zip
 *.mp4
+
+# Local hero assets
+/Assets/LocalRoster/
+/Assets/LocalRoster.meta

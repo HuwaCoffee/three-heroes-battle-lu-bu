@@ -110,16 +110,51 @@ public partial class Ash {
    Debug.LogError("VERIFY FAILED "+System.Environment.StackTrace);
    Application.Quit(1);
  }
+ void CheckNewHero(){
+   StartRun();
+   var pelvis=h.rig.root.Find(role==1?"root":"pelvis");
+   float offset=0;walk=X;
+   for(int f=0;f<140;f++){
+     if(f==68)walk=-X;
+     Player(.01f);h.rig.Pose(h,(f+1)*.01f);
+     var d=pelvis.position-h.p;offset=Mathf.Max(offset,new Vector2(d.x,d.z).magnitude);
+   }
+   Require(offset<.42f);
+   foreach(var e in mob)e.wait=9;
+   Unit first=mob[0],next=mob[1];
+   first.wait=next.wait=0;first.hp=next.hp=1000;
+   var origin=h.p;first.p=origin+Z*2.5f;next.p=origin+Z*5;
+   var start=first.p;walk=X;Queue(1);
+   for(int j=0;j<51;j++){
+     Player(.01f);Spells(.01f);first.Tick(.01f);h.rig.Pose(h,1.41f+j*.01f);DrawFX(.01f);
+     Require(trail.Count==0&&Dist(origin,h.p)<.001f);
+   }
+   float push=Dist(start,first.p);
+   Debug.Log($"HERO CHECK role={role} offset={offset:F3} push={push:F3} hits={hits[0]}");
+   if(role==1)Require(next.hp<1000&&hits[0]==2);
+   else Require(push>.32f&&push<.56f&&next.hp==1000);
+   Queue(7);Player(.01f);Require(h.dash>0&&h.p.x>origin.x);
+   if(role==2){
+     StartRun();foreach(var e in mob)e.wait=9;
+     var grunt=mob[0];grunt.wait=0;grunt.hp=1;grunt.p=h.p+Z*2.1f;
+     grunt.rig.root.gameObject.SetActive(true);
+     Queue(1);for(int i=0;i<36;i++)Sim(.01f);
+     Require(kills==1&&!mob.Contains(grunt)&&thrown.Count==1&&grunt.rig.root.position.z>grunt.p.z+.15f);
+     for(int i=0;i<30;i++)Sim(.01f);
+     Require(thrown.Count==0&&kills==1);
+     Debug.Log("HAMMER defeated knockback cleared");
+   }
+ }
  void Bot(){
    var e=Nearest(h.p);walk=V.zero;mouseAim=false;
    if(e==null)return;
    V d=(e.p-h.p).normalized;
-   if(Dist(e.p,h.p)>2.03f)walk=d;
+   if(Dist(e.p,h.p)>(role==1?6f:2.03f))walk=d;
    if(bufTime>0||h.act==6)return;
    if(boss!=null&&boss.act!=0&&boss.phase>.31f&&boss.phase<.5f&&cd[3]<=0&&Dist(h.p,boss.p)<4.2f){walk=-d;Queue(7);return;}
    if(spirit>=100&&(mob.Count>3||round==5||e.kind==3))Queue(6);
    else if(cd[1]<=0&&Dist(e.p,h.p)<3.6f&&h.act==0&&timer>2.3f)Queue(5);
-   else if(Dist(e.p,h.p)<3.22f)Queue(1);
+   else if(Dist(e.p,h.p)<(role==1?9f:3.22f))Queue(1);
  }
  bool film;int filmCount;string logdir;RenderTexture rt;int paints;
  void Shot(string name){
@@ -141,20 +176,33 @@ public partial class Ash {
      yield return TwinPreview();Application.Quit();yield break;
    }
    if(film){for(int k=0;k<30;k++){Shot("frame"+(filmCount++).ToString("D4"));yield return end;}}
-   Shot("title");mode=Mode.Help;yield return end;Shot("help");StartRun();
+   int arg=System.Array.IndexOf(args,"-ashRole");
+   int chosen=arg<0?0:int.Parse(args[arg+1]);
+   Shot("title");mode=Mode.Help;yield return end;Shot("help");
+   OpenRoster();ChooseRole(chosen);yield return end;Shot("roster");
+   bool reel=System.Array.IndexOf(args,"-rosterFilm")>=0;
+   if(reel)for(int j=0;j<36;j++){Shot("frame"+(filmCount++).ToString("D4"));yield return end;}
+   if(chosen!=0&&!SwordActor.Available(chosen)){Require(false);yield break;}
+   Deploy();
+   Require(mode==Mode.Fight&&role==chosen);
+   if(chosen==0){
    var first=h.rig.root.InverseTransformPoint(h.rig.tip);
    h.Start(1,TwinTime);h.phase=.22f;h.rig.Pose(h,.1f);
    float delta=V.Distance(first,h.rig.root.InverseTransformPoint(h.rig.tip));
    Debug.Log("BLADE DELTA "+delta);
    Require(delta>.25f);h.act=0;h.phase=0;
-   Debug.Log("Full character rig "+SwordActor.Ready);
+   }
+   Debug.Log("Full character rig "+SwordActor.Available(role)+" hero="+role);
+   bool basic=false;
    float[] stops={.51f,.8f,1.51f,2.36f,2.69f,3.12f,5.6f,8.42f};int n=0,passes=0;
    bool spin=false,omni=false,heavy=false,royal=false,night=false;
    for(int frame=0;frame<14000;frame++){
     yield return end;
     if(mode==Mode.Fight){
+      if(reel&&frame%2==0&&frame<468)Shot("frame"+(filmCount++).ToString("D4"));
       if(film&&frame%2==0&&(finale>0||timer<6.5f||(round==3&&waveKills<=10)||(boss!=null&&boss.enraged&&boss.hp>950))&&(filmCount<510||finale>0))Shot("frame"+(filmCount++).ToString("D4"));
       if(n<stops.Length&&timer>stops[n])Shot("play"+n++);
+      if(!basic&&h.act==1&&h.phase>(role==1?.44f:.28f)){Shot("basic");basic=true;}
       if(!spin&&h.act==5&&h.phase>.46f){Shot("spin");spin=true;}
       if(!omni&&h.act==6&&h.phase>.51f){Shot("omni");omni=true;}
       if(!heavy&&round==3&&waveKills>=2){Shot("heavy");heavy=true;}
@@ -192,13 +240,16 @@ public partial class Ash {
      Queue(tree==0?1:tree==1?5:6);
      for(int j=0;j<240;j++)Sim(1f/100);
      Require(uses[tree]==1&&hits[tree]>0);
-     if(tree==0)Require(uses[3]==4&&hits[0]>=4);
-     if(tree==1)Require(uses[3]==15&&hits[1]==10);
-     if(tree==2)Require(slashes==11&&spirit==35&&uses[3]==6&&hits[2]==12);
+     if(role==0&&tree==0)Require(uses[3]==4&&hits[0]>=4);
+     if(role==0&&tree==1)Require(uses[3]==15&&hits[1]==10);
+     if(role==0&&tree==2)Require(slashes==11&&spirit==35&&uses[3]==6&&hits[2]==12);
+     if(role!=0&&tree==2)Require(spirit==35&&hits[2]>=2);
+     if(role!=0&&tree==1)Require(cap[1]==4);
      Debug.Log("TREE "+tree+" hits="+string.Join(",",hits)+" build="+string.Join(",",got));
    }
-   StartRun();CheckMovement();
-   StartRun();CheckTwinMovement();
+   if(role==0){StartRun();CheckMovement();StartRun();CheckTwinMovement();}
+   else CheckNewHero();
+   OpenRoster();ChooseRole(0);Deploy();Require(role==0&&got.Count==0&&arrows.Count==0&&spirit==30);
    Debug.Log("VERIFY END");Application.Quit();
  }
 }

@@ -6,19 +6,19 @@ using R=UnityEngine.Random;
 using System.IO;
 
 public partial class Ash:MonoBehaviour{
- enum Mode {Title,Fight,Pick,Pause,Won,Lost,Help}
+ enum Mode {Title,Roster,Fight,Pick,Pause,Won,Lost,Help}
  Mode mode;
  class Unit{
   public Rig rig;
   public V p,d=Z,v,target,origin;
   public int kind,act,move,cycle;
-  public float hp,max,size,speed,cool,stun,dash,iframe,hurt,pace,run,phase,duration,wait;
+  public float deathPush,freeze,hp,max,size,speed,cool,stun,dash,iframe,hurt,pace,run,phase,duration,wait;
   public bool enraged,fired;
-  public Unit(int k,V start){
+  public Unit(int k,V start,int role=0){
    kind=k;p=start;size=k==0?1.21f:k==4?2.02f:k==3?1.44f:k==1?.87f:.96f;
    hp=max=k==0?250:k==4?3650:k==3?470:k==1?89:105;
    speed=k==1?R.Range(2.04f,2.82f):k==2?1.89f:k==3?1.85f:2.52f;
-   rig=new Rig(k,size);pace=R.value*PI*2;
+   rig=new Rig(k,size,role);pace=R.value*PI*2;
   }
   public void Tick(float dt){
    p+=v*dt;v*=Exp(-9*dt);cool-=dt;stun-=dt;dash-=dt;iframe-=dt;hurt=Max(0f,hurt-dt);
@@ -60,12 +60,12 @@ public partial class Ash:MonoBehaviour{
    Menu();
  }
  void Clear(){
-   HideHero();if(h!=null)h.rig.Dispose();h=boss=null;foreach(var e in mob)e.rig.Dispose();mob.Clear();
+   arrows.Clear();frostBurst.Clear();ClearThrown();HideHero();if(h!=null)h.rig.Dispose();h=boss=null;foreach(var e in mob)e.rig.Dispose();mob.Clear();
    ClearFX();Shader.SetGlobalFloat("_Night",0);Shader.SetGlobalVector("_Flare",Vector4.zero);
  }
  void Menu(){Clear();mode=Mode.Title;Music("Title");ShowHero();}
  void StartRun(){
-  Clear();ResetBlade();h=new Unit(0,-Z*1.1f);h.d=Dir(.58f);focus=new V();walk=V.zero;mouseAim=false;
+  Clear();ResetBlade();h=new Unit(0,-Z*1.1f,role);h.d=Dir(.58f);focus=new V();walk=V.zero;mouseAim=false;
   kills=best=chain=round=slashes=0;timer=delay=burstTime=shake=flash=hitred=hold=bufTime=flare=shakeZoom=0;
   perk=new bool[12];got.Clear();uses=new int[4];hits=new int[4];amount=new int[4];
   cd=new float[4];cap=new[]{1,6.5f,1,1.05f};zoom=1;clean=false;
@@ -81,7 +81,7 @@ public partial class Ash:MonoBehaviour{
     Play("Near");Music("Watch");Tell("无 冕 者   ·   铸 钟 之 王",2,2.45f);
    }else{
     quota=new[]{0,22,33,46,58}[round];
-    if(round==1)Tell("按住 Q 双斩攒剑势，E 卷入怪群，满势按 R",1,5);
+    if(round==1)Tell("按住 Q "+skills[0]+"    ·    E "+skills[1]+"    ·    满能量按 R",1,5);
     else Tell(new[]{"","","先击杀紫袍祭司，避开飞弹","空格穿过重锤的红色预警","守住最后一波，准备迎战铸钟之王"}[round],0,3);
     Reinforce();
    }
@@ -123,7 +123,8 @@ public partial class Ash:MonoBehaviour{
  void Update(){
    float dt=Min(Time.unscaledDeltaTime,.05f);clock+=dt;
    SoundStep(dt);MenuInput();if(mode==Mode.Title||mode==Mode.Help)ShowHero();
-   if(mode==Mode.Fight){
+   if(mode==Mode.Roster){StageRoster();return;}
+  if(mode==Mode.Fight){
     if(auto){if(finale<=0)Bot();dt=1/60f;}
     else Controls();
     if(mode==Mode.Fight){
@@ -176,7 +177,7 @@ public partial class Ash:MonoBehaviour{
  }
  void Queue(int action){
    if(h.act==6)return;
-   if(action==6&&spirit<100){if(!auto)Tell("剑势未满    ·    双斩和风暴命中可积攒",0,.88f);return;}
+   if(action==6&&spirit<100){if(!auto)Tell(Energy[role]+"未满    ·    普攻和特攻命中可积攒",0,.88f);return;}
    if(action==1&&h.act!=0&&!(h.act==1&&h.phase>.76f))return;
    if(action==5&&(cd[1]>.22f||h.act==5)||action==7&&cd[3]>.18f)return;
    buffer=action;bufTime=action==1?.23f:.52f;
@@ -192,9 +193,10 @@ public partial class Ash:MonoBehaviour{
    }
    hits[source]++;amount[source]+=Min(n,CeilToInt(e.hp));e.hp-=n;e.hurt=.112f;
    if(e.kind<=2){e.stun=Max(e.stun,.234f);e.act=0;e.v+=(e.p-from).normalized*push;}
-   if(source==0){hold=Max(hold,second?.035f:.018f);shake=Max(shake,second?.067f:.032f);}
+   if(source==0&&role!=1){hold=Max(hold,role==2?.051f:second?.035f:.018f);shake=Max(shake,role==2?.098f:second?.067f:.032f);}
    DamageText(e.p+Y*e.size*2.32f,Min(n,CeilToInt(e.hp+n)),source);
    if(e.hp<=0){
+    if(role==2&&source==0&&e.kind<=2)e.deathPush=push;
     kills++;waveKills++;chain++;burstTime=2.55f;best=Max(best,chain);h.hp=Min(h.max,h.hp+1.1f);
     Spray(e.p+Y*.58f,fire,13,4.2f);Rocks(e.p,.64f,7);Stain(e.p,.62f);
    }
@@ -208,7 +210,9 @@ public partial class Ash:MonoBehaviour{
  }
  void Enemy(Unit e,float dt){
    if(e.wait>0){e.wait-=dt;if(e.wait<=0)e.rig.root.gameObject.SetActive(true);return;}
-   e.Tick(dt);V d=h.p-e.p;float dist=d.magnitude;V dir=dist>.01f?d/dist:e.d;
+   e.Tick(dt);
+   if(e.freeze>0){e.freeze-=dt;e.Walk(dt,V.zero);return;}
+   V d=h.p-e.p;float dist=d.magnitude;V dir=dist>.01f?d/dist:e.d;
    bool king=e.kind==4,big=e.kind>=3,mage=e.kind==2;
    if(king&&!e.enraged&&e.hp<=e.max*.5f){
     e.enraged=true;e.act=0;e.cool=1;e.stun=.64f;Shader.SetGlobalFloat("_Night",1);
@@ -255,6 +259,7 @@ public partial class Ash:MonoBehaviour{
    if(Dist(h.p,p)<radius)Hurt(n,p);
  }
  void Sim(float dt){
+   UpdateThrown(dt);
    if(finale>0){
      finale-=dt;timer+=dt*.28f;shake*=Exp(-dt*7);flash*=Exp(-dt*6);shakeZoom*=Exp(-dt*4);
      flare*=Exp(-dt*2);noticeT-=dt;h.iframe=0;h.hurt=0;
@@ -266,7 +271,12 @@ public partial class Ash:MonoBehaviour{
    if((burstTime-=dt)<=0)chain=0;
    Player(dt);Spells(dt);
    for(int i=mob.Count-1;i>=0;i--){
-    Unit e=mob[i];if(e.hp<=0){mob.RemoveAt(i);e.rig.Dispose();continue;}
+    Unit e=mob[i];
+    if(e.hp<=0){
+      mob.RemoveAt(i);
+      if(e.deathPush>0)ThrowDefeated(e,h.p,e.deathPush);else e.rig.Dispose();
+      continue;
+    }
     Enemy(e,dt);
     if(e.wait>0)continue;
     for(int j=0;j<i;j++){

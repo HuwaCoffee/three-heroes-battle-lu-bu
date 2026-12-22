@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using static UnityEngine.Mathf;
 using V=UnityEngine.Vector3;
 public partial class Ash {
- static string[] skills={"双斩","剑刃风暴","无敌斩","衍生攻击"};
- static string[] desc={"站定连斩两刀，命中积攒剑势。空格可闪避取消。","移动中旋斩十次，命中积攒剑势。冷却 6.5 秒。","消耗 100 剑势，闪击七次。优先斩杀精英，全程无敌。"};
- static string[] names={"破空","十字切","震地","分流","焚野","风眼","散华","逐浪","追魂","留锋","绝响","归心"};
- static string[] info={
+ static string[] swordSkills={"双斩","剑刃风暴","无敌斩","衍生攻击"};
+ static string[] swordDesc={"站定连斩两刀，命中积攒剑势。空格可闪避取消。","移动中旋斩十次，命中积攒剑势。冷却 6.5 秒。","消耗 100 剑势，闪击七次。优先斩杀精英，全程无敌。"};
+ static string[] swordNames={"破空","十字切","震地","分流","焚野","风眼","散华","逐浪","追魂","留锋","绝响","归心"};
+ static string[] swordInfo={
    "每刀向前发出一道剑气，穿透路径上的敌人，造成 45 点伤害。",
    "第二刀在前方追加十字斩，对周围敌人造成 62 点伤害。",
    "第二刀震击身边 4.45 米内的所有敌人，追加 48 点伤害。",
@@ -51,6 +51,14 @@ public partial class Ash {
   if(Key(KeyCode.F11))Screen.fullScreenMode=Screen.fullScreen?FullScreenMode.Windowed:FullScreenMode.FullScreenWindow;
   if(Key(KeyCode.M))muted=!muted;
   if(Key(KeyCode.F2)&&mode==Mode.Fight)clean=!clean;
+  if(mode==Mode.Roster){
+    if(Key(KeyCode.Escape)){Menu();return;}
+    if(Key(KeyCode.LeftArrow)||Key(KeyCode.A))ChooseRole(role-1);
+    if(Key(KeyCode.RightArrow)||Key(KeyCode.D))ChooseRole(role+1);
+    for(int i=0;i<3;i++)if(Key(KeyCode.Alpha1+i))ChooseRole(i);
+    if(Key(KeyCode.Return))Deploy();
+    return;
+  }
   if(mode==Mode.Pick){
    if(Time.realtimeSinceStartup-pickTime>.24f)for(int i=0;i<3;i++)if(Key(KeyCode.Alpha1+i)){Pick(i);break;}
    return;
@@ -60,7 +68,8 @@ public partial class Ash {
     else if(mode==Mode.Help)mode=Mode.Title;else if(mode==Mode.Lost||mode==Mode.Won)Menu();else Application.Quit();
   }else if(Key(KeyCode.Return)){
     if(mode==Mode.Pause)mode=Mode.Fight;
-    else if(mode==Mode.Title||mode==Mode.Help||mode==Mode.Lost||mode==Mode.Won)StartRun();
+    else if(mode==Mode.Title||mode==Mode.Help)OpenRoster();
+    else if(mode==Mode.Lost||mode==Mode.Won)StartRun();
   }
  }
  void Box(float x,float y,float w,float h,Color c){
@@ -148,7 +157,21 @@ public partial class Ash {
      }
    }
    for(int k=0;k<48;k++)Edge(Polar(k*PI/24,.444f),Polar((k+1)*PI/24,.444f),.004f,.004f,A(c,.42f));
-   if(group==0){
+   if(role==1){
+     int fan=group==0?0:group==1?1:2;
+     for(int j=-fan;j<=fan;j++){
+       float z=-.84f+j*.42f;
+       var p=Polar(z+PI,.31f);var q=Polar(z,.39f);
+       Edge(p,q,.017f,.012f,c);
+       Edge(Polar(z-.27f,.23f),q,.032f,0,ivory);
+       Edge(Polar(z+.27f,.23f),q,.032f,0,ivory);
+     }
+   }else if(role==2){
+     Edge(Polar(2.3f,.37f),Polar(-.84f,.25f),.029f,.035f,c);
+     Edge(Polar(-1.68f,.315f),Polar(.03f,.315f),.099f,.099f,c);
+     if(group>0)Curve(.08f,2.65f,.38f,.12f,.034f,ivory);
+     if(group==2)Curve(-3.08f,2.8f,.4f,.02f,.021f,c);
+   }else if(group==0){
      for(int k=0;k<2;k++){
        float z=-.8f+.28f*k;Vector2 a=Polar(z+PI,.35f),b=Polar(z,.4f);
        Edge(a,b,.044f,0,c);Edge(a,b,.017f,0,ivory);
@@ -180,6 +203,7 @@ public partial class Ash {
  void Paint(){ 
    click=Input.GetMouseButtonDown(0)&&!auto;
    if(mode==Mode.Title||mode==Mode.Help){Front();return;}
+   if(mode==Mode.Roster){RosterScreen();return;}
    if(h==null)return;
    if(mode==Mode.Fight){HUD();return;}
    Box(0,0,W,H,A(shadow,.79f));
@@ -201,25 +225,25 @@ public partial class Ash {
     Box(pos,y,2,3.8f,A(gold,.31f+.3f*Sin(j+clock*1.6f)));
    }
    if(mode==Mode.Title){
-    T("D  U  Y  E      /      J  U  G  G  E  R  N  A  U  T",x-300,cy-273,600,37,16,brass);
+    T("D  U  Y  E      /      T H E    F O U N D R Y",x-300,cy-273,600,37,16,brass);
     T("渡 夜",x-328,cy-236,656,151,116,ivory,0,true);
     Rule(x,cy-62,358);
-    T("剑 圣    ·    焚 日 铸 庭",x-240,cy-41,480,62,34,gold,0,true);
-    if(Btn("踏 入 铸 庭    Enter",x-158,cy+90,316,true,67)){StartRun();return;}
+    T("焚 日 铸 庭",x-240,cy-41,480,62,34,gold,0,true);
+    if(Btn("开 始 游 戏    Enter",x-158,cy+90,316,true,67)){OpenRoster();return;}
     if(Btn("招 式 与 操 作",x-158,cy+173,316))mode=Mode.Help;
     if(Btn("退 出",x-158,cy+243,316))Application.Quit();
-    T("DUYE  4.0    /    剑圣战斗样板",40,H-61,400,37,17,fog,1);
+    T("DUYE  4.0    /    三英雄战斗样板",40,H-61,400,37,17,fog,1);
    }else{
-    Box(0,0,W,H,A(shadow,.78f));Mid("剑   圣",cy-352,47,ivory,true);Rule(cx,cy-260,558);
-    Mid("W A S D   移动      ·      按住 Q 或 J 自动瞄准双斩      ·      空格向移动方向闪避",cy-215,23,ivory);
+    Box(0,0,W,H,A(shadow,.78f));Mid(Titles[role],cy-352,47,ivory,true);Rule(cx,cy-260,558);
+    Mid("W A S D   移动      ·      按住 Q 或 J 自动瞄准攻击      ·      空格向移动方向闪避",cy-215,23,ivory);
     for(int i=0;i<3;i++){
      float y=cy-134+i*93;Icon(i*4,cx-388,y,69);Frame(cx-388,y,69,69,brass);
      T(key[i]+"    "+skills[i],cx-293,y,177,69,26,hue[i],1,true);T(desc[i],cx-125,y,585,69,21,fog,1);
     }
-    Mid("左键朝光标双斩，右键发动剑刃风暴。空格可以提前中断风暴。",cy+176,20,fog);
+    Mid("按住左键朝光标普攻，右键发动特攻。空格可中断普攻。",cy+176,20,fog);
     Mid("过关回复 70 点生命并重置冷却。清剿四波敌人后挑战铸钟之王。",cy+218,20,fog);
     if(Btn("返 回",cx-258,cy+293,228))mode=Mode.Title;
-    if(Btn("进 入 战 斗",cx+30,cy+293,228,true))StartRun();
+    if(Btn("选择英雄",cx+30,cy+293,228,true))OpenRoster();
    }
    T("F11   全屏       M   "+(muted?"开启声音":"静音"),W-416,H-61,375,37,17,fog,2);
  }
@@ -254,8 +278,8 @@ public partial class Ash {
     T(n.text,u.x-86,u.y-28,172,48,n.big?32:21,A(n.c,n.life*3.8f),0,true);
    }
    Box(31,29,343,74,A(shadow,.81f));Frame(31,29,343,74,line);
-   Diamond(67,66,46,brass);Diamond(67,66,43,shadow);T("剑",37,34,60,62,29,ivory,0,true);
-   T("剑圣",108,36,170,31,19,ivory,1);T(CeilToInt(h.hp)+" / 250",209,36,145,31,18,fog,2);
+   Diamond(67,66,46,brass);Diamond(67,66,43,shadow);T(Marks[role],37,34,60,62,29,ivory,0,true);
+   T(Titles[role],108,36,170,31,19,ivory,1);T(CeilToInt(h.hp)+" / 250",209,36,145,31,18,fog,2);
    Bar(107,72,247,13,h.hp/h.max,Ink(0xae2221));
    Box(107,90,247*(1-Clamp01(cd[3]/cap[3])),3,brass);
    for(int i=0;i<got.Count;i++){Icon(got[i],37+i*47,115,39);Frame(37+i*47,115,39,39,brass);}
@@ -280,7 +304,7 @@ public partial class Ash {
    float yy=H-102;
    Box(cx-191,yy-40,382,133,A(shadow,.86f));
    Bar(cx-168,yy-17,336,7,spirit/100,jade);
-   T(spirit>=100?"剑势已满   ·   R":"剑势    "+FloorToInt(spirit)+" / 100",cx-152,yy-43,304,26,16,spirit>=100?jade:ivory);
+   T(Energy[role]+(spirit>=100?"已满   ·   R":"    "+FloorToInt(spirit)+" / 100"),cx-152,yy-43,304,26,16,spirit>=100?jade:ivory);
    for(int i=0;i<3;i++){
      float x=cx-155+i*119;
      Icon(i*4,x,yy,72);
@@ -292,7 +316,7 @@ public partial class Ash {
      Frame(x,yy,72,72,locked?line:hue[i],1.6f);
      T(key[i]+"  "+skills[i],x-21,yy+69,114,25,17,ivory);
    }
-   if(round==1&&timer<18)T("WASD   移动     按住 Q   双斩     空格   闪避",39,H-76,487,42,18,ivory,1);
+   if(round==1&&timer<18)T("WASD   移动     按住 Q   普攻     空格   闪避",39,H-76,487,42,18,ivory,1);
    if(cd[3]>0)T("闪避   "+cd[3].ToString("0.0"),cx+208,H-90,176,54,18,fog,1);
  }
  void Choose(){
@@ -315,7 +339,7 @@ public partial class Ash {
  void Report(){
    bool pause=mode==Mode.Pause;
    Mid(pause?"战斗暂停":mode==Mode.Won?"日 蚀 已 尽":"铸 庭 失 守",cy-384,48,ivory,true);
-   Mid("用时  "+Stamp()+"       击破  "+kills+"       最高连破  "+best+"       追斩  "+slashes,cy-298,23,gold);
+   Mid("用时  "+Stamp()+"       击破  "+kills+"       最高连破  "+best+"       "+Titles[role],cy-298,23,gold);
    Rule(cx,cy-234,815);
    float x=cx-420;
    string[] columns={"招式","施放","命中人次","有效伤害"};
@@ -330,12 +354,12 @@ public partial class Ash {
      float a=cx-got.Count*107+i*214;if(Hot(a,cy+55,205,55))hover=got[i];Icon(got[i],a,cy+55,55);T(names[got[i]],a+68,cy+55,146,55,19,ivory,1);
    }
    if(pause){
-    Mid(hover>=0?info[hover]:"按住 Q 双斩    ·    E 剑刃风暴    ·    满势 R 无敌斩    ·    空格闪避",cy+140,21,fog);
+    Mid(hover>=0?info[hover]:"按住 Q "+skills[0]+"    ·    E "+skills[1]+"    ·    R "+skills[2]+"    ·    空格闪避",cy+140,21,fog);
     if(Btn(muted?"声音   关":"声音   开",cx-316,cy+198,191,false,44))muted=!muted;
     if(Btn(shakeGain==0?"震屏   关":shakeGain==1?"震屏   强":"震屏   弱",cx-94,cy+198,191,false,44))shakeGain=shakeGain==1?.4f:shakeGain>0?0:1;
     if(Btn("全屏   F11",cx+127,cy+198,191,false,44))Screen.fullScreenMode=Screen.fullScreen?FullScreenMode.Windowed:FullScreenMode.FullScreenWindow;
    }else Mid(hover>=0?info[hover]:mode==Mode.Won?"铸钟之王已陨落。下一场，试试另一组强化。":"红圈即将填满时用空格穿过攻击，先解决外围的祭司。",cy+171,22,fog);
-   if(Btn("返回标题",cx-331,cy+293,200)){Menu();return;}
+   if(Btn("重选英雄",cx-331,cy+293,200)){OpenRoster();return;}
    if(Btn(pause?"重新挑战":"查看招式",cx-101,cy+293,200)){if(pause)StartRun();else{Menu();mode=Mode.Help;}return;}
    if(Btn(pause?"继续战斗":"再战一局",cx+129,cy+293,200,true)){if(pause)mode=Mode.Fight;else StartRun();}
  }

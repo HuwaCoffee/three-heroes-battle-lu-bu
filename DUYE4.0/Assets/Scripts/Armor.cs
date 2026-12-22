@@ -53,8 +53,8 @@ public partial class Ash {
   float lastPose=-1,visibleYaw,torsoYaw;
   int kind; float reach; Material mat;Mesh cloth;V[] clothV;
   SwordActor player;
-  public Rig(int k,float size){
-   if(k==0&&SwordActor.Ready){kind=0;player=new SwordActor();root=player.root;return;}
+  public Rig(int k,float size,int role){
+   if(k==0&&SwordActor.Available(role)){kind=0;player=new SwordActor(role);root=player.root;return;}
    kind=k;bool hero=k==0,heavy=k>=3,king=k==4,mage=k==2;
    root=new GameObject(new[]{"Vesper","Thrall","Cantor","Warden","The Hollow Sun"}[k]).transform;
    root.localScale=V.one*size;
@@ -179,7 +179,7 @@ public partial class Ash {
     cloth.vertices=clothV;cloth.colors=colors;cloth.triangles=tris.ToArray();Part("Mantle",cloth);
    }
   }
-  public void Dispose(){Destroy(root.gameObject);if(mat)Destroy(mat);if(cloth)Destroy(cloth);}
+  public void Dispose(){if(player!=null)player.Release();else Destroy(root.gameObject);if(mat)Destroy(mat);if(cloth)Destroy(cloth);}
   static void Link(Transform t,V a,V b,float len){
    t.localPosition=a;t.localRotation=Q.FromToRotation(Y,(b-a).normalized);t.localScale=new V(1,(b-a).magnitude/len,1);
   }

@@ -6,8 +6,22 @@ using Q=UnityEngine.Quaternion;
 public partial class Ash {
  sealed class SwordActor {
    static readonly string[] Paths={"idle_aggressive","run_run","attack_anim","attack2_anim","attack_spin_cast","attack_spin_anim","attack_omni_cast","omni_anim"};
-   static bool? _ready;
-   public static bool Ready=>_ready??=Resources.Load<GameObject>("Juggernaut")!=null&&Paths.All(s=>Resources.Load<AnimationClip>("Motions/"+s)!=null);
+   static readonly string[][] Clips={Paths,
+     new[]{"idle_anim","run_anim","attack01_anim","attack_frost_arrow_anim","cast_multishot"},
+     new[]{"dawnbreaker_idle_aggressive","dawnbreaker_run_aggressive","dawnbreaker_attack_overhead_right",
+       "dawnbreaker_fire_wreath_cast","dawnbreaker_fire_wreath","dawnbreaker_fire_wreath_recover",
+       "dawnbreaker_ultimate_cast","dawnbreaker_ultimate_landing"}};
+   static readonly string[] Models={"Juggernaut","Cast/drow","Cast/dawnbreaker"};
+   static readonly bool?[] _ready=new bool?[3];
+   static string Folder(int id)=>id==0?"Motions/":Models[id]+"/";
+   public static bool Available(int id)=>_ready[id]??=Resources.Load<GameObject>(Models[id])!=null&&Clips[id].All(s=>Resources.Load<AnimationClip>(Folder(id)+s)!=null);
+   public static bool Ready=>Available(0);
+   readonly int _role;
+   Transform top,bottom,nock,bow;
+   Mesh cord;
+   Material line;
+   readonly V[] pts=new V[14];
+   public void Release(){if(cord)Destroy(cord);if(line)Destroy(line);Destroy(root.gameObject);}
    public Transform root;
    public V guard,tip;
    readonly Transform _blade;
@@ -24,14 +38,27 @@ public partial class Ash {
    readonly V[] _pos;
    int _state=-1;
    float _fade;
-   public SwordActor(){
-     root=Instantiate(Resources.Load<GameObject>("Juggernaut")).transform;
+   public SwordActor(int id=0){
+     _role=id;
+     root=Instantiate(Resources.Load<GameObject>(Models[id])).transform;
      var animator=root.gameObject.AddComponent<Animator>();
      animator.applyRootMotion=false;
      animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
-     root.localScale=V.one*1.48f;
+     root.localScale=V.one*(id==2?1.29f:1.48f);
      _bones=root.GetComponentsInChildren<Transform>();
      _rot=new Q[_bones.Length];_pos=new V[_bones.Length];
+     if(id==1){
+     Transform B(string s)=>_bones.First(t=>t.name==s);
+     top=B("Bow3_0_A_R");bottom=B("Bow2_0_A_L");nock=B("attach_bone");bow=B("Bow1_0");
+
+     var g=new GameObject("String",typeof(MeshFilter),typeof(MeshRenderer));g.transform.SetParent(root,false);
+     cord=new Mesh();cord.MarkDynamic();cord.vertices=pts;
+     cord.triangles=new[]{0,1,2,2,1,3,2,3,4,4,3,5,6,7,8,8,7,9,10,11,12,10,12,13,10,13,11};
+     line=new Material(Resources.Load<Shader>("Bowstring"));g.GetComponent<MeshFilter>().sharedMesh=cord;g.GetComponent<MeshRenderer>().sharedMaterial=line;
+       _blade=bow;
+     }else if(id==2){
+       _blade=_bones.First(b=>b.name=="weapon_end");
+     }else{
      _blade=_bones.First(b=>b.name=="sword_1");
      var mesh=root.GetComponentsInChildren<SkinnedMeshRenderer>().First(b=>b.name=="juggernaut_weapon");
      var bind=mesh.sharedMesh.bindposes[0];
@@ -39,20 +66,48 @@ public partial class Ash {
        V p=bind.MultiplyPoint3x4(vertex);
        if(p.sqrMagnitude>_point.sqrMagnitude)_point=p;
      }
-     _motion=Paths
-       .Select(s=>Resources.Load<AnimationClip>("Motions/"+s)).ToArray();
-     if(_motion.Any(c=>!c)||_point.magnitude<.3f)throw new System.Exception("Sword rig missing motion or blade tip");
-     _pelvis=root.Find("root");
+     }
+     _motion=Clips[id]
+       .Select(s=>Resources.Load<AnimationClip>(Folder(id)+s)).ToArray();
+     if(_motion.Any(c=>!c)||id==0&&_point.magnitude<.3f)throw new System.Exception("Sword rig missing motion or blade tip");
+     _pelvis=root.Find(id==2?"pelvis":"root");
      _motion[1].SampleAnimation(root.gameObject,0);
      _runOriginZ=_pelvis.localPosition.z;
    }
+ void StringPose(){
+   V Local(Transform t)=>root.InverseTransformPoint(t.position);
+   V a=Local(top),b=Local(bottom),n=Local(nock),h=Local(bow);
+   V direction=(h-n).normalized,side=V.Cross((a-b).normalized,direction).normalized;
+   V w=side*.0024f;
+   pts[0]=a+w;pts[1]=a-w;pts[2]=n+w;pts[3]=n-w;pts[4]=b+w;pts[5]=b-w;
+   float draw=SmoothStep(0,1,((h-n).magnitude-.245f)/.075f);
+   V end=n+direction*.84f*draw;
+   V thick=(a-b).normalized*.004f*draw;
+   pts[6]=n+thick;pts[7]=n-thick;pts[8]=end+thick;pts[9]=end-thick;
+   pts[10]=end+direction*.075f*draw;pts[11]=end+thick*4;pts[12]=end-thick*4+w*5*draw;pts[13]=end-thick*4-w*5*draw;
+   cord.vertices=pts;cord.RecalculateBounds();
+ }
    public void Idle(float t)=>Sample(0,t%_motion[0].length,.1f);
    public void Pose(Unit u,float t,float dt){
      float travel=dt>0&&_state>=0?V.Distance(u.p,_lastPosition):0;
      _lastPosition=u.p;
      float elapsed=u.phase*u.duration;
      int state=0;float s=t%_motion[0].length;
-     if(u.act==1){
+     if(_role==1&&u.act!=0){
+       state=u.act==1?2:u.act==5?3:4;
+       s=(state==4?Repeat(elapsed/VolleyPeriod,1):u.phase)*_motion[state].length;
+     }else if(_role==2&&u.act!=0){
+       float phase=u.phase;
+       if(u.act==1)state=2;
+       else if(u.act==5){
+         state=phase<.12f?3:phase<.86f?4:5;
+         phase=state==3?phase/.12f:state==4?(phase-.12f)/.74f:(phase-.86f)/.14f;
+       }else{
+         state=phase<.59f?6:7;
+         phase=state==6?phase/.59f*.52f:(phase-.59f)/.41f;
+       }
+       s=Clamp01(phase)*_motion[state].length;
+     }else if(u.act==1){
        state=u.phase<Split?2:3;
        float f=state==2?u.phase/Split:(u.phase-Split)/(1-Split);
        s=Min(1,f)*_motion[state].length;
@@ -65,7 +120,7 @@ public partial class Ash {
      }else if((u.run>0||u.dash>0)&&travel>.00001f){
        // Use actual displacement after the arena clamp. Keep short dashes
        // from fast-forwarding the feet through an entire stride.
-       float stride=RunStride*root.localScale.z;
+       float stride=(_role==1?2.86f:_role==2?3.14f:RunStride)*root.localScale.z;
        _stridePhase=Repeat(_stridePhase+Min(travel,dt*8f)/stride,1);
        state=1;s=_stridePhase*_motion[1].length;
      }
@@ -78,7 +133,7 @@ public partial class Ash {
        _state=state;
      }
      _motion[state].SampleAnimation(root.gameObject,seconds);
-     if(state==1){
+     if(state==1&&_role==0){
        // SampleAnimation writes the child bone even with applyRootMotion off.
        // Remove its forward travel before blending, retaining sway and lift.
        V hip=_pelvis.localPosition;
@@ -93,18 +148,20 @@ public partial class Ash {
          b.SetLocalPositionAndRotation(V.Lerp(b.localPosition,_pos[i],f),Q.Slerp(b.localRotation,_rot[i],f));
        }
      }
-     guard=_blade.position;tip=_blade.TransformPoint(_point);
+     if(cord)StringPose();
+     guard=_role==1?nock.position:_blade.position;tip=_blade.TransformPoint(_point);
    }
  }
  SwordActor showcase;
  Unit standIn;
  void HideHero(){
+   HideRoster();
    if(standIn!=null){standIn.rig.Dispose();standIn=null;}
-   if(showcase!=null){Destroy(showcase.root.gameObject);showcase=null;}
+   if(showcase!=null){showcase.Release();showcase=null;}
  }
  void ShowHero(){
-   if(SwordActor.Ready){
-     if(showcase==null)showcase=new SwordActor();
+   if(SwordActor.Available(role)){
+     if(showcase==null)showcase=new SwordActor(role);
      var t=showcase.root;t.position=V.zero;t.rotation=Q.Euler(0,157+8*Sin(clock*.55f),0);
      showcase.Idle(clock);
    }else{
