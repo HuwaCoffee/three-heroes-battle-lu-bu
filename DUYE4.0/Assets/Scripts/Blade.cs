@@ -70,14 +70,11 @@ public partial class Ash {
      V from=h.p;speed=h.d*Lerp(20,13,1-h.dash/.235f);
      LineFx(from+Y*.65f,from+speed*dt+Y*.65f,.73f,gold,.16f);
    }else if(h.act==1){
+     // Both cuts plant the feet. Retargeting changes facing only.
+     speed=V.zero;
      if(!second&&h.phase>=Split){second=true;Face();trail.Clear();}
      if(strikeIndex==0&&h.phase>=.155f){Cut();strikeIndex++;}
      if(strikeIndex==1&&h.phase>=.655f){Cut();strikeIndex++;}
-     speed*=.66f;
-     if(h.phase<.17f||h.phase>Split&&h.phase<.65f){
-       var near=Nearest(h.p);
-       if(near!=null&&Dist(h.p,near.p)>1.7f)speed+=h.d*3.38f;
-     }
    }else if(h.act==5){
      speed*=1.08f;
      if(t>=SpinWind){

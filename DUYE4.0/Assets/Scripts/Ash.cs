@@ -158,10 +158,21 @@ public partial class Ash:MonoBehaviour{
    zoom=Clamp(zoom-Input.mouseScrollDelta.y*.06f,.78f,1.36f);
    mouseWorld=Pointer();
    mouseAim=Input.GetMouseButton(0);
+   bool held=Down(KeyCode.Q)||Down(KeyCode.J)||mouseAim;
+   bool pressed=Key(KeyCode.Q)||Key(KeyCode.J)||Input.GetMouseButtonDown(0);
    if(Key(KeyCode.Space))Queue(7);
    else if(Key(KeyCode.R))Queue(6);
    else if(Key(KeyCode.E)||Input.GetMouseButtonDown(1))Queue(5);
-   else if((Down(KeyCode.Q)||Down(KeyCode.J)||mouseAim)&&bufTime<=0)Queue(1);
+   else TwinInput(held,pressed);
+ }
+ bool _repeatTwin;
+ void TwinInput(bool held,bool pressed){
+   // Releasing a held attack drops only its automatic repeat. Keep a
+   // deliberate tap buffered during recovery, even after key-up.
+   if(buffer==1&&_repeatTwin&&(!held||pressed))bufTime=0;
+   if(!held||bufTime>0)return;
+   Queue(1);
+   _repeatTwin=!pressed;
  }
  void Queue(int action){
    if(h.act==6)return;

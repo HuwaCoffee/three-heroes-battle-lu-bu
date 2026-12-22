@@ -35,6 +35,47 @@ public partial class Ash {
    Require(worst<.4f&&backstep<.002f&&legMax-legMin>.65f);
    Require(Mathf.Abs(pelvis.localPosition.z-anchor)<.05f&&h.run<.01f);
  }
+ void CheckTwinMovement(){
+   const float dt=.01f;
+   foreach(var enemy in mob)enemy.wait=10;
+   var target=mob[0];
+   target.wait=0;target.hp=10000;
+   walk=X;Player(dt);
+   var origin=h.p;
+   target.p=origin+Z*2.5f;
+   float drift=0;
+   for(int i=0;i<3;i++){
+     mouseAim=i==1;mouseWorld=target.p;
+     walk=i==0?X:i==1?(X-Z).normalized:V.zero;
+     // Hold through two combos, then release during the third.
+     for(int tick=0;tick<83;tick++){
+       TwinInput(i<2||tick<72,i==0&&tick==0);
+       Player(dt);
+       drift=Mathf.Max(drift,Dist(h.p,origin));
+     }
+   }
+   Debug.Log($"TWIN CHECK displacement={drift:F5} combos={uses[0]} hits={hits[0]}");
+   Require(drift<.0001f&&uses[0]==3&&hits[0]==6);
+   walk=-X;
+   TwinInput(false,false);
+   for(int j=0;j<5;j++)Player(dt);
+   Require(h.act==0&&h.p.x<origin.x);
+   // A deliberate second tap during recovery still chains two attacks.
+   TwinInput(true,true);Player(dt);
+   for(int j=0;j<70;j++)Player(dt);
+   TwinInput(true,true);TwinInput(false,false);
+   for(int j=0;j<25;j++)Player(dt);
+   Require(h.act==1&&uses[0]==5);
+   for(int j=0;j<90;j++)Player(dt);
+   Queue(1);Player(dt);Require(h.act==1);
+   var from=h.p;
+   Queue(7);Player(dt);
+   Require(h.act==0&&h.dash>0&&h.p.x<from.x);
+   for(int j=0;j<27;j++)Player(dt);
+   Queue(1);Player(dt);Require(h.act==1);
+   from=h.p;Queue(5);Player(dt);
+   Require(h.act==5&&h.p.x<from.x);
+ }
  void Require(bool valid){
    if(valid)return;
    Debug.LogError("VERIFY FAILED "+System.Environment.StackTrace);
@@ -125,6 +166,7 @@ public partial class Ash {
      Debug.Log("TREE "+tree+" hits="+string.Join(",",hits)+" build="+string.Join(",",got));
    }
    StartRun();CheckMovement();
+   StartRun();CheckTwinMovement();
    Debug.Log("VERIFY END");Application.Quit();
  }
 }

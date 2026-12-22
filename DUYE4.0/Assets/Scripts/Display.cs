@@ -4,7 +4,7 @@ using static UnityEngine.Mathf;
 using V=UnityEngine.Vector3;
 public partial class Ash {
  static string[] skills={"双斩","剑刃风暴","无敌斩","衍生攻击"};
- static string[] desc={"第一刀快，第二刀更重。每刀命中都能积攒剑势。","移动中旋斩十次，命中积攒剑势。冷却 6.5 秒。","消耗 100 剑势，闪击七次。优先斩杀精英，全程无敌。"};
+ static string[] desc={"站定连斩两刀，命中积攒剑势。空格可闪避取消。","移动中旋斩十次，命中积攒剑势。冷却 6.5 秒。","消耗 100 剑势，闪击七次。优先斩杀精英，全程无敌。"};
  static string[] names={"破空","十字切","震地","分流","焚野","风眼","散华","逐浪","追魂","留锋","绝响","归心"};
  static string[] info={
    "每刀向前发出一道剑气，穿透路径上的敌人，造成 45 点伤害。",
