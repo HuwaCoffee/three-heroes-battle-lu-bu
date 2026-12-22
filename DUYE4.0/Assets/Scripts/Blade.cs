@@ -9,6 +9,8 @@ public partial class Ash {
  static readonly Color jade=Ink(0x61ffec);
  float spirit,spinNext;
  bool second;
+ bool _queuedTwinManual,_twinManual;
+ V _queuedTwinPoint;
  int strikeIndex,steps;
  V omniCenter;
  Unit previous;
@@ -30,9 +32,10 @@ public partial class Ash {
      Popup(h.p+Y*2.1f,"满势  ·  R",jade,true);
    }
  }
- void Face(){
-   var e=Nearest(h.p);
-   V d=mouseAim?mouseWorld-h.p:e!=null?e.p-h.p:walk;
+ void Face()=>Face(mouseAim,mouseWorld);
+ void Face(bool manual,V point){
+   var e=manual?null:Nearest(h.p);
+   V d=manual?point-h.p:e!=null?e.p-h.p:walk;
    if(d.sqrMagnitude>.02f)h.d=d.normalized;
  }
  void Player(float dt){
@@ -63,7 +66,9 @@ public partial class Ash {
        strikeIndex=0;uses[1]++;h.iframe=.26f;Play("Outer",.82f,1.24f);trail.Clear();}
      }else if(a==1&&h.act==0){
        if(role!=0)BeginArt(1);else{
-       Face();bufTime=0;h.Start(1,TwinTime);second=false;strikeIndex=0;uses[0]++;trail.Clear();}
+       _twinManual=_queuedTwinManual;
+       Face(_twinManual,mouseAim?mouseWorld:_queuedTwinPoint);
+       bufTime=0;h.Start(1,TwinTime);second=false;strikeIndex=0;uses[0]++;trail.Clear();}
      }
    }
    bufTime-=dt;
@@ -75,9 +80,12 @@ public partial class Ash {
    }else if(role!=0&&h.act!=0){
      speed=PlayArt();
    }else if(h.act==1){
-     // Both cuts plant the feet. Retargeting changes facing only.
+     // Releasing a manual attack keeps its first heading. Hold to steer the second cut.
      speed=V.zero;
-     if(!second&&h.phase>=Split){second=true;Face();}
+     if(!second&&h.phase>=Split){
+       second=true;
+       if(!_twinManual||mouseAim)Face(_twinManual,mouseWorld);
+     }
      if(strikeIndex==0&&h.phase>=.155f){Cut();strikeIndex++;}
      if(strikeIndex==1&&h.phase>=.655f){Cut();strikeIndex++;}
    }else if(h.act==5){

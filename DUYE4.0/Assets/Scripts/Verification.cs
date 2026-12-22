@@ -35,6 +35,33 @@ public partial class Ash {
    Require(worst<.4f&&backstep<.002f&&legMax-legMin>.65f);
    Require(Mathf.Abs(pelvis.localPosition.z-anchor)<.05f&&h.run<.01f);
  }
+ void CheckTwinAim(){
+   foreach(var enemy in mob)enemy.wait=10;
+   var target=mob[0];
+   target.wait=0;target.hp=10000;target.p=h.p+Z*2.5f;
+   walk=V.zero;
+   void Advance(int ticks){for(int i=0;i<ticks;i++)Player(.01f);}
+   // Tap into empty space. Releasing and moving the pointer must not turn the second cut.
+   mouseWorld=h.p-Z*4;mouseAim=true;TwinInput(true,true);Advance(20);
+   Require(V.Dot(h.d,-Z)>.999f&&strikeIndex==1);
+   mouseWorld=target.p;mouseAim=false;TwinInput(false,false);Advance(50);
+   Require(V.Dot(h.d,-Z)>.999f&&strikeIndex==2&&hits[0]==0);
+   // A click buffered in recovery keeps its own aim even if released before the next combo.
+   mouseWorld=h.p-Z*4;mouseAim=true;TwinInput(true,true);
+   mouseWorld=target.p;mouseAim=false;TwinInput(false,false);Advance(80);
+   Require(uses[0]==2&&strikeIndex==2&&hits[0]==0&&V.Dot(h.d,-Z)>.999f);
+   Advance(20);
+   // Holding the mouse still allows intentional redirection.
+   mouseWorld=h.p-Z*4;mouseAim=true;TwinInput(true,true);Advance(20);
+   mouseWorld=target.p;Advance(50);
+   Require(hits[0]==1&&amount[0]==64&&V.Dot(h.d,Z)>.999f);
+   mouseAim=false;TwinInput(false,false);Advance(20);
+   // Keyboard auto-aim can follow the target between swings.
+   TwinInput(true,true);Advance(20);TwinInput(false,false);
+   target.p=h.p-Z*2.5f;Advance(50);
+   Require(hits[0]==3&&amount[0]==172&&V.Dot(h.d,-Z)>.999f);
+   Debug.Log("TWIN AIM checked tap, buffered tap, held mouse and keyboard");
+ }
  void CheckTwinMovement(){
    const float dt=.01f;
    foreach(var enemy in mob)enemy.wait=10;
@@ -247,7 +274,7 @@ public partial class Ash {
      if(role!=0&&tree==1)Require(cap[1]==4);
      Debug.Log("TREE "+tree+" hits="+string.Join(",",hits)+" build="+string.Join(",",got));
    }
-   if(role==0){StartRun();CheckMovement();StartRun();CheckTwinMovement();}
+   if(role==0){StartRun();CheckMovement();StartRun();CheckTwinMovement();StartRun();CheckTwinAim();}
    else CheckNewHero();
    OpenRoster();ChooseRole(0);Deploy();Require(role==0&&got.Count==0&&arrows.Count==0&&spirit==30);
    Debug.Log("VERIFY END");Application.Quit();

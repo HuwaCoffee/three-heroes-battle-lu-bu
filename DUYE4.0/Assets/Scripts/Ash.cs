@@ -158,9 +158,10 @@ public partial class Ash:MonoBehaviour{
    walk=V.ClampMagnitude(X*((Down(KeyCode.D)?1:0)-(Down(KeyCode.A)?1:0))+Z*((Down(KeyCode.W)?1:0)-(Down(KeyCode.S)?1:0)),1);
    zoom=Clamp(zoom-Input.mouseScrollDelta.y*.06f,.78f,1.36f);
    mouseWorld=Pointer();
-   mouseAim=Input.GetMouseButton(0);
+   bool mousePressed=Input.GetMouseButtonDown(0);
+   mouseAim=Input.GetMouseButton(0)||(role==0&&mousePressed);
    bool held=Down(KeyCode.Q)||Down(KeyCode.J)||mouseAim;
-   bool pressed=Key(KeyCode.Q)||Key(KeyCode.J)||Input.GetMouseButtonDown(0);
+   bool pressed=Key(KeyCode.Q)||Key(KeyCode.J)||mousePressed;
    if(Key(KeyCode.Space))Queue(7);
    else if(Key(KeyCode.R))Queue(6);
    else if(Key(KeyCode.E)||Input.GetMouseButtonDown(1))Queue(5);
@@ -180,6 +181,11 @@ public partial class Ash:MonoBehaviour{
    if(action==6&&spirit<100){if(!auto)Tell(Energy[role]+"未满    ·    普攻和特攻命中可积攒",0,.88f);return;}
    if(action==1&&h.act!=0&&!(h.act==1&&h.phase>.76f))return;
    if(action==5&&(cd[1]>.22f||h.act==5)||action==7&&cd[3]>.18f)return;
+   // A tap may be released before the current swing or dodge finishes.
+   if(action==1&&role==0){
+     _queuedTwinManual=mouseAim;
+     _queuedTwinPoint=mouseWorld;
+   }
    buffer=action;bufTime=action==1?.23f:.52f;
  }
  Unit Nearest(V p){
