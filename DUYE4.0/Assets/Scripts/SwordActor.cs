@@ -11,6 +11,12 @@ public partial class Ash {
    public Transform root;
    public V guard,tip;
    readonly Transform _blade;
+   readonly Transform _pelvis;
+   readonly float _runOriginZ;
+   // run_run advances 2.5 local units in one complete left/right stride.
+   const float RunStride=2.5f;
+   V _lastPosition;
+   float _stridePhase;
    readonly V _point;
    readonly AnimationClip[] _motion;
    readonly Transform[] _bones;
@@ -36,9 +42,14 @@ public partial class Ash {
      _motion=Paths
        .Select(s=>Resources.Load<AnimationClip>("Motions/"+s)).ToArray();
      if(_motion.Any(c=>!c)||_point.magnitude<.3f)throw new System.Exception("Sword rig missing motion or blade tip");
+     _pelvis=root.Find("root");
+     _motion[1].SampleAnimation(root.gameObject,0);
+     _runOriginZ=_pelvis.localPosition.z;
    }
    public void Idle(float t)=>Sample(0,t%_motion[0].length,.1f);
    public void Pose(Unit u,float t,float dt){
+     float travel=dt>0&&_state>=0?V.Distance(u.p,_lastPosition):0;
+     _lastPosition=u.p;
      float elapsed=u.phase*u.duration;
      int state=0;float s=t%_motion[0].length;
      if(u.act==1){
@@ -51,8 +62,12 @@ public partial class Ash {
      }else if(u.act==6){
        state=elapsed<OmniWind?6:7;
        s=state==6?elapsed/OmniWind*_motion[6].length:Repeat((elapsed-OmniWind)/(Blink*2),1)*_motion[7].length;
-     }else if(u.run>.32f||u.dash>0){
-       state=1;s=Repeat(u.pace*.108f,_motion[1].length);
+     }else if((u.run>0||u.dash>0)&&travel>.00001f){
+       // Use actual displacement after the arena clamp. Keep short dashes
+       // from fast-forwarding the feet through an entire stride.
+       float stride=RunStride*root.localScale.z;
+       _stridePhase=Repeat(_stridePhase+Min(travel,dt*8f)/stride,1);
+       state=1;s=_stridePhase*_motion[1].length;
      }
      Sample(state,s,dt);
    }
@@ -63,6 +78,13 @@ public partial class Ash {
        _state=state;
      }
      _motion[state].SampleAnimation(root.gameObject,seconds);
+     if(state==1){
+       // SampleAnimation writes the child bone even with applyRootMotion off.
+       // Remove its forward travel before blending, retaining sway and lift.
+       V hip=_pelvis.localPosition;
+       hip.z=_runOriginZ;
+       _pelvis.localPosition=hip;
+     }
      if(_fade>0){
        _fade=Max(0,_fade-Max(.001f,dt));
        float f=SmoothStep(0,1,_fade/.057f);

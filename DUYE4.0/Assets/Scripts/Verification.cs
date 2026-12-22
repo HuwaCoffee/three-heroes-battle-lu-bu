@@ -3,6 +3,38 @@ using System.Collections;
 using System.IO;
 using V=UnityEngine.Vector3;
 public partial class Ash {
+ // Follow the rendered pelvis, not just the gameplay transform. A moving clip
+ // can otherwise travel beyond the hitbox and snap back at each loop.
+ void CheckMovement(){
+   if(!SwordActor.Ready)return;
+   var pelvis=h.rig.root.Find("root");
+   Require(pelvis!=null);
+   if(!pelvis)return;
+   var ankle=pelvis.Find("thigh_R/knee_R/ankle_R");
+   float anchor=pelvis.localPosition.z;
+   float worst=0,backstep=0,legMin=float.MaxValue,legMax=float.MinValue;
+   const float dt=1f/60;
+   foreach(var e in mob)e.wait=10;
+   h.d=X;h.p=-X*6;h.rig.Pose(h,0);
+   V last=pelvis.position;
+   for(int i=0;i<270;i++){
+     walk=i<110?X:i<175?-X:i<210?(Z-X).normalized:i<232?Z:V.zero;
+     if(i==190)Queue(7);
+     Player(dt*.5f);Player(dt*.5f);
+     h.rig.Pose(h,(i+1)*dt);
+     var delta=pelvis.position-h.p;
+     worst=Mathf.Max(worst,new Vector2(delta.x,delta.z).magnitude);
+     if(i>12&&i<110){
+       backstep=Mathf.Max(backstep,last.x-pelvis.position.x);
+       legMin=Mathf.Min(legMin,ankle.position.x-h.p.x);
+       legMax=Mathf.Max(legMax,ankle.position.x-h.p.x);
+     }
+     last=pelvis.position;
+   }
+   Debug.Log($"RUN CHECK maxOffset={worst:F4} maxBackstep={backstep:F4} ankleRange={legMax-legMin:F4}");
+   Require(worst<.4f&&backstep<.002f&&legMax-legMin>.65f);
+   Require(Mathf.Abs(pelvis.localPosition.z-anchor)<.05f&&h.run<.01f);
+ }
  void Require(bool valid){
    if(valid)return;
    Debug.LogError("VERIFY FAILED "+System.Environment.StackTrace);
@@ -92,6 +124,7 @@ public partial class Ash {
      if(tree==2)Require(slashes==11&&spirit==35&&uses[3]==6&&hits[2]==12);
      Debug.Log("TREE "+tree+" hits="+string.Join(",",hits)+" build="+string.Join(",",got));
    }
+   StartRun();CheckMovement();
    Debug.Log("VERIFY END");Application.Quit();
  }
 }
