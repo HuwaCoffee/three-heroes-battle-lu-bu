@@ -76,6 +76,35 @@ public partial class Ash {
    from=h.p;Queue(5);Player(dt);
    Require(h.act==5&&h.p.x<from.x);
  }
+ // Render the standard combo with no targets, perks or HUD. Keep the same
+ // simulation, motion sampling and effect path as a normal attack.
+ IEnumerator TwinPreview(){
+   StartRun();
+   foreach(var enemy in mob)enemy.rig.Dispose();
+   mob.Clear();ClearFX();clean=true;mode=Mode.Pause;
+   const float dt=1f/60;
+   var end=new WaitForEndOfFrame();
+   for(int frame=0;frame<180;frame++){
+     yield return end;
+     int local=frame%90;
+     if(local==0){
+       h.d=Dir(frame==0?2.42f:1.25f);
+       h.rig.Pose(h,timer);
+       cam.transform.rotation=Quaternion.Euler(frame==0?29:17,0,0);
+       cam.orthographicSize=2.12f;
+       cam.transform.position=h.p+Y*1.14f-cam.transform.forward*30;
+     }
+     if(local==17)Queue(1);
+     Player(dt*.5f);Player(dt*.5f);timer+=dt;
+     h.rig.Pose(h,timer);DrawFX(dt);
+     Require(trail.Count==0&&!fx.Exists(f=>f.kind==5));
+     mode=Mode.Fight;
+     Shot("frame"+frame.ToString("D4"));
+     mode=Mode.Pause;
+   }
+   Require(uses[0]==2&&strikeIndex==2);
+   Debug.Log("TWIN PREVIEW complete");
+ }
  void Require(bool valid){
    if(valid)return;
    Debug.LogError("VERIFY FAILED "+System.Environment.StackTrace);
@@ -108,6 +137,9 @@ public partial class Ash {
    rt=new RenderTexture(Screen.width,Screen.height,24);rt.Create();cam.targetTexture=rt;
    var end=new WaitForEndOfFrame();
    for(int i=0;i<6;i++)yield return end;
+   if(System.Array.IndexOf(args,"-twinPreview")>=0){
+     yield return TwinPreview();Application.Quit();yield break;
+   }
    if(film){for(int k=0;k<30;k++){Shot("frame"+(filmCount++).ToString("D4"));yield return end;}}
    Shot("title");mode=Mode.Help;yield return end;Shot("help");StartRun();
    var first=h.rig.root.InverseTransformPoint(h.rig.tip);

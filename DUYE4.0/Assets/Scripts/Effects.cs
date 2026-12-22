@@ -185,7 +185,7 @@ public partial class Ash {
     glow.Fire(fallen-Y,fallen+Y*14,2.36f*finale,A(fire,finale*.81f),.28f);
     glow.Fire(fallen-Y,fallen+Y*12,.79f*finale,A(gold,finale),.1f);
    }
-   if(h.act==5||h.act==6||h.act==1&&h.phase>.08f&&h.phase<.88f)trail.Add(new Tail{a=h.rig.guard,b=h.rig.tip,birth=timer});
+   if(h.act==5||h.act==6)trail.Add(new Tail{a=h.rig.guard,b=h.rig.tip,birth=timer});
    while(trail.Count>0&&timer-trail[0].birth>.142f)trail.RemoveAt(0);
    for(int i=1;i<trail.Count;i++){
     var a=trail[i-1];var b=trail[i];Color col=h.act==6?jade:h.act==5?fire:gold;

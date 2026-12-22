@@ -72,7 +72,7 @@ public partial class Ash {
    }else if(h.act==1){
      // Both cuts plant the feet. Retargeting changes facing only.
      speed=V.zero;
-     if(!second&&h.phase>=Split){second=true;Face();trail.Clear();}
+     if(!second&&h.phase>=Split){second=true;Face();}
      if(strikeIndex==0&&h.phase>=.155f){Cut();strikeIndex++;}
      if(strikeIndex==1&&h.phase>=.655f){Cut();strikeIndex++;}
    }else if(h.act==5){
@@ -95,8 +95,6 @@ public partial class Ash {
    int count=0;
    float radius=second?3.48f:2.97f;
    Play(second?"Swing1":"Swing0",.78f,second?.89f:1.14f);
-   Arc(h.p+Y*.89f,h.d,radius,gold,.2f);
-   if(second)Arc(h.p+Y*.83f,h.d,radius-.17f,Color.white,.155f);
    foreach(var e in mob){
      V d=e.p-h.p;
      if(e.wait>0||e.hp<=0||d.magnitude>radius+.28f*e.size)continue;
