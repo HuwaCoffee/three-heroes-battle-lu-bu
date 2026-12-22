@@ -6,8 +6,7 @@
 
 - `feature/DUYE4.0` 从 `feature/DUYE3.0` 的 `d08b3d9` 分出。3.0 继续在原分支维护。4.0 的 Unity 项目根目录为本文件所在的 `DUYE4.0/`，独立使用自己的 Packages、ProjectSettings 和构建目录。
 - 用 Unity 6000.3.18f1 打开该子目录，打开 `Assets/Foundry.unity` 后运行。Windows x64 构建使用菜单 **Ash → Build** 或批处理入口 `Forge.Build`。此命令会重新生成入口场景，场景改动请同步到 `Assets/Editor/Forge.cs`。产物位于 `Builds/Windows/DUYE4.0.exe`。
-- Git 版使用程序生成的替代角色和场地，缺少音频时静音运行。技能、敌群、选牌和首领逻辑与本机素材版相同。模型、动作、贴图、音频和试玩包不随此提交分发。
-- 若另有可用的本地完整 4.0 工程，先关闭 Unity，在此目录运行 ` .\Tools\ImportLocalArt.ps1 -SourceProject 'D:\LocalCopy\DUYE4.0' `，将示例路径换成有权使用的素材版工程目录。脚本只复制已转换的 Unity 资源及其 .meta，遇到同名目标会停止。重新打开 Unity 后再构建。单独的 GLB 需要先做骨骼与动作适配。
+- 本分支包含剑圣模型、材质、贴图、角色预制体、八段动作、场地贴图和音频。克隆后可直接用 Unity 打开工程，无需运行 `Tools/ImportLocalArt.ps1`。Windows 试玩包需在本地构建。
 
 ## 操作
 

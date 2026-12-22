@@ -14,19 +14,6 @@
 /*.slnx
 /*.user
 /*.suo
-# Local-only art and audio
-/Assets/Raw/
-/Assets/Raw.meta
-/Assets/HeroMaterials/
-/Assets/HeroMaterials.meta
-/Assets/Resources/Juggernaut.prefab*
-/Assets/Resources/Motions/
-/Assets/Resources/Motions.meta
-/Assets/Resources/*.wav*
-/Assets/Resources/*.png*
 *.glb
-*.fbx
-*.anim
-*.tga
 *.zip
 *.mp4
