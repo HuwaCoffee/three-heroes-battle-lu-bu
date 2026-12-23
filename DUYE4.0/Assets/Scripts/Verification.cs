@@ -54,75 +54,23 @@ public partial class Ash {
    ReadLeftButton(false,false);mode=previousMode;
    Debug.Log("MENU CHECK held click blocked, fresh press and hold accepted");
  }
- void CheckTwinAim(){
+ void CheckBasicAim(){
    foreach(var enemy in mob)enemy.wait=10;
-   var target=mob[0];
-   target.wait=0;target.hp=10000;target.p=h.p+Z*2.5f;
-   walk=V.zero;
-   void Advance(int ticks){for(int i=0;i<ticks;i++)Player(.01f);}
-   // Tap into empty space. Releasing and moving the pointer must not turn the second cut.
-   mouseWorld=h.p-Z*4;mouseAim=true;TwinInput(true,true);Advance(20);
-   Require(V.Dot(h.d,-Z)>.999f&&strikeIndex==1);
-   mouseWorld=target.p;mouseAim=false;TwinInput(false,false);Advance(50);
-   Require(V.Dot(h.d,-Z)>.999f&&strikeIndex==2&&hits[0]==0);
-   // A click buffered in recovery keeps its own aim even if released before the next combo.
-   mouseWorld=h.p-Z*4;mouseAim=true;TwinInput(true,true);
-   mouseWorld=target.p;mouseAim=false;TwinInput(false,false);Advance(80);
-   Require(uses[0]==2&&strikeIndex==2&&hits[0]==0&&V.Dot(h.d,-Z)>.999f);
-   Advance(20);
-   // Holding the mouse still allows intentional redirection.
-   mouseWorld=h.p-Z*4;mouseAim=true;TwinInput(true,true);Advance(20);
-   mouseWorld=target.p;Advance(50);
-   Require(hits[0]==1&&amount[0]==64&&V.Dot(h.d,Z)>.999f);
-   mouseAim=false;TwinInput(false,false);Advance(20);
-   // Keyboard auto-aim can follow the target between swings.
-   TwinInput(true,true);Advance(20);TwinInput(false,false);
-   target.p=h.p-Z*2.5f;Advance(50);
-   Require(hits[0]==3&&amount[0]==172&&V.Dot(h.d,-Z)>.999f);
-   Debug.Log("TWIN AIM checked tap, buffered tap, held mouse and keyboard");
+   var target=mob[0];target.wait=0;target.hp=10000;target.p=h.p+Z*2;
+   walk=V.zero;mouseWorld=h.p-Z*4;mouseAim=true;TwinInput(true,true);
+   Player(.01f);mouseWorld=target.p;mouseAim=false;TwinInput(false,false);
+   for(int i=0;i<40;i++)Player(.01f);
+   Require(V.Dot(h.d,-Z)>.999f&&strikeIndex==1&&hits[0]==0);
+   mouseWorld=h.p-Z*4;mouseAim=true;TwinInput(true,true);mouseAim=false;TwinInput(false,false);
+   for(int i=0;i<75;i++)Player(.01f);
+   Require(uses[0]==2&&hits[0]==0);
+   for(int i=0;i<20;i++)Player(.01f);
+   Queue(1);for(int i=0;i<22;i++)Player(.01f);
+   Require(hits[0]==1&&V.Dot(h.d,Z)>.999f);
+   walk=-X;Queue(7);Player(.01f);Require(h.dash>0&&h.act==0);
+   Debug.Log("BASIC AIM verified tap, buffer, auto aim, cancel");
  }
- void CheckTwinMovement(){
-   const float dt=.01f;
-   foreach(var enemy in mob)enemy.wait=10;
-   var target=mob[0];
-   target.wait=0;target.hp=10000;
-   walk=X;Player(dt);
-   var origin=h.p;
-   target.p=origin+Z*2.5f;
-   float drift=0;
-   for(int i=0;i<3;i++){
-     mouseAim=i==1;mouseWorld=target.p;
-     walk=i==0?X:i==1?(X-Z).normalized:V.zero;
-     // Hold through two combos, then release during the third.
-     for(int tick=0;tick<83;tick++){
-       TwinInput(i<2||tick<72,i==0&&tick==0);
-       Player(dt);
-       drift=Mathf.Max(drift,Dist(h.p,origin));
-     }
-   }
-   Debug.Log($"TWIN CHECK displacement={drift:F5} combos={uses[0]} hits={hits[0]}");
-   Require(drift<.0001f&&uses[0]==3&&hits[0]==6);
-   walk=-X;
-   TwinInput(false,false);
-   for(int j=0;j<5;j++)Player(dt);
-   Require(h.act==0&&h.p.x<origin.x);
-   // A deliberate second tap during recovery still chains two attacks.
-   TwinInput(true,true);Player(dt);
-   for(int j=0;j<70;j++)Player(dt);
-   TwinInput(true,true);TwinInput(false,false);
-   for(int j=0;j<25;j++)Player(dt);
-   Require(h.act==1&&uses[0]==5);
-   for(int j=0;j<90;j++)Player(dt);
-   Queue(1);Player(dt);Require(h.act==1);
-   var from=h.p;
-   Queue(7);Player(dt);
-   Require(h.act==0&&h.dash>0&&h.p.x<from.x);
-   for(int j=0;j<27;j++)Player(dt);
-   Queue(1);Player(dt);Require(h.act==1);
-   from=h.p;Queue(5);Player(dt);
-   Require(h.act==5&&h.p.x<from.x);
- }
- // Render the standard combo with no targets, perks or HUD. Keep the same
+ // Render the standard attack with no targets, perks or HUD. Keep the same
  // simulation, motion sampling and effect path as a normal attack.
  IEnumerator TwinPreview(){
    StartRun();
@@ -148,13 +96,15 @@ public partial class Ash {
      Shot("frame"+frame.ToString("D4"));
      mode=Mode.Pause;
    }
-   Require(uses[0]==2&&strikeIndex==2);
+   Require(uses[0]==2&&strikeIndex==1);
    Debug.Log("TWIN PREVIEW complete");
  }
- void Require(bool valid){
+ bool verificationFailed;
+ void Require(bool valid,[System.Runtime.CompilerServices.CallerLineNumber] int lineNumber=0){
    if(valid)return;
-   Debug.LogError("VERIFY FAILED "+System.Environment.StackTrace);
-   Application.Quit(1);
+   verificationFailed=true;
+   Debug.LogError("VERIFY FAILED line "+lineNumber+" "+System.Environment.StackTrace);
+   if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-swordCheck")<0)Application.Quit(1);
  }
  void CheckNewHero(){
    StartRun();
@@ -170,16 +120,16 @@ public partial class Ash {
    Unit first=mob[0],next=mob[1];
    first.wait=next.wait=0;first.hp=next.hp=1000;
    var origin=h.p;first.p=origin+Z*2.5f;next.p=origin+Z*5;
-   var start=first.p;walk=X;Queue(1);
-   for(int j=0;j<51;j++){
+   var start=first.p;walk=V.zero;Queue(1);
+   for(int j=0;j<(role==1?68:51);j++){
      Player(.01f);Spells(.01f);first.Tick(.01f);h.rig.Pose(h,1.41f+j*.01f);DrawFX(.01f);
      Require(trail.Count==0&&Dist(origin,h.p)<.001f);
    }
    float push=Dist(start,first.p);
    Debug.Log($"HERO CHECK role={role} offset={offset:F3} push={push:F3} hits={hits[0]}");
-   if(role==1)Require(next.hp<1000&&hits[0]==2);
-   else Require(push>.32f&&push<.56f&&next.hp==1000);
-   Queue(7);Player(.01f);Require(h.dash>0&&h.p.x>origin.x);
+   if(role==1)Require(next.hp==1000&&hits[0]==1);
+   else Require(push>1.2f&&push<1.6f&&next.hp==1000);
+   walk=X;Queue(7);Player(.01f);Require(h.dash>0&&h.p.x>origin.x);
    if(role==2){
      StartRun();foreach(var e in mob)e.wait=9;
      var grunt=mob[0];grunt.wait=0;grunt.hp=1;grunt.p=h.p+Z*2.1f;
@@ -197,9 +147,12 @@ public partial class Ash {
    V d=(e.p-h.p).normalized;
    if(Dist(e.p,h.p)>(role==1?6f:2.03f))walk=d;
    if(bufTime>0||h.act==6)return;
+   if(e.act!=0&&e.phase>.30f&&e.phase<.48f&&cd[3]<=0&&Dist(h.p,e.p)<(e.kind==3?3.2f:2.2f)&&!high){
+     walk=Turn(d,100);Queue(7);return;
+   }
    if(boss!=null&&boss.act!=0&&boss.phase>.31f&&boss.phase<.5f&&cd[3]<=0&&Dist(h.p,boss.p)<4.2f){walk=-d;Queue(7);return;}
    if(spirit>=100&&(mob.Count>3||round==5||e.kind==3))Queue(6);
-   else if(cd[1]<=0&&Dist(e.p,h.p)<3.6f&&h.act==0&&timer>2.3f)Queue(5);
+   else if(cd[1]<=0&&Dist(e.p,h.p)<(role==1?10:3.6f)&&(role==1||h.act==0)&&timer>2.3f)Queue(5);
    else if(Dist(e.p,h.p)<(role==1?9f:3.22f))Queue(1);
  }
  bool film;int filmCount;string logdir;RenderTexture rt;int paints;
@@ -213,11 +166,411 @@ public partial class Ash {
     bool jpg=name.StartsWith("frame");File.WriteAllBytes(Path.Combine(logdir,name+(jpg?".jpg":".png")),jpg?tex.EncodeToJPG(95):tex.EncodeToPNG());Destroy(tex);
     Debug.Log("Shot "+name+" wave="+round+" t="+timer+" hp="+(h?.hp??0)+" kills="+kills+" boss="+(boss?.hp??0));
  }
+ void CheckSwordCadence(){
+   // Compare grounded slashes against the same movement request at different input rates.
+   foreach(int fps in new[]{30,60,120}){
+     StartPractice();PracticePick(1);
+     V origin=h.p;walk=X;mouseAim=true;mouseWorld=h.p-Z*4;
+     float elapsed=0,previousStart=0;
+     int starts=0;
+     while(elapsed<1.57f){
+       if(elapsed>.24f)mouseWorld=h.p-X*4;
+       TwinInput(true,elapsed==0);
+       float remaining=1f/fps;
+       while(remaining>0){
+         float dt=Mathf.Min(remaining,1/80f);
+         Player(dt);timer+=dt;remaining-=dt;
+         if(uses[0]>starts){
+           float expected=starts%2==1?.37f:.46f;
+           if(starts>0)Require(Mathf.Abs(elapsed-previousStart-expected)<.014f);
+           Require(h.reverse==(starts%2==1));
+           if(starts==1)Require(V.Dot(h.d,-X)>.999f);
+           previousStart=elapsed;starts++;
+         }
+         Require(h.p==origin&&h.act==1&&!h.recoverWalk);
+         elapsed+=dt;
+       }
+     }
+     Require(starts==4);
+     TwinInput(false,false);Player(.01f);
+     Require(h.p.x>origin.x&&h.recoverWalk);
+     for(int i=0;i<70;i++)Player(.01f);
+     Require(uses[0]==4&&h.act==0);
+     Debug.Log($"SWORD FLOW fps={fps} starts={starts} fourth={previousStart:F3} hold planted; release walks; no extra swing");
+   }
+   StartPractice();walk=X;var start=h.p;
+   TwinInput(true,true);
+   for(int i=0;i<25;i++){Player(.01f);TwinInput(false,false);}
+   Require(start==h.p&&strikeIndex==1);
+   for(int i=0;i<4;i++)Player(.01f);
+   Require(h.p.x>start.x&&h.recoverWalk);
+   TwinInput(true,true);TwinInput(false,false);
+   for(int i=0;i<30;i++)Player(.01f);
+   Require(uses[0]==1);
+   for(int i=0;i<6;i++)Player(.01f);
+   Require(uses[0]==2&&!h.recoverWalk&&h.reverse);
+   start=h.p;for(int i=0;i<15;i++)Player(.01f);
+   Require(h.p==start);
+   Debug.Log("SWORD FLOW single movement unlock, cadence and queued tap passed");
+ }
+ IEnumerator CheckHammerTrial(){
+   void Ticks(int n){for(int j=0;j<n;j++)Sim(.01f);}
+   IEnumerator Snap(string name){
+     View(1);h.rig.Pose(h,timer);h.rig.Pose(h,timer+.06f);
+     foreach(var enemy in mob)enemy.rig.Pose(enemy,timer);
+     DrawFX(.01f);mode=Mode.Pause;
+     yield return new WaitForEndOfFrame();
+     mode=Mode.Fight;Shot(name);
+   }
+   StartPractice(2);
+   Require(SwordActor.Available(2)&&mob.Count==7&&trialKeys==hammerKeys);
+   foreach(int fps in new[]{30,60,120}){
+     StartPractice(2);V origin=h.p;
+     if(fps==120)PracticePick(7);
+     mouseWorld=h.p+X*7;auto=false;Queue(5);
+     // Change aim before the buffered action starts, then try walking against the cast.
+     mouseWorld=h.p-Z*4;walk=fps==30?V.zero:fps==60?-X:X;
+     int contacts=0;
+     for(int frame=0;frame<fps*3/2;frame++){
+       float left=1f/fps;
+       while(left>0){
+         float dt=Mathf.Min(.0125f,left);Sim(dt);left-=dt;
+         Require(Mathf.Abs(h.p.z-origin.z)<.001f);
+         if(strikeIndex==contacts)continue;
+         contacts++;
+         float offset=StarTravel*(contacts==1?.32f:contacts==2?.64f:1f);
+         Require(Dist(h.p,origin+X*offset)<.01f);
+       }
+     }
+     Require(contacts==3&&Dist(h.p,origin+X*StarTravel)<.001f);
+     Debug.Log($"STAR SPIN fps={fps} distance={Dist(h.p,origin):F3} contacts={contacts}");
+     walk=Z;Ticks(14);auto=true;Require(h.act==0&&h.p.z>origin.z);
+   }
+   foreach(int side in new[]{-1,1}){
+     StartPractice(2);V origin=h.p;auto=false;mouseWorld=origin+X*8;
+     walk=Z*side;Queue(5);Ticks(20);
+     Require(V.Angle(X,h.d)>10&&V.Angle(X,h.d)<16);
+     Ticks(25);V heading=h.d;walk=V.zero;Ticks(97);auto=true;
+     Require(Mathf.Abs(V.Angle(X,heading)-StarTurnLimit)<.01f&&Dist(h.d,heading)<.001f);
+     Require((h.p.z-origin.z)*side>.9f&&h.p.x>origin.x+2.6f&&Dist(h.p,origin)<=StarTravel+.001f);
+     Debug.Log($"STAR STEER angle={V.Angle(X,h.d):F1} lateral={h.p.z-origin.z:F3}");
+   }
+   StartPractice(2);foreach(var dummy in mob)dummy.wait=10;
+   mob[0].wait=0;mob[0].p=h.p+X*1.1f;Queue(5);Ticks(145);
+   Require(hits[1]==3);Debug.Log($"STAR CLOSE hits={hits[1]}");
+   StartPractice(2);h.p=X*12;mouseWorld=X*16;auto=false;Queue(5);Ticks(150);auto=true;
+   Require(Dist(h.p,ClampArena(X*(12+StarTravel)))<.001f&&strikeIndex==3);
+   StartPractice(2);Queue(5);Ticks(52);walk=-X;Queue(7);Ticks(1);
+   Require(h.dash>0&&h.act==0);walk=V.zero;Ticks(120);Require(strikeIndex==1);
+   StartPractice(2);PracticePick(5);Queue(5);Ticks(138);
+   Require(embers.Count==3&&Dist(embers[0].at,h.origin+X*(StarTravel*.32f))<.01f&&
+     Dist(embers[1].at,h.origin+X*(StarTravel*.64f))<.01f&&Dist(embers[2].at,h.origin+X*StarTravel)<.01f);
+   noticeT=0;yield return Snap("starLanding");
+   StartPractice(2);
+   PracticePick(4);Queue(1);Ticks(30);
+   Require(hits[3]>0&&Mathf.Abs(QuakeSpeed(mob[0])-.65f)<.001f&&QuakeSpeed(mob[3])==1);
+   noticeT=0;yield return Snap("quake");
+   float before=movingTarget.p.z;Ticks(30);
+   Require(Mathf.Abs(movingTarget.p.z-before-.468f)<.001f);
+   Ticks(130);Require(QuakeSpeed(mob[0])==1);
+   StartPractice(2);
+   var friend=allies[0];
+   var outside=new Unit(1,h.p-X*8){max=200,hp=40,d=X};allies.Add(outside);
+   Queue(6);Ticks(30);
+   Require(sunPulses==1&&h.hp==110&&friend.hp==100&&hits[2]==0);
+   Ticks(50);
+   Debug.Log($"HAMMER pulses={sunPulses} self={h.hp} friend={friend.hp} outside={outside.hp} dmg={amount[2]}");
+   Require(sunPulses==3&&h.hp==130&&friend.hp==120&&outside.hp==40&&hits[2]==0);
+   allies.Remove(outside);outside.rig.Dispose();
+   noticeT=0;yield return Snap("sunheal");
+   Ticks(10);int count=hits[2];Require(count>0&&Dist(h.p,landing)<.01f);
+   yield return Snap("sunland");Ticks(65);Require(count==hits[2]&&h.act==0);
+   StartPractice(2);
+   mouseWorld=h.p+X*16;auto=false;Queue(6);Ticks(2);mouseWorld=h.p-X*5;Ticks(77);auto=true;
+   Require(Dist(landing,X*9)<.01f&&h.hp==110&&allies[0].hp==90&&hits[2]==0);
+   Ticks(10);Require(hits[2]>0);
+   StartPractice(2);PracticePick(6);PracticePick(4);
+   Queue(5);Ticks(67);
+   Require(hammerState==2&&h.unarmed&&hits[3]>0);
+   Queue(1);Ticks(12);noticeT=0;yield return Snap("fists");
+   Queue(5);Ticks(65);Require(!h.unarmed&&hammerState==0&&Dist(h.p,hammerGoal)<.01f);
+   StartPractice(2);PracticePick(6);PracticePick(5);Queue(5);Ticks(640);
+   Require(hammerState==0&&!h.unarmed&&hits[3]>0);
+   for(int paired=0;paired<=1;paired++){
+     StartPractice(2);if(paired==1)PracticePick(1);
+     for(int i=1;i<mob.Count;i++)mob[i].wait=10;
+     panel["CR"]=0;spirit=0;
+     for(int swingNo=0;swingNo<3;swingNo++){
+       ClearFX();mob[0].p=h.p+X*2.3f;mob[0].v=V.zero;
+       int audioStart=voice;
+       Queue(1);Ticks(26);
+       if(strikeIndex==0)Ticks(1);
+       Require(h.reverse==(swingNo==1)&&strikeIndex==1&&uses[0]==swingNo+1);
+       int firstCount=(1+paired)*swingNo+1;
+       Require(Mathf.Abs(h.duration-.86f)<.001f&&hits[0]==firstCount);
+       Require(voice==audioStart+2&&voices[(voice-1)%voices.Length].clip.name=="Weight0");
+       Require(nums.FindAll(n=>n.source==0).Count==1);
+       float firstTime=timer;
+       Ticks(9);Require(hits[0]==firstCount&&voice==audioStart+2);
+       Ticks(1);Require(hits[0]==firstCount+paired&&voice==audioStart+2+paired);
+       if(paired==1){
+         Require(voices[(voice-1)%voices.Length].clip.name=="Weight1");
+         Debug.Log($"HAMMER SECOND delay={timer-firstTime:F3} swings={uses[0]} hits={hits[0]}");
+       }
+       Require(amount[0]==(paired==1?210:140)*(swingNo+1));
+       Require((paired==1)==(mob[0].v==V.zero));
+       Require(nums.FindAll(n=>n.source==0).Count==1+paired);
+       if(paired==1&&swingNo<2){noticeT=0;yield return Snap("hammerPose"+swingNo);}
+       Ticks(55);Require(h.act==0&&hits[0]==(1+paired)*(swingNo+1));
+     }
+     Debug.Log($"HAMMER BASIC paired={paired} swings={uses[0]} hits={hits[0]} damage={amount[0]} energy={spirit}");
+   }
+   StartPractice(2);Queue(1);Ticks(8);Queue(7);Ticks(34);
+   Require(!reverseNext&&hits[0]==0);
+   foreach(int pick in new[]{0,1,3,4}){
+     StartPractice(2);if(pick!=0)PracticePick(pick);
+     foreach(var dummy in mob)dummy.wait=10;
+     int audioStart=voice;
+     auto=false;mouseWorld=h.p+X*5;mouseAim=true;hammerHeld=pick==3;Queue(1);
+     if(hammerHeld){Ticks(90);hammerHeld=false;}
+     Ticks(90);auto=true;
+     Require(voice==audioStart+1&&voices[audioStart%voices.Length].clip.name=="Swing1");
+     Require(hits[0]==0&&hits[3]==0&&_hammerRepeats.Count==0);
+     Debug.Log($"HAMMER MISS pick={pick} sounds={voice-audioStart} clip={voices[audioStart%voices.Length].clip.name}");
+   }
+   StartPractice(2);PracticePick(1);PracticePick(2);panel["CR"]=0;
+   for(int i=1;i<mob.Count;i++)mob[i].wait=10;
+   // Use normal combat for this kill. Practice dummies restore their health every step.
+   practice=false;
+   mob[0].max=mob[0].hp=150;Queue(1);Ticks(28);
+   Require(hits[0]==1&&mob[0].hp==45&&thrown.Count==0);
+   mob[1].wait=0;mob[1].p=h.p+X*2;mob[0].p=h.p+X*6;
+   Ticks(12);Require(hits[0]==2&&thrown.Count==1&&mob.Count==6);
+   StartPractice(2);PracticePick(1);panel["CR"]=0;
+   for(int i=1;i<mob.Count;i++)mob[i].wait=10;
+   mob[0].max=mob[0].hp=50;
+   int killVoice=voice;Queue(1);Ticks(50);
+   Require(hits[0]==1&&voice==killVoice+2&&_hammerRepeats.Count==0);
+   Debug.Log($"HAMMER FIRST KILL hits={hits[0]} sounds={voice-killVoice}");
+   StartPractice(2);PracticePick(1);Queue(1);Ticks(28);
+   Require(_hammerRepeats.Count==1);PracticePick(0);int afterReset=hits[0];Ticks(15);
+   Require(_hammerRepeats.Count==0&&hits[0]==afterReset);
+   StartPractice(2);PracticePick(1);PracticePick(4);
+   for(int i=1;i<mob.Count;i++)mob[i].wait=10;
+   Queue(1);Ticks(85);Require(hits[0]==2&&hits[3]==1);
+   StartPractice(2);PracticePick(1);PracticePick(2);Queue(1);Ticks(45);
+   Require(mob.Count==6&&thrown.Count==1&&hits[3]>0);
+   Ticks(40);Require(strikeIndex==1&&thrown.Count==0);
+   StartPractice(2);PracticePick(5);PracticePick(8);Queue(5);Ticks(200);
+   Require(hits[1]>0&&hits[3]>0&&strikeIndex==3);
+   StartPractice(2);PracticePick(3);PracticePick(4);
+   V planted=h.p;
+   mouseWorld=h.p+Z*6;hammerHeld=true;mouseAim=true;walk=-X;Queue(1);
+   auto=false;Ticks(40);Require(Dist(h.p,planted)<.001f&&V.Dot(h.d,Z)>.999f);
+   walk=Z;mouseWorld=h.p+X*6;Ticks(65);auto=true;
+   Require(h.act==2&&h.phase==1&&V.Dot(h.d,X)>.999f&&Dist(h.p,planted)<.001f);
+   Debug.Log($"HAMMER CHARGE drift={Dist(h.p,planted):F4} range={basicForm.range*HammerRangeScale(1):F3}");
+   noticeT=0;yield return Snap("plantedCharge");
+   mob[0].p=planted+X*5.42f;mob[1].p=planted+X*5.53f;
+   mob[2].p=planted+X*8.17f;mob[3].p=planted+X*8.28f;
+   mob[4].p=planted+Turn(X,59)*3;mob[5].p=planted+Turn(X,61)*3;
+   hammerHeld=false;Ticks(30);
+   Require(h.hammerCharge==1&&mob[0].v.x>0&&mob[1].v.x==0);
+   Require(mob[4].v.sqrMagnitude>0&&mob[5].v==V.zero);
+   Require(hits[3]>0&&mob[2].quakeUntil>timer&&mob[3].quakeUntil<=timer);
+   StartPractice(2);PracticePick(3);PracticePick(1);
+   V center=h.p;float[] angles={-61,-59,0,59,61,90,180};
+   movingTarget=null;
+   for(int i=0;i<mob.Count;i++)mob[i].p=center+Turn(X,angles[i])*3;
+   panel["CR"]=0;mouseWorld=h.p+X*6;hammerHeld=true;mouseAim=true;auto=false;
+   Queue(1);Ticks(95);hammerHeld=false;Ticks(32);Require(hits[0]==3);Ticks(10);auto=true;
+   Require(hits[0]==6&&uses[0]==1&&strikeIndex==1&&HammerArc==120);
+   Debug.Log($"HAMMER ARC degrees={HammerArc} targets=3 hits={hits[0]}");
+   StartPractice(2);PracticePick(3);auto=false;hammerHeld=true;walk=X;Queue(1);Ticks(35);
+   Queue(7);Ticks(1);auto=true;Require(h.act==0&&h.dash>0&&hits[0]==0);
+   StartRun();DraftGrowth();Require(pools[2].Count==0&&pools[0].Count==3&&allies.Count==0);
+   Grant(IndexOfReward("H04"));Grant(IndexOfReward("H06"));DraftGrowth();
+   Require(hammerCount==2&&pools[0].Count==0);
+   Debug.Log("HAMMER CHECK quake, slow expiry, sun, throw, return, punch, charge and draft complete");
+ }
+ IEnumerator CheckBowTrial(){
+   StartPractice(1);
+   Require(SwordActor.Available(1)&&mob.Count==9&&trialKeys==bowKeys);
+   void Step(float dt){
+     Player(dt);timer+=dt;TickCombat(dt);noticeT-=dt;
+   }
+   void Ticks(int count){for(int i=0;i<count;i++)Step(.01f);}
+   IEnumerator Snap(string name){
+     View(1);h.rig.Pose(h,timer);h.rig.Pose(h,timer+.06f);
+     foreach(var enemy in mob)enemy.rig.Pose(enemy,timer);
+     DrawFX(.01f);mode=Mode.Pause;
+     yield return new WaitForEndOfFrame();
+     mode=Mode.Fight;Shot(name);
+   }
+   foreach(int fps in new[]{30,60,120}){
+     StartPractice(1);mouseWorld=h.p+X*10;
+     float elapsed=0;
+     void Frame(bool held,bool press){
+       BowButton(held,false,press,false);
+       float left=1f/fps;
+       while(left>.000001f){float dt=Mathf.Min(.0125f,left);Step(dt);left-=dt;elapsed+=dt;}
+     }
+     Frame(true,true);
+     while(uses[0]==0&&elapsed<1)Frame(false,false);
+     Require(uses[0]==1&&elapsed<.13f&&shots.Count==1&&shots[0].factor<76);
+     float tap=elapsed;
+     // A second click during recovery is remembered even after its key-up.
+     Frame(true,true);while(elapsed<.7f)Frame(false,false);
+     Require(uses[0]==2&&hits[0]==2);
+     walk=Z;var start=h.p;Frame(true,true);
+     for(int i=1;i<=fps;i++)Frame(true,false);
+     Require(Drawing&&h.phase==1&&uses[0]==2&&Mathf.Abs(Dist(start,h.p)-MoveSpeed()*DrawMove*(1+1f/fps))<.02f);
+     start=h.p;mouseWorld=h.p-X*8;Frame(false,false);
+     Require(uses[0]==3&&V.Dot(h.d,-X)>.999f&&Dist(h.p,start)<.01f);
+     for(int i=0;i<fps/8;i++)Frame(false,false);
+     Require(Dist(h.p,start)>.1f);
+     Debug.Log($"BOW INPUT fps={fps} tap={tap:F3} buffered tap, hold, retarget, release and movement passed");
+   }
+   StartPractice(1);noticeT=0;mouseWorld=mob[2].p;
+   BowButton(true,false,true,false);Ticks(22);
+   Require(BowRange(DrawAmount)>7&&BowRange(DrawAmount)<10);
+   yield return Snap("draw");
+   Ticks(46);Require(uses[0]==0&&BowRange(DrawAmount)==14);
+   yield return Snap("full");
+   BowButton(false,false,false,false);Ticks(8);yield return Snap("loose");
+   Ticks(60);Require(hits[0]==1);
+   BowButton(true,false,true,false);Ticks(12);Queue(7);Ticks(40);
+   BowButton(false,false,false,false);Ticks(40);
+   Require(uses[0]==1&&h.act==0);
+   StartPractice(1);noticeT=0;
+   Queue(5);Player(.01f);
+   Require(shots.Count==RainCount&&cd[1]==6&&uses[1]==1);
+   void CheckFan(){
+     Require(shots.Count==12);
+     for(int i=0;i<shots.Count;i++)
+       Require(V.Angle(shots[i].d,Turn(h.d,-33+6*i))<.05f);
+   }
+   CheckFan();
+   Ticks(10);yield return Snap("fan");Ticks(45);Require(hits[1]>=3);
+   PracticePick(6);PracticePick(8);Queue(5);Ticks(36);noticeT=0;
+   Require(shots.Count==0&&Drawing);
+   yield return Snap("fanDraw");
+   Ticks(27);CheckFan();Require(shots[0].factor==240&&shots[0].speed==45);
+   Ticks(50);
+   PracticePick(0);PracticePick(1);PracticePick(2);
+   Require(Has("R05")&&Has("R04")&&hammerCount==2);
+   h.d=X;FireArrows(false,1);Require(shots.Count==2&&Mathf.Abs(shots[0].left-9.1f)<.001f);
+   int before=hits[0];Ticks(48);Require(hits[0]-before==4);
+   PracticePick(4);PracticePick(5);
+   Require(Has("R01")&&Has("R02")&&hammerCount==2);
+   mouseWorld=h.p+X*12;BowButton(true,false,true,false);Ticks(70);noticeT=0;
+   yield return Snap("triple");
+   BowButton(false,false,false,false);Ticks(1);Require(shots.Count==3&&shots[0].factor==112.5f);Ticks(100);
+   PracticePick(3);Require(hammerCount==1&&Has("R03")&&!Allowed(catalog[IndexOfReward("R04")]));
+   BowButton(true,false,true,false);Ticks(70);Require(Drawing&&h.phase<.61f);Ticks(60);
+   noticeT=0;yield return Snap("blastAim");
+   int beforeBlast=hits[0];
+   BowButton(false,false,false,false);Ticks(1);Require(shots.Count==1&&shots[0].factor==600);Ticks(14);
+   Require(hits[0]-beforeBlast==3&&P("R03",1)==3);
+   Debug.Log($"BLAST CHECK radius={P("R03",1)} hits={hits[0]-beforeBlast}");
+   yield return Snap("blastImpact");Ticks(56);
+   StartPractice(1);PracticePick(5);panel["CR"]=0;
+   for(int i=0;i<mob.Count;i++){mob[i].wait=i<4?0:99;mob[i].p=h.p+X*(2+3*i);}
+   FireArrows(false,1);Ticks(95);
+   Require(hits[0]==4&&amount[0]==150+173+195+218);
+   StartPractice(1);PracticePick(7);panel["CR"]=0;
+   for(int i=1;i<mob.Count;i++)mob[i].wait=90;
+   mob[0].p=h.p+X*1.55f;Queue(5);Ticks(55);
+   Require(hits[1]>1&&amount[1]==120+(hits[1]-1)*30);
+   Debug.Log($"BOW CHECK {RainCount} arrows, {RainArc} degrees,  all 8 hammers, dense hits={hits[1]} damage={amount[1]}");
+ }
+ IEnumerator CheckSwordTrial(){
+   Require(SwordActor.Ready);
+   StartPractice();CheckMenuClick();
+   void Frames(int n,bool held=false){
+     for(int i=0;i<n;i++){TwinInput(held,false);Player(.01f);timer+=.01f;TickCombat(.01f);}
+   }
+   IEnumerator Capture(string label){
+     View(.1f);h.rig.Pose(h,timer);h.rig.Pose(h,timer+.06f);
+     foreach(var e in mob)e.rig.Pose(e,timer);
+     DrawFX(.01f);
+     mode=Mode.Pause;
+     yield return new WaitForEndOfFrame();
+     mode=Mode.Fight;Shot(label);
+   }
+   mouseAim=true;mouseWorld=h.p+Z*3;
+   TwinInput(true,true);Frames(1,true);Require(!h.reverse&&!h.jump);Frames(140,true);
+   Require(uses[0]==1&&h.act==0&&hits[0]>=2&&BonusSpeed()==0);
+   TwinInput(true,true);Frames(1);Require(h.reverse);Frames(100);
+   PracticePick(1);TwinInput(true,true);Frames(156,true);
+   Require(uses[0]==6&&h.reverse);Frames(130);
+   Require(uses[0]==6&&h.act==0);
+   CheckSwordCadence();
+   Debug.Log("SWORD INPUT single, alternating, sustained and release passed");
+   StartPractice();PracticePick(2);PracticePick(4);
+   Require(Has("J02")&&Has("J04")&&hammerCount==2);
+   DraftGrowth();Require(pools[0].Count==0);
+   mouseAim=true;mouseWorld=h.p-Z*4;
+   var beforeDodge=h.p;
+   TwinInput(true,true);Frames(4);Queue(7);Frames(35);
+   Require(swordStep==0&&Dist(h.p,beforeDodge)>3);h.p=beforeDodge;
+   for(int step=0;step<2;step++){
+     TwinInput(true,true);Frames(15);Require(h.reverse==(step==1)&&!h.jump);
+     yield return Capture("swing"+step);Frames(75);
+   }
+   Require(hits[0]==0&&swordStep==2);
+   // Aim at the distant dummy. Only the three close dummies are in the landing circle.
+   V planted=h.p;float drift=0;
+   void PlantedFrames(int count){
+     for(int i=0;i<count;i++){Frames(1);drift=Mathf.Max(drift,Dist(h.p,planted));}
+   }
+   mouseWorld=mob[3].p;walk=X;TwinInput(true,true);PlantedFrames(25);
+   Require(h.jump&&strikeIndex==0);
+   yield return Capture("jump");
+   var apex=h.rig.root.Find("root").localPosition;
+   float peak=apex.y;
+   PlantedFrames(22);
+   Debug.Log($"LEAP step={swordStep} hits={hits[0]} waves={shots.Count} distance={Dist(h.p,beforeDodge)}");
+   Require(swordStep==0&&hits[0]==3&&shots.Count==1&&mob[3].hp==mob[3].max);
+   Require(shots[0].origin==planted&&drift<.00001f);
+   yield return Capture("land");
+   var contact=h.rig.root.Find("root").localPosition;
+   float landed=contact.y;
+   Require(Mathf.Abs(apex.x-contact.x)+Mathf.Abs(apex.z-contact.z)<.0001f);
+   Debug.Log($"LEAP hip peak={peak} landing={landed}");
+   Require(peak>landed+.5f);
+   walk=V.zero;PlantedFrames(110);Require(hits[3]>=1&&drift<.00001f);
+   TwinInput(true,true);Frames(25);Require(!h.jump&&!h.reverse&&swordStep==1);
+   PlantedFrames(60);mouseAim=false;
+   TwinInput(true,true);PlantedFrames(85);
+   Require(swordStep==2);
+   TwinInput(true,true);PlantedFrames(25);Require(h.jump);
+   PlantedFrames(110);Require(swordStep==0&&drift<.00001f);
+   Debug.Log($"SWORD THIRD manual and auto planted, wave and reset passed; max drift={drift:F6}");
+   StartPractice();PracticePick(5);Require(h.max==120);
+   float initial=h.hp;TwinInput(true,true);Frames(90);Require(h.hp>initial);
+   StartPractice();PracticePick(6);PracticePick(7);Queue(5);Frames(160);
+   Require(zone!=null&&zone.radius>4&&Dist(h.p,mob[0].p)<.1f);
+   Frames(150);Require(zone==null&&Dist(h.p,mob[0].p)>1.9f);
+   StartPractice();PracticePick(8);Queue(5);walk=X;var start=h.p;Frames(50);
+   Queue(7);Frames(50);Require(h.p==start&&h.dash<=0);
+   Debug.Log("SWORD HAMMERS life, pull, launch, expansion and root passed");
+   StartRun();CheckBasicAim();CheckGrowth();
+   role=1;CheckGrowth();
+   Debug.Log("SWORD CHECK END");
+ }
  IEnumerator Check(){
    var args=System.Environment.GetCommandLineArgs();film=System.Array.IndexOf(args,"-film")>=0;logdir=args[System.Array.IndexOf(args,"-ashVerify")+1];
    rt=new RenderTexture(Screen.width,Screen.height,24);rt.Create();cam.targetTexture=rt;
    var end=new WaitForEndOfFrame();
    for(int i=0;i<6;i++)yield return end;
+   if(System.Array.IndexOf(args,"-swordCheck")>=0){
+     Shot("title");
+     yield return CheckSwordTrial();
+     yield return CheckBowTrial();
+     yield return CheckHammerTrial();
+     Application.Quit(verificationFailed?1:0);yield break;
+   }
    if(System.Array.IndexOf(args,"-twinPreview")>=0){
      yield return TwinPreview();Application.Quit();yield break;
    }
@@ -233,7 +586,7 @@ public partial class Ash {
    Require(mode==Mode.Fight&&role==chosen);
    if(chosen==0){
    var first=h.rig.root.InverseTransformPoint(h.rig.tip);
-   h.Start(1,TwinTime);h.phase=.22f;h.rig.Pose(h,.1f);
+   h.Start(1,1/basicForm.rate);h.release=basicForm.wind*basicForm.rate;h.phase=.22f;h.rig.Pose(h,.1f);
    float delta=V.Distance(first,h.rig.root.InverseTransformPoint(h.rig.tip));
    Debug.Log("BLADE DELTA "+delta);
    Require(delta>.25f);h.act=0;h.phase=0;
@@ -249,55 +602,29 @@ public partial class Ash {
       if(film&&frame%2==0&&(finale>0||timer<6.5f||(round==3&&waveKills<=10)||(boss!=null&&boss.enraged&&boss.hp>950))&&(filmCount<510||finale>0))Shot("frame"+(filmCount++).ToString("D4"));
       if(n<stops.Length&&timer>stops[n])Shot("play"+n++);
       if(!basic&&h.act==1&&h.phase>(role==1?.44f:.28f)){Shot("basic");basic=true;}
-      if(!spin&&h.act==5&&h.phase>.46f){Shot("spin");spin=true;}
-      if(!omni&&h.act==6&&h.phase>.51f){Shot("omni");omni=true;}
+      if(!spin&&(role==1?shots.Exists(b=>b.volley.rain):role==0?zone!=null&&zone.age>.7f:h.act==5&&h.phase>.46f)){Shot("spin");spin=true;}
+      if(!omni&&(high||h.act==6&&h.phase>.51f)){Shot("omni");omni=true;}
       if(!heavy&&round==3&&waveKills>=2){Shot("heavy");heavy=true;}
       if(boss!=null&&!royal&&boss.act!=0){Shot("king");royal=true;}
       if(finale>.71f&&finale<.73f)Shot("finale");
       if(boss!=null&&!night&&boss.enraged&&boss.act!=0){Shot("eclipse");night=true;}
       if(timer>6&&passes==0){Pause();yield return end;Shot("pause");mode=Mode.Fight;passes++;}
     }
-    if(mode==Mode.Pick){Shot("pick"+round);
+    if(mode==Mode.Pick){page=(role==2?new[]{0,1,0,3}:new[]{0,1,2,2})[round-1];Shot("pick"+round);
       if(film&&round==1)for(int j=0;j<54;j++){Shot("frame"+(filmCount++).ToString("D4"));yield return end;}
-      if(offer[0]/4!=0||offer[1]/4!=1||offer[2]/4!=2)throw new System.Exception("Invalid draft");
-      Pick((round-1)%3);}
+      if(round==1){page=3;Shot("attributes");page=0;}
+      int count=got.Count;Pick(0);Require(got.Count==count+1);continue;
+    }
     if(mode==Mode.Lost||mode==Mode.Won){Shot("result");Debug.Log("RESULT "+mode+" damage="+string.Join(",",amount)+" casts="+string.Join(",",uses)+" slashes="+slashes);break;}
    }
    Require(mode==Mode.Won||mode==Mode.Lost);
    if(film)for(int j=0;j<42;j++){Shot("frame"+(filmCount++).ToString("D4"));yield return end;}
    StartRun();h.hp=1;h.iframe=0;Hurt(12,h.p+Z);Sim(.008f);yield return end;Shot("lost");
-   StartRun();Require(spirit==30&&got.Count==0&&uses[2]==0);
-   Queue(6);Require(bufTime<=0);
-   foreach(var m in mob)m.wait=.9f;
-   spirit=100;Queue(6);Sim(.01f);Require(spirit==100);
-   foreach(var m in mob)m.wait=0;
-   Queue(6);Sim(.01f);float hp=h.hp;Hurt(100,h.p+Z);
-   Require(spirit==0&&h.hp==hp&&h.act==6);
-   for(int tree=0;tree<3;tree++){
-     StartRun();
-     for(int j=0;j<4;j++){
-       foreach(var e in mob)e.rig.Dispose();mob.Clear();quota=0;
-       Draft();Require(!perk[offer[tree]]);
-       Pick(tree);
-     }
-     for(int j=0;j<4;j++)Require(perk[tree*4+j]);
-     boss.wait=0;boss.rig.root.gameObject.SetActive(true);
-     h.p=boss.p-Z*1.9f;walk=V.zero;mouseAim=false;spirit=100;
-     Queue(tree==0?1:tree==1?5:6);
-     for(int j=0;j<240;j++)Sim(1f/100);
-     Require(uses[tree]==1&&hits[tree]>0);
-     if(role==0&&tree==0)Require(uses[3]==4&&hits[0]>=4);
-     if(role==0&&tree==1)Require(uses[3]==15&&hits[1]==10);
-     if(role==0&&tree==2)Require(slashes==11&&spirit==35&&uses[3]==6&&hits[2]==12);
-     if(role!=0&&tree==2)Require(spirit==35&&hits[2]>=2);
-     if(role!=0&&tree==1)Require(cap[1]==4);
-     Debug.Log("TREE "+tree+" hits="+string.Join(",",hits)+" build="+string.Join(",",got));
-   }
+   if(role==2){yield return CheckHammerTrial();}else CheckGrowth();
    CheckMenuClick();
-   if(role==0){StartRun();CheckMovement();StartRun();CheckTwinMovement();StartRun();CheckTwinAim();}
+   if(role==0){StartRun();CheckMovement();StartRun();CheckBasicAim();}
    else CheckNewHero();
-   OpenRoster();ChooseRole(0);Deploy();Require(role==0&&got.Count==0&&arrows.Count==0&&spirit==30);
+   OpenRoster();ChooseRole(0);Deploy();Require(role==0&&got.Count==0&&shots.Count==0&&spirit==0);
    Debug.Log("VERIFY END");Application.Quit();
  }
 }
-

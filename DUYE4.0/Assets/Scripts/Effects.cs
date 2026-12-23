@@ -49,7 +49,7 @@ public partial class Ash {
  class Job{public V p,d;public float delay,r,total;public int kind,tag,damage;}
  class Fx{public V p,v,b;public Color c;public int kind;public float life,full,r,spin;}
  struct Tail{public V a,b;public float birth;}
- class TextFX{public V p;public string text;public Color c;public int amount,source=-1;public bool big;public float life;}
+ class TextFX{public V p;public string text;public Color c;public int amount,source=-1;public bool big,secondHit;public float life;}
  List<Job> jobs=new();List<Fx> fx=new();List<Tail> trail=new();List<TextFX> nums=new();
  void InitFX(){
    var floor=new GameObject("Chapel",typeof(MeshFilter),typeof(MeshRenderer));var m=new Mesh();
@@ -77,14 +77,14 @@ public partial class Ash {
    tex.SetPixels32(pixels);tex.Apply(true,true);return tex;
  }
  void ClearFX(){nums.Clear();jobs.Clear();fx.Clear();trail.Clear();glow.Flush();dark.Flush();}
- void DamageText(V p,int damage,int source){
+ void DamageText(V p,int damage,int source,bool secondHit){
    for(int i=nums.Count-1;i>=0;i--){
     var t=nums[i];
-    if(t.source==source&&t.life>.49f&&Dist(t.p,p)<2.77f){
+    if(t.source==source&&t.secondHit==secondHit&&t.life>.49f&&Dist(t.p,p)<2.77f){
      t.amount+=damage;t.text=t.amount.ToString();t.big=t.amount>=100;t.p=V.Lerp(t.p,p,.26f);return;
     }
    }
-   nums.Add(new TextFX{p=p,source=source,amount=damage,text=damage.ToString(),c=source==2?jade:source==1?Ink(0xffa36e):source==3?gold:Color.white,big=damage>=100,life=.69f});
+   nums.Add(new TextFX{p=p,source=source,secondHit=secondHit,amount=damage,text=damage.ToString(),c=source==2?jade:source==1?Ink(0xffa36e):source==3||secondHit?gold:Color.white,big=damage>=100,life=.69f});
  }
  void Popup(V p,string s,Color c,bool big){nums.Add(new TextFX{p=p+X*R.Range(-.26f,.26f),text=s,c=c,big=big,life=.74f});}
  Fx Add(int kind,V p,float life,float r,Color c){

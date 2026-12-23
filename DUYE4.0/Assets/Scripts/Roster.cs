@@ -8,29 +8,17 @@ public partial class Ash {
  static readonly string[] Titles={"剑圣","卓尔游侠","破晓辰星"};
  static readonly string[] Marks={"剑","弓","锤"};
  static readonly string[] Styles={"近战  /  连斩突袭","远程  /  穿透控场","重锤  /  击退压阵"};
- static readonly string[] Energy={"剑势","专注","辉光"};
+ static readonly string[] Energy={"能量","能量","辉光"};
  static readonly Color frost=Ink(0x8adfff);
  static readonly Color[] Accents={Ink(0xffb36b),Ink(0x8adfff),Ink(0xffdf83)};
  static readonly string[][] Kits={null,
-   new[]{"穿透箭","霜羽","箭雨","衍生攻击"},
+   new[]{"蓄力箭","箭雨","冰川高地","衍生攻击"},
    new[]{"重锤","星旋","日陨","衍生攻击"}};
  static readonly string[][] Hints={null,
-   new[]{"站定射出一箭，沿直线穿透敌人。","扇形射出 7 支冰箭，短暂冻结普通敌人。","朝敌群连射 5 轮箭雨，自动调整方向。"},
-   new[]{"站定挥锤，正面重击并轻推普通敌人。","挥锤横扫两次，跃起砸地。方向键控制移动。","跃向最近的敌人，落地产生大范围冲击。"}};
- static readonly string[][] Talents={null,
-   new[]{"分羽","鹰眼","疾弦","凝神","冰扇","深冬","碎冰","回雪","暴雨","密弦","贯星","余息"},
-   new[]{"长柄","沉铁","震退","蓄辉","扩环","牵星","崩岩","回炉","日冕","天罚","回响","余晖"}};
- static readonly string[][] Details={null,
-   new[]{"穿透箭两侧各增加一支半伤箭。","主箭伤害从 86 提升至 126。","普攻间隔从 0.56 秒缩短至 0.42 秒。","每支主箭首次命中额外获得 10 点专注。",
-   "霜羽的冰箭从 7 支增加到 11 支。","普通敌人的冻结时间从 0.9 秒延长至 1.6 秒。","每个被命中的敌人迸发一次碎冰，造成 36 点范围伤害。","霜羽冷却从 6.5 秒缩短至 4 秒。",
-   "箭雨从 5 轮延长到 7 轮。","每轮增加两支侧翼箭。","箭雨每支箭的伤害从 49 提升至 70。","射出最后一轮时返还 35 点专注。"},
-   new[]{"重锤的攻击半径从 3.65 米扩大到 4.45 米。","重锤每次命中额外造成 50 点伤害。","普攻击退距离加倍，精英也会被轻推。","普攻命中额外积攒 12 点辉光。",
-   "星旋的两次横扫与砸地半径扩大 1.4 米。","前两次横扫将普通敌人拉向锤心。","最后一击追加 115 点伤害。","星旋冷却从 6.5 秒缩短至 4 秒。",
-   "日陨的冲击半径从 6 米扩大至 8 米。","日陨落地伤害从 480 提高至 700。","落地 0.28 秒后再次震击，造成 215 点伤害。","落地返还 35 点辉光。"}};
+   new[]{"按住瞄准，松开发射。蓄力越久，射程越远。",$"向前方 {RainArc}° 扇形同时射出 {RainCount} 支箭。","展开高地阻挡近战，可移动射击，离开即结束。"},
+   new[]{"下砸与横抡交替，每次挥锤击退普通敌人。",$"向前抡锤 {StarTravel} 米后砸地，WASD 可微调方向。","落点治疗友方 3 次，落地时重击范围内敌人。"}};
  string[] skills=>role==0?swordSkills:Kits[role];
  string[] desc=>role==0?swordDesc:Hints[role];
- string[] names=>role==0?swordNames:Talents[role];
- string[] info=>role==0?swordInfo:Details[role];
  void HideRoster(){
    for(int i=0;i<3;i++){lineup[i]?.Release();lineup[i]=null;}
  }

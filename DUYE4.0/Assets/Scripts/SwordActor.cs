@@ -5,12 +5,12 @@ using V=UnityEngine.Vector3;
 using Q=UnityEngine.Quaternion;
 public partial class Ash {
  sealed class SwordActor {
-   static readonly string[] Paths={"idle_aggressive","run_run","attack_anim","attack2_anim","attack_spin_cast","attack_spin_anim","attack_omni_cast","omni_anim"};
+   static readonly string[] Paths={"idle_aggressive","run_run","attack_anim","attack2_anim","attack_spin_cast","attack_spin_anim","attack_omni_cast","omni_anim","attack_crit_anim"};
    static readonly string[][] Clips={Paths,
      new[]{"idle_anim","run_anim","attack01_anim","attack_frost_arrow_anim","cast_multishot"},
      new[]{"dawnbreaker_idle_aggressive","dawnbreaker_run_aggressive","dawnbreaker_attack_overhead_right",
        "dawnbreaker_fire_wreath_cast","dawnbreaker_fire_wreath","dawnbreaker_fire_wreath_recover",
-       "dawnbreaker_ultimate_cast","dawnbreaker_ultimate_landing"}};
+       "dawnbreaker_ultimate_cast","dawnbreaker_ultimate_landing","dawnbreaker_attack_slice_right"}};
    static readonly string[] Models={"Juggernaut","Cast/drow","Cast/dawnbreaker"};
    static readonly bool?[] _ready=new bool?[3];
    static string Folder(int id)=>id==0?"Motions/":Models[id]+"/";
@@ -21,12 +21,52 @@ public partial class Ash {
    Mesh cord;
    Material line;
    readonly V[] pts=new V[14];
-   public void Release(){if(cord)Destroy(cord);if(line)Destroy(line);Destroy(root.gameObject);}
+   SkinnedMeshRenderer weapon;
+   Transform hammerModel;
+   Mesh hammerMesh;
+   Q weaponRotation;
+   Transform[] arms,elbows,hands;
+   public void Recall(){
+     if(weapon)weapon.enabled=true;
+     if(hammerModel)hammerModel.gameObject.SetActive(false);
+   }
+   public void FlyHammer(V p,bool planted,float t){
+     if(!weapon)return;
+     if(!hammerModel){
+       hammerMesh=new Mesh();
+       weapon.BakeMesh(hammerMesh);
+       V[] vertices=hammerMesh.vertices;V center=hammerMesh.bounds.center;
+       for(int i=0;i<vertices.Length;i++)vertices[i]-=center;
+       hammerMesh.vertices=vertices;hammerMesh.RecalculateBounds();
+       var go=new GameObject("Flying hammer",typeof(MeshFilter),typeof(MeshRenderer));
+       go.GetComponent<MeshFilter>().sharedMesh=hammerMesh;
+       go.GetComponent<MeshRenderer>().sharedMaterials=weapon.sharedMaterials;
+       hammerModel=go.transform;hammerModel.localScale=weapon.transform.lossyScale;
+       weaponRotation=weapon.transform.rotation;
+     }
+     weapon.enabled=false;hammerModel.gameObject.SetActive(true);
+     hammerModel.SetPositionAndRotation(p+V.up*(planted?.75f:1.24f),Q.AngleAxis(planted?30:t*720,V.forward)*weaponRotation);
+   }
+   void PunchPose(Unit u){
+     float f=u.act==1&&u.punch?u.phase:0;
+     bool right=u.reverse;
+     float reach=f<u.release?f/Max(.01f,u.release):1-(f-u.release)/.44f;
+     for(int i=0;i<2;i++){
+       float k=(i==1)==right?SmoothStep(0,1,Clamp01(reach)):0;
+       V side=root.right*(i==1?1:-1);
+       V a=root.forward*Lerp(.16f,1,k)+side*.16f-V.up*Lerp(.85f,.08f,k);
+       V b=root.forward+V.up*Lerp(.79f,.06f,k)-side*.19f;
+       arms[i].rotation=Q.FromToRotation(elbows[i].position-arms[i].position,a)*arms[i].rotation;
+       elbows[i].rotation=Q.FromToRotation(hands[i].position-elbows[i].position,b)*elbows[i].rotation;
+     }
+   }
+   public void Release(){if(hammerModel)Destroy(hammerModel.gameObject);if(hammerMesh)Destroy(hammerMesh);if(cord)Destroy(cord);if(line)Destroy(line);Destroy(root.gameObject);}
    public Transform root;
    public V guard,tip;
    readonly Transform _blade;
    readonly Transform _pelvis;
    readonly float _runOriginZ;
+   readonly V _jumpAnchor;
    // run_run advances 2.5 local units in one complete left/right stride.
    const float RunStride=2.5f;
    V _lastPosition;
@@ -34,6 +74,9 @@ public partial class Ash {
    readonly V _point;
    readonly AnimationClip[] _motion;
    readonly Transform[] _bones;
+   readonly Transform[] _legs;
+   readonly Q[] _stride;
+   float _strideWeight;
    readonly Q[] _rot;
    readonly V[] _pos;
    int _state=-1;
@@ -49,6 +92,8 @@ public partial class Ash {
      _rot=new Q[_bones.Length];_pos=new V[_bones.Length];
      if(id==1){
      Transform B(string s)=>_bones.First(t=>t.name==s);
+     _legs=new[]{B("thigh_L"),B("thigh_R")}.SelectMany(t=>t.GetComponentsInChildren<Transform>()).ToArray();
+     _stride=new Q[_legs.Length];
      top=B("Bow3_0_A_R");bottom=B("Bow2_0_A_L");nock=B("attach_bone");bow=B("Bow1_0");
 
      var g=new GameObject("String",typeof(MeshFilter),typeof(MeshRenderer));g.transform.SetParent(root,false);
@@ -58,6 +103,9 @@ public partial class Ash {
        _blade=bow;
      }else if(id==2){
        _blade=_bones.First(b=>b.name=="weapon_end");
+       weapon=root.GetComponentsInChildren<SkinnedMeshRenderer>().First(b=>b.name=="dawnbreaker_weapon");
+       Transform[] Pair(string bone)=>new[]{"_L","_R"}.Select(side=>_bones.First(b=>b.name==bone+side)).ToArray();
+       arms=Pair("arm_upper");elbows=Pair("arm_lower");hands=Pair("hand");
      }else{
      _blade=_bones.First(b=>b.name=="sword_1");
      var mesh=root.GetComponentsInChildren<SkinnedMeshRenderer>().First(b=>b.name=="juggernaut_weapon");
@@ -71,6 +119,10 @@ public partial class Ash {
        .Select(s=>Resources.Load<AnimationClip>(Folder(id)+s)).ToArray();
      if(_motion.Any(c=>!c)||id==0&&_point.magnitude<.3f)throw new System.Exception("Sword rig missing motion or blade tip");
      _pelvis=root.Find(id==2?"pelvis":"root");
+     if(id==0){
+       _motion[8].SampleAnimation(root.gameObject,0);
+       _jumpAnchor=_pelvis.localPosition;
+     }
      _motion[1].SampleAnimation(root.gameObject,0);
      _runOriginZ=_pelvis.localPosition.z;
    }
@@ -89,34 +141,46 @@ public partial class Ash {
  }
    public void Idle(float t)=>Sample(0,t%_motion[0].length,.1f);
    public void Pose(Unit u,float t,float dt){
-     float travel=dt>0&&_state>=0?V.Distance(u.p,_lastPosition):0;
+     V step=u.p-_lastPosition;
+     float travel=dt>0&&_state>=0?step.magnitude:0;
      _lastPosition=u.p;
      float elapsed=u.phase*u.duration;
      int state=0;float s=t%_motion[0].length;
      if(_role==1&&u.act!=0){
-       state=u.act==1?2:u.act==5?3:4;
-       s=(state==4?Repeat(elapsed/VolleyPeriod,1):u.phase)*_motion[state].length;
-     }else if(_role==2&&u.act!=0){
+       state=u.act==1?2:4;
+       float sample=u.fired?Lerp(.477f,1,u.phase):Lerp(.07f,.428f,Sqrt(Clamp01(u.phase)));
+       s=sample*_motion[state].length;
+       float direction=V.Dot(step,u.d)<0?-1:1;
+       _stridePhase=Repeat(_stridePhase+direction*Min(travel,Max(0,dt)*8)/(2.86f*root.localScale.z),1);
+       _strideWeight=MoveTowards(_strideWeight,travel>.0001f?u.run*.84f:0,Max(.001f,dt)*10);
+     }else if(_role==2&&u.act!=0&&!u.recoverWalk){
        float phase=u.phase;
-       if(u.act==1)state=2;
+       if(u.act==1){
+         state=u.punch?0:u.reverse?8:2;
+         // On the 49-frame timeline, weapon_end crosses forward on slice frame 12 and overhead frame 13.
+         float contact=u.reverse?12f/49:13f/49;
+         phase=phase<u.release?Lerp(.2f*u.hammerCharge,contact,phase/u.release):Lerp(contact,1,(phase-u.release)/(1-u.release));
+       }else if(u.act==2){state=u.reverse?8:2;phase=.2f*phase;}
+       else if(u.act==3)state=1;
+       else if(u.act==4)state=8;
        else if(u.act==5){
-         state=phase<.12f?3:phase<.86f?4:5;
-         phase=state==3?phase/.12f:state==4?(phase-.12f)/.74f:(phase-.86f)/.14f;
+         state=phase<.12f?3:phase<StarRecover?4:5;
+         phase=state==3?phase/.12f:state==4?(phase-.12f)/(StarRecover-.12f):(phase-StarRecover)/(1-StarRecover);
        }else{
          state=phase<.59f?6:7;
          phase=state==6?phase/.59f*.52f:(phase-.59f)/.41f;
        }
        s=Clamp01(phase)*_motion[state].length;
-     }else if(u.act==1){
-       state=u.phase<Split?2:3;
-       float f=state==2?u.phase/Split:(u.phase-Split)/(1-Split);
+     }else if(u.act==1&&!u.recoverWalk){
+       state=u.jump?8:u.reverse?3:2;
+       float f=AttackPhase(u,u.jump?11f/29:.36f);
        s=Min(1,f)*_motion[state].length;
      }else if(u.act==5){
        state=elapsed<SpinWind?4:5;
        s=state==4?elapsed/SpinWind*_motion[4].length:(elapsed-SpinWind)%_motion[5].length;
      }else if(u.act==6){
        state=elapsed<OmniWind?6:7;
-       s=state==6?elapsed/OmniWind*_motion[6].length:Repeat((elapsed-OmniWind)/(Blink*2),1)*_motion[7].length;
+       s=state==6?elapsed/OmniWind*_motion[6].length:Repeat((elapsed-OmniWind)/(Max(.01f,u.blink)*2),1)*_motion[7].length;
      }else if((u.run>0||u.dash>0)&&travel>.00001f){
        // Use actual displacement after the arena clamp. Keep short dashes
        // from fast-forwarding the feet through an entire stride.
@@ -125,6 +189,11 @@ public partial class Ash {
        state=1;s=_stridePhase*_motion[1].length;
      }
      Sample(state,s,dt);
+     if(_role==2&&u.unarmed&&u.act!=4)PunchPose(u);
+   }
+   static float AttackPhase(Unit u,float hit){
+     float release=Clamp(u.release,.01f,.99f);
+     return u.phase<release?u.phase/release*hit:hit+(1-hit)*(u.phase-release)/(1-release);
    }
    void Sample(int state,float seconds,float dt){
      if(state!=_state){
@@ -132,7 +201,17 @@ public partial class Ash {
        for(int i=1;i<_bones.Length;i++){_pos[i]=_bones[i].localPosition;_rot[i]=_bones[i].localRotation;}
        _state=state;
      }
+     bool striding=_role==1&&state>=2&&_strideWeight>0;
+     if(striding){
+       _motion[1].SampleAnimation(root.gameObject,_stridePhase*_motion[1].length);
+       for(int i=0;i<_legs.Length;i++)_stride[i]=_legs[i].localRotation;
+     }
      _motion[state].SampleAnimation(root.gameObject,seconds);
+     if(striding)for(int i=0;i<_legs.Length;i++)_legs[i].localRotation=Q.Slerp(_legs[i].localRotation,_stride[i],_strideWeight);
+     if(state==8&&_role==0){
+       // Preserve the vertical arc without adding planar travel to the planted strike.
+       _pelvis.localPosition=new V(_jumpAnchor.x,_pelvis.localPosition.y,_jumpAnchor.z);
+     }
      if(state==1&&_role==0){
        // SampleAnimation writes the child bone even with applyRootMotion off.
        // Remove its forward travel before blending, retaining sway and lift.

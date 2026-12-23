@@ -10,6 +10,12 @@ public partial class Ash:MonoBehaviour{
  Mode mode;
  class Unit{
   public Rig rig;
+  public readonly Ailments state=new();
+  public bool reverse,jump,recoverWalk,unarmed,punch;
+  public float hammerCharge;
+  public float quakeUntil,launchDistance,launchPower;
+  public V launchDir;
+  public float release,blink;
   public V p,d=Z,v,target,origin;
   public int kind,act,move,cycle;
   public float deathPush,freeze,hp,max,size,speed,cool,stun,dash,iframe,hurt,pace,run,phase,duration,wait;
@@ -28,13 +34,13 @@ public partial class Ash:MonoBehaviour{
    run=MoveTowards(run,Clamp01(velocity.magnitude*.39f),dt*8);
    pace+=dt*(7+run*6.8f);p+=velocity*dt;
   }
-  public void Start(int a,float length){act=a;phase=0;duration=length;fired=false;origin=p;}
+  public void Start(int a,float length){act=a;phase=0;duration=length;fired=false;recoverWalk=false;origin=p;}
  }
  Unit h,boss;
  List<Unit> mob=new();
  Camera cam;
- V focus,walk,aim,mouseWorld;
- bool[] perk=new bool[12];int[] offer=new int[3];List<int> got=new();
+ V focus,walk,mouseWorld;
+ readonly List<int> got=new();
 
  int round,kills,chain,best,quota,buffer,slashes,waveKills;float timer,delay,burstTime,spawnT,hold,shake,shakeGain=1,zoom=1,bufTime,hitred,shakeZoom,flash,flare,noticeT;
  float[] cd=new float[4],cap={1,6.5f,1,1.05f};
@@ -60,28 +66,30 @@ public partial class Ash:MonoBehaviour{
    Menu();
  }
  void Clear(){
-   arrows.Clear();frostBurst.Clear();ClearThrown();HideHero();if(h!=null)h.rig.Dispose();h=boss=null;foreach(var e in mob)e.rig.Dispose();mob.Clear();
+   movingTarget=null;ClearAllies();StopBlade();ClearThrown();HideHero();if(h!=null)h.rig.Dispose();h=boss=null;foreach(var e in mob)e.rig.Dispose();mob.Clear();
    ClearFX();Shader.SetGlobalFloat("_Night",0);Shader.SetGlobalVector("_Flare",Vector4.zero);
  }
- void Menu(){Clear();mode=Mode.Title;Music("Title");ShowHero();}
+ void Menu(){practice=false;Clear();mode=Mode.Title;Music("Title");ShowHero();}
  void StartRun(){
+  practice=false;
   Clear();ResetBlade();h=new Unit(0,-Z*1.1f,role);h.d=Dir(.58f);focus=new V();walk=V.zero;mouseAim=false;
   kills=best=chain=round=slashes=0;timer=delay=burstTime=shake=flash=hitred=hold=bufTime=flare=shakeZoom=0;
-  perk=new bool[12];got.Clear();uses=new int[4];hits=new int[4];amount=new int[4];
+  got.Clear();uses=new int[4];hits=new int[4];amount=new int[4];
   cd=new float[4];cap=new[]{1,6.5f,1,1.05f};zoom=1;clean=false;
-  Music("Watch");Next();View(1);h.rig.Pose(h,0);DrawFX(0);
+  InitGrowth();Music("Watch");Next();View(1);h.rig.Pose(h,0);DrawFX(0);
  }
  void Tell(string s,int c=0,float len=1.6f){notice=s;noticeColor=c;noticeT=len;}
  void Next(){
    mode=Mode.Fight;finale=0;round++;delay=0;spawnT=0;waveKills=0;bufTime=0;chain=0;
    h.hp=Min(h.max,h.hp+70);h.iframe=.75f;
    for(int i=0;i<4;i++)cd[i]=0;
+   ResetRoom();
    if(round==5){
     quota=0;boss=Spawn(4,ClampArena(h.p.z>0?-Z*4.5f:Z*4.5f));boss.cool=1.05f;
     Play("Near");Music("Watch");Tell("无 冕 者   ·   铸 钟 之 王",2,2.45f);
    }else{
     quota=new[]{0,22,33,46,58}[round];
-    if(round==1)Tell("按住 Q "+skills[0]+"    ·    E "+skills[1]+"    ·    满能量按 R",1,5);
+    if(round==1)Tell(role==2?"左键重锤    ·    E 星旋    ·    R 日陨治疗":role==1?"左键蓄力，松开发射    ·    E 箭雨    ·    R 高地":(role==0?"点按左键或 Q ":"按住 Q ")+skills[0]+"    ·    E "+skills[1]+"    ·    满能量按 R",1,5);
     else Tell(new[]{"","","先击杀紫袍祭司，避开飞弹","空格穿过重锤的红色预警","守住最后一波，准备迎战铸钟之王"}[round],0,3);
     Reinforce();
    }
@@ -104,20 +112,17 @@ public partial class Ash:MonoBehaviour{
  }
  void Draft(){
    mode=Mode.Pick;Play("Choose");ClearFX();bufTime=0;
-   List<int> all=new();for(int i=0;i<12;i++)if(!perk[i])all.Add(i);
-   for(int i=0;i<3;i++){
-    var slots=all.FindAll(x=>x/4==i);var list=slots.Count==0?all:slots;
-    int j=list[R.Range(0,list.Count)];offer[i]=j;all.Remove(j);
-   }
-   pickTime=Time.realtimeSinceStartup;
+   DraftGrowth();pickTime=Time.realtimeSinceStartup;
  }
  void Pick(int n){
-   int a=offer[n];perk[a]=true;got.Add(a);
+   if(mode!=Mode.Pick||n<0||n>=3)return;
+   if(n>=pools[page].Count||!Grant(pools[page][n]))return;
    Play("Choose",.82f,1.22f);
+   if(h.act==6||high)lockUntil=timer+2;
    StopBlade();h.act=0;h.dash=0;h.v=V.zero;flare=0;trail.Clear();Next();
  }
  void OnApplicationFocus(bool yes){if(!yes&&!auto&&mode==Mode.Fight)Pause();}
- void Pause(){mode=Mode.Pause;bufTime=0;}
+ void Pause(){if(role==2&&h.act==2)h.act=0;if(role==1&&h.act!=0&&!h.fired)h.act=0;mode=Mode.Pause;bufTime=0;}
  bool Key(KeyCode k)=>Input.GetKeyDown(k);
  bool Down(KeyCode k)=>Input.GetKey(k);
  void Update(){
@@ -162,7 +167,7 @@ public partial class Ash:MonoBehaviour{
    else if(!held||pressed)_menuLeftHeld=false;
    bool combat=mode==Mode.Fight&&!_menuLeftHeld;
    _attackPressed=combat&&pressed;
-   mouseAim=combat&&(held||(role==0&&pressed));
+   mouseAim=combat&&(held||(role!=1&&pressed));
  }
  void Controls(){
    walk=V.ClampMagnitude(X*((Down(KeyCode.D)?1:0)-(Down(KeyCode.A)?1:0))+Z*((Down(KeyCode.W)?1:0)-(Down(KeyCode.S)?1:0)),1);
@@ -170,6 +175,11 @@ public partial class Ash:MonoBehaviour{
    mouseWorld=Pointer();
    bool held=Down(KeyCode.Q)||Down(KeyCode.J)||mouseAim;
    bool pressed=Key(KeyCode.Q)||Key(KeyCode.J)||_attackPressed;
+   if(role==2){HammerControls(held,pressed);return;}
+   if(role==1){
+     BowControls();
+     return;
+   }
    if(Key(KeyCode.Space))Queue(7);
    else if(Key(KeyCode.R))Queue(6);
    else if(Key(KeyCode.E)||Input.GetMouseButtonDown(1))Queue(5);
@@ -180,35 +190,64 @@ public partial class Ash:MonoBehaviour{
    // Releasing a held attack drops only its automatic repeat. Keep a
    // deliberate tap buffered during recovery, even after key-up.
    if(buffer==1&&_repeatTwin&&(!held||pressed))bufTime=0;
+   if(role==0)held=pressed||held&&Has("J01");
    if(!held||bufTime>0)return;
    Queue(1);
    _repeatTwin=!pressed;
  }
  void Queue(int action){
-   if(h.act==6)return;
+   if(h.act==6||role==2&&h.act==3)return;
+   if(role==2&&action==5&&hammerState!=0){
+     if(hammerState==1||hammerState==2)catchRequested=true;
+     return;
+   }
+   if(action==6&&role==1&&high){
+     if(Has("V03")&&highAge>=P("V03",3))EndHigh();
+     return;
+   }
+   if(action==6&&role==0&&zone!=null)return;
    if(action==6&&spirit<100){if(!auto)Tell(Energy[role]+"未满    ·    普攻和特攻命中可积攒",0,.88f);return;}
-   if(action==1&&h.act!=0&&!(h.act==1&&h.phase>.76f))return;
+   if(role==0&&zone!=null&&(action==1||action==7&&Has("J22")))return;
+   if(role==0&&h.act==1&&h.jump&&strikeIndex==0&&action!=1)return;
+   if(role==1&&action==1){
+     if(h.act==0||h.fired)Nock(false,true);
+     return;
+   }
+   if(role==2&&action==1&&h.act==2)return;
+   if(action==1&&h.act!=0){
+     if(h.act!=1)return;
+     if(role!=0&&h.phase<.64f)return;
+     if(role==0&&strikeIndex==0&&(!LightCut||h.phase<h.release*.6f))return;
+   }
+   if(role==1&&action==5&&buffer==7&&bufTime>0)return;
    if(action==5&&(cd[1]>.22f||h.act==5)||action==7&&cd[3]>.18f)return;
    // A tap may be released before the current swing or dodge finishes.
-   if(action==1&&role==0){
+   if(action==1){
      _queuedTwinManual=mouseAim;
      _queuedTwinPoint=mouseWorld;
    }
+   if(role==2&&action==5&&!Has("H06")&&!auto){
+     V aim=mouseWorld-h.p;aim.y=0;
+     _queuedSpinDir=aim.sqrMagnitude>.02f?aim.normalized:h.d;
+   }
    buffer=action;bufTime=action==1?.23f:.52f;
+   if(role==2&&action==1)bufTime=Max(.26f,h.act==1?(1-h.phase)*h.duration+.04f:0);
+   if(role==0&&action==1&&h.act==1)bufTime=Max(bufTime,(chainAt-h.phase)*h.duration+.05f);
  }
  Unit Nearest(V p){
   Unit a=null;float d=1000;foreach(var e in mob)if(e.hp>0&&e.wait<=0){float m=Dist(p,e.p);if(m<d){d=m;a=e;}}return a;
  }
- void Hit(Unit e,int n,int source,V from,float push){
+ void Hit(Unit e,int n,int source,V from,float push,bool secondHit=false){
    if(e.hp<=0||e.wait>0)return;
-   if(e.hurt<=0){
+   if(e.hurt<=0||secondHit){
     Spray(e.p+Y*e.size,source==2?jade:source==1?fire:gold,7,3.18f);
-    if(lastHit<=0){Play(source==0?"Cut"+R.Range(0,2):"Weight1",.42f,R.Range(.92f,1.19f));lastHit=.07f;}
+    // Hammer contact audio is played once per landed damage beat, not per enemy.
+    if(lastHit<=0&&!(role==2&&source==0)){Play(source==0?"Cut"+R.Range(0,2):"Weight1",.42f,R.Range(.92f,1.19f));lastHit=.07f;}
    }
    hits[source]++;amount[source]+=Min(n,CeilToInt(e.hp));e.hp-=n;e.hurt=.112f;
-   if(e.kind<=2){e.stun=Max(e.stun,.234f);e.act=0;e.v+=(e.p-from).normalized*push;}
-   if(source==0&&role!=1){hold=Max(hold,role==2?.051f:second?.035f:.018f);shake=Max(shake,role==2?.098f:second?.067f:.032f);}
-   DamageText(e.p+Y*e.size*2.32f,Min(n,CeilToInt(e.hp+n)),source);
+   if(e.kind<=2&&source!=3){e.stun=Max(e.stun,.234f);e.act=0;e.v+=(e.p-from).normalized*push;}
+   if(source==0&&role!=1&&!secondHit){hold=Max(hold,role==2?.051f:second?.035f:.018f);shake=Max(shake,role==2?.098f:second?.067f:.032f);}
+   DamageText(e.p+Y*e.size*2.32f,Min(n,CeilToInt(e.hp+n)),source,secondHit);
    if(e.hp<=0){
     if(role==2&&source==0&&e.kind<=2)e.deathPush=push;
     kills++;waveKills++;chain++;burstTime=2.55f;best=Max(best,chain);h.hp=Min(h.max,h.hp+1.1f);
@@ -218,12 +257,14 @@ public partial class Ash:MonoBehaviour{
  float lastHit;
  void Hurt(float n,V from){
    if(h.iframe>0||h.hp<=0)return;
+   if(Mitigate(ref n))return;
    h.hp-=n;h.iframe=.54f;h.hurt=.16f;hitred=.39f;shake=.13f;
-   h.p=ClampArena(h.p+(h.p-from).normalized*.21f);Play("Break",.74f);
-   Popup(h.p+Y*2.39f,"–"+n,danger,true);Spray(h.p+Y,fire,14,4.7f);
+   if(!(timer<steadyUntil||zone!=null&&Has("J22")))h.p=ClampArena(h.p+(h.p-from).normalized*.21f);Play("Break",.74f);
+   Popup(h.p+Y*2.39f,"–"+CeilToInt(n),danger,true);Spray(h.p+Y,fire,14,4.7f);
  }
  void Enemy(Unit e,float dt){
    if(e.wait>0){e.wait-=dt;if(e.wait<=0)e.rig.root.gameObject.SetActive(true);return;}
+   if(TickStatus(e,dt))return;
    e.Tick(dt);
    if(e.freeze>0){e.freeze-=dt;e.Walk(dt,V.zero);return;}
    V d=h.p-e.p;float dist=d.magnitude;V dir=dist>.01f?d/dist:e.d;
@@ -246,9 +287,15 @@ public partial class Ash:MonoBehaviour{
      }else if(dist>range*.81f)speed=dir*e.speed*(e.enraged?1.46f:1);
      else if(mage&&dist<4)speed=-dir*1.82f;
     }else{
-     if(e.move==1&&e.phase>.42f&&e.phase<.62f)e.p=V.Lerp(e.origin,e.target,Seg(e.phase,.42f,.62f));
+     if(e.move==1&&e.phase>.42f&&e.phase<.62f){
+       V next=V.Lerp(e.origin,e.target,Seg(e.phase,.42f,.62f));
+       if(!InsideHigh(next))e.p=next;
+     }
      if(!e.fired&&e.phase>=(e.move==1?.62f:.49f)){
       e.fired=true;
+      if(e.state.shock>timer){
+        e.state.shock=0;Extra(e,(Has("L04")?P("L04"):status[0].power)*(1+.01f*P("L07")));
+      }
       if(mage){
        jobs.Add(new Job{kind=3,p=e.p+Y*.86f,d=e.d,delay=2.2f});Play("Arrow",.61f);
       }else if(big){
@@ -259,13 +306,15 @@ public partial class Ash:MonoBehaviour{
         for(int i=0;i<(e.move==3?8:4);i++)jobs.Add(new Job{kind=4,delay=.84f+i*.11f,p=ClampArena(site+Dir(i*PI/(e.move==3?4:2))*(e.move==3?5.6f:3.6f)),r=1.82f});
        }
       }else{
-       if(Dist(h.p,e.p)<2.22f&&V.Dot(e.d,dir)>.04f)Hurt(11,e.p);
+       if(!InsideHigh(h.p)&&Dist(h.p,e.p)<2.22f&&V.Dot(e.d,dir)>.04f)Hurt(11,e.p);
        Arc(e.p+Y,e.d,2.11f,danger,.18f);
       }
      }
      if(e.phase>=1){e.cool=king?(e.enraged?.53f:.86f):mage?1.89f:1.05f;e.act=0;}
     }
    }
+   speed*=SlowFactor(e);
+   speed*=QuakeSpeed(e);
    e.Walk(dt,speed);e.p=ClampArena(e.p);
  }
  void Slam(V p,float radius,int n){
@@ -287,11 +336,32 @@ public partial class Ash:MonoBehaviour{
    for(int i=mob.Count-1;i>=0;i--){
     Unit e=mob[i];
     if(e.hp<=0){
+      OnFallen(e);
       mob.RemoveAt(i);
-      if(e.deathPush>0)ThrowDefeated(e,h.p,e.deathPush);else e.rig.Dispose();
+      if(e.launchDistance>0||e.deathPush>0)ThrowDefeated(e,h.p,e.deathPush);else e.rig.Dispose();
       continue;
     }
-    Enemy(e,dt);
+    if(practice){
+      e.Tick(dt);e.p=ClampArena(e.p);e.hp=e.max;
+      // Keep a landing from obscuring the target inside the player model.
+      if(h.act!=6&&!(h.act==1&&h.jump&&strikeIndex==0)&&zone==null&&Dist(h.p,e.p)<.9f){
+        V away=e.p-h.p;
+        e.p=ClampArena(e.p+(away.sqrMagnitude<.0001f?h.d:away.normalized)*dt*4);
+      }
+      if(e==movingTarget){
+        if(e.p.z>=3.4f)patrolDir=-1;
+        if(e.p.z<=-3.4f)patrolDir=1;
+        e.d=Z*patrolDir;
+        e.Walk(dt,e.stun>0?V.zero:e.d*(2.4f*QuakeSpeed(e)));
+        continue;
+      }
+      e.d=(h.p-e.p).normalized;
+      if(e.d.sqrMagnitude<.001f)e.d=Z;
+      continue;
+    }
+    V before=e.p;Enemy(e,dt);
+    // A grounded boss can approach the rim, but cannot dash across it.
+    if(e.kind==4&&role==1&&high&&InsideHigh(e.p)&&!InsideHigh(before))e.p=before;
     if(e.wait>0)continue;
     for(int j=0;j<i;j++){
      Unit other=mob[j];V v=e.p-other.p;float gap=.32f*(other.size+e.size),d=v.magnitude;
@@ -299,9 +369,10 @@ public partial class Ash:MonoBehaviour{
     }
     V off=e.p-h.p;
     if(h.act!=6&&h.dash<=0&&off.magnitude<.49f*(1+e.size)){
-     if(e.kind<4)e.p+=off.normalized*dt*3.9f;else h.p=ClampArena(h.p-off.normalized*dt*4.1f);
+     if(e.kind<4)e.p+=off.normalized*dt*3.9f;else if(!(zone!=null&&Has("J22")))h.p=ClampArena(h.p-off.normalized*dt*4.1f);
     }
    }
+   if(role==1&&high){if(!InsideHigh(h.p))EndHigh();else GuardHigh();}
    if(boss!=null&&boss.hp<=0){
      fallen=boss.p;finale=1.52f;hold=0;h.iframe=2;h.act=0;h.run=0;h.dash=0;
      foreach(var enemy in mob)enemy.rig.Dispose();mob.Clear();jobs.Clear();StopBlade();
@@ -311,12 +382,9 @@ public partial class Ash:MonoBehaviour{
    }
    if(h.hp<=0){Finish(false);return;}
    if(quota>0&&((spawnT-=dt)<=0||mob.Count<=3))Reinforce();
-   if(quota==0&&mob.Count==0&&round<5&&(delay+=dt)>.8f)Draft();
+   if(!practice&&quota==0&&mob.Count==0&&round<5&&(delay+=dt)>.8f)Draft();
  }
  void Finish(bool win){
     mode=win?Mode.Won:Mode.Lost;Play(win?"Choose":"Fall");Music("Title");pickTime=Time.realtimeSinceStartup;
  }
 }
-
-
-

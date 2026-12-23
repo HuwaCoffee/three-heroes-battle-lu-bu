@@ -179,6 +179,8 @@ public partial class Ash {
     cloth.vertices=clothV;cloth.colors=colors;cloth.triangles=tris.ToArray();Part("Mantle",cloth);
    }
   }
+  public void Recall()=>player?.Recall();
+  public void FlyHammer(V p,bool planted,float t)=>player?.FlyHammer(p,planted,t);
   public void Dispose(){if(player!=null)player.Release();else Destroy(root.gameObject);if(mat)Destroy(mat);if(cloth)Destroy(cloth);}
   static void Link(Transform t,V a,V b,float len){
    t.localPosition=a;t.localRotation=Q.FromToRotation(Y,(b-a).normalized);t.localScale=new V(1,(b-a).magnitude/len,1);
@@ -283,4 +285,3 @@ public partial class Ash {
   }
  }
 }
-
