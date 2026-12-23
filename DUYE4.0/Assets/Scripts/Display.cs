@@ -90,7 +90,13 @@ public partial class Ash {
  void Frame(float x,float y,float w,float h,Color c,float a=1.3f){
    Box(x,y,w,a,c);Box(x,y+h-a,w,a,c);Box(x,y,a,h,c);Box(x+w-a,y,a,h,c);
  }
- void T(string text,float x,float y,float width,float height,int size,Color c,int align=0,bool fancy=false){
+ // Thin dark edge and a second face pass keep digits readable over the hit flash.
+ static readonly Vector2[] _digitPasses={
+   new(-1.25f,-1.25f),new(2,-1.25f),new(-1.25f,2),new(2,2),new(.85f,0),Vector2.zero
+ };
+ static readonly Vector2[] _labelPasses={new(1,2),Vector2.zero};
+ void T(string text,float x,float y,float width,float height,int size,Color c,int align=0,bool fancy=false,bool combat=false){
+   var passes=combat?_digitPasses:_labelPasses;
    Font font=fancy?titleFont:regular;
    int px=Max(11,RoundToInt(size*sc));
    font.RequestCharactersInTexture(text,px,FontStyle.Normal);glyph.mainTexture=font.material.mainTexture;glyph.SetPass(0);
@@ -113,10 +119,11 @@ public partial class Ash {
       if(!font.GetCharacterInfo(text[j],out CharacterInfo g,px))continue;
       float xx=Round(pen*sc)/sc,yy=Round(baseline*sc)/sc;
       float l=xx+g.minX/sc,r=xx+g.maxX/sc,t=yy-g.maxY/sc,b=yy-g.minY/sc;
-      for(int k=1;k>=0;k--){
-       GL.Color(k==1?A(Color.black,c.a*.87f):c);
-       Vertex(l+k,t+2*k,g.uvTopLeft.x,g.uvTopLeft.y);Vertex(r+k,t+2*k,g.uvTopRight.x,g.uvTopRight.y);
-       Vertex(r+k,b+2*k,g.uvBottomRight.x,g.uvBottomRight.y);Vertex(l+k,b+2*k,g.uvBottomLeft.x,g.uvBottomLeft.y);
+      for(int k=0;k<passes.Length;k++){
+       float dx=passes[k].x,offsetY=passes[k].y;
+       GL.Color(k<(combat?4:1)?A(Color.black,c.a*.87f):c);
+       Vertex(l+dx,t+offsetY,g.uvTopLeft.x,g.uvTopLeft.y);Vertex(r+dx,t+offsetY,g.uvTopRight.x,g.uvTopRight.y);
+       Vertex(r+dx,b+offsetY,g.uvBottomRight.x,g.uvBottomRight.y);Vertex(l+dx,b+offsetY,g.uvBottomLeft.x,g.uvBottomLeft.y);
       }
       pen+=g.advance/sc;
      }
@@ -283,6 +290,59 @@ public partial class Ash {
    T(role==2?"左键挥锤    Q 自动瞄准    E 特殊技":role==1?"左键蓄力    松开发射    Q 自动瞄准":"左键瞄准    Q 自动瞄准    E 风暴",34,H-96,450,36,18,ivory,1);
    T(role==2?"R 指向落点    绿色标记为友军":role==1?"E / 右键 箭雨    空格闪避    R 高地":"WASD 移动    空格闪避    R 无敌斩",34,H-62,450,36,18,fog,1);
  }
+ readonly List<Rect> _numberBoxes=new(DamageLimit);
+ Transform _numberAnchor;
+ void DrawNumbers(){
+   _numberBoxes.Clear();
+   if(nums.Count==0)return;
+   // A lunging pose can place the visible body away from the gameplay pivot.
+   if(!_numberAnchor||_numberAnchor.parent!=h.rig.root)
+     _numberAnchor=h.rig.root.Find(role==2?"pelvis":"root");
+   Vector2 player=Project(_numberAnchor?_numberAnchor.position:h.p+Y*1.1f);
+   Rect body=new Rect(player.x-41,player.y-53,82,99);
+   foreach(var n in nums){
+     if(n.source<0)continue;
+     float age=Max(0,n.full-n.life),progress=Clamp01(age/n.full);
+     float rise=1-(1-progress)*(1-progress);
+     float pop=1-Clamp01(age/.13f);
+     float scale=1+pop*pop*(n.critical ? .36f : .21f)+n.pulse*1.4f;
+     Vector2 u=Project(n.p);
+     if(u.x<0||u.x>W||u.y>H+60||u.y<0)continue;
+     u+=n.offset+new Vector2(n.drift*rise,-rise*(n.source==3?30:48));
+     float halfWidth=n.size*.31f*n.text.Length*scale+4,halfHeight=n.size*.49f*scale+2;
+     float ceiling=boss!=null&&Abs(u.x-cx)<300?105:8;
+     u.x=Clamp(u.x,halfWidth+4,W-halfWidth-4);
+     u.y=Max(u.y,ceiling+halfHeight);
+     Rect box=new Rect(u.x-halfWidth,u.y-halfHeight,2*halfWidth,2*halfHeight);
+     // Reserve a slot once. Older numbers leaving must not make a new number snap back.
+     if(!n.placed){
+       // Keep the player's silhouette clear without shifting the number every time the hero moves.
+       if(box.Overlaps(body)){
+         float shiftX=u.x<player.x?body.xMin-box.xMax-4:body.xMax-box.xMin+4;
+         if(box.xMin+shiftX>=0&&box.xMax+shiftX<=W){
+           box.x+=shiftX;n.offset.x+=shiftX;
+         }
+       }
+       for(int pass=0;pass<3;pass++){
+         float shift=0;
+         foreach(var other in _numberBoxes)if(box.Overlaps(other))shift=Max(shift,box.yMax-other.yMin+3);
+         if(shift<=0||box.yMin-shift<ceiling||box.yMin-shift<u.y-halfHeight-90)break;
+         box.y-=shift;n.offset.y-=shift;
+       }
+       n.placed=true;
+     }
+     _numberBoxes.Add(box);
+     GL.PushMatrix();
+     GL.MultMatrix(Matrix4x4.TRS(box.center,Quaternion.identity,new V(scale,scale,1)));
+     T(n.text,-128,-30,256,60,n.size,A(n.c,n.life/.16f),combat:true);
+     GL.PopMatrix();
+   }
+   // Player damage, healing and the ready prompt stay above enemy damage.
+   foreach(var n in nums)if(n.source<0){
+     Vector2 u=Project(n.p);
+     T(n.text,u.x-86,u.y-28,172,48,n.big?32:21,A(n.c,n.life*3.8f),0,true);
+   }
+ }
  void HUD(){
    if(flash>.002f)Box(0,0,W,H,A(gold,flash*shakeGain));
    if(hitred>0)Frame(0,0,W,H,A(danger,hitred),11);
@@ -309,11 +369,7 @@ public partial class Ash {
     Diamond(heroHead.x,heroHead.y-14,13,shadow);Diamond(heroHead.x,heroHead.y-14,9,ivory);
     Box(heroHead.x-10,heroHead.y-3,20,2,brass);
    }
-   foreach(var n in nums){
-    Vector2 u=Project(n.p);
-    if(n.secondHit){u.x+=24;u.y-=34;}
-    T(n.text,u.x-86,u.y-28,172,48,n.big?32:21,A(n.c,n.life*3.8f),0,true);
-   }
+   DrawNumbers();
    Box(31,29,343,74,A(shadow,.81f));Frame(31,29,343,74,line);
    Diamond(67,66,46,brass);Diamond(67,66,43,shadow);T(Marks[role],37,34,60,62,29,ivory,0,true);
    T(Titles[role],108,36,170,31,19,ivory,1);T(CeilToInt(h.hp)+" / "+CeilToInt(h.max),209,36,145,31,18,fog,2);

@@ -49,7 +49,21 @@ public partial class Ash {
  class Job{public V p,d;public float delay,r,total;public int kind,tag,damage;}
  class Fx{public V p,v,b;public Color c;public int kind;public float life,full,r,spin;}
  struct Tail{public V a,b;public float birth;}
- class TextFX{public V p;public string text;public Color c;public int amount,source=-1;public bool big,secondHit;public float life;}
+ enum TickKind { None,Burn,Poison,Bleed }
+ const int DamageLimit=40;
+ const float ExtraWindow=.24f;
+ class TextFX {
+   public V p;
+   public string text;
+   public Color c;
+   public int amount,source=-1,size,priority;
+   public bool big,secondHit,critical,placed;
+   public float life,full,started,pulse,drift;
+   public Unit target;
+   public Volley volley;
+   public TickKind tick;
+   public Vector2 offset;
+ }
  List<Job> jobs=new();List<Fx> fx=new();List<Tail> trail=new();List<TextFX> nums=new();
  void InitFX(){
    var floor=new GameObject("Chapel",typeof(MeshFilter),typeof(MeshRenderer));var m=new Mesh();
@@ -77,14 +91,46 @@ public partial class Ash {
    tex.SetPixels32(pixels);tex.Apply(true,true);return tex;
  }
  void ClearFX(){nums.Clear();jobs.Clear();fx.Clear();trail.Clear();glow.Flush();dark.Flush();}
- void DamageText(V p,int damage,int source,bool secondHit){
-   for(int i=nums.Count-1;i>=0;i--){
-    var t=nums[i];
-    if(t.source==source&&t.secondHit==secondHit&&t.life>.49f&&Dist(t.p,p)<2.77f){
-     t.amount+=damage;t.text=t.amount.ToString();t.big=t.amount>=100;t.p=V.Lerp(t.p,p,.26f);return;
-    }
+ // Direct beats stay independent. Only arrows from one volley or matching secondary ticks stack.
+ void DamageText(Unit e,int damage,int source,bool secondHit,bool critical,bool heavy,Volley volley,TickKind tick){
+   // Reuse the old crit popup's random draw for drift, keeping the combat RNG sequence intact.
+   float drift=critical?R.Range(-9f,9f):0;
+   if(damage<=0)return;
+   int count=0,lowest=-1,side=0;
+   for(int i=0;i<nums.Count;i++){
+     var t=nums[i];
+     if(t.source<0)continue;
+     count++;
+     if(lowest<0||t.priority<nums[lowest].priority)lowest=i;
+     if(t.target!=e)continue;
+     if(t.source!=3)side++;
+     if(t.source!=source||t.critical!=critical||t.secondHit!=secondHit||t.tick!=tick)continue;
+     bool sameVolley=volley!=null&&t.volley==volley;
+     bool sameTick=source==3&&timer-t.started<ExtraWindow;
+     if(!sameVolley&&!sameTick)continue;
+     t.amount+=damage;t.text=t.amount.ToString()+(critical?"!":"");
+     t.life=Max(t.life,.32f);t.pulse=.10f;
+     return;
    }
-   nums.Add(new TextFX{p=p,source=source,secondHit=secondHit,amount=damage,text=damage.ToString(),c=source==2?jade:source==1?Ink(0xffa36e):source==3||secondHit?gold:Color.white,big=damage>=100,life=.69f});
+   bool extra=source==3;
+   int priority=(extra?0:critical?4:heavy||secondHit?3:2)+(e.kind>=3?1:0);
+   if(count>=DamageLimit){
+     if(nums[lowest].priority>priority)return;
+     nums.RemoveAt(lowest);
+   }
+   float life=critical ? .68f : heavy ? .59f : extra ? .39f : .46f;
+   Color tint=critical?Ink(0xffd249):tick==TickKind.Poison?Ink(0xbcf68c):
+     tick==TickKind.Burn?Ink(0xff9462):tick==TickKind.Bleed?Ink(0xff99a4):
+     extra?Ink(0xd4c1ff):source==2?jade:source==1?Ink(0xffb47e):secondHit?ivory:Color.white;
+   bool twin=role==2&&source==0&&Has("H01");
+   float dx=twin?(secondHit?27:-27):extra?26:side==0?0:side%2==1?-23:23;
+   float top=e.kind==3||e==movingTarget&&e.quakeUntil>timer?38:0;
+   nums.Add(new TextFX{
+     p=e.p+Y*e.size*2.08f,target=e,source=source,secondHit=secondHit,volley=volley,tick=tick,
+     amount=damage,text=damage.ToString()+(critical?"!":""),critical=critical,c=tint,priority=priority,
+     size=critical?37:heavy?31:extra?19:25,life=life,full=life,started=timer,
+     offset=new Vector2(dx,-top-(extra?20:secondHit?42:30)),drift=drift+Clamp(dx,-10,10)
+   });
  }
  void Popup(V p,string s,Color c,bool big){nums.Add(new TextFX{p=p+X*R.Range(-.26f,.26f),text=s,c=c,big=big,life=.74f});}
  Fx Add(int kind,V p,float life,float r,Color c){
@@ -130,8 +176,14 @@ public partial class Ash {
    glow.Halo(p,r,.052f,A(danger,.94f));glow.Halo(p,r*.93f,.022f,A(fire,.83f));
    glow.Halo(p,r*Clamp01(t),.11f,A(danger,.8f));
  }
+ void TickNumbers(float dt){
+   for(int i=nums.Count-1;i>=0;i--){
+     var n=nums[i];n.life-=dt;n.pulse=Max(0,n.pulse-dt);
+     if(n.source<0)n.p+=Y*1.74f*dt;
+     if(n.life<=0)nums.RemoveAt(i);
+   }
+ }
  void DrawFX(float dt){
-   for(int i=nums.Count-1;i>=0;i--){var n=nums[i];n.life-=dt;n.p+=Y*1.74f*dt;if(n.life<=0)nums.RemoveAt(i);}
    for(int i=0;i<126;i++){
     float x=Repeat(Sin(i*37.1f)*19+timer*.31f,28)-14,z=Repeat(i*1.273f+timer*.245f,21)-10.5f;
     V a=new V(x,1.2f+.81f*Sin(i+timer),z);

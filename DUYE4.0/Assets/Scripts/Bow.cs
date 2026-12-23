@@ -105,7 +105,7 @@ public partial class Ash {
    if(v.rain&&prior>0)power*=P("R18")*.01f;
    if(!v.rain)power*=1+b.jumps*P("R02",2)*.01f;
    v.counts[e]=prior+1;
-   Direct(e,v.rain?1:0,power,v.rain?special.proc:basicForm.proc,first:!v.connected);
+   Direct(e,v.rain?1:0,power,v.rain?special.proc:basicForm.proc,first:!v.connected,volley:v);
    Connect(v);
  }
  void Detonate(Bolt b,V center){

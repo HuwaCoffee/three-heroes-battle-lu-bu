@@ -89,7 +89,7 @@ public partial class Ash {
        cam.transform.position=h.p+Y*1.14f-cam.transform.forward*30;
      }
      if(local==17)Queue(1);
-     Player(dt*.5f);Player(dt*.5f);timer+=dt;
+     TickNumbers(dt);Player(dt*.5f);Player(dt*.5f);timer+=dt;
      h.rig.Pose(h,timer);DrawFX(dt);
      Require(trail.Count==0&&!fx.Exists(f=>f.kind==5));
      mode=Mode.Fight;
@@ -122,7 +122,7 @@ public partial class Ash {
    var origin=h.p;first.p=origin+Z*2.5f;next.p=origin+Z*5;
    var start=first.p;walk=V.zero;Queue(1);
    for(int j=0;j<(role==1?68:51);j++){
-     Player(.01f);Spells(.01f);first.Tick(.01f);h.rig.Pose(h,1.41f+j*.01f);DrawFX(.01f);
+     TickNumbers(.01f);Player(.01f);Spells(.01f);first.Tick(.01f);h.rig.Pose(h,1.41f+j*.01f);DrawFX(.01f);
      Require(trail.Count==0&&Dist(origin,h.p)<.001f);
    }
    float push=Dist(start,first.p);
@@ -397,7 +397,7 @@ public partial class Ash {
    StartPractice(1);
    Require(SwordActor.Available(1)&&mob.Count==9&&trialKeys==bowKeys);
    void Step(float dt){
-     Player(dt);timer+=dt;TickCombat(dt);noticeT-=dt;
+     TickNumbers(dt);Player(dt);timer+=dt;TickCombat(dt);noticeT-=dt;
    }
    void Ticks(int count){for(int i=0;i<count;i++)Step(.01f);}
    IEnumerator Snap(string name){
@@ -480,15 +480,49 @@ public partial class Ash {
    Require(hits[0]==4&&amount[0]==150+173+195+218);
    StartPractice(1);PracticePick(7);panel["CR"]=0;
    for(int i=1;i<mob.Count;i++)mob[i].wait=90;
-   mob[0].p=h.p+X*1.55f;Queue(5);Ticks(55);
+   mob[0].p=h.p+X*1.55f;Queue(5);Ticks(18);
+   Require(nums.Count==1&&nums[0].amount==amount[1]&&nums[0].target==mob[0]);
+   noticeT=0;yield return Snap("denseArrows");Ticks(37);
    Require(hits[1]>1&&amount[1]==120+(hits[1]-1)*30);
    Debug.Log($"BOW CHECK {RainCount} arrows, {RainArc} degrees,  all 8 hammers, dense hits={hits[1]} damage={amount[1]}");
+ }
+ IEnumerator CheckDamageNumbers(){
+   StartPractice();noticeT=0;panel["CR"]=0;
+   // The first three targets are closer together than the old spatial merge radius.
+   for(int i=0;i<3;i++)Direct(mob[i],0,120,0,guaranteed:i==2);
+   Require(nums.Count==3&&nums[0].amount==120&&nums[1].target==mob[1]);
+   Require(nums[2].critical&&nums[2].text==nums[2].amount+"!"&&nums[2].size>nums[0].size);
+   TickNumbers(.09f);DrawFX(.09f);mode=Mode.Pause;yield return new WaitForEndOfFrame();
+   mode=Mode.Fight;Shot("damageCleave");
+   var target=mob[0];
+   ClearFX();
+   Echo(target,8,TickKind.Poison);Echo(target,8,TickKind.Poison);
+   Echo(target,9,TickKind.Burn);Echo(target,7,TickKind.Bleed);
+   Require(nums.Count==3&&nums[0].amount==16&&nums[1].amount==9&&nums[2].amount==7);
+   timer+=ExtraWindow+.01f;Echo(target,8,TickKind.Poison);Require(nums.Count==4);
+   ClearFX();
+   var volley=new Volley();
+   Direct(target,1,120,0,volley:volley);Direct(target,1,30,0,volley:volley);
+   Direct(target,1,30,0,guaranteed:true,volley:volley);
+   Direct(target,1,120,0,volley:new Volley());
+   Require(nums.Count==3&&nums[0].amount==150&&nums[1].critical&&nums[2].amount==120);
+   ClearFX();
+   target.hp=7;Direct(target,0,205,0);
+   Require(nums.Count==1&&nums[0].amount==7&&nums[0].size>25);
+   ClearFX();
+   Popup(h.p,"护盾",jade,false);
+   for(int i=0;i<DamageLimit+3;i++)DamageText(mob[1],10,0,false,false,false,null,TickKind.None);
+   DamageText(mob[1],20,0,false,true,false,null,TickKind.None);
+   Echo(mob[1],3);
+   Require(nums.Count==DamageLimit+1&&nums[0].text=="护盾"&&nums.Exists(t=>t.critical)&&!nums.Exists(t=>t.source==3));
+   TickNumbers(1);Require(nums.Count==0);
+   Debug.Log("DAMAGE TEXT CHECK complete");
  }
  IEnumerator CheckSwordTrial(){
    Require(SwordActor.Ready);
    StartPractice();CheckMenuClick();
    void Frames(int n,bool held=false){
-     for(int i=0;i<n;i++){TwinInput(held,false);Player(.01f);timer+=.01f;TickCombat(.01f);}
+     for(int i=0;i<n;i++){TickNumbers(.01f);TwinInput(held,false);Player(.01f);timer+=.01f;TickCombat(.01f);}
    }
    IEnumerator Capture(string label){
      View(.1f);h.rig.Pose(h,timer);h.rig.Pose(h,timer+.06f);
@@ -569,6 +603,7 @@ public partial class Ash {
      yield return CheckSwordTrial();
      yield return CheckBowTrial();
      yield return CheckHammerTrial();
+     yield return CheckDamageNumbers();
      Application.Quit(verificationFailed?1:0);yield break;
    }
    if(System.Array.IndexOf(args,"-twinPreview")>=0){

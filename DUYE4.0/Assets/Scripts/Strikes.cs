@@ -56,17 +56,17 @@ public partial class Ash {
  float MoveSpeed()=>Min(10,S("MS")*(1+.01f*((timer<hasteUntil?P("W08",1):0)+(shield>0?P("G09",1):0))));
  void Charge(float n){if(!high&&h.act!=6&&timer>=lockUntil)Gain(n*S("ER")*.01f);}
  int Power(float ratio,float bonus=0,float multiplier=1)=>Max(0,FloorToInt(S("ATK")*.01f*ratio*(1+.01f*(S("ALL")+bonus))*multiplier+.5f));
- void Echo(Unit e,int n){
+ void Echo(Unit e,int n,TickKind tick=TickKind.None){
    if(!Live(e)||n<=0)return;
-   uses[3]++;Hit(e,n,3,h.p,0);
+   uses[3]++;Hit(e,n,3,h.p,0,tick:tick);
  }
- void Extra(Unit e,float ratio,bool skill=false,float bonus=0)=>Echo(e,Power(ratio,bonus+(skill?S("SP"):0)));
+ void Extra(Unit e,float ratio,bool skill=false,float bonus=0,TickKind tick=TickKind.None)=>Echo(e,Power(ratio,bonus+(skill?S("SP"):0)),tick);
  void Blast(V center,float radius,float ratio,Color c,bool skill=false){
    Ring(center,radius,c,.31f);
    foreach(var e in Nearby(center,radius))Extra(e,ratio,skill);
  }
  // Only direct attacks enter this path. Copies, status ticks and god damage terminate in Echo.
- int Direct(Unit e,int slot,float ratio,float chance,float bonus=0,float crit=0,bool first=false,bool guaranteed=false,float push=-1,bool secondHit=false){
+ int Direct(Unit e,int slot,float ratio,float chance,float bonus=0,float crit=0,bool first=false,bool guaranteed=false,float push=-1,bool secondHit=false,Volley volley=null){
    if(!Live(e))return 0;
    var st=e.state;
    float life=e.hp/e.max*100;
@@ -84,11 +84,12 @@ public partial class Ash {
    float multiplier=critical?Min(500,S("CM")+P("W04")+(cold?P("D11"):0))*.01f:1;
    int damage=Power(ratio,bonus,multiplier);
    float actual=Min(e.hp,damage);
-   Hit(e,damage,slot,h.p,push>=0?push:slot==0?1:0,secondHit);
+   // Grade the move before modifiers, so low remaining HP cannot shrink a finisher.
+   bool heavy=ratio>=200||(role==2&&slot==1&&ratio>=170)||(role==1&&slot==0&&ratio>=150);
+   Hit(e,damage,slot,h.p,push>=0?push:slot==0?1:0,secondHit,critical,heavy,volley);
    marked=e;markUntil=timer+P("V05",1);
    if(slot==0&&role!=0)Leech(actual,S("LS"));
    if(critical){
-     Popup(e.p+Y*1.6f,"暴击",gold,false);
      if(bleeding&&Trigger("W07"))Extra(e,P("W07"));
      if(Has("W08"))hasteUntil=timer+P("W08",2);
      if(Trigger("D04"))Zap(e,Power(P("D04")));

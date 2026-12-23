@@ -124,7 +124,7 @@ public partial class Ash {
    if(s.fire==max&&Trigger("F08")){s.fire=0;Blast(e.p,P("F08"),P("F08",1),fire);}
    Melt(e);
  }
- void BurnTick(Unit e,int n=1)=>Extra(e,n*e.state.fire*(status[1].power+P("F06")),false,S("DOT")+(e.state.poison>0?P("D07"):0));
+ void BurnTick(Unit e,int n=1)=>Extra(e,n*e.state.fire*(status[1].power+P("F06")),false,S("DOT")+(e.state.poison>0?P("D07"):0),TickKind.Burn);
  void Bleed(Unit e,int stacks){
    var s=e.state;var a=status[5];
    if(s.bleed==0)s.bleedNext=timer+a.period;
@@ -140,7 +140,7 @@ public partial class Ash {
    if(capped&&Trigger("P10")){Extra(e,P("P10"));s.poison=Max(0,s.poison-N("P10",1));}
  }
  void PoisonTick(Unit e,int n,bool natural){
-   Extra(e,n*e.state.poison*(status[4].power+(Cold(e)?P("D10"):0)),false,S("DOT")+(e.state.fire>0?P("D07"):0));
+   Extra(e,n*e.state.poison*(status[4].power+(Cold(e)?P("D10"):0)),false,S("DOT")+(e.state.fire>0?P("D07"):0),TickKind.Poison);
    if(natural&&Trigger("D14"))Shield(P("D14"));
  }
  void Chill(Unit e,int stacks,bool spread=true){
@@ -178,7 +178,7 @@ public partial class Ash {
    }
    if(s.bleed>0){
      if(s.bleedNext<=Min(timer,s.bleedEnd)+.0001f){
-       Extra(e,s.bleed*(status[5].power+P("W05",1)),false,S("DOT"));s.bleedNext+=status[5].period;
+       Extra(e,s.bleed*(status[5].power+P("W05",1)),false,S("DOT"),TickKind.Bleed);s.bleedNext+=status[5].period;
      }
      if(timer>=s.bleedEnd&&e.hp>0)s.bleed=0;
    }

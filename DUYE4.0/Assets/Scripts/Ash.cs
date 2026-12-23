@@ -237,22 +237,23 @@ public partial class Ash:MonoBehaviour{
  Unit Nearest(V p){
   Unit a=null;float d=1000;foreach(var e in mob)if(e.hp>0&&e.wait<=0){float m=Dist(p,e.p);if(m<d){d=m;a=e;}}return a;
  }
- void Hit(Unit e,int n,int source,V from,float push,bool secondHit=false){
+ void Hit(Unit e,int n,int source,V from,float push,bool secondHit=false,bool critical=false,bool heavy=false,Volley volley=null,TickKind tick=TickKind.None){
    if(e.hp<=0||e.wait>0)return;
    if(e.hurt<=0||secondHit){
     Spray(e.p+Y*e.size,source==2?jade:source==1?fire:gold,7,3.18f);
     // Hammer contact audio is played once per landed damage beat, not per enemy.
     if(lastHit<=0&&!(role==2&&source==0)){Play(source==0?"Cut"+R.Range(0,2):"Weight1",.42f,R.Range(.92f,1.19f));lastHit=.07f;}
    }
-   hits[source]++;amount[source]+=Min(n,CeilToInt(e.hp));e.hp-=n;e.hurt=.112f;
+   int dealt=Min(n,CeilToInt(e.hp));
+   hits[source]++;amount[source]+=dealt;e.hp-=n;e.hurt=.112f;
    if(e.kind<=2&&source!=3){e.stun=Max(e.stun,.234f);e.act=0;e.v+=(e.p-from).normalized*push;}
    if(source==0&&role!=1&&!secondHit){hold=Max(hold,role==2?.051f:second?.035f:.018f);shake=Max(shake,role==2?.098f:second?.067f:.032f);}
-   DamageText(e.p+Y*e.size*2.32f,Min(n,CeilToInt(e.hp+n)),source,secondHit);
    if(e.hp<=0){
     if(role==2&&source==0&&e.kind<=2)e.deathPush=push;
     kills++;waveKills++;chain++;burstTime=2.55f;best=Max(best,chain);h.hp=Min(h.max,h.hp+1.1f);
     Spray(e.p+Y*.58f,fire,13,4.2f);Rocks(e.p,.64f,7);Stain(e.p,.62f);
    }
+   DamageText(e,dealt,source,secondHit,critical,heavy,volley,tick);
  }
  float lastHit;
  void Hurt(float n,V from){
@@ -322,6 +323,7 @@ public partial class Ash:MonoBehaviour{
    if(Dist(h.p,p)<radius)Hurt(n,p);
  }
  void Sim(float dt){
+   TickNumbers(dt);
    UpdateThrown(dt);
    if(finale>0){
      finale-=dt;timer+=dt*.28f;shake*=Exp(-dt*7);flash*=Exp(-dt*6);shakeZoom*=Exp(-dt*4);
