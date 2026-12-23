@@ -4,21 +4,21 @@
 
 ## 第一次开局
 
-三个人都用同一版 `DUYE4.0-Online-Windows.zip`，各自完整解压，运行 `DUYE4.0.exe`。保留同目录下的文件和子目录。主菜单点「三人联机」或按 **F9**。
+房间协议已更新。请重新开房生成邀请，旧版无法加入。三个人都用同一版 `DUYE4.0-Coop-Windows-v2.zip`，各自完整解压，运行 `DUYE4.0.exe`。保留同目录下的文件和子目录。主菜单点「三人联机」或按 **F9**。
 
 1. **房主**点「在线开房」，看到房间后按 **C** 或点「复制邀请」。把整条邀请私发给两位朋友。只把邀请给你信任的队友。
 2. **队友**复制整条邀请，回到三人联机界面，按 **Ctrl + V** 或点「粘贴」，再按 **Enter** 加入。不要点开房。邀请栏只显示首尾片段，复制按钮会复制完整邀请。
 3. 队伍达到 **3 / 3** 后，各自按 **1、2、3** 选剑圣、卓尔游侠或破晓辰星，可以重复选。由房主按 **Enter** 开始出征。
-4. 清完每一波后，各人从攻击、生命、攻速中选一项。等所有在线玩家选完，下一波自动开始。四波后挑战铸钟之王。结算时房主可按回车再战。
+4. 每波清场后，左右键、A/D 或 Tab 切换锤子、赐福、觉醒或属性池，数字 1 至 3 或点击卡片领取一项。破晓辰星沿用单人的三个可选池。等所有在线玩家选完，下一波自动开始。四波后挑战铸钟之王。结算时房主可按回车再战。
 
 ## 按键
 
 | 操作 | 按键或动作 |
 | --- | --- |
-| 移动、闪避 | WASD 移动，空格闪避 |
+| 移动、闪避 | WASD 移动，空格闪避。剑刃风暴期间禁止冲刺，结束后需重新按空格 |
 | 普攻 | Q 或 J 自动朝向附近敌人。鼠标左键手动瞄准 |
-| 武器 | 剑圣点按挥刀，游侠蓄力松开发射，破晓辰星按住挥锤 |
-| 技能与爆发 | E 或鼠标右键释放技能，能量满按 R。破晓辰星的爆发可治疗身边存活队友 |
+| 武器 | 剑圣点按站定挥刀，命中收势后可走位，游侠蓄力松开发射，破晓辰星按住挥锤 |
+| 技能与爆发 | E 或右键施放剑刃风暴、箭雨或星旋。箭雨按住瞄准，松手扫射。满能量按 R 施放无敌斩、冰川高地或日陨。日陨按鼠标落点为范围内存活队友治疗三次 |
 | 选角、选强化 | 数字 1、2、3 或点击对应按钮 |
 | 离开 | Esc 返回或离开。有队友在场时，房主按 Esc 后依提示在三秒内再按一次确认。点击「解散房间」直接结束房间 |
 
@@ -38,20 +38,20 @@
 
 ## 三种方式分别用到了什么
 
-- **在线开房 · DP5**。通过 [PeerJS 的公共配对服务](https://peerjs.com/) 交换临时连接信息，再用 [Unity WebRTC 数据通道](https://docs.unity3d.com/Packages/com.unity.webrtc@3.0/manual/datachannel.html) 直连房主。使用 Cloudflare 和 Google 的公共 STUN 服务协助寻找可用地址。配对服务会处理连接信息，直连双方能看到彼此的网络地址。没有打开摄像头或麦克风。严格限制 UDP 的网络或部分运营商网络可能无法直连。
-- **中继开房 · DY5**。只有房主会启动随附的 [cloudflared](https://github.com/cloudflare/cloudflared/releases/tag/2026.12.2)，通过 [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) 建立临时公网入口。入口只响应本次游戏的 WebSocket 路径，不提供文件访问。游戏数据经 Cloudflare 转发，正常关闭房间时结束组件。这是临时测试服务，可能限流或中断。
-- **Steam 备用 · DS5**。使用 [Steam Networking Messages](https://partner.steamgames.com/doc/api/ISteamNetworkingMessages)，仅接受房主好友的邀请连接。此内部测试版使用 Steam 示例应用 [Spacewar](https://partner.steamgames.com/doc/sdk/api/example?language=english) 的 App ID 480，客户端可能显示该名称。正式发布前应改成自己的 App ID，并检查发布所需的素材与组件授权。
+- **在线开房 · DP7**。通过 [PeerJS 的公共配对服务](https://peerjs.com/) 交换临时连接信息，再用 [Unity WebRTC 数据通道](https://docs.unity3d.com/Packages/com.unity.webrtc@3.0/manual/datachannel.html) 直连房主。使用 Cloudflare 和 Google 的公共 STUN 服务协助寻找可用地址。配对服务会处理连接信息，直连双方能看到彼此的网络地址。没有打开摄像头或麦克风。严格限制 UDP 的网络或部分运营商网络可能无法直连。
+- **中继开房 · DY7**。只有房主会启动随附的 [cloudflared](https://github.com/cloudflare/cloudflared/releases/tag/2026.12.2)，通过 [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) 建立临时公网入口。入口只响应本次游戏的 WebSocket 路径，不提供文件访问。游戏数据经 Cloudflare 转发，正常关闭房间时结束组件。这是临时测试服务，可能限流或中断。
+- **Steam 备用 · DS7**。使用 [Steam Networking Messages](https://partner.steamgames.com/doc/api/ISteamNetworkingMessages)，仅接受房主好友的邀请连接。此内部测试版使用 Steam 示例应用 [Spacewar](https://partner.steamgames.com/doc/sdk/api/example?language=english) 的 App ID 480，客户端可能显示该名称。正式发布前应改成自己的 App ID，并检查发布所需的素材与组件授权。
 
 ## 这版包含什么
 
-原单人入口保留。新增的是独立的三人合作试炼，沿用 4.0 的场景、美术和角色。联机使用简化的招式、敌人逻辑、三选一强化与首领战，未同步单人版全部词条、招式细节和试招功能。
+单人出征、试玩与联机共用英雄的输入处理、技能、伤害、强化和回复规则。每个席位有独立的能量、冷却、状态计时和已选强化，同英雄可以重复选择。保留合作试炼原有的四波敌人、首领、倒地和结算流程。试玩场的随时切换角色与搭配强化仅供本机练习。
 
-**测试记录**　新版界面在本机完成三种武器的切换、强化保留和重置检查，三份程序经本机 WebSocket 组队通关并再战。此前的默认直连测试如下。　同一台电脑上运行三份 Windows 程序，经真实公网配对、WebRTC 数据通道加入。三端均打完四波和首领，得到 37 击败、8610 总伤害，能再战及返回单人模式。默认直连也验证了第四人会被拒绝。本机 WebSocket 测试验证了错误邀请和第四人拒绝。单人剑圣、射手、锤系角色的原有自动检查通过。
+**本版验证**　Windows 本机三进程通过本地连接和 WebSocket 完成四波、首领、选强化和再战。单人回归包含 30、60、120 帧走位与箭雨、星旋测试。房主模拟检查包含三人技能、友方治疗、重复选角、中途重新加入、感电反伤、冻结免疫、地震减速和同轮箭雨跳字。
 
-**已知限制**　尚未在三个不同地点的真实宽带上验证。房主解散时，队员端有时会显示「与房主失去连接」。Cloudflare 实际申请时遇到 429 限流，Steam 未用三个独立账号实测。
+**已知限制**　尚未复测异地公网、实际中继和三个 Steam 账号。队员的输入仍要到房主结算，跨网可能有延迟。画面同步时会限制单帧可见的特效数量，房主的伤害、飞行物与状态结算不受此上限影响。
 
 ## 留给开发者
 
-- Unity 工程包与玩家包分开。将 `DUYE4.0-Online-Unity.zip` 解压到独立目录，用 Unity **6000.3.18f1** 打开，运行 `Assets/Foundry.unity`。菜单 **Ash → Build** 重建场景并生成 `Builds/Windows/DUYE4.0.exe`。当前仅准备了 Windows x64 的 WebRTC 原生库。
-- 房主以每秒 60 步计算战斗，战斗中以最高每秒 30 次发送状态。队友只上传操作。参数在 `Assets/Scripts/CoopMatch.cs`，入口与画面在 `CoopRoom.cs`、`CoopView.cs`。连接管理在 `CoopLink.cs` 和 `CoopOnline.cs`，三条线路分别在 `DirectRoute.cs`、`CloudRoute.cs` 和 `SteamRoute.cs`。
+- Unity 工程包与玩家包分开。从仓库的 `feature/DUYE4.0` 分支获取 `DUYE4.0`，用 Unity **6000.3.18f1** 打开该目录，运行 `Assets/Foundry.unity`。菜单 **Ash → Build** 重建场景并生成 `Builds/Windows/DUYE4.0.exe`。当前仅准备了 Windows x64 的 WebRTC 原生库。
+- 房主以每秒 60 步计算战斗，战斗中以最高每秒 30 次发送状态。队友只上传操作。角色参数在 `Assets/Scripts/CombatCatalog.cs`，房主调度在 `CoopMatch.cs`，状态同步在 `CoopFrame.cs`，入口与画面在 `CoopRoom.cs`、`CoopView.cs`。连接管理在 `CoopLink.cs` 和 `CoopOnline.cs`，三条线路分别在 `DirectRoute.cs`、`CloudRoute.cs` 和 `SteamRoute.cs`。
 - 保留原工程 README 中的素材来源说明及相关组件的许可文件，仅用于熟人内部试玩。

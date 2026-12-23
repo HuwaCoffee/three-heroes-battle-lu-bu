@@ -1,0 +1,227 @@
+using System;
+using System.IO;
+using UnityEngine;
+using static UnityEngine.Mathf;
+using V=UnityEngine.Vector3;
+
+public partial class Ash
+{
+    // Full snapshots tolerate dropped frames. Only the host rolls upgrades and resolves hits.
+    sealed partial class Party
+    {
+        static readonly string[] Fields={"JS2","P02","L03","F03","I10","K05","V09"};
+        static void Point(BinaryWriter w,V p){
+            w.Write((short)RoundToInt(p.x*100));w.Write((short)RoundToInt(p.z*100));
+        }
+        static V Point(BinaryReader r)=>new V(r.ReadInt16()*.01f,0,r.ReadInt16()*.01f);
+        static void Seconds(BinaryWriter w,float t)=>w.Write((ushort)Clamp(RoundToInt(t*1000),0,65535));
+        static float Seconds(BinaryReader r)=>r.ReadUInt16()*.001f;
+        static void WriteUnit(BinaryWriter w,Unit u){
+            Point(w,u.p);Point(w,u.d);
+            w.Write((ushort)Max(0,CeilToInt(u.hp)));w.Write((ushort)CeilToInt(u.max));
+            w.Write((byte)u.act);Seconds(w,u.phase);Seconds(w,u.duration);Seconds(w,u.run);
+            Seconds(w,u.hurt);Seconds(w,u.dash);Seconds(w,u.freeze);
+            w.Write(u.pace);w.Write(u.fired);
+        }
+        static void ReadUnit(BinaryReader r,Unit u){
+            u.p=Point(r);u.d=Point(r).normalized;
+            u.hp=r.ReadUInt16();u.max=r.ReadUInt16();u.act=r.ReadByte();
+            u.phase=Seconds(r);u.duration=Seconds(r);u.run=Seconds(r);
+            u.hurt=Seconds(r);u.dash=Seconds(r);u.freeze=Seconds(r);
+            u.pace=r.ReadSingle();u.fired=r.ReadBoolean();
+            if(u.max==0||u.hp>u.max||u.act>6||!float.IsFinite(u.pace))throw new InvalidDataException();
+        }
+        static int Limit(BinaryWriter w,int n,int max){
+            n=Min(n,max);w.Write((byte)n);return n;
+        }
+        void WritePlayer(BinaryWriter w,Body p){
+            var c=p.fighter;var u=c.h;
+            w.Write((byte)c.got.Count);foreach(int reward in c.got)w.Write((byte)reward);
+            WriteUnit(w,u);
+            w.Write(p.Damage);w.Write((byte)p.Choice);
+            w.Write(c.timer);Seconds(w,c.cd[1]);Seconds(w,c.cd[3]);Seconds(w,c.shake);
+            w.Write((byte)FloorToInt(c.spirit));w.Write((ushort)CeilToInt(c.shield));
+            w.Write((byte)c.strikeIndex);w.Write((byte)c.swordStep);
+            w.Write(u.jump);w.Write(u.reverse);w.Write(u.recoverWalk);w.Write(u.unarmed);w.Write(u.punch);
+            Seconds(w,u.hammerCharge);Seconds(w,u.blink);Seconds(w,u.release);Seconds(w,c.bowSpeed);
+            w.Write(c.high);Point(w,c.summit);Seconds(w,c.highAge);Seconds(w,c.highDuration);Seconds(w,c.lockUntil-c.timer);w.Write(c._rainByMouse);w.Write(c._rainReleased);w.Write((byte)c.sunPulses);
+            w.Write((byte)c.hammerState);Point(w,c.hammerAt);Point(w,c.landing);Seconds(w,c.returnAt-c.timer);
+            if(Stage==Pick)foreach(var pool in c.pools){
+                w.Write((byte)pool.Count);foreach(int reward in pool)w.Write((byte)reward);
+            }
+            // Cap cosmetic lists only. Authoritative projectiles and collisions are never truncated.
+            int n=Limit(w,c.shots.Count,24);
+            for(int i=0;i<n;i++){
+                var b=c.shots[i];Point(w,b.origin);Point(w,b.p);Point(w,b.d);
+                Seconds(w,b.left);Seconds(w,b.speed);w.Write((byte)b.jumps);w.Write(b.volley.rain);
+            }
+            n=Limit(w,c.zones.Count,12);
+            for(int i=0;i<n;i++){
+                var z=c.zones[i];w.Write((byte)Array.IndexOf(Fields,z.type));Point(w,z.p);
+                Seconds(w,z.radius);Seconds(w,z.age);Seconds(w,z.life);
+            }
+            n=Limit(w,c.embers.Count,40);
+            for(int i=0;i<n;i++){
+                var b=c.embers[i];Point(w,b.at);Seconds(w,b.radius);Seconds(w,b.until-c.timer);
+            }
+        }
+        static int Reward(BinaryReader r){
+            int id=r.ReadByte();if(id>catalog.Length+stats.Length)throw new InvalidDataException();
+            return id;
+        }
+        readonly int[] _frameRewards=new int[4];
+        void ReadPlayer(BinaryReader r,Body p,int id){
+            var c=p.fighter=world.Seat(id,p.Kind);var u=p.unit=c.h;c.round=Wave;
+            // Rejoining can replace a seat between snapshots without an empty seat frame.
+            int count=r.ReadByte();if(count>_frameRewards.Length)throw new InvalidDataException();
+            bool reset=c.got.Count>count;
+            for(int i=0;i<count;i++){
+                _frameRewards[i]=Reward(r);
+                if(i<c.got.Count&&c.got[i]!=_frameRewards[i])reset=true;
+            }
+            if(reset){c.got.Clear();c.InitGrowth();}
+            for(int i=c.got.Count;i<count;i++)if(!c.Grant(_frameRewards[i]))throw new InvalidDataException();
+            c.swing=c.basicForm;
+            float prev=u.hp;
+            ReadUnit(r,u);
+            if(u.hp>prev&&c.timer>0&&u.hp-prev>=2)world.Popup(u.p+Y*2.45f,"+"+CeilToInt(u.hp-prev),jade,true);
+            if(u.hp<prev&&c.timer>0)world.Popup(u.p+Y*2.45f,"-"+CeilToInt(prev-u.hp),danger,true);
+            p.Damage=r.ReadInt32();p.Choice=r.ReadByte();
+            c.timer=r.ReadSingle();c.cd[1]=Seconds(r);c.cd[3]=Seconds(r);c.shake=Seconds(r);
+            c.spirit=r.ReadByte();c.shield=r.ReadUInt16();
+            c.strikeIndex=r.ReadByte();c.swordStep=r.ReadByte();
+            u.jump=r.ReadBoolean();u.reverse=r.ReadBoolean();u.recoverWalk=r.ReadBoolean();
+            u.unarmed=r.ReadBoolean();u.punch=r.ReadBoolean();
+            u.hammerCharge=Seconds(r);u.blink=Seconds(r);u.release=Seconds(r);c.bowSpeed=Max(.001f,Seconds(r));
+            c.high=r.ReadBoolean();c.summit=Point(r);c.highAge=Seconds(r);c.highDuration=Seconds(r);c.lockUntil=c.timer+Seconds(r);c._rainByMouse=r.ReadBoolean();c._rainReleased=r.ReadBoolean();c.sunPulses=r.ReadByte();
+            int old=c.hammerState;c.hammerState=r.ReadByte();c.hammerAt=Point(r);c.landing=Point(r);c.returnAt=c.timer+Seconds(r);
+            if(c.hammerState!=0)u.rig.FlyHammer(c.hammerAt,c.hammerState==2,c.timer);
+            else if(old!=0)u.rig.Recall();
+            if(Stage==Pick){
+                foreach(var pool in c.pools){
+                    pool.Clear();int len=r.ReadByte();if(len>3)throw new InvalidDataException();
+                    for(int i=0;i<len;i++)pool.Add(Reward(r));
+                }
+                if(c.pools[c.page].Count==0)c.page=c.pools[0].Count>0?0:3;
+            }
+            c.shots.Clear();c.zones.Clear();c.embers.Clear();
+            for(int n=r.ReadByte();n>0;n--){
+                c.shots.Add(new Bolt{origin=Point(r),p=Point(r),d=Point(r).normalized,
+                    left=Seconds(r),speed=Max(.01f,Seconds(r)),jumps=r.ReadByte(),volley=new Volley{rain=r.ReadBoolean()}});
+            }
+            for(int n=r.ReadByte();n>0;n--){
+                int key=r.ReadByte();if(key>=Fields.Length)throw new InvalidDataException();
+                c.zones.Add(new Zone{type=Fields[key],p=Point(r),radius=Seconds(r),age=Seconds(r),life=Seconds(r)});
+            }
+            for(int n=r.ReadByte();n>0;n--)
+                c.embers.Add(new Patch{at=Point(r),radius=Seconds(r),until=c.timer+Seconds(r)});
+        }
+        internal void Write(BinaryWriter w){
+            w.Write((byte)Stage);w.Write((byte)Wave);w.Write(Kills);w.Write(Cycle);w.Write(Tick);
+            foreach(var p in Players){
+                w.Write(p.Active);if(!p.Active)continue;
+                w.Write((byte)p.Kind);if(Stage!=Waiting)WritePlayer(w,p);
+            }
+            if(Stage==Waiting)return;
+            for(int i=0;i<MaxFoes;i++){
+                var e=Foes[i];w.Write(e.Active);
+                if(!e.Active){
+                    var f=e.exit;
+                    bool flying=f!=null&&f.age<f.life;
+                    w.Write(flying);
+                    if(flying){
+                        Point(w,f.at);Point(w,f.dir);Seconds(w,f.distance);Seconds(w,f.life);Seconds(w,f.age);w.Write(f.power>0);
+                    }
+                    continue;
+                }
+                w.Write((byte)e.Kind);WriteUnit(w,e.unit);Point(w,e.Target);
+                w.Write((byte)e.Elapsed);w.Write((byte)e.HitAt);
+                w.Write(e.unit.teamMarks);Seconds(w,e.unit.quakeUntil-e.unit.controlTime);
+            }
+            world.WriteCues(w);
+        }
+        internal void Read(BinaryReader r){
+            Stage=r.ReadByte();Wave=r.ReadByte();Kills=r.ReadInt32();Cycle=r.ReadInt32();Tick=r.ReadInt32();
+            if(Stage>Lost||Wave>5||Stage!=Waiting&&Wave==0)throw new InvalidDataException();
+            if(Stage!=Waiting)world.SceneFor(Cycle,Wave);
+            for(int id=0;id<3;id++){
+                var p=Players[id];p.Active=r.ReadBoolean();
+                if(!p.Active){world.ReleaseSeat(id);continue;}
+                p.Kind=r.ReadByte();if(p.Kind>2)throw new InvalidDataException();
+                if(Stage!=Waiting)ReadPlayer(r,p,id);
+            }
+            if(Stage==Waiting)return;
+            if(!Players[world.MySeat].Active)throw new InvalidDataException();
+            for(int i=0;i<MaxFoes;i++){
+                var e=Foes[i];e.Active=r.ReadBoolean();
+                var u=world._hostiles[i];
+                if(!e.Active){
+                    Thrown flight=null;
+                    if(r.ReadBoolean()){
+                        flight=new Thrown{at=Point(r),dir=Point(r),distance=Seconds(r),life=Max(.001f,Seconds(r)),
+                            age=Seconds(r),power=r.ReadBoolean()?1:0};
+                    }
+                    if(u!=null){
+                        world.Spray(u.p+Y,fire,10,3);world.mob.Remove(u);world._hostiles[i]=null;
+                        if(flight!=null){
+                            flight.rig=u.rig;flight.facing=u.rig.root.rotation;world.thrown.Add(flight);
+                        }else u.rig.Dispose();
+                    }
+                    continue;
+                }
+                e.Kind=r.ReadByte();if(e.Kind<1||e.Kind>4)throw new InvalidDataException();
+                e.unit=u??world.AddFoe(i,e.Kind,V.zero);
+                ReadUnit(r,e.unit);e.unit.target=e.Target=Point(r);
+                e.Elapsed=r.ReadByte();e.HitAt=r.ReadByte();
+                e.unit.teamMarks=r.ReadByte();e.unit.controlTime=Tick/60f;
+                e.unit.quakeUntil=e.unit.controlTime+Seconds(r);
+            }
+            world.SyncTeam();world.ReadCues(r);
+        }
+    }
+    // Short-lived feedback is sent once and never controls combat or rewards.
+    static readonly string[] CueSounds={"Arrow","Cut0","Cut1","Weight0","Weight1","Outer","Swing0","Swing1","Near","Break"};
+    int _seat;
+    byte _volleyId;
+    readonly Volley[] _shownVolleys=new Volley[256];
+    struct Cue {public byte volley;public int kind,value,foe,seat,flags;public V p,b;public Color32 color;public float radius,life;}
+    System.Collections.Generic.List<Cue> _cues=new();
+    void RecordCue(Cue cue){if(_inRoom&&_recording&&_cues.Count<128)_cues.Add(cue);}
+    bool _recording;
+    void WriteCues(BinaryWriter w){
+        void Position(V point){
+            w.Write((short)RoundToInt(point.x*100));w.Write((short)RoundToInt(point.y*100));w.Write((short)RoundToInt(point.z*100));
+        }
+        int n=Min(_cues.Count,Max(0,(4096-(int)w.BaseStream.Position)/24));
+        w.Write((byte)n);
+        for(int i=0;i<n;i++){
+            var a=_cues[i];
+            w.Write((byte)a.kind);w.Write((ushort)a.value);
+            Position(a.p);Position(a.b);
+            if(a.kind==11){w.Write((byte)a.foe);w.Write((byte)a.seat);w.Write((byte)a.flags);w.Write(a.volley);}
+            else {w.Write(a.color.r);w.Write(a.color.g);w.Write(a.color.b);w.Write(a.color.a);}
+            w.Write((ushort)RoundToInt(a.radius*1000));w.Write((ushort)RoundToInt(a.life*1000));
+        }
+        _cues.Clear();
+    }
+    void ReadCues(BinaryReader r){
+        V Position()=>new V(r.ReadInt16()*.01f,r.ReadInt16()*.01f,r.ReadInt16()*.01f);
+        for(int n=r.ReadByte();n>0;n--){
+            int kind=r.ReadByte(),value=r.ReadUInt16();V pos=Position(),b=Position();
+            int foe=0,seat=0,flags=0,volley=0;Color32 color=default;
+            if(kind==11){foe=r.ReadByte();seat=r.ReadByte();flags=r.ReadByte();volley=r.ReadByte();}
+            else color=new Color32(r.ReadByte(),r.ReadByte(),r.ReadByte(),r.ReadByte());
+            float radius=r.ReadUInt16()*.001f,life=r.ReadUInt16()*.001f;
+            if(kind==10){
+                if(value<CueSounds.Length)Play(CueSounds[value],radius,life);
+            }else if(kind==11){
+                if(foe>=_party.Foes.Length||seat>=3)continue;
+                var target=_party.Foes[foe].unit;var owner=_fighters[seat];
+                if(target==null||owner==null)continue;
+                Volley group=volley==0?null:(owner._shownVolleys[volley]??=new Volley());
+                owner.DamageText(target,value,flags&3,(flags&4)!=0,(flags&8)!=0,(flags&16)!=0,group,(TickKind)(flags>>5));
+                Spray(pos+Y,(flags&8)!=0?gold:fire,5,2.7f);
+            }else if(kind==2||kind==4||kind==5||kind==9)Add(kind,pos,life,radius,color).b=b;
+        }
+    }
+}

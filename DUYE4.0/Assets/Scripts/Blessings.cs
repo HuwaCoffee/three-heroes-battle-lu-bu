@@ -6,7 +6,7 @@ using V=UnityEngine.Vector3;
 public partial class Ash {
  sealed class Ailments {
    public int fire,chill,poison,bleed;
-   public float shock,fireEnd,chillEnd,poisonEnd,bleedEnd,fireNext,poisonNext,bleedNext,immune,mist,icePatch;
+   public float shock,fireEnd,chillEnd,poisonEnd,bleedEnd,fireNext,poisonNext,bleedNext,mist,icePatch;
  }
  bool Cold(Unit e)=>e.state.chill>0||e.freeze>0;
  void Shield(float percent){
@@ -155,17 +155,24 @@ public partial class Ash {
    if(s.chill==a.max)Freeze(e,status[3].life);
    if(spread&&prior>0&&Trigger("I08"))foreach(var u in Nearby(e.p,P("I08")))if(u!=e)Chill(u,N("I08",1),false);
  }
+ void Discharge(Unit e){
+   if(e.state.shock<=timer||!Live(e))return;
+   e.state.shock=0;
+   Extra(e,(Has("L04")?P("L04"):status[0].power)*(1+.01f*P("L07")));
+ }
+ // Shared controls use the enemy clock, independent of each player's hit stop.
+ float ControlTime(Unit e)=>_inRoom?e.controlTime:timer;
  void Freeze(Unit e,float duration){
-   if(e.kind==4||timer<e.state.immune)return;
+   if(e.kind==4||ControlTime(e)<e.freezeImmune)return;
    e.state.chill=0;e.freeze=duration;e.act=0;e.v=V.zero;
  }
- void Thaw(Unit e){if(e.freeze>0){e.freeze=0;e.state.immune=timer+2;}}
+ void Thaw(Unit e){if(e.freeze>0){e.freeze=0;e.freezeImmune=ControlTime(e)+2;}}
  float SlowFactor(Unit e)=>1-e.state.chill*((e.kind==4?3:8)+P("I04",1))*.01f;
  bool TickStatus(Unit e,float dt){
    var s=e.state;
-   if(e.freeze>0&&e.freeze<=dt)Thaw(e);
+   if(!_inRoom&&e.freeze>0&&e.freeze<=dt)Thaw(e);
    if(s.chill>0){
-     if(s.chill==status[2].max&&e.kind!=4&&timer>=s.immune)Freeze(e,status[3].life);
+     if(s.chill==status[2].max&&e.kind!=4&&ControlTime(e)>=e.freezeImmune)Freeze(e,status[3].life);
      if(timer>=s.chillEnd)s.chill=0;
    }
    if(s.fire>0){

@@ -22,9 +22,6 @@ public partial class Ash
     int MySeat => _link==null?-1:_link.Seat;
     bool Connected => MySeat>=0 && _party.Players[MySeat].Active;
     bool InTrial => Connected && _party.Stage!=Party.Waiting;
-    readonly Unit[] _friends=new Unit[3], _hostiles=new Unit[Party.MaxFoes];
-    readonly int[] _heroKinds=new int[3], _seenAction=new int[Party.MaxFoes+3];
-
     void CoopOpen()
     {
         if(_inRoom)return;
@@ -52,14 +49,14 @@ public partial class Ash
     {
         if(_link!=null)return;
         if(!hosting&&!AcceptCode(_invite)){CoopNote("请粘贴房主发来的完整邀请。");return;}
-        _party=new Party();
+        _party=new Party(this);
         _link=new CoopLink{Member=_party.Occupy,Receive=CoopReceive};
         _lastKeys=-1; _pick=0;_stepBank=_sendAt=_snapshotAt=0;
         _shownStage=_shownWave=_shownCycle=-1; _tip="";
         try
         {
             if(hosting?_routeChoice!=2:CoopRoute.IsCode(_invite))
-                _link.Internet(hosting,hosting?_routeChoice:_invite.StartsWith("DS5-")?1:_invite.StartsWith("DP5-")?3:0,_invite,
+                _link.Internet(hosting,hosting?_routeChoice:_invite.StartsWith("DS7-")?1:_invite.StartsWith("DP7-")?3:0,_invite,
                     _proof!="" && _proofDir.EndsWith("-ws"),_webTestPort);
             else if(hosting)_link.Open(_adapters[_adapter]);
             else _link.Join(_invite);
@@ -75,22 +72,22 @@ public partial class Ash
     void CoopReceive(int seat,BinaryReader r)
     {
         if(!_link.Host){_party.Read(r);return;}
-        int keys=r.ReadByte();bool manual=r.ReadBoolean();
-        var aim=new V(r.ReadInt16()/1000f,0,r.ReadInt16()/1000f);
-        int option=r.ReadByte(), wave=r.ReadByte(), cycle=r.ReadInt32();
-        _party.Input(seat,keys,manual,aim,option,wave,cycle);
+        var input=new CombatInput{keys=r.ReadUInt16(),pressed=r.ReadUInt16(),
+            point=new V(r.ReadInt16()/100f,0,r.ReadInt16()/100f)};
+        _party.Input(seat,input,r.ReadByte(),r.ReadByte(),r.ReadInt32());
     }
-    void CoopInput(int keys,bool manual,V aim)
+    void CoopInput(CombatInput input)
     {
-        if(_link.Host)_party.Input(0,keys,manual,aim,_pick,_party.Wave,_party.Cycle);
-        else if(keys!=_lastKeys||_pick>0||Time.unscaledTime>=_sendAt)
+        if(_link.Host)_party.Input(0,input,_pick,_party.Wave,_party.Cycle);
+        else if(input.keys!=_lastKeys||input.pressed!=0||_pick>0||Time.unscaledTime>=_sendAt)
         {
             _link.Send(CoopLink.Packet(CoopLink.Input,w=>{
-                w.Write((byte)keys);w.Write(manual);
-                w.Write((short)RoundToInt(1000*aim.x));w.Write((short)RoundToInt(1000*aim.z));
+                w.Write((ushort)input.keys);w.Write((ushort)input.pressed);
+                w.Write((short)RoundToInt(100*Clamp(input.point.x,-100,100)));
+                w.Write((short)RoundToInt(100*Clamp(input.point.z,-100,100)));
                 w.Write((byte)_pick);w.Write((byte)_party.Wave);w.Write(_party.Cycle);
             }));
-            _lastKeys=keys; _sendAt=Time.unscaledTime+(manual?.04f:.1f);
+            _lastKeys=input.keys;_sendAt=Time.unscaledTime+(input.keys!=0?1/60f:.1f);
         }
         _pick=0;
     }
@@ -110,7 +107,7 @@ public partial class Ash
                 }
                 else {CoopLeave("",_link==null);return;}
             }
-            if(Input.GetMouseButtonDown(0)){pendingClick=mode;clickPosition=Input.mousePosition;}
+            if((!InTrial||_party.Stage!=Party.Fight)&&Input.GetMouseButtonDown(0)){pendingClick=mode;clickPosition=Input.mousePosition;}
         }
         if(_link==null)
         {
@@ -131,27 +128,22 @@ public partial class Ash
         if(!Connected){ShowHero();return;}
         if(_proof=="")
         {
-            if(_party.Stage==Party.Waiting || _party.Stage==Party.Pick)
-                for(int i=0;i<3;i++)if(Key(KeyCode.Alpha1+i))_pick=i+1;
+            bool picking=_party.Stage==Party.Pick&&_party.Players[MySeat].Choice==0&&Time.realtimeSinceStartup-pickTime>.24f;
+            if(picking){
+                if(Key(KeyCode.LeftArrow)||Key(KeyCode.A))SwitchPool(-1);
+                if(Key(KeyCode.RightArrow)||Key(KeyCode.D)||Key(KeyCode.Tab))SwitchPool(1);
+            }
+            if(_party.Stage==Party.Waiting||picking)
+                for(int i=0;i<3;i++)if(Key(KeyCode.Alpha1+i))_pick=(picking?3*page:0)+i+1;
             if(_link.Host && (_party.Stage==Party.Waiting || _party.Stage>=Party.Won) && Key(KeyCode.Return))
                 CoopBegin();
             if(Key(KeyCode.C))CoopCopy();
-            int keys=0;
-            bool manual=false;
-            V aim=V.zero;
-            if(_party.Stage==Party.Fight && Application.isFocused)
-            {
+            CombatInput input=default;
+            if(_party.Stage==Party.Fight && Application.isFocused){
                 if(!Input.GetMouseButton(0))_awaitUp=false;
-                if(Down(KeyCode.A))keys|=1;if(Down(KeyCode.D))keys|=2;
-                if(Down(KeyCode.W))keys|=4;if(Down(KeyCode.S))keys|=8;
-                manual=(!_awaitUp && Input.GetMouseButton(0))||Input.GetMouseButton(1);
-                if(manual)aim=(Pointer()-_party.Players[MySeat].P).normalized;
-                if(Down(KeyCode.J)||Down(KeyCode.Q)||(!_awaitUp&&Input.GetMouseButton(0)))keys|=Party.Fire;
-                if(Down(KeyCode.E)||Input.GetMouseButton(1))keys|=Party.Skill;
-                if(Down(KeyCode.Space))keys|=Party.Roll;
-                if(Down(KeyCode.R))keys|=Party.Ultra;
+                input=SampleCombat(!_awaitUp&&Input.GetMouseButton(0),!_awaitUp&&Input.GetMouseButtonDown(0));
             }
-            CoopInput(keys,manual,aim);
+            CoopInput(input);
         }
         else CoopBot();
         if(_link.Host)
@@ -165,22 +157,11 @@ public partial class Ash
             }
         }
         if(!InTrial){_shownStage=Party.Waiting;LobbyModels();return;}
-        if(!_drawScene || _party.Cycle!=_shownCycle || _party.Wave!=_shownWave)
-        {
-            CoopClear();Clear();
-            _shownCycle=_party.Cycle;_shownWave=_party.Wave; _drawScene=true;_awaitUp=true;
-            timer=0;shake=flash=flare=shakeZoom=finale=0;practice=false;
-            if(_party.Wave==1)Music("Watch");
-            if(_party.Wave==5)Music("Pulse");
-            cam.transform.rotation=Quaternion.Euler(48,0,0);
-            cam.transform.position=-cam.transform.forward*37;
-            Shader.SetGlobalFloat("_Night",_party.Wave==5?.7f:.2f);
-            Array.Clear(_seenAction,0,_seenAction.Length);
-        }
         if(_party.Stage!=_shownStage)
         {
             if(_party.Stage==Party.Pick||_party.Stage==Party.Won)Play("Choose");
             if(_party.Stage==Party.Lost)Play("Fall");
+            if(_party.Stage==Party.Pick){pickTime=Time.realtimeSinceStartup;pendingClick=null;}
             _shownStage=_party.Stage;
         }
         CoopPose(dt);
@@ -197,97 +178,30 @@ public partial class Ash
         GUIUtility.systemCopyBuffer=_link.Invite;
         CoopNote("邀请已复制，私发给队友即可。",3);
     }
-    void CoopClear()
-    {
-        if(!_drawScene)return;
-        h=boss=null;mob.Clear();
-        foreach(var arr in new[]{_friends,_hostiles})for(int i=0;i<arr.Length;i++)
-        {arr[i]?.rig.Dispose();arr[i]=null;}
-        ClearFX();_drawScene=false;
-    }
-
+    int _poseTick=-1;
     void CoopPose(float dt)
     {
-        timer+=dt; TickNumbers(dt);
+        TickNumbers(dt);
+        if(!_link.Host)UpdateThrown(dt,true);
+        // Rendering can run faster than the room. A duplicate pose would reset the running clip to idle.
+        bool changed=_poseTick!=_party.Tick;
+        _poseTick=_party.Tick;
         cam.orthographicSize=Max(8.1f,13.7f/cam.aspect);
-        cam.transform.position=-cam.transform.forward*37;
-        for(int i=0;i<3;i++)CoopUnit(_party.Players[i],i,true,dt);
-        mob.Clear();boss=null;
-        for(int i=0;i<Party.MaxFoes;i++)CoopUnit(_party.Foes[i],i,false,dt);
-        h=_friends[MySeat];
-        if(h==null)return;
-        role=_heroKinds[MySeat];
-        foreach(var u in _friends)if(u!=null && u!=h)
-            dark.Disc(u.p+Y*.025f,.79f,A(Color.black,.94f),true);
+        cam.transform.position=-cam.transform.forward*37+Dir(87*clock)*shake*shakeGain;
+        for(int i=0;i<3;i++){
+            var c=_fighters[i];if(c==null)continue;
+            var u=c.h;
+            u.rig.root.gameObject.SetActive(u.hp>0);
+            if(u.hp<=0)continue;
+            if(changed)u.rig.Pose(u,c.timer);
+            if(c!=this)dark.Disc(u.p+Y*.025f,.79f,A(Color.black,.94f),true);
+            glow.Halo(u.p+Y*.07f,.84f,.051f,Accents[c.role]);
+        }
+        foreach(var e in _party.Foes)if(e.Active){
+            var u=e.unit;u.enraged=e.Kind==4&&u.hp<u.max/2;
+            if(changed)u.rig.Pose(u,clock);
+            if(u.act>0&&e.Elapsed<e.HitAt)Warn(e.Target,Party.Radius(e.Kind),e.Elapsed/(float)e.HitAt);
+        }
         DrawFX(dt);
-    }
-
-    void CoopUnit(Party.Body p,int id,bool hero,float dt)
-    {
-        var units=hero?_friends:_hostiles;
-        var unit=units[id];
-        int k=hero?id:3+id;
-        if(unit!=null && (!p.Active || (hero?_heroKinds[id]!=p.Kind:unit.kind!=p.Kind)))
-        {
-            if(!hero){Spray(unit.p+Y,fire,10,3);Ring(unit.p,1.2f,gold,.29f);}
-            unit.rig.Dispose();units[id]=unit=null;
-        }
-        if(!p.Active)return;
-        if(unit==null)
-        {
-            unit=units[id]=new Unit(hero?0:p.Kind,p.P,hero?p.Kind:0);
-            if(hero)_heroKinds[id]=p.Kind;
-            unit.hp=p.Hp;_seenAction[k]=p.Serial;
-        }
-        if(unit.hp>p.Hp)
-        {
-            Popup(p.P+Y*(hero?2.55f:1.8f*unit.size),"-"+RoundToInt(unit.hp-p.Hp),hero?danger:gold,hero);
-            unit.hurt=.13f;Spray(p.P+Y,hero?danger:gold,5,2.5f);
-        }
-        unit.hurt=Max(0,unit.hurt-dt);
-        unit.hp=p.Hp;unit.max=p.MaxHp;
-        unit.p=V.Lerp(unit.p,p.P,1-Exp(-32*dt));unit.d=p.D;unit.target=p.Target;
-        unit.run=MoveTowards(unit.run,p.Running?1:0,dt*9);unit.pace+=dt*(7+unit.run*6);
-        unit.act=p.Action;unit.phase=p.Phase;unit.duration=Max(1,p.Duration)/60f;unit.blink=.13f;
-        unit.release=p.HitAt/(float)Max(1,p.Duration);unit.reverse=p.Alternate;unit.dash=p.Dash/60f;
-        unit.fired=p.Elapsed>=p.HitAt;
-        if(hero && p.Kind==1)
-        {
-            if(p.Charge>0 && p.Action==0){unit.act=1;unit.phase=p.Charge/27f;unit.fired=false;}
-            if(p.Action==6)unit.act=5;
-        }
-        if(!hero){mob.Add(unit);if(p.Kind==4){boss=unit;unit.enraged=p.Hp<p.MaxHp/2;}}
-        unit.rig.root.gameObject.SetActive(p.Hp>0);
-        if(p.Hp<=0)return;
-        unit.rig.Pose(unit,timer);
-        if(hero)
-        {
-            glow.Halo(unit.p+Y*.07f,.84f,.051f,Accents[p.Kind]);
-            if(p.Dash>0)glow.Disc(unit.p+Y*.13f,1.33f,A(ice,.38f),true);
-        }
-        else if(p.Action>0 && p.Elapsed<p.HitAt)Warn(p.Target,Party.Radius(p.Kind),p.Elapsed/(float)Max(1,p.HitAt));
-        if(_seenAction[k]==p.Serial)return;
-        _seenAction[k]=p.Serial;
-        if(hero)
-        {
-            var col=Accents[p.Kind];
-            if(p.Action==6){Ring(p.P,6.4f,col,.55f);Spray(p.P+Y,col,24,5);Play("Weight1");}
-            else if(p.Kind==1)
-            {
-                Play("Arrow");int count=p.Action==5?5:0;
-                for(int j=-count;j<=count;j++)
-                {
-                    V a=p.P+Y*1.2f;
-                    Add(2,a,.16f,.11f,col).b=count==0?p.Target+Y:a+Turn(p.D,5*j)*12;
-                }
-            }
-            else
-            {
-                if(p.Action==5)Ring(p.P,4.7f,col,.39f);
-                else Arc(p.P+Y,p.D,p.Kind==0?3.05f:3.8f,col,.2f);
-                Play(p.Kind==0?"Cut0":"Weight1",.5f);
-            }
-        }
-        else {Ring(p.Target,Party.Radius(p.Kind),danger,.3f);Play("Weight1",.3f);}
     }
 }

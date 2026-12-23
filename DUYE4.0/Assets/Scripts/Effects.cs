@@ -56,7 +56,7 @@ public partial class Ash {
    public V p;
    public string text;
    public Color c;
-   public int amount,source=-1,size,priority;
+   public int seat,amount,source=-1,size,priority;
    public bool big,secondHit,critical,placed;
    public float life,full,started,pulse,drift;
    public Unit target;
@@ -93,6 +93,11 @@ public partial class Ash {
  void ClearFX(){nums.Clear();jobs.Clear();fx.Clear();trail.Clear();glow.Flush();dark.Flush();}
  // Direct beats stay independent. Only arrows from one volley or matching secondary ticks stack.
  void DamageText(Unit e,int damage,int source,bool secondHit,bool critical,bool heavy,Volley volley,TickKind tick){
+   if(_recording){
+     int flags=source|(secondHit?4:0)|(critical?8:0)|(heavy?16:0)|((int)tick<<5);
+     if(volley!=null&&volley.cueId==0)volley.cueId=_volleyId=(byte)(_volleyId%255+1);
+     RecordCue(new Cue{kind=11,p=e.p,value=damage,foe=e.foeIndex,seat=_seat,flags=flags,volley=volley?.cueId??0});
+   }
    // Reuse the old crit popup's random draw for drift, keeping the combat RNG sequence intact.
    float drift=critical?R.Range(-9f,9f):0;
    if(damage<=0)return;
@@ -104,7 +109,7 @@ public partial class Ash {
      if(lowest<0||t.priority<nums[lowest].priority)lowest=i;
      if(t.target!=e)continue;
      if(t.source!=3)side++;
-     if(t.source!=source||t.critical!=critical||t.secondHit!=secondHit||t.tick!=tick)continue;
+     if(t.seat!=_seat||t.source!=source||t.critical!=critical||t.secondHit!=secondHit||t.tick!=tick)continue;
      bool sameVolley=volley!=null&&t.volley==volley;
      bool sameTick=source==3&&timer-t.started<ExtraWindow;
      if(!sameVolley&&!sameTick)continue;
@@ -126,7 +131,7 @@ public partial class Ash {
    float dx=twin?(secondHit?27:-27):extra?26:side==0?0:side%2==1?-23:23;
    float top=e.kind==3||e==movingTarget&&e.quakeUntil>timer?38:0;
    nums.Add(new TextFX{
-     p=e.p+Y*e.size*2.08f,target=e,source=source,secondHit=secondHit,volley=volley,tick=tick,
+     p=e.p+Y*e.size*2.08f,target=e,seat=_seat,source=source,secondHit=secondHit,volley=volley,tick=tick,
      amount=damage,text=damage.ToString()+(critical?"!":""),critical=critical,c=tint,priority=priority,
      size=critical?37:heavy?31:extra?19:25,life=life,full=life,started=timer,
      offset=new Vector2(dx,-top-(extra?20:secondHit?42:30)),drift=drift+Clamp(dx,-10,10)
@@ -149,8 +154,13 @@ public partial class Ash {
    }
  }
  void Stain(V p,float r)=>Add(3,p+Y*.032f,4.8f,r,Ink(0x270c09));
- void LineFx(V a,V b,float width,Color c,float life)=>Add(2,a,life,width,c).b=b;
- void Ring(V p,float r,Color c,float dur)=>Add(4,p+Y*.095f,dur,r,c);
+ void LineFx(V a,V b,float width,Color c,float life){
+   Add(2,a,life,width,c).b=b;
+   RecordCue(new Cue{kind=2,p=a,b=b,radius=width,color=c,life=life});
+ }
+ void Ring(V p,float r,Color c,float dur){
+   Add(4,p+Y*.095f,dur,r,c);RecordCue(new Cue{kind=4,p=p+Y*.095f,radius=r,color=c,life=dur});
+ }
  void Arc(V p,V d,float r,Color c,float dur)=>Add(5,p,dur,r,c).b=d;
  void Bright(V p,Color c,float power){flare=power;floc=p;fcolor=c;}
  void Impact(V p,Color c,float kick){
@@ -194,10 +204,12 @@ public partial class Ash {
     V p=X*(side*13.37f+.26f*Sin(i*4+q*7))+Z*.71f+Y*q*1.94f;
     glow.Disc(p,.32f*(1-q),A(fire,.38f));glow.Beam(p,p+Y*.09f,.025f,A(gold,1-q));
    }
-   dark.Disc(h.p+Y*.025f,.79f,A(Color.black,.94f),true);
-   glow.Halo(h.p+Y*.043f,.678f,.026f,A(gold,.69f));
-   float ha=Atan2(h.d.x,h.d.z);
-   glow.Halo(h.p+Y*.05f,.701f,.08f,gold,ha-.32f,.64f,12);
+   if(!_inRoom||h.hp>0){
+     dark.Disc(h.p+Y*.025f,.79f,A(Color.black,.94f),true);
+     glow.Halo(h.p+Y*.043f,.678f,.026f,A(gold,.69f));
+     float ha=Atan2(h.d.x,h.d.z);
+     glow.Halo(h.p+Y*.05f,.701f,.08f,gold,ha-.32f,.64f,12);
+   }
    foreach(var e in mob){
     if(e.wait>0)continue;
     dark.Disc(e.p+Y*.024f,.69f*e.size,A(Color.black,.95f),true);
@@ -227,7 +239,9 @@ public partial class Ash {
      }
     }
    }
+   DrawEnemyStatus();
    if(!_inRoom)DrawBlades();
+   else foreach(var c in _fighters)if(c!=null&&c.h.hp>0)c.DrawBlades();
    foreach(var j in jobs){
     if(j.kind==3){
      glow.Beam(j.p,j.p-j.d*1.42f,.26f,violet,0);glow.Disc(j.p,.79f,violet);glow.Disc(j.p,.324f,Color.white);
@@ -237,7 +251,7 @@ public partial class Ash {
     glow.Fire(fallen-Y,fallen+Y*14,2.36f*finale,A(fire,finale*.81f),.28f);
     glow.Fire(fallen-Y,fallen+Y*12,.79f*finale,A(gold,finale),.1f);
    }
-   if(role==0&&(h.act==5||h.act==6))trail.Add(new Tail{a=h.rig.guard,b=h.rig.tip,birth=timer});
+   if((!_inRoom||trail.Count==0||trail[trail.Count-1].birth<timer)&&role==0&&(h.act==5||h.act==6))trail.Add(new Tail{a=h.rig.guard,b=h.rig.tip,birth=timer});
    while(trail.Count>0&&timer-trail[0].birth>.142f)trail.RemoveAt(0);
    for(int i=1;i<trail.Count;i++){
     var a=trail[i-1];var b=trail[i];Color col=h.act==6?jade:h.act==5?fire:gold;

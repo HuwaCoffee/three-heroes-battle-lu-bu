@@ -42,7 +42,6 @@ public partial class Ash {
    foreach(var e in Nearby(z.p,z.radius)){
      if(!Live(e))continue;
      Direct(e,1,special.power,special.proc);
-     if(Has("J18")&&e.kind<4)e.p=V.MoveTowards(e.p,z.p,P("J18")*(e.kind==3?.5f:1));
      connected=true;
    }
    if(connected)Charge(special.energy);
@@ -62,12 +61,46 @@ public partial class Ash {
      }
    }
  }
+ // Keep a small open center so enemies remain visible and can follow a moving caster.
+ void PullField(V center,float radius,float speed,float dt){
+   if(dt<=0)return;
+   foreach(var e in mob){
+     if(!Live(e)||e.kind==4||e.pushTime>0)continue;
+     V toward=center-e.p;float distance=toward.magnitude;
+     if(distance>radius)continue;
+     e.pulling=true;
+     float gap=distance-PullStop;
+     V inward=distance>.001f?toward/distance:Dir(mob.IndexOf(e)*2.4f);
+     V velocity=inward*Clamp(gap*6f,-4f,speed);
+     // Spread neighbours along the rim, without counteracting the radial pull.
+     if(gap<1.2f){
+       V tangent=V.Cross(Y,inward);
+       foreach(var other in mob){
+         if(other==e||!Live(other))continue;
+         V offset=e.p-other.p;float spacing=offset.magnitude;
+         if(spacing>=.8f)continue;
+         float side=V.Dot(tangent,offset);
+         if(Abs(side)<.001f)side=mob.IndexOf(e)<mob.IndexOf(other)?-1:1;
+         velocity+=tangent*(Sign(side)*(.8f-spacing)*7);
+       }
+     }
+     e.p=ClampArena(e.p+V.ClampMagnitude(velocity,speed)*dt*(e.kind==3?.5f:1));
+   }
+ }
+ void ReleasePull(Unit e,V center,float meters){
+   if(!Live(e)||e.kind==4)return;
+   V away=e.p-center;
+   V dir=away.sqrMagnitude<.0001f?Dir(mob.IndexOf(e)*2.4f):away.normalized;
+   e.releaseOffset=dir*meters*(e.kind==3?.5f:1);
+   e.pushTime=PushDuration;
+ }
  void TickZones(float dt){
    for(int i=0;i<zones.Count;i++){
      var z=zones[i];z.age+=dt;
      if(z==zone){
        z.p=h.p;
        z.radius=special.radius*(1+S("AOE")*.01f)+P("J19")*Clamp01(z.age/z.life);
+       if(Has("J18"))PullField(z.p,z.radius+PullMargin,P("J18"),Min(dt,Max(0,z.life-z.age+dt)));
      }else if(z.type=="L03"||z.type=="F03")z.p=h.p;
      while((z.pulses+1)*z.period<=Min(z.age,z.life)+.0001f){
        z.pulses++;
@@ -78,12 +111,7 @@ public partial class Ash {
        if(h.act==5)h.act=0;
        if(Has("J18")){
          Ring(z.p,z.radius,gold,.32f);
-         foreach(var e in Nearby(z.p,z.radius)){
-           if(e.kind==4)continue;
-           V delta=e.p-z.p;
-           V dir=delta.sqrMagnitude<.0001f?Dir(mob.IndexOf(e)*2.4f):delta.normalized;
-           e.p=ClampArena(e.p+dir*P("J18",1)*(e.kind==3?.5f:1));
-         }
+         foreach(var e in Nearby(z.p,z.radius))ReleasePull(e,z.p,P("J18",1));
        }
        zone=null;
      }

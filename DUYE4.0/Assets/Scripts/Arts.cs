@@ -23,34 +23,27 @@ public partial class Ash {
    public HashSet<Unit> touched=new();
  }
  readonly List<Thrown> thrown=new();
- void ThrowDefeated(Unit e,V from,float push){
+ Thrown ThrowDefeated(Unit e,V from,float push){
    bool launch=e.launchDistance>0;
-   thrown.Add(new Thrown{rig=e.rig,at=e.p,dir=launch?e.launchDir:(e.p-from).normalized,
+   var flight=new Thrown{rig=e.rig,at=e.p,dir=launch?e.launchDir:(e.p-from).normalized,
      distance=launch?e.launchDistance:push*.112f,life=launch?e.launchDistance/P("H02",2):.26f,
-     power=e.launchPower,facing=e.rig.root.rotation});
+     power=e.launchPower,facing=e.rig.root.rotation};
+   thrown.Add(flight);return flight;
  }
  void ClearThrown(){foreach(var f in thrown)f.rig.Dispose();thrown.Clear();}
- void UpdateThrown(float dt){
+ void UpdateThrown(float dt,bool visualsOnly=false){
    for(int i=thrown.Count-1;i>=0;i--){
      var f=thrown[i];float t=Clamp01((f.age+=dt)/f.life);
      V next=f.at+f.dir*f.distance*(f.power>0?t:1-(1-t)*(1-t));
      V p=ClampArena(next);
      if(f.power>0){
-       foreach(var e in Nearby(p,.95f))if(f.touched.Add(e))Extra(e,f.power);
+       if(!visualsOnly)foreach(var e in Nearby(p,.95f))if(f.touched.Add(e))Extra(e,f.power);
        LineFx(p+Y*.7f,p-f.dir*.55f+Y*.7f,.12f,gold,.09f);
      }
      if(t>=1||Dist(next,p)>.001f){f.rig.Dispose();thrown.RemoveAt(i);continue;}
      p.y=(f.power>0?.58f:.12f)*Sin(PI*t)-.39f*Seg(t,.72f,1);
      f.rig.root.SetPositionAndRotation(p,Q.AngleAxis((f.power>0?350:76)*t,V.Cross(Y,f.dir))*f.facing);
    }
- }
- void HammerControls(bool held,bool pressed){
-   hammerHeld=held;
-   if(Key(KeyCode.Space))Queue(7);
-   else if(Key(KeyCode.R))Queue(6);
-   else if(Key(KeyCode.E)||Input.GetMouseButtonDown(1))Queue(5);
-   else if(Has("H03")&&hammerState==0){if(pressed)Queue(1);}
-   else TwinInput(held||pressed,pressed);
  }
  void StartSwing(float amount){
    h.hammerCharge=amount;strikeIndex=0;uses[0]++;trail.Clear();
@@ -192,7 +185,7 @@ public partial class Ash {
      if(strength>.3f)Rocks(head,radius*.5f,11);
    }
  }
- float QuakeSpeed(Unit e)=>e.quakeUntil>timer?1-P("H04",2)*.01f*(e.kind==4?.5f:1):1;
+ float QuakeSpeed(Unit e)=>e.quakeUntil>ControlTime(e)?1-P("H04",2)*.01f*(e.kind==4?.5f:1):1;
  void Quake(V center,float scale){
    float radius=P("H04")*HammerRangeScale(scale);
    Ring(center,radius,gold,.32f);Rocks(center,radius*.75f,14);
@@ -204,7 +197,7 @@ public partial class Ash {
    var targets=Nearby(center,radius);
    if(targets.Count>0)Play("Weight1",.59f,.68f);
    foreach(var e in targets){
-     e.quakeUntil=Max(e.quakeUntil,timer+P("H04",3));
+     e.quakeUntil=Max(e.quakeUntil,ControlTime(e)+P("H04",3));
      Extra(e,P("H04",1)*(1+scale),false,S("BA"));
    }
  }
@@ -264,18 +257,15 @@ public partial class Ash {
    embers.Add(new Patch{at=at,radius=radius,until=timer+P("H05")});
    if(nextBurn<=0)nextBurn=timer+P("H05",1);
  }
- void Shift(Unit e,V at,float amount){
-   if(e.kind==4||!Live(e))return;
-   if(e.kind==3)amount*=.5f;
-   V dir=Dist(e.p,at)>.001f?(e.p-at).normalized:Dir(mob.IndexOf(e)*2.4f);
-   e.p=ClampArena(amount<0?V.MoveTowards(e.p,at,-amount):e.p+dir*amount);
- }
  void SkillPulse(V at,float radius,float power,float movement){
    bool hit=false;
    foreach(var e in Nearby(at,radius)){
      if(!Live(e))continue;
      Direct(e,1,power*SkillScale,special.proc);hit=true;
-     if(movement!=0)Shift(e,at,movement);
+     if(movement!=0&&Live(e)&&e.kind!=4){
+       if(Has("H08"))ReleasePull(e,at,movement);
+       else e.p=ClampArena(e.p+(e.p-at).normalized*movement*(e.kind==3?.5f:1));
+     }
    }
    if(hit)Charge(special.energy);
    Ring(at,radius,gold,.28f);Scatter(at,radius);
@@ -293,11 +283,15 @@ public partial class Ash {
      +.36f*Seg(f,.49f,StarSlam));
    h.p=ClampArena(h.p+h.d*(distance-_spinTravelled));
    _spinTravelled=distance;
+   if(Has("H08")&&strikeIndex<3){
+     float active=Min(dt,Max(0,(StarSlam-f)*h.duration+dt));
+     PullField(h.p,special.radius*SkillSize+PullMargin,P("H08"),active);
+   }
    if(strikeIndex<3&&f>=(strikeIndex==0?StarFirst:strikeIndex==1?StarSecond:StarSlam))SpinStrike(++strikeIndex);
  }
  void SpinStrike(int index){
    bool slam=index==3;
-   float movement=Has("H08")?(slam?P("H08",2):-P("H08",index-1)):slam?.55f:0;
+   float movement=slam?(Has("H08")?P("H08",2):.55f):0;
    SkillPulse(h.p,(slam?4.7f:special.radius)*SkillSize,slam?170:special.power,movement);
    if(slam){Impact(h.p,sun,.14f);Rocks(h.p,1.4f,15);}
    Play(slam?"Weight0":"Swing1",.76f,slam?.69f:.89f);
@@ -316,7 +310,7 @@ public partial class Ash {
  }
  void TickHammerWorld(float dt){
    TickHammerRepeats(dt);
-   foreach(var ally in allies)ally.rig.Pose(ally,timer);
+   if(!_inRoom)foreach(var ally in allies)ally.rig.Pose(ally,timer);
    embers.RemoveAll(p=>timer>p.until+.0001f);
    if(embers.Count==0)nextBurn=0;
    else if(timer+.0001f>=nextBurn){
@@ -346,7 +340,7 @@ public partial class Ash {
      }
    }
    if(hammerState==2&&h.act!=3){
-     if(Has("H08"))foreach(var e in Nearby(hammerAt,4.8f*SkillSize))Shift(e,hammerAt,-dt*3.8f);
+     if(Has("H08"))PullField(hammerAt,4.8f*SkillSize+PullMargin,P("H08",1),dt);
      if(catchRequested&&h.dash<=0){
        catchRequested=false;bufTime=0;Face(true,hammerAt);
        h.Start(3,Max(.09f,Dist(h.p,hammerAt)/P("H06",3)));h.iframe=h.duration+.08f;
@@ -365,19 +359,21 @@ public partial class Ash {
    if(Has("H01"))return Has("H03")?"原地蓄力  ·  一锤两段":"双重锤击  ·  一锤两段，不击退";
    return Has("H03")?"按住左键蓄力  ·  松开重击":Has("H04")?"震地猛击  ·  锤头周围减速 35%":"重锤  ·  近身击退";
  }
- void DrawArts(){
-   foreach(var ally in allies){
-     glow.Halo(ally.p+Y*.06f,.73f,.054f,jade);
-     V c=ally.p+Y*1.45f;
-     glow.Beam(c-X*.19f,c+X*.19f,.105f,jade);
-     glow.Beam(c-Y*.25f,c+Y*.25f,.108f,jade);
-   }
-   foreach(var e in mob)if(Live(e)&&e.quakeUntil>timer){
-     glow.Halo(e.p+Y*.08f,.61f,.061f,gold,timer*3,PI*2*Clamp01((e.quakeUntil-timer)/1.5f));
+ void DrawQuakes(){
+   foreach(var e in mob)if(Live(e)&&e.quakeUntil>ControlTime(e)){
+     glow.Halo(e.p+Y*.08f,.61f,.061f,gold,timer*3,PI*2*Clamp01((e.quakeUntil-ControlTime(e))/1.5f));
      for(int j=0;j<2;j++){
        V p=e.p+Y*(.22f+.27f*j);
        glow.Beam(p,p+X*.19f+Y*.2f,.05f,gold);glow.Beam(p,p-X*.19f+Y*.2f,.05f,gold);
      }
+   }
+ }
+ void DrawArts(){
+   foreach(var ally in allies)if(ally.hp>0){
+     glow.Halo(ally.p+Y*.06f,.73f,.054f,jade);
+     V c=ally.p+Y*1.45f;
+     glow.Beam(c-X*.19f,c+X*.19f,.105f,jade);
+     glow.Beam(c-Y*.25f,c+Y*.25f,.108f,jade);
    }
    foreach(var p in embers){
      float alpha=Clamp01((p.until-timer)*3);
@@ -391,7 +387,7 @@ public partial class Ash {
    if(hammerState!=0){
      glow.Halo(hammerAt+Y*.12f,hammerState==2?1.1f:.55f,.065f,gold);
      glow.Disc(hammerAt+Y*.74f,.96f,A(sun,.41f));
-     if(hammerState==2&&Has("H08"))glow.Halo(hammerAt+Y*.07f,4.8f*SkillSize*(1-Repeat(timer,.99f)),.044f,gold);
+     if(hammerState==2&&Has("H08"))DrawPull(hammerAt,4.8f*SkillSize,gold);
    }
    if(h.act==2){
      float angle=HammerArc*Deg2Rad,range=basicForm.range*HammerRangeScale(h.phase);
@@ -404,6 +400,7 @@ public partial class Ash {
        glow.Beam(center+dir*.74f,center+dir*range,.042f,A(tint,.7f));
      }
    }
+   if(h.act==5&&h.phase<StarSlam&&Has("H08"))DrawPull(h.p,special.radius*SkillSize,gold);
    if(h.act==5&&h.phase>.12f&&h.phase<.75f)Swirl(h.p,special.radius*SkillSize,sun,.73f);
    if(h.act==6&&strikeIndex==0){
      float r=ultimate.radius;

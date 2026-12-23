@@ -56,10 +56,11 @@ public partial class Ash
             Frame(x,y,size,size,tint,1.45f);
             if(i==2&&ready)Frame(x-3,y-3,size+6,size+6,A(jade,.46f+.22f*Sin(clock*4)),1.4f);
             Cap(key[i],x-12,y+size-23,25,!wait);
-            string word=online?(i==0?role==0?"挥刀":role==1?"蓄力箭":"重锤":i==1?role==0?"旋斩":role==1?"扇射":"震地":role==2?"日陨治疗":"爆发"):ActionName(i);
+            string word=ActionName(i);
             T(word,x-29,y+size+2,size+58,29,16,ivory);
         }
-        if(dodgeLeft>0)T("闪避  "+dodgeLeft.ToString("0.0"),cx+195,top+39,140,36,18,fog,1);
+        if(role==0&&h.act==5)T("风暴中 · 禁止冲刺",cx+195,top+39,190,36,18,ochre,1);
+        else if(dodgeLeft>0)T("闪避  "+dodgeLeft.ToString("0.0"),cx+195,top+39,140,36,18,fog,1);
     }
     void SoloMeters()
     {

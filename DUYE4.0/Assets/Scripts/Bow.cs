@@ -46,13 +46,6 @@ public partial class Ash {
    _rainAim=aim.sqrMagnitude>.02f?aim.normalized:h.d;
    _rainReleased=true;
  }
- void BowControls(){
-   BowButton(mouseAim,Down(KeyCode.Q)||Down(KeyCode.J),_attackPressed,Key(KeyCode.Q)||Key(KeyCode.J));
-   bool dash=Key(KeyCode.Space),ultimatePressed=Key(KeyCode.R);
-   RainButton(Input.GetMouseButton(1),Down(KeyCode.E),Input.GetMouseButtonDown(1),Key(KeyCode.E),!dash&&!ultimatePressed);
-   if(dash)Queue(7);
-   else if(ultimatePressed)Queue(6);
- }
  void BeginDraw(bool rain){
    bowSpeed=rain?1:1+BonusSpeed()*.01f;
    bowManual=rain?!auto:nextManual;

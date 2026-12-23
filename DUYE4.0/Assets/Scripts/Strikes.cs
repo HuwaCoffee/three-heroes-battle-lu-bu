@@ -6,6 +6,7 @@ using R=UnityEngine.Random;
 public partial class Ash {
  sealed class Volley {
    public bool connected,rain;
+   public byte cueId;
    public readonly Dictionary<Unit,int> counts=new(),dealt=new();
  }
  sealed class Bolt {
@@ -126,7 +127,7 @@ public partial class Ash {
    bool continuous=role==0&&Has("J01");
    h.release=(continuous&&h.reverse?P("J01",2):swing.wind)*swing.rate;
    chainAt=continuous?P("J01",h.reverse?1:0)*swing.rate:1;
-   walkAt=h.release+LightFollowThrough*swing.rate;
+   walkAt=h.release+(LightCut?LightFollowThrough:HeavyFollowThrough)*swing.rate;
    uses[0]++;
  }
  void Connect(Volley v){

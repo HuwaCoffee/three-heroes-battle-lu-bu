@@ -3,7 +3,6 @@ using static UnityEngine.Mathf;
 using System.Net;
 public partial class Ash
 {
-    readonly string[] _boons={"锋刃   攻击 +22%","铁骨   生命 +55","迅捷   攻速 +14%"};
     static string CoopShort(string code)=>code.Length<24?code:code.Substring(0,10)+"  …  "+code.Substring(code.Length-6);
     void CoopPaint()
     {
@@ -44,9 +43,9 @@ public partial class Ash
             var p=_party.Players[i];if(!p.Active)continue;
             var c=Accents[p.Kind];
             LifePlate(23,22+i*59,p.Kind,p.Hp,p.MaxHp,i==MySeat?"我  ":"P"+(i+1)+"  ",true);
-            if(_friends[i]!=null && p.Hp>0)
+            if(_fighters[i]!=null && p.Hp>0)
             {
-                Vector2 v=Project(_friends[i].p+Y*2.56f);
+                Vector2 v=Project(_fighters[i].h.p+Y*2.56f);
                 Box(v.x-19,v.y-28,38,23,A(shadow,.78f));
                 T(i==MySeat?"我":"P"+(i+1),v.x-19,v.y-28,38,23,16,i==MySeat?ivory:c);
                 Diamond(v.x,v.y-4,5,c);
@@ -61,20 +60,26 @@ public partial class Ash
         if(_party.Stage==Party.Fight){
             if(Time.unscaledTime<_tipUntil)Mid(_tip,103,19,gold);
             if(me.Hp<=0)Mid("已倒地  ·  清场后复起",H-96,22,paper);
-            else SkillTray(me.Energy,me.Special/60f,me.Dodge/60f,true);
+            else {
+                SkillTray(spirit,hammerState==1||hammerState==2?0:cd[1],cd[3],true);
+                for(int i=0;i<got.Count;i++)Badge(got[i],24+43*i,203,36);
+                GrowthHUD();
+            }
             return;
         }
         Box(0,0,W,H,A(shadow,.69f));
-        Sheet(cx-493,cy-207,986,414,brass);
         if(_party.Stage==Party.Pick)
         {
-            Caption("选 择 强 化",cy-173);
-            for(int i=0;i<3;i++)if(Btn((i+1)+"   "+_boons[i],cx-444+300*i,cy-32,288,me.Choice==i+1,74)&&me.Choice==0)_pick=i+1;
-            int waiting=0;foreach(var p in _party.Players)if(p.Active&&p.Choice==0)waiting++;
-            Mid(Time.unscaledTime<_confirmLeave?_tip:me.Choice==0?"全员选定后继续":"等待 "+waiting+" 位队友",cy+105,19,ochre);
+            if(me.Choice==0)ChooseGrowth();
+            else {
+                int waiting=0;foreach(var p in _party.Players)if(p.Active&&p.Choice==0)waiting++;
+                Mid("等待 "+waiting+" 位队友选择强化",cy-30,28,ivory);
+            }
+            if(Time.unscaledTime<_confirmLeave)Mid(_tip,cy+100,19,gold);
         }
         else
         {
+            Sheet(cx-493,cy-207,986,414,brass);
             Caption(_party.Stage==Party.Won?"日 蚀 已 尽":"铸 庭 失 守",cy-180);
             for(int i=0;i<3;i++){
                 var p=_party.Players[i];if(!p.Active)continue;

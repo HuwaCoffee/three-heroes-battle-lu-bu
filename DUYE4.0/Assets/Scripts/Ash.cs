@@ -10,10 +10,16 @@ public partial class Ash:MonoBehaviour{
  Mode mode;
  class Unit{
   public Rig rig;
-  public readonly Ailments state=new();
+  public Ailments state=new();
+  public bool pulling;
+  public V releaseOffset;
+  public float pushTime;
+  public Ash finisher;
+  public int foeIndex;
   public bool reverse,jump,recoverWalk,unarmed,punch;
   public float hammerCharge;
-  public float quakeUntil,launchDistance,launchPower;
+  public byte teamMarks;
+  public float controlTime,freezeImmune,quakeUntil,launchDistance,launchPower;
   public V launchDir;
   public float release,blink;
   public V p,d=Z,v,target,origin;
@@ -27,6 +33,12 @@ public partial class Ash:MonoBehaviour{
    rig=new Rig(k,size,role);pace=R.value*PI*2;
   }
   public void Tick(float dt){
+   if(pushTime>0){
+     float before=pushTime/PushDuration;
+     pushTime=Max(0,pushTime-dt);
+     float after=pushTime/PushDuration;
+     p=ClampArena(p+releaseOffset*(before*before-after*after));
+   }
    p+=v*dt;v*=Exp(-9*dt);cool-=dt;stun-=dt;dash-=dt;iframe-=dt;hurt=Max(0f,hurt-dt);
    if(act>0)phase+=dt/duration;
   }
@@ -173,20 +185,50 @@ public partial class Ash:MonoBehaviour{
    mouseAim=combat&&(held||(role!=1&&pressed));
  }
  void Controls(){
-   walk=V.ClampMagnitude(X*((Down(KeyCode.D)?1:0)-(Down(KeyCode.A)?1:0))+Z*((Down(KeyCode.W)?1:0)-(Down(KeyCode.S)?1:0)),1);
    zoom=Clamp(zoom-Input.mouseScrollDelta.y*.06f,.78f,1.36f);
-   mouseWorld=Pointer();
-   bool held=Down(KeyCode.Q)||Down(KeyCode.J)||mouseAim;
-   bool pressed=Key(KeyCode.Q)||Key(KeyCode.J)||_attackPressed;
-   if(role==2){HammerControls(held,pressed);return;}
+   var input=SampleCombat(mouseAim,_attackPressed);
+   ApplyCombat(input);
+ }
+ // Both local play and the host consume the same held buttons, press edges and world-space cursor.
+ struct CombatInput {
+   internal const int Fire=16,Skill=32,Roll=64,Ultra=128,LeftMouse=256,Right=512;
+   public int keys,pressed;
+   public V point;
+ }
+ CombatInput SampleCombat(bool left,bool down){
+   int keys=0,pressed=0;
+   if(Down(KeyCode.A))keys|=1;if(Down(KeyCode.D))keys|=2;
+   if(Down(KeyCode.W))keys|=4;if(Down(KeyCode.S))keys|=8;
+   void Button(int bit,bool held,bool edge){if(held)keys|=bit;if(edge)pressed|=bit;}
+   Button(CombatInput.Fire,Down(KeyCode.Q)||Down(KeyCode.J),Key(KeyCode.Q)||Key(KeyCode.J));
+   Button(CombatInput.Skill,Down(KeyCode.E),Key(KeyCode.E));
+   Button(CombatInput.Roll,Down(KeyCode.Space),Key(KeyCode.Space));
+   Button(CombatInput.Ultra,Down(KeyCode.R),Key(KeyCode.R));
+   Button(CombatInput.LeftMouse,left,down);
+   Button(CombatInput.Right,Input.GetMouseButton(1),Input.GetMouseButtonDown(1));
+   return new CombatInput{keys=keys,pressed=pressed,point=Pointer()};
+ }
+ void ApplyCombat(CombatInput input){
+   int keys=input.keys,edge=input.pressed;
+   walk=new V(((keys&2)>0?1:0)-((keys&1)>0?1:0),0,((keys&4)>0?1:0)-((keys&8)>0?1:0)).normalized;
+   mouseWorld=input.point;
+   _attackPressed=(edge&CombatInput.LeftMouse)!=0;
+   mouseAim=(keys&CombatInput.LeftMouse)!=0||(_attackPressed&&role!=1);
+   bool held=(keys&CombatInput.Fire)!=0||mouseAim;
+   bool pressed=(edge&(CombatInput.LeftMouse|CombatInput.Fire))!=0;
+   bool dash=(edge&CombatInput.Roll)!=0,ult=(edge&CombatInput.Ultra)!=0,skill=(edge&(CombatInput.Skill|CombatInput.Right))!=0;
    if(role==1){
-     BowControls();
+     BowButton(mouseAim,(keys&CombatInput.Fire)!=0,_attackPressed,(edge&CombatInput.Fire)!=0);
+     RainButton((keys&CombatInput.Right)!=0,(keys&CombatInput.Skill)!=0,(edge&CombatInput.Right)!=0,(edge&CombatInput.Skill)!=0,!dash&&!ult);
+     if(dash)Queue(7);else if(ult)Queue(6);
      return;
    }
-   if(Key(KeyCode.Space))Queue(7);
-   else if(Key(KeyCode.R))Queue(6);
-   else if(Key(KeyCode.E)||Input.GetMouseButtonDown(1))Queue(5);
-   else TwinInput(held,pressed);
+   if(role==2)hammerHeld=held;
+   if(dash)Queue(7);
+   else if(ult)Queue(6);
+   else if(skill)Queue(5);
+   else if(role==2&&Has("H03")&&hammerState==0){if(pressed)Queue(1);}
+   else TwinInput(held||pressed,pressed);
  }
  bool _repeatTwin;
  void TwinInput(bool held,bool pressed){
@@ -210,8 +252,8 @@ public partial class Ash:MonoBehaviour{
    }
    if(action==6&&role==0&&zone!=null)return;
    if(action==6&&spirit<100){if(!auto)Tell(Energy[role]+"未满",0,.88f);return;}
-   if(role==0&&zone!=null&&(action==1||action==7&&Has("J22")))return;
-   if(role==0&&h.act==1&&h.jump&&strikeIndex==0&&action!=1)return;
+   if(role==0&&zone!=null&&(action==1||action==7))return;
+   if(role==0&&h.act==1&&h.jump&&strikeIndex==0&&action!=1&&action!=6)return;
    if(role==1&&action==1){
      if(h.act==0||h.act==5||h.fired)Nock(false,true);
      return;
@@ -252,6 +294,7 @@ public partial class Ash:MonoBehaviour{
    if(e.kind<=2&&source!=3){e.stun=Max(e.stun,.234f);e.act=0;e.v+=(e.p-from).normalized*push;}
    if(source==0&&role!=1&&!secondHit){hold=Max(hold,role==2?.051f:second?.035f:.018f);shake=Max(shake,role==2?.098f:second?.067f:.032f);}
    if(e.hp<=0){
+    if(_inRoom)e.finisher=this;
     if(role==2&&source==0&&e.kind<=2)e.deathPush=push;
     kills++;waveKills++;chain++;burstTime=2.55f;best=Max(best,chain);h.hp=Min(h.max,h.hp+1.1f);
     Spray(e.p+Y*.58f,fire,13,4.2f);Rocks(e.p,.64f,7);Stain(e.p,.62f);
@@ -297,9 +340,7 @@ public partial class Ash:MonoBehaviour{
      }
      if(!e.fired&&e.phase>=(e.move==1?.62f:.49f)){
       e.fired=true;
-      if(e.state.shock>timer){
-        e.state.shock=0;Extra(e,(Has("L04")?P("L04"):status[0].power)*(1+.01f*P("L07")));
-      }
+      Discharge(e);
       if(mage){
        jobs.Add(new Job{kind=3,p=e.p+Y*.86f,d=e.d,delay=2.2f});Play("Arrow",.61f);
       }else if(big){
@@ -319,7 +360,7 @@ public partial class Ash:MonoBehaviour{
    }
    speed*=SlowFactor(e);
    speed*=QuakeSpeed(e);
-   e.Walk(dt,speed);e.p=ClampArena(e.p);
+   e.Walk(dt,e.pulling||e.pushTime>0?V.zero:speed);e.p=ClampArena(e.p);
  }
  void Slam(V p,float radius,int n){
    Impact(p,danger,.156f);Ring(p,radius,danger,.39f);Rocks(p,1.3f,13);Play("Weight0",.85f,.66f);
@@ -337,6 +378,7 @@ public partial class Ash:MonoBehaviour{
    }
    timer+=dt;lastHit-=dt;noticeT-=dt;hitred-=dt;shake*=Exp(-11*dt);shakeZoom*=Exp(-9*dt);flash*=Exp(-11*dt);flare*=Exp(-5*dt);
    if((burstTime-=dt)<=0)chain=0;
+   foreach(var target in mob)target.pulling=false;
    Player(dt);Spells(dt);
    for(int i=mob.Count-1;i>=0;i--){
     Unit e=mob[i];
@@ -349,7 +391,7 @@ public partial class Ash:MonoBehaviour{
     if(practice){
       e.Tick(dt);e.p=ClampArena(e.p);e.hp=e.max;
       // Keep a landing from obscuring the target inside the player model.
-      if(h.act!=6&&!(h.act==1&&h.jump&&strikeIndex==0)&&zone==null&&Dist(h.p,e.p)<.9f){
+      if(!e.pulling&&h.act!=6&&!(h.act==1&&h.jump&&strikeIndex==0)&&zone==null&&Dist(h.p,e.p)<.9f){
         V away=e.p-h.p;
         e.p=ClampArena(e.p+(away.sqrMagnitude<.0001f?h.d:away.normalized)*dt*4);
       }
@@ -357,7 +399,7 @@ public partial class Ash:MonoBehaviour{
         if(e.p.z>=3.4f)patrolDir=-1;
         if(e.p.z<=-3.4f)patrolDir=1;
         e.d=Z*patrolDir;
-        e.Walk(dt,e.stun>0?V.zero:e.d*(2.4f*QuakeSpeed(e)));
+        e.Walk(dt,e.pulling||e.pushTime>0||e.stun>0?V.zero:e.d*(2.4f*QuakeSpeed(e)));
         continue;
       }
       e.d=(h.p-e.p).normalized;
@@ -370,10 +412,10 @@ public partial class Ash:MonoBehaviour{
     if(e.wait>0)continue;
     for(int j=0;j<i;j++){
      Unit other=mob[j];V v=e.p-other.p;float gap=.32f*(other.size+e.size),d=v.magnitude;
-     if(d<gap){V move=v.normalized*Min((gap-d)*.45f,dt*2.6f);if(e.kind!=4)e.p+=move;if(other.kind!=4)other.p-=move;}
+     if(d<gap&&!(e.pulling&&other.pulling)){V move=v.normalized*Min((gap-d)*.45f,dt*2.6f);if(e.kind!=4)e.p+=move;if(other.kind!=4)other.p-=move;}
     }
     V off=e.p-h.p;
-    if(h.act!=6&&h.dash<=0&&off.magnitude<.49f*(1+e.size)){
+    if(!e.pulling&&h.act!=6&&h.dash<=0&&off.magnitude<.49f*(1+e.size)){
      if(e.kind<4)e.p+=off.normalized*dt*3.9f;else if(!(zone!=null&&Has("J22")))h.p=ClampArena(h.p-off.normalized*dt*4.1f);
     }
    }

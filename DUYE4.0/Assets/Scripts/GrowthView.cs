@@ -71,7 +71,7 @@ public partial class Ash {
      CardText(RewardText(index),x+21,y+247,312,125);
      Box(x+27,y+377,300,1,line);
      Cap((i+1).ToString(),x+160,y+393,34,hot);
-     if(click&&hot&&Time.realtimeSinceStartup-pickTime>.24f){Pick(i);return;}
+     if(click&&hot&&Time.realtimeSinceStartup-pickTime>.24f){if(_inRoom)_pick=1+page*3+i;else Pick(i);return;}
    }
    Mid("生命 +70     ·     冷却重置     ·     "+(round==4?"迎战铸钟之王":"下一波"),cy+320,18,paper);
  }
@@ -90,7 +90,7 @@ public partial class Ash {
      Has("J01")?"按住左键  ·  连续斩击":Has("J03")?"点按左键  ·  拔刀斩":"点按左键  ·  单次斩击";
    if((role==0&&!Has("J04"))||(h.act==0&&!high&&hammerState==0&&!Has("J04")))label="";
    if(shield>0)label+="     护盾 "+CeilToInt(shield);
-   if(label!="")T(label,32,!practice&&got.Count>0?154:106,392,30,18,jade,1);
+   if(label!="")T(label,32,_inRoom?(got.Count>0?247:204):!practice&&got.Count>0?154:106,392,30,18,jade,1);
    if(high||timer<lockUntil){
      string hint=high?"高地  "+(highDuration-highAge).ToString("0.0")+" 秒"+(Has("V03")&&highAge>=P("V03",3)?"   R 引爆":""):
        "充能暂停  "+(lockUntil-timer).ToString("0.0")+" 秒";
@@ -150,6 +150,8 @@ public partial class Ash {
    float flown=Dist(b.origin,b.p),length=Min(flown-back,b.volley.rain?1.55f:3.55f);
    if(length<.12f)return;
    float life=hit?ArrowHitLife:ArrowMissLife;
+   if(_recording)RecordCue(new Cue{kind=9,p=ArrowPoint(b,flown,back+length),b=ArrowPoint(b,flown,back),
+     radius=b.volley.rain?.082f:.10f,color=b.volley.rain?frost:Has("R03")?fire:gold,life=life});
    fx.Add(new Fx{kind=ArrowFadeFx,p=ArrowPoint(b,flown,back+length),b=ArrowPoint(b,flown,back),
      c=b.volley.rain?frost:Has("R03")?fire:gold,r=b.volley.rain?.082f:.10f,life=life,full=life});
  }
@@ -180,6 +182,31 @@ public partial class Ash {
    }
    glow.Beam(basePoint,tip,.052f,A(ivory,alpha),0);
  }
+ // Inward streaks stop at the damage circle. The fine outer arcs mark attraction only.
+ void DrawPull(V center,float damageRadius,Color tint){
+   float edge=damageRadius+PullMargin;
+   V ground=center+Y*.09f;
+   for(int i=0;i<12;i++){
+     float angle=i*PI/6+timer*.36f;
+     glow.Halo(ground,edge,.031f,A(tint,.58f),angle,.36f,10);
+     float progress=Repeat(timer*1.65f+i*.38197f,1);
+     float fade=Sin(PI*progress);
+     V head=ground+Dir(angle+.36f*progress)*(edge-PullMargin*progress);
+     V tail=ground+Dir(angle+.36f*progress-.085f)*(edge-PullMargin*progress+.58f*fade);
+     glow.Beam(head,tail,.068f,A(tint,.87f*fade),0);
+     glow.Disc(head,.115f,A(ivory,.83f*fade));
+   }
+   foreach(var e in mob){
+     V delta=e.p-center;
+     if(!Live(e)||e.kind==4||delta.magnitude>edge||delta.magnitude<PullStop+.18f)continue;
+     V basePoint=e.p+Y*.32f;
+     V dir=delta.normalized,side=V.Cross(dir,Y)*.19f;
+     foreach(int sign in sides){
+       V from=basePoint+side*sign;
+       glow.Beam(from,from+dir*.84f+side*sign*.72f,.094f,A(tint,.86f),0);
+     }
+   }
+ }
  void DrawCombat(){
    foreach(var b in shots){
      V p=b.p+Y;
@@ -203,6 +230,7 @@ public partial class Ash {
      glow.Halo(h.p+Y*.08f,1,.08f,gold,0,PI*2*Clamp01(h.phase/h.release));
    foreach(var z in zones){
      if(z.type=="JS2"){
+       if(Has("J18"))DrawPull(z.p,z.radius,jade);
        Swirl(z.p,z.radius,fire,.87f);
        continue;
      }
@@ -226,13 +254,17 @@ public partial class Ash {
        glow.Beam(p+Y-X*.6f,p+Y+X*.6f,.14f,frost);
      }
    }
+ }
+ static byte StatusMarks(Ailments s,float now)=>(byte)((s.fire>0?1:0)|(s.chill>0?2:0)|(s.poison>0?4:0)|(s.bleed>0?8:0)|(s.shock>now?16:0));
+ void DrawEnemyStatus(){
+   DrawQuakes();
    foreach(var e in mob)if(Live(e)){
-     var s=e.state;V p=e.p+Y*.1f;
-     if(s.fire>0)glow.Halo(p,.54f,.07f,fire);
-     if(s.poison>0)glow.Halo(p,.66f,.06f,Ink(0x9dd952));
-     if(s.chill>0||e.freeze>0)glow.Halo(p,.75f,.06f,frost);
-     if(s.bleed>0)glow.Halo(p,.46f,.06f,danger);
-     if(s.shock>timer)glow.Beam(p+Y*1.8f,p+Y*2.3f,.16f,gold,0);
+     int marks=_inRoom?e.teamMarks:StatusMarks(e.state,timer);V p=e.p+Y*.1f;
+     if((marks&1)!=0)glow.Halo(p,.54f,.07f,fire);
+     if((marks&4)!=0)glow.Halo(p,.66f,.06f,Ink(0x9dd952));
+     if((marks&2)!=0||e.freeze>0)glow.Halo(p,.75f,.06f,frost);
+     if((marks&8)!=0)glow.Halo(p,.46f,.06f,danger);
+     if((marks&16)!=0)glow.Beam(p+Y*1.8f,p+Y*2.3f,.16f,gold,0);
      if(e.freeze>0)for(int i=0;i<5;i++){V q=p+Dir(i*1.257f)*.46f;glow.Beam(q,q+Y*1.4f,.35f,A(frost,.68f),0);}
    }
  }

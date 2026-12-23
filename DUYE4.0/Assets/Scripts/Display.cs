@@ -4,7 +4,7 @@ using static UnityEngine.Mathf;
 using V=UnityEngine.Vector3;
 public partial class Ash {
  static string[] swordSkills={"单刀","剑刃风暴","无敌斩","衍生攻击"};
- static string[] swordDesc={"点按一次挥一刀，两种姿态交替。连续斩击可长按。","移动旋斩 3 秒，每 0.3 秒造成一次范围伤害。","能量满时闪斩 8 次，全程无敌。"};
+ static string[] swordDesc={"点按一次挥一刀，两种姿态交替。连续斩击可长按。","移动旋斩 3 秒，每 0.3 秒造成范围伤害，期间无法冲刺。","能量满时闪斩 8 次，全程无敌。"};
  string BasicKey=>role==1?"按住 Q 蓄力，松开射出 ":role==0&&!Has("J01")?"点按 Q ":"按住 Q ";
  string ActionName(int i)=>role==2&&h!=null&&i==0&&h.unarmed?"空手":role==2&&i==1&&Has("H06")?
     (hammerState==1||hammerState==2?"飞身拾锤":hammerState==3?"回锤":"飞星神锤"):i==0&&h!=null?basicForm.name:skills[i];
@@ -15,7 +15,7 @@ public partial class Ash {
  bool click;Material ink,glyph;
  Mode? pendingClick;
  Vector2 clickPosition;
- Dictionary<string,AudioClip> clips=new();AudioSource music;AudioSource[] voices=new AudioSource[16];int voice;
+ Dictionary<string,AudioClip> clips=new();AudioSource music;AudioSource[] voices=new AudioSource[16];int voice;Ash _audioOwner;
  float volume=.72f;
  void AudioInit(){
    foreach(var a in Resources.LoadAll<AudioClip>(""))clips[a.name]=a;
@@ -24,7 +24,12 @@ public partial class Ash {
  }
  void Play(string name,float volume=.84f,float pitch=1){
    if(!clips.TryGetValue(name,out var clip))return;
-   var a=voices[voice++%voices.Length];a.clip=clip;a.pitch=pitch;a.volume=volume;a.Play();
+   if(_recording){
+     int index=System.Array.IndexOf(CueSounds,name);
+     if(index>=0)RecordCue(new Cue{kind=10,value=index,radius=volume,life=pitch});
+   }
+   var mixer=_audioOwner??this;
+   var a=voices[mixer.voice++%voices.Length];a.clip=clip;a.pitch=pitch;a.volume=volume;a.Play();
  }
  void Music(string name){if(!clips.ContainsKey(name))return;music.clip=clips[name];music.Play();}
  void SoundStep(float dt){

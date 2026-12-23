@@ -55,10 +55,10 @@ internal sealed class DirectRoute : CoopRoute
     internal override void Open(bool host,string code)
     {
         _host=host;
-        Code=host?"DP5-"+Nonce():code;
+        Code=host?"DP7-"+Nonce():code;
         using(var sha=SHA256.Create())
-            _room="dy5-"+BitConverter.ToString(sha.ComputeHash(Encoding.ASCII.GetBytes(Code)),0,12).Replace("-","").ToLowerInvariant();
-        _me=host?_room:"dy5-"+Nonce().ToLowerInvariant();
+            _room="dy7-"+BitConverter.ToString(sha.ComputeHash(Encoding.ASCII.GetBytes(Code)),0,12).Replace("-","").ToLowerInvariant();
+        _me=host?_room:"dy7-"+Nonce().ToLowerInvariant();
         Status="正在连接配对服务…";
         _cutoff=Time.realtimeSinceStartup+15;
         _=Task.Run(SignalLoop);
@@ -159,7 +159,7 @@ internal sealed class DirectRoute : CoopRoute
         if(msg.type=="ERROR"||msg.type=="ID-TAKEN"||msg.type=="INVALID-KEY"){_lost=true;return;}
         if(!_host && !Ready && msg.type=="EXPIRE"){Error="未找到房主。请确认邀请仍有效。";return;}
         if(!_opened || msg.type!=(_host?"OFFER":"ANSWER") || msg.src==null ||
-            !Regex.IsMatch(msg.src,@"\Ady5-[a-f0-9]{24}\z") || (!_host && msg.src!=_room))return;
+            !Regex.IsMatch(msg.src,@"\Ady7-[a-f0-9]{24}\z") || (!_host && msg.src!=_room))return;
         var sdp=msg.payload?.sdp?.sdp;
         if(string.IsNullOrEmpty(sdp)||sdp.Length>22000 || msg.payload.metadata!=Proof(msg.src,_me,msg.type,sdp))
         {if(Application.isBatchMode)Debug.Log("COOP_SIGNAL missing or invalid metadata");return;}

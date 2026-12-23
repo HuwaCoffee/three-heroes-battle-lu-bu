@@ -196,21 +196,25 @@ public partial class Ash {
      Require(h.p.x>origin.x&&h.recoverWalk);
      for(int i=0;i<70;i++)Player(.01f);
      Require(uses[0]==4&&h.act==0);
-     Debug.Log($"SWORD FLOW fps={fps} starts={starts} fourth={previousStart:F3} hold planted; release walks; no extra swing");
+     Debug.Log($"SWORD FLOW fps={fps} starts={starts} fourth={previousStart:F3} planted chain; release walks; no extra swing");
    }
    StartPractice();walk=X;var start=h.p;
    TwinInput(true,true);
-   for(int i=0;i<25;i++){Player(.01f);TwinInput(false,false);}
-   Require(start==h.p&&strikeIndex==1);
+   for(int i=0;i<16;i++){Player(.01f);TwinInput(false,false);}
+   Require(h.p==start&&strikeIndex==1&&!h.recoverWalk);
+   for(int i=0;i<4;i++)Player(.01f);
+   Require(h.p.x>start.x&&h.recoverWalk&&strikeIndex==1);
    for(int i=0;i<4;i++)Player(.01f);
    Require(h.p.x>start.x&&h.recoverWalk);
    TwinInput(true,true);TwinInput(false,false);
-   for(int i=0;i<30;i++)Player(.01f);
+   for(int i=0;i<26;i++)Player(.01f);
    Require(uses[0]==1);
    for(int i=0;i<6;i++)Player(.01f);
    Require(uses[0]==2&&!h.recoverWalk&&h.reverse);
-   start=h.p;for(int i=0;i<15;i++)Player(.01f);
+   start=h.p;for(int i=0;i<11;i++)Player(.01f);
    Require(h.p==start);
+   for(int i=0;i<10;i++)Player(.01f);
+   Require(h.p.x>start.x&&h.recoverWalk);
    Debug.Log("SWORD FLOW single movement unlock, cadence and queued tap passed");
  }
  IEnumerator CheckHammerTrial(){
@@ -361,7 +365,13 @@ public partial class Ash {
    StartPractice(2);PracticePick(1);PracticePick(2);Queue(1);Ticks(45);
    Require(mob.Count==6&&thrown.Count==1&&hits[3]>0);
    Ticks(40);Require(strikeIndex==1&&thrown.Count==0);
-   StartPractice(2);PracticePick(5);PracticePick(8);Queue(5);Ticks(200);
+   StartPractice(2);PracticePick(5);PracticePick(8);Queue(5);
+   var pullTarget=mob[1];float firstX=pullTarget.p.x;Ticks(18);
+   Require(hits[1]==0&&pullTarget.p.x<firstX-1f);
+   for(int j=18;j<130;j++){
+     V prior=pullTarget.p;Ticks(1);Require(Dist(prior,pullTarget.p)<.075f);
+   }
+   Ticks(70);
    Require(hits[1]>0&&hits[3]>0&&strikeIndex==3);
    StartPractice(2);PracticePick(3);PracticePick(4);
    V planted=h.p;
@@ -708,17 +718,67 @@ public partial class Ash {
    TwinInput(true,true);PlantedFrames(25);Require(h.jump);
    PlantedFrames(110);Require(swordStep==0&&drift<.00001f);
    Debug.Log($"SWORD THIRD manual and auto planted, wave and reset passed; max drift={drift:F6}");
-   StartPractice();PracticePick(5);Require(h.max==120);
+   StartPractice();PracticePick(2);swordStep=2;walk=X;var launch=h.p;
+   Queue(1);Frames(10);Queue(6);Frames(30);
+   Require(h.jump&&h.p==launch&&strikeIndex==0&&uses[2]==0&&spirit==100);
+   Frames(10);Require(hits[0]==3&&uses[2]==1&&h.act==6&&spirit==0);
+   Debug.Log("LEAP BUFFER R after landing passed");
+   StartPractice();PracticePick(4);
+   for(int form=1;form<=3;form++){
+     PracticePick(form);Require(Has(swordKeys[form])&&Has("J02"));
+     PracticePick(form);Require(basicForm==forms[0]&&Has("J02")&&got.Count==1);
+   }
+   Debug.Log("PRACTICE CHECK sword form toggle keeps sword wave");
+   StartPractice();PracticePick(5);Require(h.max==120&&h.hp==120);
+   StartPractice();h.hp=72;PracticePick(5);Require(h.max==120&&h.hp==72);
+   int hpUp=System.Array.FindIndex(stats,a=>a.id=="HP");
+   Require(Grant(catalog.Length+hpUp)&&h.max==136&&h.hp==88);
    float initial=h.hp;TwinInput(true,true);Frames(90);Require(h.hp>initial);
-   StartPractice();PracticePick(6);PracticePick(7);Queue(5);Frames(160);
-   Require(zone!=null&&zone.radius>4&&Dist(h.p,mob[0].p)<.1f);
-   Frames(150);Require(zone==null&&Dist(h.p,mob[0].p)>1.9f);
-   StartPractice();PracticePick(8);Queue(5);walk=X;var start=h.p;Frames(50);
+   StartPractice();PracticePick(6);PracticePick(7);Queue(5);
+   float beforePull=Dist(h.p,mob[4].p);
+   for(int i=0;i<10;i++)Sim(.01f);
+   Require(hits[1]==0&&Mathf.Abs(beforePull-Dist(h.p,mob[4].p)-.7f)<.002f);
+   for(int i=0;i<150;i++)Sim(.01f);
+   Require(zone!=null&&zone.radius>4&&Mathf.Abs(Dist(h.p,mob[4].p)-PullStop)<.02f);
+   for(int i=0;i<165;i++){
+     V previous=mob[4].p;Sim(.01f);Require(Dist(previous,mob[4].p)<.201f);
+   }
+   Require(zone==null&&Dist(h.p,mob[4].p)>2.9f);
+   StartPractice();Queue(5);walk=X;var start=h.p;
+   for(int i=0;i<305;i++){
+     if(i==1||i==140||i==298)Queue(7);
+     Sim(.01f);Require(h.dash<=0&&cd[3]<=0&&buffer!=7);
+   }
+   Require(zone==null&&Dist(h.p,start)>3);
+   Queue(7);Sim(.01f);Require(h.dash>0);
+   StartPractice();PracticePick(8);Queue(5);walk=X;start=h.p;Frames(50);
    Queue(7);Frames(50);Require(h.p==start&&h.dash<=0);
+   Debug.Log("STORM CHECK mobile, rooted, no queued dash, dodge after end passed");
    Debug.Log("SWORD HAMMERS life, pull, launch, expansion and root passed");
    StartRun();CheckBasicAim();CheckGrowth();
    role=1;CheckGrowth();
    Debug.Log("SWORD CHECK END");
+ }
+ IEnumerator MeasurePull(){
+   foreach(int who in new[]{0,2}){
+     StartPractice(who);PracticePick(who==0?6:8);walk=V.zero;
+     V origin=h.p;
+     var edge=mob[who==0?4:1];
+     var inner=mob[0];
+     Queue(5);
+     for(int t=1;t<=130;t++){
+       Sim(.01f);
+       if(t!=1&&t!=20&&t!=40&&t!=70&&t!=100&&t!=130)continue;
+       Debug.Log($"PULL SAMPLE role={who} t={t*.01f:F2} playerX={h.p.x-origin.x:F2} near={Dist(origin,inner.p):F2} outer={Dist(origin,edge.p):F2} outerHP={edge.hp:F0} nearHP={inner.hp:F0}");
+       if(t==20||t==70){
+         View(.1f);h.rig.Pose(h,timer);foreach(var e in mob)e.rig.Pose(e,timer);DrawFX(.01f);
+         mode=Mode.Pause;
+         yield return new WaitForEndOfFrame();
+         mode=Mode.Fight;Shot($"pull{who}at{t}");
+       }
+     }
+     if(who==0){Queue(7);Sim(.01f);Debug.Log($"STORM DASH={h.dash:F3} cooldown={cd[3]:F3}");}
+   }
  }
  IEnumerator Check(){
    var args=System.Environment.GetCommandLineArgs();film=System.Array.IndexOf(args,"-film")>=0;logdir=args[System.Array.IndexOf(args,"-ashVerify")+1];
@@ -734,6 +794,8 @@ public partial class Ash {
      yield return CheckBowTrial();
      yield return CheckHammerTrial();
      yield return CheckDamageNumbers();
+     yield return MeasurePull();
+     CheckPartyCombat();
      Application.Quit(verificationFailed?1:0);yield break;
    }
    if(System.Array.IndexOf(args,"-twinPreview")>=0){

@@ -51,15 +51,16 @@ public partial class Ash {
    }else if(role==1){
      if(keyIndex==0)ids.Clear();
      else ids.RemoveAll(old=>BowConflict(id,old));
-   }else if(keyIndex<4)ids.RemoveAll(old=>catalog[IndexOfReward(old)].group=="剑术");
+   }else if(keyIndex<4&&!ids.Contains(id))ids.RemoveAll(old=>catalog[IndexOfReward(old)].group=="剑术");
    if(id!=""&&!ids.Remove(id)){
      if(ids.Count==2){Tell("已满 · 再选一次可卸下");return;}
      ids.Add(id);
    }
    StopBlade();ClearFX();hold=0;h.act=0;h.jump=false;h.dash=0;h.v=V.zero;cd[1]=cd[3]=0;
+   float previousHp=h.hp;
    got.Clear();InitGrowth();spirit=100;
    foreach(string item in ids)Grant(IndexOfReward(item));
-   if(Has("J13"))h.hp=h.max*.6f;
+   if(Has("J13"))h.hp=Min(previousHp,h.max);
    if(role==2){
      h.hp=h.max*.5f;h.iframe=0;ClearThrown();
      foreach(var a in allies)a.hp=a.max*.45f;
@@ -96,11 +97,15 @@ public partial class Ash {
    else if(h.act==1){
      bool nextCut=role==0&&buffer==1&&bufTime>0;
      if(h.phase>=1||nextCut&&h.phase+.00001f>=chainAt)h.act=0;
-     // Break only the recovery animation. Movement must not reset the attack clock.
-     else if(LightCut&&strikeIndex>0&&!nextCut&&h.phase>=walkAt&&walk.sqrMagnitude>.01f)
+     // A held chain stays planted. Releasing it gives movement priority over the backswing.
+     // Keep the original attack clock so stepping cannot restart the attack.
+     else if(!h.jump&&strikeIndex>0&&h.phase>=walkAt&&walk.sqrMagnitude>.01f&&!(nextCut&&Has("J01")))
        h.recoverWalk=true;
    }
-   if(bufTime>0&&h.dash<=0&&h.act!=6){
+   if(zone!=null&&buffer==7)bufTime=0;
+   // A full-energy R tapped during the leap may start only after the landing hit.
+   bool landingPending=h.act==1&&h.jump&&strikeIndex==0;
+   if(bufTime>0&&h.dash<=0&&h.act!=6&&!landingPending){
      int a=buffer;
      if(a==7&&cd[3]<=0){
        Face();if(walk.sqrMagnitude>.01f)h.d=walk.normalized;
@@ -124,7 +129,7 @@ public partial class Ash {
      if(strikeIndex==0&&h.phase>=h.release){strikeIndex++;FireBasic();}
      if(h.recoverWalk){
        if(walk.sqrMagnitude>.01f)h.d=PlanarTurn(h.d,walk,dt*19);
-     }else speed*=strikeIndex==0&&Has("J03")?.5f:0;
+     }else speed=V.zero;
    }else if(h.act==6){
      speed=V.zero;
    }else if(h.act==5){

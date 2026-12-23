@@ -28,10 +28,111 @@ public partial class Ash
         StartCoroutine(CoopVerify());
     }
 
+    // Exercise the real fixed-step host without opening a socket or contacting a service.
+    void CheckPartyCombat()
+    {
+        Menu();auto=false;CoopOpen();_link=new CoopLink{Seat=0};
+        var m=_party=new Party(this);
+        for(int i=0;i<3;i++)m.Occupy(i,true);
+        m.Begin();
+        var bow=_fighters[1];var hammer=_fighters[2];
+        Require(h.max==150&&bow.h.max==100&&hammer.h.max==200);
+        void Press(int id,int keys,int edge,V point){
+            m.Input(id,new CombatInput{keys=keys,pressed=edge,point=point},0,m.Wave,m.Cycle);
+        }
+        void Advance(int ticks){for(int i=0;i<ticks;i++)m.Step();}
+        foreach(var enemy in m.Foes)if(enemy.Active){
+            enemy.unit.hp=enemy.unit.max=20000;enemy.unit.stun=100;enemy.unit.p=-X*10;
+        }
+        var dummy=m.Foes[0].unit;dummy.p=h.p+Z*1.8f;
+        Press(0,CombatInput.Skill,CombatInput.Skill,dummy.p);
+        Press(2,CombatInput.Skill,CombatInput.Skill,hammer.h.p+X*6);
+        V start=hammer.h.p;
+        for(int i=0;i<38;i++){
+            if(i==12)Press(0,CombatInput.Roll,CombatInput.Roll,dummy.p);
+            Press(1,CombatInput.Right,i==0?CombatInput.Right:0,bow.h.p+Z*5);m.Step();
+            Require(h.dash<=0&&cd[3]<=0&&h.act==5);
+        }
+        Require(bow.Drawing&&bow.shots.Count==0&&bow.cd[1]<=0);
+        Press(1,0,0,bow.h.p+X*5);m.Step();
+        Require(bow.shots.Count==1&&V.Dot(bow.h.d,X)>.99f);
+        Advance(55);
+        Require(bow._rainIndex==12&&hammer.strikeIndex==3&&Abs(Dist(start,hammer.h.p)-3)<.005f);
+        Advance(95);Require(zone==null&&hits[1]==10);
+        h.hp=60;bow.h.hp=40;hammer.h.hp=80;
+        hammer.spirit=100;Press(2,CombatInput.Ultra,CombatInput.Ultra,bow.h.p);Advance(56);
+        Require(hammer.sunPulses==3&&Abs(bow.h.hp-55)<.01f&&Abs(h.hp-82.5f)<.01f);
+        spirit=bow.spirit=100;
+        Press(0,CombatInput.Ultra,CombatInput.Ultra,dummy.p);Press(1,CombatInput.Ultra,CombatInput.Ultra,bow.h.p);
+        Advance(5);Require(h.iframe>0&&bow.high);
+        Advance(100);Require(slashes==8);
+        // A guest's mark triggers on the foe's attack even when the guest is out of range.
+        var attacker=m.Foes[0];var mark=_ailments[1,0];
+        mark.shock=bow.timer+2;mark.fire=1;mark.fireEnd=mark.fireNext=bow.timer+5;
+        Advance(1);Require((dummy.teamMarks&17)==17);
+        int before=bow.amount[3];
+        dummy.stun=0;dummy.Start(1,1);attacker.Elapsed=0;attacker.HitAt=1;attacker.Duration=10;
+        attacker.Target=X*11;Advance(2);
+        Require(mark.shock==0&&bow.amount[3]==before+bow.Power(status[0].power)&&(dummy.teamMarks&17)==1);
+        dummy.freeze=.012f;Advance(1);hammer.Freeze(dummy,1);
+        Require(dummy.freeze<=0&&dummy.freezeImmune>dummy.controlTime);
+        hammer.Take("H04");hammer.Quake(dummy.p,0);Advance(1);
+        Require(Abs(hammer.QuakeSpeed(dummy)-.65f)<.001f);
+        // Replay the actual wire data. Two arrows in the same volley merge only for their caster.
+        nums.Clear();_cues.Clear();
+        foreach(var c in _fighters)c._recording=true; // Socket-free host in this test.
+        var volley=new Volley();
+        bow.DamageText(dummy,13,0,false,false,false,volley,TickKind.None);
+        bow.DamageText(dummy,17,0,false,false,false,volley,TickKind.None);
+        DamageText(dummy,11,0,false,false,false,new Volley(),TickKind.None);
+        Require(nums.Count==2&&nums[0].amount==30);
+        using(var bytes=new MemoryStream()){
+            m.Write(new BinaryWriter(bytes));bytes.Position=0;
+            nums.Clear();dummy.teamMarks=0;dummy.quakeUntil=0;
+            foreach(var c in _fighters)c._recording=false;
+            m.Read(new BinaryReader(bytes));
+            Require(bytes.Position==bytes.Length&&nums.Count==2&&nums[0].amount==30&&nums[1].amount==11);
+            Require(dummy.teamMarks==1&&Abs(hammer.QuakeSpeed(dummy)-.65f)<.001f);
+        }
+        Debug.Log("COOP STATUS CHECK shock, thaw, quake, guest volley passed");
+        m.Players[1].Kind=0;m.Players[2].Kind=0;m.Begin();
+        Require(_fighters[1].role==0&&_fighters[2].role==0);
+        Take("J13");_fighters[1].Take("J01");
+        Require(h.max==120&&_fighters[1].h.max==150&&!Has("J01")&&!_fighters[2].Has("J13"));
+        m.Occupy(1,false);Require(allies.Count==1);m.Occupy(1,true);
+        Require(allies.Count==2&&_fighters[1].got.Count==0);
+        // A replacement with the same hero must not inherit the previous guest's upgrades.
+        using(var bytes=new MemoryStream()){
+            m.Write(new BinaryWriter(bytes));bytes.Position=0;
+            _fighters[1].Take("R05");m.Read(new BinaryReader(bytes));
+            Require(_fighters[1].got.Count==0&&_fighters[1].h.max==100&&!_fighters[1].Has("R05")&&Has("J13"));
+        }
+        // Exercise a full frame with all three seats at the cosmetic limits.
+        for(int j=0;j<m.Foes.Length;j++)if(!m.Foes[j].Active){
+            var enemy=m.Foes[j];enemy.Active=true;enemy.Kind=1;enemy.unit=AddFoe(j,1,V.zero);
+        }
+        m.Stage=Party.Pick;
+        foreach(var c in _fighters){
+            c.DraftGrowth();
+            for(int j=0;j<24;j++)c.shots.Add(new Bolt{volley=new Volley()});
+            for(int j=0;j<40;j++)c.embers.Add(new Patch());
+            for(int j=0;j<12;j++)c.Field("P02",V.zero,1,1,1);
+        }
+        for(int j=0;j<128;j++)_cues.Add(new Cue{kind=11,value=10});
+        int length=CoopLink.Packet(CoopLink.Frame,m.Write).Length;
+        Require(length<=4098);CoopLeave("",true);auto=true;
+        Debug.Log("COOP COMBAT CHECK skills, release aim, ally heals, duplicate heroes, rejoin and frame size="+length);
+    }
+
+    int _botKeys;
     void CoopBot()
     {
         int keys=0;
-        if(_party.Stage==Party.Pick)_pick=MySeat+1;
+        if(_party.Stage==Party.Pick){
+            int tab=(_party.Wave-1)%4;
+            if(pools[tab].Count==0)tab=3;
+            _pick=3*tab+1+MySeat%pools[tab].Count;
+        }
         if(_party.Stage==Party.Fight)
         {
             var p=_party.Players[MySeat];var e=_party.Near(p.P);
@@ -43,13 +144,15 @@ public partial class Ash
                     if(d.x<-.5f)keys|=1;if(d.x>.5f)keys|=2;
                     if(d.z>.5f)keys|=4;if(d.z<-.5f)keys|=8;
                 }
-                if(p.Kind==0?(_party.Tick%10<5):p.Kind==1?(_party.Tick%24<19):true)keys|=Party.Fire;
-                if(p.Special==0 && d.magnitude<4.3f)keys|=Party.Skill;
-                if(p.Energy>=100 && d.magnitude<6)keys|=Party.Ultra;
-                if(e.Action>0 && e.Elapsed>=e.HitAt-7 && e.Elapsed<e.HitAt && p.Dodge==0)keys|=Party.Roll;
+                if(p.Kind==0?(_party.Tick%10<5):p.Kind==1?(_party.Tick%24<19):true)keys|=CombatInput.Fire;
+                if(p.Special==0 && d.magnitude<4.3f)keys|=CombatInput.Skill;
+                if(p.Energy>=100 && d.magnitude<6)keys|=CombatInput.Ultra;
+                if(e.Action>0 && e.Elapsed>=e.HitAt-7 && e.Elapsed<e.HitAt && p.Dodge==0)keys|=CombatInput.Roll;
             }
         }
-        CoopInput(keys,false,V.zero);
+        var target=_party.Near(h==null?V.zero:h.p);
+        CoopInput(new CombatInput{keys=keys,pressed=keys&~_botKeys,point=target?.P??V.zero});
+        _botKeys=keys;
     }
 
     void CoopShot(string filename)
