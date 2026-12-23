@@ -256,6 +256,8 @@ public partial class Ash {
      }else{
       Stone(p,r*Min(1,q*3),f.spin+t*9);dark.Disc(new V(p.x,.045f,p.z),r*2,A(Color.black,q*.72f),true);
      }
+    }else if(f.kind==ArrowFadeFx){
+      ArrowRibbon(p,f.b,f.c,r*(.5f+.5f*q),.85f*q*q);
     }else if(f.kind==2)glow.Beam(p,f.b,r*q,A(f.c,q*.47f));
     else if(f.kind==3)dark.Disc(p,r*1.56f,A(f.c,.64f*q),true);
     else if(f.kind==4){

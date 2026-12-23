@@ -10,9 +10,14 @@ public partial class Ash {
  float DrawAmount=>InverseLerp(TapTime/bowSpeed,h.duration,h.phase*h.duration);
  float BowRange(float fraction)=>Lerp(TapRange,basicForm.range,fraction)*(Has("R05")?P("R05")*.01f:1);
  float FanRange=>special.radius*(1+S("AOE")*.01f);
+ Volley _rainVolley;
+ int _rainIndex;
+ float _rainInterval;
+ bool _rainByMouse,_rainReleased;
+ V _rainAim;
  bool Drawing=>role==1&&h!=null&&(h.act==1||h.act==5)&&!h.fired;
  void Nock(bool manual,bool autoLoose){
-   if(bufTime>0||h.act==5&&!h.fired)return;
+   if(bufTime>0)return;
    nextManual=manual;nextAuto=autoLoose;nextLoose=false;nextAim=mouseWorld;
    buffer=1;bufTime=.3f;
  }
@@ -26,25 +31,41 @@ public partial class Ash {
      nextLoose=true;nextAim=mouseWorld;
    }
  }
+ // Only the button that started the draw can release it, including a buffered tap.
+ void RainButton(bool rightHeld,bool keyHeld,bool rightDown,bool keyDown,bool allowPress=true){
+   bool pending=h.act==5&&!h.fired||buffer==5&&bufTime>0;
+   if(!pending&&allowPress&&(rightDown||keyDown)){
+     Queue(5);
+     if(buffer!=5||bufTime<=0)return;
+     _rainByMouse=rightDown;_rainReleased=false;
+   }else if(!pending||_rainReleased)return;
+   bool held=_rainByMouse?rightHeld:keyHeld;
+   bool pressedAgain=pending&&(_rainByMouse?rightDown:keyDown);
+   if(held&&!pressedAgain)return;
+   V aim=mouseWorld-h.p;aim.y=0;
+   _rainAim=aim.sqrMagnitude>.02f?aim.normalized:h.d;
+   _rainReleased=true;
+ }
  void BowControls(){
    BowButton(mouseAim,Down(KeyCode.Q)||Down(KeyCode.J),_attackPressed,Key(KeyCode.Q)||Key(KeyCode.J));
-   if(Key(KeyCode.Space))Queue(7);
-   else if(Key(KeyCode.R))Queue(6);
-   else if(Key(KeyCode.E)||Input.GetMouseButtonDown(1))Queue(5);
+   bool dash=Key(KeyCode.Space),ultimatePressed=Key(KeyCode.R);
+   RainButton(Input.GetMouseButton(1),Down(KeyCode.E),Input.GetMouseButtonDown(1),Key(KeyCode.E),!dash&&!ultimatePressed);
+   if(dash)Queue(7);
+   else if(ultimatePressed)Queue(6);
  }
  void BeginDraw(bool rain){
    bowSpeed=rain?1:1+BonusSpeed()*.01f;
    bowManual=rain?!auto:nextManual;
-   automatic=rain||nextAuto;loose=!rain&&nextLoose;releaseAim=nextAim;
-   float duration=rain?P("R17"):Has("R03")?P("R03"):basicForm.wind;
+   automatic=rain?auto:nextAuto;loose=!rain&&nextLoose;releaseAim=nextAim;
+   float duration=rain?(Has("R17")?P("R17"):special.life):Has("R03")?P("R03"):basicForm.wind;
    h.Start(rain?5:1,Max(.001f,duration/bowSpeed));
    h.release=1;bufTime=0;fullCue=false;
-   if(rain&&duration==0)h.phase=1;
  }
  void BowPlayer(float dt){
    if(h.fired&&h.act!=0&&h.phase>=1)h.act=0;
    if(bufTime>0&&h.dash<=0){
      if(buffer==7&&cd[3]<=0){
+       _rainVolley=null;
        Face();if(walk.sqrMagnitude>.01f)h.d=walk.normalized;
        h.act=0;h.dash=.235f;h.iframe=.325f;cd[3]=cap[3];bufTime=0;trail.Clear();
        Spray(h.p,gold,16,2);Play("Swing1",.58f,.82f);
@@ -52,7 +73,8 @@ public partial class Ash {
      else if(buffer==5&&cd[1]<=0)BeginDraw(true);
      else if(buffer==1&&h.act==0)BeginDraw(false);
    }
-   bufTime-=dt;
+   // Keep one deliberate follow-up through windup and sweep. A dash replaces it.
+   if(h.act!=5||buffer!=1)bufTime-=dt;
    V speed=walk*MoveSpeed();
    if(h.dash>0){
      speed=h.d*Lerp(20,13,1-h.dash/.235f);
@@ -60,16 +82,22 @@ public partial class Ash {
    }else if(Drawing){
      bool rain=h.act==5;
      h.phase=Clamp01(h.phase);
-     Face(bowManual,loose?releaseAim:mouseWorld);
-     if(!automatic&&!loose&&h.phase>=1&&!fullCue){
+     bool released=rain?_rainReleased:loose;
+     if(rain&&!automatic&&released)h.d=_rainAim;
+     else Face(bowManual,loose?releaseAim:mouseWorld);
+     if(!automatic&&!released&&h.phase>=1&&!fullCue){
        fullCue=true;Play("Near",.28f,1.72f);
      }
-     bool fire=automatic?h.phase>=1:loose&&h.phase*h.duration+.00001f>=TapTime/bowSpeed;
+     bool fire=rain?h.phase>=1&&(automatic||released):
+       automatic?h.phase>=1:loose&&h.phase*h.duration+.00001f>=TapTime/bowSpeed;
      if(fire){
-       if(rain)CastSpecial();else{FireArrows(false,DrawAmount);uses[0]++;}
-       h.fired=true;h.duration=rain?.2f:BowRecovery/bowSpeed;h.phase=0;
+       if(rain)CastSpecial();else{FireArrows(DrawAmount);uses[0]++;h.duration=BowRecovery/bowSpeed;}
+       h.fired=true;h.phase=0;
        speed=V.zero;
      }else speed*=DrawMove;
+   }else if(h.act==5){
+     if(_rainVolley!=null)EmitRain(h.phase*h.duration);
+     speed*=SmoothStep(0,1,InverseLerp(h.release,1,h.phase));
    }else if(h.act!=0){
      // Only the instant of release plants the feet. Recovery gates the next shot.
      speed*=SmoothStep(0,1,InverseLerp(.2f,.58f,h.phase));
@@ -77,26 +105,40 @@ public partial class Ash {
    else if(Nearest(h.p) is Unit target)h.d=PlanarTurn(h.d,target.p-h.p,dt*9);
    h.v=V.zero;h.Walk(dt,speed);h.p=ClampArena(h.p);
  }
- V RainDirection(int i)=>Turn(h.d,RainArc*(i/(RainCount-1f)-.5f));
- void FireArrows(bool rain,float fraction){
-   var v=new Volley{rain=rain};
-   float range=rain?FanRange:BowRange(fraction);
-   float speed=rain?RainSpeed*(1+P("R17",2)*.01f):basicForm.speed;
-   float power=rain?special.power*(1+P("R17",1)*.01f):
-     Lerp(TapPower,basicForm.power,fraction)*(1+P("R03",2)*.01f*fraction);
-   if(!rain&&Has("R01"))power*=P("R01",1)*.01f;
+ V RainDirection(int i)=>Turn(h.d,RainArc*(.5f-i/(RainCount-1f)));
+ void BeginRain(){
+   // All arrows share the release direction, hit counts, energy and cooldown.
+   _rainVolley=new Volley{rain=true};_rainIndex=0;
+   _rainInterval=special.period/Sqrt(1+P("R17",2)*.01f);
+   float sweep=(RainCount-1)*_rainInterval;
+   h.duration=sweep+RainRecovery;h.release=sweep/h.duration;
+   EmitRain(0);
+ }
+ void EmitRain(float elapsed){
+   while(_rainIndex<RainCount&&elapsed+.00001f>=_rainIndex*_rainInterval){
+     int i=_rainIndex++;
+     V dir=RainDirection(i);
+     shots.Add(new Bolt{volley=_rainVolley,origin=h.p,p=h.p,d=dir,left=FanRange,
+       speed=RainSpeed*(1+P("R17",2)*.01f),factor=special.power*(1+P("R17",1)*.01f)});
+     if(i%4==0)Play("Arrow",i==0?.68f:.44f,1.05f+i*.035f);
+   }
+   if(_rainIndex==RainCount)_rainVolley=null;
+ }
+ void FireArrows(float fraction){
+   var v=new Volley();
+   float range=BowRange(fraction),speed=basicForm.speed;
+   float power=Lerp(TapPower,basicForm.power,fraction)*(1+P("R03",2)*.01f*fraction);
+   if(Has("R01"))power*=P("R01",1)*.01f;
    void Emit(V dir,float side=0){
      V at=ClampArena(h.p+Turn(h.d,90)*side);
      shots.Add(new Bolt{volley=v,origin=at,p=at,d=dir,left=range,speed=speed,factor=power});
    }
-   if(rain){
-     for(int i=0;i<RainCount;i++)Emit(RainDirection(i));
-   }else if(Has("R05")){Emit(h.d,-P("R05",1));Emit(h.d,P("R05",1));}
+   if(Has("R05")){Emit(h.d,-P("R05",1));Emit(h.d,P("R05",1));}
    else{
      if(Has("R01")){Emit(Turn(h.d,-P("R01")));Emit(Turn(h.d,P("R01")));}
      Emit(h.d);
    }
-   Play("Arrow",rain?.9f:.68f,rain?1.32f:Lerp(1.42f,.94f,fraction));
+   Play("Arrow",.68f,Lerp(1.42f,.94f,fraction));
  }
  void ArrowHit(Bolt b,Unit e){
    var v=b.volley;v.counts.TryGetValue(e,out int prior);
@@ -135,18 +177,22 @@ public partial class Ash {
      if(at<earliest){first=e;earliest=at;}
    }
    if(first!=null){
+     FadeArrow(b,Max(0,length-earliest),true);
      if(blast){Detonate(b,first.p);return true;}
      b.touched.Add(first);ArrowHit(b,first);
      if(!rain&&b.jumps<N("R02",1)){
        var next=Closest(first.p,P("R02"),b.touched);
        if(next!=null){
-         b.p=first.p;b.seeking=next;b.jumps++;b.left=P("R02");
+         b.origin=b.p=first.p;b.seeking=next;b.jumps++;b.left=P("R02");
          b.d=(next.p-b.p).normalized;return false;
        }
      }
      return true;
    }
-   if(done&&blast)Detonate(b,b.p);
+   if(done){
+     FadeArrow(b,0,blast);
+     if(blast)Detonate(b,b.p);
+   }
    return done;
  }
 }

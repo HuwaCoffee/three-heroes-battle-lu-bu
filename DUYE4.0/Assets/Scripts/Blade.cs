@@ -39,7 +39,7 @@ public partial class Ash {
    }
    if(role==2){movingTarget=mob[mob.Count-1];patrolDir=1;}
    h.d=role==0?Z:X;spirit=100;View(1);h.rig.Pose(h,0);DrawFX(0);
-   Tell(role==2?"按 5 试地震    ·    鼠标指向友军按 R 治疗":role==1?"按住左键瞄准，松开发射    ·    右键齐射":"按 1 至 4 换招，按 5 至 9 加锤子",1,3);
+   Tell(role==2?"按 5 试地震    ·    鼠标指向友军按 R 治疗":role==1?"按住 E 或右键瞄准    ·    松开释放箭雨":"按 1 至 4 换招，按 5 至 9 加锤子",1,3);
  }
  void PracticePick(int keyIndex){
    // Rebuild only the practice loadout. Keep positions so the same targets can be compared.
@@ -69,7 +69,7 @@ public partial class Ash {
    Play("Choose",.52f);
    Tell(keyIndex==0?(role==2?"基础重锤":role==1?"基础蓄力箭":"单次斩击"):(Has(id)?"已装备  ·  ":"已卸下  ·  ")+RewardName(IndexOfReward(id)));
  }
- void StopBlade(){ResetHammer();shots.Clear();zones.Clear();zone=null;high=false;bufTime=0;trail.Clear();}
+ void StopBlade(){ResetHammer();_rainVolley=null;shots.Clear();zones.Clear();zone=null;high=false;bufTime=0;trail.Clear();}
  void ResetBlade(){
    StopBlade();spirit=30;second=false;
    cam.transform.rotation=Quaternion.Euler(48,0,0);

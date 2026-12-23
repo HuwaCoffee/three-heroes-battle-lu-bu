@@ -288,7 +288,7 @@ public partial class Ash {
    }
    T(role!=0?"1 清空    ·    再按卸下":"再按一次可卸下",x,y+369,257,34,17,fog);
    T(role==2?"左键挥锤    Q 自动瞄准    E 特殊技":role==1?"左键蓄力    松开发射    Q 自动瞄准":"左键瞄准    Q 自动瞄准    E 风暴",34,H-96,450,36,18,ivory,1);
-   T(role==2?"R 指向落点    绿色标记为友军":role==1?"E / 右键 箭雨    空格闪避    R 高地":"WASD 移动    空格闪避    R 无敌斩",34,H-62,450,36,18,fog,1);
+   T(role==2?"R 指向落点    绿色标记为友军":role==1?"松开 E / 右键放箭雨    空格闪避    R 高地":"WASD 移动    空格闪避    R 无敌斩",34,H-62,450,36,18,fog,1);
  }
  readonly List<Rect> _numberBoxes=new(DamageLimit);
  Transform _numberAnchor;

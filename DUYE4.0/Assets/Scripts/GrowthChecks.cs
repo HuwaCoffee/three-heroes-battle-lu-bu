@@ -32,7 +32,9 @@ public partial class Ash {
    }else{
      Require(high&&spirit==0);target.wait=0;GuardHigh();Require(!InsideHigh(target.p));
      Queue(5);Sim(.01f);Queue(1);
-     for(int t=0;t<85;t++)Sim(.01f);
+     for(int t=0;t<60;t++)Sim(.01f);
+     Require(high&&uses[0]==0&&uses[1]==1&&hits[1]>0);
+     for(int t=0;t<90;t++)Sim(.01f);
      Require(high&&hits[0]>0&&hits[1]>0&&spirit==0);
      h.p+=X*4;Sim(.01f);Require(!high&&lockUntil>timer);
      StartRun();Take("V03");Take("V09");spirit=100;Queue(6);Sim(.01f);

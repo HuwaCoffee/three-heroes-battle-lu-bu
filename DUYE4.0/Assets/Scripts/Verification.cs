@@ -152,7 +152,7 @@ public partial class Ash {
    }
    if(boss!=null&&boss.act!=0&&boss.phase>.31f&&boss.phase<.5f&&cd[3]<=0&&Dist(h.p,boss.p)<4.2f){walk=-d;Queue(7);return;}
    if(spirit>=100&&(mob.Count>3||round==5||e.kind==3))Queue(6);
-   else if(cd[1]<=0&&Dist(e.p,h.p)<(role==1?10:3.6f)&&(role==1||h.act==0)&&timer>2.3f)Queue(5);
+   else if(cd[1]<=0&&Dist(e.p,h.p)<(role==1?FanRange:3.6f)&&(role==1||h.act==0)&&timer>2.3f)Queue(5);
    else if(Dist(e.p,h.p)<(role==1?9f:3.22f))Queue(1);
  }
  bool film;int filmCount;string logdir;RenderTexture rt;int paints;
@@ -442,24 +442,151 @@ public partial class Ash {
    BowButton(true,false,true,false);Ticks(12);Queue(7);Ticks(40);
    BowButton(false,false,false,false);Ticks(40);
    Require(uses[0]==1&&h.act==0);
-   StartPractice(1);noticeT=0;
-   Queue(5);Player(.01f);
-   Require(shots.Count==RainCount&&cd[1]==6&&uses[1]==1);
-   void CheckFan(){
-     Require(shots.Count==12);
-     for(int i=0;i<shots.Count;i++)
-       Require(V.Angle(shots[i].d,Turn(h.d,-33+6*i))<.05f);
+   void EmptyLane(){
+     StartPractice(1);noticeT=0;h.p=-Z*3.9f;h.d=Z;
+     foreach(var unit in mob){unit.wait=90;unit.rig.root.gameObject.SetActive(false);}
    }
-   CheckFan();
-   Ticks(10);yield return Snap("fan");Ticks(45);Require(hits[1]>=3);
-   PracticePick(6);PracticePick(8);Queue(5);Ticks(36);noticeT=0;
+   EmptyLane();
+   foreach(int fps in new[]{30,60,120}){
+     float worst=0;
+     foreach(V d in new[]{Z,-Z,X,Turn(Z,27.5f)})
+     foreach(float range in new[]{5f,14f,12f}){
+       bool rain=range==12;
+       V origin=-d*(range*.5f);
+       var b=new Bolt{origin=origin,p=origin,d=d,left=range,speed=rain?RainSpeed:basicForm.speed,
+         volley=new Volley{rain=rain}};
+       V start=cam.WorldToScreenPoint(ArrowPoint(b,0,0)),previous=start,delta=V.zero;
+       for(int n=0;n<fps;n++){
+         if(StepArrow(b,1f/fps))break;
+         V point=cam.WorldToScreenPoint(ArrowPoint(b,Dist(b.origin,b.p),0));
+         if(n==0)delta=point-start;
+         else worst=Mathf.Max(worst,((Vector2)(point-previous-delta)).magnitude);
+         previous=point;
+       }
+       Require(b.left<.001f&&fx.Count==1&&fx[0].kind==ArrowFadeFx);
+       V endpoint=fx[0].b;endpoint.y=0;Require(Dist(endpoint,origin+d*range)<.001f);
+       DrawFX(.04f);Require(fx.Count==1);
+       DrawFX(.08f);Require(fx.Count==0);
+     }
+     Require(worst<.01f);
+     Debug.Log($"ARROW FLIGHT fps={fps} worst screen step variation={worst:F5}px; fade and endpoint passed");
+   }
+   if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-arrowPreview")>=0){
+     EmptyLane();clean=true;mode=Mode.Pause;h.p=-X*6-Z*4.5f;h.d=X;
+     var endFrame=new WaitForEndOfFrame();
+     for(int frame=0;frame<180;frame++){
+       yield return endFrame;
+       if(frame==6)Queue(1);
+       if(frame==88){h.d=Z;Queue(5);}
+       Step(1f/120);Step(1f/120);
+       View(1);h.rig.Pose(h,timer);DrawFX(1f/60);
+       mode=Mode.Fight;Shot("frame"+frame.ToString("D4"));mode=Mode.Pause;
+     }
+     Require(uses[0]==1&&uses[1]==1&&shots.Count==0);
+     clean=false;mode=Mode.Fight;
+   }
+   void CheckFan(V aim){
+     Require(_rainIndex==RainCount&&uses[1]==1&&_rainVolley==null&&shots.Count>0);
+     // Fast arrows can leave the arena before the sweep finishes.
+     int expired=RainCount-shots.Count;
+     for(int i=0;i<shots.Count;i++){
+       var arrow=shots[i];
+       Require(V.Angle(arrow.d,Turn(aim,27.5f-5*(expired+i)))<.05f&&arrow.volley==shots[0].volley);
+       Require(Mathf.Abs(arrow.left+Dist(arrow.origin,arrow.p)-12)<.001f);
+       if(i>0)Require(arrow.left>shots[i-1].left);
+     }
+   }
+   void FinishFan(){
+     var volley=shots[0].volley;
+     float first=timer,interval=Has("R17")?.04f/Mathf.Sqrt(1.8f):.04f;
+     for(int i=0;i<RainCount;i++){
+       for(int t=0;t<6&&_rainIndex<=i;t++)Ticks(1);
+       Require(_rainIndex==i+1&&Mathf.Abs(timer-first-i*interval)<.0101f);
+       var arrow=shots[shots.Count-1];
+       Require(arrow.volley==volley&&V.Angle(arrow.d,Turn(Z,27.5f-5*i))<.05f);
+     }
+     CheckFan(Z);
+   }
+   EmptyLane();h.p=-X*6;h.d=X;FireArrows(1);Ticks(24);
+   Require(shots.Count==1&&Mathf.Abs(shots[0].left-7.76f)<.001f);
+   yield return Snap("arrowFlight");
+   EmptyLane();PracticePick(4);noticeT=0;FireArrows(1);Ticks(23);
+   Require(shots.Count==3);yield return Snap("tripleFlight");
+   foreach(int fps in new[]{30,60,120}){
+     EmptyLane();auto=false;mouseWorld=h.p+X*7;RainButton(false,true,false,true);
+     float elapsed=0,first=-1,last=-1;
+     for(int frame=0;frame<fps*1.3f;frame++){
+       float left=1f/fps;
+       while(left>.000001f){
+         float dt=Mathf.Min(.0125f,left);left-=dt;
+         mouseWorld=h.p+(elapsed<.09f?X:!_rainReleased?Z:-X)*8;
+         RainButton(false,elapsed<.12f,false,false);
+         Step(dt);elapsed+=dt;
+         if(first<0&&shots.Count>0){first=elapsed;Require(shots.Count==1&&cd[1]==6);}
+         if(last<0&&shots.Count==RainCount){last=elapsed;CheckFan(Z);}
+       }
+     }
+     auto=true;Require(first>=.28f&&first<.31f&&Mathf.Abs(last-first-.44f)<.014f);
+     Require(h.act==0&&shots.Count==0&&uses[1]==1);
+     Debug.Log($"RAIN SWEEP fps={fps} first={first:F3} last={last:F3} right to left");
+   }
+   foreach(bool right in new[]{false,true}){
+     EmptyLane();if(right)PracticePick(6);
+     auto=false;mouseWorld=h.p+X*7;RainButton(right,!right,right,!right);Ticks(120);
+     Require(Drawing&&h.phase==1&&shots.Count==0&&cd[1]<=0&&uses[1]==0);
+     RainButton(true,true,!right,right);Ticks(2);RainButton(right,!right,false,false);Ticks(2);
+     Require(uses[1]==0);mouseWorld=h.p+Z*8;Ticks(4);Require(V.Dot(h.d,Z)>.999f);
+     if(!right){noticeT=0;yield return Snap("fanHold");}
+     RainButton(false,false,false,false);mouseWorld=h.p-X*8;Ticks(1);
+     Require(shots.Count==1&&uses[1]==1&&cd[1]==6);
+     FinishFan();
+     RainButton(false,false,false,false);Ticks(80);auto=true;
+     Require(uses[1]==1&&shots.Count==0);
+     Debug.Log($"RAIN RELEASE rightMouse={right} hold, retarget, release once passed");
+   }
+   foreach(bool pause in new[]{false,true}){
+     EmptyLane();auto=false;mouseWorld=h.p+Z*7;RainButton(true,false,true,false);Ticks(60);
+     if(pause){Pause();mode=Mode.Fight;}else{Queue(7);Ticks(1);}
+     RainButton(false,false,false,false);Ticks(70);auto=true;
+     Require(shots.Count==0&&uses[1]==0&&cd[1]<=0);
+   }
+   EmptyLane();auto=false;mouseWorld=h.p+Z*6;RainButton(false,false,true,false);
+   mouseWorld=h.p+X*10;Ticks(74);CheckFan(Z);auto=true;
+   Debug.Log("RAIN RELEASE dash, pause and same-frame tap passed");
+   EmptyLane();Queue(5);Ticks(18);Require(Drawing&&shots.Count==0&&uses[1]==0);
+   yield return Snap("fanWind");
+   Ticks(32);Require(shots.Count>=5&&shots.Count<=7);yield return Snap("fanMid");
+   Ticks(24);CheckFan(Z);yield return Snap("fan");
+   EmptyLane();mouseWorld=h.p+Z*9;Queue(5);Ticks(12);
+   BowButton(true,false,true,false);Ticks(3);BowButton(false,false,false,false);
+   Ticks(50);Require(uses[0]==0&&uses[1]==1);
+   Ticks(50);Require(uses[0]==1&&uses[1]==1);
+   EmptyLane();Queue(5);Ticks(15);Queue(7);Ticks(70);
+   Require(shots.Count==0&&uses[1]==0&&cd[1]<=0);
+   EmptyLane();Queue(5);Ticks(38);int emitted=shots.Count;Queue(1);Queue(7);Ticks(9);
+   Require(emitted>0&&emitted<RainCount&&shots.Count==emitted&&_rainVolley==null&&uses[1]==1);
+   Ticks(85);Require(uses[0]==0&&shots.Count==0);
+   EmptyLane();Queue(5);Ticks(38);PracticePick(0);Ticks(35);
+   Require(shots.Count==0&&_rainVolley==null);
+   StartPractice(1);Queue(5);Ticks(100);Require(hits[1]>=3&&uses[1]==1);
+   EmptyLane();PracticePick(6);PracticePick(8);Queue(5);Ticks(36);noticeT=0;
    Require(shots.Count==0&&Drawing);
    yield return Snap("fanDraw");
-   Ticks(27);CheckFan();Require(shots[0].factor==240&&shots[0].speed==45);
-   Ticks(50);
+   for(int t=0;t<28&&shots.Count==0;t++)Ticks(1);
+   Require(shots.Count==1&&shots[0].factor==240&&shots[0].speed==45);
+   FinishFan();
+   Debug.Log($"RAIN FAST last={timer:F3} emitted={_rainIndex}");
+   EmptyLane();h.p=-X*6;h.d=X;PracticePick(8);
+   for(int i=0;i<2;i++){
+     mob[i].wait=0;mob[i].p=h.p+RainDirection(0)*(11.9f+1.1f*i);
+   }
+   auto=false;mouseWorld=h.p+X*12;RainButton(false,false,false,true);Ticks(130);auto=true;
+   Require(mob[0].hp<mob[0].max&&mob[1].hp==mob[1].max&&shots.Count==0);
+   Debug.Log("RAIN RANGE 11.9m hit, 13m clear");
+   StartPractice(1);
    PracticePick(0);PracticePick(1);PracticePick(2);
    Require(Has("R05")&&Has("R04")&&hammerCount==2);
-   h.d=X;FireArrows(false,1);Require(shots.Count==2&&Mathf.Abs(shots[0].left-9.1f)<.001f);
+   h.d=X;FireArrows(1);Require(shots.Count==2&&Mathf.Abs(shots[0].left-9.1f)<.001f);
    int before=hits[0];Ticks(48);Require(hits[0]-before==4);
    PracticePick(4);PracticePick(5);
    Require(Has("R01")&&Has("R02")&&hammerCount==2);
@@ -476,11 +603,11 @@ public partial class Ash {
    yield return Snap("blastImpact");Ticks(56);
    StartPractice(1);PracticePick(5);panel["CR"]=0;
    for(int i=0;i<mob.Count;i++){mob[i].wait=i<4?0:99;mob[i].p=h.p+X*(2+3*i);}
-   FireArrows(false,1);Ticks(95);
+   FireArrows(1);Ticks(95);
    Require(hits[0]==4&&amount[0]==150+173+195+218);
    StartPractice(1);PracticePick(7);panel["CR"]=0;
    for(int i=1;i<mob.Count;i++)mob[i].wait=90;
-   mob[0].p=h.p+X*1.55f;Queue(5);Ticks(18);
+   mob[0].p=h.p+X*1.55f;Queue(5);Ticks(83);
    Require(nums.Count==1&&nums[0].amount==amount[1]&&nums[0].target==mob[0]);
    noticeT=0;yield return Snap("denseArrows");Ticks(37);
    Require(hits[1]>1&&amount[1]==120+(hits[1]-1)*30);

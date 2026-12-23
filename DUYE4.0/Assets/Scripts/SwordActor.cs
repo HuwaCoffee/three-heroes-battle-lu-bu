@@ -17,7 +17,7 @@ public partial class Ash {
    public static bool Available(int id)=>_ready[id]??=Resources.Load<GameObject>(Models[id])!=null&&Clips[id].All(s=>Resources.Load<AnimationClip>(Folder(id)+s)!=null);
    public static bool Ready=>Available(0);
    readonly int _role;
-   Transform top,bottom,nock,bow;
+   Transform top,bottom,nock,bow,spine;
    Mesh cord;
    Material line;
    readonly V[] pts=new V[14];
@@ -94,7 +94,7 @@ public partial class Ash {
      Transform B(string s)=>_bones.First(t=>t.name==s);
      _legs=new[]{B("thigh_L"),B("thigh_R")}.SelectMany(t=>t.GetComponentsInChildren<Transform>()).ToArray();
      _stride=new Q[_legs.Length];
-     top=B("Bow3_0_A_R");bottom=B("Bow2_0_A_L");nock=B("attach_bone");bow=B("Bow1_0");
+     top=B("Bow3_0_A_R");bottom=B("Bow2_0_A_L");nock=B("attach_bone");bow=B("Bow1_0");spine=B("spine2");
 
      var g=new GameObject("String",typeof(MeshFilter),typeof(MeshRenderer));g.transform.SetParent(root,false);
      cord=new Mesh();cord.MarkDynamic();cord.vertices=pts;
@@ -145,10 +145,21 @@ public partial class Ash {
      float travel=dt>0&&_state>=0?step.magnitude:0;
      _lastPosition=u.p;
      float elapsed=u.phase*u.duration;
-     int state=0;float s=t%_motion[0].length;
+     int state=0;float s=t%_motion[0].length,rainYaw=0;
      if(_role==1&&u.act!=0){
        state=u.act==1?2:4;
        float sample=u.fired?Lerp(.477f,1,u.phase):Lerp(.07f,.428f,Sqrt(Clamp01(u.phase)));
+       if(u.act==5){
+         // The multishot clip reaches full extension at frame 4/20. Turn the torso only.
+         if(!u.fired){
+           sample=.2f*SmoothStep(0,1,u.phase);
+           rainYaw=RainArc*.5f*SmoothStep(0,1,u.phase);
+         }else{
+           float sweep=Clamp01(u.phase/u.release),recover=InverseLerp(u.release,1,u.phase);
+           sample=.2f+.44f*sweep+.36f*recover;
+           rainYaw=RainArc*(.5f-sweep)*(1-SmoothStep(0,1,recover));
+         }
+       }
        s=sample*_motion[state].length;
        float direction=V.Dot(step,u.d)<0?-1:1;
        _stridePhase=Repeat(_stridePhase+direction*Min(travel,Max(0,dt)*8)/(2.86f*root.localScale.z),1);
@@ -188,14 +199,14 @@ public partial class Ash {
        _stridePhase=Repeat(_stridePhase+Min(travel,dt*8f)/stride,1);
        state=1;s=_stridePhase*_motion[1].length;
      }
-     Sample(state,s,dt);
+     Sample(state,s,dt,rainYaw);
      if(_role==2&&u.unarmed&&u.act!=4)PunchPose(u);
    }
    static float AttackPhase(Unit u,float hit){
      float release=Clamp(u.release,.01f,.99f);
      return u.phase<release?u.phase/release*hit:hit+(1-hit)*(u.phase-release)/(1-release);
    }
-   void Sample(int state,float seconds,float dt){
+   void Sample(int state,float seconds,float dt,float rainYaw=0){
      if(state!=_state){
        _fade=_state<0?0:state==5?.035f:.057f;
        for(int i=1;i<_bones.Length;i++){_pos[i]=_bones[i].localPosition;_rot[i]=_bones[i].localRotation;}
@@ -227,6 +238,7 @@ public partial class Ash {
          b.SetLocalPositionAndRotation(V.Lerp(b.localPosition,_pos[i],f),Q.Slerp(b.localRotation,_rot[i],f));
        }
      }
+     if(rainYaw!=0)spine.rotation=Q.AngleAxis(rainYaw,V.up)*spine.rotation;
      if(cord)StringPose();
      guard=_role==1?nock.position:_blade.position;tip=_blade.TransformPoint(_point);
    }

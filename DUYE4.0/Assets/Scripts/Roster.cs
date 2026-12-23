@@ -15,7 +15,7 @@ public partial class Ash {
    new[]{"蓄力箭","箭雨","冰川高地","衍生攻击"},
    new[]{"重锤","星旋","日陨","衍生攻击"}};
  static readonly string[][] Hints={null,
-   new[]{"按住瞄准，松开发射。蓄力越久，射程越远。",$"向前方 {RainArc}° 扇形同时射出 {RainCount} 支箭。","展开高地阻挡近战，可移动射击，离开即结束。"},
+   new[]{"按住瞄准，松开发射。蓄力越久，射程越远。",$"按住瞄准，松开后沿 {RainArc}° 扇面从右往左射出 {RainCount} 支箭。","展开高地阻挡近战，可移动射击，离开即结束。"},
    new[]{"下砸与横抡交替，每次挥锤击退普通敌人。",$"向前抡锤 {StarTravel} 米后砸地，WASD 可微调方向。","落点治疗友方 3 次，落地时重击范围内敌人。"}};
  string[] skills=>role==0?swordSkills:Kits[role];
  string[] desc=>role==0?swordDesc:Hints[role];

@@ -210,7 +210,7 @@ public partial class Ash:MonoBehaviour{
    if(role==0&&zone!=null&&(action==1||action==7&&Has("J22")))return;
    if(role==0&&h.act==1&&h.jump&&strikeIndex==0&&action!=1)return;
    if(role==1&&action==1){
-     if(h.act==0||h.fired)Nock(false,true);
+     if(h.act==0||h.act==5||h.fired)Nock(false,true);
      return;
    }
    if(role==2&&action==1&&h.act==2)return;

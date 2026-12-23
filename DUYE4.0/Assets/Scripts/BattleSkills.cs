@@ -23,7 +23,9 @@ public partial class Ash {
    zones.Add(z);return z;
  }
  void CastSpecial(){
-   bufTime=0;if(zone!=null)return;
+   // Bow input is consumed at BeginDraw; a later queued attack belongs to recovery.
+   if(role==0)bufTime=0;
+   if(zone!=null)return;
    var skill=special;
    cap[1]=cd[1]=skill.cd*(1-S("CD")*.01f);uses[1]++;
    float radius=skill.radius*(1+S("AOE")*.01f);
@@ -32,7 +34,7 @@ public partial class Ash {
      zone=Field("JS2",h.p,radius,skill.life,skill.period);
      trail.Clear();h.Start(5,skill.life);
      Play("Outer",.65f);
-   }else FireArrows(true,1);
+   }else BeginRain();
    if(Has("G02")){guardUntil=timer+P("G02",2);Shield(P("G02"));}
  }
  void PulseMain(Zone z){

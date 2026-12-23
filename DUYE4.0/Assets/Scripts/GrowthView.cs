@@ -77,8 +77,17 @@ public partial class Ash {
    Mid("←  →   切换奖励池      ·      本波只能领取一项",cy+300,20,ivory);
    Mid("领取后回复 70 点生命，重置技能冷却，"+(round==4?"迎战铸钟之王":"进入下一波"),cy+345,18,fog);
  }
+ string BowHint(){
+   if(h.act==5){
+     if(h.fired)return "箭雨  ·  从右向左扫射";
+     string name=Has("R17")?"蓄势箭雨":"箭雨";
+     string cue=automatic||_rainReleased?"抬弓":_rainByMouse?"松开右键释放":"松开 E 释放";
+     return $"{name}  ·  {cue}    {FanRange:0.0} 米";
+   }
+   return Drawing?(h.phase>=1?"满弓  ·  松开发射":"拉弓")+$"    {BowRange(DrawAmount):0.0} 米":"按住左键蓄力  ·  松开发射";
+ }
  void GrowthHUD(){
-   string label=role==2?HammerHint():role==1?(Drawing?(h.act==5?"蓄势箭雨":h.phase>=1?"满弓  ·  松开发射":"拉弓")+"    "+(h.act==5?FanRange:BowRange(DrawAmount)).ToString("0.0")+" 米":"按住左键蓄力  ·  松开发射"):Has("J04")?
+   string label=role==2?HammerHint():role==1?BowHint():Has("J04")?
      (h.act==1&&h.jump&&strikeIndex==0?"跳劈中":swordStep==2?"下一刀  ·  跳劈":"下一刀  ·  普攻 "+(swordStep+1)+" / 3"):
      Has("J01")?"按住左键  ·  连续斩击":Has("J03")?"点按左键  ·  拔刀斩":"点按左键  ·  单次斩击";
    if(shield>0)label+="     护盾 "+CeilToInt(shield);
@@ -115,21 +124,75 @@ public partial class Ash {
        glow.Beam(end-dir*.43f+side*sideSign*.24f,end,.095f,A(tint,alpha));
    }
    if(rain){
-     for(int i=0;i<RainCount;i++)Path(RainDirection(i),0,i==0||i==RainCount-1?.98f:.37f);
+     for(int i=0;i<RainCount;i++)Path(RainDirection(i),0,i==0?1:i==RainCount-1?.84f:.25f);
    }else if(Has("R05")){Path(h.d,-P("R05",1),1);Path(h.d,P("R05",1),1);}
    else{
      Path(h.d,0,1);
      if(Has("R01")){Path(Turn(h.d,P("R01")),0,.7f);Path(Turn(h.d,-P("R01")),0,.7f);}
    }
  }
+ // Constant slope also gives constant screen speed with the tilted ortho camera.
+ // Limit the slope on short taps. Ricochets stay at target height.
+ static V ArrowPoint(Bolt b,float flown,float back){
+   float slope=Min(.06f,.62f/Max(.01f,flown+b.left));
+   float height=b.jumps==0?1.70f-slope*(flown-back):1.08f;
+   return b.p-b.d*back+Y*height;
+ }
+ const int ArrowFadeFx=9;
+ const float ArrowMissLife=.105f,ArrowHitLife=.065f;
+ void ArrowRibbon(V from,V to,Color tint,float width,float opacity){
+   V side=V.Cross(to-from,Eye).normalized*width;
+   glow.Quad(from,to-side,to+side,from,A(tint,0),A(tint,.34f*opacity));
+   side*=.32f;
+   glow.Quad(from,to-side,to+side,from,A(tint,0),A(ivory,.84f*opacity));
+ }
+ // Only a streak remains after contact or expiry. No moving tip, hitbox or RNG.
+ void FadeArrow(Bolt b,float back,bool hit){
+   float flown=Dist(b.origin,b.p),length=Min(flown-back,b.volley.rain?1.55f:3.55f);
+   if(length<.12f)return;
+   float life=hit?ArrowHitLife:ArrowMissLife;
+   fx.Add(new Fx{kind=ArrowFadeFx,p=ArrowPoint(b,flown,back+length),b=ArrowPoint(b,flown,back),
+     c=b.volley.rain?frost:Has("R03")?fire:gold,r=b.volley.rain?.082f:.10f,life=life,full=life});
+ }
+ void DrawBasicArrow(Bolt b){
+   float flown=Dist(b.origin,b.p);
+   if(flown<.01f)return;
+   V tip=ArrowPoint(b,flown,0),tail=ArrowPoint(b,flown,Min(1.42f,flown));
+   V axis=(tip-tail).normalized,side=V.Cross(axis,Eye).normalized;
+   Color tint=Has("R03")?fire:gold;
+   Color rim=Ink(0x382536);
+   float alpha=Lerp(.56f,1,Seg(b.left/b.speed,0,.055f));
+   float length=Min(flown,3.55f);
+   if(length>1.42f)ArrowRibbon(ArrowPoint(b,flown,length),tail,tint,.095f,alpha*Seg(length,1.42f,2.6f));
+   dark.Beam(tail,tip,.105f,A(rim,.84f*alpha));
+   glow.Beam(tail,tip,.046f,A(gold,.96f*alpha));
+   float size=Min(1,flown/1.42f);
+   V basePoint=tip-axis*(.31f*size);
+   glow.Disc(basePoint,.33f*size,A(tint,.36f*alpha));
+   for(int sign=-1;sign<=1;sign+=2){
+     V wing=side*(sign*size);
+     V barb=tip-axis*(.45f*size)+wing*.165f;
+     dark.Quad(tip,barb,basePoint,tip,A(rim,alpha),A(rim,alpha));
+     glow.Quad(tip,barb,basePoint,tip,A(ivory,alpha),A(tint,(sign>0?.92f:.55f)*alpha));
+     if(flown<1.42f)continue;
+     V plume=tail+axis*.035f+wing*.105f;
+     glow.Quad(tail+axis*.11f,plume,plume+axis*.21f,tail+axis*.43f,
+       A(tint,.86f*alpha),A(tint,.52f*alpha));
+   }
+   glow.Beam(basePoint,tip,.052f,A(ivory,alpha),0);
+ }
  void DrawCombat(){
    foreach(var b in shots){
      V p=b.p+Y;
      if(role==0)glow.Halo(p,.86f,.14f,gold,Atan2(b.d.x,b.d.z)-.88f,1.76f,24);
+     else if(!b.volley.rain)DrawBasicArrow(b);
      else{
-       Color c=b.volley.rain?frost:Has("R03")?fire:gold;
-       glow.Beam(p-b.d*1.45f,p,.105f,A(c,.55f));glow.Beam(p-b.d*1.08f,p,.055f,ivory);
-       glow.Beam(p-b.d*.28f,p+b.d*.14f,.19f,c,0);
+       float flown=Dist(b.origin,b.p);
+       p=ArrowPoint(b,flown,0);
+       float alpha=Lerp(.56f,1,Seg(b.left/b.speed,0,.055f));
+       V tail=ArrowPoint(b,flown,Min(1.55f,flown));
+       ArrowRibbon(tail,p,frost,.084f,alpha);
+       glow.Beam(ArrowPoint(b,flown,Min(.42f,flown)),p,.185f,A(frost,alpha),0);
      }
    }
    if(h.act==1&&h.jump&&strikeIndex==0)
