@@ -725,6 +725,9 @@ public partial class Ash {
    rt=new RenderTexture(Screen.width,Screen.height,24);rt.Create();cam.targetTexture=rt;
    var end=new WaitForEndOfFrame();
    for(int i=0;i<6;i++)yield return end;
+   if(System.Array.IndexOf(args,"-uiCheck")>=0){
+     yield return InterfaceCheck();Application.Quit(verificationFailed?1:0);yield break;
+   }
    if(System.Array.IndexOf(args,"-swordCheck")>=0){
      Shot("title");
      yield return CheckSwordTrial();

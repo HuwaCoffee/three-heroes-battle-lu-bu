@@ -64,6 +64,7 @@ public partial class Ash:MonoBehaviour{
    auto=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-ashVerify")>=0;
    if(auto){R.InitState(317);Application.runInBackground=true;Application.targetFrameRate=240;StartCoroutine(Check());}
    Menu();
+   CoopProofSetup();
  }
  void Clear(){
    movingTarget=null;ClearAllies();StopBlade();ClearThrown();HideHero();if(h!=null)h.rig.Dispose();h=boss=null;foreach(var e in mob)e.rig.Dispose();mob.Clear();
@@ -86,11 +87,10 @@ public partial class Ash:MonoBehaviour{
    ResetRoom();
    if(round==5){
     quota=0;boss=Spawn(4,ClampArena(h.p.z>0?-Z*4.5f:Z*4.5f));boss.cool=1.05f;
-    Play("Near");Music("Watch");Tell("无 冕 者   ·   铸 钟 之 王",2,2.45f);
+    Play("Near");Music("Watch");noticeT=0;
    }else{
     quota=new[]{0,22,33,46,58}[round];
-    if(round==1)Tell(role==2?"左键重锤    ·    E 星旋    ·    R 日陨治疗":role==1?"左键蓄力，松开发射    ·    E 箭雨    ·    R 高地":(role==0?"点按左键或 Q ":"按住 Q ")+skills[0]+"    ·    E "+skills[1]+"    ·    满能量按 R",1,5);
-    else Tell(new[]{"","","先击杀紫袍祭司，避开飞弹","空格穿过重锤的红色预警","守住最后一波，准备迎战铸钟之王"}[round],0,3);
+    noticeT=0;
     Reinforce();
    }
  }
@@ -127,7 +127,10 @@ public partial class Ash:MonoBehaviour{
  bool Down(KeyCode k)=>Input.GetKey(k);
  void Update(){
    float dt=Min(Time.unscaledDeltaTime,.05f);clock+=dt;
-   SoundStep(dt);MenuInput();if(mode==Mode.Title||mode==Mode.Help)ShowHero();
+   SoundStep(dt);
+   if(_inRoom){CoopUpdate(dt);return;}
+   if(!auto&&mode==Mode.Title&&Key(KeyCode.F9)){CoopOpen();return;}
+   MenuInput();if(mode==Mode.Title||mode==Mode.Help)ShowHero();
    if(mode==Mode.Roster){StageRoster();return;}
   if(mode==Mode.Fight){
     if(auto){if(finale<=0)Bot();dt=1/60f;}
@@ -206,7 +209,7 @@ public partial class Ash:MonoBehaviour{
      return;
    }
    if(action==6&&role==0&&zone!=null)return;
-   if(action==6&&spirit<100){if(!auto)Tell(Energy[role]+"未满    ·    普攻和特攻命中可积攒",0,.88f);return;}
+   if(action==6&&spirit<100){if(!auto)Tell(Energy[role]+"未满",0,.88f);return;}
    if(role==0&&zone!=null&&(action==1||action==7&&Has("J22")))return;
    if(role==0&&h.act==1&&h.jump&&strikeIndex==0&&action!=1)return;
    if(role==1&&action==1){

@@ -37,8 +37,7 @@ public partial class Ash {
    for(int i=0;i<rows.Count;i++)T(rows[i],x,y+height*.5f+(i-rows.Count*.5f)*step,width,step,size,fog);
  }
  void ChooseGrowth(){
-   Mid("第 "+round+" 波  ·  肃清",cy-396,21,brass);
-   Mid("选择一项强化",cy-352,43,ivory,true);
+   Caption("选 择 强 化",cy-391);
    for(int k=0;k<4;k++){
      float x=cx-428+216*k,y=cy-263;
      if(k==2&&role==2)continue;
@@ -52,12 +51,12 @@ public partial class Ash {
      int index=options[i];float x=cx-options.Count*187+i*374+10,y=cy-165;
      bool hot=Hot(x,y,354,436);if(hot)y-=6;
      Color tint=tones[page];
-     Box(x,y,354,436,hot?Ink(0x252329):Ink(0x11141b));Frame(x,y,354,436,hot?tint:line,2);
+     Sheet(x,y,354,436,hot?tint:Color.Lerp(tint,line,.5f));
      Box(x+1,y,352,4,tint);
      string top="休整",extra="";
      if(index<catalog.Length){
        var r=catalog[index];top=r.owner+"   /   "+r.type;
-       extra=r.group!="无"?"锁定  ·  "+r.group:r.cooldown>0?"触发间隔  "+r.cooldown+" 秒":"本局生效";
+       extra=r.group!="无"?"锁定  ·  "+r.group:r.cooldown>0?"触发间隔  "+r.cooldown+" 秒":"";
        if(r.type=="二阶")extra="进阶自  ·  "+catalog[IndexOfReward(r.needs)].name;
      }else if(index<catalog.Length+stats.Length){
        var a=stats[index-catalog.Length];top="本局属性   /   "+levels[a.id]+" / "+a.limit;
@@ -71,11 +70,10 @@ public partial class Ash {
      T(extra,x+4,y+213,346,32,17,brass);
      CardText(RewardText(index),x+21,y+247,312,125);
      Box(x+27,y+377,300,1,line);
-     T("按  "+(i+1)+"  选择",x,y+381,354,50,19,hot?ivory:tint);
+     Cap((i+1).ToString(),x+160,y+393,34,hot);
      if(click&&hot&&Time.realtimeSinceStartup-pickTime>.24f){Pick(i);return;}
    }
-   Mid("←  →   切换奖励池      ·      本波只能领取一项",cy+300,20,ivory);
-   Mid("领取后回复 70 点生命，重置技能冷却，"+(round==4?"迎战铸钟之王":"进入下一波"),cy+345,18,fog);
+   Mid("生命 +70     ·     冷却重置     ·     "+(round==4?"迎战铸钟之王":"下一波"),cy+320,18,paper);
  }
  string BowHint(){
    if(h.act==5){
@@ -90,12 +88,13 @@ public partial class Ash {
    string label=role==2?HammerHint():role==1?BowHint():Has("J04")?
      (h.act==1&&h.jump&&strikeIndex==0?"跳劈中":swordStep==2?"下一刀  ·  跳劈":"下一刀  ·  普攻 "+(swordStep+1)+" / 3"):
      Has("J01")?"按住左键  ·  连续斩击":Has("J03")?"点按左键  ·  拔刀斩":"点按左键  ·  单次斩击";
+   if((role==0&&!Has("J04"))||(h.act==0&&!high&&hammerState==0&&!Has("J04")))label="";
    if(shield>0)label+="     护盾 "+CeilToInt(shield);
-   T(label,39,got.Count>0?162:113,392,30,18,jade,1);
+   if(label!="")T(label,32,!practice&&got.Count>0?154:106,392,30,18,jade,1);
    if(high||timer<lockUntil){
      string hint=high?"高地  "+(highDuration-highAge).ToString("0.0")+" 秒"+(Has("V03")&&highAge>=P("V03",3)?"   R 引爆":""):
        "充能暂停  "+(lockUntil-timer).ToString("0.0")+" 秒";
-     T(hint,cx-178,H-181,356,32,18,frost);
+     T(hint,cx-178,H-155,356,32,18,frost);
    }
  }
  void BowGuide(){

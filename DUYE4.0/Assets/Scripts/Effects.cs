@@ -211,7 +211,7 @@ public partial class Ash {
       glow.Beam(at+d,at+d*(1.1f+.23f*Abs(Cos(a*5+timer))),.046f,gold,0);
      }
     }
-    if(e.act>0&&!e.fired){
+    if(!_inRoom&&e.act>0&&!e.fired){
      float q=e.phase/.49f;
      if(e.kind>=3){
       if(e.move==1){
@@ -227,7 +227,7 @@ public partial class Ash {
      }
     }
    }
-   DrawBlades();
+   if(!_inRoom)DrawBlades();
    foreach(var j in jobs){
     if(j.kind==3){
      glow.Beam(j.p,j.p-j.d*1.42f,.26f,violet,0);glow.Disc(j.p,.79f,violet);glow.Disc(j.p,.324f,Color.white);

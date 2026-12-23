@@ -1,0 +1,89 @@
+using UnityEngine;
+using static UnityEngine.Mathf;
+using System.Net;
+public partial class Ash
+{
+    readonly string[] _boons={"锋刃   攻击 +22%","铁骨   生命 +55","迅捷   攻速 +14%"};
+    static string CoopShort(string code)=>code.Length<24?code:code.Substring(0,10)+"  …  "+code.Substring(code.Length-6);
+    void CoopPaint()
+    {
+        if(!InTrial)
+        {
+            if(Connected){RosterScreen(true);return;}
+            Mist();
+            float x=W*.24f,y=cy-300;
+            T("三 人 联 机",x-290,y,580,90,53,ivory,0,true);
+            Ornament(x,y+103,499,brass);
+            if(_link==null)
+            {
+                _adapter=_adapters.Count-1;
+                if(Btn("在 线 开 房",x-233,y+150,466,true,66)){_routeChoice=3;CoopStart(true);return;}
+                if(Soft("中继开房",x-210,y+231,185,43)){_routeChoice=0;CoopStart(true);return;}
+                Diamond(x,y+253,6,brass);
+                if(Soft("Steam 备用",x+25,y+231,185,43)){_routeChoice=1;CoopStart(true);return;}
+                Ornament(x,y+317,467,A(brass,.6f),54);
+                T("或",x-40,y+297,80,40,18,brass);
+                Box(x-233,y+366,466,60,A(shadow,.78f));
+                Box(x-233,y+425,466,1.6f,brass);
+                T(_invite.Length==0?"粘贴邀请    Ctrl + V":CoopShort(_invite),x-219,y+365,344,60,19,_invite.Length==0?fog:ivory,1);
+                if(Soft("粘贴",x+143,y+372,87,48))CoopPaste();
+                if(Btn("加入房间    Enter",x-233,y+454,466,AcceptCode(_invite),62)){CoopStart(false);return;}
+                if(Soft("返回    Esc",x-110,y+553,220,48)){CoopLeave("",true);return;}
+            }
+            else
+            {
+                T(_link.Status,x-260,cy-58,520,94,23,ivory);
+                if(Btn("取消连接",x-114,cy+110,228)){CoopLeave();return;}
+            }
+            if(Time.unscaledTime<_tipUntil)T(_tip,x-285,y+611,570,70,18,gold);
+            return;
+        }
+        DrawNumbers();
+        for(int i=0;i<3;i++)
+        {
+            var p=_party.Players[i];if(!p.Active)continue;
+            var c=Accents[p.Kind];
+            LifePlate(23,22+i*59,p.Kind,p.Hp,p.MaxHp,i==MySeat?"我  ":"P"+(i+1)+"  ",true);
+            if(_friends[i]!=null && p.Hp>0)
+            {
+                Vector2 v=Project(_friends[i].p+Y*2.56f);
+                Box(v.x-19,v.y-28,38,23,A(shadow,.78f));
+                T(i==MySeat?"我":"P"+(i+1),v.x-19,v.y-28,38,23,16,i==MySeat?ivory:c);
+                Diamond(v.x,v.y-4,5,c);
+            }
+        }
+        foreach(var u in mob)if(u.kind!=4&&u.hp<u.max){
+            var v=Project(u.p+Y*(u.size*2.12f+.19f));
+            Bar(v.x-30,v.y,60,5,u.hp/u.max,danger);
+        }
+        var me=_party.Players[MySeat];
+        CombatTop(_party.Wave,_party.Left,true);
+        if(_party.Stage==Party.Fight){
+            if(Time.unscaledTime<_tipUntil)Mid(_tip,103,19,gold);
+            if(me.Hp<=0)Mid("已倒地  ·  清场后复起",H-96,22,paper);
+            else SkillTray(me.Energy,me.Special/60f,me.Dodge/60f,true);
+            return;
+        }
+        Box(0,0,W,H,A(shadow,.69f));
+        Sheet(cx-493,cy-207,986,414,brass);
+        if(_party.Stage==Party.Pick)
+        {
+            Caption("选 择 强 化",cy-173);
+            for(int i=0;i<3;i++)if(Btn((i+1)+"   "+_boons[i],cx-444+300*i,cy-32,288,me.Choice==i+1,74)&&me.Choice==0)_pick=i+1;
+            int waiting=0;foreach(var p in _party.Players)if(p.Active&&p.Choice==0)waiting++;
+            Mid(Time.unscaledTime<_confirmLeave?_tip:me.Choice==0?"全员选定后继续":"等待 "+waiting+" 位队友",cy+105,19,ochre);
+        }
+        else
+        {
+            Caption(_party.Stage==Party.Won?"日 蚀 已 尽":"铸 庭 失 守",cy-180);
+            for(int i=0;i<3;i++){
+                var p=_party.Players[i];if(!p.Active)continue;
+                T(Titles[p.Kind],cx-453+302*i,cy-57,302,46,24,Accents[p.Kind],0,true);
+                T(p.Damage+" 伤害",cx-453+302*i,cy-7,302,36,19,ivory);
+            }
+            if(Btn(_link.Host?"解散房间":"退出房间",cx-332,cy+88,267)){CoopLeave();return;}
+            if(_link.Host){if(Btn("再战一局   Enter",cx+47,cy+88,295,true))CoopBegin();}
+            else T("等待房主再战",cx+47,cy+88,295,56,22,gold);
+        }
+    }
+}

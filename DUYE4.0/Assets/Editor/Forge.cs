@@ -26,6 +26,8 @@ public static class Forge {
    AssetDatabase.SaveAssets();
    var r=BuildPipeline.BuildPlayer(new[]{main},"Builds/Windows/DUYE4.0.exe",BuildTarget.StandaloneWindows64,BuildOptions.None);
    if(r.summary.result!=UnityEditor.Build.Reporting.BuildResult.Succeeded)throw new System.Exception("Build failed");
+   // For this private development build only. Use the game's assigned App ID for release.
+   File.WriteAllText("Builds/Windows/steam_appid.txt","480");
  }
 }
 

@@ -39,7 +39,7 @@ public partial class Ash {
    }
    if(role==2){movingTarget=mob[mob.Count-1];patrolDir=1;}
    h.d=role==0?Z:X;spirit=100;View(1);h.rig.Pose(h,0);DrawFX(0);
-   Tell(role==2?"按 5 试地震    ·    鼠标指向友军按 R 治疗":role==1?"按住 E 或右键瞄准    ·    松开释放箭雨":"按 1 至 4 换招，按 5 至 9 加锤子",1,3);
+   noticeT=0;
  }
  void PracticePick(int keyIndex){
    // Rebuild only the practice loadout. Keep positions so the same targets can be compared.
@@ -53,7 +53,7 @@ public partial class Ash {
      else ids.RemoveAll(old=>BowConflict(id,old));
    }else if(keyIndex<4)ids.RemoveAll(old=>catalog[IndexOfReward(old)].group=="剑术");
    if(id!=""&&!ids.Remove(id)){
-     if(ids.Count==2){Tell("已有两把锤子，再按一次对应数字可卸下");return;}
+     if(ids.Count==2){Tell("已满 · 再选一次可卸下");return;}
      ids.Add(id);
    }
    StopBlade();ClearFX();hold=0;h.act=0;h.jump=false;h.dash=0;h.v=V.zero;cd[1]=cd[3]=0;
@@ -67,7 +67,7 @@ public partial class Ash {
      if(Has("H02")){var front=Nearest(h.p);if(front!=null)front.hp=front.max=50;}
    }
    Play("Choose",.52f);
-   Tell(keyIndex==0?(role==2?"基础重锤":role==1?"基础蓄力箭":"单次斩击"):(Has(id)?"已装备  ·  ":"已卸下  ·  ")+RewardName(IndexOfReward(id)));
+   noticeT=0;
  }
  void StopBlade(){ResetHammer();_rainVolley=null;shots.Clear();zones.Clear();zone=null;high=false;bufTime=0;trail.Clear();}
  void ResetBlade(){

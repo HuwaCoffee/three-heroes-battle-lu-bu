@@ -259,6 +259,23 @@ public partial class Ash {
      if(standIn==null)standIn=new Unit(0,V.zero);
      standIn.d=Dir(2.8f);standIn.rig.Pose(standIn,clock);
    }
+   bool group=mode==Mode.Title&&!_inRoom;
+   for(int side=0;side<2;side++){
+     int member=(role+1+side)%3;
+     if(group&&lineup[member]==null&&SwordActor.Available(member)){
+       lineup[member]=new SwordActor(member);
+       lineup[member].root.localScale*=.80f;
+     }
+     var mate=lineup[member];if(mate==null)continue;
+     mate.root.gameObject.SetActive(group);
+     if(!group)continue;
+     float sign=side==0?-1:1;
+     mate.root.position=X*sign*1.39f+Z*1.04f;
+     mate.root.rotation=Q.Euler(0,180-sign*31+Sin(clock*.62f+side)*5,0);
+     mate.Idle(clock+side+.5f);
+     dark.Disc(mate.root.position+Y*.018f,.88f,A(Color.black,.64f),true);
+   }
+   dark.Flush();
    cam.orthographicSize=2.22f*Max(1,1.65f/cam.aspect);cam.transform.rotation=Q.Euler(19,0,0);
    cam.transform.position=Y*1.04f-X*(cam.orthographicSize*cam.aspect*.35f)-cam.transform.forward*27;
    Shader.SetGlobalFloat("_Night",.79f);Shader.SetGlobalVector("_Flare",new Vector4(-.68f,1,1,1.4f));Shader.SetGlobalColor("_Torch",fire);
