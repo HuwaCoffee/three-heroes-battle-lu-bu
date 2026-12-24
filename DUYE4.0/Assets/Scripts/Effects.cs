@@ -322,6 +322,7 @@ public partial class Ash {
      }
     }
    }
+   if(ShowDrop)DrawDrop();
    dark.Flush();glow.Flush();
  }
  static int[] sides={-1,1};

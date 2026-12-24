@@ -37,7 +37,12 @@ public partial class Ash
             if(Time.unscaledTime<_tipUntil)T(_tip,x-285,y+611,570,70,18,gold);
             return;
         }
-        DrawNumbers();
+        if(_party.Stage==Party.Pick&&_rewardOpen){
+            RewardHUD();
+            if(Time.unscaledTime<_confirmLeave)Mid(_tip,102,19,gold);
+            return;
+        }
+        if(_party.Stage==Party.Fight)DrawNumbers();
         for(int i=0;i<3;i++)
         {
             var p=_party.Players[i];if(!p.Active)continue;
@@ -56,11 +61,11 @@ public partial class Ash
             Bar(v.x-30,v.y,60,5,u.hp/u.max,danger);
         }
         var me=_party.Players[MySeat];
-        CombatTop(_party.Wave,_party.Remaining,true);
         if(_party.Stage==Party.Fight){
+            CombatTop(_party.Wave,_party.Remaining,true);
             if(Time.unscaledTime<_tipUntil)Mid(_tip,103,19,gold);
-            TrialHints();
-            if(me.Hp<=0)Mid(me.Rescued?"已倒地  ·  本波救援已用":"已倒地  ·  等待队友进入绿圈救援",H-96,22,paper);
+            RescueHints();
+            if(me.Hp<=0)Mid(me.Rescued?"本波救援已用":"等待救援",H-96,22,paper);
             else {
                 SkillTray(spirit,hammerState==1||hammerState==2?0:cd[1],cd[3],true);
                 for(int i=0;i<got.Count;i++)Badge(got[i],24+43*i,203,36);
@@ -68,18 +73,21 @@ public partial class Ash
             }
             return;
         }
-        Box(0,0,W,H,A(shadow,.69f));
         if(_party.Stage==Party.Pick)
         {
-            if(me.Choice==0)ChooseGrowth();
+            if(me.Choice==0)RewardHUD();
             else {
                 int waiting=0;foreach(var p in _party.Players)if(p.Active&&p.Choice==0)waiting++;
-                Mid("等待 "+waiting+" 位队友选择强化",cy-30,28,ivory);
+                if(waiting>0){
+                    Box(cx-123,H-100,246,46,A(shadow,.82f));
+                    T("等待 "+waiting+" 位队友",cx-123,H-100,246,46,20,ivory);
+                }
             }
-            if(Time.unscaledTime<_confirmLeave)Mid(_tip,cy+100,19,gold);
+            if(Time.unscaledTime<_confirmLeave)Mid(_tip,102,19,gold);
         }
         else
         {
+            Box(0,0,W,H,A(shadow,.69f));
             Sheet(cx-493,cy-207,986,414,brass);
             Caption(_party.Stage==Party.Won?"日蚀已尽":"铸庭失守",cy-180);
             int seconds=_party.FightTicks/60;

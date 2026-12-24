@@ -14,7 +14,7 @@ using UnityEngine;
 // a separate WebRTC data channel to the owner. No media tracks are requested.
 internal sealed class DirectRoute : CoopRoute
 {
-    const string Label="duye-v6";
+    const string Label="duye-v7";
     const string LinkError="直连未成功。请让房主改用中继开房，或选择 Steam 备用。";
     [Serializable] class Description {public string type, sdp;}
     [Serializable] class Info
@@ -55,10 +55,10 @@ internal sealed class DirectRoute : CoopRoute
     internal override void Open(bool host,string code)
     {
         _host=host;
-        Code=host?"DP9-"+Nonce():code;
+        Code=host?"DPA-"+Nonce():code;
         using(var sha=SHA256.Create())
-            _room="dy9-"+BitConverter.ToString(sha.ComputeHash(Encoding.ASCII.GetBytes(Code)),0,12).Replace("-","").ToLowerInvariant();
-        _me=host?_room:"dy9-"+Nonce().ToLowerInvariant();
+            _room="dya-"+BitConverter.ToString(sha.ComputeHash(Encoding.ASCII.GetBytes(Code)),0,12).Replace("-","").ToLowerInvariant();
+        _me=host?_room:"dya-"+Nonce().ToLowerInvariant();
         Status="正在连接配对服务…";
         _cutoff=Time.realtimeSinceStartup+15;
         _=Task.Run(SignalLoop);
@@ -159,7 +159,7 @@ internal sealed class DirectRoute : CoopRoute
         if(msg.type=="ERROR"||msg.type=="ID-TAKEN"||msg.type=="INVALID-KEY"){_lost=true;return;}
         if(!_host && !Ready && msg.type=="EXPIRE"){Error="未找到房主。请确认邀请仍有效。";return;}
         if(!_opened || msg.type!=(_host?"OFFER":"ANSWER") || msg.src==null ||
-            !Regex.IsMatch(msg.src,@"\Ady9-[a-f0-9]{24}\z") || (!_host && msg.src!=_room))return;
+            !Regex.IsMatch(msg.src,@"\Adya-[a-f0-9]{24}\z") || (!_host && msg.src!=_room))return;
         var sdp=msg.payload?.sdp?.sdp;
         if(string.IsNullOrEmpty(sdp)||sdp.Length>22000 || msg.payload.metadata!=Proof(msg.src,_me,msg.type,sdp))
         {if(Application.isBatchMode)Debug.Log("COOP_SIGNAL missing or invalid metadata");return;}

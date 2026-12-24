@@ -19,7 +19,7 @@ public partial class Ash {
  void StartPractice(int hero=0){
    role=hero;StartRun();practice=true;quota=0;
    ClearFX();
-   V[] spots={Z*1.43f,Z*1.28f-X*1.06f,Z*1.28f+X*1.06f,Z*5.3f,X*4.2f,-X*4.2f};
+   V[] spots={Z*1.43f,Z*1.28f-X*1.06f,Z*1.28f+X*1.06f,Z*5.3f,X*3.8f,-X*4.2f};
    if(role==1){
      h.p=-X*6;zoom=1.18f;
      spots=new[]{X*3.7f,X*7.4f,X*12.6f,X*4.8f+Z*2.6f,X*4.8f-Z*2.6f,
@@ -53,7 +53,7 @@ public partial class Ash {
      else ids.RemoveAll(old=>BowConflict(id,old));
    }else if(keyIndex<4&&!ids.Contains(id))ids.RemoveAll(old=>catalog[IndexOfReward(old)].group=="剑术");
    if(id!=""&&!ids.Remove(id)){
-     if(ids.Count==2){Tell("已满 · 再选一次可卸下");return;}
+     if(ids.Count==2){Tell("最多装备两项");return;}
      ids.Add(id);
    }
    StopBlade();ClearFX();hold=0;h.act=0;h.jump=false;h.dash=0;h.v=V.zero;cd[1]=cd[3]=0;
@@ -80,7 +80,6 @@ public partial class Ash {
    spirit=Min(100,spirit+value);
    if(spirit>=100){
      Play("Near",.7f,1.45f);Ring(h.p,1.62f,jade,.42f);
-     Popup(h.p+Y*2.1f,"能量已满  ·  R",jade,true);
    }
  }
  void Face()=>Face(mouseAim,mouseWorld);

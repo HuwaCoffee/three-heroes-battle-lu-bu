@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using static UnityEngine.Mathf;
 using V=UnityEngine.Vector3;
 public partial class Ash {
- string BasicKey=>role==1?"按住 Q 蓄力，松开射出 ":role==0&&!Has("J01")?"点按 Q ":"按住 Q ";
  string ActionName(int i)=>role==2&&h!=null&&i==0&&h.unarmed?"空手":role==2&&i==1&&Has("H06")?
     (hammerState==1||hammerState==2?"飞身拾锤":hammerState==3?"回锤":"飞星神锤"):i==0&&h!=null?basicForm.name:i==3?"衍生攻击":SkillName(role,i);
  static string[] key={"Q","E","R","空格"};
@@ -69,9 +68,8 @@ public partial class Ash {
     return;
   }
   if(mode==Mode.Pick){
-   if(Key(KeyCode.LeftArrow)||Key(KeyCode.A))SwitchPool(-1);
-   if(Key(KeyCode.RightArrow)||Key(KeyCode.D)||Key(KeyCode.Tab))SwitchPool(1);
-   if(Time.realtimeSinceStartup-pickTime>.24f)for(int i=0;i<3;i++)if(Key(KeyCode.Alpha1+i)){Pick(i);break;}
+   if(_rewardOpen&&Time.realtimeSinceStartup-pickTime>.24f)
+     for(int i=0;i<3;i++)if(Key(KeyCode.Alpha1+i)){Pick(i);break;}
    return;
   }
   if(Key(KeyCode.Escape)){
@@ -295,9 +293,8 @@ public partial class Ash {
    if(mode==Mode.Roster){RosterScreen();return;}
    if(h==null)return;
    if(mode==Mode.Fight){HUD();return;}
-   Box(0,0,W,H,A(shadow,.79f));
-   if(mode==Mode.Pick)Choose();
-   else Report();
+   if(mode==Mode.Pick){RewardHUD();return;}
+   Box(0,0,W,H,A(shadow,.79f));Report();
  }
  Vector2 Project(V p){var v=cam.WorldToScreenPoint(p);return new Vector2(v.x/sc,H-v.y/sc);}
  void Bar(float x,float y,float w,float ht,float k,Color tint){
@@ -352,7 +349,7 @@ public partial class Ash {
      T(n.text,-128,-30,256,60,n.size,A(n.c,n.life/.16f),combat:true);
      GL.PopMatrix();
    }
-   // Player damage, healing and the ready prompt stay above enemy damage.
+   // Player damage and healing stay above enemy damage.
    foreach(var n in nums)if(n.source<0){
      Vector2 u=Project(n.p);
      T(n.text,u.x-86,u.y-28,172,48,n.big?32:21,A(n.c,n.life*3.8f),0,true);
@@ -387,7 +384,6 @@ public partial class Ash {
    DrawNumbers();
    SoloMeters();
  }
- void Choose()=>ChooseGrowth();
  void Report(){
    bool pause=mode==Mode.Pause;
    Sheet(cx-475,cy-411,950,816,brass);

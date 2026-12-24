@@ -2,10 +2,70 @@ using UnityEngine;
 using static UnityEngine.Mathf;
 using V=UnityEngine.Vector3;
 public partial class Ash {
- static readonly string[] poolNames={"锤子","赐福","属性"};
- static readonly Color[] tones={Ink(0xffc46b),Ink(0x83e6c5),Ink(0x8fcfff)};
- void SwitchPool(int dir){
-   for(int i=0;i<pools.Length;i++){page=(page+dir+pools.Length)%pools.Length;if(pools[page].Count>0)break;}
+ static readonly Color[] tones={Ink(0xffc46b),Ink(0x83e6c5),Ink(0xff8d86)};
+ bool ShowDrop=>!_rewardOpen&&(_inRoom?InTrial&&_party.Stage==Party.Pick&&_party.Players[MySeat].Choice==0:mode==Mode.Pick);
+ // Shared arena centre. Each player's local view hides the drop only after their own interaction.
+ void DrawDrop(){
+   var tint=tones[_dropKind];float t=Max(0,clock-_dropBorn);
+   float bob=Sin(t*2.6f)*.09f,fall=Max(0,1-t/.4f);
+   V p=Y*(1.47f+bob+fall*fall*2.6f),floor=Y*.045f;
+   dark.Disc(floor,1.19f,A(shadow,.95f),true);
+   glow.Disc(floor,1.14f,A(tint,.31f),true);
+   glow.Halo(floor,.76f,.036f,A(tint,.92f));
+   for(int i=0;i<4;i++)glow.Halo(floor,.87f,.043f,A(tint,.9f),t*.72f+i*PI/2,.95f,13);
+   glow.Fire(floor,p+Y*.7f,.58f,A(tint,.19f),.12f);
+   glow.Disc(p,1.27f,A(tint,.34f));
+   for(int i=0;i<11;i++){
+     float a=i*2.4f+t*.8f,q=Repeat(i*.37f+t*.52f,1);
+     V spark=Dir(a)*(.55f+.25f*Sin(i*3.6f))+Y*(.15f+2*q);
+     glow.Beam(spark,spark+Y*.1f,.037f,A(tint,Sin(q*PI)),.2f);
+   }
+   void Gem(V at,float r,Color c){
+     V top=at+Vup*r,bottom=at-Vup*r,left=at-X*r*.63f,right=at+X*r*.63f;
+     dark.Quad(top,left,bottom,at,c,Color.Lerp(c,shadow,.57f));
+     dark.Quad(top,at,bottom,right,ivory,c);
+     glow.Beam(left,top,.046f,c);glow.Beam(top,right,.042f,ivory);
+     glow.Beam(left,bottom,.028f,c);glow.Beam(bottom,right,.036f,c);
+   }
+   if(_dropKind==WeaponPool){
+     V up=(Vup+X*.46f).normalized,side=(X-Vup*.46f).normalized;
+     V head=p+up*.34f,grip=p-up*.64f;
+     dark.Beam(grip,head,.19f,Ink(0x532715));glow.Beam(grip,head,.08f,gold);
+     dark.Beam(head-side*.49f,head+side*.49f,.44f,Ink(0xa36026));
+     glow.Beam(head-side*.49f+up*.19f,head+side*.49f+up*.19f,.075f,ivory);
+     foreach(int s in sides){
+       V end=head+side*(s*.46f);
+       glow.Beam(end-up*.24f,end+up*.24f,.135f,tint);
+       glow.Beam(head+side*(s*.12f),head+side*(s*.36f)-up*.07f,.047f,gold);
+     }
+     Gem(head,.21f,fire);glow.Beam(grip-side*.14f,grip+side*.14f,.11f,gold);
+   }else if(_dropKind==ElementPool){
+     glow.Disc(p,.5f,A(jade,.85f));glow.Disc(p,.28f,ivory);
+     for(int i=0;i<6;i++){
+       float a=t*.92f+i*PI/3;
+       Gem(p+(X*Cos(a)+Vup*Sin(a))*.56f,.16f,ElementTints[i]);
+     }
+   }else{
+     Gem(p,.69f+.06f*Cos(5*t),danger);
+     glow.Disc(p,.39f,A(tint,.82f));
+     foreach(int s in sides)Gem(p+X*(s*.55f),.22f,tint);
+   }
+ }
+ static readonly Color[] ElementTints={Ink(0xffdf83),Ink(0xff7048),Ink(0x77dcff),Ink(0xa1ed65),Ink(0xff6586),Ink(0xd1a7ff)};
+ void RewardHUD(){
+   if(_rewardOpen){
+     Box(0,0,W,H,A(shadow,.80f));ChooseGrowth();return;
+   }
+   if(!ShowDrop)return;
+   var label=Project(Y*3.15f);
+   Color c=tones[_dropKind];
+   bool close=WithinReach;
+   float x=Clamp(label.x,164,W-164),y=Clamp(label.y-63,104,H-160);
+   float width=(_dropKind==WeaponPool?194:152)+(close?50:0);
+   Sheet(x-width/2,y,width,48,c,.93f);
+   if(close)Cap("F",x-width/2+14,y+11,34,true);
+   T(DropNames[_dropKind],x-width/2+(close?48:0),y,width-(close?48:0),48,23,c,0,true);
+   Diamond(x,y+51,6,c);
  }
  void Badge(int i,float x,float y,float size){
    int pool=i<catalog.Length?catalog[i].pool:AttributePool;
@@ -26,9 +86,14 @@ public partial class Ash {
        if(length>width-2)break;
      }
      if(end<text.Length){
-       if(text.Length-end<5)end=Max(start+1,text.Length-6);
-       while(end>start+1&&("，。%、）秒次米点层 ".Contains(text[end])||char.IsDigit(text[end])&&char.IsDigit(text[end-1])||text[end]=='.'||text[end-1]=='.'))end--;
-       if(char.IsDigit(text[end-1])&&"米秒次%".Contains(text[end]))while(end>start+1&&char.IsDigit(text[end-1]))end--;
+       // Prefer a phrase break to splitting a short sentence across uneven lines.
+       int boundary=end;
+       for(int i=start+1;i<end;i++)
+         if("。，".Contains(text[i])&&Abs(2*(i+1-start)-(text.Length-start))<Abs(2*(boundary-start)-(text.Length-start)))boundary=i+1;
+       if(boundary>=start+5&&text.Length-boundary<=end-start+2)end=boundary;
+       else if(text.Length-end<5)end=Max(start+1,text.Length-6);
+       while(end>start+1&&("，。%、）秒次点层名 ".Contains(text[end])||char.IsDigit(text[end])&&char.IsDigit(text[end-1])||text[end]=='.'||text[end-1]=='.'))end--;
+       if(char.IsDigit(text[end-1])&&"秒次%".Contains(text[end]))while(end>start+1&&char.IsDigit(text[end-1]))end--;
        for(int i=end-1;i>start+8;i--)if("。，".Contains(text[i])&&end-i<4){end=i+1;break;}
      }
      end=Max(start+1,end);rows.Add(text.Substring(start,end-start).Trim());start=end;
@@ -37,56 +102,46 @@ public partial class Ash {
    for(int i=0;i<rows.Count;i++)T(rows[i],x,y+height*.5f+(i-rows.Count*.5f)*step,width,step,size,fog);
  }
  void ChooseGrowth(){
-   Caption("选择强化",cy-391);
-   for(int k=0;k<pools.Length;k++){
-     float x=cx-320+216*k,y=cy-263;
-     if(pools[k].Count==0){T(poolNames[k]+"已满",x,y,208,56,20,line);continue;}
-     if(Btn(poolNames[k],x,y,208,k==page))page=k;
-   }
-   var options=pools[page];
-   for(int i=0;i<options.Count;i++){
-     int index=options[i];float x=cx-options.Count*187+i*374+10,y=cy-165;
-     bool hot=Hot(x,y,354,436);if(hot)y-=6;
-     Color tint=tones[page];
-     Sheet(x,y,354,436,hot?tint:Color.Lerp(tint,line,.5f));
-     Box(x+1,y,352,4,tint);
-     string top="休整",extra="";
-     if(index<catalog.Length){
-       var r=catalog[index];top=r.owner+"   /   "+r.type;
-       extra=r.group!="无"?"锁定  ·  "+r.group:r.cooldown>0?"触发间隔  "+r.cooldown+" 秒":"";
-     }else if(index<catalog.Length+stats.Length){
-       var a=stats[index-catalog.Length];top="本局属性   /   "+levels[a.id]+" / "+a.limit;
-       if(a.id=="HP"&&Has("J13"))extra=$"{h.max:0}    →    {LifeCap(NextValue(a)):0}";
-       else extra=$"{S(a.id):0.##}{a.unit}    →    {NextValue(a):0.##}{a.unit}";
+   Caption(DropNames[_dropKind],cy-263);
+   Color tint=tones[_dropKind];
+   const float width=362,height=314,step=384;
+   for(int i=0;i<_options.Count;i++){
+     int index=_options[i];
+     float x=cx+(i-(_options.Count-1)*.5f)*step-width*.5f,y=cy-119,m=x+width*.5f;
+     bool hot=Hot(x,y,width,height);if(hot)y-=6;
+     Sheet(x,y,width,height,hot?tint:Color.Lerp(tint,line,.55f));
+     Box(x+1,y,width-2,hot?4:2,tint);
+     if(index>=catalog.Length&&index<catalog.Length+stats.Length){
+       var a=stats[index-catalog.Length];
+       bool life=a.id=="HP";
+       float from=life?h.max:S(a.id),to=life?LifeCap(NextValue(a)):NextValue(a);
+       T(a.name,x+8,y+26,width-16,48,30,ivory,0,true);
+       T(StatGain(a),x,y+80,width,56,39,tint,0,true);
+       T($"{from:0.##}{a.unit}    →    {to:0.##}{a.unit}",x,y+144,width,38,22,paper);
+       if(a.rule.Length>0)CardText(a.rule,x+21,y+183,width-42,62);
+     }else{
+       var r=index<catalog.Length?catalog[index]:null;
+       string type=r==null?"休整":r.pool==WeaponPool?(r.type=="形态"?"普攻形态":r.type):r.owner+"  ·  "+r.type;
+       T(type,x,y+21,width,34,19,tint);
+       T(RewardName(index),x+6,y+58,width-12,56,33,ivory,0,true);
+       bool cooldown=r!=null&&r.cooldown>0;
+       CardText(RewardText(index),x+21,y+114,width-42,cooldown?99:132);
+       if(cooldown)T($"触发间隔 {r.cooldown:0.##} 秒",x,y+214,width,31,17,brass);
      }
-
-     T(top,x+7,y+20,340,36,19,tint);
-     Badge(index,x+140,y+72,74);
-     T(RewardName(index),x+5,y+156,344,55,33,ivory,0,true);
-     T(extra,x+4,y+213,346,32,17,brass);
-     CardText(RewardText(index),x+21,y+247,312,125);
-     Box(x+27,y+377,300,1,line);
-     Cap((i+1).ToString(),x+160,y+393,34,hot);
-     if(click&&hot&&Time.realtimeSinceStartup-pickTime>.24f){if(_inRoom)_pick=1+page*3+i;else Pick(i);return;}
+     Ornament(m,y+251,width-54,A(tint,.54f));
+     Cap((i+1).ToString(),m-17,y+269,34,hot);
+     if(click&&hot&&Time.realtimeSinceStartup-pickTime>.24f){if(_inRoom)_pick=1+i;else Pick(i);return;}
    }
-   Mid("生命 +70     ·     冷却重置     ·     "+(round==(_inRoom?Party.Rounds.Length:4)?"迎战铸钟之王":_inRoom?"下一波 · "+Party.Rounds[round].Title:"下一波"),cy+320,18,paper);
- }
- string BowHint(){
-   if(h.act==5){
-     if(h.fired)return "箭雨  ·  从右向左扫射";
-     string name=Has("R17")?"蓄势箭雨":"箭雨";
-     string cue=automatic||_rainReleased?"抬弓":_rainByMouse?"松开右键释放":"松开 E 释放";
-     return $"{name}  ·  {cue}    {FanRange:0.0} 米";
-   }
-   return Drawing?(h.phase>=1?"满弓  ·  松开发射":"拉弓")+$"    {BowRange(DrawAmount):0.0} 米":"按住左键蓄力  ·  松开发射";
  }
  void GrowthHUD(){
-   string label=role==2?HammerHint():role==1?BowHint():Has("J04")?
-     (h.act==1&&h.jump&&strikeIndex==0?"跳劈中":swordStep==2?"下一刀  ·  跳劈":"下一刀  ·  普攻 "+(swordStep+1)+" / 3"):
-     Has("J01")?"按住左键  ·  连续斩击":Has("J03")?"点按左键  ·  拔刀斩":"点按左键  ·  斩击";
-   if((role==0&&!Has("J04"))||(h.act==0&&!high&&hammerState==0&&!Has("J04")))label="";
-   if(shield>0)label+="     护盾 "+CeilToInt(shield);
-   if(label!="")T(label,32,_inRoom?(got.Count>0?247:204):!practice&&got.Count>0?154:106,392,30,18,jade,1);
+   string label="";
+   if(role==0&&Has("J04")&&swordStep==2&&!h.jump)label="下次跳劈";
+   if(role==2){
+     if(h.act==2)label=$"蓄力 {RoundToInt(100*h.phase)}%";
+     else if(hammerState==2&&h.act!=3)label=$"回锤 {Max(0,returnAt-timer):0.0} 秒";
+   }
+   if(shield>0)label+=(label.Length>0?"    ":"")+"护盾 "+CeilToInt(shield);
+   if(label.Length>0)T(label,32,_inRoom?(got.Count>0?247:204):!practice&&got.Count>0?154:106,392,30,18,jade,1);
    if(high||timer<lockUntil){
      string hint=high?ultimate.name+"  "+(highDuration-highAge).ToString("0.0")+" 秒":
        "充能暂停  "+(lockUntil-timer).ToString("0.0")+" 秒";
@@ -233,7 +288,6 @@ public partial class Ash {
      glow.Halo(h.p+Y*(_lift+.08f),1,.08f,gold,0,PI*2*Clamp01(h.phase/h.release));
    foreach(var z in zones){
      if(z.type=="JS2"){
-       if(Has("J18"))DrawPull(z.p,z.radius,jade);
        Swirl(z.p,z.radius,fire,.87f);
        continue;
      }

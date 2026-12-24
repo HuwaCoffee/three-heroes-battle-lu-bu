@@ -82,7 +82,7 @@ public partial class Ash
     }
     void BeginWave(int wave)
     {
-        round=wave;
+        round=wave;ResetReward();
         h.act=0;h.dash=h.hurt=hold=0;h.jump=h.recoverWalk=false;h.v=V.zero;
         h.hp=Min(h.max,(h.hp<=0?40:h.hp)+70);h.iframe=.75f;
         Array.Clear(cd,0,cd.Length);
@@ -120,12 +120,14 @@ public partial class Ash
         {
             int kind=id;
             if(connected)for(int j=0;j<3;j++)if(!Array.Exists(Players,p=>p.Active&&p.Kind==j)){kind=j;break;}
+            // A replacement player cannot inherit either side of an interrupted rescue.
+            for(int i=0;i<Players.Length;i++)_rescueHeld[id,i]=_rescueHeld[i,id]=0;
             world.ReleaseSeat(id);
             var p=Players[id]=new Body{Active=connected,Kind=kind};
             if(Stage==Waiting)return;
             if(connected){
                 p.fighter=world.Seat(id,kind);p.unit=p.fighter.h;p.fighter.BeginWave(Wave);
-                if(Stage==Pick)p.fighter.DraftGrowth();
+                if(Stage==Pick)p.fighter.PrepareDrop();
             }
             world.SyncTeam();
         }
@@ -151,11 +153,22 @@ public partial class Ash
         {
             var p=Players[index];if(!p.Active||wave!=Wave||cycle!=Cycle)return;
             if(Stage==Waiting && option>=1&&option<=3)p.Kind=option-1;
-            if(Stage==Pick&&p.Choice==0&&option>=1&&option<=p.fighter.pools.Length*3){
-                var c=p.fighter;int tab=(option-1)/3,n=(option-1)%3;
-                if(n<c.pools[tab].Count&&c.Grant(c.pools[tab][n])){p.Choice=option;c.page=tab;}
+            if(Stage==Pick){
+                if(p.Choice!=0)return;
+                var c=p.fighter;
+                if(c._rewardOpen){
+                    if(option>=1&&option<=3&&c.ClaimDrop(option-1))p.Choice=option;
+                    return;
+                }
+                // Keep only walking input between waves. Never accept an open and a claim together.
+                p.Input=new CombatInput{keys=input.keys&15};p.LastPacket=Tick;
+                if((input.pressed&CombatInput.Interact)!=0)c.InteractDrop();
+                return;
             }
             if(Stage!=Fight||p.Hp<=0)return;
+            // A release and another press can both arrive before the next simulation step.
+            if((p.Input.keys&CombatInput.Interact)!=0&&(input.keys&CombatInput.Interact)==0)
+                for(int i=0;i<Players.Length;i++)_rescueHeld[index,i]=0;
             input.pressed|=p.Input.pressed;
             p.Input=input;p.LastPacket=Tick;
         }
@@ -177,6 +190,8 @@ public partial class Ash
         {
             Tick++;
             if(Stage==Pick){
+                foreach(var p in Players)if(p.Active&&p.Choice==0)
+                    p.fighter.ApproachDrop(1f/60,Tick-p.LastPacket>30?0:p.Input.keys);
                 if(!Array.Exists(Players,p=>p.Active&&p.Choice==0))NextWave();
                 return;
             }
@@ -224,7 +239,11 @@ public partial class Ash
                 world.DisposeFoes();world.SyncTeam();
             }else if(Wave!=BossWave&&Remaining==0){
                 Stage=Pick;
-                foreach(var p in Players)if(p.Active)p.fighter.DraftGrowth();
+                world.ClearFX();
+                foreach(var p in Players)if(p.Active){
+                    p.Input=default;p.Down=false;p.Rescue=0;
+                    p.fighter.PrepareDrop();
+                }
             }else{
                 FireStep();
                 RescueStep();

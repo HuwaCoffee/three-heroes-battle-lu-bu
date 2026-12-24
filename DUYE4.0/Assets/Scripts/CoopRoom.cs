@@ -56,7 +56,7 @@ public partial class Ash
         try
         {
             if(hosting?_routeChoice!=2:CoopRoute.IsCode(_invite))
-                _link.Internet(hosting,hosting?_routeChoice:_invite.StartsWith("DS9-")?1:_invite.StartsWith("DP9-")?3:0,_invite,
+                _link.Internet(hosting,hosting?_routeChoice:_invite.StartsWith("DSA-")?1:_invite.StartsWith("DPA-")?3:0,_invite,
                     _proof!="" && _proofDir.EndsWith("-ws"),_webTestPort);
             else if(hosting)_link.Open(_adapters[_adapter]);
             else _link.Join(_invite);
@@ -103,7 +103,7 @@ public partial class Ash
                 if(Connected && _link.Host && _party.Count>1 && _party.Stage<Party.Won && Time.unscaledTime>=_confirmLeave)
                 {
                     _confirmLeave=Time.unscaledTime+3;
-                    CoopNote("解散会让其他队员离开。3 秒内再按 Esc 确认。",3);
+                    CoopNote("3 秒内再按 Esc 解散房间",3);
                 }
                 else {CoopLeave("",_link==null);return;}
             }
@@ -128,13 +128,10 @@ public partial class Ash
         if(!Connected){ShowHero();return;}
         if(_proof=="")
         {
-            bool picking=_party.Stage==Party.Pick&&_party.Players[MySeat].Choice==0&&Time.realtimeSinceStartup-pickTime>.24f;
-            if(picking){
-                if(Key(KeyCode.LeftArrow)||Key(KeyCode.A))SwitchPool(-1);
-                if(Key(KeyCode.RightArrow)||Key(KeyCode.D)||Key(KeyCode.Tab))SwitchPool(1);
-            }
+            bool collecting=_party.Stage==Party.Pick&&_party.Players[MySeat].Choice==0;
+            bool picking=collecting&&_rewardOpen&&Time.realtimeSinceStartup-pickTime>.24f;
             if(_party.Stage==Party.Waiting||picking)
-                for(int i=0;i<3;i++)if(Key(KeyCode.Alpha1+i))_pick=(picking?3*page:0)+i+1;
+                for(int i=0;i<3;i++)if(Key(KeyCode.Alpha1+i))_pick=i+1;
             if(_link.Host && (_party.Stage==Party.Waiting || _party.Stage>=Party.Won) && Key(KeyCode.Return))
                 CoopBegin();
             if(Key(KeyCode.C))CoopCopy();
@@ -142,6 +139,12 @@ public partial class Ash
             if(_party.Stage==Party.Fight && Application.isFocused){
                 if(!Input.GetMouseButton(0))_awaitUp=false;
                 input=SampleCombat(!_awaitUp&&Input.GetMouseButton(0),!_awaitUp&&Input.GetMouseButtonDown(0));
+                // A rescue uses a held key. Loot still requires a fresh press after the wave.
+                if(Down(KeyCode.F))input.keys|=CombatInput.Interact;
+            }
+            if(collecting&&!_rewardOpen&&Application.isFocused){
+                input.keys=WalkKeys();
+                if(Key(KeyCode.F))input.pressed=CombatInput.Interact;
             }
             CoopInput(input);
         }
@@ -152,7 +155,7 @@ public partial class Ash
             while(_stepBank>=1/60f){_party.Step();_stepBank-=1/60f;}
             if(Time.unscaledTime>=_snapshotAt || _party.Stage!=_shownStage)
             {
-                _snapshotAt=Time.unscaledTime+(_party.Stage==Party.Fight?1/30f:.1f);
+                _snapshotAt=Time.unscaledTime+(_party.Stage==Party.Fight||_party.Stage==Party.Pick?1/30f:.1f);
                 _link.Send(CoopLink.Packet(CoopLink.Frame,_party.Write));
             }
         }
@@ -161,7 +164,13 @@ public partial class Ash
         {
             if(_party.Stage==Party.Pick||_party.Stage==Party.Won)Play("Choose");
             if(_party.Stage==Party.Lost)Play("Fall");
-            if(_party.Stage==Party.Pick){pickTime=Time.realtimeSinceStartup;pendingClick=null;}
+            if(_party.Stage==Party.Pick){
+                _dropBorn=clock;pendingClick=null;_pick=0;
+                if(!_link.Host){
+                    ClearFX();
+                    foreach(var c in _fighters)if(c!=null){c.ClearShelf();c.ClearThrown();c.trail.Clear();}
+                }
+            }
             _shownStage=_party.Stage;
         }
         CoopPose(dt);
@@ -176,7 +185,7 @@ public partial class Ash
     void CoopCopy()
     {
         GUIUtility.systemCopyBuffer=_link.Invite;
-        CoopNote("邀请已复制，私发给队友即可。",3);
+        CoopNote("邀请已复制",3);
     }
     int _poseTick=-1;
     void CoopPose(float dt)
@@ -193,7 +202,7 @@ public partial class Ash
             var u=c.h;
             u.rig.root.gameObject.SetActive(u.hp>0);
             if(u.hp<=0)continue;
-            if(changed)u.rig.Pose(u,c.timer,c.high?c.highAge:-1);
+            if(changed)u.rig.Pose(u,_party.Stage==Party.Pick?clock:c.timer,c.high?c.highAge:-1);
         }
         foreach(var e in _party.Foes)if(e.Active){
             var u=e.unit;u.enraged=e.Kind==4&&_party.Batch>0;

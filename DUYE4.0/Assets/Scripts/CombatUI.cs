@@ -68,8 +68,7 @@ public partial class Ash
             string word=ActionName(i);
             T(word,x-29,y+size+2,size+58,29,16,ivory);
         }
-        if(role==0&&h.act==5)T("风暴中 · 禁止冲刺",cx+195,top+39,190,36,18,ochre,1);
-        else if(dodgeLeft>0)T("闪避  "+dodgeLeft.ToString("0.0"),cx+195,top+39,140,36,18,fog,1);
+        if(dodgeLeft>0)T("闪避  "+dodgeLeft.ToString("0.0"),cx+195,top+39,140,36,18,fog,1);
     }
     void SoloMeters()
     {

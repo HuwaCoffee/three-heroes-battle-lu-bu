@@ -5,7 +5,7 @@ using Steamworks;
 
 internal sealed class SteamRoute : CoopRoute
 {
-    const int Channel=41745;
+    const int Channel=41746;
     readonly IntPtr[] _incoming=new IntPtr[48];
     readonly HashSet<ulong> _active=new HashSet<ulong>();
     Callback<SteamNetworkingMessagesSessionRequest_t> _request;
@@ -22,7 +22,7 @@ internal sealed class SteamRoute : CoopRoute
             if(!_init || !SteamUser.BLoggedOn())
             {Error="备用线路需要登录 Steam。请确认客户端在线，或改用在线开房。";return;}
             ulong me=SteamUser.GetSteamID().m_SteamID;
-            if(host)Code="DS9-"+me+"-"+Nonce();
+            if(host)Code="DSA-"+me+"-"+Nonce();
             else
             {
                 Code=code;

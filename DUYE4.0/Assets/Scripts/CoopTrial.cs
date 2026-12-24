@@ -27,19 +27,17 @@ public partial class Ash
             glow.Beam(at-Z*.75f,at+Z*.75f,.21f,jade);
         }
     }
-    void TrialHints()
+    void RescueHints()
     {
-        if(_party.Wave!=Party.BossWave)
-            T($"第 {_party.Batch} / {_party.Plan.Packs} 批",W-247,69,207,30,18,brass,2);
-        if(_party.BrandCount>0&&Time.unscaledTime>=_tipUntil)
-            Mid("落火  ·  离开金边红圈",93,21,gold);
         for(int id=0;id<3;id++){
             var p=_party.Players[id];
             if(!p.Active||p.Hp>0||p.Rescued)continue;
             Vector2 at=Project(p.P);
             float y=at.y-67;
+            bool near=Party.InRescueRange(_party.Players[MySeat],p);
+            string hint=p.Rescue>0?$"救援 {p.Rescue*100/Party.RescueTicks}%":near?$"按住 F {Party.RescueSeconds} 秒":"倒地";
             Box(at.x-80,y,160,34,A(shadow,.9f));
-            T(p.Rescue==0?$"P{id+1}  入圈救援 2 秒":$"P{id+1}  救援中  {p.Rescue*100/Party.RescueTicks}%",at.x-80,y,160,34,16,jade);
+            T($"P{id+1}  {hint}",at.x-80,y,160,34,16,jade);
         }
     }
 
@@ -72,7 +70,9 @@ public partial class Ash
         internal const int KingHP=19500, KingHit=36;
         internal static readonly int[] KingPhases={65,30};
         const int EarlyTicks=6*60, BackupTicks=10*60;
-        internal const int RescueTicks=120, WarningTicks=84;
+        internal const int RescueSeconds=4, RescueTicks=RescueSeconds*60, WarningTicks=84;
+        // Host-only, indexed by helper and downed player. Only the leading progress is sent.
+        readonly int[,] _rescueHeld=new int[3,3];
         internal const float RescueRadius=2.6f, BrandRadius=2.55f;
         internal RoundPlan Plan=>Rounds[Wave-1];
         internal int Batch, BrandCount, BrandTicks, FightTicks;
@@ -84,6 +84,7 @@ public partial class Ash
         {
             Batch=BrandCount=BrandTicks=firstTarget=0;
             nextFire=Tick+6*60;
+            System.Array.Clear(_rescueHeld,0,_rescueHeld.Length);
             foreach(var p in Players){p.Rescue=0;p.Rescued=false;}
             if(Wave==BossWave){
                 // Never drop the king directly onto the party after the last draft.
@@ -190,19 +191,27 @@ public partial class Ash
             }
         }
 
-        // Staying in the ring is sufficient. A second helper doesn't double the rate.
+        internal static bool InRescueRange(Body ally,Body fallen)=>
+            ally.Active&&ally.Hp>0&&Dist(ally.P,fallen.P)<=RescueRadius;
+
         void RescueStep()
         {
-            foreach(var p in Players){
+            for(int target=0;target<Players.Length;target++){
+                var p=Players[target];
                 if(!p.Active||p.Hp>0)continue;
                 var c=p.fighter;
                 if(!p.Down){
                     p.Down=true;p.Input=default;c.StopBlade();c.h.act=0;c.h.dash=0;
                 }
                 if(p.Rescued)continue;
-                bool helping=false;
-                foreach(var ally in Players)if(ally.Active&&ally.Hp>0&&Dist(ally.P,p.P)<=RescueRadius){helping=true;break;}
-                p.Rescue=helping?p.Rescue+1:Max(0,p.Rescue-2);
+                p.Rescue=0;
+                for(int helper=0;helper<Players.Length;helper++){
+                    var ally=Players[helper];
+                    bool helping=(ally.Input.keys&CombatInput.Interact)!=0&&InRescueRange(ally,p);
+                    int held=helping?_rescueHeld[helper,target]+1:0;
+                    _rescueHeld[helper,target]=held;
+                    p.Rescue=Max(p.Rescue,held);
+                }
                 if(p.Rescue<RescueTicks)continue;
                 p.Rescue=0;p.Rescued=true;p.Down=false;
                 c.h.hp=Ceil(c.h.max*.4f);c.h.iframe=1.5f;c.h.v=V.zero;

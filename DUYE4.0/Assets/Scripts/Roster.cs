@@ -8,7 +8,6 @@ public partial class Ash {
  static readonly string[] Titles={"主宰","卓尔游侠","破晓辰星"};
  static readonly string[] Marks={"剑","弓","锤"};
  static readonly string[] Styles={"旋斩清场  ·  闪斩突袭","蓄力远射  ·  冰川控场","击退压阵  ·  范围治疗"};
- static readonly string[] Energy={"能量","能量","辉光"};
  static readonly Color frost=Ink(0x8adfff);
  static readonly Color[] Accents={Ink(0xffb36b),Ink(0x8adfff),Ink(0xffdf83)};
  // The roster, lobby and manual share one description per ability.
@@ -139,7 +138,6 @@ public partial class Ash {
    Insignia(lobby?1:0,left+23,head+40,ochre);
    T(lobby?"出征队伍":"选择英雄",left+62,head,242,77,40,ivory,1,true);
    T(lobby?$"三人联机    {_party.Count} / 3":"单人出征",left+274,head+8,272,65,20,ochre,1);
-   T(lobby?"按 1 / 2 / 3 切换自己的英雄":"点击英雄或按 1 / 2 / 3 切换",right-445,head+8,445,65,19,fog,2);
    Fade(left,head+83,right-left,1.5f,brass,A(brass,.23f));
    Diamond(left,head+83,8,ochre);Diamond(right,head+83,8,ochre);
    RosterDetails(who,right-DetailsWidth,cy-314);

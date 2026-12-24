@@ -76,7 +76,7 @@ public partial class Ash {
      landing=ClampArena(h.p+V.ClampMagnitude(point-h.p,12));
      Face(true,landing);omniCenter=V.Lerp(h.p,landing,.5f);
      h.Start(6,ultimate.life);h.iframe=h.duration+.22f;Play("Near",.88f,.65f);
-     nums.RemoveAll(n=>n.text=="能量已满  ·  R");BlessUltimate();
+     BlessUltimate();
    }
  }
  void HammerPlayer(float dt){
@@ -349,16 +349,6 @@ public partial class Ash {
      }else if(timer>=returnAt){hammerState=3;flightHits.Clear();}
    }
    h.rig.FlyHammer(hammerAt,hammerState==2,timer);
- }
- string HammerHint(){
-   if(h.act==5)return special.name+(strikeIndex<2?"  ·  WASD 微调方向":strikeIndex==2?"  ·  跃起砸地":"  ·  收锤");
-   if(h.act==6)return ultimate.name+(strikeIndex==0?$"  ·  治疗脉冲  {sunPulses} / {SunBeats}":"  ·  落地重击");
-   if(h.act==3)return "飞身拾锤";
-   if(hammerState==2)return $"空手  ·  E 拾锤    {Max(0,returnAt-timer):0.0} 秒后召回";
-   if(hammerState!=0)return hammerState==3?"空手  ·  战锤返回":"空手  ·  再按 E 飞向战锤";
-   if(h.act==2)return $"原地蓄力  ·  {RoundToInt(100*h.phase)}%    松开挥锤";
-   if(Has("H01"))return Has("H03")?"原地蓄力  ·  一锤两段":"双重锤击  ·  一锤两段，不击退";
-   return Has("H03")?"按住左键蓄力  ·  松开重击":Has("H04")?"震地猛击  ·  锤头周围减速 35%":"重锤  ·  近身击退";
  }
  void DrawQuakes(){
    foreach(var e in mob)if(Live(e)&&e.quakeUntil>ControlTime(e)){

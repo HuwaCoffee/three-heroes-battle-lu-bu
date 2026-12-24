@@ -83,7 +83,7 @@ public partial class Ash {
      if(z==zone){
        z.p=h.p;
        z.radius=special.radius+P("J19")*Clamp01(z.age/z.life);
-       if(Has("J18"))PullField(z.p,z.radius+PullMargin,P("J18"),Min(dt,Max(0,z.life-z.age+dt)));
+       if(Has("J18"))PullField(z.p,z.radius+P("J18",2),P("J18"),Min(dt,Max(0,z.life-z.age+dt)));
      }else if(z.type=="L03"||z.type=="F03")z.p=h.p;
      while((z.pulses+1)*z.period<=Min(z.age,z.life)+.0001f){
        z.pulses++;
@@ -103,17 +103,17 @@ public partial class Ash {
  }
  void CastUltimate(){
    if(role==0){
-     if(zone!=null||Closest(h.p,ultimate.radius)==null){Tell("范围内没有目标，保留能量",0,.9f);return;}
+     if(zone!=null||Closest(h.p,ultimate.radius)==null){Tell("无可用目标",0,.9f);return;}
      h.blink=ultimate.period;
      steps=RoundToInt(ultimate.life/h.blink);
      h.Start(6,ultimate.life);strikeIndex=0;
      omniCenter=h.p;h.iframe=h.duration;trail.Clear();
    }else{
-     if(high||!PlaceHigh()){Tell("空间不足，无法施放冰川，保留能量",0,.9f);return;}
+     if(high||!PlaceHigh()){Tell("冰川空间不足",0,.9f);return;}
      high=true;highAge=0;highDuration=ultimate.life;
      GuardHigh();
    }
-   uses[2]++;spirit=0;nums.RemoveAll(n=>n.text=="能量已满  ·  R");Play("Near",.8f);
+   uses[2]++;spirit=0;Play("Near",.8f);
    if(role==0)Ring(h.p,1.5f,jade,.45f);
    BlessUltimate();
  }

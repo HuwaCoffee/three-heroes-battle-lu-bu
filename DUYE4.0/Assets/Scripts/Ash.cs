@@ -125,15 +125,12 @@ public partial class Ash:MonoBehaviour{
    quota-=n;spawnT=5.15f;
  }
  void Draft(){
-   mode=Mode.Pick;Play("Choose");ClearFX();bufTime=0;
-   DraftGrowth();pickTime=Time.realtimeSinceStartup;
+   mode=Mode.Pick;ClearFX();PrepareDrop();Play("Choose");
  }
  void Pick(int n){
-   if(mode!=Mode.Pick||n<0||n>=3)return;
-   if(n>=pools[page].Count||!Grant(pools[page][n]))return;
+   if(mode!=Mode.Pick||!ClaimDrop(n))return;
    Play("Choose",.82f,1.22f);
-   if(h.act==6||high)lockUntil=timer+2;
-   StopBlade();h.act=0;h.dash=0;h.v=V.zero;flare=0;trail.Clear();Next();
+   ResetReward();Next();
  }
  void OnApplicationFocus(bool yes){if(!yes&&!auto&&mode==Mode.Fight)Pause();}
  void Pause(){if(role==2&&h.act==2)h.act=0;if(role==1&&h.act!=0&&!h.fired)h.act=0;mode=Mode.Pause;bufTime=0;}
@@ -147,6 +144,13 @@ public partial class Ash:MonoBehaviour{
    if(!auto&&mode==Mode.Title&&Key(KeyCode.F9)){CoopOpen();return;}
    MenuInput();if(mode==Mode.Title||mode==Mode.Help)ShowHero();
    if(mode==Mode.Roster){StageRoster();return;}
+  if(mode==Mode.Pick){
+    if(!auto&&Application.isFocused){
+      ApproachDrop(dt,WalkKeys());
+      if(Key(KeyCode.F))InteractDrop();
+    }
+    View(dt);h.rig.Pose(h,clock);DrawFX(dt);return;
+  }
   if(mode==Mode.Fight){
     if(auto){if(finale<=0)Bot();dt=1/60f;}
     else Controls();
@@ -164,6 +168,7 @@ public partial class Ash:MonoBehaviour{
  void View(float dt){
    float ar=cam.aspect,limit=Min(8.1f,14.4f/ar);
    float half=Min(limit,Max(5.02f,(boss!=null?7.55f:6.48f)*zoom+Max(0,1.66f-ar)*2.2f));
+   if(mode==Mode.Pick)half=Max(half,Min(limit,7.5f));
    cam.orthographicSize=half-shakeZoom*shakeGain;
    V desire=(h.act==6?omniCenter:h.p)*.91f+(boss==null?V.zero:(boss.p-h.p)*.26f);
    float dx=Max(0,14.4f-half*ar),dz=Max(0,(8.1f-half)/sy);
@@ -194,14 +199,19 @@ public partial class Ash:MonoBehaviour{
  }
  // Both local play and the host consume the same held buttons, press edges and world-space cursor.
  struct CombatInput {
-   internal const int Fire=16,Skill=32,Roll=64,Ultra=128,LeftMouse=256,Right=512;
+   internal const int Fire=16,Skill=32,Roll=64,Ultra=128,LeftMouse=256,Right=512,Interact=1024;
    public int keys,pressed;
    public V point;
  }
- CombatInput SampleCombat(bool left,bool down){
-   int keys=0,pressed=0;
+ int WalkKeys(){
+   int keys=0;
    if(Down(KeyCode.A))keys|=1;if(Down(KeyCode.D))keys|=2;
    if(Down(KeyCode.W))keys|=4;if(Down(KeyCode.S))keys|=8;
+   return keys;
+ }
+ static V WalkDirection(int keys)=>new V(((keys&2)>0?1:0)-((keys&1)>0?1:0),0,((keys&4)>0?1:0)-((keys&8)>0?1:0)).normalized;
+ CombatInput SampleCombat(bool left,bool down){
+   int keys=WalkKeys(),pressed=0;
    void Button(int bit,bool held,bool edge){if(held)keys|=bit;if(edge)pressed|=bit;}
    Button(CombatInput.Fire,Down(KeyCode.Q)||Down(KeyCode.J),Key(KeyCode.Q)||Key(KeyCode.J));
    Button(CombatInput.Skill,Down(KeyCode.E),Key(KeyCode.E));
@@ -213,7 +223,7 @@ public partial class Ash:MonoBehaviour{
  }
  void ApplyCombat(CombatInput input){
    int keys=input.keys,edge=input.pressed;
-   walk=new V(((keys&2)>0?1:0)-((keys&1)>0?1:0),0,((keys&4)>0?1:0)-((keys&8)>0?1:0)).normalized;
+   walk=WalkDirection(keys);
    mouseWorld=input.point;
    _attackPressed=(edge&CombatInput.LeftMouse)!=0;
    mouseAim=(keys&CombatInput.LeftMouse)!=0||(_attackPressed&&role!=1);
@@ -251,7 +261,7 @@ public partial class Ash:MonoBehaviour{
    }
    if(action==6&&role==1&&high)return;
    if(action==6&&role==0&&zone!=null)return;
-   if(action==6&&spirit<100){if(!auto)Tell(Energy[role]+"未满",0,.88f);return;}
+   if(action==6&&spirit<100)return;
    if(role==0&&zone!=null&&(action==1||action==7))return;
    if(role==0&&h.act==1&&h.jump&&strikeIndex==0&&action!=1&&action!=6)return;
    if(role==1&&action==1){
@@ -318,7 +328,7 @@ public partial class Ash:MonoBehaviour{
    bool king=e.kind==4,big=e.kind>=3,mage=e.kind==2;
    if(king&&!e.enraged&&e.hp<=e.max*.5f){
     e.enraged=true;e.act=0;e.cool=1;e.stun=.64f;Shader.SetGlobalFloat("_Night",1);
-    Tell("日蚀   ·   躲开连续落锤",2,2.1f);Play("Far");Music("Pulse");Impact(e.p,sun,.2f);
+    Tell("日蚀  ·  连续落锤",2,2.1f);Play("Far");Music("Pulse");Impact(e.p,sun,.2f);
     for(int i=0;i<6;i++)Spawn(i%3==0?2:1,ClampArena(e.p+Dir(i*PI/3)*4.5f));
    }
    V speed=V.zero;
@@ -425,7 +435,7 @@ public partial class Ash:MonoBehaviour{
      foreach(var enemy in mob)enemy.rig.Dispose();mob.Clear();jobs.Clear();StopBlade();
      Impact(fallen,gold,.29f);Rocks(fallen,1.8f,36);Ring(fallen,8.9f,gold,1.32f);Ring(fallen,5.35f,fire,1.1f);
      Add(8,fallen,.92f,5.6f,gold);Spray(fallen+Y*1.7f,gold,86,7.38f);Play("Far",1,.8f);Play("Shatter0");
-     Tell("铸   钟   之   王      ·      陨   落",2,1.5f);return;
+     Tell("铸钟之王已陨落",2,1.5f);return;
    }
    if(h.hp<=0){Finish(false);return;}
    if(quota>0&&((spawnT-=dt)<=0||mob.Count<=3))Reinforce();

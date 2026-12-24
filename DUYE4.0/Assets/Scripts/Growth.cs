@@ -57,9 +57,12 @@ public partial class Ash {
  readonly Dictionary<string,float> readyAt=new();
  readonly Dictionary<string,float> panel=new();
  readonly Dictionary<string,int> levels=new();
- const int AttributePool=2;
- readonly List<int>[] pools={new(),new(),new()};
- int page,hammerCount,godCount;
+ const int WeaponPool=0,ElementPool=1,AttributePool=2;
+ readonly List<int> _options=new(3);
+ int _dropKind,hammerCount,godCount;
+ bool _rewardOpen;
+ float _dropBorn;
+ bool WithinReach=>h!=null&&h.hp>0&&h.p.sqrMagnitude<=RewardReach*RewardReach;
  Form basicForm;
  Skill special=>kit[role*4+2];
  Skill ultimate=>kit[role*4+3];
@@ -76,8 +79,8 @@ public partial class Ash {
  }
  void InitGrowth(){
    owned.Clear();groups.Clear();readyAt.Clear();panel.Clear();levels.Clear();
-   page=hammerCount=godCount=0;
-   foreach(var list in pools)list.Clear();
+   hammerCount=godCount=0;
+   ResetReward();
    foreach(var a in stats){panel[a.id]=a.Initial(role);levels[a.id]=0;}
    basicForm=forms[role==0?0:role==1?5:4];h.hp=h.max=S("HP");spirit=0;cap[1]=special.cd;
    ResetCombat();
@@ -95,27 +98,59 @@ public partial class Ash {
    &&!groups.Contains(r.group)&&Needs(r.needs)&&Needs(r.also);
  bool CanGrow(Stat a)=>levels[a.id]<a.limit&&S(a.id)<a.cap;
  float NextValue(Stat a)=>a.AtLevel(role,levels[a.id]+1);
+ void ResetReward(){
+   _rewardOpen=false;_options.Clear();
+ }
+ // Generate once, on the authority. Moving up to the drop never rolls new cards.
  void DraftGrowth(){
-   foreach(var list in pools)list.Clear();
-   for(int k=0;k<AttributePool;k++){
+   ResetReward();
+   _dropKind=WaveDrops[round-1];
+   if(_dropKind!=AttributePool){
      var choices=new List<int>();
-     for(int i=0;i<catalog.Length;i++)if(catalog[i].pool==k&&Allowed(catalog[i]))choices.Add(i);
-     while(choices.Count>0&&pools[k].Count<3){
+     for(int i=0;i<catalog.Length;i++)if(catalog[i].pool==_dropKind&&Allowed(catalog[i]))choices.Add(i);
+     while(choices.Count>0&&_options.Count<3){
        var eligible=choices;
-       if(pools[k].Count==0){
-         if(k==1&&godCount<3)eligible=choices.FindAll(i=>catalog[i].group!="无");
-         if(eligible.Count==0)eligible=choices;
+       if(_options.Count==0&&_dropKind==ElementPool&&godCount<3){
+         var core=choices.FindAll(i=>catalog[i].group!="无");
+         if(core.Count>0)eligible=core;
        }
        int total=0;foreach(int i in eligible)total+=catalog[i].weight;
        int roll=R.Range(0,total);
-       foreach(int i in eligible)if((roll-=catalog[i].weight)<0){pools[k].Add(i);choices.Remove(i);break;}
+       foreach(int i in eligible)if((roll-=catalog[i].weight)<0){_options.Add(i);choices.Remove(i);break;}
      }
+     if(_options.Count==3)return;
+     // Never mix categories. Only an exhausted loadout needs an attribute fallback.
+     _options.Clear();_dropKind=AttributePool;
    }
    var opts=new List<int>();
    for(int i=0;i<stats.Length;i++)if(CanGrow(stats[i]))opts.Add(catalog.Length+i);
-   while(opts.Count>0&&pools[AttributePool].Count<3){int j=R.Range(0,opts.Count);pools[AttributePool].Add(opts[j]);opts.RemoveAt(j);}
-   if(pools[AttributePool].Count==0)pools[AttributePool].Add(catalog.Length+stats.Length);
-   if(pools[page].Count==0)page=pools[0].Count>0?0:AttributePool;
+   while(opts.Count>0&&_options.Count<3){int j=R.Range(0,opts.Count);_options.Add(opts[j]);opts.RemoveAt(j);}
+   if(_options.Count==0)_options.Add(catalog.Length+stats.Length);
+ }
+ void PrepareDrop(){
+   if(h.act==6||high)lockUntil=timer+2;
+   StopBlade();ClearThrown();walk=Vector3.zero;
+   h.act=0;h.dash=h.run=h.hurt=h.pushTime=0;h.jump=h.recoverWalk=false;h.v=Vector3.zero;
+   if(h.hp<=0)h.hp=Min(h.max,40);
+   bufTime=hold=shake=flash=flare=hitred=shakeZoom=0;
+   _dropBorn=clock;pendingClick=null;
+   DraftGrowth();
+ }
+ void ApproachDrop(float dt,int keys){
+   var dir=_rewardOpen?Vector3.zero:WalkDirection(keys);
+   if(dir.sqrMagnitude>0)h.d=dir;
+   h.Walk(dt,dir*MoveSpeed());h.p=ClampArena(h.p);
+ }
+ void SetRewardOpen(bool open){
+   if(open&&!_rewardOpen){pickTime=Time.realtimeSinceStartup;pendingClick=null;}
+   _rewardOpen=open;
+ }
+ void InteractDrop(){
+   if(!_rewardOpen&&WithinReach&&_options.Count>0)SetRewardOpen(true);
+ }
+ bool ClaimDrop(int n){
+   if(!_rewardOpen||!WithinReach||n<0||n>=_options.Count||!Grant(_options[n]))return false;
+   _rewardOpen=false;return true;
  }
  float LifeCap(float hp)=>Floor(hp*(1-P("J13",1)*.01f));
  bool Grant(int i){
@@ -136,10 +171,11 @@ public partial class Ash {
    got.Add(i);return true;
  }
  string RewardName(int i)=>i<catalog.Length?catalog[i].name:i==catalog.Length+stats.Length?"恢复生命":stats[i-catalog.Length].name;
+ static string StatGain(Stat a)=>$"+{a.step:0.##}{(a.PercentOfBase?"%":a.unit)}";
  string RewardText(int i){
    if(i<catalog.Length)return catalog[i].text;
-   if(i==catalog.Length+stats.Length)return "恢复最大生命的 20%。";
+   if(i==catalog.Length+stats.Length)return "回复20%最大生命。";
    var a=stats[i-catalog.Length];
-   return $"+{a.step}{(a.PercentOfBase?"%":a.unit)}  ·  {a.rule}";
+   return a.name+StatGain(a)+"。"+a.rule;
  }
 }

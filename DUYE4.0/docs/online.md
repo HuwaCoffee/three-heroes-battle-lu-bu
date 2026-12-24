@@ -4,12 +4,13 @@
 
 ## 第一次开局
 
-房间协议已更新。请重新开房生成邀请，旧版无法加入。三个人都用同一版 `DUYE4.0-Coop-Windows-v4.zip`，各自完整解压，运行 `DUYE4.0.exe`。保留同目录下的文件和子目录。主菜单点「三人联机」或按 **F9**。
+请用 v7 重新开房生成邀请。三个人都用同一版 `DUYE4.0-Coop-Windows-v7.zip`，各自完整解压，运行 `DUYE4.0.exe`。保留同目录下的文件和子目录。主菜单点「三人联机」或按 **F9**。
 
 1. **房主**点「在线开房」，看到房间后按 **C** 或点「复制邀请」。把整条邀请私发给两位朋友。只把邀请给你信任的队友。
 2. **队友**复制整条邀请，回到三人联机界面，按 **Ctrl + V** 或点「粘贴」，再按 **Enter** 加入。不要点开房。邀请栏只显示首尾片段，复制按钮会复制完整邀请。
 3. 队伍达到 **3 / 3** 后，各自按 **1、2、3** 选主宰、卓尔游侠或破晓辰星，可以重复选。由房主按 **Enter** 开始出征。
-4. 每波清场后，左右键、A/D 或 Tab 切换锤子、赐福或属性池，数字 1 至 3 或点击卡片领取一项。三名英雄都能选这三类，每波每人选一项。等所有在线玩家选完，下一波自动开始。六波后挑战铸钟之王。结算时房主可按回车再战。
+4. 清波后场地中央出现一个强化物。每人靠近强化物后按 F，按 1 至 3 或点击卡片选一项。同一波三人获得同类的独立候选，队友领取不消耗你的机会。倒地角色会起身。全员领取后进入下一波。
+5. 六波依次掉落代达罗斯之殇、元素之力、锻体之核、代达罗斯之殇、锻体之核、元素之力。三类奖励各出现两次。六波后挑战铸钟之王。结算时房主可按回车再战。
 
 ## 按键
 
@@ -19,6 +20,7 @@
 | 普攻 | Q 或 J 自动朝向附近敌人。鼠标左键手动瞄准 |
 | 武器 | 主宰点按站定挥刀，命中收势后可走位，游侠蓄力松开发射，破晓辰星按住挥锤 |
 | 技能与爆发 | E 或右键施放剑刃风暴、箭雨或天惊。箭雨按住瞄准，松手扫射。满能量按 R 施放无敌斩、冰川或天光。天光按鼠标落点为范围内存活队友治疗三次 |
+| 救援 | 站在倒地队友的绿圈内，持续按住 F 满 4 秒 |
 | 选角、选强化 | 数字 1、2、3 或点击对应按钮 |
 | 离开 | Esc 返回或离开。有队友在场时，房主按 Esc 后依提示在三秒内再按一次确认。点击「解散房间」直接结束房间 |
 
@@ -37,7 +39,7 @@
 
 **落火**　第四波起，开战第 6 秒锁定玩家脚下，随后每 10 秒再锁一次。金边红圈固定后有 1.4 秒可以离开，半径 2.55 米。圈内的队友也会受伤，冰川上同样要躲。把落火引开，给队友留出救援位置。
 
-**救援**　队友倒地后，进入半径 2.6 米的绿圈，待满 2 秒自动救起。可以边打边救，离圈后进度以双倍速度回退，多人入圈不会加速。起身恢复 40% 最大生命并获得 1.5 秒无敌。每人每波可被救起一次，首领战单独计算。同波再次倒地需等下一波。全队倒地时挑战失败。
+**救援**　队友倒地后，在绿圈内持续按住 F 满 4 秒。松键或离圈会清空自己的进度。可以边打边救。多人救援时各自计时，显示进度最高的一人。起身恢复 40% 最大生命并获得 1.5 秒无敌。每人每波可被救起一次，首领战单独计算。同波再次倒地需等下一波。全队倒地时挑战失败。
 
 **铸钟之王**　首领有 19,500 点生命，血条上两处金标为 65% 和 30%。每到一处就有 3 名近战与 2 名法师增援。落火锁定所有存活玩家，最后阶段间隔缩短至 5 秒。击倒首领直接获胜。结算计时只统计战斗时间。
 
@@ -57,15 +59,15 @@
 
 ## 三种方式分别用到了什么
 
-- **在线开房 · DP9**。通过 [PeerJS 的公共配对服务](https://peerjs.com/) 交换临时连接信息，再用 [Unity WebRTC 数据通道](https://docs.unity3d.com/Packages/com.unity.webrtc@3.0/manual/datachannel.html) 直连房主。使用 Cloudflare 和 Google 的公共 STUN 服务协助寻找可用地址。配对服务会处理连接信息，直连双方能看到彼此的网络地址。没有打开摄像头或麦克风。严格限制 UDP 的网络或部分运营商网络可能无法直连。
-- **中继开房 · DY9**。只有房主会启动随附的 [cloudflared](https://github.com/cloudflare/cloudflared/releases/tag/2026.12.2)，通过 [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) 建立临时公网入口。入口只响应本次游戏的 WebSocket 路径，不提供文件访问。游戏数据经 Cloudflare 转发，正常关闭房间时结束组件。这是临时测试服务，可能限流或中断。
-- **Steam 备用 · DS9**。使用 [Steam Networking Messages](https://partner.steamgames.com/doc/api/ISteamNetworkingMessages)，仅接受房主好友的邀请连接。此内部测试版使用 Steam 示例应用 [Spacewar](https://partner.steamgames.com/doc/sdk/api/example?language=english) 的 App ID 480，客户端可能显示该名称。正式发布前应改成自己的 App ID，并检查发布所需的素材与组件授权。
+- **在线开房 · DPA**。通过 [PeerJS 的公共配对服务](https://peerjs.com/) 交换临时连接信息，再用 [Unity WebRTC 数据通道](https://docs.unity3d.com/Packages/com.unity.webrtc@3.0/manual/datachannel.html) 直连房主。使用 Cloudflare 和 Google 的公共 STUN 服务协助寻找可用地址。配对服务会处理连接信息，直连双方能看到彼此的网络地址。没有打开摄像头或麦克风。严格限制 UDP 的网络或部分运营商网络可能无法直连。
+- **中继开房 · DYA**。只有房主会启动随附的 [cloudflared](https://github.com/cloudflare/cloudflared/releases/tag/2026.12.2)，通过 [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) 建立临时公网入口。入口只响应本次游戏的 WebSocket 路径，不提供文件访问。游戏数据经 Cloudflare 转发，正常关闭房间时结束组件。这是临时测试服务，可能限流或中断。
+- **Steam 备用 · DSA**。使用 [Steam Networking Messages](https://partner.steamgames.com/doc/api/ISteamNetworkingMessages)，仅接受房主好友的邀请连接。此内部测试版使用 Steam 示例应用 [Spacewar](https://partner.steamgames.com/doc/sdk/api/example?language=english) 的 App ID 480，客户端可能显示该名称。正式发布前应改成自己的 App ID，并检查发布所需的素材与组件授权。
 
 ## 这版包含什么
 
 单人出征、试玩与联机共用英雄的输入处理、技能、伤害、强化和回复规则。每个席位有独立的能量、冷却、状态计时和已选强化，同英雄可以重复选择。单人仍为原场地与四波规则，联机场地长宽各增加 32%，可活动面积增加约 74%。试玩场的随时切换角色与搭配强化仅供本机练习。
 
-**本机回归**　用 `-swordCheck` 检查单人战斗和三人房主逻辑。日志中的 `COOP TRIAL CHECK` 覆盖入圈、离圈、复起次数、团灭、刷怪上限、换批状态清理、六次选强化、落火、两次增援、击杀首领和重开。`-uiCheck` 可查看 `teamRescue.png`。三进程对战用 `-coopCheck host` 或本机 WebSocket 测试模式的 `-coopCheck web` 配合两个 `-coopCheck guest`，每个进程都需追加同一空目录的路径，WebSocket 目录名须以 `-ws` 结尾。等房主生成 `invite.txt` 后启动队员，核对三份日志的 `COOP_CLEAR` 与 `COOP_TEST`。
+**本机回归**　用 `-swordCheck` 检查单人战斗和三人房主逻辑。日志中的 `COOP TRIAL CHECK` 覆盖入圈、离圈、复起次数、团灭、刷怪上限、换批状态清理、六次选强化、落火、两次增援、击杀首领和重开。`-uiCheck` 可查看 `teamRescuePrompt.png`、`teamRescue.png`、`teamReward4.png` 和 `teamReward5.png`。三进程对战用 `-coopCheck host` 或本机 WebSocket 测试模式的 `-coopCheck web` 配合两个 `-coopCheck guest`，每个进程都需追加同一空目录的路径。仅验证掉落时，给本机回环的房主和两名队员都加 `-dropCheck`，会模拟清场，实测六波的移动、交互、选择与同步。同时添加 `-rescueCheck` 可验证队员按住 F 救援、三方同步和后续拾取。WebSocket 目录名须以 `-ws` 结尾。等房主生成 `invite.txt` 后启动队员，核对三份日志的 `COOP_TEST`。掉落测试检查每份日志的六条 `COOP_DROP`，完整对战检查 `COOP_CLEAR`。
 
 **已知限制**　尚未复测异地公网、实际中继和三个 Steam 账号。队员的输入仍要到房主结算，跨网可能有延迟。画面同步时会限制单帧可见的特效数量，房主的伤害、飞行物与状态结算不受此上限影响。
 

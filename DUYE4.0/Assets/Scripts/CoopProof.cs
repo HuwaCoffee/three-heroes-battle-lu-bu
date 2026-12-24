@@ -144,11 +144,32 @@ public partial class Ash
         foreach(var e in mob)e.stun=60;
         var fallen=m.Players[1];fallen.unit.hp=0;
         h.p=fallen.P-X*1.75f;_fighters[2].h.p=fallen.P+X*6;
-        Steps(60);Replay();Require(fallen.Rescue==60&&fallen.Hp==0);
-        h.p=fallen.P-X*6;Steps(10);Require(fallen.Rescue==40);
-        h.p=fallen.P-X*1.75f;Steps(79);Require(fallen.Hp==0);
-        m.Step();Require(fallen.Hp==32&&fallen.Rescued&&fallen.unit.iframe>1);
-        fallen.unit.hp=0;Steps(121);Require(fallen.Hp==0&&fallen.Rescue==0);
+        var help=new CombatInput{keys=CombatInput.Interact};
+        void Hold(int ticks,int seats){
+            for(int n=0;n<ticks;n++){
+                m.Input(0,(seats&1)!=0?help:default,0,m.Wave,m.Cycle);
+                m.Input(2,(seats&4)!=0?help:default,0,m.Wave,m.Cycle);
+                m.Step();
+            }
+        }
+        Steps(241);Require(fallen.Hp==0&&fallen.Rescue==0);
+        m.Input(0,new CombatInput{pressed=CombatInput.Interact},0,m.Wave,m.Cycle);
+        m.Step();Require(fallen.Rescue==0);
+        Hold(120,1);Replay();Require(fallen.Rescue==120&&fallen.Hp==0);
+        Hold(1,0);Require(fallen.Rescue==0);
+        Hold(50,1);h.p=fallen.P-X*(Party.RescueRadius+.01f);
+        Hold(1,1);Require(fallen.Rescue==0);
+        h.p=fallen.P-X*1.75f;
+        Hold(35,1);Steps(31);Require(fallen.Rescue==0);
+        Hold(8,1);m.Input(0,default,0,m.Wave,m.Cycle);
+        Hold(1,1);Require(fallen.Rescue==1);
+        _fighters[2].h.p=fallen.P+X*1.8f;
+        Hold(59,1);Hold(60,5);Require(fallen.Rescue==120);
+        Hold(1,4);Require(fallen.Rescue==61);
+        Hold(178,4);Replay();Require(fallen.Hp==0&&fallen.Rescue==239);
+        Hold(1,4);Require(fallen.Hp==32&&fallen.Rescued&&fallen.Rescue==0&&fallen.unit.iframe>1);
+        fallen.unit.hp=0;Hold(241,5);Require(fallen.Hp==0&&fallen.Rescue==0);
+        Debug.Log("COOP RESCUE CHECK idle, tap, release, range, timeout, overlap, 239/240 ticks, once per wave passed="+!verificationFailed);
         Steps(360);Require(m.Batch==1&&m.Left==8);
         for(int i=0;i<4;i++)m.Foes[i].unit.hp=0;
         var previous=m.Foes[0].unit;
@@ -162,6 +183,8 @@ public partial class Ash
         foreach(var p in m.Players)p.unit.hp=0;
         m.Step();Require(m.Stage==Party.Lost);
         m.Begin();
+        int[] expected={WeaponPool,ElementPool,AttributePool,WeaponPool,AttributePool,ElementPool};
+        Require(Party.Rounds.Length==expected.Length);
         int total=0;
         foreach(var plan in Party.Rounds){
             Require(m.Stage==Party.Fight&&m.Remaining==plan.Size*plan.Packs);
@@ -172,16 +195,45 @@ public partial class Ash
                     foreach(var p in m.Players)Require(Dist(e.p,p.P)>4.45f);
                     e.hp=0;
                 }
+                if(b==plan.Packs)m.Players[2].unit.hp=0;
                 m.Step();total+=plan.Size;
             }
-            Require(m.Stage==Party.Pick&&m.Kills==total);
+            Require(m.Stage==Party.Pick&&m.Kills==total&&m.Players[2].Hp>0);
+            int wave=m.Wave;
+            foreach(var p in m.Players){
+                var c=p.fighter;
+                p.unit.p=X*4;
+                Require(c._dropKind==expected[wave-1]&&!c._rewardOpen&&c._options.Count==3);
+                Require(c._options.TrueForAll(n=>(n<catalog.Length?catalog[n].pool:AttributePool)==c._dropKind));
+            }
+            var press=new CombatInput{pressed=CombatInput.Interact};
+            m.Input(0,press,0,wave,m.Cycle);m.Input(0,default,1,wave,m.Cycle);
+            Require(!_rewardOpen&&got.Count==wave-1);
+            for(int i=0;i<3;i++)m.Input(i,new CombatInput{keys=1},0,wave,m.Cycle);
+            Steps(28);Replay();
             for(int i=0;i<3;i++){
-                m.Input(i,default,1+3*AttributePool,m.Wave,m.Cycle);
-                m.Input(i,default,1+3*AttributePool,m.Wave,m.Cycle);
-                Require(m.Players[i].fighter.got.Count==m.Wave);
+                var c=m.Players[i].fighter;
+                Require(c.WithinReach&&!c._rewardOpen);
+                int first=c._options[0];
+                m.Input(i,default,1,wave,m.Cycle);
+                m.Input(i,press,0,wave-1,m.Cycle);
+                Require(!c._rewardOpen&&c.got.Count==wave-1);
+                m.Input(i,press,1,wave,m.Cycle);
+                Replay();
+                Require(c._rewardOpen&&c._options[0]==first&&c.got.Count==wave-1);
+                m.Input(i,default,7,wave,m.Cycle);
+                Require(c.got.Count==wave-1);
+                m.Input(i,default,1,wave,m.Cycle);
+                m.Input(i,default,2,wave,m.Cycle);
+                Require(c.got.Count==wave&&c.got[wave-1]==first&&!c._rewardOpen);
                 if(i<2){m.Step();Require(m.Stage==Party.Pick);}
             }
+            Debug.Log($"DROP CHECK wave={wave} kind={_dropKind} distance, revive, independent choices, frame replay, duplicate rejection");
             Replay();m.Step();
+        }
+        foreach(var p in m.Players){
+            var c=p.fighter;
+            Require(c.hammerCount==2&&c.godCount==2&&c.got.FindAll(i=>i>=catalog.Length).Count==2);
         }
         Require(m.Wave==Party.BossWave&&m.Left==1&&boss.hp==Party.KingHP);
         boss.stun=60;Steps(360);
@@ -201,15 +253,21 @@ public partial class Ash
     }
 
     int _botKeys;
+    bool _checkRescue;
     void CoopBot()
     {
         int keys=0;
-        if(_party.Stage==Party.Pick){
-            int tab=(_party.Wave-1)%pools.Length;
-            if(pools[tab].Count==0)tab=AttributePool;
-            _pick=3*tab+1+MySeat%pools[tab].Count;
+        if(_party.Stage==Party.Pick && _shownStage==Party.Pick && _party.Players[MySeat].Choice==0){
+            if(_rewardOpen){
+                if(Time.realtimeSinceStartup-pickTime>.48f)_pick=1+MySeat%_options.Count;
+            }else if(!WithinReach){
+                keys=(h.p.x>.4f?1:h.p.x<-.4f?2:0)|(h.p.z>.4f?8:h.p.z<-.4f?4:0);
+            }else if(clock-_dropBorn>.9f&&(_botKeys&CombatInput.Interact)==0)keys=CombatInput.Interact;
         }
-        if(_party.Stage==Party.Fight)
+        if(_checkRescue&&_party.Stage==Party.Fight&&_party.Wave==1){
+            // In the loopback test only the remote guest in seat 3 holds F.
+            if(MySeat==2&&_party.FightTicks>=60)keys=CombatInput.Interact;
+        }else if(_party.Stage==Party.Fight)
         {
             var p=_party.Players[MySeat];var e=_party.Near(p.P);
             if(e!=null && p.Hp>0)
@@ -253,6 +311,10 @@ public partial class Ash
     {
         for(int i=0;i<8;i++)yield return null;
         string path=Path.Combine(_proofDir,"invite.txt");
+        bool dropsOnly=(_proof=="host"||_proof=="guest")&&Array.IndexOf(Environment.GetCommandLineArgs(),"-dropCheck")>=0;
+        _checkRescue=dropsOnly&&Array.IndexOf(Environment.GetCommandLineArgs(),"-rescueCheck")>=0;
+        bool receivedProgress=false,rescueDone=false;
+        int seenDrops=0;
         bool hosting=_proof=="host"||_proof=="lan"||_proof=="web"||_proof=="direct";
         if(hosting)
         {
@@ -311,7 +373,46 @@ public partial class Ash
             if(m.Count==3 && m.Stage==Party.Waiting && hosting)
             {
                 if(_fullAt==0){_fullAt=Time.realtimeSinceStartup;CoopShot("lobby");}
-                if(Time.realtimeSinceStartup-_fullAt>6 || File.Exists(Path.Combine(_proofDir,"start.txt")))CoopBegin();
+                if(Time.realtimeSinceStartup-_fullAt>6 || File.Exists(Path.Combine(_proofDir,"start.txt"))){
+                    CoopBegin();
+                    if(_checkRescue){
+                        var fallen=m.Players[1];fallen.unit.hp=0;
+                        h.p=fallen.P-X*1.85f;_fighters[2].h.p=fallen.P+X*1.85f;
+                        foreach(var e in mob)e.stun=60;
+                    }
+                }
+            }
+            if(dropsOnly&&m.Stage!=Party.Waiting){
+                if(_checkRescue&&!rescueDone){
+                    var fallen=m.Players[1];
+                    if(m.FightTicks>900||m.Wave!=1||m.FightTicks<60&&fallen.Rescue>0){
+                        CheckEnd(false,"invalid rescue timing");yield break;
+                    }
+                    if(fallen.Rescue>0)receivedProgress=true;
+                    if(!fallen.Rescued)continue;
+                    if(!receivedProgress||m.FightTicks<300||fallen.Hp!=32){
+                        CheckEnd(false,"rescue progress or HP");yield break;
+                    }
+                    rescueDone=true;
+                    Debug.Log($"COOP_RESCUE seat={MySeat} ticks={m.FightTicks} hp={fallen.Hp}");
+                    if(hosting)yield return new WaitForSecondsRealtime(.3f);
+                }
+                // Loopback regression only. Clear guards and let CoopBot walk, interact and claim normally.
+                if(m.Stage==Party.Pick&&_rewardOpen&&m.Wave>seenDrops){
+                    if(m.Wave!=seenDrops+1||_dropKind!=WaveDrops[seenDrops]||_options.Count!=3){
+                        CheckEnd(false,"unexpected reward");yield break;
+                    }
+                    seenDrops++;
+                    Debug.Log($"COOP_DROP seat={MySeat} wave={m.Wave} kind={_dropKind} options={_options.Count}");
+                    if(hosting)CoopShot("offer"+m.Wave);
+                }
+                if(m.Wave==Party.BossWave){
+                    bool ok=seenDrops==Party.Rounds.Length&&got.Count==seenDrops&&hammerCount==2&&godCount==2;
+                    if(hosting)yield return new WaitForSecondsRealtime(.6f);
+                    CheckEnd(ok,"six drops, boss reached");yield break;
+                }
+                if(hosting&&m.Stage==Party.Fight)foreach(var e in mob)e.hp=0;
+                continue;
             }
             if(m.Stage==Party.Fight && m.Count==3 && m.Players[0].Damage>0 && m.Players[1].Damage>0 && m.Players[2].Damage>0 && !_didFight)
             {
@@ -321,7 +422,10 @@ public partial class Ash
             }
             if(hosting && m.Stage==Party.Fight && m.BrandTicks==48 && !File.Exists(Path.Combine(_proofDir,"brands.png")))CoopShot("brands");
             if(hosting && m.Stage==Party.Fight && m.Wave==Party.BossWave && m.Batch==2 && !File.Exists(Path.Combine(_proofDir,"king.png")))CoopShot("king");
-            if(m.Stage==Party.Pick && hosting && !File.Exists(Path.Combine(_proofDir,"reward.png")))CoopShot("reward");
+            if(m.Stage==Party.Pick&&hosting){
+                if(ShowDrop&&clock-_dropBorn>.5f&&!File.Exists(Path.Combine(_proofDir,"drop.png")))CoopShot("drop");
+                if(_rewardOpen&&!File.Exists(Path.Combine(_proofDir,"reward.png")))CoopShot("reward");
+            }
             if(m.Stage==Party.Lost){CheckEnd(false,"party wiped");yield break;}
             if(m.Stage==Party.Won && !_didRestart)
             {

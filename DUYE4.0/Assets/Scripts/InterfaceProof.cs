@@ -17,6 +17,15 @@ public partial class Ash
                 Require(SkillBriefs[hero][slot].Length is >0 and <=18);
             }
         }
+        int descriptions=0;
+        for(int i=0;i<catalog.Length+stats.Length;i++){
+            if(i>=catalog.Length&&stats[i-catalog.Length].limit==0)continue;
+            var text=RewardText(i);
+            Require(!string.IsNullOrEmpty(text)&&!text.Contains("米"));
+            descriptions++;
+        }
+        Require(descriptions==110);
+        Debug.Log($"REWARD TEXT CHECK count={descriptions} passed={!verificationFailed}");
         Shot("home");UIClick(MenuX,MenuRow(2)+34);yield return wait;
         Require(practice&&role==0);Shot("trial");Require(ActionName(0)==SkillName(role,0));
         UIClick(TrialX+119,27+182+38+15);Require(Has("J01"));
@@ -71,7 +80,27 @@ public partial class Ash
         UIClick(W-RosterLeft-160,cy+375);yield return wait;
         Require(mode==Mode.Fight&&role==0&&h!=null);
         for(int i=0;i<50;i++)yield return wait;
-        Shot("fight");Pause();Shot("pause");mode=Mode.Fight;Draft();Shot("growth");
+        Shot("fight");Pause();Shot("pause");mode=Mode.Fight;
+        int[] soloDrops={WeaponPool,ElementPool,AttributePool,WeaponPool};
+        for(int wave=1;wave<=soloDrops.Length;wave++){
+            foreach(var foe in mob)foe.rig.Dispose();mob.Clear();quota=0;
+            Require(round==wave);
+            h.p=-Vector3.right*4-Vector3.forward*2;
+            Draft();_dropBorn=clock-1;yield return wait;
+            Require(ShowDrop&&!_rewardOpen&&_options.Count==3);
+            Shot("drop"+wave);
+            h.p=Vector3.right*1.6f;yield return wait;
+            if(wave==1)Shot("near");
+            InteractDrop();Require(_rewardOpen);
+            Require(_dropKind==soloDrops[wave-1]);
+            Shot(wave==1?"growth":"growth"+wave);
+            pickTime=Time.realtimeSinceStartup-1;
+            int chosen=(wave-1)%3,index=_options[chosen];
+            UIClick(cx+384*(chosen-1),cy+20);
+            Require(got.Count==wave&&got[wave-1]==index&&mode==Mode.Fight&&!_rewardOpen);
+        }
+        Require(hammerCount==2&&godCount==1&&boss!=null);
+        Debug.Log("SOLO DROP CHECK weapon, element, stat, weapon, boss passed="+!verificationFailed);
         mode=Mode.Won;Shot("win");
         if(film){
             Time.captureFramerate=30;
@@ -149,9 +178,38 @@ public partial class Ash
         var casualty=_party.Players[1];
         h.p=casualty.P-X*2;_fighters[2].h.p=casualty.P+X*6;
         casualty.unit.hp=0;
+        foreach(var e in mob)e.stun=60;
         for(int i=0;i<60;i++)_party.Step();
+        Require(casualty.Rescue==0&&casualty.Hp==0);
+        yield return wait;Shot("teamRescuePrompt");
+        for(int i=0;i<120;i++){
+            _party.Input(0,new CombatInput{keys=CombatInput.Interact},0,_party.Wave,_party.Cycle);
+            _party.Step();
+        }
         yield return wait;Shot("teamRescue");
-        Require(casualty.Rescue==60&&casualty.Hp==0);
+        Require(casualty.Rescue==Party.RescueTicks/2&&casualty.Hp==0);
+        _party.Input(0,default,0,_party.Wave,_party.Cycle);
+        _party.Step();Require(casualty.Rescue==0);
+        // Exercise the actual party transitions and render the second weapon and stat offers.
+        _party.Begin();
+        for(int wave=1;wave<=5;wave++){
+            for(int pack=0;pack<_party.Plan.Packs;pack++){
+                foreach(var e in mob)e.hp=0;
+                _party.Step();
+            }
+            Require(_party.Stage==Party.Pick&&_party.Wave==wave);
+            for(int seat=0;seat<3;seat++){
+                var c=_fighters[seat];c.h.p=X*(seat-1);
+                _party.Input(seat,new CombatInput{pressed=CombatInput.Interact},0,wave,_party.Cycle);
+                Require(c._rewardOpen);
+                if(seat==0&&wave>=4){
+                    Require(c._dropKind==(wave==4?WeaponPool:AttributePool));
+                    yield return wait;Shot("teamReward"+wave);
+                }
+                _party.Input(seat,default,seat+1,wave,_party.Cycle);
+            }
+            _party.Step();
+        }
         CoopLeave("",true);
         Debug.Log("GLACIER_CHECK "+!verificationFailed);
     }

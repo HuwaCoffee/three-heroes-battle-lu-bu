@@ -46,8 +46,9 @@ public partial class Ash
             Seconds(w,u.hammerCharge);Seconds(w,u.blink);Seconds(w,u.release);Seconds(w,c.bowSpeed);
             w.Write(c.high);Point(w,c.summit);Seconds(w,c.highAge);Seconds(w,c.highDuration);Seconds(w,c.lockUntil-c.timer);w.Write(c._rainByMouse);w.Write(c._rainReleased);w.Write((byte)c.sunPulses);
             w.Write((byte)c.hammerState);Point(w,c.hammerAt);Point(w,c.landing);Seconds(w,c.returnAt-c.timer);
-            if(Stage==Pick)foreach(var pool in c.pools){
-                w.Write((byte)pool.Count);foreach(int reward in pool)w.Write((byte)reward);
+            if(Stage==Pick){
+                w.Write((byte)c._dropKind);w.Write(c._rewardOpen);
+                w.Write((byte)c._options.Count);foreach(int reward in c._options)w.Write((byte)reward);
             }
             // Cap cosmetic lists only. Authoritative projectiles and collisions are never truncated.
             int n=Limit(w,c.shots.Count,24);
@@ -98,12 +99,16 @@ public partial class Ash
             if(c.hammerState!=0)u.rig.FlyHammer(c.hammerAt,c.hammerState==2,c.timer);
             else if(old!=0)u.rig.Recall();
             if(Stage==Pick){
-                foreach(var pool in c.pools){
-                    pool.Clear();int len=r.ReadByte();if(len>3)throw new InvalidDataException();
-                    for(int i=0;i<len;i++)pool.Add(Reward(r));
+                c._dropKind=r.ReadByte();c.SetRewardOpen(r.ReadBoolean());
+                int len=r.ReadByte();
+                if(c._dropKind>AttributePool||len<1||len>3||p.Choice>len)throw new InvalidDataException();
+                c._options.Clear();
+                for(int i=0;i<len;i++){
+                    int reward=Reward(r);
+                    if((reward<catalog.Length?catalog[reward].pool:AttributePool)!=c._dropKind)throw new InvalidDataException();
+                    c._options.Add(reward);
                 }
-                if(c.pools[c.page].Count==0)c.page=c.pools[0].Count>0?0:AttributePool;
-            }
+            }else c.ResetReward();
             c.shots.Clear();c.zones.Clear();c.embers.Clear();
             for(int n=r.ReadByte();n>0;n--){
                 c.shots.Add(new Bolt{origin=Point(r),p=Point(r),d=Point(r).normalized,

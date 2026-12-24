@@ -53,10 +53,15 @@ public partial class Ash {
    for(int j=0;j<4;j++){
      foreach(var e in mob)e.rig.Dispose();mob.Clear();quota=0;
      Draft();
-     Require(pools[0].Count==3&&pools[1].Count==3&&pools[AttributePool].Count==3);
-     Require(pools.Length==3);
-     int first=pools[0][0];page=0;SwitchPool(1);SwitchPool(-1);Require(first==pools[0][0]);
-     page=new[]{0,1,AttributePool,AttributePool}[j];Pick(0);Pick(0);Require(got.Count==j+1&&round==j+2);
+     Require(!_rewardOpen&&_dropKind==WaveDrops[j]&&_options.Count==3);
+     int first=_options[0];h.p=X*4;InteractDrop();Pick(0);
+     Require(!_rewardOpen&&got.Count==j);
+     for(int step=0;step<32;step++)ApproachDrop(1f/60,1);
+     Require(WithinReach&&!_rewardOpen);
+     Pick(0);Require(got.Count==j);
+     InteractDrop();InteractDrop();
+     Require(_rewardOpen&&_options[0]==first);
+     Pick(0);Pick(0);Require(got.Count==j+1&&round==j+2&&!_rewardOpen);
    }
    StartRun();Take(role==0?"J04":"R05");Require(!Allowed(catalog[IndexOfReward(role==0?"J01":"R01")]));
    Take("L01");Require(!Allowed(catalog[IndexOfReward("I01")])&&!Allowed(catalog[IndexOfReward("D02")]));

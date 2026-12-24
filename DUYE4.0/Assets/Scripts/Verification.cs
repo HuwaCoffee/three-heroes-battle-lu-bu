@@ -432,9 +432,9 @@ public partial class Ash {
    Debug.Log($"HAMMER ARC degrees={HammerArc} targets=3 hits={hits[0]}");
    StartPractice(2);PracticePick(3);auto=false;hammerHeld=true;walk=X;Queue(1);Ticks(35);
    Queue(7);Ticks(1);auto=true;Require(h.act==0&&h.dash>0&&hits[0]==0);
-   StartRun();DraftGrowth();Require(pools[AttributePool].Count==3&&pools[0].Count==3&&allies.Count==0);
+   StartRun();DraftGrowth();Require(_dropKind==WeaponPool&&_options.Count==3&&allies.Count==0);
    Grant(IndexOfReward("H04"));Grant(IndexOfReward("H06"));DraftGrowth();
-   Require(hammerCount==2&&pools[0].Count==0);
+   Require(hammerCount==2&&_dropKind==AttributePool&&_options.Count==3);
    Debug.Log("HAMMER CHECK quake, slow expiry, sun, throw, return, punch, charge and draft complete");
  }
  IEnumerator CheckBowTrial(){
@@ -714,7 +714,7 @@ public partial class Ash {
    Debug.Log("SWORD INPUT single, alternating, sustained and release passed");
    StartPractice();PracticePick(2);PracticePick(4);
    Require(Has("J02")&&Has("J04")&&hammerCount==2);
-   DraftGrowth();Require(pools[0].Count==0);
+   DraftGrowth();Require(_dropKind==AttributePool&&_options.Count==3);
    mouseAim=true;mouseWorld=h.p-Z*4;
    var beforeDodge=h.p;
    TwinInput(true,true);Frames(4);Queue(7);Frames(35);
@@ -799,10 +799,15 @@ public partial class Ash {
      StartPractice(who);PracticePick(who==0?6:8);walk=V.zero;
      V origin=h.p;
      var edge=mob[who==0?4:1];
+     if(who==0){edge.p=origin+X*3.99f;mob[5].p=origin-X*4.01f;}
      var inner=mob[0];
      Queue(5);
      for(int t=1;t<=130;t++){
        Sim(.01f);
+       if(who==0&&t==1){
+         Require(Dist(origin,edge.p)<3.95f&&Mathf.Abs(Dist(origin,mob[5].p)-4.01f)<.001f);
+         Debug.Log($"SWORD PULL inside={Dist(origin,edge.p):F3} outside={Dist(origin,mob[5].p):F3}");
+       }
        if(t!=1&&t!=20&&t!=40&&t!=70&&t!=100&&t!=130)continue;
        Debug.Log($"PULL SAMPLE role={who} t={t*.01f:F2} playerX={h.p.x-origin.x:F2} near={Dist(origin,inner.p):F2} outer={Dist(origin,edge.p):F2} outerHP={edge.hp:F0} nearHP={inner.hp:F0}");
        if(t==20||t==70){
@@ -873,9 +878,13 @@ public partial class Ash {
       if(boss!=null&&!night&&boss.enraged&&boss.act!=0){Shot("eclipse");night=true;}
       if(timer>6&&passes==0){Pause();yield return end;Shot("pause");mode=Mode.Fight;passes++;}
     }
-    if(mode==Mode.Pick){page=new[]{0,1,0,AttributePool}[round-1];Shot("pick"+round);
+    if(mode==Mode.Pick){
+      if(!WithinReach){
+        ApproachDrop(1f/60,(h.p.x>.4f?1:h.p.x<-.4f?2:0)|(h.p.z>.4f?8:h.p.z<-.4f?4:0));continue;
+      }
+      InteractDrop();Require(_rewardOpen);Shot("pick"+round);
       if(film&&round==1)for(int j=0;j<54;j++){Shot("frame"+(filmCount++).ToString("D4"));yield return end;}
-      if(round==1){page=AttributePool;Shot("attributes");page=0;}
+      if(_dropKind==AttributePool)Shot("attributes");
       int count=got.Count;Pick(0);Require(got.Count==count+1);continue;
     }
     if(mode==Mode.Lost||mode==Mode.Won){Shot("result");Debug.Log("RESULT "+mode+" damage="+string.Join(",",amount)+" casts="+string.Join(",",uses)+" slashes="+slashes);break;}
