@@ -217,6 +217,32 @@ public partial class Ash {
    Require(h.p.x>start.x&&h.recoverWalk);
    Debug.Log("SWORD FLOW single movement unlock, cadence and queued tap passed");
  }
+ void CheckLeapTiming(){
+   foreach(int fps in new[]{30,60,120})foreach(int bonus in new[]{0,50,150}){
+     StartPractice();PracticePick(2);panel["AS"]=bonus;panel["CR"]=0;
+     var origin=h.p;swordStep=2;walk=X;Queue(1);
+     float elapsed=0,hit=-1,move=-1,follow=-1,scale=1+bonus*.01f;
+     // Stop on the new windup. At low frame rates the rest of the frame can include its hit.
+     for(int frame=0;frame<fps&&follow<0;frame++){
+       float left=1f/fps;
+       while(left>0&&follow<0){
+         float dt=Mathf.Min(.0125f,left);left-=dt;
+         bool started=uses[0]>0;
+         Player(dt);timer+=dt;if(started)elapsed+=dt;
+         if(hit<0&&strikeIndex>0){
+           hit=elapsed;
+           Require(h.jump&&h.p==origin&&swordStep==0&&hits[0]==3&&amount[0]==615);
+           TwinInput(true,true);TwinInput(false,false);
+         }
+         if(move<0&&h.p!=origin){move=elapsed;Require(hit>=0&&h.recoverWalk);}
+         if(follow<0&&uses[0]==2){follow=elapsed;Require(!h.jump&&!h.recoverWalk);}
+       }
+     }
+     Require(Mathf.Abs(hit-.15f/scale)<.013f&&Mathf.Abs(move-.25f/scale)<.013f);
+     Require(Mathf.Abs(follow-.60f/scale)<.013f&&uses[0]==2&&hits[0]==3);
+     Debug.Log($"LEAP TIMING fps={fps} AS={bonus} hit={hit:F3} walk={move:F3} next={follow:F3}");
+   }
+ }
  IEnumerator CheckHammerTrial(){
    void Ticks(int n){for(int j=0;j<n;j++)Sim(.01f);}
    IEnumerator Snap(string name){
@@ -244,6 +270,10 @@ public partial class Ash {
          contacts++;
          float offset=StarTravel*(contacts==1?.32f:contacts==2?.64f:1f);
          Require(Dist(h.p,origin+X*offset)<.01f);
+         h.rig.Pose(h,timer);
+         V head=h.rig.tip-h.p;
+         Require(contacts<3?V.Dot(head,h.d)>1f:head.y<.9f);
+         Debug.Log($"STAR CONTACT fps={fps} beat={contacts} head={head}");
        }
      }
      Require(contacts==3&&Dist(h.p,origin+X*StarTravel)<.001f);
@@ -287,7 +317,11 @@ public partial class Ash {
    Require(sunPulses==3&&h.hp==130&&friend.hp==120&&outside.hp==40&&hits[2]==0);
    allies.Remove(outside);outside.rig.Dispose();
    noticeT=0;yield return Snap("sunheal");
-   Ticks(10);int count=hits[2];Require(count>0&&Dist(h.p,landing)<.01f);
+   for(int i=0;i<10&&strikeIndex==0;i++)Ticks(1);
+   h.rig.Pose(h,timer);
+   float height=h.rig.root.Find("pelvis").localPosition.y;
+   Debug.Log($"SUN CONTACT t={h.phase*h.duration:F3} hip={height:F2}");
+   int count=hits[2];Require(count>0&&Dist(h.p,landing)<.01f&&height<1f);
    yield return Snap("sunland");Ticks(65);Require(count==hits[2]&&h.act==0);
    StartPractice(2);
    mouseWorld=h.p+X*16;auto=false;Queue(6);Ticks(2);mouseWorld=h.p-X*5;Ticks(77);auto=true;
@@ -695,12 +729,12 @@ public partial class Ash {
    void PlantedFrames(int count){
      for(int i=0;i<count;i++){Frames(1);drift=Mathf.Max(drift,Dist(h.p,planted));}
    }
-   mouseWorld=mob[3].p;walk=X;TwinInput(true,true);PlantedFrames(25);
+   mouseWorld=mob[3].p;walk=X;TwinInput(true,true);PlantedFrames(9);
    Require(h.jump&&strikeIndex==0);
    yield return Capture("jump");
    var apex=h.rig.root.Find("root").localPosition;
    float peak=apex.y;
-   PlantedFrames(22);
+   PlantedFrames(9);
    Debug.Log($"LEAP step={swordStep} hits={hits[0]} waves={shots.Count} distance={Dist(h.p,beforeDodge)}");
    Require(swordStep==0&&hits[0]==3&&shots.Count==1&&mob[3].hp==mob[3].max);
    Require(shots[0].origin==planted&&drift<.00001f);
@@ -719,10 +753,11 @@ public partial class Ash {
    PlantedFrames(110);Require(swordStep==0&&drift<.00001f);
    Debug.Log($"SWORD THIRD manual and auto planted, wave and reset passed; max drift={drift:F6}");
    StartPractice();PracticePick(2);swordStep=2;walk=X;var launch=h.p;
-   Queue(1);Frames(10);Queue(6);Frames(30);
+   Queue(1);Frames(5);Queue(6);Frames(9);
    Require(h.jump&&h.p==launch&&strikeIndex==0&&uses[2]==0&&spirit==100);
    Frames(10);Require(hits[0]==3&&uses[2]==1&&h.act==6&&spirit==0);
    Debug.Log("LEAP BUFFER R after landing passed");
+   CheckLeapTiming();
    StartPractice();PracticePick(4);
    for(int form=1;form<=3;form++){
      PracticePick(form);Require(Has(swordKeys[form])&&Has("J02"));

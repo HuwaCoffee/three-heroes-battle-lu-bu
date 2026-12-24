@@ -225,8 +225,7 @@ public partial class Ash {
    if(strikeIndex==0&&h.phase>=SunHit){
      strikeIndex=1;h.p=landing;
      foreach(var e in Nearby(landing,ultimate.radius))Direct(e,2,ultimate.power,0);
-     Ring(landing,ultimate.radius,sun,.34f);Impact(landing,fire,.19f);Rocks(landing,1.9f,25);
-     for(int j=0;j<14;j++)LineFx(landing+Y*.21f,landing+Y*.12f+Dir(PI*j/7)*ultimate.radius,.13f,gold,.31f);
+     Ring(landing,ultimate.radius,gold,.34f);Impact(landing,gold,.19f);Rocks(landing,1.9f,25);
      Play("Weight1",.94f,.61f);
    }
  }
@@ -292,8 +291,8 @@ public partial class Ash {
  void SpinStrike(int index){
    bool slam=index==3;
    float movement=slam?(Has("H08")?P("H08",2):.55f):0;
-   SkillPulse(h.p,(slam?4.7f:special.radius)*SkillSize,slam?170:special.power,movement);
-   if(slam){Impact(h.p,sun,.14f);Rocks(h.p,1.4f,15);}
+   SkillPulse(h.p,(slam?StarSlamRadius:special.radius)*SkillSize,slam?170:special.power,movement);
+   if(slam){Impact(h.p,gold,.14f);Rocks(h.p,1.4f,15);}
    Play(slam?"Weight0":"Swing1",.76f,slam?.69f:.89f);
  }
  void Hurl(){
@@ -350,8 +349,8 @@ public partial class Ash {
    h.rig.FlyHammer(hammerAt,hammerState==2,timer);
  }
  string HammerHint(){
-   if(h.act==5)return strikeIndex<2?"星旋  ·  WASD 微调方向":strikeIndex==2?"星旋  ·  跃起砸地":"星旋  ·  收锤";
-   if(h.act==6)return strikeIndex==0?$"日陨  ·  治疗脉冲  {sunPulses} / {SunBeats}":"日陨  ·  落地重击";
+   if(h.act==5)return special.name+(strikeIndex<2?"  ·  WASD 微调方向":strikeIndex==2?"  ·  跃起砸地":"  ·  收锤");
+   if(h.act==6)return ultimate.name+(strikeIndex==0?$"  ·  治疗脉冲  {sunPulses} / {SunBeats}":"  ·  落地重击");
    if(h.act==3)return "飞身拾锤";
    if(hammerState==2)return $"空手  ·  E 拾锤    {Max(0,returnAt-timer):0.0} 秒后召回";
    if(hammerState!=0)return hammerState==3?"空手  ·  战锤返回":"空手  ·  再按 E 飞向战锤";
@@ -365,6 +364,70 @@ public partial class Ash {
      for(int j=0;j<2;j++){
        V p=e.p+Y*(.22f+.27f*j);
        glow.Beam(p,p+X*.19f+Y*.2f,.05f,gold);glow.Beam(p,p-X*.19f+Y*.2f,.05f,gold);
+     }
+   }
+ }
+ // Small, horizontal highlight on the hammer as it gathers light.
+ void HammerGlint(V point,float strength){
+   glow.Disc(point,1.08f*strength,A(fire,.66f*strength));
+   glow.Disc(point,.44f*strength,A(ivory,.96f*strength));
+   foreach(int side in sides)glow.Beam(point,point+X*(side*1.48f*strength),.052f,A(gold,strength),0);
+ }
+ void DrawStar(){
+   float t=h.phase;
+   if(t<StarSlam&&Has("H08"))DrawPull(h.p,special.radius*SkillSize,gold);
+   if(t<.52f){
+     // A short moving front edge for each swing. Stop at the lift, before the slam.
+     float beat=t<.34f?StarFirst:StarSecond;
+     float p=InverseLerp(beat-.074f,beat+.078f,t);
+     if(p<=0||p>=1)return;
+     float a=Atan2(h.d.x,h.d.z)+Lerp(2.7f,-2.7f,p);
+     float r=special.radius*SkillSize;
+     float fade=Sin(p*PI);
+     V center=h.rig.root.position+Y*(beat==StarFirst?.8f:.44f);
+     glow.Halo(center,r*.90f,.11f,A(fire,.62f*fade),a-.46f,2.45f,30);
+     glow.Halo(center,r*.94f,.036f,A(gold,.94f*fade),a-.43f,2.05f,26);
+     glow.Halo(center,r*.82f,.033f,A(gold,.78f*fade),a-.2f,2.2f,26);
+   }else if(t<StarSlam){
+     float rise=Seg(t,.52f,.59f);
+     HammerGlint(h.rig.tip,rise);
+     glow.Halo(h.rig.root.position+Y*.065f,StarSlamRadius*SkillSize,.037f,A(gold,.42f*rise));
+   }else{
+     float fade=1-Seg(t,StarSlam,StarRecover);
+     HammerGlint(h.rig.tip,fade);
+   }
+ }
+ void DrawSun(){
+   V core=landing+Y*.09f;
+   float r=ultimate.radius,t=h.phase;
+   if(t<SunHit){
+     float charge=Seg(t,0,SunHit),pulse=Clamp01((t*h.duration-sunPulses*ultimate.period)/ultimate.period);
+     glow.Disc(core,r,A(fire,.09f+.13f*charge),true);
+     glow.Halo(core,r,.052f,A(gold,.87f),0,PI*2,96);
+     glow.Halo(core,r*.965f,.022f,A(gold,.65f),0,PI*2,96,.035f);
+     glow.Halo(core,r*Seg(pulse,0,1),.075f,A(jade,.74f*Sin(PI*pulse)));
+     for(int i=0;i<24;i++){
+       V d=Dir(PI*i/12),rim=core+d*r;
+       float flicker=.5f+.5f*Sin(i*2.4f+timer*14);
+       glow.Beam(rim,rim-d*(.16f+.24f*flicker),.039f,A(gold,.93f),0);
+       if(i%3!=0)continue;
+       V foot=core+d*r*.84f;
+       glow.Fire(foot,foot+Y*(1.08f+flicker)+d*.45f,.46f,A(gold,.64f+charge*.28f));
+       glow.Disc(foot,.74f,A(fire,.35f+.35f*flicker));
+       glow.Beam(foot,foot-d*(.64f+1.3f*charge),.068f,A(gold,.75f),0);
+     }
+     float shaft=.18f+.65f*Seg(t,SunHit-.15f,SunHit);
+     glow.Fire(core,core+Y*9,1.36f,A(gold,shaft),.74f);
+     glow.Beam(core,core+Y*8,.12f,A(ivory,shaft*.63f),.18f);
+   }else{
+     float p=InverseLerp(SunHit,SunHit+.21f,t),fade=(1-p)*(1-p);
+     if(fade<=0)return;
+     glow.Disc(core,r*.9f,A(gold,fade*.6f),true);
+     glow.Fire(core,core+Y*10,1.82f,A(ivory,fade),.26f);
+     for(int i=0;i<16;i++){
+       V d=Dir(PI*i/8);
+       float length=r*(i%2==0?1:.64f);
+       glow.Beam(core+d*(p*length),core+d*length,.31f*fade,A(gold,fade),0);
      }
    }
  }
@@ -385,12 +448,24 @@ public partial class Ash {
        glow.Beam(q,q+Y*.2f,.041f,A(gold,alpha),0);
      }
    }
-   if(hammerState!=0){
-     glow.Halo(hammerAt+Y*.12f,hammerState==2?1.1f:.55f,.065f,gold);
-     glow.Disc(hammerAt+Y*.74f,.96f,A(sun,.41f));
-     if(hammerState==2&&Has("H08"))DrawPull(hammerAt,4.8f*SkillSize,gold);
+   if(hammerState==2){
+     float beat=.5f+.5f*Cos(timer*7);
+     V basePoint=hammerAt+Y*.08f;
+     glow.Disc(basePoint,1.48f,A(fire,.56f),true);
+     glow.Halo(basePoint,1.05f,.048f,A(gold,.64f+.24f*beat));
+     for(int i=0;i<7;i++){
+       V d=Dir(i*PI*2/7);
+       V p=basePoint+d*.47f;
+       glow.Fire(p,p+Y*(.62f+.27f*Sin(timer*9+i)),.23f,A(gold,.86f));
+     }
+     if(h.act==3)HammerGlint(h.p+Y,.84f);
+     if(Has("H08"))DrawPull(hammerAt,4.8f*SkillSize,gold);
+   }else if(hammerState!=0){
+     glow.Disc(hammerAt+Y*1.24f,.95f,A(fire,.54f));
+     glow.Disc(hammerAt+Y*.06f,.86f,A(gold,.17f),true);
    }
    if(h.act==2){
+     HammerGlint(h.rig.tip,h.phase);
      float angle=HammerArc*Deg2Rad,range=basicForm.range*HammerRangeScale(h.phase);
      float start=Atan2(h.d.x,h.d.z)-angle*.5f;
      V center=h.p+Y*(_lift+.08f);
@@ -401,17 +476,7 @@ public partial class Ash {
        glow.Beam(center+dir*.74f,center+dir*range,.042f,A(tint,.7f));
      }
    }
-   if(h.act==5&&h.phase<StarSlam&&Has("H08"))DrawPull(h.p,special.radius*SkillSize,gold);
-   if(h.act==5&&h.phase>.12f&&h.phase<.75f)Swirl(h.p,special.radius*SkillSize,sun,.73f);
-   if(h.act==6&&strikeIndex==0){
-     float r=ultimate.radius;
-     glow.Disc(landing,r,A(jade,.18f),true);
-     glow.Halo(landing+Y*.08f,r,.085f,gold);
-     glow.Halo(landing+Y*.09f,r*Repeat(h.phase*h.duration/ultimate.period,1),.105f,jade);
-     for(int i=0;i<12;i++){
-       V p=landing+Dir(PI*i/6+timer*.43f)*r*.92f;
-       glow.Beam(p,p+Y*3,.088f,A(jade,.38f),0);
-     }
-   }
+   if(h.act==5)DrawStar();
+   if(h.act==6)DrawSun();
  }
 }

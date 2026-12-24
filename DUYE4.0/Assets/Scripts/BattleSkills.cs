@@ -126,7 +126,7 @@ public partial class Ash {
      h.Start(6,steps*h.blink);previous=null;strikeIndex=consecutive=0;
      omniCenter=h.p;h.iframe=h.duration;trail.Clear();
    }else{
-     if(high||!PlaceHigh()){Tell("高地空间不足，保留能量",0,.9f);return;}
+     if(high||!PlaceHigh()){Tell("空间不足，无法施放冰川，保留能量",0,.9f);return;}
      high=true;highAge=highPulses=0;highDuration=ultimate.life+P("V06",2);
      highPeriod=Has("V01")?(Has("V04")?P("V04"):P("V01",2)):Has("V02")?(Has("V06")?P("V06",1):P("V02",1)):1;
      GuardHigh();

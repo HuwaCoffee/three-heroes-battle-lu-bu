@@ -83,7 +83,7 @@ public partial class Ash {
  }
  static bool IsBowAttack(string id)=>id=="R01"||id=="R02"||id=="R03"||id=="R04"||id=="R05";
  bool Allowed(Reward r)=>(r.pool!=0||hammerCount<2)
-   &&(role!=1||r.pool!=0||!got.Exists(i=>i<catalog.Length&&BowConflict(r.id,catalog[i].id)))&&!Has(r.id)&&(r.pool==1||r.owner==(role==0?"剑圣":role==1?"射手":"大锤"))
+   &&(role!=1||r.pool!=0||!got.Exists(i=>i<catalog.Length&&BowConflict(r.id,catalog[i].id)))&&!Has(r.id)&&(r.pool==1||r.owner==(role==0?Titles[0]:role==1?"射手":"大锤"))
    &&!groups.Contains(r.group)&&Needs(r.needs)&&Needs(r.also);
  bool CanGrow(Stat a)=>levels[a.id]<a.limit&&S(a.id)<a.cap&&(a.id!="DOT"||
    Needs("F01/F02/F03/P01/P02/P03/W01/W02/W03/D08"));

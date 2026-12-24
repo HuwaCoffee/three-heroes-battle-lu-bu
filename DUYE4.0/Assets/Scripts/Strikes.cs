@@ -156,7 +156,7 @@ public partial class Ash {
        Connect(v);
      }
      Leech(bestLoss,S("LS")+P("J13"));
-     if(h.jump){Ring(h.p,range,gold,.24f);Rocks(h.p,range,10);shake=Max(shake,.09f);}
+     if(h.jump){Ring(h.p,range,gold,.24f);Rocks(h.p,range*.56f,10);shake=Max(shake,.09f);}
      if(Has("J03"))Ring(h.p,range,gold,.19f);
      if(Has("J02"))shots.Add(new Bolt{volley=v,origin=h.p,p=h.p,d=h.d,left=P("J02",1),factor=f.power});
      return;

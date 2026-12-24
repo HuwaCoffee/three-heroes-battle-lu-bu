@@ -70,7 +70,7 @@ public partial class Ash {
    Play("Choose",.52f);
    noticeT=0;
  }
- void StopBlade(){ResetHammer();ClearShelf();_rainVolley=null;shots.Clear();zones.Clear();zone=null;high=false;bufTime=0;trail.Clear();}
+ void StopBlade(){ResetHammer();ClearShelf();_rainVolley=null;shots.Clear();zones.Clear();zone=null;high=false;bufTime=0;trail.Clear();_weaponTrace.Clear();}
  void ResetBlade(){
    StopBlade();spirit=30;second=false;
    cam.transform.rotation=Quaternion.Euler(48,0,0);
@@ -99,7 +99,7 @@ public partial class Ash {
      if(h.phase>=1||nextCut&&h.phase+.00001f>=chainAt)h.act=0;
      // A held chain stays planted. Releasing it gives movement priority over the backswing.
      // Keep the original attack clock so stepping cannot restart the attack.
-     else if(!h.jump&&strikeIndex>0&&h.phase>=walkAt&&walk.sqrMagnitude>.01f&&!(nextCut&&Has("J01")))
+     else if(strikeIndex>0&&h.phase>=walkAt&&walk.sqrMagnitude>.01f&&!(nextCut&&Has("J01")))
        h.recoverWalk=true;
    }
    if(zone!=null&&buffer==7)bufTime=0;
@@ -170,7 +170,61 @@ public partial class Ash {
      V a=origin+Dir(start+1.37f)*r;glow.Disc(a,.54f,A(tint,opacity*.44f));
    }
  }
+ // One short history per fighter. Sample the rendered weapon once per simulation time,
+ // including when several display frames reuse the same network snapshot.
+ readonly List<Tail> _weaponTrace=new(24);
+ int _traceAction;
+ void DrawWeaponTrace(){
+   if(role==1)return;
+   bool leap=role==0&&h.act==1&&h.jump&&!h.recoverWalk;
+   bool heavy=role==2&&h.act==1&&!h.punch&&!h.recoverWalk;
+   bool spin=role==2&&h.act==5;
+   bool flight=role==2&&(hammerState==1||hammerState==3);
+   int action=flight?10+hammerState:leap?1:heavy?2:spin?3:0;
+   float life=flight?.14f:spin?.115f:.09f;
+   if(action!=_traceAction){_weaponTrace.Clear();_traceAction=action;}
+   if(action==0)return;
+   bool active=flight||(spin?h.phase>StarFirst-.08f&&h.phase<StarSlam+.01f:
+                      h.phase>=h.release*(leap?.76f:.55f)&&h.phase<h.release+.045f/h.duration);
+   while(_weaponTrace.Count>0&&timer-_weaponTrace[0].birth>life)_weaponTrace.RemoveAt(0);
+   if(active){
+     V tip=flight?hammerAt+Y*1.24f:h.rig.tip;
+     V pivot=flight?tip-Y:h.rig.root.position+Y*(leap?1.34f:1.22f);
+     if(_weaponTrace.Count==0||timer>_weaponTrace[_weaponTrace.Count-1].birth)
+       _weaponTrace.Add(new Tail{a=pivot,b=tip,birth=timer});
+     glow.Disc(tip,spin?.66f:.46f,A(gold,.57f));
+     if(leap&&strikeIndex>0){
+       float flash=1-Seg((h.phase-h.release)*h.duration,0,.045f);
+       V at=h.rig.root.position+h.d*(swing.range*.77f)+Y*.13f;
+       glow.Disc(at,1.04f,A(gold,.68f*flash),true);
+       glow.Beam(at,at+h.d*.79f,.21f,A(ivory,.88f*flash),0);
+     }
+   }
+   for(int i=1;i<_weaponTrace.Count;i++){
+     Tail a=_weaponTrace[i-1],b=_weaponTrace[i];
+     // Start the cut when the blade comes forward, leaving the backswing unlit.
+     if(leap&&V.Dot(b.b-h.p,h.d)<0&&V.Dot(b.b-a.b,h.d)<=0)continue;
+     // Interpolate around the body. A straight chord would cut across the hero in one fast frame.
+     V start=a.b-a.a,end=b.b-b.a,prev=a.b;
+     int steps=flight?1:Clamp(CeilToInt(V.Angle(start,end)/9),1,24);
+     float width=flight?.36f:leap?.19f:.25f;
+     V inner=V.Lerp(a.b,a.a,width);
+     for(int j=1;j<=steps;j++){
+       float t=(float)j/steps;
+       float alpha=Clamp01(1-(timer-Lerp(a.birth,b.birth,t))/life);
+       if(leap)alpha*=.72f*Clamp01((i-1+t)*1.6f);
+       V center=V.Lerp(a.a,b.a,t);
+       V edge=center+V.Slerp(start,end,t);
+       V edgeIn=V.Lerp(edge,center,width);
+       glow.Quad(prev,inner,edgeIn,edge,A(gold,(flight?.79f:.48f)*alpha),A(fire,0));
+       glow.Beam(edge,prev,.052f*alpha,A(gold,.88f*alpha));
+       glow.Beam(edge,prev,.021f*alpha,A(ivory,.76f*alpha));
+       inner=edgeIn;prev=edge;
+     }
+   }
+ }
  void DrawBlades(){
+   DrawWeaponTrace();
    DrawCombat();if(role==2)DrawArts();
  }
 }

@@ -9,13 +9,21 @@ public partial class Ash
     IEnumerator InterfaceCheck()
     {
         var wait=new WaitForEndOfFrame();
+        string[] expected={"斩击","剑刃风暴","无敌斩","箭矢","箭雨","冰川","重锤","天惊","天光"};
+        Require(Titles[0]=="主宰");
+        for(int hero=0;hero<3;hero++){
+            for(int slot=0;slot<3;slot++){
+                Require(SkillName(hero,slot)==expected[hero*3+slot]);
+                Require(SkillBriefs[hero][slot].Length is >0 and <=18);
+            }
+        }
         Shot("home");UIClick(MenuX,MenuRow(2)+34);yield return wait;
-        Require(practice&&role==0);Shot("trial");
+        Require(practice&&role==0);Shot("trial");Require(ActionName(0)==SkillName(role,0));
         UIClick(TrialX+119,27+182+38+15);Require(Has("J01"));
         UIClick(TrialX+130,27+97);yield return wait;
-        Require(practice&&role==1&&mob.Count==9);Shot("bow");
+        Require(practice&&role==1&&mob.Count==9);Shot("bow");Require(ActionName(0)==SkillName(role,0)&&ActionName(2)=="冰川");
         UIClick(TrialX+210,27+97);yield return wait;
-        Require(practice&&role==2&&mob.Count==7);Shot("hammer");
+        Require(practice&&role==2&&mob.Count==7);Shot("hammer");Require(ActionName(0)==SkillName(role,0)&&ActionName(1)=="天惊"&&ActionName(2)=="天光");
         UIClick(TrialX+42,27+97);yield return wait;
         Require(role==0&&Has("J01"));Shot("restored");
         UIClick(TrialX+52,27+576);Require(role==0&&!Has("J01"));

@@ -159,8 +159,8 @@ public partial class Ash
             if(Btn(Titles[i],x-273+i*186,y+110,174,i==role,44)&&role!=i){HideHero();ChooseRole(i);return;}
         for(int i=0;i<3;i++){
             float v=y+192+i*100;Icon(i*4,x-270,v,69);Frame(x-270,v,69,69,brass);
-            T(key[i]+"   "+skills[i],x-175,v-6,433,35,22,hue[i],1,true);
-            T(desc[i],x-175,v+30,438,48,17,fog,1);
+            T(key[i]+"   "+SkillName(role,i),x-175,v-6,433,35,22,hue[i],1,true);
+            T(SkillBriefs[role][i],x-175,v+30,438,43,19,fog,1);
         }
         Ornament(x,y+490,564,brass);
         T("WASD 移动      空格闪避      Q / J 自动瞄准",x-286,y+508,572,32,18,ivory);

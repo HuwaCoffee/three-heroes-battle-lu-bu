@@ -3,11 +3,9 @@ using System.Collections.Generic;
 using static UnityEngine.Mathf;
 using V=UnityEngine.Vector3;
 public partial class Ash {
- static string[] swordSkills={"单刀","剑刃风暴","无敌斩","衍生攻击"};
- static string[] swordDesc={"点按一次挥一刀，两种姿态交替。连续斩击可长按。","移动旋斩 3 秒，每 0.3 秒造成范围伤害，期间无法冲刺。","能量满时闪斩 8 次，全程无敌。"};
  string BasicKey=>role==1?"按住 Q 蓄力，松开射出 ":role==0&&!Has("J01")?"点按 Q ":"按住 Q ";
  string ActionName(int i)=>role==2&&h!=null&&i==0&&h.unarmed?"空手":role==2&&i==1&&Has("H06")?
-    (hammerState==1||hammerState==2?"飞身拾锤":hammerState==3?"回锤":"飞星神锤"):i==0&&h!=null?basicForm.name:skills[i];
+    (hammerState==1||hammerState==2?"飞身拾锤":hammerState==3?"回锤":"飞星神锤"):i==0&&h!=null?basicForm.name:i==3?"衍生攻击":SkillName(role,i);
  static string[] key={"Q","E","R","空格"};
  static Color[] hue={Ink(0xffd686),Ink(0xff8844),Ink(0x61ffec),Ink(0xf4eee0)};
  static Color ivory=Ink(0xffefd3),fog=Ink(0xc4c4c3),brass=Ink(0xc7a365),shadow=Ink(0x0a0b0f),line=Ink(0x605142);

@@ -87,12 +87,12 @@ public partial class Ash {
  void GrowthHUD(){
    string label=role==2?HammerHint():role==1?BowHint():Has("J04")?
      (h.act==1&&h.jump&&strikeIndex==0?"跳劈中":swordStep==2?"下一刀  ·  跳劈":"下一刀  ·  普攻 "+(swordStep+1)+" / 3"):
-     Has("J01")?"按住左键  ·  连续斩击":Has("J03")?"点按左键  ·  拔刀斩":"点按左键  ·  单次斩击";
+     Has("J01")?"按住左键  ·  连续斩击":Has("J03")?"点按左键  ·  拔刀斩":"点按左键  ·  斩击";
    if((role==0&&!Has("J04"))||(h.act==0&&!high&&hammerState==0&&!Has("J04")))label="";
    if(shield>0)label+="     护盾 "+CeilToInt(shield);
    if(label!="")T(label,32,_inRoom?(got.Count>0?247:204):!practice&&got.Count>0?154:106,392,30,18,jade,1);
    if(high||timer<lockUntil){
-     string hint=high?"高地  "+(highDuration-highAge).ToString("0.0")+" 秒"+(Has("V03")&&highAge>=P("V03",3)?"   R 引爆":""):
+     string hint=high?ultimate.name+"  "+(highDuration-highAge).ToString("0.0")+" 秒"+(Has("V03")&&highAge>=P("V03",3)?"   R 引爆":""):
        "充能暂停  "+(lockUntil-timer).ToString("0.0")+" 秒";
      T(hint,cx-178,H-155,356,32,18,frost);
    }

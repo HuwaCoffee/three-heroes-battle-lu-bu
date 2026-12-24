@@ -64,7 +64,7 @@ public partial class Ash
             if(active||over)Fade(x+10,v,242,36,A(c,active?.23f:.13f),A(c,.03f));
             if(active){Box(x+10,v,2.5f,36,c);Diamond(x+230,v+18,8,c);}
             Cap((i+1).ToString(),x+21,v+5,27,active);
-            string label=i==0?(role==2?"基础重锤":role==1?"基础蓄力箭":"单次斩击"):RewardName(IndexOfReward(id));
+            string label=i==0?SkillName(role,0):RewardName(IndexOfReward(id));
             T(label,x+65,v,163,36,19,active?c:over?ivory:Ink(0xd8cebd),1);
             if(Tap(over)){PracticePick(i);return;}
         }
@@ -75,6 +75,6 @@ public partial class Ash
             float top=y+131+hover*38;
             Sheet(x-348,top,334,122,brass);
             CardText(RewardText(IndexOfReward(trialKeys[hover])),x-333,top+6,304,110);
-        }else if(hover==0)T(role==0?"恢复单次斩击":"清空强化",x-215,y+177,200,45,18,ivory);
+        }else if(hover==0)T(role==0?"恢复斩击":"清空强化",x-215,y+177,200,45,18,ivory);
     }
 }

@@ -5,20 +5,18 @@ using Q=UnityEngine.Quaternion;
 public partial class Ash {
  int role;
  readonly SwordActor[] lineup=new SwordActor[3];
- static readonly string[] Titles={"剑圣","卓尔游侠","破晓辰星"};
+ static readonly string[] Titles={"主宰","卓尔游侠","破晓辰星"};
  static readonly string[] Marks={"剑","弓","锤"};
- static readonly string[] Styles={"旋斩清场  ·  闪斩突袭","蓄力远射  ·  高地控场","击退压阵  ·  范围治疗"};
+ static readonly string[] Styles={"旋斩清场  ·  闪斩突袭","蓄力远射  ·  冰川控场","击退压阵  ·  范围治疗"};
  static readonly string[] Energy={"能量","能量","辉光"};
  static readonly Color frost=Ink(0x8adfff);
  static readonly Color[] Accents={Ink(0xffb36b),Ink(0x8adfff),Ink(0xffdf83)};
- static readonly string[][] Kits={null,
-   new[]{"蓄力箭","箭雨","冰川高地","衍生攻击"},
-   new[]{"重锤","星旋","日陨","衍生攻击"}};
- static readonly string[][] Hints={null,
-   new[]{"按住瞄准，松开发射。蓄力越久，射程越远。",$"按住瞄准，松开后沿 {RainArc}° 扇面从右往左射出 {RainCount} 支箭。","展开高地阻挡近战，可移动射击，离开即结束。"},
-   new[]{"下砸与横抡交替，每次挥锤击退普通敌人。",$"向前抡锤 {StarTravel} 米后砸地，WASD 可微调方向。","落点治疗友方 3 次，落地时重击范围内敌人。"}};
- string[] skills=>role==0?swordSkills:Kits[role];
- string[] desc=>role==0?swordDesc:Hints[role];
+ // The roster, lobby and manual share one description per ability.
+ static readonly string[][] SkillBriefs={
+   new[]{"挥刀斩击前方敌人。","旋转挥刀，持续伤害周围敌人。","在敌人间连续闪斩，期间无敌。"},
+   new[]{"蓄力射箭，提升射程和伤害。","向前方扇形区域连续射箭。","升起冰川，阻挡近战攻击。"},
+   new[]{"范围大，具有冲击力。","挥舞战锤，对范围内敌人造成伤害。","治疗友军，并打击落点敌人。"}};
+ static string SkillName(int hero,int slot)=>kit[hero*4+slot+1].name;
  // Stage and controls share the same 1440 x 900 minimum canvas as Display.OnPostRender.
  const float DetailsWidth=544,StageGap=36;
  static float RosterWidth(float width)=>Min(1660,width-112);
@@ -94,54 +92,18 @@ public partial class Ash {
    }
    dark.Flush();glow.Flush();
  }
- // Cache the copy per hero. Lobby selection is independent of the last solo role.
+ // In a lobby the local seat can differ from the most recent solo choice.
  static readonly string[] SkillKinds={"普攻","特殊","大招"};
  static readonly string[] SkillKeys={"左键 / Q / J","右键 / E","R"};
- readonly string[] _rosterEffects=new string[3],_rosterTips=new string[3],_rosterRules=new string[3];
  int _detailsHero=-1;
- void DescribeHero(int who){
-   if(who==_detailsHero)return;
-   _detailsHero=who;
-   var cast=kit[who*4+2];var ult=kit[who*4+3];
-   _rosterRules[0]=who==0?"点按":who==1?"按住蓄力":"近身扇扫";
-   _rosterRules[1]=$"冷却 {cast.cd:0.#} 秒";
-   _rosterRules[2]=Energy[who]+"蓄满";
-   switch(who){
-     case 0:
-       _rosterEffects[0]="每次点按挥出一刀，左右交替。";
-       _rosterTips[0]="左键手动瞄准，Q 或 J 自动瞄准。";
-       _rosterEffects[1]=$"旋斩 {cast.life} 秒，每 {cast.period} 秒造成范围伤害。";
-       _rosterTips[1]="旋转时可移动，无法冲刺。";
-       _rosterEffects[2]="在附近敌人间闪斩，最多连斩 8 次。";
-       _rosterTips[2]="全程无敌，附近无目标时保留能量。";
-       break;
-     case 1:
-       _rosterEffects[0]="按住瞄准，松开射出一箭。";
-       _rosterTips[0]="蓄力越久，射程越远，伤害越高。";
-       _rosterEffects[1]="按住瞄准，松开后从右向左扫射。";
-       _rosterTips[1]=$"沿 {RainArc}° 扇面射出 {RainCount} 支箭。";
-       _rosterEffects[2]=$"展开高地阻挡近战，持续 {ult.life} 秒。";
-       _rosterTips[2]="圈内可移动射击，离开即结束。";
-       break;
-     default:
-       _rosterEffects[0]="交替下砸与横抡，击退普通敌人。";
-       var hammer=System.Array.Find(forms,f=>f.id==kit[who*4+1].id);
-       _rosterTips[0]=$"挥锤覆盖前方 {hammer.angle}°，适合打散敌群。";
-       _rosterEffects[1]=$"向前推进 {StarTravel} 米，横扫两次后砸地。";
-       _rosterTips[1]="用 WASD 微调前进方向。";
-       _rosterEffects[2]=$"治疗落点附近的友方 {SunBeats} 次。";
-       _rosterTips[2]=$"每次回复 {SunHeal*100}% 生命，落地时重击敌人。";
-       break;
-   }
- }
  void RosterDetails(int who,float x,float y){
-   DescribeHero(who);
+   _detailsHero=who;
    Color tint=Accents[who];
    float w=DetailsWidth;
    Sheet(x,y,w,620,tint,.94f);
    T(Titles[who],x+33,y+17,w-151,78,53,ivory,1,true);
    Box(x+w-115,y+39,80,36,A(tint,.14f));
-   T(who==0?"近战":who==1?"远程":"重锤",x+w-115,y+38,80,36,19,tint);
+   T(who==1?"远程":"近战",x+w-115,y+38,80,36,19,tint);
    T(Styles[who],x+36,y+94,w-70,37,21,tint,1);
    Ornament(x+w*.5f,y+150,w-48,brass);
    for(int j=0;j<3;j++){
@@ -150,11 +112,9 @@ public partial class Ash {
      Icon(j*4,x+34,v+10,71,who);
      Frame(x+34,v+10,71,71,A(c,.82f),1.6f);
      T(SkillKinds[j],x+24,v+85,91,31,18,c);
-     T(kit[4*who+j+1].name,x+130,v+1,171,45,29,ivory,1,true);
-     T(_rosterRules[j],x+289,v+4,119,39,17,c,2);
-     Cap(SkillKeys[j],x+w-125,v+11,93,true);
-     T(_rosterEffects[j],x+130,v+48,w-149,32,20,Ink(0xfff3e6),1);
-     T(_rosterTips[j],x+130,v+81,w-149,32,18,Ink(0xd1c7bc),1);
+     T(SkillName(who,j),x+130,v+9,255,46,31,ivory,1,true);
+     Cap(SkillKeys[j],x+w-125,v+19,93,true);
+     T(SkillBriefs[who][j],x+130,v+61,w-155,39,21,Ink(0xfff3e6),1);
      if(j<2)Fade(x+30,v+130,w-60,1.3f,A(brass,.42f),A(brass,.09f));
    }
  }

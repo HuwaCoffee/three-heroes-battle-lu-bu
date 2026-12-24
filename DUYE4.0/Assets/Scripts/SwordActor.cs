@@ -203,11 +203,24 @@ public partial class Ash {
        else if(u.act==3)state=1;
        else if(u.act==4)state=8;
        else if(u.act==5){
-         state=phase<.12f?3:phase<StarRecover?4:5;
-         phase=state==3?phase/.12f:state==4?(phase-.12f)/(StarRecover-.12f):(phase-StarRecover)/(1-StarRecover);
+         // The first sweep is in the cast. The second sweep and slam share a 54-frame clip.
+         const float spinStart=.303f, lift=.515f;
+         state=phase<spinStart?3:phase<StarRecover?4:5;
+         if(state==3){
+           float wind=Clamp01(phase/StarFirst);
+           phase=phase<StarFirst?.4f*wind*wind:Lerp(.4f,1,InverseLerp(StarFirst,spinStart,phase));
+         }else if(state==4){
+           phase=phase<StarSecond?Lerp(0,17f/54,InverseLerp(spinStart,StarSecond,phase)):
+                 phase<lift?Lerp(17f/54,26f/54,InverseLerp(StarSecond,lift,phase)):
+                 phase<StarSlam?Lerp(26f/54,46f/54,InverseLerp(lift,StarSlam,phase)):
+                 Lerp(46f/54,1,InverseLerp(StarSlam,StarRecover,phase));
+         }else phase=InverseLerp(StarRecover,1,phase);
        }else{
-         state=phase<.59f?6:7;
-         phase=state==6?phase/.59f*.52f:(phase-.59f)/.41f;
+         // Reach the grounded pose on the damage beat, leaving the remaining frames to recover.
+         const float descent=SunHit-.09f;
+         state=phase<descent?6:7;
+         phase=state==6?phase/descent*.52f:phase<SunHit?
+           Lerp(0,.25f,InverseLerp(descent,SunHit,phase)):Lerp(.25f,1,InverseLerp(SunHit,1,phase));
        }
        s=Clamp01(phase)*_motion[state].length;
      }else if(u.act==1&&!u.recoverWalk){
@@ -272,6 +285,8 @@ public partial class Ash {
      if(rainYaw!=0)spine.rotation=Q.AngleAxis(rainYaw,V.up)*spine.rotation;
      if(cord)StringPose();
      guard=_role==1?nock.position:_blade.position;tip=_blade.TransformPoint(_point);
+     // weapon_end is on the haft. The metal head is farther along weapon_0's local -X axis.
+     if(_role==2)tip=_blade.parent.TransformPoint(-X*1.46f);
    }
  }
  SwordActor showcase;
