@@ -116,15 +116,15 @@ public partial class Ash
         }
         Require(!high&&_lift==0&&_shelf==null&&h.rig.root.position==h.p);
         if(film)Time.captureFramerate=0;
-        // The shelf also has to release the rig after walking off or detonating early.
+        // The shelf also has to release the rig after walking off, including after a second R press.
         for(int j=0;j<2;j++){
             StartPractice(1);mode=Mode.Pause;
-            if(j==1)Take("V03");
             Queue(6);
             for(int i=0;i<210;i++)Sim(.01f);
             h.rig.Pose(h,timer);DrawFX(.01f);
             Require(high&&_lift==ShelfHeight);
-            if(j==0)h.p+=X*4;else Queue(6);
+            if(j==1){Queue(6);Sim(.01f);Require(high&&zones.Count==0);}
+            h.p+=X*4;
             Sim(.01f);h.rig.Pose(h,timer);DrawFX(.01f);
             Require(!high&&_shelf!=null);
             for(int i=0;i<60;i++)Sim(.01f);
@@ -143,6 +143,16 @@ public partial class Ash
         Require(bow.high&&bow._lift==ShelfHeight&&_lift==ShelfHeight&&_fighters[2]._lift==0);
         CoopLeave("",true);
         Require(_shelf==null&&bow._shelf==null);
+        CoopOpen();_link=new CoopLink{Seat=0};_party=new Party(this);
+        for(int i=0;i<3;i++)_party.Occupy(i,true);
+        _party.Begin();
+        var casualty=_party.Players[1];
+        h.p=casualty.P-X*2;_fighters[2].h.p=casualty.P+X*6;
+        casualty.unit.hp=0;
+        for(int i=0;i<60;i++)_party.Step();
+        yield return wait;Shot("teamRescue");
+        Require(casualty.Rescue==60&&casualty.Hp==0);
+        CoopLeave("",true);
         Debug.Log("GLACIER_CHECK "+!verificationFailed);
     }
 }

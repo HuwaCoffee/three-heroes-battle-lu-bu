@@ -56,7 +56,7 @@ public partial class Ash
         try
         {
             if(hosting?_routeChoice!=2:CoopRoute.IsCode(_invite))
-                _link.Internet(hosting,hosting?_routeChoice:_invite.StartsWith("DS7-")?1:_invite.StartsWith("DP7-")?3:0,_invite,
+                _link.Internet(hosting,hosting?_routeChoice:_invite.StartsWith("DS9-")?1:_invite.StartsWith("DP9-")?3:0,_invite,
                     _proof!="" && _proofDir.EndsWith("-ws"),_webTestPort);
             else if(hosting)_link.Open(_adapters[_adapter]);
             else _link.Join(_invite);
@@ -186,7 +186,7 @@ public partial class Ash
         // Rendering can run faster than the room. A duplicate pose would reset the running clip to idle.
         bool changed=_poseTick!=_party.Tick;
         _poseTick=_party.Tick;
-        cam.orthographicSize=Max(8.1f,13.7f/cam.aspect);
+        cam.orthographicSize=TeamScale*Max(8.1f,13.7f/cam.aspect);
         cam.transform.position=-cam.transform.forward*37+Dir(87*clock)*shake*shakeGain;
         for(int i=0;i<3;i++){
             var c=_fighters[i];if(c==null)continue;
@@ -196,10 +196,11 @@ public partial class Ash
             if(changed)u.rig.Pose(u,c.timer,c.high?c.highAge:-1);
         }
         foreach(var e in _party.Foes)if(e.Active){
-            var u=e.unit;u.enraged=e.Kind==4&&u.hp<u.max/2;
+            var u=e.unit;u.enraged=e.Kind==4&&_party.Batch>0;
             if(changed)u.rig.Pose(u,clock);
             if(u.act>0&&e.Elapsed<e.HitAt)Warn(e.Target,Party.Radius(e.Kind),e.Elapsed/(float)e.HitAt);
         }
+        if(_party.Stage==Party.Fight)DrawTrialWarnings();
         DrawFX(dt);
     }
 }

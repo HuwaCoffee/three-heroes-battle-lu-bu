@@ -161,7 +161,9 @@ public partial class Ash {
    float minDot=Cos(Deg2Rad*(h.punch?55:HammerArc*.5f));
    float close=!h.punch&&Has("H03")?.001f:.8f;
    float radius=h.punch?1.8f:basicForm.range*HammerRangeScale(strength);
-   float power=(h.punch?65:basicForm.power)*(paired?P("H01")*.01f:1)*Lerp(1,Has("H03")?P("H03",1):1,strength);
+   // Paired swings use an attack ratio, preserving the charge multiplier.
+   float power=h.punch?65:Has("H03")?Lerp(basicForm.power,P("H03",1),strength):basicForm.power;
+   if(paired)power*=P("H01")/(h.punch?100:basicForm.power);
    float push=paired||h.punch?0:HammerPush*(1+strength);
    bool launched=false;var v=new Volley();swing=basicForm;
    HammerRepeat repeat=null;
@@ -198,7 +200,7 @@ public partial class Ash {
    if(targets.Count>0)Play("Weight1",.59f,.68f);
    foreach(var e in targets){
      e.quakeUntil=Max(e.quakeUntil,ControlTime(e)+P("H04",3));
-     Extra(e,P("H04",1)*(1+scale),false,S("BA"));
+     Extra(e,P("H04",1)*(1+scale));
    }
  }
  // One counter per recipient keeps successive beats clear of the health bar.
@@ -238,7 +240,7 @@ public partial class Ash {
  sealed class Patch{public V at;public float radius,until;}
  readonly List<Patch> embers=new();
  float nextBurn;
- float SkillSize=>(1+S("AOE")*.01f)*(1+P("H07")*.01f);
+ float SkillSize=>1+P("H07")*.01f;
  float SkillScale=>1+P("H07",1)*.01f;
  void ResetHammer(){
    _hammerRepeats.Clear();
@@ -291,7 +293,7 @@ public partial class Ash {
  void SpinStrike(int index){
    bool slam=index==3;
    float movement=slam?(Has("H08")?P("H08",2):.55f):0;
-   SkillPulse(h.p,(slam?StarSlamRadius:special.radius)*SkillSize,slam?170:special.power,movement);
+   SkillPulse(h.p,(slam?StarSlamRadius:special.radius)*SkillSize,slam?StarSlamPower:special.power,movement);
    if(slam){Impact(h.p,gold,.14f);Rocks(h.p,1.4f,15);}
    Play(slam?"Weight0":"Swing1",.76f,slam?.69f:.89f);
  }
@@ -317,7 +319,7 @@ public partial class Ash {
      foreach(var e in mob){
        if(!Live(e))continue;
        foreach(var patch in embers)if(Dist(patch.at,e.p)<=patch.radius){
-         Extra(e,P("H05",2)*SkillScale,true);break;
+         Extra(e,P("H05",2)*SkillScale);break;
        }
      }
    }

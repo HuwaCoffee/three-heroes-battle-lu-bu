@@ -6,15 +6,57 @@ public partial class Ash {
    int index=IndexOfReward(id);
    if(index<0||!Grant(index)){Debug.LogError("Cannot grant "+id);Require(false);}
  }
+ // Verify final values as well as the combat events that use them.
+ void CheckBalance(){
+   void AddStat(string key){
+     int i=System.Array.FindIndex(stats,x=>x.id==key);
+     Require(i>=0&&Grant(catalog.Length+i));
+   }
+   for(int i=0;i<3;i++){
+     StartPractice(i);
+     float hp=i==0?100:i==1?80:140, atk=i==2?100:80;
+     Require(h.max==hp&&S("ATK")==atk&&S("CR")==0&&S("CM")==150&&S("DR")==0&&S("DV")==0&&S("LS")==0);
+     Require(basicForm.energy==(i==1?2:3)&&special.cd==(i==1?7:8));
+     Require(System.Array.FindAll(stats,CanGrow).Length==11&&catalog.Length==99);
+     float before=h.hp;
+     AddStat("HP");AddStat("HP");AddStat("ATK");AddStat("ATK");
+     Require(h.max==hp*120/100&&h.hp==before+hp/5&&Mathf.Abs(S("ATK")-atk*1.16f)<.001f);
+     AddStat("AS");AddStat("CR");AddStat("MS");AddStat("DR");AddStat("CD");AddStat("ER");AddStat("ALL");
+     Require(S("AS")==12&&S("CR")==10&&S("DR")==7&&S("CD")==6&&S("ER")==115&&S("ALL")==5);
+     Require(Mathf.Abs(S("MS")-(i==1?5.4f:5.9f))<.001f);
+     for(int n=0;n<5;n++)AddStat("DV");
+     for(int n=0;n<4;n++)AddStat("LS");
+     Require(S("DV")==30&&S("LS")==25);
+     h.hp=20;Leech(12,S("LS"));Require(h.hp==23);
+     Debug.Log($"BALANCE STATS hero={i} hp={h.max} attack={S("ATK")} dodge={S("DV")} leech={S("LS")}");
+   }
+   StartPractice();var a=mob[0];var b=mob[1];
+   for(int k=2;k<mob.Count;k++)mob[k].wait=99;
+   spirit=0;Take("L01");BeginBasic();h.d=Z;FireBasic();
+   Require(amount[0]==160&&amount[3]==22&&spirit==3);
+   Require(a.hp==a.max-92&&b.hp==b.max-90);
+   StartPractice();a=mob[0];Burn(a,1);Poison(a,1);Bleed(a,1);
+   timer=.5f;TickStatus(a,.01f);Require(amount[3]==6);
+   timer=1;TickStatus(a,.01f);Require(amount[3]==20);
+   StartPractice();Take("J03");Require(Power(basicForm.power)==160&&basicForm.energy==3);
+   StartPractice(1);FireArrows(0);FireArrows(1);
+   Require(Power(shots[0].factor)==48&&Power(shots[1].factor)==88);
+   StartPractice(1);Take("R05");FireArrows(0);FireArrows(1);
+   Require(shots.Count==4&&shots.TrueForAll(x=>x.factor==100));
+   StartPractice(1);Take("R03");FireArrows(1);Require(Power(shots[0].factor)==176);
+   StartPractice(2);Take("H03");h.hammerCharge=1;h.d=X;HammerStrike();
+   Require(mob[0].max-mob[0].hp==250);
+   Debug.Log("BALANCE CHECK attributes, energy, lightning, burn, poison, bleed, weapon ratios passed="+!verificationFailed);
+ }
  void CheckGrowth(){
-   StartRun();Require(spirit==0&&h.max==(role==0?150:100)&&got.Count==0&&catalog.Length==117);
+   StartRun();Require(spirit==0&&h.max==(role==0?100:80)&&got.Count==0&&catalog.Length==99);
    for(int j=0;j<4;j++){
      foreach(var e in mob)e.rig.Dispose();mob.Clear();quota=0;
      Draft();
-     Require(pools[0].Count==3&&pools[1].Count==3&&pools[3].Count==3);
-     Require(pools[2].Count==(j<2?3:j==2?2:0));
+     Require(pools[0].Count==3&&pools[1].Count==3&&pools[AttributePool].Count==3);
+     Require(pools.Length==3);
      int first=pools[0][0];page=0;SwitchPool(1);SwitchPool(-1);Require(first==pools[0][0]);
-     page=new[]{0,2,2,3}[j];Pick(0);Pick(0);Require(got.Count==j+1&&round==j+2);
+     page=new[]{0,1,AttributePool,AttributePool}[j];Pick(0);Pick(0);Require(got.Count==j+1&&round==j+2);
    }
    StartRun();Take(role==0?"J04":"R05");Require(!Allowed(catalog[IndexOfReward(role==0?"J01":"R01")]));
    Take("L01");Require(!Allowed(catalog[IndexOfReward("I01")])&&!Allowed(catalog[IndexOfReward("D02")]));
@@ -25,10 +67,10 @@ public partial class Ash {
    var target=mob[0];target.p=h.p+Z*2;target.hp=target.max=10000;
    spirit=100;Queue(6);Sim(.01f);
    if(role==0){
-     Require(spirit==100);target.wait=0;Take("K01");Take("K04");
+     Require(spirit==100);target.wait=0;
      Queue(6);Sim(.01f);Require(spirit==0&&h.act==6);
      for(int t=0;t<180;t++)Sim(.01f);
-     Require(slashes==14&&h.act==0&&spirit==0);
+     Require(slashes==10&&amount[2]==800&&h.act==0&&spirit==0);
    }else{
      Require(high&&spirit==0);target.wait=0;GuardHigh();Require(!InsideHigh(target.p));
      Queue(5);Sim(.01f);Queue(1);
@@ -37,22 +79,17 @@ public partial class Ash {
      for(int t=0;t<90;t++)Sim(.01f);
      Require(high&&hits[0]>0&&hits[1]>0&&spirit==0);
      h.p+=X*4;Sim(.01f);Require(!high&&lockUntil>timer);
-     StartRun();Take("V03");Take("V09");spirit=100;Queue(6);Sim(.01f);
-     for(int t=0;t<205;t++)Sim(.01f);
-     Queue(6);Require(!high&&zones.Count==1);
-     Queue(6);Require(zones.Count==1);
    }
    StartRun();Take("F01");Take("F06");Take("G02");
    var enemy=mob[0];enemy.wait=0;enemy.hp=enemy.max=10000;
-   Burn(enemy,2);timer=.5f;TickStatus(enemy,.01f);Require(enemy.hp==9972);
+   Burn(enemy,2);timer=.5f;TickStatus(enemy,.01f);Require(enemy.hp==9986);
    Shield(12);Require(shield>0);h.iframe=0;float hp=h.hp;Hurt(7,h.p+X);Require(h.hp==hp);
    StartRun();
-   Require(!CanGrow(stats[11])&&!CanGrow(stats[16]));
-   Take("P01");Require(CanGrow(stats[16]));
+   Require(System.Array.FindAll(stats,CanGrow).Length==11);
    for(int i=0;i<stats.Length;i++){
      var a=stats[i];float initial=S(a.id);
      for(int n=0;n<a.limit;n++)Require(Grant(catalog.Length+i));
-     Require(!Grant(catalog.Length+i)&&Mathf.Abs(S(a.id)-Mathf.Min(a.cap,initial+a.limit*a.step))<.01f);
+     Require(!Grant(catalog.Length+i)&&Mathf.Abs(S(a.id)-Mathf.Min(a.cap,initial+(a.id=="ATK"||a.id=="HP"?initial/100:1)*a.limit*a.step))<.01f);
    }
    Require(h.max==S("HP")&&h.hp==h.max);
    if(role==1){
@@ -64,9 +101,9 @@ public partial class Ash {
      StartRun();foreach(var e in mob)e.wait=30;
      dummy=mob[0];dummy.wait=0;dummy.p=h.p+Z*1.55f;dummy.hp=dummy.max=10000;dummy.cool=30;dummy.speed=0;
      Take("R05");Queue(1);for(int i=0;i<65;i++)Sim(.01f);
-     Require(hits[0]==2&&spirit==5);
+     Require(hits[0]==2&&amount[0]==160&&spirit==2);
      Queue(1);for(int i=0;i<65;i++)Sim(.01f);
-     Require(hits[0]==4&&spirit==10);
+     Require(hits[0]==4&&amount[0]==320&&spirit==4);
      StartRun();foreach(var e in mob)e.wait=30;
      boss=Spawn(4,h.p+Z*1.4f);boss.wait=0;boss.cool=30;
      var old=boss.p;spirit=100;CastUltimate();Require(high&&InsideHigh(h.p)&&!InsideHigh(boss.p)&&boss.p==old);
@@ -76,17 +113,17 @@ public partial class Ash {
    }
    // Exercise all four forms with their own prerequisites and all six god cores.
    string[] builds=role==0?new[]{
-     "J01 J13 L01 L04 L05 L06 L07 L08 L09 L10 P02 D03 W03 D04 D13 K02 K06",
-     "J02 J19 F01 F04 F05 F06 F07 F08 F09 F10 I02 D06 G03 D09 D12 K02 K07",
-     "J03 J18 P01 P04 P05 P06 P07 P08 P09 P10 W02 L03 D03 D04 D13 K03 K08",
-     "J04 J22 W01 W04 W05 W06 W07 W08 W09 W10 G02 I03 D11 D12 D15 K01 K05",
-     "J02 J04 I01 I04 I05 I06 I07 I08 I09 I10 L02 F03 D01 D02 D06 K03 K09"
+     "J01 J13 L01 L04 L05 L06 L07 L08 L09 L10 P02 D03 W03 D04 D13",
+     "J02 J19 F01 F04 F05 F06 F07 F08 F09 F10 I02 D06 G03 D09 D12",
+     "J03 J18 P01 P04 P05 P06 P07 P08 P09 P10 W02 L03 D03 D04 D13",
+     "J04 J22 W01 W04 W05 W06 W07 W08 W09 W10 G02 I03 D11 D12 D15",
+     "J02 J04 I01 I04 I05 I06 I07 I08 I09 I10 L02 F03 D01 D02 D06"
    }:new[]{
-     "R01 R02 L01 I02 G03 D02 D05 D12 V01 V04",
-     "R17 R19 I01 P02 L03 D02 D03 D10 V02 V06",
-     "R03 R18 W01 F02 P03 D07 D08 D13 V03 V08",
-     "R04 R05 G01 G04 G05 G06 G07 G08 G09 G10 W02 F03 D08 D09 D15 V01 V05",
-     "R01 R04 F01 G02 I03 D06 D09 D12 V02 V07"
+     "R01 R02 L01 I02 G03 D02 D05 D12",
+     "R17 R19 I01 P02 L03 D02 D03 D10",
+     "R03 R18 W01 F02 P03 D07 D08 D13",
+     "R04 R05 G01 G04 G05 G06 G07 G08 G09 G10 W02 F03 D08 D09 D15",
+     "R01 R04 F01 G02 I03 D06 D09 D12"
    };
    foreach(string build in builds){
      StartRun();foreach(var id in build.Split(' '))Take(id);

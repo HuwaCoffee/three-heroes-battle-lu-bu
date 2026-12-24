@@ -16,10 +16,17 @@ public partial class Ash {
  }
  sealed class Stat {
    public string id,name,unit,rule;
-   public float sword,bow,cap,step;
+   public float sword,bow,hammer,cap,step;
+   public bool PercentOfBase=>id=="HP"||id=="ATK";
+   public float Initial(int hero)=>hero==1?bow:hero==2?hammer:sword;
+   public float AtLevel(int hero,int level){
+     float initial=Initial(hero);
+     float gain=PercentOfBase?initial*step/100f:step;
+     return Min(cap,initial+gain*level);
+   }
    public int limit;
-   public Stat(string id,string name,float sword,float bow,string unit,float cap,string rule,float step,int limit){
-     this.id=id;this.name=name;this.sword=sword;this.bow=bow;this.unit=unit;
+   public Stat(string id,string name,float sword,float bow,float hammer,string unit,float cap,string rule,float step,int limit){
+     this.id=id;this.name=name;this.sword=sword;this.bow=bow;this.hammer=hammer;this.unit=unit;
      this.cap=cap;this.rule=rule;this.step=step;this.limit=limit;
    }
  }
@@ -50,7 +57,8 @@ public partial class Ash {
  readonly Dictionary<string,float> readyAt=new();
  readonly Dictionary<string,float> panel=new();
  readonly Dictionary<string,int> levels=new();
- readonly List<int>[] pools={new(),new(),new(),new()};
+ const int AttributePool=2;
+ readonly List<int>[] pools={new(),new(),new()};
  int page,hammerCount,godCount;
  Form basicForm;
  Skill special=>kit[role*4+2];
@@ -70,7 +78,7 @@ public partial class Ash {
    owned.Clear();groups.Clear();readyAt.Clear();panel.Clear();levels.Clear();
    page=hammerCount=godCount=0;
    foreach(var list in pools)list.Clear();
-   foreach(var a in stats){panel[a.id]=role==1?a.bow:role==2&&a.id=="HP"?200:a.sword;levels[a.id]=0;}
+   foreach(var a in stats){panel[a.id]=a.Initial(role);levels[a.id]=0;}
    basicForm=forms[role==0?0:role==1?5:4];h.hp=h.max=S("HP");spirit=0;cap[1]=special.cd;
    ResetCombat();
  }
@@ -85,14 +93,13 @@ public partial class Ash {
  bool Allowed(Reward r)=>(r.pool!=0||hammerCount<2)
    &&(role!=1||r.pool!=0||!got.Exists(i=>i<catalog.Length&&BowConflict(r.id,catalog[i].id)))&&!Has(r.id)&&(r.pool==1||r.owner==(role==0?Titles[0]:role==1?"射手":"大锤"))
    &&!groups.Contains(r.group)&&Needs(r.needs)&&Needs(r.also);
- bool CanGrow(Stat a)=>levels[a.id]<a.limit&&S(a.id)<a.cap&&(a.id!="DOT"||
-   Needs("F01/F02/F03/P01/P02/P03/W01/W02/W03/D08"));
+ bool CanGrow(Stat a)=>levels[a.id]<a.limit&&S(a.id)<a.cap;
+ float NextValue(Stat a)=>a.AtLevel(role,levels[a.id]+1);
  void DraftGrowth(){
    foreach(var list in pools)list.Clear();
-   for(int k=0;k<3;k++){
+   for(int k=0;k<AttributePool;k++){
      var choices=new List<int>();
      for(int i=0;i<catalog.Length;i++)if(catalog[i].pool==k&&Allowed(catalog[i]))choices.Add(i);
-     if(k==2){pools[k].AddRange(choices);continue;}
      while(choices.Count>0&&pools[k].Count<3){
        var eligible=choices;
        if(pools[k].Count==0){
@@ -106,9 +113,9 @@ public partial class Ash {
    }
    var opts=new List<int>();
    for(int i=0;i<stats.Length;i++)if(CanGrow(stats[i]))opts.Add(catalog.Length+i);
-   while(opts.Count>0&&pools[3].Count<3){int j=R.Range(0,opts.Count);pools[3].Add(opts[j]);opts.RemoveAt(j);}
-   if(pools[3].Count==0)pools[3].Add(catalog.Length+stats.Length);
-   if(pools[page].Count==0)page=pools[0].Count>0?0:3;
+   while(opts.Count>0&&pools[AttributePool].Count<3){int j=R.Range(0,opts.Count);pools[AttributePool].Add(opts[j]);opts.RemoveAt(j);}
+   if(pools[AttributePool].Count==0)pools[AttributePool].Add(catalog.Length+stats.Length);
+   if(pools[page].Count==0)page=pools[0].Count>0?0:AttributePool;
  }
  float LifeCap(float hp)=>Floor(hp*(1-P("J13",1)*.01f));
  bool Grant(int i){
@@ -116,7 +123,7 @@ public partial class Ash {
      int index=i-catalog.Length;
      if(index==stats.Length){Heal(h.max*.2f);return true;}
      var a=stats[index];if(!CanGrow(a))return false;
-     levels[a.id]++;panel[a.id]=Min(a.cap,S(a.id)+a.step);
+     panel[a.id]=NextValue(a);levels[a.id]++;
      if(a.id=="HP"){float capHP=LifeCap(S("HP"));h.hp+=capHP-h.max;h.max=capHP;}
    }else{
      var r=catalog[i];if(!Allowed(r))return false;
@@ -133,6 +140,6 @@ public partial class Ash {
    if(i<catalog.Length)return catalog[i].text;
    if(i==catalog.Length+stats.Length)return "恢复最大生命的 20%。";
    var a=stats[i-catalog.Length];
-   return $"+{a.step}{a.unit}  ·  {a.rule}";
+   return $"+{a.step}{(a.PercentOfBase?"%":a.unit)}  ·  {a.rule}";
  }
 }

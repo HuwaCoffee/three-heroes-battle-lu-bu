@@ -36,7 +36,7 @@ public partial class Ash
         for(int i=0;i<3;i++)m.Occupy(i,true);
         m.Begin();
         var bow=_fighters[1];var hammer=_fighters[2];
-        Require(h.max==150&&bow.h.max==100&&hammer.h.max==200);
+        Require(h.max==100&&bow.h.max==80&&hammer.h.max==140);
         void Press(int id,int keys,int edge,V point){
             m.Input(id,new CombatInput{keys=keys,pressed=edge,point=point},0,m.Wave,m.Cycle);
         }
@@ -58,14 +58,14 @@ public partial class Ash
         Require(bow.shots.Count==1&&V.Dot(bow.h.d,X)>.99f);
         Advance(55);
         Require(bow._rainIndex==12&&hammer.strikeIndex==3&&Abs(Dist(start,hammer.h.p)-3)<.005f);
-        Advance(95);Require(zone==null&&hits[1]==10);
+        Advance(95);Require(zone==null&&hits[1]==15&&amount[1]==360);
         h.hp=60;bow.h.hp=40;hammer.h.hp=80;
         hammer.spirit=100;Press(2,CombatInput.Ultra,CombatInput.Ultra,bow.h.p);Advance(56);
-        Require(hammer.sunPulses==3&&Abs(bow.h.hp-55)<.01f&&Abs(h.hp-82.5f)<.01f);
+        Require(hammer.sunPulses==3&&Abs(bow.h.hp-52)<.01f&&Abs(h.hp-75)<.01f);
         spirit=bow.spirit=100;
         Press(0,CombatInput.Ultra,CombatInput.Ultra,dummy.p);Press(1,CombatInput.Ultra,CombatInput.Ultra,bow.h.p);
         Advance(5);Require(h.iframe>0&&bow.high);
-        Advance(100);Require(slashes==8);
+        Advance(100);Require(slashes==10&&amount[2]==800);
         // A guest's mark triggers on the foe's attack even when the guest is out of range.
         var attacker=m.Foes[0];var mark=_ailments[1,0];
         mark.shock=bow.timer+2;mark.fire=1;mark.fireEnd=mark.fireNext=bow.timer+5;
@@ -98,14 +98,14 @@ public partial class Ash
         m.Players[1].Kind=0;m.Players[2].Kind=0;m.Begin();
         Require(_fighters[1].role==0&&_fighters[2].role==0);
         Take("J13");_fighters[1].Take("J01");
-        Require(h.max==120&&_fighters[1].h.max==150&&!Has("J01")&&!_fighters[2].Has("J13"));
+        Require(h.max==80&&_fighters[1].h.max==100&&!Has("J01")&&!_fighters[2].Has("J13"));
         m.Occupy(1,false);Require(allies.Count==1);m.Occupy(1,true);
         Require(allies.Count==2&&_fighters[1].got.Count==0);
         // A replacement with the same hero must not inherit the previous guest's upgrades.
         using(var bytes=new MemoryStream()){
             m.Write(new BinaryWriter(bytes));bytes.Position=0;
             _fighters[1].Take("R05");m.Read(new BinaryReader(bytes));
-            Require(_fighters[1].got.Count==0&&_fighters[1].h.max==100&&!_fighters[1].Has("R05")&&Has("J13"));
+            Require(_fighters[1].got.Count==0&&_fighters[1].h.max==80&&!_fighters[1].Has("R05")&&Has("J13"));
         }
         // Exercise a full frame with all three seats at the cosmetic limits.
         for(int j=0;j<m.Foes.Length;j++)if(!m.Foes[j].Active){
@@ -120,8 +120,84 @@ public partial class Ash
         }
         for(int j=0;j<128;j++)_cues.Add(new Cue{kind=11,value=10});
         int length=CoopLink.Packet(CoopLink.Frame,m.Write).Length;
-        Require(length<=4098);CoopLeave("",true);auto=true;
+        Require(length<=4098);
+        CheckTrialStages(m);
+        CoopLeave("",true);auto=true;
+        Require(_court.localScale==V.one && Abs(ClampArena(X*40).x-12.62f)<.001f);
         Debug.Log("COOP COMBAT CHECK skills, release aim, ally heals, duplicate heroes, rejoin and frame size="+length);
+    }
+
+    // Exercise boundary cases deterministically, separately from the live three-process match.
+    void CheckTrialStages(Party m)
+    {
+        void Steps(int ticks){for(int n=0;n<ticks;n++)m.Step();}
+        void Replay(){
+            using var bytes=new MemoryStream();
+            m.Write(new BinaryWriter(bytes));bytes.Position=0;
+            m.Read(new BinaryReader(bytes));
+            Require(bytes.Position==bytes.Length);
+        }
+        for(int i=0;i<3;i++)m.Players[i].Kind=i;
+        m.Begin();
+        Require(Abs(ClampArena(X*40).x-12.62f*TeamScale)<.001f&&_court.localScale.x==TeamScale);
+        foreach(var p in m.Players)Require(p.fighter.ClampArena(Z*20).z>10);
+        foreach(var e in mob)e.stun=60;
+        var fallen=m.Players[1];fallen.unit.hp=0;
+        h.p=fallen.P-X*1.75f;_fighters[2].h.p=fallen.P+X*6;
+        Steps(60);Replay();Require(fallen.Rescue==60&&fallen.Hp==0);
+        h.p=fallen.P-X*6;Steps(10);Require(fallen.Rescue==40);
+        h.p=fallen.P-X*1.75f;Steps(79);Require(fallen.Hp==0);
+        m.Step();Require(fallen.Hp==32&&fallen.Rescued&&fallen.unit.iframe>1);
+        fallen.unit.hp=0;Steps(121);Require(fallen.Hp==0&&fallen.Rescue==0);
+        Steps(360);Require(m.Batch==1&&m.Left==8);
+        for(int i=0;i<4;i++)m.Foes[i].unit.hp=0;
+        var previous=m.Foes[0].unit;
+        _ailments[1,0].fire=3;
+        m.Step();
+        Require(m.Batch==2&&m.Left==Party.MaxFoes&&m.Remaining==20&&_ailments[1,0].fire==0);
+        nums.Clear();_cues.Clear();
+        _cues.Add(new Cue{kind=11,value=99,foe=0,target=previous,p=previous.p});
+        Replay();
+        Require(nums.Count==1&&nums[0].target==null&&nums[0].text=="99");
+        foreach(var p in m.Players)p.unit.hp=0;
+        m.Step();Require(m.Stage==Party.Lost);
+        m.Begin();
+        int total=0;
+        foreach(var plan in Party.Rounds){
+            Require(m.Stage==Party.Fight&&m.Remaining==plan.Size*plan.Packs);
+            for(int b=1;b<=plan.Packs;b++){
+                Require(m.Batch==b&&m.Left==plan.Size&&m.Stage==Party.Fight);
+                foreach(var e in mob){
+                    Require(Dist(e.p,ClampArena(e.p))<.01f);
+                    foreach(var p in m.Players)Require(Dist(e.p,p.P)>4.45f);
+                    e.hp=0;
+                }
+                m.Step();total+=plan.Size;
+            }
+            Require(m.Stage==Party.Pick&&m.Kills==total);
+            for(int i=0;i<3;i++){
+                m.Input(i,default,1+3*AttributePool,m.Wave,m.Cycle);
+                m.Input(i,default,1+3*AttributePool,m.Wave,m.Cycle);
+                Require(m.Players[i].fighter.got.Count==m.Wave);
+                if(i<2){m.Step();Require(m.Stage==Party.Pick);}
+            }
+            Replay();m.Step();
+        }
+        Require(m.Wave==Party.BossWave&&m.Left==1&&boss.hp==Party.KingHP);
+        boss.stun=60;Steps(360);
+        Require(m.BrandCount==3&&m.BrandTicks==Party.WarningTicks);
+        Replay();
+        h.p=m.Brands[0]-X*5;
+        Steps(Party.WarningTicks);
+        Require(m.BrandCount==0&&h.hp==h.max&&fallen.Hp<fallen.MaxHp);
+        boss.hp=Party.KingHP*65/100;m.Step();Require(m.Batch==1&&m.Left==6);
+        boss.hp=Party.KingHP*30/100;m.Step();Require(m.Batch==2&&m.Left==11);
+        m.Step();Require(m.Left==11);
+        boss.hp=0;m.Step();
+        Require(m.Stage==Party.Won&&m.Kills==total+1&&mob.Count==0&&boss==null);
+        m.Begin();
+        Require(m.FightTicks==0&&m.Kills==0&&m.Batch==1&&!fallen.Rescued&&got.Count==0);
+        Debug.Log($"COOP TRIAL CHECK waves={Party.Rounds.Length} guards={total} rescue, capacity, fire, king, wipe and restart passed={!verificationFailed}");
     }
 
     int _botKeys;
@@ -129,8 +205,8 @@ public partial class Ash
     {
         int keys=0;
         if(_party.Stage==Party.Pick){
-            int tab=(_party.Wave-1)%4;
-            if(pools[tab].Count==0)tab=3;
+            int tab=(_party.Wave-1)%pools.Length;
+            if(pools[tab].Count==0)tab=AttributePool;
             _pick=3*tab+1+MySeat%pools[tab].Count;
         }
         if(_party.Stage==Party.Fight)
@@ -216,7 +292,7 @@ public partial class Ash
             if(_proof=="wrong")_invite=_invite.Substring(0,_invite.Length-1)+(_invite.EndsWith("F")?"A":"F");
             CoopStart(false);
         }
-        while(Time.realtimeSinceStartup-_proofStart<145)
+        while(Time.realtimeSinceStartup-_proofStart<540)
         {
             yield return null;
             if(hosting && File.Exists(Path.Combine(_proofDir,"abort.txt"))){CheckEnd(false,"cancelled after failed join");yield break;}
@@ -230,7 +306,7 @@ public partial class Ash
             if(m.Count!=_logCount || _logWave!=m.Wave)
             {
                 _logCount=m.Count;_logWave=m.Wave;
-                Debug.Log($"COOP_STATE seat={MySeat} count={m.Count} wave={m.Wave} kills={m.Kills} stage={m.Stage}");
+                Debug.Log($"COOP_STATE seat={MySeat} count={m.Count} wave={m.Wave} kills={m.Kills} stage={m.Stage} time={m.FightTicks/60f:F1}");
             }
             if(m.Count==3 && m.Stage==Party.Waiting && hosting)
             {
@@ -243,11 +319,13 @@ public partial class Ash
                 Debug.Log($"COOP_HITS {m.Players[0].Damage} {m.Players[1].Damage} {m.Players[2].Damage}");
                 if(hosting)CoopShot("battle");
             }
+            if(hosting && m.Stage==Party.Fight && m.BrandTicks==48 && !File.Exists(Path.Combine(_proofDir,"brands.png")))CoopShot("brands");
+            if(hosting && m.Stage==Party.Fight && m.Wave==Party.BossWave && m.Batch==2 && !File.Exists(Path.Combine(_proofDir,"king.png")))CoopShot("king");
             if(m.Stage==Party.Pick && hosting && !File.Exists(Path.Combine(_proofDir,"reward.png")))CoopShot("reward");
             if(m.Stage==Party.Lost){CheckEnd(false,"party wiped");yield break;}
             if(m.Stage==Party.Won && !_didRestart)
             {
-                Debug.Log($"COOP_CLEAR kills={m.Kills} total={m.Players[0].Damage+m.Players[1].Damage+m.Players[2].Damage}");
+                Debug.Log($"COOP_CLEAR kills={m.Kills} seconds={m.FightTicks/60f:F1} total={m.Players[0].Damage+m.Players[1].Damage+m.Players[2].Damage}");
                 if(hosting)CoopShot("won");
                 _didRestart=true;
                 if(hosting){yield return new WaitForSecondsRealtime(1.5f);CoopBegin();}

@@ -407,7 +407,7 @@ public partial class Ash {
      float a=cx-got.Count*107+i*214;if(Hot(a,cy+55,205,55))hover=got[i];Badge(got[i],a,cy+55,55);T(RewardName(got[i]),a+65,cy+55,149,55,18,ivory,1);
    }
    if(pause){
-    Mid($"攻击 {S("ATK")}    攻速 +{BonusSpeed():0.#}%    暴击 {S("CR")}%    减伤 {S("DR")}%    充能 {S("ER")}%",cy+193,17,brass);
+    Mid($"攻击 {S("ATK"):0.##}    攻速 +{BonusSpeed():0.#}%    暴击 {S("CR")}%    减伤 {S("DR")}%    充能 {S("ER")}%",cy+193,17,brass);
     if(hover>=0)Mid(RewardText(hover),cy+132,19,fog);
     if(Btn(muted?"声音   关":"声音   开",cx-316,cy+232,191,false,44))muted=!muted;
     if(Btn(shakeGain==0?"震屏   关":shakeGain==1?"震屏   强":"震屏   弱",cx-94,cy+232,191,false,44))shakeGain=shakeGain==1?.4f:shakeGain>0?0:1;

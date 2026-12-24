@@ -203,7 +203,7 @@ public partial class Ash {
    float pace=u.pace,run=u.run,beat=Sin(pace),breath=Sin(t*3+kind),f=u.phase;
    int type=u.act;
    if(hero&&type==1){type=f<Split?1:2;f=type==1?f/Split:(f-Split)/(1-Split);}
-   if(hero&&type==6){type=1;f=Repeat(f*u.duration/Blink,1);}
+   if(hero&&type==6){type=1;f=Repeat(f*u.duration/Max(.01f,u.blink),1);}
    float slash=0,lift=0,thrust=0,spin=0,duck=0,twist=0,side=1;
    if(type>0){
     float wind=Seg(f,0,.27f),cut=Seg(f,.275f,.56f),reset=1-Seg(f,.64f,1);

@@ -2,13 +2,13 @@ using UnityEngine;
 using static UnityEngine.Mathf;
 using V=UnityEngine.Vector3;
 public partial class Ash {
- static readonly string[] poolNames={"锤子","赐福","觉醒","属性"};
- static readonly Color[] tones={Ink(0xffc46b),Ink(0x83e6c5),Ink(0xbda9ff),Ink(0x8fcfff)};
+ static readonly string[] poolNames={"锤子","赐福","属性"};
+ static readonly Color[] tones={Ink(0xffc46b),Ink(0x83e6c5),Ink(0x8fcfff)};
  void SwitchPool(int dir){
-   for(int i=0;i<4;i++){page=(page+dir+4)%4;if(pools[page].Count>0)break;}
+   for(int i=0;i<pools.Length;i++){page=(page+dir+pools.Length)%pools.Length;if(pools[page].Count>0)break;}
  }
  void Badge(int i,float x,float y,float size){
-   int pool=i<catalog.Length?catalog[i].pool:3;
+   int pool=i<catalog.Length?catalog[i].pool:AttributePool;
    Box(x,y,size,size,Ink(0x13151b));Frame(x,y,size,size,tones[pool]);
    string word=RewardName(i).Substring(0,1);
    if(pool==1)word=catalog[i].type=="双重"?"双":catalog[i].owner.Substring(0,1);
@@ -38,13 +38,10 @@ public partial class Ash {
  }
  void ChooseGrowth(){
    Caption("选择强化",cy-391);
-   for(int k=0;k<4;k++){
-     float x=cx-428+216*k,y=cy-263;
-     if(k==2&&role==2)continue;
-     if(role==2)x=cx-320+(k==3?2:k)*216;
-     if(pools[k].Count==0){T(k==0?"锤子已满":"觉醒已满",x,y,208,56,20,line);continue;}
-     string label=k==2?(pools[k].Count==3?"一阶觉醒":"二阶觉醒"):poolNames[k];
-     if(Btn(label,x,y,208,k==page))page=k;
+   for(int k=0;k<pools.Length;k++){
+     float x=cx-320+216*k,y=cy-263;
+     if(pools[k].Count==0){T(poolNames[k]+"已满",x,y,208,56,20,line);continue;}
+     if(Btn(poolNames[k],x,y,208,k==page))page=k;
    }
    var options=pools[page];
    for(int i=0;i<options.Count;i++){
@@ -57,11 +54,10 @@ public partial class Ash {
      if(index<catalog.Length){
        var r=catalog[index];top=r.owner+"   /   "+r.type;
        extra=r.group!="无"?"锁定  ·  "+r.group:r.cooldown>0?"触发间隔  "+r.cooldown+" 秒":"";
-       if(r.type=="二阶")extra="进阶自  ·  "+catalog[IndexOfReward(r.needs)].name;
      }else if(index<catalog.Length+stats.Length){
        var a=stats[index-catalog.Length];top="本局属性   /   "+levels[a.id]+" / "+a.limit;
-       if(a.id=="HP"&&Has("J13"))extra=$"{h.max:0}    →    {LifeCap(Min(a.cap,S("HP")+a.step)):0}";
-       else extra=$"{S(a.id):0.##}{a.unit}    →    {Min(a.cap,S(a.id)+a.step):0.##}{a.unit}";
+       if(a.id=="HP"&&Has("J13"))extra=$"{h.max:0}    →    {LifeCap(NextValue(a)):0}";
+       else extra=$"{S(a.id):0.##}{a.unit}    →    {NextValue(a):0.##}{a.unit}";
      }
 
      T(top,x+7,y+20,340,36,19,tint);
@@ -73,7 +69,7 @@ public partial class Ash {
      Cap((i+1).ToString(),x+160,y+393,34,hot);
      if(click&&hot&&Time.realtimeSinceStartup-pickTime>.24f){if(_inRoom)_pick=1+page*3+i;else Pick(i);return;}
    }
-   Mid("生命 +70     ·     冷却重置     ·     "+(round==4?"迎战铸钟之王":"下一波"),cy+320,18,paper);
+   Mid("生命 +70     ·     冷却重置     ·     "+(round==(_inRoom?Party.Rounds.Length:4)?"迎战铸钟之王":_inRoom?"下一波 · "+Party.Rounds[round].Title:"下一波"),cy+320,18,paper);
  }
  string BowHint(){
    if(h.act==5){
@@ -92,7 +88,7 @@ public partial class Ash {
    if(shield>0)label+="     护盾 "+CeilToInt(shield);
    if(label!="")T(label,32,_inRoom?(got.Count>0?247:204):!practice&&got.Count>0?154:106,392,30,18,jade,1);
    if(high||timer<lockUntil){
-     string hint=high?ultimate.name+"  "+(highDuration-highAge).ToString("0.0")+" 秒"+(Has("V03")&&highAge>=P("V03",3)?"   R 引爆":""):
+     string hint=high?ultimate.name+"  "+(highDuration-highAge).ToString("0.0")+" 秒":
        "充能暂停  "+(lockUntil-timer).ToString("0.0")+" 秒";
      T(hint,cx-178,H-155,356,32,18,frost);
    }
@@ -241,7 +237,7 @@ public partial class Ash {
        Swirl(z.p,z.radius,fire,.87f);
        continue;
      }
-     Color col=z.type=="F03"?fire:z.type=="P02"?Ink(0x99e051):z.type=="K05"?jade:frost;
+     Color col=z.type=="F03"?fire:z.type=="P02"?Ink(0x99e051):frost;
      void DrawCircle(V p){
        glow.Halo(p+Y*.04f,z.radius,.047f,A(col,.81f));
        glow.Halo(p+Y*.04f,z.radius-.12f,.04f,A(col,.55f),timer,2*PI*(1-Clamp01(z.age/z.life)));

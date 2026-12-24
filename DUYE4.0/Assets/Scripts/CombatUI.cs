@@ -18,16 +18,25 @@ public partial class Ash
     }
     void CombatTop(int wave,int tally,bool online)
     {
-        bool king=wave==5;
+        bool king=wave==(online?Party.BossWave:5);
         float span=king?560:378;
         Fade(cx-span*.5f,0,span,95,A(shadow,.89f),A(shadow,0),true);
-        T(king?"铸钟之王"+(!online&&boss!=null&&boss.enraged?"  Ⅱ":""):"第 "+wave+" 波",cx-215,13,430,42,26,ivory,0,true);
-        if(king&&boss!=null){
-            Bar(cx-250,62,500,10,boss.hp/boss.max,Ink(0xce412e));
+        string title;
+        if(king){
+            string phase=online?(_party.Batch==0?"   Ⅰ":_party.Batch==1?"   Ⅱ":"   Ⅲ")
+                :boss!=null&&boss.enraged?"  Ⅱ":"";
+            title="铸钟之王"+phase;
+        }else title="第 "+wave+" 波"+(online?"   ·   "+_party.Plan.Title:"");
+        T(title,cx-215,13,430,42,26,ivory,0,true);
+        if(king){
+            Bar(cx-250,62,500,10,boss==null?0:boss.hp/boss.max,Ink(0xce412e));
+            if(online)foreach(int threshold in Party.KingPhases)
+                Diamond(cx-250+5*threshold,67,6,gold);
             Pin(cx-250,67,12,brass);Pin(cx+250,67,12,brass);
         }else{
-            for(int i=0;i<4;i++){
-                float u=cx+(i-1.5f)*28;
+            int steps=online?Party.Rounds.Length:4;
+            for(int i=0;i<steps;i++){
+                float u=cx+(i-(steps-1)*.5f)*28;
                 Pin(u,66,i==wave-1?14:9,i<wave?gold:line);
                 if(i<wave)Diamond(u,66,i==wave-1?9:5,ochre);
             }

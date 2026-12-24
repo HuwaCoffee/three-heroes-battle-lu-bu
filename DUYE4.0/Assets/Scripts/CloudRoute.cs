@@ -15,7 +15,7 @@ using System.Diagnostics;
 // on the single game endpoint. It does not serve files or forward requests.
 internal sealed class CloudRoute : CoopRoute
 {
-    const string Endpoint="/duye/trial-5";
+    const string Endpoint="/duye/trial-6";
     const string HelperSHA256="6957105ACAF646BD45A85F651057BDE93738A7124DC41D6324F8ABFE530A7264";
     readonly bool _test;
     readonly int _testPort;
@@ -46,7 +46,7 @@ internal sealed class CloudRoute : CoopRoute
         _gate=new TcpListener(IPAddress.Loopback,0);
         _gate.Start(8);
         _=Task.Run(Accept);
-        if(_test){Code="DY7-LOCALTEST-"+Nonce();Ready=true;return;}
+        if(_test){Code="DY9-LOCALTEST-"+Nonce();Ready=true;return;}
         var folder=UnityEngine.Application.streamingAssetsPath;
         var file=Path.Combine(folder,"cloudflared.exe");
         if(!File.Exists(file)){Error="联机组件缺失，请完整解压游戏文件。";return;}
@@ -82,7 +82,7 @@ internal sealed class CloudRoute : CoopRoute
         {
             if(_agent.HasExited){Error="临时中继未能连接。请稍后重试或选择 Steam 备用。";return;}
             if(!_bound && _site!="")Status="房间已申请，正在等待中继连接…";
-            if(_site!=""&&_bound&&!Ready){Code="DY7-"+_site+"-"+Nonce();Ready=true;}
+            if(_site!=""&&_bound&&!Ready){Code="DY9-"+_site+"-"+Nonce();Ready=true;}
         }
     }
 

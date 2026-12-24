@@ -65,8 +65,10 @@ public partial class Ash {
    public Vector2 offset;
  }
  List<Job> jobs=new();List<Fx> fx=new();List<Tail> trail=new();List<TextFX> nums=new();
+ Transform _court;
  void InitFX(){
    var floor=new GameObject("Chapel",typeof(MeshFilter),typeof(MeshRenderer));var m=new Mesh();
+   _court=floor.transform;
    V a=X*14.4f,b=Z*(8.1f/sy);
    m.vertices=new[]{-a-b,a-b,a+b,-a+b};m.uv=new[]{Vector2.zero,Vector2.right,Vector2.one,Vector2.up};m.triangles=new[]{0,1,2,0,2,3};
    floor.GetComponent<MeshFilter>().sharedMesh=m;
@@ -96,7 +98,7 @@ public partial class Ash {
    if(_recording){
      int flags=source|(secondHit?4:0)|(critical?8:0)|(heavy?16:0)|((int)tick<<5);
      if(volley!=null&&volley.cueId==0)volley.cueId=_volleyId=(byte)(_volleyId%255+1);
-     RecordCue(new Cue{kind=11,p=e.p,value=damage,foe=e.foeIndex,seat=_seat,flags=flags,volley=volley?.cueId??0});
+     RecordCue(new Cue{kind=11,p=e.p,value=damage,target=e,foe=e.foeIndex,seat=_seat,flags=flags,volley=volley?.cueId??0});
    }
    // Reuse the old crit popup's random draw for drift, keeping the combat RNG sequence intact.
    float drift=critical?R.Range(-9f,9f):0;
@@ -195,14 +197,15 @@ public partial class Ash {
  }
  void DrawFX(float dt){
    RenderShelves();
+   float scenery=_drawScene?TeamScale:1;
    for(int i=0;i<126;i++){
     float x=Repeat(Sin(i*37.1f)*19+timer*.31f,28)-14,z=Repeat(i*1.273f+timer*.245f,21)-10.5f;
-    V a=new V(x,1.2f+.81f*Sin(i+timer),z);
+    V a=new V(x*scenery,1.2f+.81f*Sin(i+timer),z*scenery);
     glow.Beam(a,a+Y*.049f+X*.019f,.025f,A(gold,.48f+.41f*Cos(2*timer+i)));
    }
    foreach(int side in sides)for(int i=0;i<18;i++){
     float q=Repeat(timer*(.48f+i*.012f)+i*.317f,1);
-    V p=X*(side*13.37f+.26f*Sin(i*4+q*7))+Z*.71f+Y*q*1.94f;
+    V p=X*(side*13.37f*scenery+.26f*Sin(i*4+q*7))+Z*(.71f*scenery)+Y*q*1.94f;
     glow.Disc(p,.32f*(1-q),A(fire,.38f));glow.Beam(p,p+Y*.09f,.025f,A(gold,1-q));
    }
    if(!_inRoom||h.hp>0){

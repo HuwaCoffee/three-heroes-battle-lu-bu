@@ -29,13 +29,13 @@ internal abstract class CoopRoute : IDisposable
     internal static bool IsCode(string text)
     {
         if(string.IsNullOrEmpty(text)||text.Length>100)return false;
-        return Regex.IsMatch(text,@"\ADP7-[0-9A-F]{24}\z") ||
-               Regex.IsMatch(text,@"\ADY7-[A-Z0-9](?:[A-Z0-9-]{1,61}[A-Z0-9])-[0-9A-F]{24}\z") ||
-               Regex.IsMatch(text,@"\ADS7-[0-9]{17}-[0-9A-F]{24}\z");
+        return Regex.IsMatch(text,@"\ADP9-[0-9A-F]{24}\z") ||
+               Regex.IsMatch(text,@"\ADY9-[A-Z0-9](?:[A-Z0-9-]{1,61}[A-Z0-9])-[0-9A-F]{24}\z") ||
+               Regex.IsMatch(text,@"\ADS9-[0-9]{17}-[0-9A-F]{24}\z");
     }
     internal static string HostName(string code)
     {
-        if(!IsCode(code)||!code.StartsWith("DY7-"))throw new InvalidDataException();
+        if(!IsCode(code)||!code.StartsWith("DY9-"))throw new InvalidDataException();
         return code.Substring(4,code.Length-29).ToLowerInvariant()+".trycloudflare.com";
     }
 }

@@ -189,11 +189,6 @@ public partial class Ash
                     glow.Quad(head,elbow,basePoint,head,A(white,.05f*pulse),A(mist,.27f*pulse));
                 }
             }
-            if(high&&Has("V01"))foreach(int side in sides){
-                V p=top+X*(2*side);
-                glow.Beam(p,p+Y*1.5f,.67f,frost,0);glow.Disc(p+Y,1.1f,A(ice,.4f));
-                glow.Beam(p+Y-X*.6f,p+Y+X*.6f,.14f,frost);
-            }
         }
         // Layered drifting fog, drifting snow and ballistic shards use no combat RNG.
         for(int i=0;i<36;i++){

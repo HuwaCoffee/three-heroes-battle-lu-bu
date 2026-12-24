@@ -231,7 +231,7 @@ public partial class Ash {
          Player(dt);timer+=dt;if(started)elapsed+=dt;
          if(hit<0&&strikeIndex>0){
            hit=elapsed;
-           Require(h.jump&&h.p==origin&&swordStep==0&&hits[0]==3&&amount[0]==615);
+           Require(h.jump&&h.p==origin&&swordStep==0&&hits[0]==3&&amount[0]==384);
            TwinInput(true,true);TwinInput(false,false);
          }
          if(move<0&&h.p!=origin){move=elapsed;Require(hit>=0&&h.recoverWalk);}
@@ -291,7 +291,7 @@ public partial class Ash {
    }
    StartPractice(2);foreach(var dummy in mob)dummy.wait=10;
    mob[0].wait=0;mob[0].p=h.p+X*1.1f;Queue(5);Ticks(145);
-   Require(hits[1]==3);Debug.Log($"STAR CLOSE hits={hits[1]}");
+   Require(hits[1]==3&&amount[1]==300);Debug.Log($"STAR CLOSE hits={hits[1]}");
    StartPractice(2);h.p=X*12;mouseWorld=X*16;auto=false;Queue(5);Ticks(150);auto=true;
    Require(Dist(h.p,ClampArena(X*(12+StarTravel)))<.001f&&strikeIndex==3);
    StartPractice(2);Queue(5);Ticks(52);walk=-X;Queue(7);Ticks(1);
@@ -311,21 +311,21 @@ public partial class Ash {
    var friend=allies[0];
    var outside=new Unit(1,h.p-X*8){max=200,hp=40,d=X};allies.Add(outside);
    Queue(6);Ticks(30);
-   Require(sunPulses==1&&h.hp==110&&friend.hp==100&&hits[2]==0);
+   Require(sunPulses==1&&h.hp==77&&friend.hp==100&&hits[2]==0);
    Ticks(50);
    Debug.Log($"HAMMER pulses={sunPulses} self={h.hp} friend={friend.hp} outside={outside.hp} dmg={amount[2]}");
-   Require(sunPulses==3&&h.hp==130&&friend.hp==120&&outside.hp==40&&hits[2]==0);
+   Require(sunPulses==3&&h.hp==91&&friend.hp==120&&outside.hp==40&&hits[2]==0);
    allies.Remove(outside);outside.rig.Dispose();
    noticeT=0;yield return Snap("sunheal");
    for(int i=0;i<10&&strikeIndex==0;i++)Ticks(1);
    h.rig.Pose(h,timer);
    float height=h.rig.root.Find("pelvis").localPosition.y;
    Debug.Log($"SUN CONTACT t={h.phase*h.duration:F3} hip={height:F2}");
-   int count=hits[2];Require(count>0&&Dist(h.p,landing)<.01f&&height<1f);
+   int count=hits[2];Require(count>0&&amount[2]==count*300&&Dist(h.p,landing)<.01f&&height<1f);
    yield return Snap("sunland");Ticks(65);Require(count==hits[2]&&h.act==0);
    StartPractice(2);
    mouseWorld=h.p+X*16;auto=false;Queue(6);Ticks(2);mouseWorld=h.p-X*5;Ticks(77);auto=true;
-   Require(Dist(landing,X*9)<.01f&&h.hp==110&&allies[0].hp==90&&hits[2]==0);
+   Require(Dist(landing,X*9)<.01f&&h.hp==77&&allies[0].hp==90&&hits[2]==0);
    Ticks(10);Require(hits[2]>0);
    StartPractice(2);PracticePick(6);PracticePick(4);
    Queue(5);Ticks(67);
@@ -355,7 +355,7 @@ public partial class Ash {
          Require(voices[(voice-1)%voices.Length].clip.name=="Weight1");
          Debug.Log($"HAMMER SECOND delay={timer-firstTime:F3} swings={uses[0]} hits={hits[0]}");
        }
-       Require(amount[0]==(paired==1?210:140)*(swingNo+1));
+       Require(amount[0]==(paired==1?150:120)*(swingNo+1)&&spirit==3*(swingNo+1));
        Require((paired==1)==(mob[0].v==V.zero));
        Require(nums.FindAll(n=>n.source==0).Count==1+paired);
        if(paired==1&&swingNo<2){noticeT=0;yield return Snap("hammerPose"+swingNo);}
@@ -381,7 +381,7 @@ public partial class Ash {
    // Use normal combat for this kill. Practice dummies restore their health every step.
    practice=false;
    mob[0].max=mob[0].hp=150;Queue(1);Ticks(28);
-   Require(hits[0]==1&&mob[0].hp==45&&thrown.Count==0);
+   Require(hits[0]==1&&mob[0].hp==75&&thrown.Count==0);
    mob[1].wait=0;mob[1].p=h.p+X*2;mob[0].p=h.p+X*6;
    Ticks(12);Require(hits[0]==2&&thrown.Count==1&&mob.Count==6);
    StartPractice(2);PracticePick(1);panel["CR"]=0;
@@ -432,7 +432,7 @@ public partial class Ash {
    Debug.Log($"HAMMER ARC degrees={HammerArc} targets=3 hits={hits[0]}");
    StartPractice(2);PracticePick(3);auto=false;hammerHeld=true;walk=X;Queue(1);Ticks(35);
    Queue(7);Ticks(1);auto=true;Require(h.act==0&&h.dash>0&&hits[0]==0);
-   StartRun();DraftGrowth();Require(pools[2].Count==0&&pools[0].Count==3&&allies.Count==0);
+   StartRun();DraftGrowth();Require(pools[AttributePool].Count==3&&pools[0].Count==3&&allies.Count==0);
    Grant(IndexOfReward("H04"));Grant(IndexOfReward("H06"));DraftGrowth();
    Require(hammerCount==2&&pools[0].Count==0);
    Debug.Log("HAMMER CHECK quake, slow expiry, sun, throw, return, punch, charge and draft complete");
@@ -461,7 +461,7 @@ public partial class Ash {
      }
      Frame(true,true);
      while(uses[0]==0&&elapsed<1)Frame(false,false);
-     Require(uses[0]==1&&elapsed<.13f&&shots.Count==1&&shots[0].factor<76);
+     Require(uses[0]==1&&elapsed<.13f&&shots.Count==1&&shots[0].factor>=60&&shots[0].factor<66);
      float tap=elapsed;
      // A second click during recovery is remembered even after its key-up.
      Frame(true,true);while(elapsed<.7f)Frame(false,false);
@@ -566,7 +566,7 @@ public partial class Ash {
          mouseWorld=h.p+(elapsed<.09f?X:!_rainReleased?Z:-X)*8;
          RainButton(false,elapsed<.12f,false,false);
          Step(dt);elapsed+=dt;
-         if(first<0&&shots.Count>0){first=elapsed;Require(shots.Count==1&&cd[1]==6);}
+         if(first<0&&shots.Count>0){first=elapsed;Require(shots.Count==1&&cd[1]==7);}
          if(last<0&&shots.Count==RainCount){last=elapsed;CheckFan(Z);}
        }
      }
@@ -582,7 +582,7 @@ public partial class Ash {
      Require(uses[1]==0);mouseWorld=h.p+Z*8;Ticks(4);Require(V.Dot(h.d,Z)>.999f);
      if(!right){noticeT=0;yield return Snap("fanHold");}
      RainButton(false,false,false,false);mouseWorld=h.p-X*8;Ticks(1);
-     Require(shots.Count==1&&uses[1]==1&&cd[1]==6);
+     Require(shots.Count==1&&uses[1]==1&&cd[1]==7);
      FinishFan();
      RainButton(false,false,false,false);Ticks(80);auto=true;
      Require(uses[1]==1&&shots.Count==0);
@@ -617,7 +617,7 @@ public partial class Ash {
    Require(shots.Count==0&&Drawing);
    yield return Snap("fanDraw");
    for(int t=0;t<28&&shots.Count==0;t++)Ticks(1);
-   Require(shots.Count==1&&shots[0].factor==240&&shots[0].speed==45);
+   Require(shots.Count==1&&shots[0].factor==200&&shots[0].speed==45);
    FinishFan();
    Debug.Log($"RAIN FAST last={timer:F3} emitted={_rainIndex}");
    EmptyLane();h.p=-X*6;h.d=X;PracticePick(8);
@@ -636,32 +636,32 @@ public partial class Ash {
    Require(Has("R01")&&Has("R02")&&hammerCount==2);
    mouseWorld=h.p+X*12;BowButton(true,false,true,false);Ticks(70);noticeT=0;
    yield return Snap("triple");
-   BowButton(false,false,false,false);Ticks(1);Require(shots.Count==3&&shots[0].factor==112.5f);Ticks(100);
+   BowButton(false,false,false,false);Ticks(1);Require(shots.Count==3&&shots[0].factor==82.5f);Ticks(100);
    PracticePick(3);Require(hammerCount==1&&Has("R03")&&!Allowed(catalog[IndexOfReward("R04")]));
    BowButton(true,false,true,false);Ticks(70);Require(Drawing&&h.phase<.61f);Ticks(60);
    noticeT=0;yield return Snap("blastAim");
    int beforeBlast=hits[0];
-   BowButton(false,false,false,false);Ticks(1);Require(shots.Count==1&&shots[0].factor==600);Ticks(14);
+   BowButton(false,false,false,false);Ticks(1);Require(shots.Count==1&&shots[0].factor==220);Ticks(14);
    Require(hits[0]-beforeBlast==3&&P("R03",1)==3);
    Debug.Log($"BLAST CHECK radius={P("R03",1)} hits={hits[0]-beforeBlast}");
    yield return Snap("blastImpact");Ticks(56);
    StartPractice(1);PracticePick(5);panel["CR"]=0;
    for(int i=0;i<mob.Count;i++){mob[i].wait=i<4?0:99;mob[i].p=h.p+X*(2+3*i);}
    FireArrows(1);Ticks(95);
-   Require(hits[0]==4&&amount[0]==150+173+195+218);
+   Require(hits[0]==4&&amount[0]==88+101+114+128);
    StartPractice(1);PracticePick(7);panel["CR"]=0;
    for(int i=1;i<mob.Count;i++)mob[i].wait=90;
    mob[0].p=h.p+X*1.55f;Queue(5);Ticks(83);
    Require(nums.Count==1&&nums[0].amount==amount[1]&&nums[0].target==mob[0]);
    noticeT=0;yield return Snap("denseArrows");Ticks(37);
-   Require(hits[1]>1&&amount[1]==120+(hits[1]-1)*30);
+   Require(hits[1]>1&&amount[1]==80+(hits[1]-1)*20);
    Debug.Log($"BOW CHECK {RainCount} arrows, {RainArc} degrees,  all 8 hammers, dense hits={hits[1]} damage={amount[1]}");
  }
  IEnumerator CheckDamageNumbers(){
    StartPractice();noticeT=0;panel["CR"]=0;
    // The first three targets are closer together than the old spatial merge radius.
-   for(int i=0;i<3;i++)Direct(mob[i],0,120,0,guaranteed:i==2);
-   Require(nums.Count==3&&nums[0].amount==120&&nums[1].target==mob[1]);
+   for(int i=0;i<3;i++)Direct(mob[i],0,basicForm.power,0,guaranteed:i==2);
+   Require(nums.Count==3&&nums[0].amount==80&&nums[2].amount==120&&nums[1].target==mob[1]);
    Require(nums[2].critical&&nums[2].text==nums[2].amount+"!"&&nums[2].size>nums[0].size);
    TickNumbers(.09f);DrawFX(.09f);mode=Mode.Pause;yield return new WaitForEndOfFrame();
    mode=Mode.Fight;Shot("damageCleave");
@@ -676,9 +676,9 @@ public partial class Ash {
    Direct(target,1,120,0,volley:volley);Direct(target,1,30,0,volley:volley);
    Direct(target,1,30,0,guaranteed:true,volley:volley);
    Direct(target,1,120,0,volley:new Volley());
-   Require(nums.Count==3&&nums[0].amount==150&&nums[1].critical&&nums[2].amount==120);
+   Require(nums.Count==3&&nums[0].amount==120&&nums[1].critical&&nums[2].amount==96);
    ClearFX();
-   target.hp=7;Direct(target,0,205,0);
+   target.hp=7;h.jump=true;Direct(target,0,160,0);h.jump=false;
    Require(nums.Count==1&&nums[0].amount==7&&nums[0].size>25);
    ClearFX();
    Popup(h.p,"护盾",jade,false);
@@ -764,10 +764,10 @@ public partial class Ash {
      PracticePick(form);Require(basicForm==forms[0]&&Has("J02")&&got.Count==1);
    }
    Debug.Log("PRACTICE CHECK sword form toggle keeps sword wave");
-   StartPractice();PracticePick(5);Require(h.max==120&&h.hp==120);
-   StartPractice();h.hp=72;PracticePick(5);Require(h.max==120&&h.hp==72);
+   StartPractice();PracticePick(5);Require(h.max==80&&h.hp==80);
+   StartPractice();h.hp=72;PracticePick(5);Require(h.max==80&&h.hp==72);
    int hpUp=System.Array.FindIndex(stats,a=>a.id=="HP");
-   Require(Grant(catalog.Length+hpUp)&&h.max==136&&h.hp==88);
+   Require(Grant(catalog.Length+hpUp)&&h.max==88&&h.hp==80);
    float initial=h.hp;TwinInput(true,true);Frames(90);Require(h.hp>initial);
    StartPractice();PracticePick(6);PracticePick(7);Queue(5);
    float beforePull=Dist(h.p,mob[4].p);
@@ -830,6 +830,7 @@ public partial class Ash {
      yield return CheckHammerTrial();
      yield return CheckDamageNumbers();
      yield return MeasurePull();
+     CheckBalance();
      CheckPartyCombat();
      Application.Quit(verificationFailed?1:0);yield break;
    }
@@ -872,9 +873,9 @@ public partial class Ash {
       if(boss!=null&&!night&&boss.enraged&&boss.act!=0){Shot("eclipse");night=true;}
       if(timer>6&&passes==0){Pause();yield return end;Shot("pause");mode=Mode.Fight;passes++;}
     }
-    if(mode==Mode.Pick){page=(role==2?new[]{0,1,0,3}:new[]{0,1,2,2})[round-1];Shot("pick"+round);
+    if(mode==Mode.Pick){page=new[]{0,1,0,AttributePool}[round-1];Shot("pick"+round);
       if(film&&round==1)for(int j=0;j<54;j++){Shot("frame"+(filmCount++).ToString("D4"));yield return end;}
-      if(round==1){page=3;Shot("attributes");page=0;}
+      if(round==1){page=AttributePool;Shot("attributes");page=0;}
       int count=got.Count;Pick(0);Require(got.Count==count+1);continue;
     }
     if(mode==Mode.Lost||mode==Mode.Won){Shot("result");Debug.Log("RESULT "+mode+" damage="+string.Join(",",amount)+" casts="+string.Join(",",uses)+" slashes="+slashes);break;}
@@ -887,6 +888,6 @@ public partial class Ash {
    if(role==0){StartRun();CheckMovement();StartRun();CheckBasicAim();}
    else CheckNewHero();
    OpenRoster();ChooseRole(0);Deploy();Require(role==0&&got.Count==0&&shots.Count==0&&spirit==0);
-   Debug.Log("VERIFY END");Application.Quit();
+   Debug.Log("VERIFY END");Application.Quit(verificationFailed?1:0);
  }
 }

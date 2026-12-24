@@ -58,21 +58,22 @@ public partial class Ash
     {
         if(!_drawScene)return;
         for(int i=0;i<3;i++)ReleaseSeat(i);
-        DisposeFoes();ClearFX();_drawScene=false;_recording=false;_cues.Clear();
+        DisposeFoes();ClearFX();_court.localScale=V.one;_drawScene=false;_recording=false;_cues.Clear();
     }
     void SceneFor(int cycle,int wave)
     {
         if(_drawScene && cycle==_shownCycle && wave==_shownWave)return;
         if(!_drawScene || cycle!=_shownCycle){
             CoopClear();Clear();_drawScene=true;practice=false;
+            _court.localScale=new V(TeamScale,1,TeamScale);
             cam.transform.rotation=Quaternion.Euler(48,0,0);
             cam.transform.position=-cam.transform.forward*37;
         }
         DisposeFoes();ClearFX();
         _poseTick=-1;_shownCycle=cycle;_shownWave=wave;_awaitUp=true;_pick=0;
         if(wave==1)Music("Watch");
-        if(wave==5)Music("Pulse");
-        Shader.SetGlobalFloat("_Night",wave==5?.7f:.2f);
+        if(wave==Party.BossWave)Music("Pulse");
+        Shader.SetGlobalFloat("_Night",wave==Party.BossWave?.7f:.2f);
         for(int i=0;i<3;i++)for(int j=0;j<Party.MaxFoes;j++)_ailments[i,j]=new Ailments();
         foreach(var c in _fighters)if(c!=null){
             if(c.high||c.h.act==6)c.lockUntil=c.timer+2;
@@ -99,7 +100,8 @@ public partial class Ash
         internal Party(Ash owner){world=owner;for(int i=0;i<MaxFoes;i++)Foes[i]=new Body();}
         internal sealed class Body
         {
-            internal bool Active;
+            internal bool Active,Down,Rescued;
+            internal int Group,Rescue;
             internal int Kind,Choice,Damage,LastPacket,Elapsed,HitAt,Duration,Cool;
             internal V Target;
             internal Thrown exit;
@@ -129,7 +131,7 @@ public partial class Ash
         }
         internal void Begin()
         {
-            Cycle++;Wave=Kills=0;
+            Cycle++;Wave=Kills=FightTicks=0;
             foreach(var p in Players)p.Damage=0;
             NextWave();
         }
@@ -139,28 +141,21 @@ public partial class Ash
             for(int id=0;id<3;id++){
                 var p=Players[id];if(!p.Active)continue;
                 p.fighter=world.Seat(id,p.Kind);p.unit=p.fighter.h;
-                p.fighter.BeginWave(Wave);p.Input=default;p.Choice=0;
+                p.fighter.BeginWave(Wave);p.Input=default;p.Choice=0;p.Down=false;
             }
-            int count=Wave==5?1:4+2*Wave;
-            for(int i=0;i<MaxFoes;i++){
-                var e=Foes[i]=new Body();if(i>=count)continue;
-                int kind=Wave==5?4:Wave>=3&&i%6==0?3:Wave>=2&&i%4==1?2:1;
-                int hp=kind==4?3650:kind==3?380:kind==2?115:105;
-                V pos=kind==4?Z*4.5f:Dir(i*2*PI/count+Wave*.3f)*6.7f;
-                e.Active=true;e.Kind=kind;e.Cool=38+i*5;
-                e.unit=world.AddFoe(i,kind,pos);e.unit.hp=e.unit.max=hp;e.unit.d=-pos.normalized;
-            }
+            for(int i=0;i<MaxFoes;i++)Foes[i]=new Body();
+            StartTrialWave();
             world.SyncTeam();
         }
         internal void Input(int index,CombatInput input,int option,int wave,int cycle)
         {
             var p=Players[index];if(!p.Active||wave!=Wave||cycle!=Cycle)return;
             if(Stage==Waiting && option>=1&&option<=3)p.Kind=option-1;
-            if(Stage==Pick&&p.Choice==0&&option>=1&&option<=12){
+            if(Stage==Pick&&p.Choice==0&&option>=1&&option<=p.fighter.pools.Length*3){
                 var c=p.fighter;int tab=(option-1)/3,n=(option-1)%3;
                 if(n<c.pools[tab].Count&&c.Grant(c.pools[tab][n])){p.Choice=option;c.page=tab;}
             }
-            if(Stage!=Fight)return;
+            if(Stage!=Fight||p.Hp<=0)return;
             input.pressed|=p.Input.pressed;
             p.Input=input;p.LastPacket=Tick;
         }
@@ -186,6 +181,7 @@ public partial class Ash
                 return;
             }
             if(Stage!=Fight)return;
+            FightTicks++;
             foreach(var e in world.mob){e.pulling=false;e.controlTime=Tick/60f;}
             for(int i=0;i<3;i++){
                 var p=Players[i];if(!p.Active||p.Hp<=0)continue;
@@ -222,16 +218,26 @@ public partial class Ash
                 for(int i=0;i<3;i++)if(Players[i].Active&&Players[i].Hp>0)
                     u.teamMarks|=StatusMarks(world._ailments[i,u.foeIndex],Players[i].fighter.timer);
             }
-            if(Left==0){
-                Stage=Wave==5?Won:Pick;
-                if(Stage==Pick)foreach(var p in Players)if(p.Active)p.fighter.DraftGrowth();
-            }else if(!Array.Exists(Players,p=>p.Active&&p.Hp>0))Stage=Lost;
+            if(Wave==BossWave&&!Foes[0].Active){
+                Stage=Won;
+                foreach(var e in Foes)e.Active=false;
+                world.DisposeFoes();world.SyncTeam();
+            }else if(Wave!=BossWave&&Remaining==0){
+                Stage=Pick;
+                foreach(var p in Players)if(p.Active)p.fighter.DraftGrowth();
+            }else{
+                FireStep();
+                RescueStep();
+                if(!Array.Exists(Players,p=>p.Active&&p.Hp>0))Stage=Lost;
+                else Reinforcements();
+            }
+            if(Stage!=Fight)BrandCount=BrandTicks=0;
         }
         void EnemyStep(Body e,int index)
         {
             var u=e.unit;
             const float dt=1f/60;
-            u.Tick(dt);u.p=ClampArena(u.p);
+            u.Tick(dt,TeamScale);u.p=world.ClampArena(u.p);
             if(e.Cool>0)e.Cool--;
             if(u.freeze>0||u.stun>0){
                 if(u.freeze>dt)u.freeze-=dt;else world.Thaw(u);
@@ -250,16 +256,18 @@ public partial class Ash
             if(u.act==0){
                 if(distance>.01f)u.d=(target.P-u.p).normalized;
                 V before=u.p;
-                u.Walk(dt,!u.pulling&&u.pushTime<=0&&distance>(mage?7.5f:r*.74f)?u.d*((king?3.25f:2.18f)*slow):V.zero);
+                float speed=king?(Batch==2?4.15f:3.6f):e.Kind==3?2.15f:mage?2.45f:2.65f+Wave*.08f;
+                bool chase=!u.pulling&&u.pushTime<=0&&distance>(mage?7.5f:r*.74f);
+                u.Walk(dt,chase?u.d*(speed*slow):V.zero);
                 if(king)foreach(var c in world._fighters)if(c!=null&&c.h.hp>0&&c.InsideHigh(u.p)&&!c.InsideHigh(before))u.p=before;
                 if(e.Cool==0&&distance<(mage?9:r)){
-                    e.Target=mage?target.P:u.p;e.Duration=king?80:65;e.HitAt=king?44:mage?39:29;e.Elapsed=0;
+                    e.Target=mage?target.P:u.p;e.Duration=king?80:65;e.HitAt=king?48:e.Kind==3?41:mage?39:29;e.Elapsed=0;
                     u.Start(e.Kind>=3?5:1,e.Duration*dt);u.target=e.Target;
-                    e.Cool=king&&e.Hp<e.MaxHp/2?84:king?117:103;
+                    e.Cool=king?120-16*Batch:mage?128:103;
                 }
                 if(!u.pulling)foreach(var other in world.mob)if(other!=u&&Dist(other.p,u.p)<1.1f)
                     u.p+=(u.p-other.p).normalized*.021f;
-                u.p=ClampArena(u.p);return;
+                u.p=world.ClampArena(u.p);return;
             }
             if(++e.Elapsed>=e.Duration){u.act=0;return;}
             if(e.Elapsed!=e.HitAt)return;
@@ -272,7 +280,7 @@ public partial class Ash
             for(int i=0;i<3;i++){
                 var p=Players[i];
                 if(!p.Active||p.Hp<=0||Dist(e.Target,p.P)>r||!mage&&p.fighter.InsideHigh(p.P))continue;
-                Activate(i);p.fighter.Hurt(king?34:e.Kind==3?24:14,e.Target);
+                Activate(i);p.fighter.Hurt(StrikeDamage(e.Kind),e.Target);
             }
         }
     }

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using static UnityEngine.Mathf;
 using V=UnityEngine.Vector3;
 public partial class Ash {
- const float Split=.445f,SpinWind=.18f,OmniWind=.1f,Blink=.2f;
+ const float Split=.445f,SpinWind=.18f,OmniWind=.1f;
  static readonly Color jade=Ink(0x61ffec);
  float spirit;
  bool second,_queuedTwinManual;

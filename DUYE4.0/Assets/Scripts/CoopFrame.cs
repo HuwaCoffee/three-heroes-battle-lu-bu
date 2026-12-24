@@ -9,7 +9,7 @@ public partial class Ash
     // Full snapshots tolerate dropped frames. Only the host rolls upgrades and resolves hits.
     sealed partial class Party
     {
-        static readonly string[] Fields={"JS2","P02","L03","F03","I10","K05","V09"};
+        static readonly string[] Fields={"JS2","P02","L03","F03","I10"};
         static void Point(BinaryWriter w,V p){
             w.Write((short)RoundToInt(p.x*100));w.Write((short)RoundToInt(p.z*100));
         }
@@ -38,7 +38,7 @@ public partial class Ash
             var c=p.fighter;var u=c.h;
             w.Write((byte)c.got.Count);foreach(int reward in c.got)w.Write((byte)reward);
             WriteUnit(w,u);
-            w.Write(p.Damage);w.Write((byte)p.Choice);
+            w.Write(p.Damage);w.Write((byte)p.Choice);w.Write((byte)p.Rescue);w.Write(p.Rescued);
             w.Write(c.timer);Seconds(w,c.cd[1]);Seconds(w,c.cd[3]);Seconds(w,c.shake);
             w.Write((byte)FloorToInt(c.spirit));w.Write((ushort)CeilToInt(c.shield));
             w.Write((byte)c.strikeIndex);w.Write((byte)c.swordStep);
@@ -60,7 +60,7 @@ public partial class Ash
                 var z=c.zones[i];w.Write((byte)Array.IndexOf(Fields,z.type));Point(w,z.p);
                 Seconds(w,z.radius);Seconds(w,z.age);Seconds(w,z.life);
             }
-            n=Limit(w,c.embers.Count,40);
+            n=Limit(w,c.embers.Count,32);
             for(int i=0;i<n;i++){
                 var b=c.embers[i];Point(w,b.at);Seconds(w,b.radius);Seconds(w,b.until-c.timer);
             }
@@ -69,7 +69,7 @@ public partial class Ash
             int id=r.ReadByte();if(id>catalog.Length+stats.Length)throw new InvalidDataException();
             return id;
         }
-        readonly int[] _frameRewards=new int[4];
+        readonly int[] _frameRewards=new int[Rounds.Length];
         void ReadPlayer(BinaryReader r,Body p,int id){
             var c=p.fighter=world.Seat(id,p.Kind);var u=p.unit=c.h;c.round=Wave;
             // Rejoining can replace a seat between snapshots without an empty seat frame.
@@ -86,7 +86,7 @@ public partial class Ash
             ReadUnit(r,u);
             if(u.hp>prev&&c.timer>0&&u.hp-prev>=2)world.Popup(u.p+Y*2.45f,"+"+CeilToInt(u.hp-prev),jade,true);
             if(u.hp<prev&&c.timer>0)world.Popup(u.p+Y*2.45f,"-"+CeilToInt(prev-u.hp),danger,true);
-            p.Damage=r.ReadInt32();p.Choice=r.ReadByte();
+            p.Damage=r.ReadInt32();p.Choice=r.ReadByte();p.Rescue=r.ReadByte();p.Rescued=r.ReadBoolean();
             c.timer=r.ReadSingle();c.cd[1]=Seconds(r);c.cd[3]=Seconds(r);c.shake=Seconds(r);
             c.spirit=r.ReadByte();c.shield=r.ReadUInt16();
             c.strikeIndex=r.ReadByte();c.swordStep=r.ReadByte();
@@ -102,7 +102,7 @@ public partial class Ash
                     pool.Clear();int len=r.ReadByte();if(len>3)throw new InvalidDataException();
                     for(int i=0;i<len;i++)pool.Add(Reward(r));
                 }
-                if(c.pools[c.page].Count==0)c.page=c.pools[0].Count>0?0:3;
+                if(c.pools[c.page].Count==0)c.page=c.pools[0].Count>0?0:AttributePool;
             }
             c.shots.Clear();c.zones.Clear();c.embers.Clear();
             for(int n=r.ReadByte();n>0;n--){
@@ -123,6 +123,8 @@ public partial class Ash
                 w.Write((byte)p.Kind);if(Stage!=Waiting)WritePlayer(w,p);
             }
             if(Stage==Waiting)return;
+            w.Write((byte)Batch);w.Write(FightTicks);w.Write((byte)BrandTicks);w.Write((byte)BrandCount);
+            for(int n=0;n<BrandCount;n++)Point(w,Brands[n]);
             for(int i=0;i<MaxFoes;i++){
                 var e=Foes[i];w.Write(e.Active);
                 if(!e.Active){
@@ -134,7 +136,7 @@ public partial class Ash
                     }
                     continue;
                 }
-                w.Write((byte)e.Kind);WriteUnit(w,e.unit);Point(w,e.Target);
+                w.Write((byte)e.Kind);w.Write((byte)e.Group);WriteUnit(w,e.unit);Point(w,e.Target);
                 w.Write((byte)e.Elapsed);w.Write((byte)e.HitAt);
                 w.Write(e.unit.teamMarks);Seconds(w,e.unit.quakeUntil-e.unit.controlTime);
             }
@@ -142,7 +144,7 @@ public partial class Ash
         }
         internal void Read(BinaryReader r){
             Stage=r.ReadByte();Wave=r.ReadByte();Kills=r.ReadInt32();Cycle=r.ReadInt32();Tick=r.ReadInt32();
-            if(Stage>Lost||Wave>5||Stage!=Waiting&&Wave==0)throw new InvalidDataException();
+            if(Stage>Lost||Wave>BossWave||Stage!=Waiting&&Wave==0)throw new InvalidDataException();
             if(Stage!=Waiting)world.SceneFor(Cycle,Wave);
             for(int id=0;id<3;id++){
                 var p=Players[id];p.Active=r.ReadBoolean();
@@ -152,6 +154,9 @@ public partial class Ash
             }
             if(Stage==Waiting)return;
             if(!Players[world.MySeat].Active)throw new InvalidDataException();
+            Batch=r.ReadByte();FightTicks=r.ReadInt32();BrandTicks=r.ReadByte();BrandCount=r.ReadByte();
+            if(Batch>(Wave==BossWave?KingPhases.Length:Plan.Packs)||BrandTicks>WarningTicks||BrandCount>3)throw new InvalidDataException();
+            for(int n=0;n<BrandCount;n++)Brands[n]=Point(r);
             for(int i=0;i<MaxFoes;i++){
                 var e=Foes[i];e.Active=r.ReadBoolean();
                 var u=world._hostiles[i];
@@ -162,6 +167,7 @@ public partial class Ash
                             age=Seconds(r),power=r.ReadBoolean()?1:0};
                     }
                     if(u!=null){
+                        if(u==world.boss)world.boss=null;
                         world.Spray(u.p+Y,fire,10,3);world.mob.Remove(u);world._hostiles[i]=null;
                         if(flight!=null){
                             flight.rig=u.rig;flight.facing=u.rig.root.rotation;world.thrown.Add(flight);
@@ -170,6 +176,11 @@ public partial class Ash
                     continue;
                 }
                 e.Kind=r.ReadByte();if(e.Kind<1||e.Kind>4)throw new InvalidDataException();
+                int group=r.ReadByte();
+                if(u!=null&&(group!=e.Group||u.kind!=e.Kind)){
+                    world.mob.Remove(u);u.rig.Dispose();u=world._hostiles[i]=null;
+                }
+                e.Group=group;
                 e.unit=u??world.AddFoe(i,e.Kind,V.zero);
                 ReadUnit(r,e.unit);e.unit.target=e.Target=Point(r);
                 e.Elapsed=r.ReadByte();e.HitAt=r.ReadByte();
@@ -184,7 +195,7 @@ public partial class Ash
     int _seat;
     byte _volleyId;
     readonly Volley[] _shownVolleys=new Volley[256];
-    struct Cue {public byte volley;public int kind,value,foe,seat,flags;public V p,b;public Color32 color;public float radius,life;}
+    struct Cue {public byte volley;public int kind,value,foe,seat,flags;public Unit target;public V p,b;public Color32 color;public float radius,life;}
     System.Collections.Generic.List<Cue> _cues=new();
     void RecordCue(Cue cue){if(_inRoom&&_recording&&_cues.Count<128)_cues.Add(cue);}
     bool _recording;
@@ -198,7 +209,13 @@ public partial class Ash
             var a=_cues[i];
             w.Write((byte)a.kind);w.Write((ushort)a.value);
             Position(a.p);Position(a.b);
-            if(a.kind==11){w.Write((byte)a.foe);w.Write((byte)a.seat);w.Write((byte)a.flags);w.Write(a.volley);}
+            if(a.kind==11){
+                // A last hit and the next pack can share one snapshot. Keep that number
+                // at the defeated guard's location instead of attaching it to the newcomer.
+                bool replaced=_hostiles[a.foe]!=null&&_hostiles[a.foe]!=a.target;
+                w.Write(replaced?byte.MaxValue:(byte)a.foe);
+                w.Write((byte)a.seat);w.Write((byte)a.flags);w.Write(a.volley);
+            }
             else {w.Write(a.color.r);w.Write(a.color.g);w.Write(a.color.b);w.Write(a.color.a);}
             w.Write((ushort)RoundToInt(a.radius*1000));w.Write((ushort)RoundToInt(a.life*1000));
         }
@@ -215,6 +232,11 @@ public partial class Ash
             if(kind==10){
                 if(value<CueSounds.Length)Play(CueSounds[value],radius,life);
             }else if(kind==11){
+                if(foe==byte.MaxValue){
+                    bool critical=(flags&8)!=0;
+                    Popup(pos+Y*2,value+(critical?"!":""),critical?gold:Color.white,critical);
+                    continue;
+                }
                 if(foe>=_party.Foes.Length||seat>=3)continue;
                 var target=_party.Foes[foe].unit;var owner=_fighters[seat];
                 if(target==null||owner==null)continue;

@@ -25,18 +25,17 @@ public partial class Ash {
  int swordStep;
  bool reverseNext;
  int critCount,lightningCount,shieldCount;
- Unit marked;
- float hasteUntil,markUntil,leechUntil,leeched;
+ float hasteUntil,leechUntil,leeched;
  float shield,shieldUntil,guardUntil,steadyUntil,rageUntil,lockUntil;
  bool saved;
  void ResetCombat(){
    swordStep=0;reverseNext=false;swing=basicForm;
    critCount=lightningCount=shieldCount=0;
    leechUntil=leeched=shield=shieldUntil=guardUntil=steadyUntil=rageUntil=lockUntil=0;
-   hasteUntil=markUntil=0;marked=null;
+   hasteUntil=0;
  }
  void ResetRoom(){
-   saved=false;marked=null;
+   saved=false;
    StopBlade();
  }
  static bool Live(Unit e)=>e!=null&&e.hp>0&&e.wait<=0;
@@ -61,10 +60,10 @@ public partial class Ash {
    if(!Live(e)||n<=0)return;
    uses[3]++;Hit(e,n,3,h.p,0,tick:tick);
  }
- void Extra(Unit e,float ratio,bool skill=false,float bonus=0,TickKind tick=TickKind.None)=>Echo(e,Power(ratio,bonus+(skill?S("SP"):0)),tick);
- void Blast(V center,float radius,float ratio,Color c,bool skill=false){
+ void Extra(Unit e,float ratio,float bonus=0,TickKind tick=TickKind.None)=>Echo(e,Power(ratio,bonus),tick);
+ void Blast(V center,float radius,float ratio,Color c){
    Ring(center,radius,c,.31f);
-   foreach(var e in Nearby(center,radius))Extra(e,ratio,skill);
+   foreach(var e in Nearby(center,radius))Extra(e,ratio);
  }
  // Only direct attacks enter this path. Copies, status ticks and god damage terminate in Echo.
  int Direct(Unit e,int slot,float ratio,float chance,float bonus=0,float crit=0,bool first=false,bool guaranteed=false,float push=-1,bool secondHit=false,Volley volley=null){
@@ -72,10 +71,10 @@ public partial class Ash {
    var st=e.state;
    float life=e.hp/e.max*100;
    if(slot==0){
-     bonus+=S("BA")+P("F01")+P("I01");
+     bonus+=P("F01")+P("I01");
      crit+=P("W01");
    }
-   if(slot==1)bonus+=S("SP")+P("W02");
+   if(slot==1)bonus+=P("W02");
    bool burning=st.fire>0,cold=Cold(e),bleeding=st.bleed>0;
    int poisoned=st.poison;
    bonus+=(burning?P("F05"):0)+(cold?P("I05"):0)+Min(P("P06",1),poisoned*P("P06"))+
@@ -86,9 +85,9 @@ public partial class Ash {
    int damage=Power(ratio,bonus,multiplier);
    float actual=Min(e.hp,damage);
    // Grade the move before modifiers, so low remaining HP cannot shrink a finisher.
-   bool heavy=ratio>=200||(role==2&&slot==1&&ratio>=170)||(role==1&&slot==0&&ratio>=150);
+   bool heavy=ratio>=200||(role==0&&slot==0&&h.jump)||(role==2&&slot==1&&ratio>=StarSlamPower)
+     ||(role==1&&slot==0&&ratio>=basicForm.power);
    Hit(e,damage,slot,h.p,push>=0?push:slot==0?1:0,secondHit,critical,heavy,volley);
-   marked=e;markUntil=timer+P("V05",1);
    if(slot==0&&role!=0)Leech(actual,S("LS"));
    if(critical){
      if(bleeding&&Trigger("W07"))Extra(e,P("W07"));
@@ -113,7 +112,7 @@ public partial class Ash {
  void Leech(float actual,float percent){
    if(percent<=0||actual<=0)return;
    if(timer>=leechUntil){leechUntil=timer+1;leeched=0;}
-   float gain=Min(actual*Min(10,percent)*.01f,Max(0,h.max*.05f-leeched));
+   float gain=Min(actual*Min(LeechCap,percent)*.01f,Max(0,h.max*.05f-leeched));
    Heal(gain);leeched+=gain;
  }
  void BeginBasic(){
@@ -171,7 +170,7 @@ public partial class Ash {
      float width=P("J02",2)*.5f;
      foreach(var e in Nearby(b.p,width+1.1f)){
        if(!Live(e)||Dist(e.p,b.p)>width+.39f*e.size||!b.touched.Add(e))continue;
-       int basis=b.volley.dealt.TryGetValue(e,out int hit)?hit:Power(b.factor,S("BA")+P("F01")+P("I01"));
+       int basis=b.volley.dealt.TryGetValue(e,out int hit)?hit:Power(b.factor,P("F01")+P("I01"));
        Echo(e,RoundToInt(basis*P("J02")*.01f));
      }
      if(b.left<=.0001f||Dist(next,b.p)>.0001f)shots.RemoveAt(i);

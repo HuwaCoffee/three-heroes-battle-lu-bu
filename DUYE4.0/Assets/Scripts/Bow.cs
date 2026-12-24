@@ -9,7 +9,7 @@ public partial class Ash {
  float bowSpeed;
  float DrawAmount=>InverseLerp(TapTime/bowSpeed,h.duration,h.phase*h.duration);
  float BowRange(float fraction)=>Lerp(TapRange,basicForm.range,fraction)*(Has("R05")?P("R05")*.01f:1);
- float FanRange=>special.radius*(1+S("AOE")*.01f);
+ float FanRange=>special.radius;
  Volley _rainVolley;
  int _rainIndex;
  float _rainInterval;
@@ -120,7 +120,7 @@ public partial class Ash {
  void FireArrows(float fraction){
    var v=new Volley();
    float range=BowRange(fraction),speed=basicForm.speed;
-   float power=Lerp(TapPower,basicForm.power,fraction)*(1+P("R03",2)*.01f*fraction);
+   float power=Has("R05")?P("R05",2):Lerp(TapPower,Has("R03")?P("R03",2):basicForm.power,fraction);
    if(Has("R01"))power*=P("R01",1)*.01f;
    void Emit(V dir,float side=0){
      V at=ClampArena(h.p+Turn(h.d,90)*side);

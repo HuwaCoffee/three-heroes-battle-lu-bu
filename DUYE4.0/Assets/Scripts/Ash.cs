@@ -32,12 +32,12 @@ public partial class Ash:MonoBehaviour{
    speed=k==1?R.Range(2.04f,2.82f):k==2?1.89f:k==3?1.85f:2.52f;
    rig=new Rig(k,size,role);pace=R.value*PI*2;
   }
-  public void Tick(float dt){
+  public void Tick(float dt,float arenaScale=1){
    if(pushTime>0){
      float before=pushTime/PushDuration;
      pushTime=Max(0,pushTime-dt);
      float after=pushTime/PushDuration;
-     p=ClampArena(p+releaseOffset*(before*before-after*after));
+     p=BoundCourt(p+releaseOffset*(before*before-after*after),arenaScale);
    }
    p+=v*dt;v*=Exp(-9*dt);cool-=dt;stun-=dt;dash-=dt;iframe-=dt;hurt=Max(0f,hurt-dt);
    if(act>0)phase+=dt/duration;
@@ -63,8 +63,10 @@ public partial class Ash:MonoBehaviour{
  float clock;
  const float sy=.7431448f;
  static readonly Color ice=Ink(0x53caff),fire=Ink(0xff6818),sun=Ink(0xff3411),gold=Ink(0xffd686),danger=Ink(0xff2140),violet=Ink(0xcf77ff);
- static V ClampArena(V p){
-  p.z=Clamp(p.z,-8.25f,8.04f);float x=12.62f-1.06f*Max(0,Abs(p.z)-5);
+ V ClampArena(V p)=>BoundCourt(p,_inRoom?TeamScale:1);
+ static V BoundCourt(V p,float scale){
+  p.z=Clamp(p.z,-8.25f*scale,8.04f*scale);
+  float x=12.62f*scale-1.06f*Max(0,Abs(p.z)-5*scale);
   p.x=Clamp(p.x,-x,x);p.y=0;return p;
  }
  static float Dist(V a,V b)=>(a-b).magnitude;
@@ -247,10 +249,7 @@ public partial class Ash:MonoBehaviour{
      if(hammerState==1||hammerState==2)catchRequested=true;
      return;
    }
-   if(action==6&&role==1&&high){
-     if(Has("V03")&&highAge>=P("V03",3))EndHigh();
-     return;
-   }
+   if(action==6&&role==1&&high)return;
    if(action==6&&role==0&&zone!=null)return;
    if(action==6&&spirit<100){if(!auto)Tell(Energy[role]+"未满",0,.88f);return;}
    if(role==0&&zone!=null&&(action==1||action==7))return;

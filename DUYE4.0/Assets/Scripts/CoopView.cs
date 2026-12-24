@@ -56,10 +56,11 @@ public partial class Ash
             Bar(v.x-30,v.y,60,5,u.hp/u.max,danger);
         }
         var me=_party.Players[MySeat];
-        CombatTop(_party.Wave,_party.Left,true);
+        CombatTop(_party.Wave,_party.Remaining,true);
         if(_party.Stage==Party.Fight){
             if(Time.unscaledTime<_tipUntil)Mid(_tip,103,19,gold);
-            if(me.Hp<=0)Mid("已倒地  ·  清场后复起",H-96,22,paper);
+            TrialHints();
+            if(me.Hp<=0)Mid(me.Rescued?"已倒地  ·  本波救援已用":"已倒地  ·  等待队友进入绿圈救援",H-96,22,paper);
             else {
                 SkillTray(spirit,hammerState==1||hammerState==2?0:cd[1],cd[3],true);
                 for(int i=0;i<got.Count;i++)Badge(got[i],24+43*i,203,36);
@@ -81,10 +82,12 @@ public partial class Ash
         {
             Sheet(cx-493,cy-207,986,414,brass);
             Caption(_party.Stage==Party.Won?"日蚀已尽":"铸庭失守",cy-180);
+            int seconds=_party.FightTicks/60;
+            Mid($"战斗  {seconds/60:00}∶{seconds%60:00}     ·     击破  {_party.Kills}",cy-78,19,paper);
             for(int i=0;i<3;i++){
                 var p=_party.Players[i];if(!p.Active)continue;
-                T(Titles[p.Kind],cx-453+302*i,cy-57,302,46,24,Accents[p.Kind],0,true);
-                T(p.Damage+" 伤害",cx-453+302*i,cy-7,302,36,19,ivory);
+                T((i==MySeat?"我  ":"P"+(i+1)+"  ")+Titles[p.Kind],cx-453+302*i,cy-30,302,46,24,Accents[p.Kind],0,true);
+                T(p.Damage+" 伤害",cx-453+302*i,cy+15,302,36,19,ivory);
             }
             if(Btn(_link.Host?"解散房间":"退出房间",cx-332,cy+88,267)){CoopLeave();return;}
             if(_link.Host){if(Btn("再战一局   Enter",cx+47,cy+88,295,true))CoopBegin();}
