@@ -70,7 +70,7 @@ public partial class Ash {
    Play("Choose",.52f);
    noticeT=0;
  }
- void StopBlade(){ResetHammer();_rainVolley=null;shots.Clear();zones.Clear();zone=null;high=false;bufTime=0;trail.Clear();}
+ void StopBlade(){ResetHammer();ClearShelf();_rainVolley=null;shots.Clear();zones.Clear();zone=null;high=false;bufTime=0;trail.Clear();}
  void ResetBlade(){
    StopBlade();spirit=30;second=false;
    cam.transform.rotation=Quaternion.Euler(48,0,0);

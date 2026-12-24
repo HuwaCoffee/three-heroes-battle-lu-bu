@@ -131,7 +131,8 @@ public partial class Ash {
      highPeriod=Has("V01")?(Has("V04")?P("V04"):P("V01",2)):Has("V02")?(Has("V06")?P("V06",1):P("V02",1)):1;
      GuardHigh();
    }
-   uses[2]++;spirit=0;nums.RemoveAll(n=>n.text=="能量已满  ·  R");Play("Near",.8f);Ring(h.p,role==0?1.5f:ultimate.radius,jade,.45f);
+   uses[2]++;spirit=0;nums.RemoveAll(n=>n.text=="能量已满  ·  R");Play("Near",.8f);
+   if(role==0)Ring(h.p,1.5f,jade,.45f);
    BlessUltimate();
  }
  void TickOmni(){
@@ -206,7 +207,7 @@ public partial class Ash {
        bool aim=Has("V05")&&Live(marked)&&timer<markUntil&&Dist(p,marked.p)<=P("V01",1);
        Unit target=aim?marked:Closest(p,P("V01",1));if(target==null)continue;
        V d=(target.p-p).normalized;
-       LineFx(p+Y,target.p+Y,.13f,frost,.17f);Extra(target,P("V01",3),false,aim?P("V05"):0);
+       LineFx(p+Y*(1+ShelfHeight),target.p+Y,.13f,frost,.17f);Extra(target,P("V01",3),false,aim?P("V05"):0);
        if(Has("V04")){
          int left=N("V04",1);
          foreach(var u in Nearby(p,P("V01",1))){

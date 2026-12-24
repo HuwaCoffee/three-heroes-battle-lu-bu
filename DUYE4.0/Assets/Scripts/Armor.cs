@@ -188,7 +188,7 @@ public partial class Ash {
   static V Joint(V a,V b,V pole,float len){
    V d=b-a;return (a+b)*.5f+V.ProjectOnPlane(pole,d.normalized).normalized*Sqrt(Max(.0001f,len*len-d.sqrMagnitude*.25f));
   }
-  public void Pose(Unit u,float t){
+  public void Pose(Unit u,float t,float iceAge=-1){
    bool hero=kind==0,big=kind>=3;
    float dt=t-lastPose;
    bool fresh=lastPose<0||dt<=0||dt>.25f;
@@ -198,7 +198,7 @@ public partial class Ash {
    visibleYaw=fresh||!hero?goal:MoveTowardsAngle(visibleYaw,goal,dt*1200);
    root.position=u.p;root.rotation=Q.AngleAxis(visibleYaw,Y);
    if(player!=null){
-     player.Pose(u,t,dt);guard=player.guard;tip=player.tip;return;
+     player.Pose(u,t,dt,iceAge);guard=player.guard;tip=player.tip;return;
    }
    float pace=u.pace,run=u.run,beat=Sin(pace),breath=Sin(t*3+kind),f=u.phase;
    int type=u.act;

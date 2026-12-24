@@ -194,6 +194,7 @@ public partial class Ash {
    }
  }
  void DrawFX(float dt){
+   RenderShelves();
    for(int i=0;i<126;i++){
     float x=Repeat(Sin(i*37.1f)*19+timer*.31f,28)-14,z=Repeat(i*1.273f+timer*.245f,21)-10.5f;
     V a=new V(x,1.2f+.81f*Sin(i+timer),z);
@@ -205,10 +206,9 @@ public partial class Ash {
     glow.Disc(p,.32f*(1-q),A(fire,.38f));glow.Beam(p,p+Y*.09f,.025f,A(gold,1-q));
    }
    if(!_inRoom||h.hp>0){
-     dark.Disc(h.p+Y*.025f,.79f,A(Color.black,.94f),true);
-     glow.Halo(h.p+Y*.043f,.678f,.026f,A(gold,.69f));
+     glow.Halo(h.p+Y*(_lift+.043f),.678f,.026f,A(gold,.69f));
      float ha=Atan2(h.d.x,h.d.z);
-     glow.Halo(h.p+Y*.05f,.701f,.08f,gold,ha-.32f,.64f,12);
+     glow.Halo(h.p+Y*(_lift+.05f),.701f,.08f,gold,ha-.32f,.64f,12);
    }
    foreach(var e in mob){
     if(e.wait>0)continue;

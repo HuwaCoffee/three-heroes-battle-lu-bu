@@ -24,9 +24,117 @@ public partial class Ash
         UIClick(MenuX,MenuRow(1)+34);yield return wait;Require(_inRoom);Shot("online");
         CoopLeave("",true);yield return wait;mode=Mode.Help;yield return wait;Shot("manual");
         Menu();yield return wait;UIClick(MenuX,MenuRow(0)+34);yield return wait;
-        Require(mode==Mode.Roster);Shot("roster");Deploy();
+        Require(mode==Mode.Roster);
+        for(int i=0;i<3;i++){
+            UIClick(SlotX(i),i==1?cy:cy+221);
+            yield return wait;
+            Require(role==i&&lineup[i]!=null);
+            while(clock-_presentedAt[i]<(i==2?.27f:.54f))yield return wait;
+            Shot("pose"+i);
+            Require(_detailsHero==i);
+            if(i==2){
+                while(clock-_presentedAt[i]<.51f)yield return wait;
+                Shot("hammerLanding");
+                while(clock-_presentedAt[i]<1.04f)yield return wait;
+                Shot("hammerReach");
+                while(clock-_presentedAt[i]<1.28f)yield return wait;
+                Shot("hammerReturn");
+            }
+            while(clock-_presentedAt[i]<(i==2?1.86f:1.23f))yield return wait;
+            Shot(i==0?"roster":"roster"+i);
+        }
+        UIClick(W-RosterLeft-DetailsWidth+90,cy+372);yield return wait;
+        Require(practice&&role==2);
+        // The local client is in seat 2. Its hero can differ from the last solo pick.
+        Menu();CoopOpen();_link=new CoopLink{Seat=1};_party=new Party(this);
+        _party.Occupy(0,true);_party.Occupy(1,true);
+        yield return wait;
+        Shot("twoSeats");Require(_detailsHero==1&&_onStage[2]==-1);
+        _party.Occupy(2,true);yield return wait;
+        while(clock-_presentedAt[2]<1.86f)yield return wait;
+        Shot("team");
+        UIClick(RosterLeft+156,cy+248);Require(_pick==1);
+        _party.Input(MySeat,default,_pick,_party.Wave,_party.Cycle);
+        yield return wait;
+        Shot("sameHero");Require(_detailsHero==0&&_onStage[1]==0&&role==2);
+        CoopLeave("",true);yield return wait;
+        Require(role==2&&!_inRoom);
+        OpenRoster();ChooseRole(0);yield return wait;
+        UIClick(W-RosterLeft-160,cy+375);yield return wait;
+        Require(mode==Mode.Fight&&role==0&&h!=null);
         for(int i=0;i<50;i++)yield return wait;
         Shot("fight");Pause();Shot("pause");mode=Mode.Fight;Draft();Shot("growth");
-        mode=Mode.Won;Shot("win");Debug.Log("COURT_UI_PASS "+!verificationFailed);
+        mode=Mode.Won;Shot("win");
+        if(film){
+            Time.captureFramerate=30;
+            Menu();role=0;OpenRoster();
+            for(int i=0;i<150;i++){
+                if(i==18)ChooseRole(2);
+                if(i==100)ChooseRole(1);
+                yield return wait;Shot("frame"+(filmCount++).ToString("D4"));
+            }
+        }
+        yield return GlacierCheck();
+        Debug.Log("COURT_UI_PASS "+!verificationFailed);
+    }
+    IEnumerator GlacierCheck()
+    {
+        var wait=new WaitForEndOfFrame();
+        StartPractice(1);_trialFold=true;mode=Mode.Pause;yield return wait;
+        zoom=.87f;
+        var ground=h.p;
+        for(int i=film?-18:0;i<=266;i++){
+            if(i==0)Queue(6);
+            if(i==46)Queue(5);
+            if(i==99||i==141||i==199)Queue(1);
+            if(i==155)walk=Z;
+            if(i==165||i==192)walk=Vector3.zero;
+            if(i==182)walk=-Z;
+            for(int j=0;j<4;j++)Sim(1f/120);
+            View(1f/30);h.rig.Pose(h,timer,high?highAge:-1);
+            foreach(var enemy in mob)enemy.rig.Pose(enemy,timer);
+            DrawFX(1f/30);
+            bool sample=i==8||i==26||i==61||i==244||i==266;
+            if(sample||film){
+                yield return wait;
+                mode=Mode.Fight;
+                if(film)Shot("frame"+(filmCount++).ToString("D4"));
+                if(sample)Shot("glacier"+i);
+                mode=Mode.Pause;
+            }
+            if(i==8)Require(high&&_lift>ShelfHeight&&h.p==ground);
+            if(i==26)Require(high&&Mathf.Abs(h.rig.root.position.y-ShelfHeight)<.01f);
+            if(i==149)Require(high&&uses[0]>0&&uses[1]>0&&h.p==ground);
+        }
+        Require(!high&&_lift==0&&_shelf==null&&h.rig.root.position==h.p);
+        if(film)Time.captureFramerate=0;
+        // The shelf also has to release the rig after walking off or detonating early.
+        for(int j=0;j<2;j++){
+            StartPractice(1);mode=Mode.Pause;
+            if(j==1)Take("V03");
+            Queue(6);
+            for(int i=0;i<210;i++)Sim(.01f);
+            h.rig.Pose(h,timer);DrawFX(.01f);
+            Require(high&&_lift==ShelfHeight);
+            if(j==0)h.p+=X*4;else Queue(6);
+            Sim(.01f);h.rig.Pose(h,timer);DrawFX(.01f);
+            Require(!high&&_shelf!=null);
+            for(int i=0;i<60;i++)Sim(.01f);
+            h.rig.Pose(h,timer);DrawFX(.01f);
+            Require(_shelf==null&&_lift==0&&h.rig.root.position==h.p);
+        }
+        Menu();CoopOpen();_link=new CoopLink{Seat=0};_party=new Party(this);
+        for(int i=0;i<3;i++)_party.Occupy(i,true);
+        _party.Begin();
+        var bow=_fighters[1];
+        h.p=bow.h.p-X*1.7f;
+        _fighters[2].h.p=bow.h.p+X*4;
+        bow.spirit=100;bow.CastUltimate();
+        for(int i=0;i<60;i++)_party.Step();
+        yield return wait;Shot("teamIce");
+        Require(bow.high&&bow._lift==ShelfHeight&&_lift==ShelfHeight&&_fighters[2]._lift==0);
+        CoopLeave("",true);
+        Require(_shelf==null&&bow._shelf==null);
+        Debug.Log("GLACIER_CHECK "+!verificationFailed);
     }
 }

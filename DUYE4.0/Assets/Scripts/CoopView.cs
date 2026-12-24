@@ -11,12 +11,12 @@ public partial class Ash
             if(Connected){RosterScreen(true);return;}
             Mist();
             float x=W*.24f,y=cy-300;
-            T("三 人 联 机",x-290,y,580,90,53,ivory,0,true);
+            T("三人联机",x-290,y,580,90,53,ivory,0,true);
             Ornament(x,y+103,499,brass);
             if(_link==null)
             {
                 _adapter=_adapters.Count-1;
-                if(Btn("在 线 开 房",x-233,y+150,466,true,66)){_routeChoice=3;CoopStart(true);return;}
+                if(Btn("在线开房",x-233,y+150,466,true,66)){_routeChoice=3;CoopStart(true);return;}
                 if(Soft("中继开房",x-210,y+231,185,43)){_routeChoice=0;CoopStart(true);return;}
                 Diamond(x,y+253,6,brass);
                 if(Soft("Steam 备用",x+25,y+231,185,43)){_routeChoice=1;CoopStart(true);return;}
@@ -45,7 +45,7 @@ public partial class Ash
             LifePlate(23,22+i*59,p.Kind,p.Hp,p.MaxHp,i==MySeat?"我  ":"P"+(i+1)+"  ",true);
             if(_fighters[i]!=null && p.Hp>0)
             {
-                Vector2 v=Project(_fighters[i].h.p+Y*2.56f);
+                Vector2 v=Project(_fighters[i].h.rig.root.position+Y*2.56f);
                 Box(v.x-19,v.y-28,38,23,A(shadow,.78f));
                 T(i==MySeat?"我":"P"+(i+1),v.x-19,v.y-28,38,23,16,i==MySeat?ivory:c);
                 Diamond(v.x,v.y-4,5,c);
@@ -80,7 +80,7 @@ public partial class Ash
         else
         {
             Sheet(cx-493,cy-207,986,414,brass);
-            Caption(_party.Stage==Party.Won?"日 蚀 已 尽":"铸 庭 失 守",cy-180);
+            Caption(_party.Stage==Party.Won?"日蚀已尽":"铸庭失守",cy-180);
             for(int i=0;i<3;i++){
                 var p=_party.Players[i];if(!p.Active)continue;
                 T(Titles[p.Kind],cx-453+302*i,cy-57,302,46,24,Accents[p.Kind],0,true);

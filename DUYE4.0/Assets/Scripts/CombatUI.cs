@@ -21,7 +21,7 @@ public partial class Ash
         bool king=wave==5;
         float span=king?560:378;
         Fade(cx-span*.5f,0,span,95,A(shadow,.89f),A(shadow,0),true);
-        T(king?"铸 钟 之 王"+(!online&&boss!=null&&boss.enraged?"  Ⅱ":""):"第 "+wave+" 波",cx-215,13,430,42,26,ivory,0,true);
+        T(king?"铸钟之王"+(!online&&boss!=null&&boss.enraged?"  Ⅱ":""):"第 "+wave+" 波",cx-215,13,430,42,26,ivory,0,true);
         if(king&&boss!=null){
             Bar(cx-250,62,500,10,boss.hp/boss.max,Ink(0xce412e));
             Pin(cx-250,67,12,brass);Pin(cx+250,67,12,brass);

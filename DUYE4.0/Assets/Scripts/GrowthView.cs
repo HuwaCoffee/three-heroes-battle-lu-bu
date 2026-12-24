@@ -37,7 +37,7 @@ public partial class Ash {
    for(int i=0;i<rows.Count;i++)T(rows[i],x,y+height*.5f+(i-rows.Count*.5f)*step,width,step,size,fog);
  }
  void ChooseGrowth(){
-   Caption("选 择 强 化",cy-391);
+   Caption("选择强化",cy-391);
    for(int k=0;k<4;k++){
      float x=cx-428+216*k,y=cy-263;
      if(k==2&&role==2)continue;
@@ -101,7 +101,7 @@ public partial class Ash {
    bool rain=h.act==5;
    float length=rain?FanRange:BowRange(DrawAmount);
    Color tint=h.phase>=1?gold:frost;
-   V center=h.p+Y*.08f;
+   V center=h.p+Y*(_lift+.08f);
    glow.Halo(center,.86f,.088f,tint,0,PI*2*h.phase,44);
    void Path(V dir,float offset,float alpha){
      V origin=h.p+Turn(h.d,90)*offset;
@@ -115,7 +115,7 @@ public partial class Ash {
        reach=lo;
      }
      if(reach<.9f)return;
-     V end=origin+dir*reach+Y*.085f,start=origin+dir*.75f+Y*.085f;
+     V end=origin+dir*reach+Y*.085f,start=origin+dir*.75f+Y*(.085f+_lift);
      V side=Turn(dir,90);
      glow.Beam(start,end,.24f,A(tint,.19f*alpha));
      glow.Beam(start,end,.05f,A(tint,.87f*alpha));
@@ -132,9 +132,16 @@ public partial class Ash {
  }
  // Constant slope also gives constant screen speed with the tilted ortho camera.
  // Limit the slope on short taps. Ricochets stay at target height.
- static V ArrowPoint(Bolt b,float flown,float back){
+ V ArrowPoint(Bolt b,float flown,float back){
    float slope=Min(.06f,.62f/Max(.01f,flown+b.left));
    float height=b.jumps==0?1.70f-slope*(flown-back):1.08f;
+   // Keep the simulated ray on the floor. Reconstruct launch height from the synced cast age.
+   if((high||_shelf!=null)&&b.jumps==0&&b.speed>0&&Dist(b.origin,summit)<=ultimate.radius+.001f){
+     float sinceEnd=high?0:Max(0,timer-_shelf.end);
+     float atLaunch=highAge+sinceEnd-flown/b.speed;
+     float lift=atLaunch<=highAge?ArcherLift(atLaunch):0;
+     height+=lift*(1-Clamp01((flown-back)/Max(.01f,flown+b.left)));
+   }
    return b.p-b.d*back+Y*height;
  }
  const int ArrowFadeFx=9;
@@ -222,12 +229,12 @@ public partial class Ash {
      }
    }
    if(h.act==1&&h.jump&&strikeIndex==0)
-     glow.Halo(h.p+Y*.05f,swing.range,.046f,A(gold,.76f));
-   if(role==0&&h.act==6)glow.Disc(h.p+Y,1.75f,A(jade,.45f));
-   if(shield>0)glow.Halo(h.p+Y*.12f,.93f,.057f,jade);
+     glow.Halo(h.p+Y*(_lift+.05f),swing.range,.046f,A(gold,.76f));
+   if(role==0&&h.act==6)glow.Disc(h.p+Y*(1+_lift),1.75f,A(jade,.45f));
+   if(shield>0)glow.Halo(h.p+Y*(_lift+.12f),.93f,.057f,jade);
    if(Drawing)BowGuide();
    if(h.act==1&&strikeIndex==0&&Has("J03"))
-     glow.Halo(h.p+Y*.08f,1,.08f,gold,0,PI*2*Clamp01(h.phase/h.release));
+     glow.Halo(h.p+Y*(_lift+.08f),1,.08f,gold,0,PI*2*Clamp01(h.phase/h.release));
    foreach(var z in zones){
      if(z.type=="JS2"){
        if(Has("J18"))DrawPull(z.p,z.radius,jade);
@@ -241,18 +248,6 @@ public partial class Ash {
        glow.Disc(p,z.radius,A(col,.14f),true);
      }
      DrawCircle(z.p);
-   }
-   if(high){
-     float r=ultimate.radius;
-     glow.Disc(summit,r,A(ice,.37f),true);glow.Halo(summit+Y*.14f,r,.09f,frost);
-     for(int i=0;i<24;i++){
-       V p=summit+Dir(i*PI/12)*r;
-       glow.Beam(p,p+Y*(.32f+.24f*(i%2)),.23f,A(frost,.8f),0);
-     }
-     if(Has("V01"))for(int side=-1;side<=1;side+=2){
-       V p=summit+X*(2*side);glow.Beam(p,p+Y*1.5f,.67f,frost,0);glow.Disc(p+Y,1.1f,A(ice,.4f));
-       glow.Beam(p+Y-X*.6f,p+Y+X*.6f,.14f,frost);
-     }
    }
  }
  static byte StatusMarks(Ailments s,float now)=>(byte)((s.fire>0?1:0)|(s.chill>0?2:0)|(s.poison>0?4:0)|(s.bleed>0?8:0)|(s.shock>now?16:0));

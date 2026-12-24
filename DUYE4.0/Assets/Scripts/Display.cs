@@ -39,9 +39,9 @@ public partial class Ash {
  void InitUI(){
   ink=new Material(Resources.Load<Shader>("Overlay"));glyph=new Material(Resources.Load<Shader>("Letterpress"));
   
-  brush=Font.CreateDynamicFontFromOSFont(new[]{"STXingkai","KaiTi","STZhongsong","SimSun"},136);
-  regular=Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei","SimHei","Arial"},24);
-  titleFont=Font.CreateDynamicFontFromOSFont(new[]{"STZhongsong","SimSun","Microsoft YaHei"},62);
+  string[] families={"Microsoft YaHei UI","Microsoft YaHei","DengXian","SimHei","Arial"};
+  regular=Font.CreateDynamicFontFromOSFont(families,24);
+  titleFont=Font.CreateDynamicFontFromOSFont(families,62);
  }
  void MenuInput(){
   if(auto)return;
@@ -105,12 +105,13 @@ public partial class Ash {
  void T(string text,float x,float y,float width,float height,int size,Color c,int align=0,bool fancy=false,bool combat=false){
    var passes=combat?_digitPasses:_labelPasses;
    Font font=fancy?titleFont:regular;
+   var style=fancy?FontStyle.Bold:FontStyle.Normal;
    int px=Max(11,RoundToInt(size*sc));
-   font.RequestCharactersInTexture(text,px,FontStyle.Normal);glyph.mainTexture=font.material.mainTexture;glyph.SetPass(0);
+   font.RequestCharactersInTexture(text,px,style);glyph.mainTexture=font.material.mainTexture;glyph.SetPass(0);
    float len=0;int start=0;float dy=size*1.39f;
    int rows=1,row=0;
    foreach(char ch in text){
-     float advance=font.GetCharacterInfo(ch,out CharacterInfo glyphInfo,px)?glyphInfo.advance/sc:0;
+     float advance=font.GetCharacterInfo(ch,out CharacterInfo glyphInfo,px,style)?glyphInfo.advance/sc:0;
      if(len+advance>width+.3f){rows++;len=0;}
      len+=advance;
    }
@@ -118,12 +119,12 @@ public partial class Ash {
    GL.Begin(GL.QUADS);
    for(int i=0;i<=text.Length;i++){
     float adv=0;
-    if(i<text.Length&&font.GetCharacterInfo(text[i],out CharacterInfo a,px))adv=a.advance/sc;
+    if(i<text.Length&&font.GetCharacterInfo(text[i],out CharacterInfo a,px,style))adv=a.advance/sc;
     if(i==text.Length||len+adv>width+.3f){
      float pen=x+(align==0?(width-len)*.5f:align==2?width-len:0);
      float baseline=y+height*.5f+size*.362f+(row++-(rows-1)*.5f)*dy;
      for(int j=start;j<i;j++){
-      if(!font.GetCharacterInfo(text[j],out CharacterInfo g,px))continue;
+      if(!font.GetCharacterInfo(text[j],out CharacterInfo g,px,style))continue;
       float xx=Round(pen*sc)/sc,yy=Round(baseline*sc)/sc;
       float l=xx+g.minX/sc,r=xx+g.maxX/sc,t=yy-g.maxY/sc,b=yy-g.minY/sc;
       for(int k=0;k<passes.Length;k++){
@@ -150,7 +151,8 @@ public partial class Ash {
  }
  bool Hot(float x,float y,float w,float h)=>new Rect(x,y,w,h).Contains(mp);
  bool Btn(string title,float x,float y,float w,bool primary=false,float ht=56)=>Plaque(title,x,y,w,primary,ht);
- void Icon(int i,float x,float y,float s){
+ void Icon(int i,float x,float y,float s,int hero=-1){
+   if(hero<0)hero=role;
    int group=i/4,variant=i%4;
    Color c=hue[group];
    Box(x,y,s,s,Ink(0x130f10));
@@ -170,20 +172,92 @@ public partial class Ash {
      }
    }
    for(int k=0;k<48;k++)Edge(Polar(k*PI/24,.444f),Polar((k+1)*PI/24,.444f),.004f,.004f,A(c,.42f));
-   if(role==1){
-     int fan=group==0?0:group==1?1:2;
-     for(int j=-fan;j<=fan;j++){
-       float z=-.84f+j*.42f;
-       var p=Polar(z+PI,.31f);var q=Polar(z,.39f);
-       Edge(p,q,.017f,.012f,c);
-       Edge(Polar(z-.27f,.23f),q,.032f,0,ivory);
-       Edge(Polar(z+.27f,.23f),q,.032f,0,ivory);
+   Vector2 P(float u,float v)=>center+new Vector2(u,v)*s;
+   void Face(Vector2 a,Vector2 b,Vector2 d,Color tint){
+     GL.Color(tint);
+     GL.Vertex3(a.x,a.y,0);GL.Vertex3(b.x,b.y,0);GL.Vertex3(d.x,d.y,0);GL.Vertex3(d.x,d.y,0);
+   }
+   Color bright=Color.Lerp(c,Color.white,.78f),deep=Color.Lerp(c,Ink(0x0c1019),.52f);
+   void Arrow(Vector2 tail,Vector2 head,float size){
+     var f=(head-tail).normalized;var right=new Vector2(f.y,-f.x);
+     float m=s*size;
+     Vector2 mid=head-f*(.15f*m),back=head-f*(.235f*m),barb=right*(.096f*m);
+     Edge(tail,mid,.009f*size,.025f*size,c);
+     Edge(tail,mid,0,.009f*size,bright);
+     Face(head,back+barb,mid,c);Face(head,mid,back-barb,bright);
+   }
+   if(hero==1){
+     if(group==0){
+       // A bent bow, pulled string and a single heavy arrow.
+       Vector2 a=P(-.33f,-.245f),b=P(.245f,.33f),n=P(-.224f,.224f);
+       Edge(a,n,.008f,.009f,deep);Edge(n,b,.009f,.008f,deep);
+       Curve(-1.80f,2.02f,.285f,0,.037f,c);
+       Curve(-1.82f,2.07f,.308f,0,.011f,bright);
+       Edge(a,Polar(-1.72f,.28f),.012f,.027f,c);
+       Edge(b,Polar(.15f,.28f),.012f,.027f,c);
+       Arrow(P(-.283f,.283f),P(.305f,-.305f),1);
+       for(int k=0;k<2;k++){
+         float u=.22f+k*.057f;
+         Edge(P(-u,u),P(-u-.096f,u+.01f),.022f,0,c);
+         Edge(P(-u,u),P(-u-.01f,u+.096f),.022f,0,bright);
+       }
+     }else if(group==1){
+       for(int j=-1;j<=1;j++){
+         var tail=P(-.20f+j*.18f,-.29f-j*.08f);
+         var tip=P(.12f+j*.204f,.30f-j*.12f);
+         if(j==0){tail+=Vector2.down*s*.098f;tip+=Vector2.up*s*.085f;}
+         Arrow(tail,tip,j==0?1:.80f);
+         Edge(tail+Vector2.right*.043f*s,Vector2.Lerp(tail,tip,.56f)+Vector2.right*.045f*s,0,.008f,c);
+       }
+     }else{
+       // A cut ice crown above a floating shelf, using the same facets as the world effect.
+       for(int j=-1;j<=1;j++){
+         float u=j*.17f;
+         Vector2 tip=P(j*.32f,j==0?-.413f:-.225f),basePoint=P(u,.153f);
+         Vector2 l=P(u-.097f,.096f),r=P(u+.097f,.096f);
+         Face(l,tip,basePoint,bright);Face(tip,r,basePoint,c);
+         Face(tip,Vector2.Lerp(tip,r,.48f),basePoint,deep);
+       }
+       Face(P(-.334f,.20f),P(.334f,.20f),P(0,.38f),deep);
+       Face(P(-.334f,.20f),P(.334f,.20f),P(.08f,.275f),bright);
+       Edge(P(-.30f,.187f),P(.30f,.187f),.014f,.014f,c);
      }
-   }else if(role==2){
-     Edge(Polar(2.3f,.37f),Polar(-.84f,.25f),.029f,.035f,c);
-     Edge(Polar(-1.68f,.315f),Polar(.03f,.315f),.099f,.099f,c);
-     if(group>0)Curve(.08f,2.65f,.38f,.12f,.034f,ivory);
-     if(group==2)Curve(-3.08f,2.8f,.4f,.02f,.021f,c);
+   }else if(hero==2){
+     if(group<2){
+       // Faceted, flared hammer head and wrapped haft. Starbreaker carries two sweeping trails.
+       float size=group==0?1:.78f;
+       Vector2 axis=new Vector2(.67f,-.742f),across=new Vector2(-axis.y,axis.x);
+       Vector2 H(float side,float along)=>center+(axis*along+across*side)*(s*size);
+       Edge(H(0,-.395f),H(0,.21f),.032f*size,.027f*size,c);
+       Edge(H(-.016f,-.36f),H(-.016f,.12f),.01f,0,bright);
+       for(int j=0;j<3;j++)Edge(H(-.046f,-.39f+.057f*j),H(.046f,-.362f+.057f*j),.013f,.012f,bright);
+       Edge(H(-.224f,.20f),H(.224f,.20f),.087f*size,.087f*size,c);
+       Edge(H(-.21f,.25f),H(.21f,.25f),.024f*size,.024f*size,bright);
+       for(int j=-1;j<=1;j+=2){
+         Edge(H(j*.175f,.20f),H(j*.256f,.20f),.11f*size,.138f*size,deep);
+         Edge(H(j*.19f,.20f),H(j*.256f,.20f),.087f*size,.116f*size,j<0?bright:c);
+       }
+       Face(H(-.077f,.20f),H(0,.084f),H(.077f,.20f),deep);
+       Face(H(-.077f,.20f),H(0,.316f),H(.077f,.20f),bright);
+       if(group==0)Curve(2.93f,1.78f,.414f,.14f,.023f,c);
+       else for(int k=0;k<2;k++){
+         Curve(.16f+k*PI,2.37f,.42f,.109f,.042f,c);
+         Curve(.22f+k*PI,2.01f,.36f,.13f,.012f,bright);
+       }
+     }else{
+       // Radiant sun descending into a shock wave.
+       Vector2 core=P(0,-.073f);
+       for(int j=0;j<12;j++){
+         float a=j*PI/6;
+         Vector2 D(float angle,float d)=>core+(Polar(angle,d)-center);
+         Face(core,D(a,.142f),D(a+PI/6,.142f),j<6?c:bright);
+         Face(D(a-.18f,.176f),D(a,j%3==0?.34f:.267f),D(a+.18f,.176f),j%3==0?bright:c);
+       }
+       for(int j=-1;j<=1;j+=2){
+         Edge(P(.025f*j,.275f),P(.37f*j,.22f),.039f,0,bright);
+         Edge(P(.023f*j,.365f),P(.25f*j,.306f),.018f,0,c);
+       }
+     }
    }else if(group==0){
      for(int k=0;k<2;k++){
        float z=-.8f+.28f*k;Vector2 a=Polar(z+PI,.35f),b=Polar(z,.4f);
@@ -307,7 +381,7 @@ public partial class Ash {
     Vector2 bodyPos=Project(e.p+Y*e.size);
     if(bodyPos.x<0||bodyPos.x>W||bodyPos.y<0||bodyPos.y>H)Diamond(Clamp(bodyPos.x,24,W-24),Clamp(bodyPos.y,24,H-24),12,danger);
    }
-   Vector2 heroHead=Project(h.p+Y*2.57f);
+   Vector2 heroHead=Project(h.p+Y*(2.57f+_lift));
    if(mob.Exists(e=>e.p.z<h.p.z&&Dist(e.p,h.p)<e.size*1.81f)){
     Diamond(heroHead.x,heroHead.y-14,13,shadow);Diamond(heroHead.x,heroHead.y-14,9,ivory);
     Box(heroHead.x-10,heroHead.y-3,20,2,brass);
@@ -319,7 +393,7 @@ public partial class Ash {
  void Report(){
    bool pause=mode==Mode.Pause;
    Sheet(cx-475,cy-411,950,816,brass);
-   Mid(pause?"暂 歇":mode==Mode.Won?"日 蚀 已 尽":"铸 庭 失 守",cy-384,48,ivory,true);
+   Mid(pause?"暂歇":mode==Mode.Won?"日蚀已尽":"铸庭失守",cy-384,48,ivory,true);
    Mid("用时  "+Stamp()+"       击破  "+kills+"       最高连破  "+best+"       "+Titles[role],cy-298,23,gold);
    Rule(cx,cy-234,815);
    float x=cx-420;

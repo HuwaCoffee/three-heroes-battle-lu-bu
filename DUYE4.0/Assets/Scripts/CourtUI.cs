@@ -3,7 +3,6 @@ using static UnityEngine.Mathf;
 
 public partial class Ash
 {
-    Font brush;
     static readonly Color coal=Ink(0x100f13), paper=Ink(0xffe7b7), ochre=Ink(0xddaf6c), cinnabar=Ink(0x9b3923);
     float MenuX=>W*.239f;
     float MenuRow(int i)=>cy-30+i*83;
@@ -11,7 +10,9 @@ public partial class Ash
     {
         bool solo=mode==Mode.Title||mode==Mode.Help;
         bool portrait=_inRoom?!Connected:solo;
-        Shader.SetGlobalVector("_CourtSun",portrait?new Vector4(.675f,.56f,.42f*Min(1,cam.aspect/1.6f),1):Vector4.zero);
+        bool selecting=_inRoom?Connected&&!InTrial:mode==Mode.Roster;
+        Shader.SetGlobalVector("_CourtSun",selecting?_rosterSun:
+            portrait?new Vector4(.675f,.56f,.42f*Min(1,cam.aspect/1.6f),1):Vector4.zero);
     }
     void Fade(float x,float y,float w,float h,Color start,Color end,bool vertical=false)
     {
@@ -98,12 +99,6 @@ public partial class Ash
         T(text,0,y,W,76,49,ivory,0,true);
         Ornament(cx,y+86,570,brass);
     }
-    void Seal(float x,float y,string letters)
-    {
-        Box(x,y,34,58,Ink(0x9b2b1e));Frame(x+3,y+3,28,52,Ink(0xf7b47e),1);
-        T(letters[0].ToString(),x,y+6,34,22,20,ivory,0,true);
-        T(letters[1].ToString(),x,y+28,34,22,20,ivory,0,true);
-    }
     void Insignia(int kind,float x,float y,Color c)
     {
         void L(float a,float b,float d,float e,float t=2)=>Stroke(x+a,y+b,x+d,y+e,t,c);
@@ -118,18 +113,15 @@ public partial class Ash
             Pin(x,y,18,c);L(-17,0,-8,0);L(8,0,17,0);L(0,-17,0,-8);L(0,8,0,17);
         }
     }
-    static readonly string[] mainWords={"单 人 出 征","三 人 联 机","试　玩"};
+    static readonly string[] mainWords={"单人出征","三人联机","试玩"};
     void Front()
     {
         Mist();
         if(mode==Mode.Help){Manual();return;}
         float x=MenuX;
-        var original=titleFont;titleFont=brush;
-        T("渡夜",x-272,cy-331,524,198,157,paper,0,true);
-        titleFont=original;
-        Seal(x+145,cy-277,"渡夜");
+        T("渡夜",x-260,cy-324,520,185,138,ivory,0,true);
         Ornament(x,cy-108,486,ochre,191);
-        T("焚 日 铸 庭",x-124,cy-134,248,49,28,ochre,0,true);
+        T("焚日铸庭",x-124,cy-134,248,49,28,ochre,0,true);
         int selected=1;
         for(int i=0;i<3;i++)if(Hot(x-190,MenuRow(i),380,68))selected=i;
         for(int i=0;i<3;i++){
@@ -162,7 +154,7 @@ public partial class Ash
     {
         float x=W*.258f,y=cy-346;
         Sheet(x-320,y,640,692,brass);
-        T("招 式 与 操 作",x-280,y+24,560,69,36,ivory,0,true);
+        T("招式与操作",x-280,y+24,560,69,36,ivory,0,true);
         for(int i=0;i<3;i++)
             if(Btn(Titles[i],x-273+i*186,y+110,174,i==role,44)&&role!=i){HideHero();ChooseRole(i);return;}
         for(int i=0;i<3;i++){

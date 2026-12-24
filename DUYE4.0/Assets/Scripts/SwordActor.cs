@@ -7,7 +7,7 @@ public partial class Ash {
  sealed class SwordActor {
    static readonly string[] Paths={"idle_aggressive","run_run","attack_anim","attack2_anim","attack_spin_cast","attack_spin_anim","attack_omni_cast","omni_anim","attack_crit_anim"};
    static readonly string[][] Clips={Paths,
-     new[]{"idle_anim","run_anim","attack01_anim","attack_frost_arrow_anim","cast_multishot"},
+     new[]{"idle_anim","run_anim","attack01_anim","attack_frost_arrow_anim","cast_multishot","cast2_silence_anim"},
      new[]{"dawnbreaker_idle_aggressive","dawnbreaker_run_aggressive","dawnbreaker_attack_overhead_right",
        "dawnbreaker_fire_wreath_cast","dawnbreaker_fire_wreath","dawnbreaker_fire_wreath_recover",
        "dawnbreaker_ultimate_cast","dawnbreaker_ultimate_landing","dawnbreaker_attack_slice_right"}};
@@ -17,6 +17,7 @@ public partial class Ash {
    public static bool Available(int id)=>_ready[id]??=Resources.Load<GameObject>(Models[id])!=null&&Clips[id].All(s=>Resources.Load<AnimationClip>(Folder(id)+s)!=null);
    public static bool Ready=>Available(0);
    readonly int _role;
+   float BaseScale=>_role==2?1.29f:1.48f;
    Transform top,bottom,nock,bow,spine;
    Mesh cord;
    Material line;
@@ -87,7 +88,7 @@ public partial class Ash {
      var animator=root.gameObject.AddComponent<Animator>();
      animator.applyRootMotion=false;
      animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
-     root.localScale=V.one*(id==2?1.29f:1.48f);
+     root.localScale=V.one*BaseScale;
      _bones=root.GetComponentsInChildren<Transform>();
      _rot=new Q[_bones.Length];_pos=new V[_bones.Length];
      if(id==1){
@@ -140,7 +141,34 @@ public partial class Ash {
    cord.vertices=pts;cord.RecalculateBounds();
  }
    public void Idle(float t)=>Sample(0,t%_motion[0].length,.1f);
-   public void Pose(Unit u,float t,float dt){
+   // Roster rigs only. Blend a weapon pose over the live idle, without starting a combat action.
+   public void Present(float t,float age,float focus,bool lobby){
+     // Leave room for the raised hammer and the additional player labels in a party.
+     float scale=_role==2?(lobby?.90f:.95f):_role==0?(lobby?1.01f:1.07f):1.16f;
+     root.localScale=V.one*BaseScale*Lerp(.77f,scale,focus);
+     Idle(t);
+     float intensity=lobby?1:focus;
+     var clip=_motion[_role==0?3:2];
+     bool hammer=_role==2;
+     float release=hammer?clip.length:.80f;
+     float blendOut=hammer?.16f:.38f;
+     if(age>=release+blendOut||intensity<=0)return;
+     float weight=intensity*SmoothStep(0,1,age/(hammer?.09f:.29f))*SmoothStep(1,0,(age-release)/blendOut);
+     for(int i=1;i<_bones.Length;i++){
+       _pos[i]=_bones[i].localPosition;_rot[i]=_bones[i].localRotation;
+     }
+     // Play the entire overhead swing at its authored speed before easing back to idle.
+     float seconds=Min(age,clip.length);
+     if(_role==1)seconds=clip.length*.414f*SmoothStep(0,1,age/.52f)*SmoothStep(1,0,(age-.75f)/.41f);
+     if(_role==0)seconds=clip.length*(Lerp(.27f,.316f,SmoothStep(0,1,age/.46f))+.44f*SmoothStep(0,1,(age-.61f)/.5f));
+     clip.SampleAnimation(root.gameObject,seconds);
+     for(int i=1;i<_bones.Length;i++){
+       var b=_bones[i];
+       b.SetLocalPositionAndRotation(V.Lerp(_pos[i],b.localPosition,weight),Q.Slerp(_rot[i],b.localRotation,weight));
+     }
+     if(cord)StringPose();
+   }
+   public void Pose(Unit u,float t,float dt,float iceAge){
      V step=u.p-_lastPosition;
      float travel=dt>0&&_state>=0?step.magnitude:0;
      _lastPosition=u.p;
@@ -198,6 +226,9 @@ public partial class Ash {
        float stride=(_role==1?2.86f:_role==2?3.14f:RunStride)*root.localScale.z;
        _stridePhase=Repeat(_stridePhase+Min(travel,dt*8f)/stride,1);
        state=1;s=_stridePhase*_motion[1].length;
+     }else if(_role==1&&iceAge>=0&&iceAge<_motion[5].length){
+       // The cast is cosmetic. Moving or firing takes precedence immediately.
+       state=5;s=iceAge;
      }
      Sample(state,s,dt,rainYaw);
      if(_role==2&&u.unarmed&&u.act!=4)PunchPose(u);
@@ -212,7 +243,7 @@ public partial class Ash {
        for(int i=1;i<_bones.Length;i++){_pos[i]=_bones[i].localPosition;_rot[i]=_bones[i].localRotation;}
        _state=state;
      }
-     bool striding=_role==1&&state>=2&&_strideWeight>0;
+     bool striding=_role==1&&state>=2&&state!=5&&_strideWeight>0;
      if(striding){
        _motion[1].SampleAnimation(root.gameObject,_stridePhase*_motion[1].length);
        for(int i=0;i<_legs.Length;i++)_stride[i]=_legs[i].localRotation;

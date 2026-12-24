@@ -137,8 +137,9 @@ public partial class Ash:MonoBehaviour{
  void Pause(){if(role==2&&h.act==2)h.act=0;if(role==1&&h.act!=0&&!h.fired)h.act=0;mode=Mode.Pause;bufTime=0;}
  bool Key(KeyCode k)=>Input.GetKeyDown(k);
  bool Down(KeyCode k)=>Input.GetKey(k);
+ float FrameStep=>Time.captureDeltaTime>0?Time.captureDeltaTime:Time.unscaledDeltaTime;
  void Update(){
-   float dt=Min(Time.unscaledDeltaTime,.05f);clock+=dt;
+   float dt=Min(FrameStep,.05f);clock+=dt;
    SoundStep(dt);
    if(_inRoom){CoopUpdate(dt);return;}
    if(!auto&&mode==Mode.Title&&Key(KeyCode.F9)){CoopOpen();return;}
@@ -152,7 +153,7 @@ public partial class Ash:MonoBehaviour{
      float left=dt;
      while(left>0&&mode==Mode.Fight){float s=Min(left,1/80f);Sim(s);left-=s;}
      if(h!=null){
-      View(dt);h.rig.Pose(h,timer);foreach(var e in mob)if(e.wait<=0)e.rig.Pose(e,timer);
+      View(dt);h.rig.Pose(h,timer,high?highAge:-1);foreach(var e in mob)if(e.wait<=0)e.rig.Pose(e,timer);
       DrawFX(dt);
      }
     }
@@ -318,7 +319,7 @@ public partial class Ash:MonoBehaviour{
    bool king=e.kind==4,big=e.kind>=3,mage=e.kind==2;
    if(king&&!e.enraged&&e.hp<=e.max*.5f){
     e.enraged=true;e.act=0;e.cool=1;e.stun=.64f;Shader.SetGlobalFloat("_Night",1);
-    Tell("日 蚀   ·   躲开连续落锤",2,2.1f);Play("Far");Music("Pulse");Impact(e.p,sun,.2f);
+    Tell("日蚀   ·   躲开连续落锤",2,2.1f);Play("Far");Music("Pulse");Impact(e.p,sun,.2f);
     for(int i=0;i<6;i++)Spawn(i%3==0?2:1,ClampArena(e.p+Dir(i*PI/3)*4.5f));
    }
    V speed=V.zero;

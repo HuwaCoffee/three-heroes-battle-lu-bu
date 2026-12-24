@@ -44,7 +44,7 @@ public partial class Ash
         if(menu){_inRoom=false;Application.runInBackground=_oldBackground;}
         Menu();
     }
-    void OnDestroy(){_link?.Dispose(); _link=null;}
+    void OnDestroy(){ClearShelf();_link?.Dispose(); _link=null;}
     void CoopStart(bool hosting)
     {
         if(_link!=null)return;
@@ -193,9 +193,7 @@ public partial class Ash
             var u=c.h;
             u.rig.root.gameObject.SetActive(u.hp>0);
             if(u.hp<=0)continue;
-            if(changed)u.rig.Pose(u,c.timer);
-            if(c!=this)dark.Disc(u.p+Y*.025f,.79f,A(Color.black,.94f),true);
-            glow.Halo(u.p+Y*.07f,.84f,.051f,Accents[c.role]);
+            if(changed)u.rig.Pose(u,c.timer,c.high?c.highAge:-1);
         }
         foreach(var e in _party.Foes)if(e.Active){
             var u=e.unit;u.enraged=e.Kind==4&&u.hp<u.max/2;

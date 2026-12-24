@@ -36,7 +36,7 @@ public partial class Ash
     {
         float x=TrialX,y=27;
         Sheet(x,y,264,_trialFold?60:610,brass,.91f);
-        T("试 玩",x+19,y,121,60,26,ivory,1,true);
+        T("试玩",x+19,y,121,60,26,ivory,1,true);
         if(Soft(_trialFold?"展开  Tab":"收起  Tab",x+144,y+9,108,42)){_trialFold=!_trialFold;return;}
         if(_trialFold)return;
         for(int i=0;i<3;i++){

@@ -370,8 +370,9 @@ public partial class Ash {
  }
  void DrawArts(){
    foreach(var ally in allies)if(ally.hp>0){
-     glow.Halo(ally.p+Y*.06f,.73f,.054f,jade);
-     V c=ally.p+Y*1.45f;
+     V feet=ally.rig.root.position;
+     glow.Halo(feet+Y*.06f,.73f,.054f,jade);
+     V c=feet+Y*1.45f;
      glow.Beam(c-X*.19f,c+X*.19f,.105f,jade);
      glow.Beam(c-Y*.25f,c+Y*.25f,.108f,jade);
    }
@@ -392,7 +393,7 @@ public partial class Ash {
    if(h.act==2){
      float angle=HammerArc*Deg2Rad,range=basicForm.range*HammerRangeScale(h.phase);
      float start=Atan2(h.d.x,h.d.z)-angle*.5f;
-     V center=h.p+Y*.08f;
+     V center=h.p+Y*(_lift+.08f);
      Color tint=h.phase>=1?gold:ivory;
      glow.Halo(center,range,.065f,tint,start,angle);
      for(int i=0;i<2;i++){
