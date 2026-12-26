@@ -14,7 +14,7 @@ public partial class Ash {
  static readonly string[][] SkillBriefs={
    new[]{"挥刀斩击前方敌人。","旋转挥刀，持续伤害周围敌人。","在敌人间连续闪斩，期间无敌。"},
    new[]{"蓄力射箭，提升射程和伤害。","向前方扇形区域连续射箭。","升起冰川，阻挡近战攻击。"},
-   new[]{"范围大，具有冲击力。","挥舞战锤，对范围内敌人造成伤害。","治疗友军，并打击落点敌人。"}};
+   new[]{"范围大，具有冲击力。","向前推进，横扫两次后砸地。","治疗友军，并打击落点敌人。"}};
  static string SkillName(int hero,int slot)=>kit[hero*4+slot+1].name;
  // Stage and controls share the same 1440 x 900 minimum canvas as Display.OnPostRender.
  const float DetailsWidth=544,StageGap=36;
@@ -139,7 +139,8 @@ public partial class Ash {
    T(lobby?"出征队伍":"选择英雄",left+62,head,242,77,40,ivory,1,true);
    T(lobby?$"三人联机    {_party.Count} / 3":"单人出征",left+274,head+8,272,65,20,ochre,1);
    Fade(left,head+83,right-left,1.5f,brass,A(brass,.23f));
-   Diamond(left,head+83,8,ochre);Diamond(right,head+83,8,ochre);
+   Diamond(left,head+83,8,ochre);
+   if(lobby)T($"队号  {_party.RoomNumber:D5}     /     我是 P{MySeat+1}",right-494,head+8,492,65,21,paper,2);Diamond(right,head+83,8,ochre);
    RosterDetails(who,right-DetailsWidth,cy-314);
    float step=stage/3;
    for(int i=0;i<3;i++){
@@ -156,11 +157,12 @@ public partial class Ash {
      Color c=mine?Accents[who]:ivory;
      if(kind<0){
        Pin(mid,cy-86,39,A(brass,.8f));
-       T("等待加入",mid-step/2,cy+114,step,59,23,fog,0,true);
+       T($"P{i+1}   等待加入",mid-step/2,cy+114,step,59,23,fog,0,true);
        continue;
      }
-     string seat=(i==0?"房主":"队员 "+(i+1))+(mine?"  ·  我":"");
-     T(seat,mid-step/2,cy+108,step,30,18,mine?gold:fog);
+     bool ready=_party.Players[i].Ready;
+     string seat=$"P{i+1}   "+(i==0?"房主":ready?"已准备":"未准备")+(mine?"  ·  我":"");
+     T(seat,mid-step/2,cy+108,step,30,18,ready?jade:mine?gold:fog);
      T(Titles[kind],mid-step/2,cy+138,step,42,27,c,0,true);
      if(mine)Ornament(mid,cy+189,step-32,c);
    }
@@ -176,16 +178,25 @@ public partial class Ash {
          else _pick=i+1;
        }
      }
-     if(Time.unscaledTime<_tipUntil)T(_tip,left,cy+282,stage,46,18,gold);
+     string hint=_link.Host?(_party.CanStart?"全员已准备":_party.Count<3?"等待三人到齐":"等待队员准备"):_party.Players[MySeat].Ready?"已准备，切换英雄将取消准备":"选定英雄后，请点击准备";
+     T(Time.unscaledTime<_tipUntil?_tip:hint,left,cy+282,stage,46,18,gold);
    }
    float bottom=cy+350;
    Box(left,bottom-22,right-left,1,A(brass,.36f));
    if(lobby){
-     if(Btn(_link.Host?"解散房间":"离开房间",left,bottom,191,false,56)){CoopLeave();return;}
+     if(Btn(_link.Host?"解散房间":"离开房间",left,bottom,191,false,56)){if(_link.Host&&_party.Count>1)_overlay=Overlay.LeaveRoom;else CoopLeave();return;}
      if(Btn("复制邀请   C",right-DetailsWidth,bottom,212,false,56))CoopCopy();
      if(_link.Host){
-       if(Btn("开始出征   Enter",right-312,bottom-5,312,true,66))CoopBegin();
-     }else T("等待房主开始",right-312,bottom,312,56,23,paper);
+       if(_party.CanStart){
+         if(Btn("开始出征   Enter",right-312,bottom-5,312,true,66))CoopBegin();
+       }else{
+         Box(right-312,bottom-5,312,66,A(shadow,.87f));Frame(right-312,bottom-5,312,66,line);
+         T(_party.Count<3?"等待加入":"等待准备",right-312,bottom-5,312,66,23,fog);
+       }
+     }else{
+       bool ready=_party.Players[MySeat].Ready;
+       if(Btn(ready?"取消准备   Enter":"准备   Enter",right-312,bottom-5,312,!ready,66))ToggleReady();
+     }
    }else{
      if(Btn("返回   Esc",left,bottom,191,false,56)){Menu();return;}
      if(Btn("试玩",right-DetailsWidth,bottom,182,false,56)){EnterPractice(role);return;}

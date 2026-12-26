@@ -48,26 +48,22 @@ public partial class Ash
         {
             internal readonly string Title;
             internal readonly Formation Shape;
-            internal readonly int Packs, Size, Mages, Elites, SoldierHP, MageHP, EliteHP, Strike, Brands;
-            internal RoundPlan(string title, Formation shape, int packs, int size, int mages, int elites,
-                int soldierHP, int mageHP, int eliteHP, int strike, int brands)
+            internal readonly int Packs, Size, Mages, Elites, FireHit, Brands;
+            internal RoundPlan(string title, Formation shape,int packs,int size,int mages,int elites,int fireHit,int brands)
             {
-                Title=title; Shape=shape; Packs=packs; Size=size; Mages=mages; Elites=elites;
-                SoldierHP=soldierHP; MageHP=mageHP; EliteHP=eliteHP; Strike=strike; Brands=brands;
+                Title=title;Shape=shape;Packs=packs;Size=size;Mages=mages;Elites=elites;FireHit=fireHit;Brands=brands;
             }
         }
-
-        // Per pack: size includes mages and elites. Brands lock different players' positions.
         internal static readonly RoundPlan[] Rounds={
-            new("破门", Formation.Gates,      3,8,0,0,  145,  0,   0, 11,0),
-            new("两翼", Formation.Flanks,     4,7,2,0,  165,185,   0, 12,0),
-            new("重卫", Formation.NorthSouth, 4,8,1,1,  180,205, 760, 13,0),
-            new("落火", Formation.Ring,       4,9,3,0,  195,220,   0, 14,1),
-            new("夹击", Formation.Flanks,     5,8,2,2,  210,240, 900, 15,2),
-            new("合围", Formation.Ring,       5,9,3,2,  230,260,1050, 16,3)
+            new("破门", Formation.Gates,3,8,0,0,17,0),
+            new("两翼", Formation.Flanks,4,7,2,0,18,0),
+            new("重卫", Formation.NorthSouth,4,8,1,1,19,0),
+            new("落火", Formation.Ring,4,9,3,0,20,1),
+            new("夹击", Formation.Flanks,5,8,2,2,21,2),
+            new("合围", Formation.Ring,5,9,3,2,22,3)
         };
         internal static int BossWave=>Rounds.Length+1;
-        internal const int KingHP=19500, KingHit=36;
+        internal int KingHP=>enemies[4].Life(Count);
         internal static readonly int[] KingPhases={65,30};
         const int EarlyTicks=6*60, BackupTicks=10*60;
         internal const int RescueSeconds=4, RescueTicks=RescueSeconds*60, WarningTicks=84;
@@ -121,10 +117,10 @@ public partial class Ash
         void SpawnGuard(int slot,int kind,int hp,V pos,int cool)
         {
             // A slot can be reused before the next network frame. Batch identifies its occupant.
-            var e=Foes[slot]=new Body{Active=true,Kind=kind,Cool=cool,Group=Batch};
+            var e=Foes[slot]=new Body{Active=true,Kind=kind,Group=Batch};
             for(int seat=0;seat<3;seat++)world._ailments[seat,slot]=new Ailments();
             e.unit=world.AddFoe(slot,kind,pos);
-            e.unit.hp=e.unit.max=hp;e.unit.d=-pos.normalized;
+            e.unit.cool=cool/60f;e.unit.hp=e.unit.max=hp;e.unit.d=-pos.normalized;
             world.Ring(pos,kind>=3?1.45f:.88f,kind==2?violet:gold,.54f);
         }
 
@@ -138,7 +134,7 @@ public partial class Ash
             for(int i=0;i<count;i++){
                 while(Foes[slot].Active)slot++;
                 int kind=i<elites?3:i<elites+mages?2:1;
-                int hp=king?(kind==2?250:220):kind==3?Plan.EliteHP:kind==2?Plan.MageHP:Plan.SoldierHP;
+                int hp=enemies[kind].Life(Count);
                 float a;
                 if(shape==Formation.Ring)a=2*PI*i/count+Batch*.71f;
                 else if(shape==Formation.Gates)a=(Batch-2)*PI*.5f+(i-(count-1)*.5f)*.21f;
@@ -155,7 +151,7 @@ public partial class Ash
         {
             if(Wave==BossWave){
                 var king=Foes[0];
-                if(king.Active&&Batch<KingPhases.Length&&king.Hp*100<=KingHP*KingPhases[Batch])SendPack();
+                if(king.Active&&Batch<KingPhases.Length&&king.Hp*100<=king.MaxHp*KingPhases[Batch])SendPack();
                 return;
             }
             if(Batch==Plan.Packs)return;
@@ -177,7 +173,7 @@ public partial class Ash
                     world.Ring(at,BrandRadius,fire,.34f);
                     world.Impact(at,fire,.14f);
                     foreach(var p in Players)if(p.Active&&p.Hp>0&&Dist(p.P,at)<=BrandRadius)
-                        p.fighter.Hurt(king?27:Plan.Strike+6,at);
+                        p.fighter.Hurt(king?27:Plan.FireHit,at);
                 }
                 BrandCount=0;
             }else if(Tick>=nextFire){
@@ -219,11 +215,5 @@ public partial class Ash
             }
         }
 
-        int StrikeDamage(int kind)
-        {
-            if(kind==4)return KingHit;
-            int hit=Wave==BossWave?16:Plan.Strike;
-            return hit+(kind==3?11:kind==2?2:0);
-        }
     }
 }

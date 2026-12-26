@@ -28,8 +28,8 @@ public partial class Ash:MonoBehaviour{
   public bool enraged,fired;
   public Unit(int k,V start,int role=0){
    kind=k;p=start;size=k==0?1.21f:k==4?2.02f:k==3?1.44f:k==1?.87f:.96f;
-   hp=max=k==0?250:k==4?3650:k==3?470:k==1?89:105;
-   speed=k==1?R.Range(2.04f,2.82f):k==2?1.89f:k==3?1.85f:2.52f;
+   hp=max=k==0?250:enemies[k].hp;
+   speed=k==0?2.52f:enemies[k].fast==enemies[k].slow?enemies[k].slow:R.Range(enemies[k].slow,enemies[k].fast);
    rig=new Rig(k,size,role);pace=R.value*PI*2;
   }
   public void Tick(float dt,float arenaScale=1){
@@ -71,12 +71,14 @@ public partial class Ash:MonoBehaviour{
  }
  static float Dist(V a,V b)=>(a-b).magnitude;
  void Awake(){
+   LoadBalance();
    cam=GetComponent<Camera>();cam.orthographic=true;cam.nearClipPlane=.1f;cam.farClipPlane=90;
    cam.transform.rotation=Quaternion.Euler(48,0,0);
    QualitySettings.vSyncCount=0;Application.targetFrameRate=120;QualitySettings.antiAliasing=4;
    steel=new Material(Resources.Load<Shader>("Steel")); InitFX();InitUI();AudioInit();
    auto=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-ashVerify")>=0;
    if(auto){R.InitState(317);Application.runInBackground=true;Application.targetFrameRate=240;StartCoroutine(Check());}
+   if(!auto&&!Application.isBatchMode)LoadPreferences();
    Menu();
    CoopProofSetup();
  }
@@ -84,9 +86,10 @@ public partial class Ash:MonoBehaviour{
    movingTarget=null;ClearAllies();StopBlade();ClearThrown();HideHero();if(h!=null)h.rig.Dispose();h=boss=null;foreach(var e in mob)e.rig.Dispose();mob.Clear();
    ClearFX();Shader.SetGlobalFloat("_Night",0);Shader.SetGlobalVector("_Flare",Vector4.zero);
  }
- void Menu(){practice=false;Clear();mode=Mode.Title;Music("Title");ShowHero();}
- void StartRun(){
-  practice=false;
+ void Menu(){_overlay=Overlay.None;practice=false;Clear();mode=Mode.Title;Music("Title");ShowHero();}
+ static readonly int[] soloCounts={22,33,46,58};
+ void StartRun(bool training=false){
+  practice=training;
   Clear();ResetBlade();h=new Unit(0,-Z*1.1f,role);h.d=Dir(.58f);focus=new V();walk=V.zero;mouseAim=false;
   kills=best=chain=round=slashes=0;timer=delay=burstTime=shake=flash=hitred=hold=bufTime=flare=shakeZoom=0;
   got.Clear();uses=new int[4];hits=new int[4];amount=new int[4];
@@ -103,7 +106,7 @@ public partial class Ash:MonoBehaviour{
     quota=0;boss=Spawn(4,ClampArena(h.p.z>0?-Z*4.5f:Z*4.5f));boss.cool=1.05f;
     Play("Near");Music("Watch");noticeT=0;
    }else{
-    quota=new[]{0,22,33,46,58}[round];
+    quota=practice?9:soloCounts[round-1];
     noticeT=0;
     Reinforce();
    }
@@ -321,60 +324,72 @@ public partial class Ash:MonoBehaviour{
  }
  void Enemy(Unit e,float dt){
    if(e.wait>0){e.wait-=dt;if(e.wait<=0)e.rig.root.gameObject.SetActive(true);return;}
-   if(TickStatus(e,dt))return;
-   e.Tick(dt);
-   if(e.freeze>0){e.freeze-=dt;e.Walk(dt,V.zero);return;}
-   V d=h.p-e.p;float dist=d.magnitude;V dir=dist>.01f?d/dist:e.d;
+   if(!_inRoom&&TickStatus(e,dt))return;
+   e.Tick(dt,_inRoom?TeamScale:1);
+   if(e.freeze>0){if(e.freeze<=dt)Thaw(e);else e.freeze-=dt;e.Walk(dt,V.zero);return;}
+   var cfg=enemies[e.kind];
+   V d=V.zero;float dist=float.MaxValue,slow=1;
+   for(int i=0;i<TargetCount;i++){
+     var c=Living(i);if(c==null)continue;
+     if(_inRoom)e.state=_ailments[i,e.foeIndex];
+     slow=Min(slow,c.SlowFactor(e)*c.QuakeSpeed(e));
+     V offset=c.h.p-e.p;if(offset.magnitude<dist){dist=offset.magnitude;d=offset;}
+   }
+   if(dist==float.MaxValue)return;
+   V dir=dist>.01f?d/dist:e.d;
    bool king=e.kind==4,big=e.kind>=3,mage=e.kind==2;
    if(king&&!e.enraged&&e.hp<=e.max*.5f){
     e.enraged=true;e.act=0;e.cool=1;e.stun=.64f;Shader.SetGlobalFloat("_Night",1);
     Tell("日蚀  ·  连续落锤",2,2.1f);Play("Far");Music("Pulse");Impact(e.p,sun,.2f);
-    for(int i=0;i<6;i++)Spawn(i%3==0?2:1,ClampArena(e.p+Dir(i*PI/3)*4.5f));
+    if(!_inRoom)for(int i=0;i<6;i++)Spawn(i%3==0?2:1,ClampArena(e.p+Dir(i*PI/3)*4.5f));
    }
    V speed=V.zero;
    if(e.stun<=0){
     if(e.act==0){
      e.d=PlanarTurn(e.d,dir,dt*8);
-     float range=king?4:big?2.97f:mage?8.9f:1.84f;
+     float range=cfg.range;
      if(e.cool<=0&&(dist<range||king)){
-      e.d=dir;e.target=h.p;e.move=king?(dist>5.7f?1:e.cycle++%(e.enraged?4:3)):0;
-      float len=king?(e.enraged?1.29f:1.69f):big?1.68f:mage?1.45f:1.15f;
+      e.d=dir;e.target=e.p+d;e.move=king?(dist>5.7f?1:e.cycle++%(e.enraged?4:3)):0;
+      float len=e.enraged?cfg.wind*(1.29f/1.69f):cfg.wind;
       e.Start(big&&e.move!=1?5:1,len);
       if(big)Play("Charge",.52f,.7f);
      }else if(dist>range*.81f)speed=dir*e.speed*(e.enraged?1.46f:1);
      else if(mage&&dist<4)speed=-dir*1.82f;
     }else{
-     if(e.move==1&&e.phase>.42f&&e.phase<.62f){
+     if(e.move==1&&e.phase>.42f&&!e.fired){
        V next=V.Lerp(e.origin,e.target,Seg(e.phase,.42f,.62f));
-       if(!InsideHigh(next))e.p=next;
+       if(!OnIce(next))e.p=next;
      }
-     if(!e.fired&&e.phase>=(e.move==1?.62f:.49f)){
+     if(!e.fired&&e.phase>=ImpactTime(e)){
       e.fired=true;
-      Discharge(e);
+      for(int i=0;i<TargetCount;i++){
+       var c=Living(i);if(c==null)continue;
+       if(_inRoom)_party.Activate(i);
+       c.Discharge(e);
+      }
+      if(e.hp<=0)return;
       if(mage){
        jobs.Add(new Job{kind=3,p=e.p+Y*.86f,d=e.d,delay=2.2f});Play("Arrow",.61f);
       }else if(big){
-       float radius=king?(e.move==2?2.25f:4.24f):3.1f;
+       float radius=ImpactRadius(e);
        V site=e.move==2?e.target:e.p;
-       Slam(site,radius,king?32:23);
+       Slam(site,radius,cfg.damage);
        if(king&&(e.enraged||e.move==2)){
         for(int i=0;i<(e.move==3?8:4);i++)jobs.Add(new Job{kind=4,delay=.84f+i*.11f,p=ClampArena(site+Dir(i*PI/(e.move==3?4:2))*(e.move==3?5.6f:3.6f)),r=1.82f});
        }
       }else{
-       if(!InsideHigh(h.p)&&Dist(h.p,e.p)<2.22f&&V.Dot(e.d,dir)>.04f)Hurt(11,e.p);
-       Arc(e.p+Y,e.d,2.11f,danger,.18f);
+       SwingAtParty(e,cfg.radius,cfg.damage);
       }
      }
-     if(e.phase>=1){e.cool=king?(e.enraged?.53f:.86f):mage?1.89f:1.05f;e.act=0;}
+     if(e.phase>=1){e.cool=e.enraged?cfg.rest*(.53f/.86f):cfg.rest;e.act=0;}
     }
    }
-   speed*=SlowFactor(e);
-   speed*=QuakeSpeed(e);
+   speed*=slow;
    e.Walk(dt,e.pulling||e.pushTime>0?V.zero:speed);e.p=ClampArena(e.p);
  }
  void Slam(V p,float radius,int n){
    Impact(p,danger,.156f);Ring(p,radius,danger,.39f);Rocks(p,1.3f,13);Play("Weight0",.85f,.66f);
-   if(Dist(h.p,p)<radius)Hurt(n,p);
+   for(int i=0;i<TargetCount;i++){var c=Living(i);if(c!=null&&Dist(c.h.p,p)<radius)EnemyHit(i,n,p);}
  }
  void Sim(float dt){
    TickNumbers(dt);

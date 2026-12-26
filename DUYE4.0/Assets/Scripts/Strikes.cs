@@ -32,7 +32,7 @@ public partial class Ash {
    swordStep=0;reverseNext=false;swing=basicForm;
    critCount=lightningCount=shieldCount=0;
    leechUntil=leeched=shield=shieldUntil=guardUntil=steadyUntil=rageUntil=lockUntil=0;
-   hasteUntil=0;
+   hasteUntil=0;nextArrowAt=0;waitingArrowPhase=-1;
  }
  void ResetRoom(){
    saved=false;
@@ -115,11 +115,12 @@ public partial class Ash {
    float gain=Min(actual*Min(LeechCap,percent)*.01f,Max(0,h.max*.05f-leeched));
    Heal(gain);leeched+=gain;
  }
+ bool NextJump=>role==0&&Has("J04")&&swordStep==N("J04")-1;
  void BeginBasic(){
    V aim=mouseAim?mouseWorld:_queuedTwinPoint;
    Face(_queuedTwinManual,aim);
    strikeIndex=0;bufTime=0;
-   h.jump=role==0&&Has("J04")&&swordStep==N("J04")-1;
+   h.jump=NextJump;
    h.reverse=role==0&&!h.jump&&reverseNext;
    swing=Has("J04")&&!h.jump?forms[0]:basicForm;
    h.Start(1,1/(swing.rate*(1+BonusSpeed()*.01f)));
@@ -147,7 +148,7 @@ public partial class Ash {
      if(!h.jump)reverseNext=!reverseNext;
      float bestLoss=0;
      foreach(var e in Nearby(h.p,range)){
-       if(!h.jump&&V.Dot(h.d,(e.p-h.p).normalized)<Cos(f.angle*.5f*Deg2Rad))continue;
+       if(f.angle<360&&(e.p-h.p).sqrMagnitude>.000001f&&V.Dot(h.d,(e.p-h.p).normalized)+.000001f<Cos(f.angle*.5f*Deg2Rad))continue;
        float before=e.hp;
        int damage=Direct(e,0,f.power,f.proc,first:!v.connected);
        v.dealt[e]=damage;
@@ -155,8 +156,8 @@ public partial class Ash {
        Connect(v);
      }
      Leech(bestLoss,S("LS")+P("J13"));
-     if(h.jump){Ring(h.p,range,gold,.24f);Rocks(h.p,range*.56f,10);shake=Max(shake,.09f);}
-     if(Has("J03"))Ring(h.p,range,gold,.19f);
+     if(h.jump){Ring(h.p,range,gold,.24f,h.d);Rocks(h.p,range*.56f,10);shake=Max(shake,.09f);}
+     if(Has("J03"))Ring(h.p,range,gold,.19f,h.d);
      if(Has("J02"))shots.Add(new Bolt{volley=v,origin=h.p,p=h.p,d=h.d,left=P("J02",1),factor=f.power});
      return;
    }

@@ -58,21 +58,20 @@ public partial class Ash
         Require(bow.shots.Count==1&&V.Dot(bow.h.d,X)>.99f);
         Advance(55);
         Require(bow._rainIndex==12&&hammer.strikeIndex==3&&Abs(Dist(start,hammer.h.p)-3)<.005f);
-        Advance(95);Require(zone==null&&hits[1]==15&&amount[1]==360);
+        Advance(155);Require(zone==null&&hits[1]==20&&amount[1]==600);
         h.hp=60;bow.h.hp=40;hammer.h.hp=80;
         hammer.spirit=100;Press(2,CombatInput.Ultra,CombatInput.Ultra,bow.h.p);Advance(56);
         Require(hammer.sunPulses==3&&Abs(bow.h.hp-52)<.01f&&Abs(h.hp-75)<.01f);
         spirit=bow.spirit=100;
         Press(0,CombatInput.Ultra,CombatInput.Ultra,dummy.p);Press(1,CombatInput.Ultra,CombatInput.Ultra,bow.h.p);
         Advance(5);Require(h.iframe>0&&bow.high);
-        Advance(100);Require(slashes==10&&amount[2]==800);
+        Advance(150);Require(slashes==15&&amount[2]==1500);
         // A guest's mark triggers on the foe's attack even when the guest is out of range.
         var attacker=m.Foes[0];var mark=_ailments[1,0];
         mark.shock=bow.timer+2;mark.fire=1;mark.fireEnd=mark.fireNext=bow.timer+5;
         Advance(1);Require((dummy.teamMarks&17)==17);
         int before=bow.amount[3];
-        dummy.stun=0;dummy.Start(1,1);attacker.Elapsed=0;attacker.HitAt=1;attacker.Duration=10;
-        attacker.Target=X*11;Advance(2);
+        dummy.stun=0;dummy.Start(1,1);dummy.phase=.48f;dummy.target=X*11;Advance(2);
         Require(mark.shock==0&&bow.amount[3]==before+bow.Power(status[0].power)&&(dummy.teamMarks&17)==1);
         dummy.freeze=.012f;Advance(1);hammer.Freeze(dummy,1);
         Require(dummy.freeze<=0&&dummy.freezeImmune>dummy.controlTime);
@@ -235,18 +234,25 @@ public partial class Ash
             var c=p.fighter;
             Require(c.hammerCount==2&&c.godCount==2&&c.got.FindAll(i=>i>=catalog.Length).Count==2);
         }
-        Require(m.Wave==Party.BossWave&&m.Left==1&&boss.hp==Party.KingHP);
+        Require(m.Wave==Party.BossWave&&m.Left==1&&boss.hp==m.KingHP);
         boss.stun=60;Steps(360);
         Require(m.BrandCount==3&&m.BrandTicks==Party.WarningTicks);
         Replay();
         h.p=m.Brands[0]-X*5;
         Steps(Party.WarningTicks);
         Require(m.BrandCount==0&&h.hp==h.max&&fallen.Hp<fallen.MaxHp);
-        boss.hp=Party.KingHP*65/100;m.Step();Require(m.Batch==1&&m.Left==6);
-        boss.hp=Party.KingHP*30/100;m.Step();Require(m.Batch==2&&m.Left==11);
+        boss.hp=m.KingHP*65/100;m.Step();Require(m.Batch==1&&m.Left==6);
+        boss.hp=m.KingHP*30/100;m.Step();Require(m.Batch==2&&m.Left==11);
         m.Step();Require(m.Left==11);
         boss.hp=0;m.Step();
         Require(m.Stage==Party.Won&&m.Kills==total+1&&mob.Count==0&&boss==null);
+        m.Regroup();
+        Require(m.Stage==Party.Waiting&&!m.CanStart&&m.Count==3&&!_drawScene&&h==null);
+        m.Input(1,default,Party.ReadyOn,0,m.Cycle-1);Require(!m.Players[1].Ready);
+        m.Input(1,default,Party.ReadyOn,0,m.Cycle);m.Input(2,default,Party.ReadyOn,0,m.Cycle);
+        Require(m.CanStart);Replay();Require(m.CanStart);
+        m.Occupy(2,false);Require(!m.CanStart);m.Occupy(2,true);Require(!m.CanStart);
+        m.Input(2,default,Party.ReadyOn,0,m.Cycle);Require(m.CanStart);
         m.Begin();
         Require(m.FightTicks==0&&m.Kills==0&&m.Batch==1&&!fallen.Rescued&&got.Count==0);
         Debug.Log($"COOP TRIAL CHECK waves={Party.Rounds.Length} guards={total} rescue, capacity, fire, king, wipe and restart passed={!verificationFailed}");
@@ -257,6 +263,7 @@ public partial class Ash
     void CoopBot()
     {
         int keys=0;
+        if(MySeat>0&&_party.Stage==Party.Waiting&&!_party.Players[MySeat].Ready)_pick=Party.ReadyOn;
         if(_party.Stage==Party.Pick && _shownStage==Party.Pick && _party.Players[MySeat].Choice==0){
             if(_rewardOpen){
                 if(Time.realtimeSinceStartup-pickTime>.48f)_pick=1+MySeat%_options.Count;
@@ -370,7 +377,7 @@ public partial class Ash
                 _logCount=m.Count;_logWave=m.Wave;
                 Debug.Log($"COOP_STATE seat={MySeat} count={m.Count} wave={m.Wave} kills={m.Kills} stage={m.Stage} time={m.FightTicks/60f:F1}");
             }
-            if(m.Count==3 && m.Stage==Party.Waiting && hosting)
+            if(m.CanStart && hosting)
             {
                 if(_fullAt==0){_fullAt=Time.realtimeSinceStartup;CoopShot("lobby");}
                 if(Time.realtimeSinceStartup-_fullAt>6 || File.Exists(Path.Combine(_proofDir,"start.txt"))){
@@ -432,7 +439,7 @@ public partial class Ash
                 Debug.Log($"COOP_CLEAR kills={m.Kills} seconds={m.FightTicks/60f:F1} total={m.Players[0].Damage+m.Players[1].Damage+m.Players[2].Damage}");
                 if(hosting)CoopShot("won");
                 _didRestart=true;
-                if(hosting){yield return new WaitForSecondsRealtime(1.5f);CoopBegin();}
+                if(hosting){yield return new WaitForSecondsRealtime(1.5f);Regroup();}
             }
             if(_didRestart && m.Cycle==2 && m.Wave==1)
             {

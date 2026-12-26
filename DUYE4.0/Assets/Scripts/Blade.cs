@@ -17,7 +17,7 @@ public partial class Ash {
  string[] trialKeys=>role==2?hammerKeys:role==1?bowKeys:swordKeys;
  static readonly string[] swordKeys={"","J01","J04","J03","J02","J13","J18","J19","J22"};
  void StartPractice(int hero=0){
-   role=hero;StartRun();practice=true;quota=0;
+   role=hero;StartRun(true);quota=0;
    ClearFX();
    V[] spots={Z*1.43f,Z*1.28f-X*1.06f,Z*1.28f+X*1.06f,Z*5.3f,X*3.8f,-X*4.2f};
    if(role==1){

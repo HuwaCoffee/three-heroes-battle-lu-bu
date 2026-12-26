@@ -61,7 +61,7 @@ public partial class Ash
                 var z=c.zones[i];w.Write((byte)Array.IndexOf(Fields,z.type));Point(w,z.p);
                 Seconds(w,z.radius);Seconds(w,z.age);Seconds(w,z.life);
             }
-            n=Limit(w,c.embers.Count,32);
+            n=Limit(w,c.embers.Count,16);
             for(int i=0;i<n;i++){
                 var b=c.embers[i];Point(w,b.at);Seconds(w,b.radius);Seconds(w,b.until-c.timer);
             }
@@ -125,9 +125,9 @@ public partial class Ash
             w.Write((byte)Stage);w.Write((byte)Wave);w.Write(Kills);w.Write(Cycle);w.Write(Tick);
             foreach(var p in Players){
                 w.Write(p.Active);if(!p.Active)continue;
-                w.Write((byte)p.Kind);if(Stage!=Waiting)WritePlayer(w,p);
+                w.Write((byte)p.Kind);if(Stage!=Waiting)WritePlayer(w,p);else w.Write(p.Ready);
             }
-            if(Stage==Waiting)return;
+            if(Stage==Waiting){w.Write(RoomNumber);return;}
             w.Write((byte)Batch);w.Write(FightTicks);w.Write((byte)BrandTicks);w.Write((byte)BrandCount);
             for(int n=0;n<BrandCount;n++)Point(w,Brands[n]);
             for(int i=0;i<MaxFoes;i++){
@@ -141,9 +141,15 @@ public partial class Ash
                     }
                     continue;
                 }
-                w.Write((byte)e.Kind);w.Write((byte)e.Group);WriteUnit(w,e.unit);Point(w,e.Target);
-                w.Write((byte)e.Elapsed);w.Write((byte)e.HitAt);
+                w.Write((byte)e.Kind);w.Write((byte)e.Group);WriteUnit(w,e.unit);Point(w,e.unit.target);
+                w.Write((byte)e.unit.move);w.Write(e.unit.enraged);
+                if(e.unit.move==1)Point(w,e.unit.origin);
                 w.Write(e.unit.teamMarks);Seconds(w,e.unit.quakeUntil-e.unit.controlTime);
+            }
+            int count=Limit(w,world.jobs.Count,24);
+            for(int i=0;i<count;i++){
+                var job=world.jobs[i];w.Write((byte)job.kind);Point(w,job.p);Seconds(w,job.delay);
+                if(job.kind==3)Point(w,job.d);else Seconds(w,job.r);
             }
             world.WriteCues(w);
         }
@@ -155,9 +161,9 @@ public partial class Ash
                 var p=Players[id];p.Active=r.ReadBoolean();
                 if(!p.Active){world.ReleaseSeat(id);continue;}
                 p.Kind=r.ReadByte();if(p.Kind>2)throw new InvalidDataException();
-                if(Stage!=Waiting)ReadPlayer(r,p,id);
+                if(Stage!=Waiting)ReadPlayer(r,p,id);else p.Ready=r.ReadBoolean();
             }
-            if(Stage==Waiting)return;
+            if(Stage==Waiting){RoomNumber=r.ReadUInt16();if(world._drawScene)world.ReturnToLobby();return;}
             if(!Players[world.MySeat].Active)throw new InvalidDataException();
             Batch=r.ReadByte();FightTicks=r.ReadInt32();BrandTicks=r.ReadByte();BrandCount=r.ReadByte();
             if(Batch>(Wave==BossWave?KingPhases.Length:Plan.Packs)||BrandTicks>WarningTicks||BrandCount>3)throw new InvalidDataException();
@@ -187,10 +193,21 @@ public partial class Ash
                 }
                 e.Group=group;
                 e.unit=u??world.AddFoe(i,e.Kind,V.zero);
-                ReadUnit(r,e.unit);e.unit.target=e.Target=Point(r);
-                e.Elapsed=r.ReadByte();e.HitAt=r.ReadByte();
+                ReadUnit(r,e.unit);e.unit.target=Point(r);
+                e.unit.move=r.ReadByte();e.unit.enraged=r.ReadBoolean();
+                if(e.unit.move==1)e.unit.origin=Point(r);
+                e.Elapsed=RoundToInt(e.unit.phase*e.unit.duration*60);
+                e.HitAt=RoundToInt(ImpactTime(e.unit)*e.unit.duration*60);
                 e.unit.teamMarks=r.ReadByte();e.unit.controlTime=Tick/60f;
                 e.unit.quakeUntil=e.unit.controlTime+Seconds(r);
+            }
+            world.jobs.Clear();
+            int count=r.ReadByte();if(count>24)throw new InvalidDataException();
+            for(int i=0;i<count;i++){
+                var job=new Job{kind=r.ReadByte(),p=Point(r),delay=Seconds(r)};
+                if(job.kind==3){job.p+=Y*.86f;job.d=Point(r).normalized;}
+                else if(job.kind==4)job.r=Seconds(r);else throw new InvalidDataException();
+                world.jobs.Add(job);
             }
             world.SyncTeam();world.ReadCues(r);
         }

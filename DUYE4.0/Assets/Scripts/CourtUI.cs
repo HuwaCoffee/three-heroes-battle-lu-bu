@@ -5,7 +5,7 @@ public partial class Ash
 {
     static readonly Color coal=Ink(0x100f13), paper=Ink(0xffe7b7), ochre=Ink(0xddaf6c), cinnabar=Ink(0x9b3923);
     float MenuX=>W*.239f;
-    float MenuRow(int i)=>cy-30+i*83;
+    float MenuRow(int i)=>cy-44+i*81;
     void OnPreRender()
     {
         bool solo=mode==Mode.Title||mode==Mode.Help;
@@ -113,7 +113,7 @@ public partial class Ash
             Pin(x,y,18,c);L(-17,0,-8,0);L(8,0,17,0);L(0,-17,0,-8);L(0,8,0,17);
         }
     }
-    static readonly string[] mainWords={"单人出征","三人联机","试玩"};
+    static readonly string[] mainWords={"单人出征","三人联机","训练场"};
     void Front()
     {
         Mist();
@@ -122,7 +122,7 @@ public partial class Ash
         T("渡夜",x-260,cy-324,520,185,138,ivory,0,true);
         Ornament(x,cy-108,486,ochre,191);
         T("焚日铸庭",x-124,cy-134,248,49,28,ochre,0,true);
-        int selected=1;
+        int selected=0;
         for(int i=0;i<3;i++)if(Hot(x-190,MenuRow(i),380,68))selected=i;
         for(int i=0;i<3;i++){
             float y=MenuRow(i);
@@ -143,12 +143,16 @@ public partial class Ash
                 return;
             }
         }
-        if(Soft("招式与操作",x-161,cy+259,147)){mode=Mode.Help;return;}
-        Diamond(x+8,cy+279,6,brass);
-        if(Soft("退出",x+40,cy+259,101))Application.Quit();
+        Ornament(x,cy+216,420,brass);
+        if(Soft("游戏设置",x-214,cy+241,126,49)){_overlay=Overlay.Settings;return;}
+        Diamond(x-73,cy+265,5,brass);
+        if(Soft("招式与操作",x-63,cy+241,138,49)){mode=Mode.Help;return;}
+        Diamond(x+85,cy+265,5,brass);
+        if(Soft("退出游戏",x+94,cy+241,119,49))_overlay=Overlay.Quit;
+        if(_bookWarning!="")T(_bookWarning,35,H-123,W-70,50,19,Ink(0xffad86),1);
         T("DUYE    4.0",43,H-68,240,36,16,brass,1);
-        if(Soft("F11   全屏",W-275,H-71,112))Screen.fullScreenMode=Screen.fullScreen?FullScreenMode.Windowed:FullScreenMode.FullScreenWindow;
-        if(Soft(muted?"M   开声":"M   静音",W-148,H-71,110))muted=!muted;
+        if(Soft("F11   全屏",W-275,H-71,112))FullScreen();
+        if(Soft(muted?"M   开声":"M   静音",W-148,H-71,110))ToggleMute();
     }
     void Manual()
     {

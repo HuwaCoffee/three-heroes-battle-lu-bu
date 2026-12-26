@@ -97,9 +97,9 @@ public partial class Ash
                 T((i==MySeat?"我  ":"P"+(i+1)+"  ")+Titles[p.Kind],cx-453+302*i,cy-30,302,46,24,Accents[p.Kind],0,true);
                 T(p.Damage+" 伤害",cx-453+302*i,cy+15,302,36,19,ivory);
             }
-            if(Btn(_link.Host?"解散房间":"退出房间",cx-332,cy+88,267)){CoopLeave();return;}
-            if(_link.Host){if(Btn("再战一局   Enter",cx+47,cy+88,295,true))CoopBegin();}
-            else T("等待房主再战",cx+47,cy+88,295,56,22,gold);
+            if(Btn("返回主菜单",cx-332,cy+88,267)){if(_link.Host&&_party.Count>1)_overlay=Overlay.LeaveRoom;else CoopLeave("",true);return;}
+            if(_link.Host){if(Btn("再次挑战   Enter",cx+47,cy+88,295,true))Regroup();}
+            else T("等待房主返回备战",cx+47,cy+88,295,56,22,gold);
         }
     }
 }

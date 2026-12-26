@@ -23,15 +23,27 @@ public partial class Ash {
    Material line;
    readonly V[] pts=new V[14];
    SkinnedMeshRenderer weapon;
+   readonly TwilightAppearance _variant;
    Transform hammerModel;
    Mesh hammerMesh;
    Q weaponRotation;
    Transform[] arms,elbows,hands;
    public void Recall(){
-     if(weapon)weapon.enabled=true;
+     if(_variant)_variant.SetFlight(false);
+     else if(weapon)weapon.enabled=true;
      if(hammerModel)hammerModel.gameObject.SetActive(false);
    }
    public void FlyHammer(V p,bool planted,float t){
+     if(_variant){
+       var activeHammer=_variant.HeldHammer;
+       if(weapon!=activeHammer){
+         if(hammerModel)Destroy(hammerModel.gameObject);
+         if(hammerMesh)Destroy(hammerMesh);
+         hammerModel=null;
+         weapon=activeHammer;
+       }
+       _variant.SetFlight(true);
+     }
      if(!weapon)return;
      if(!hammerModel){
        hammerMesh=new Mesh();
@@ -84,7 +96,8 @@ public partial class Ash {
    float _fade;
    public SwordActor(int id=0){
      _role=id;
-     root=Instantiate(Resources.Load<GameObject>(Models[id])).transform;
+     var model=Resources.Load<GameObject>(id==0?"CrimsonOni":id==1?"Solstice":"Nightfall");
+     root=Instantiate(model?model:Resources.Load<GameObject>(Models[id])).transform;
      var animator=root.gameObject.AddComponent<Animator>();
      animator.applyRootMotion=false;
      animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
@@ -104,7 +117,8 @@ public partial class Ash {
        _blade=bow;
      }else if(id==2){
        _blade=_bones.First(b=>b.name=="weapon_end");
-       weapon=root.GetComponentsInChildren<SkinnedMeshRenderer>().First(b=>b.name=="dawnbreaker_weapon");
+       _variant=root.GetComponent<TwilightAppearance>();
+       weapon=_variant?_variant.HeldHammer:root.GetComponentsInChildren<SkinnedMeshRenderer>().First(b=>b.name=="dawnbreaker_weapon");
        Transform[] Pair(string bone)=>new[]{"_L","_R"}.Select(side=>_bones.First(b=>b.name==bone+side)).ToArray();
        arms=Pair("arm_upper");elbows=Pair("arm_lower");hands=Pair("hand");
      }else{

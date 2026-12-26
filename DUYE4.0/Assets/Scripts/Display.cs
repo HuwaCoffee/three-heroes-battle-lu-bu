@@ -26,12 +26,12 @@ public partial class Ash {
      if(index>=0)RecordCue(new Cue{kind=10,value=index,radius=volume,life=pitch});
    }
    var mixer=_audioOwner??this;
-   var a=voices[mixer.voice++%voices.Length];a.clip=clip;a.pitch=pitch;a.volume=volume;a.Play();
+   var a=voices[mixer.voice++%voices.Length];a.clip=clip;a.pitch=pitch;a.volume=volume*mixer._effectsGain;a.Play();
  }
  void Music(string name){if(!clips.ContainsKey(name))return;music.clip=clips[name];music.Play();}
  void SoundStep(float dt){
    AudioListener.volume=muted||auto?0:volume;
-   music.volume=MoveTowards(music.volume,mode==Mode.Pause||mode==Mode.Pick?.12f:.5f,dt*1.6f);
+   music.volume=MoveTowards(music.volume,(mode==Mode.Pause||mode==Mode.Pick?.12f:.5f)*_musicGain,dt*1.6f);
  }
  void InitUI(){
   ink=new Material(Resources.Load<Shader>("Overlay"));glyph=new Material(Resources.Load<Shader>("Letterpress"));
@@ -49,13 +49,17 @@ public partial class Ash {
     pendingClick=mode;
     clickPosition=Input.mousePosition;
   }
-  if(Key(KeyCode.F11))Screen.fullScreenMode=Screen.fullScreen?FullScreenMode.Windowed:FullScreenMode.FullScreenWindow;
-  if(Key(KeyCode.M))muted=!muted;
+  if(Key(KeyCode.F11))FullScreen();
+  if(Key(KeyCode.M))ToggleMute();
+  if(_overlay!=Overlay.None){
+    if(Key(KeyCode.Escape))ClosePanel();
+    return;
+  }
   if(Key(KeyCode.F2)&&mode==Mode.Fight)clean=!clean;
   if(mode==Mode.Title&&(Key(KeyCode.F6)||Key(KeyCode.F7)||Key(KeyCode.F8))){EnterPractice(Key(KeyCode.F8)?2:Key(KeyCode.F7)?1:0);return;}
   if(practice&&mode==Mode.Fight){
     PracticeInput(leftPressed);
-    if(Key(KeyCode.Escape)){Menu();return;}
+    if(Key(KeyCode.Escape)){BackFromPractice();return;}
     if(Key(KeyCode.F6)||Key(KeyCode.F7)||Key(KeyCode.F8)){EnterPractice(Key(KeyCode.F8)?2:Key(KeyCode.F7)?1:0);return;}
     for(int i=0;i<9;i++)if(Key(KeyCode.Alpha1+i)){PracticePick(i);return;}
   }
@@ -74,11 +78,11 @@ public partial class Ash {
   }
   if(Key(KeyCode.Escape)){
     if(mode==Mode.Fight)Pause();else if(mode==Mode.Pause)mode=Mode.Fight;
-    else if(mode==Mode.Help)mode=Mode.Title;else if(mode==Mode.Lost||mode==Mode.Won)Menu();else Application.Quit();
+    else if(mode==Mode.Help)mode=Mode.Title;else if(mode==Mode.Lost||mode==Mode.Won)Menu();else _overlay=Overlay.Quit;
   }else if(Key(KeyCode.Return)){
     if(mode==Mode.Pause)mode=Mode.Fight;
     else if(mode==Mode.Title||mode==Mode.Help)OpenRoster();
-    else if(mode==Mode.Lost||mode==Mode.Won)StartRun();
+    else if(mode==Mode.Lost||mode==Mode.Won)OpenRoster();
   }
  }
  void Box(float x,float y,float w,float h,Color c){
@@ -285,7 +289,11 @@ public partial class Ash {
    pendingClick=null;
    Vector2 pointer=click?clickPosition:(Vector2)Input.mousePosition;
    mp=new Vector2(pointer.x/sc,H-pointer.y/sc);
-   if(_inRoom)CoopPaint();else Paint();
+   if(_overlay!=Overlay.None){
+     bool tap=click;click=false;
+     if(_inRoom)CoopPaint();else Paint();
+     click=tap;Panel();
+   }else if(_inRoom)CoopPaint();else Paint();
    GL.PopMatrix();
  }
  void Paint(){ 
@@ -305,6 +313,7 @@ public partial class Ash {
  readonly List<Rect> _numberBoxes=new(DamageLimit);
  Transform _numberAnchor;
  void DrawNumbers(){
+   if(!_numbers)return;
    _numberBoxes.Clear();
    if(nums.Count==0)return;
    // A lunging pose can place the visible body away from the gameplay pivot.
@@ -405,12 +414,15 @@ public partial class Ash {
    if(pause){
     Mid($"攻击 {S("ATK"):0.##}    攻速 +{BonusSpeed():0.#}%    暴击 {S("CR")}%    减伤 {S("DR")}%    充能 {S("ER")}%",cy+193,17,brass);
     if(hover>=0)Mid(RewardText(hover),cy+132,19,fog);
-    if(Btn(muted?"声音   关":"声音   开",cx-316,cy+232,191,false,44))muted=!muted;
-    if(Btn(shakeGain==0?"震屏   关":shakeGain==1?"震屏   强":"震屏   弱",cx-94,cy+232,191,false,44))shakeGain=shakeGain==1?.4f:shakeGain>0?0:1;
-    if(Btn("全屏   F11",cx+127,cy+232,191,false,44))Screen.fullScreenMode=Screen.fullScreen?FullScreenMode.Windowed:FullScreenMode.FullScreenWindow;
-   }else if(hover>=0)Mid(RewardText(hover),cy+154,19,fog);else Ornament(cx,cy+182,500,brass);
-   if(Btn("重选英雄",cx-331,cy+300,200)){OpenRoster();return;}
-   if(Btn(pause?"重新挑战":"查看招式",cx-101,cy+300,200)){if(pause)StartRun();else{Menu();mode=Mode.Help;}return;}
-   if(Btn(pause?"继续战斗":"再战一局",cx+129,cy+300,200,true)){if(pause)mode=Mode.Fight;else StartRun();}
+    if(Btn("游戏设置",cx-125,cy+232,250,false,44))_overlay=Overlay.Settings;
+   }else if(hover>=0)Mid(RewardText(hover),cy+154,19,fog);
+   else Mid(mode==Mode.Won?"已击败铸钟之王":round==5?"止步于铸钟之王":$"第 {round} 波    还剩 {quota+mob.Count} 名敌人",cy+154,21,paper);
+   if(Btn("返回主菜单",cx-377,cy+300,227)){Menu();return;}
+   if(Btn(pause?"重新备战":"招式与操作",cx-113,cy+300,226)){
+     if(pause)OpenRoster();else{Menu();mode=Mode.Help;}return;
+   }
+   if(Btn(pause?"继续战斗":"再次挑战",cx+150,cy+300,227,true)){
+     if(pause)mode=Mode.Fight;else OpenRoster();
+   }
  }
 }

@@ -6,7 +6,7 @@ public partial class Ash {
  // A pending tap owns its release and aim, even when it arrives during recovery.
  bool nextManual,nextLoose,nextAuto,bowManual,loose,automatic,fullCue;
  V nextAim,releaseAim;
- float bowSpeed;
+ float bowSpeed,nextArrowAt,waitingArrowPhase=-1;
  float DrawAmount=>InverseLerp(TapTime/bowSpeed,h.duration,h.phase*h.duration);
  float BowRange(float fraction)=>Lerp(TapRange,basicForm.range,fraction)*(Has("R05")?P("R05")*.01f:1);
  float FanRange=>special.radius;
@@ -17,9 +17,10 @@ public partial class Ash {
  V _rainAim;
  bool Drawing=>role==1&&h!=null&&(h.act==1||h.act==5)&&!h.fired;
  void Nock(bool manual,bool autoLoose){
-   if(bufTime>0)return;
+   if(bufTime>0||Drawing&&waitingArrowPhase>=0)return;
    nextManual=manual;nextAuto=autoLoose;nextLoose=false;nextAim=mouseWorld;
-   buffer=1;bufTime=.3f;
+   buffer=1;
+   bufTime=h.act==1&&h.fired?Max(.3f,(1-h.phase)*h.duration+.02f):.3f;
  }
  void BowButton(bool mouseHeld,bool keyHeld,bool mouseDown,bool keyDown){
    // Sample button-up before processing a fresh press. Never auto-repeat a held button.
@@ -47,6 +48,7 @@ public partial class Ash {
    _rainReleased=true;
  }
  void BeginDraw(bool rain){
+   waitingArrowPhase=-1;
    bowSpeed=rain?1:1+BonusSpeed()*.01f;
    bowManual=rain?!auto:nextManual;
    automatic=rain?auto:nextAuto;loose=!rain&&nextLoose;releaseAim=nextAim;
@@ -74,7 +76,7 @@ public partial class Ash {
      LineFx(h.p+Y*.65f,h.p+speed*dt+Y*.65f,.73f,gold,.16f);
    }else if(Drawing){
      bool rain=h.act==5;
-     h.phase=Clamp01(h.phase);
+     h.phase=waitingArrowPhase>=0?waitingArrowPhase:Clamp01(h.phase);
      bool released=rain?_rainReleased:loose;
      if(rain&&!automatic&&released)h.d=_rainAim;
      else Face(bowManual,loose?releaseAim:mouseWorld);
@@ -83,8 +85,20 @@ public partial class Ash {
      }
      bool fire=rain?h.phase>=1&&(automatic||released):
        automatic?h.phase>=1:loose&&h.phase*h.duration+.00001f>=TapTime/bowSpeed;
+     // A released arrow may have to wait for the previous shot's cadence.
+     // Freeze its charge so the wait cannot turn a tap into a charged shot.
+     if(fire&&!rain&&timer+.00001f<nextArrowAt){
+       waitingArrowPhase=h.phase;
+       fire=false;
+     }
      if(fire){
-       if(rain)CastSpecial();else{FireArrows(DrawAmount);uses[0]++;h.duration=BowRecovery/bowSpeed;}
+       if(rain)CastSpecial();
+       else{
+         FireArrows(DrawAmount);uses[0]++;
+         nextArrowAt=timer+tapInterval/bowSpeed;
+         waitingArrowPhase=-1;
+         h.duration=bowRecovery/bowSpeed;
+       }
        h.fired=true;h.phase=0;
        speed=V.zero;
      }else speed*=DrawMove;
@@ -138,7 +152,11 @@ public partial class Ash {
    if(v.rain?prior>0&&!Has("R18"):Has("R01")&&prior>=N("R01",2))return;
    float power=b.factor;
    if(v.rain&&prior>0)power*=P("R18")*.01f;
-   if(!v.rain)power*=1+b.jumps*P("R02",2)*.01f;
+   if(!v.rain&&b.jumps>0){
+     float change=P("R02",2)*.01f;
+     // Scale the unrounded arrow power. Crit and target modifiers still roll per hit.
+     power*=change<0?Pow(1+change,b.jumps):1+b.jumps*change;
+   }
    v.counts[e]=prior+1;
    Direct(e,v.rain?1:0,power,v.rain?special.proc:basicForm.proc,first:!v.connected,volley:v);
    Connect(v);

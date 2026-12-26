@@ -10,6 +10,7 @@ public partial class Ash
     {
         bool swapping=practice&&mode==Mode.Fight;
         if(!swapping){
+            _practiceReturn=mode==Mode.Roster||mode==Mode.Help?mode:Mode.Title;
             foreach(var list in _practiceSets)list.Clear();
             _trialFold=false;
         }else{
@@ -36,7 +37,7 @@ public partial class Ash
     {
         float x=TrialX,y=27;
         Sheet(x,y,264,_trialFold?60:610,brass,.91f);
-        T("试玩",x+19,y,121,60,26,ivory,1,true);
+        T("训练场",x+19,y,121,60,26,ivory,1,true);
         if(Soft(_trialFold?"展开  Tab":"收起  Tab",x+144,y+9,108,42)){_trialFold=!_trialFold;return;}
         if(_trialFold)return;
         for(int i=0;i<3;i++){
@@ -70,7 +71,7 @@ public partial class Ash
         }
         Box(x+15,y+545,234,1,A(brass,.45f));
         if(Soft("重置",x+10,y+552,110,45)){EnterPractice(role);return;}
-        if(Soft("返回  Esc",x+122,y+552,131,45)){Menu();return;}
+        if(Soft("返回  Esc",x+122,y+552,131,45)){BackFromPractice();return;}
         if(hover>0){
             float top=y+131+hover*38;
             Sheet(x-348,top,334,122,brass);

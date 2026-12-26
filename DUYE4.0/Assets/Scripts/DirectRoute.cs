@@ -55,7 +55,7 @@ internal sealed class DirectRoute : CoopRoute
     internal override void Open(bool host,string code)
     {
         _host=host;
-        Code=host?"DPA-"+Nonce():code;
+        Code=host?"DPB-"+Nonce():code;
         using(var sha=SHA256.Create())
             _room="dya-"+BitConverter.ToString(sha.ComputeHash(Encoding.ASCII.GetBytes(Code)),0,12).Replace("-","").ToLowerInvariant();
         _me=host?_room:"dya-"+Nonce().ToLowerInvariant();

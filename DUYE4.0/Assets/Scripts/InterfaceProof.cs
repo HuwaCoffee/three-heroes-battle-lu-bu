@@ -18,15 +18,24 @@ public partial class Ash
             }
         }
         int descriptions=0;
+        var cards=new System.Collections.Generic.List<string>();
         for(int i=0;i<catalog.Length+stats.Length;i++){
             if(i>=catalog.Length&&stats[i-catalog.Length].limit==0)continue;
             var text=RewardText(i);
             Require(!string.IsNullOrEmpty(text)&&!text.Contains("米"));
+            Require(!text.Contains("{")&&!text.Contains("}"));
+            if(i<catalog.Length)cards.Add(catalog[i].id+"\t"+text);
             descriptions++;
         }
+        System.IO.File.WriteAllLines(System.IO.Path.Combine(logdir,"cards.tsv"),cards);
         Require(descriptions==110);
         Debug.Log($"REWARD TEXT CHECK count={descriptions} passed={!verificationFailed}");
-        Shot("home");UIClick(MenuX,MenuRow(2)+34);yield return wait;
+        Shot("home");
+        UIClick(MenuX-146,cy+265);Require(_overlay==Overlay.Settings);Shot("settings");
+        UIClick(cx+170,cy+178);Require(!_numbers);
+        UIClick(cx+170,cy+178);Require(_numbers);
+        UIClick(cx+100,cy+316);Require(_overlay==Overlay.None);
+        UIClick(MenuX,MenuRow(2)+34);yield return wait;
         Require(practice&&role==0);Shot("trial");Require(ActionName(0)==SkillName(role,0));
         UIClick(TrialX+119,27+182+38+15);Require(Has("J01"));
         UIClick(TrialX+130,27+97);yield return wait;
@@ -62,6 +71,7 @@ public partial class Ash
         }
         UIClick(W-RosterLeft-DetailsWidth+90,cy+372);yield return wait;
         Require(practice&&role==2);
+        UIClick(TrialX+190,27+576);Require(mode==Mode.Roster&&role==2&&!practice);
         // The local client is in seat 2. Its hero can differ from the last solo pick.
         Menu();CoopOpen();_link=new CoopLink{Seat=1};_party=new Party(this);
         _party.Occupy(0,true);_party.Occupy(1,true);
@@ -70,10 +80,18 @@ public partial class Ash
         _party.Occupy(2,true);yield return wait;
         while(clock-_presentedAt[2]<1.86f)yield return wait;
         Shot("team");
+        Require(!_party.CanStart);
+        UIClick(W-RosterLeft-155,cy+374);Require(_pick==Party.ReadyOn);
+        _party.Input(1,default,_pick,0,0);_pick=0;Require(!_party.CanStart);
+        _party.Input(2,default,Party.ReadyOn,0,0);Require(_party.CanStart);
+        yield return wait;Shot("ready");
+        UIClick(W-RosterLeft-155,cy+374);Require(_pick==Party.ReadyOff);
+        _party.Input(1,default,_pick,0,0);_pick=0;Require(!_party.CanStart);
+        _party.Input(1,default,Party.ReadyOn,0,0);Require(_party.CanStart);
         UIClick(RosterLeft+156,cy+248);Require(_pick==1);
         _party.Input(MySeat,default,_pick,_party.Wave,_party.Cycle);
         yield return wait;
-        Shot("sameHero");Require(_detailsHero==0&&_onStage[1]==0&&role==2);
+        Shot("sameHero");Require(!_party.CanStart&&!_party.Players[1].Ready);Require(_detailsHero==0&&_onStage[1]==0&&role==2);
         CoopLeave("",true);yield return wait;
         Require(role==2&&!_inRoom);
         OpenRoster();ChooseRole(0);yield return wait;
@@ -94,6 +112,14 @@ public partial class Ash
             InteractDrop();Require(_rewardOpen);
             Require(_dropKind==soloDrops[wave-1]);
             Shot(wave==1?"growth":"growth"+wave);
+            if(wave<=2){
+                // Stable examples for comparing the workbook preview with the rendered cards.
+                var original=_options.ToArray();
+                var sample=wave==1?new[]{"J13","J04","J03"}:new[]{"W02","F06","I02"};
+                for(int i=0;i<sample.Length;i++)_options[i]=IndexOfReward(sample[i]);
+                Shot(wave==1?"cardWeapons":"cardBlessings");
+                _options.Clear();_options.AddRange(original);
+            }
             pickTime=Time.realtimeSinceStartup-1;
             int chosen=(wave-1)%3,index=_options[chosen];
             UIClick(cx+384*(chosen-1),cy+20);
@@ -102,6 +128,9 @@ public partial class Ash
         Require(hammerCount==2&&godCount==1&&boss!=null);
         Debug.Log("SOLO DROP CHECK weapon, element, stat, weapon, boss passed="+!verificationFailed);
         mode=Mode.Won;Shot("win");
+        UIClick(cx+265,cy+324);Require(mode==Mode.Roster&&h==null);
+        Deploy();mode=Mode.Lost;UIClick(cx-250,cy+324);Require(mode==Mode.Title&&h==null);
+        Debug.Log("MENU SETTINGS READY REMATCH CHECK "+!verificationFailed);
         if(film){
             Time.captureFramerate=30;
             Menu();role=0;OpenRoster();

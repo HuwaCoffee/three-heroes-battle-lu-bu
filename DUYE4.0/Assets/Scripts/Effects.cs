@@ -160,8 +160,18 @@ public partial class Ash {
    Add(2,a,life,width,c).b=b;
    RecordCue(new Cue{kind=2,p=a,b=b,radius=width,color=c,life=life});
  }
- void Ring(V p,float r,Color c,float dur){
-   Add(4,p+Y*.095f,dur,r,c);RecordCue(new Cue{kind=4,p=p+Y*.095f,radius=r,color=c,life=dur});
+ // Ring cues already carry a second vector. Store a sector's facing in XZ and its span in radians in Y.
+ void Ring(V p,float r,Color c,float dur,V facing=default){
+   V sector=facing!=V.zero&&swing.angle<360?facing+Y*(swing.angle*Deg2Rad):V.zero;
+   Add(4,p+Y*.095f,dur,r,c).b=sector;
+   RecordCue(new Cue{kind=4,p=p+Y*.095f,b=sector,radius=r,color=c,life=dur});
+ }
+ void SwordSector(V p,V d,float radius,float span,float width,Color tint){
+   float start=Atan2(d.x,d.z)-span*.5f;
+   glow.Halo(p,radius,width,tint,start,span);
+   if(span>=2*PI-.001f)return;
+   glow.Beam(p,p+Dir(start)*radius,width,tint);
+   glow.Beam(p,p+Dir(start+span)*radius,width,tint);
  }
  void Arc(V p,V d,float r,Color c,float dur)=>Add(5,p,dur,r,c).b=d;
  void Bright(V p,Color c,float power){flare=power;floc=p;fcolor=c;}
@@ -170,12 +180,17 @@ public partial class Ash {
    Bright(p,c,2.25f);Spray(p+Y*.36f,c,27,6.32f);Add(6,p+Y*.32f,.39f,2.94f,c);
  }
  void Spells(float dt){
-   Blades(dt);
+   Blades(dt);EnemyProjectiles(dt);
+ }
+ void EnemyProjectiles(float dt){
    for(int i=jobs.Count-1;i>=0;i--){
     var j=jobs[i];j.delay-=dt;
     if(j.kind==3){
      j.p+=j.d*dt*5.23f;
-     if(Dist(h.p+Y*.86f,j.p)<.61f){Hurt(14,j.p-j.d);j.delay=0;}
+     for(int seat=0;seat<TargetCount;seat++){
+       var c=Living(seat);if(c==null||Dist(c.h.p+Y*.86f,j.p)>=enemies[2].radius)continue;
+       EnemyHit(seat,enemies[2].damage,j.p-j.d);j.delay=0;break;
+     }
     }
     if(j.delay>0)continue;
     jobs.RemoveAt(i);V p=j.p;
@@ -226,18 +241,18 @@ public partial class Ash {
       glow.Beam(at+d,at+d*(1.1f+.23f*Abs(Cos(a*5+timer))),.046f,gold,0);
      }
     }
-    if(!_inRoom&&e.act>0&&!e.fired){
-     float q=e.phase/.49f;
+    if(e.act>0&&!e.fired){
+     float q=e.phase/ImpactTime(e);
      if(e.kind>=3){
       if(e.move==1){
        V d=V.Cross(e.d,Y)*.55f;
        foreach(int s in sides)glow.Beam(e.origin+d*s+Y*.08f,e.target+d*s+Y*.08f,.042f,danger);
       }
-      Warn(e.move==1||e.move==2?e.target:e.p,e.kind==3?3.1f:e.move==2?2.25f:4.24f,e.move==1?e.phase/.62f:q);
+      Warn(e.move==1||e.move==2?e.target:e.p,ImpactRadius(e),q);
      }else if(e.kind==2){
       glow.Beam(e.p+Y*.69f,e.p+Y*.69f+e.d*10,.026f,A(violet,.68f));glow.Disc(e.rig.tip,.79f,A(violet,q));
      }else{
-      glow.Halo(e.p+Y*.05f,2.1f,.052f,A(danger,.88f),Atan2(e.d.x,e.d.z)-1.51f,3.02f,22);
+      glow.Halo(e.p+Y*.05f,enemies[1].radius,.052f,A(danger,.88f),Atan2(e.d.x,e.d.z)-Acos(.04f),2*Acos(.04f),22);
       glow.Disc(e.rig.tip,.51f,A(danger,q));
      }
     }
@@ -279,6 +294,10 @@ public partial class Ash {
     else if(f.kind==3)dark.Disc(p,r*1.56f,A(f.c,.64f*q),true);
     else if(f.kind==4){
       float rad=r*(1-q*q*q);
+      if(f.b.y>0){
+        SwordSector(p,f.b,rad,f.b.y,.078f*q,A(f.c,q*.76f));
+        continue;
+      }
       glow.Halo(p,rad,.078f*q,A(f.c,q*.57f),0,PI*2,86,.019f);
       glow.Halo(p,rad*.93f,.027f,A(Color.white,q*.47f));
     }else if(f.kind==5){

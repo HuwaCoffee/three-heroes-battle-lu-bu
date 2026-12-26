@@ -14,36 +14,36 @@ public partial class Ash {
    }
    for(int i=0;i<3;i++){
      StartPractice(i);
-     float hp=i==0?100:i==1?80:140, atk=i==2?100:80;
+     float hp=i==0?100:i==1?80:140, atk=i==1?80:100;
      Require(h.max==hp&&S("ATK")==atk&&S("CR")==0&&S("CM")==150&&S("DR")==0&&S("DV")==0&&S("LS")==0);
      Require(basicForm.energy==(i==1?2:3)&&special.cd==(i==1?7:8));
      Require(System.Array.FindAll(stats,CanGrow).Length==11&&catalog.Length==99);
      float before=h.hp;
      AddStat("HP");AddStat("HP");AddStat("ATK");AddStat("ATK");
-     Require(h.max==hp*120/100&&h.hp==before+hp/5&&Mathf.Abs(S("ATK")-atk*1.16f)<.001f);
+     Require(h.max==hp*130/100&&h.hp==before+hp*3/10&&Mathf.Abs(S("ATK")-atk*1.24f)<.001f);
      AddStat("AS");AddStat("CR");AddStat("MS");AddStat("DR");AddStat("CD");AddStat("ER");AddStat("ALL");
-     Require(S("AS")==12&&S("CR")==10&&S("DR")==7&&S("CD")==6&&S("ER")==115&&S("ALL")==5);
-     Require(Mathf.Abs(S("MS")-(i==1?5.4f:5.9f))<.001f);
-     for(int n=0;n<5;n++)AddStat("DV");
+     Require(S("AS")==12&&S("CR")==10&&S("DR")==9&&S("CD")==9&&S("ER")==120&&S("ALL")==9);
+     Require(Mathf.Abs(S("MS")-(i==1?5.6f:6.1f))<.001f);
+     for(int n=0;n<4;n++)AddStat("DV");
      for(int n=0;n<4;n++)AddStat("LS");
-     Require(S("DV")==30&&S("LS")==25);
-     h.hp=20;Leech(12,S("LS"));Require(h.hp==23);
+     Require(S("DV")==30&&S("LS")==24);
+     h.hp=20;Leech(12,S("LS"));Require(Mathf.Abs(h.hp-22.88f)<.001f);
      Debug.Log($"BALANCE STATS hero={i} hp={h.max} attack={S("ATK")} dodge={S("DV")} leech={S("LS")}");
    }
    StartPractice();var a=mob[0];var b=mob[1];
    for(int k=2;k<mob.Count;k++)mob[k].wait=99;
    spirit=0;Take("L01");BeginBasic();h.d=Z;FireBasic();
-   Require(amount[0]==160&&amount[3]==22&&spirit==3);
-   Require(a.hp==a.max-92&&b.hp==b.max-90);
+   Require(amount[0]==200&&amount[3]==27&&spirit==3);
+   Require(a.hp==a.max-115&&b.hp==b.max-112);
    StartPractice();a=mob[0];Burn(a,1);Poison(a,1);Bleed(a,1);
-   timer=.5f;TickStatus(a,.01f);Require(amount[3]==6);
-   timer=1;TickStatus(a,.01f);Require(amount[3]==20);
-   StartPractice();Take("J03");Require(Power(basicForm.power)==160&&basicForm.energy==3);
+   timer=.5f;TickStatus(a,.01f);Require(amount[3]==7);
+   timer=1;TickStatus(a,.01f);Require(amount[3]==24);
+   StartPractice();Take("J03");Require(Power(basicForm.power)==200&&basicForm.energy==3);
    StartPractice(1);FireArrows(0);FireArrows(1);
    Require(Power(shots[0].factor)==48&&Power(shots[1].factor)==88);
    StartPractice(1);Take("R05");FireArrows(0);FireArrows(1);
    Require(shots.Count==4&&shots.TrueForAll(x=>x.factor==100));
-   StartPractice(1);Take("R03");FireArrows(1);Require(Power(shots[0].factor)==176);
+   StartPractice(1);Take("R03");FireArrows(1);Require(Power(shots[0].factor)==144);
    StartPractice(2);Take("H03");h.hammerCharge=1;h.d=X;HammerStrike();
    Require(mob[0].max-mob[0].hp==250);
    Debug.Log("BALANCE CHECK attributes, energy, lightning, burn, poison, bleed, weapon ratios passed="+!verificationFailed);
@@ -74,8 +74,8 @@ public partial class Ash {
    if(role==0){
      Require(spirit==100);target.wait=0;
      Queue(6);Sim(.01f);Require(spirit==0&&h.act==6);
-     for(int t=0;t<180;t++)Sim(.01f);
-     Require(slashes==10&&amount[2]==800&&h.act==0&&spirit==0);
+     for(int t=0;t<260;t++)Sim(.01f);
+     Require(slashes==15&&amount[2]==1500&&h.act==0&&spirit==0);
    }else{
      Require(high&&spirit==0);target.wait=0;GuardHigh();Require(!InsideHigh(target.p));
      Queue(5);Sim(.01f);Queue(1);
@@ -87,13 +87,13 @@ public partial class Ash {
    }
    StartRun();Take("F01");Take("F06");Take("G02");
    var enemy=mob[0];enemy.wait=0;enemy.hp=enemy.max=10000;
-   Burn(enemy,2);timer=.5f;TickStatus(enemy,.01f);Require(enemy.hp==9986);
+   Burn(enemy,2);timer=.5f;TickStatus(enemy,.01f);Require(enemy.hp==(role==0?9982:9986));
    Shield(12);Require(shield>0);h.iframe=0;float hp=h.hp;Hurt(7,h.p+X);Require(h.hp==hp);
    StartRun();
    Require(System.Array.FindAll(stats,CanGrow).Length==11);
    for(int i=0;i<stats.Length;i++){
      var a=stats[i];float initial=S(a.id);
-     for(int n=0;n<a.limit;n++)Require(Grant(catalog.Length+i));
+     for(int n=0;n<a.limit&&CanGrow(a);n++)Require(Grant(catalog.Length+i));
      Require(!Grant(catalog.Length+i)&&Mathf.Abs(S(a.id)-Mathf.Min(a.cap,initial+(a.id=="ATK"||a.id=="HP"?initial/100:1)*a.limit*a.step))<.01f);
    }
    Require(h.max==S("HP")&&h.hp==h.max);

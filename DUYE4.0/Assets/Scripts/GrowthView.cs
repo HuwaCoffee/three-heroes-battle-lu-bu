@@ -126,7 +126,7 @@ public partial class Ash {
        T(RewardName(index),x+6,y+58,width-12,56,33,ivory,0,true);
        bool cooldown=r!=null&&r.cooldown>0;
        CardText(RewardText(index),x+21,y+114,width-42,cooldown?99:132);
-       if(cooldown)T($"触发间隔 {r.cooldown:0.##} 秒",x,y+214,width,31,17,brass);
+       if(cooldown)T($"触发间隔 {r.cooldown:0.######} 秒",x,y+214,width,31,17,brass);
      }
      Ornament(m,y+251,width-54,A(tint,.54f));
      Cap((i+1).ToString(),m-17,y+269,34,hot);
@@ -135,7 +135,7 @@ public partial class Ash {
  }
  void GrowthHUD(){
    string label="";
-   if(role==0&&Has("J04")&&swordStep==2&&!h.jump)label="下次跳劈";
+   if(NextJump&&!h.jump)label="下次跳劈";
    if(role==2){
      if(h.act==2)label=$"蓄力 {RoundToInt(100*h.phase)}%";
      else if(hammerState==2&&h.act!=3)label=$"回锤 {Max(0,returnAt-timer):0.0} 秒";
@@ -280,7 +280,7 @@ public partial class Ash {
      }
    }
    if(h.act==1&&h.jump&&strikeIndex==0)
-     glow.Halo(h.p+Y*(_lift+.05f),swing.range,.046f,A(gold,.76f));
+     SwordSector(h.p+Y*(_lift+.05f),h.d,swing.range,swing.angle*Deg2Rad,.046f,A(gold,.76f));
    if(role==0&&h.act==6)glow.Disc(h.p+Y*(1+_lift),1.75f,A(jade,.45f));
    if(shield>0)glow.Halo(h.p+Y*(_lift+.12f),.93f,.057f,jade);
    if(Drawing)BowGuide();

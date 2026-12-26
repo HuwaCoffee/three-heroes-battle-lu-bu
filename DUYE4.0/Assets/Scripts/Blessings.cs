@@ -88,7 +88,7 @@ public partial class Ash {
      }
      if(Trigger("I02",chance))foreach(var u in Nearby(e.p,P("I02"))){Chill(u,N("I02",1));Extra(u,P("I02",2));}
      if(Trigger("P02",chance))Field("P02",e.p,P("P02"),P("P02",1),P("P02",2));
-     if(Trigger("W02",chance))Bleed(e,N("W02"));
+     if(Trigger("W02",chance))Bleed(e,N("W02",1));
    }
  }
  void BlessUltimate(){

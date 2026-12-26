@@ -146,7 +146,7 @@ public partial class Ash {
      bool landed=false;
      foreach(var target in repeat.targets){
        if(!Live(target))continue;
-       Direct(target,0,repeat.power,100,push:0,secondHit:true);
+       Direct(target,0,repeat.power,basicForm.proc,push:0,secondHit:true);
        landed=true;
        if(!repeat.launched)repeat.launched=LaunchHammerKill(target,repeat.dir,repeat.charge);
      }
@@ -171,7 +171,7 @@ public partial class Ash {
      if(!Live(e))continue;
      V delta=e.p-h.p;
      if(delta.magnitude>close&&V.Dot(delta.normalized,h.d)<minDot)continue;
-     Direct(e,0,power,100,first:!v.connected,push:push);
+     Direct(e,0,power,basicForm.proc,first:!v.connected,push:push);
      if(paired&&Live(e)){
        repeat??=new HammerRepeat{delay=P("H01",1),power=power,charge=strength,dir=h.d,punch=h.punch};
        repeat.targets.Add(e);

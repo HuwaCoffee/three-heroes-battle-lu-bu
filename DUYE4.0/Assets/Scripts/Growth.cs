@@ -171,7 +171,7 @@ public partial class Ash {
    got.Add(i);return true;
  }
  string RewardName(int i)=>i<catalog.Length?catalog[i].name:i==catalog.Length+stats.Length?"恢复生命":stats[i-catalog.Length].name;
- static string StatGain(Stat a)=>$"+{a.step:0.##}{(a.PercentOfBase?"%":a.unit)}";
+ static string StatGain(Stat a)=>$"+{a.step:0.######}{(a.PercentOfBase?"%":a.unit)}";
  string RewardText(int i){
    if(i<catalog.Length)return catalog[i].text;
    if(i==catalog.Length+stats.Length)return "回复20%最大生命。";
