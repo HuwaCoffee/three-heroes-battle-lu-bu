@@ -138,7 +138,7 @@ internal sealed class DirectRoute : CoopRoute
             if(!u.Received && Application.isBatchMode)Debug.Log("COOP_CHANNEL first packet "+bytes.Length);
             u.Received=true;
             if(!_host && bytes.Length==1 && bytes[0]==0){Ready=true;return;}
-            if(bytes.Length<3||bytes.Length>4098){u.Closed=true;return;}
+            if(bytes.Length<3||bytes.Length>CoopLink.MaxFrame+2){u.Closed=true;return;}
             Message(u.Id,bytes);
         };
     }

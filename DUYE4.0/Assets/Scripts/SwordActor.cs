@@ -58,7 +58,7 @@ public partial class Ash {
        weaponRotation=weapon.transform.rotation;
      }
      weapon.enabled=false;hammerModel.gameObject.SetActive(true);
-     hammerModel.SetPositionAndRotation(p+V.up*(planted?.75f:1.24f),Q.AngleAxis(planted?30:t*720,V.forward)*weaponRotation);
+     hammerModel.SetPositionAndRotation(Surface41(p)+V.up*(planted?.75f:1.24f),Q.AngleAxis(planted?30:t*720,V.forward)*weaponRotation);
    }
    void PunchPose(Unit u){
      float f=u.act==1&&u.punch?u.phase:0;
@@ -251,7 +251,8 @@ public partial class Ash {
        // Use actual displacement after the arena clamp. Keep short dashes
        // from fast-forwarding the feet through an entire stride.
        float stride=(_role==1?2.86f:_role==2?3.14f:RunStride)*root.localScale.z;
-       _stridePhase=Repeat(_stridePhase+Min(travel,dt*8f)/stride,1);
+       float strideSpeed=_terrain!=null&&u.act==0&&u.dash<=0?10f:8f;
+       _stridePhase=Repeat(_stridePhase+Min(travel,dt*strideSpeed)/stride,1);
        state=1;s=_stridePhase*_motion[1].length;
      }else if(_role==1&&iceAge>=0&&iceAge<_motion[5].length){
        // The cast is cosmetic. Moving or firing takes precedence immediately.

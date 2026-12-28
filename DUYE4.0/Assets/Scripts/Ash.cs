@@ -16,13 +16,17 @@ public partial class Ash:MonoBehaviour{
   public float pushTime;
   public Ash finisher;
   public int foeIndex;
+  public int wildSite=-1,wildCasts;
+  public bool wildLead,wildBanner,wildRushed,vanguard;
+  public float wildSkill=4,wildOpening;
   public bool reverse,jump,recoverWalk,unarmed,punch;
+  public bool dodgeCueArmed;
   public float hammerCharge;
   public byte teamMarks;
   public float controlTime,freezeImmune,quakeUntil,launchDistance,launchPower;
   public V launchDir;
   public float release,blink;
-  public V p,d=Z,v,target,origin;
+  public V p,d=Z,v,target,origin,post41;
   public int kind,act,move,cycle;
   public float deathPush,freeze,hp,max,size,speed,cool,stun,dash,iframe,hurt,pace,run,phase,duration,wait;
   public bool enraged,fired;
@@ -37,7 +41,8 @@ public partial class Ash:MonoBehaviour{
      float before=pushTime/PushDuration;
      pushTime=Max(0,pushTime-dt);
      float after=pushTime/PushDuration;
-     p=BoundCourt(p+releaseOffset*(before*before-after*after),arenaScale);
+     V released=p+releaseOffset*(before*before-after*after);
+     p=wildSite>=0?WildBound(released):BoundCourt(released,arenaScale);
    }
    p+=v*dt;v*=Exp(-9*dt);cool-=dt;stun-=dt;dash-=dt;iframe-=dt;hurt=Max(0f,hurt-dt);
    if(act>0)phase+=dt/duration;
@@ -63,7 +68,7 @@ public partial class Ash:MonoBehaviour{
  float clock;
  const float sy=.7431448f;
  static readonly Color ice=Ink(0x53caff),fire=Ink(0xff6818),sun=Ink(0xff3411),gold=Ink(0xffd686),danger=Ink(0xff2140),violet=Ink(0xcf77ff);
- V ClampArena(V p)=>BoundCourt(p,_inRoom?TeamScale:1);
+ V ClampArena(V p)=>wild!=null?WildBound(p):BoundCourt(p,_inRoom?TeamScale:1);
  static V BoundCourt(V p,float scale){
   p.z=Clamp(p.z,-8.25f*scale,8.04f*scale);
   float x=12.62f*scale-1.06f*Max(0,Abs(p.z)-5*scale);
@@ -80,21 +85,26 @@ public partial class Ash:MonoBehaviour{
    if(auto){R.InitState(317);Application.runInBackground=true;Application.targetFrameRate=240;StartCoroutine(Check());}
    if(!auto&&!Application.isBatchMode)LoadPreferences();
    Menu();
-   CoopProofSetup();
+   CoopProofSetup();WildAuditSetup();SetupSoundProof();
  }
  void Clear(){
+   ResetTransientSound();
+   if(wild!=null)WildStop();
    movingTarget=null;ClearAllies();StopBlade();ClearThrown();HideHero();if(h!=null)h.rig.Dispose();h=boss=null;foreach(var e in mob)e.rig.Dispose();mob.Clear();
    ClearFX();Shader.SetGlobalFloat("_Night",0);Shader.SetGlobalVector("_Flare",Vector4.zero);
  }
  void Menu(){_overlay=Overlay.None;practice=false;Clear();mode=Mode.Title;Music("Title");ShowHero();}
  static readonly int[] soloCounts={22,33,46,58};
- void StartRun(bool training=false){
+ void StartRun(bool training=false,bool expedition=false){
   practice=training;
   Clear();ResetBlade();h=new Unit(0,-Z*1.1f,role);h.d=Dir(.58f);focus=new V();walk=V.zero;mouseAim=false;
   kills=best=chain=round=slashes=0;timer=delay=burstTime=shake=flash=hitred=hold=bufTime=flare=shakeZoom=0;
   got.Clear();uses=new int[4];hits=new int[4];amount=new int[4];
   cd=new float[4];cap=new[]{1,6.5f,1,1.05f};zoom=1;clean=false;
-  InitGrowth();Music("Watch");Next();View(1);h.rig.Pose(h,0);DrawFX(0);
+  InitGrowth();Music("Watch");
+   if(expedition){mode=Mode.Fight;round=1;finale=0;WildStart();WildView(1);}
+   else {Next();View(1);}
+   h.rig.Pose(h,0);DrawFX(0);
  }
  void Tell(string s,int c=0,float len=1.6f){notice=s;noticeColor=c;noticeT=len;}
  void Next(){
@@ -141,6 +151,7 @@ public partial class Ash:MonoBehaviour{
  bool Down(KeyCode k)=>Input.GetKey(k);
  float FrameStep=>Time.captureDeltaTime>0?Time.captureDeltaTime:Time.unscaledDeltaTime;
  void Update(){
+   if(_auditWorld)return;
    float dt=Min(FrameStep,.05f);clock+=dt;
    SoundStep(dt);
    if(_inRoom){CoopUpdate(dt);return;}
@@ -156,13 +167,19 @@ public partial class Ash:MonoBehaviour{
   }
   if(mode==Mode.Fight){
     if(auto){if(finale<=0)Bot();dt=1/60f;}
-    else Controls();
+    else if(wild!=null){
+      bool hadPanel=WildModal;
+      int cmd=WildInput();if(cmd!=0)WildCommand(0,cmd,wildPoint);
+      if(hadPanel&&!WildModal){_menuLeftHeld=Input.GetMouseButton(0);_attackPressed=mouseAim=false;}
+      if(WildModal)ApplyCombat(default);else Controls();
+      if(WildModal){WildView(dt);h.rig.Pose(h,timer,high?highAge:-1);DrawFX(0);return;}
+    }else Controls();
     if(mode==Mode.Fight){
      if(hold>0){hold-=dt;dt*=.12f;}
      float left=dt;
      while(left>0&&mode==Mode.Fight){float s=Min(left,1/80f);Sim(s);left-=s;}
      if(h!=null){
-      View(dt);h.rig.Pose(h,timer,high?highAge:-1);foreach(var e in mob)if(e.wait<=0)e.rig.Pose(e,timer);
+      if(wild!=null)WildView(dt);else View(dt);h.rig.Pose(h,timer,high?highAge:-1);foreach(var e in mob)if(e.wait<=0)e.rig.Pose(e,timer);
       DrawFX(dt);
      }
     }
@@ -183,7 +200,33 @@ public partial class Ash:MonoBehaviour{
    Shader.SetGlobalVector("_Flare",new Vector4(floc.x,1.71f,floc.z,flare));Shader.SetGlobalColor("_Torch",fcolor);
  }
  V Pointer(){
-   var r=cam.ScreenPointToRay(Input.mousePosition);return r.origin+r.direction*(-r.origin.y/r.direction.y);
+   return GroundPointer42(Input.mousePosition);
+ }
+ V GroundPointer42(V pixel){
+   Ray r;
+   if(wild!=null&&!cam.orthographic){
+      // Construct the long-lens ray in view space. Subtracting two near-plane
+      // points in world space loses precision at distant parts of the island.
+      V viewport=cam.ScreenToViewportPoint(pixel);
+      float half=Tan(cam.fieldOfView*.5f*Deg2Rad);
+      V d=new V((viewport.x*2-1)*half*cam.aspect,(viewport.y*2-1)*half,1);
+      r=new Ray(cam.transform.position,cam.transform.TransformDirection(d));
+   }else r=cam.ScreenPointToRay(pixel);
+   V p=r.origin-r.direction*(r.origin.y/r.direction.y);p.y=0;
+   if(wild==null||p.x> -8||p.x< -137||p.z< -160||p.z>42)return p;
+   // Pick the first visible crossing. Refine along the same ray for either lens.
+   V step=r.direction/r.direction.y;step.y=0;
+   const float stride=.125f;
+   for(float y=3.125f;y>=0;y-=stride){
+      if(Floor41(p+step*y)<y)continue;
+      float lo=y,hi=y+stride;
+      for(int j=0;j<9;j++){
+          float m=(lo+hi)*.5f;
+          if(Floor41(p+step*m)<m)hi=m;else lo=m;
+      }
+      return p+step*lo;
+   }
+   return p;
  }
  bool _menuLeftHeld,_attackPressed;
  void ReadLeftButton(bool held,bool pressed){
@@ -293,15 +336,28 @@ public partial class Ash:MonoBehaviour{
    if(role==0&&action==1&&h.act==1)bufTime=Max(bufTime,(chainAt-h.phase)*h.duration+.05f);
  }
  Unit Nearest(V p){
-  Unit a=null;float d=1000;foreach(var e in mob)if(e.hp>0&&e.wait<=0){float m=Dist(p,e.p);if(m<d){d=m;a=e;}}return a;
+  Unit a=null;float d=1000;foreach(var e in mob)if(e.hp>0&&e.wait<=0){float m=Dist(p,e.p);if(m<d&&(wild==null||!WildBlocked(p,e.p))){d=m;a=e;}}return a;
  }
  void Hit(Unit e,int n,int source,V from,float push,bool secondHit=false,bool critical=false,bool heavy=false,Volley volley=null,TickKind tick=TickKind.None){
    if(e.hp<=0||e.wait>0)return;
    if(e.hurt<=0||secondHit){
     Spray(e.p+Y*e.size,source==2?jade:source==1?fire:gold,7,3.18f);
     // Hammer contact audio is played once per landed damage beat, not per enemy.
-    if(lastHit<=0&&!(role==2&&source==0)){Play(source==0?"Cut"+R.Range(0,2):"Weight1",.42f,R.Range(.92f,1.19f));lastHit=.07f;}
+    if(lastHit<=0&&!(role==2&&source==0)){
+      // Keep the simulation's original draws even when the animation owns the impact.
+      int take=source==0?R.Range(0,2):0;
+      float tilt=R.Range(.92f,1.19f);
+      if(source<3&&tick==TickKind.None&&role!=2){
+        string contact=role==1?"ArrowHit":take==0?"Cut0":"Cut1";
+        PlayFrom(contact,e.p,critical||heavy?.66f:.50f,Clamp(tilt,.92f,1.08f));
+      }
+      lastHit=.07f;
+    }
    }
+   if(wild!=null&&wild.ward>0&&e.wildSite>=WildFirst&&e.wildLead&&n>0)
+     n=Max(1,RoundToInt(n*(1-wild.tuning.wardReductionPercent*.01f)));
+   if(wild!=null&&e.wildOpening>0&&n>0)
+     n+=RoundToInt(n*OpeningBonus(e)*.01f);
    int dealt=Min(n,CeilToInt(e.hp));
    hits[source]++;amount[source]+=dealt;e.hp-=n;e.hurt=.112f;
    if(e.kind<=2&&source!=3){e.stun=Max(e.stun,.234f);e.act=0;e.v+=(e.p-from).normalized*push;}
@@ -309,13 +365,25 @@ public partial class Ash:MonoBehaviour{
    if(e.hp<=0){
     if(_inRoom)e.finisher=this;
     if(role==2&&source==0&&e.kind<=2)e.deathPush=push;
-    kills++;waveKills++;chain++;burstTime=2.55f;best=Max(best,chain);h.hp=Min(h.max,h.hp+1.1f);
+    kills++;waveKills++;chain++;burstTime=2.55f;best=Max(best,chain);h.hp=Min(h.max,h.hp+(e.vanguard?.25f:1.1f));
+    if(wild!=null&&CanSweep(e))e.deathPush=Max(e.deathPush,role==2?12f:6.2f);
     Spray(e.p+Y*.58f,fire,13,4.2f);Rocks(e.p,.64f,7);Stain(e.p,.62f);
    }
    DamageText(e,dealt,source,secondHit,critical,heavy,volley,tick);
+   if(wild!=null&&e.hp<=0&&source<3&&tick==TickKind.None&&CanSweep(e))WildCarryThrough(e,n);
  }
  float lastHit;
+ void PlayDash(){
+   h.dodgeCueArmed=true;
+   Play("Dash",.54f);
+ }
  void Hurt(float n,V from){
+   // Multiple attacks can overlap in one roll. Only its own invulnerability
+   // window (including the 90 ms tail) earns a single audible near miss.
+   if(h.dodgeCueArmed&&h.hp>0&&n>0&&h.iframe>0&&h.dash>-.09f&&Abs(h.iframe-h.dash-.09f)<.001f){
+     h.dodgeCueArmed=false;
+     Play("Perfect",.74f);
+   }
    if(h.iframe>0||h.hp<=0)return;
    if(Mitigate(ref n))return;
    h.hp-=n;h.iframe=.54f;h.hurt=.16f;hitred=.39f;shake=.13f;
@@ -340,25 +408,29 @@ public partial class Ash:MonoBehaviour{
    bool king=e.kind==4,big=e.kind>=3,mage=e.kind==2;
    if(king&&!e.enraged&&e.hp<=e.max*.5f){
     e.enraged=true;e.act=0;e.cool=1;e.stun=.64f;Shader.SetGlobalFloat("_Night",1);
-    Tell("日蚀  ·  连续落锤",2,2.1f);Play("Far");Music("Pulse");Impact(e.p,sun,.2f);
-    if(!_inRoom)for(int i=0;i<6;i++)Spawn(i%3==0?2:1,ClampArena(e.p+Dir(i*PI/3)*4.5f));
+    if(wild==null)Tell("日蚀  ·  连续落锤",2,2.1f);Play("Far");Music("Pulse");Impact(e.p,sun,.2f);
+    if(!_inRoom&&wild==null)for(int i=0;i<6;i++)Spawn(i%3==0?2:1,ClampArena(e.p+Dir(i*PI/3)*4.5f));
    }
    V speed=V.zero;
    if(e.stun<=0){
     if(e.act==0){
      e.d=PlanarTurn(e.d,dir,dt*8);
      float range=cfg.range;
-     if(e.cool<=0&&(dist<range||king)){
-      e.d=dir;e.target=e.p+d;e.move=king?(dist>5.7f?1:e.cycle++%(e.enraged?4:3)):0;
+     bool blocked=wild!=null&&(WildBlocked(e.p,e.p+d)||!mage&&PathBlocked41(e.p,e.p+d));
+     bool rush=wild!=null&&WildCanRush(e,dist);
+     if(e.cool<=0&&!blocked&&(dist<range||king||rush)){
+      e.d=dir;e.target=e.p+d;if(wild!=null)e.target=WildImpactPoint(e,e.target);e.move=king?(dist>5.7f?1:e.cycle++%(e.enraged?4:3)):0;
+      if(rush){e.move=1;e.wildRushed=true;}
       float len=e.enraged?cfg.wind*(1.29f/1.69f):cfg.wind;
       e.Start(big&&e.move!=1?5:1,len);
-      if(big)Play("Charge",.52f,.7f);
-     }else if(dist>range*.81f)speed=dir*e.speed*(e.enraged?1.46f:1);
+      if(big)PlayFrom("Charge",e.p,.57f,king?.76f:.93f);
+     }else if(blocked||dist>range*.81f)speed=(blocked?WildApproach(e.p,e.p+d):dir)*e.speed*(e.enraged?1.46f:1);
      else if(mage&&dist<4)speed=-dir*1.82f;
+     if(mage&&e.wildSite==13&&Floor41(e.p)>2.35f&&!blocked&&dist>4)speed=V.zero;
     }else{
      if(e.move==1&&e.phase>.42f&&!e.fired){
        V next=V.Lerp(e.origin,e.target,Seg(e.phase,.42f,.62f));
-       if(!OnIce(next))e.p=next;
+       if(!OnIce(next))e.p=next;else if(wild!=null)e.target=e.p;
      }
      if(!e.fired&&e.phase>=ImpactTime(e)){
       e.fired=true;
@@ -369,16 +441,18 @@ public partial class Ash:MonoBehaviour{
       }
       if(e.hp<=0)return;
       if(mage){
-       jobs.Add(new Job{kind=3,p=e.p+Y*.86f,d=e.d,delay=2.2f});Play("Arrow",.61f);
+       jobs.Add(new Job{kind=3,p=e.p+Y*.86f,d=e.d,delay=2.2f});PlayFrom("FoeBolt",e.p,.53f,.94f);
       }else if(big){
        float radius=ImpactRadius(e);
        V site=e.move==2?e.target:e.p;
-       Slam(site,radius,cfg.damage);
+       bool connected=Slam(site,radius,cfg.damage,false,e);
+       if(!connected&&wild!=null&&WildPunishable(e))WildExpose(e);
        if(king&&(e.enraged||e.move==2)){
         for(int i=0;i<(e.move==3?8:4);i++)jobs.Add(new Job{kind=4,delay=.84f+i*.11f,p=ClampArena(site+Dir(i*PI/(e.move==3?4:2))*(e.move==3?5.6f:3.6f)),r=1.82f});
        }
       }else{
-       SwingAtParty(e,cfg.radius,cfg.damage);
+       PlayFrom("FoeSwipe",e.p,.41f,.96f+.035f*Sin(e.p.x));
+       SwingAtParty(e,cfg.radius,e.vanguard?Max(1,RoundToInt(cfg.damage*.65f)):cfg.damage);
       }
      }
      if(e.phase>=1){e.cool=e.enraged?cfg.rest*(.53f/.86f):cfg.rest;e.act=0;}
@@ -387,11 +461,23 @@ public partial class Ash:MonoBehaviour{
    speed*=slow;
    e.Walk(dt,e.pulling||e.pushTime>0?V.zero:speed);e.p=ClampArena(e.p);
  }
- void Slam(V p,float radius,int n){
-   Impact(p,danger,.156f);Ring(p,radius,danger,.39f);Rocks(p,1.3f,13);Play("Weight0",.85f,.66f);
-   for(int i=0;i<TargetCount;i++){var c=Living(i);if(c!=null&&Dist(c.h.p,p)<radius)EnemyHit(i,n,p);}
+ bool Slam(V p,float radius,int n,bool eruption=false,Unit attacker=null){
+   Impact(p,danger,.156f);Ring(p,radius,danger,.39f);Rocks(p,1.3f,13);
+   if(eruption)PlayFrom("Rift",p,.51f,1.02f+.07f*Sin(p.x+p.z));
+   else PlayFrom("FoeSlam",p,.74f,attacker?.kind==4?.86f:1.03f);
+   bool connected=false;
+   for(int i=0;i<TargetCount;i++){
+     var c=Living(i);if(c==null||Dist(c.h.p,p)>=radius||wild!=null&&WildBlocked(p,c.h.p))continue;
+     // Dodge protection outlasts the 0.235 s dash by 0.09 s. Unrelated
+     // immunity (e.g. after taking damage) does not count as dodging.
+     if(c.h.iframe<=0||c.h.dash<=-.09f)connected=true;
+     else if(c.h.dodgeCueArmed&&Abs(c.h.iframe-c.h.dash-.09f)<.001f)WildNightCounter(attacker);
+     EnemyHit(i,n,p);
+   }
+   return connected;
  }
  void Sim(float dt){
+   if(wild!=null){WildStep(dt);if(mode!=Mode.Fight)return;}
    TickNumbers(dt);
    UpdateThrown(dt);
    if(finale>0){
@@ -408,6 +494,7 @@ public partial class Ash:MonoBehaviour{
    for(int i=mob.Count-1;i>=0;i--){
     Unit e=mob[i];
     if(e.hp<=0){
+      if(wild!=null)WildKill(e);
       OnFallen(e);
       mob.RemoveAt(i);
       if(e.launchDistance>0||e.deathPush>0)ThrowDefeated(e,h.p,e.deathPush);else e.rig.Dispose();
@@ -431,6 +518,7 @@ public partial class Ash:MonoBehaviour{
       if(e.d.sqrMagnitude<.001f)e.d=Z;
       continue;
     }
+    if(wild!=null&&WildLeash(e,dt))continue;
     V before=e.p;Enemy(e,dt);
     // A grounded boss can approach the rim, but cannot dash across it.
     if(e.kind==4&&role==1&&high&&InsideHigh(e.p)&&!InsideHigh(before))e.p=before;
@@ -445,6 +533,7 @@ public partial class Ash:MonoBehaviour{
     }
    }
    if(role==1&&high){if(!InsideHigh(h.p))EndHigh();else GuardHigh();}
+   if(wild!=null){if(h.hp<=0)Finish(false);return;}
    if(boss!=null&&boss.hp<=0){
      fallen=boss.p;finale=1.52f;hold=0;h.iframe=2;h.act=0;h.run=0;h.dash=0;
      foreach(var enemy in mob)enemy.rig.Dispose();mob.Clear();jobs.Clear();StopBlade();

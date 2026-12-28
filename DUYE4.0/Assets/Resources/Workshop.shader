@@ -13,9 +13,12 @@ Shader "Foundry/Workshop"{
  Pass{
  Cull Back
  CGPROGRAM
+ #pragma target 4.0
  #pragma vertex vert
  #pragma fragment frag
  #include "UnityCG.cginc"
+ #include "PeninsulaSun.cginc"
+ float _Wastes42;
  sampler2D _MainTex,_Metal,_BumpMap,_Spec,_Glow,_Opacity;
  float _Eye;
  struct P{float4 p:SV_POSITION;float2 uv:TEXCOORD0;float3 n:TEXCOORD1;float4 t:TEXCOORD2;float3 w:TEXCOORD3;};
@@ -36,7 +39,11 @@ Shader "Foundry/Workshop"{
   float3 c=b*light+lerp(float3(1,.96,.9),b,m)*s*(.18*pow(saturate(dot(h,n)),10)+1.05*pow(saturate(dot(n,h)),55));
   c+=rim*float3(.4,.62,.93)*(.12+.55*saturate(dot(n,k)))+b*e*.82;
   c+=_Eye*float3(.97,.68,.23);
-  return float4(c,1);
+  if(_Wastes42>.5){
+                    c=desat42(c,.73)*.93+float3(.162,.192,.231)*rim;
+                    c+=candles42(i.w,n,v,.49)*(.14+.37*c);
+                }
+                return float4(c,1);
  }
  ENDCG
  }
@@ -44,13 +51,15 @@ Shader "Foundry/Workshop"{
  Cull Off ZWrite Off Blend SrcAlpha OneMinusSrcAlpha
  Stencil{ Ref 1 Comp NotEqual Pass Replace }
  CGPROGRAM
- #pragma vertex vert
+ #pragma target 3.0
+  #pragma vertex vert
  #pragma fragment frag
  #include "UnityCG.cginc"
+  #include "Footing42.cginc"
  sampler2D _Opacity;
  struct P{float4 p:SV_POSITION;float2 uv:TEXCOORD0;};
  P vert(appdata_base v){
-  P o;float3 p=mul(unity_ObjectToWorld,v.vertex).xyz;p.xz+=p.y*float2(-.52,-.56);p.y=.006;
+  P o;float3 p=mul(unity_ObjectToWorld,v.vertex).xyz;p=foot42(p,float2(-.52,-.56),.006);
   o.p=mul(UNITY_MATRIX_VP,float4(p,1));o.uv=v.texcoord;return o;
  }
  float4 frag(P i):SV_Target{clip(tex2D(_Opacity,i.uv).r-.4);return float4(.006,.006,.018,.47);}

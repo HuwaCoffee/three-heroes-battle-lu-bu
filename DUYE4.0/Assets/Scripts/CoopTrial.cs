@@ -33,6 +33,8 @@ public partial class Ash
             var p=_party.Players[id];
             if(!p.Active||p.Hp>0||p.Rescued)continue;
             Vector2 at=Project(p.P);
+            // The expedition HUD already points to allies beyond the camera.
+            if(_party.Expedition&&(Abs(at.x-cx)>cx-102||Abs(at.y-cy)>cy-121))continue;
             float y=at.y-67;
             bool near=Party.InRescueRange(_party.Players[MySeat],p);
             string hint=p.Rescue>0?$"救援 {p.Rescue*100/Party.RescueTicks}%":near?$"按住 F {Party.RescueSeconds} 秒":"倒地";
@@ -188,7 +190,7 @@ public partial class Ash
         }
 
         internal static bool InRescueRange(Body ally,Body fallen)=>
-            ally.Active&&ally.Hp>0&&Dist(ally.P,fallen.P)<=RescueRadius;
+            ally.Active&&ally.Hp>0&&Dist(ally.P,fallen.P)<=RescueRadius&&!PathBlocked41(ally.P,fallen.P);
 
         void RescueStep()
         {
@@ -209,7 +211,9 @@ public partial class Ash
                     p.Rescue=Max(p.Rescue,held);
                 }
                 if(p.Rescue<RescueTicks)continue;
-                p.Rescue=0;p.Rescued=true;p.Down=false;
+                p.Rescue=0;p.Rescued=!Expedition;p.Down=false;
+                // A second fall in one expedition needs a fresh four-second hold.
+                for(int i=0;i<Players.Length;i++)_rescueHeld[i,target]=0;
                 c.h.hp=Ceil(c.h.max*.4f);c.h.iframe=1.5f;c.h.v=V.zero;
                 world.Ring(p.P,RescueRadius,jade,.55f);
             }

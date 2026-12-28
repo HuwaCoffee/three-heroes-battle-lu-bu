@@ -31,11 +31,16 @@ public partial class Ash {
      Face();
      zone=Field("JS2",h.p,radius,skill.life,skill.period);
      trail.Clear();h.Start(5,skill.life);
-     Play("Outer",.65f);
    }else BeginRain();
    if(Has("G02")){guardUntil=timer+P("G02",2);Shield(P("G02"));}
  }
  void PulseMain(Zone z){
+   // Match the sustained whirl to grouped damage beats, including a spin that misses.
+   int stride=Max(1,RoundToInt(.6f/z.period));
+   if((z.pulses-1)%stride==0){
+     bool first=z.pulses==1;
+     Play("BladeArt",first?.69f:.48f,((z.pulses-1)/stride&1)==0?1:.96f);
+   }
    bool connected=false;
    foreach(var e in Nearby(z.p,z.radius)){
      if(!Live(e))continue;
@@ -113,7 +118,7 @@ public partial class Ash {
      high=true;highAge=0;highDuration=ultimate.life;
      GuardHigh();
    }
-   uses[2]++;spirit=0;Play("Near",.8f);
+   uses[2]++;spirit=0;Play(role==0?"BladeBurst":"BowBurst",.82f);
    if(role==0)Ring(h.p,1.5f,jade,.45f);
    BlessUltimate();
  }
@@ -123,9 +128,12 @@ public partial class Ash {
      var target=Closest(h.p,ultimate.radius);
      if(target==null){FinishOmni();return;}
      V at=target.p,dir=Dir(strikeIndex*2.4f);
-     h.p=ClampArena(at+dir*1.03f);h.d=-dir;omniCenter=at;strikeIndex++;slashes++;
+     V end=ClampArena(at+dir*1.03f);
+     h.p=wild!=null?Reach41(h.p,end):end;h.d=-dir;omniCenter=at;strikeIndex++;slashes++;
      LineFx(at+Y-dir*2,at+Y+dir*2,.25f,jade,.21f);
-     Play("Swing1",.46f,1.34f);Ring(at,1.3f,jade,.16f);
+     // Leave space for contact ticks between blinks.
+     if(strikeIndex%2==1)Play(strikeIndex%4==1?"Swing0":"Swing1",.36f,1.23f);
+     Ring(at,1.3f,jade,.16f);
      Direct(target,2,ultimate.power,0);
    }
    if(h.phase>=1||Closest(h.p,ultimate.radius)==null)FinishOmni();

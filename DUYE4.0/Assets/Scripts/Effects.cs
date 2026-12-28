@@ -13,6 +13,11 @@ public partial class Ash {
    go.GetComponent<MeshRenderer>().sharedMaterial=new Material(Resources.Load<Shader>(shader));
   }
   public void Flush(){
+   if(_terrain!=null)for(int i=0;i<v.Count;i+=4){
+      V a=(v[i]+v[i+1]+v[i+2]+v[i+3])*.25f;
+      float lift=Floor41(a);if(lift<.002f)continue;
+      for(int k=i;k<i+4;k++)v[k]+=Y*lift;
+   }
    mesh.Clear();mesh.SetVertices(v);mesh.SetTriangles(ix,0);mesh.SetUVs(0,uv);mesh.SetColors(c);
    v.Clear();c.Clear();ix.Clear();uv.Clear();
   }
@@ -186,6 +191,7 @@ public partial class Ash {
    for(int i=jobs.Count-1;i>=0;i--){
     var j=jobs[i];j.delay-=dt;
     if(j.kind==3){
+     if(wild!=null&&WildBlocked(j.p,j.p+j.d*dt*5.23f)){jobs.RemoveAt(i);continue;}
      j.p+=j.d*dt*5.23f;
      for(int seat=0;seat<TargetCount;seat++){
        var c=Living(seat);if(c==null||Dist(c.h.p+Y*.86f,j.p)>=enemies[2].radius)continue;
@@ -194,14 +200,94 @@ public partial class Ash {
     }
     if(j.delay>0)continue;
     jobs.RemoveAt(i);V p=j.p;
-    if(j.kind==4)Slam(j.p,j.r,19);
+    if(j.kind==4)Slam(j.p,j.r,19,true);
    }
  }
- void Warn(V p,float r,float t){
-   p+=Y*.064f;
-   dark.Disc(p,r*1.22f,A(Ink(0x9f0515),.49f),true);
-   glow.Halo(p,r,.052f,A(danger,.94f));glow.Halo(p,r*.93f,.022f,A(fire,.83f));
-   glow.Halo(p,r*Clamp01(t),.11f,A(danger,.8f));
+ // A steady edge shows the true hit radius. Moving marks only convey time
+ // and direction, so a charging enemy never implies damage along its route.
+ void ThreatChevron(V point,V forward,float size,Color color){
+   V back=point-forward*size,side=V.Cross(Y,forward)*size*.61f;
+   glow.Beam(point,back+side,size*.31f,color,.16f);
+   glow.Beam(point,back-side,size*.31f,color,.16f);
+ }
+ void Warn(V p,float r,float t,bool rune=false){
+   p+=Y*.078f;
+   t=Clamp01(t);
+   float near=Seg(t,.78f,1);
+   Color hot=rune?Ink(0xe24260):Ink(0xee532c);
+   Color rim=Color.Lerp(hot,Ink(0xffcf94),near*.68f);
+   // A late boss volley may overlap many small runes. Use fewer segments
+   // on those circles and keep the centre clear until the last beat.
+   int edges=r<=2.5f?32:48;
+   dark.Disc(p,r*1.18f,A(Ink(0x5b1013),.26f+.24f*t),true);
+   glow.Halo(p,r-.058f,.058f,A(rim,.88f),0,PI*2,edges);
+   if(t>.04f)glow.Halo(p,(r-.11f)*t,.07f+near*.04f,A(hot,.48f+.4f*t),0,PI*2,edges);
+   if(rune){
+     for(int k=0;k<4;k++){
+       V axis=Dir((k+.5f)*PI*.5f);
+       glow.Beam(p+axis*(r-.072f),p+axis*(r-.3f),.105f,A(rim,.87f),0);
+     }
+   }
+ }
+ void EnemyWindup(Unit e){
+   float impact=ImpactTime(e),q=Clamp01(e.phase/impact);
+   float soon=1-Seg((impact-e.phase)*e.duration,0,.18f);
+   if(e.kind>=3){
+     V at=e.move==1||e.move==2?e.target:e.p;
+     float r=ImpactRadius(e);
+     Warn(at,r,q);
+     if(e.move==1){
+       V path=at-e.p;
+       float gap=path.magnitude-r;
+       if(gap>.64f){
+         V dir=path.normalized;
+         int count=Clamp(FloorToInt(gap/1.45f),1,8);
+         for(int i=0;i<count;i++){
+           V mark=e.p+Y*.105f+dir*(gap*(i+.72f)/count);
+           ThreatChevron(mark,dir,Min(.44f,gap*.52f),A(fire,.42f+.5f*q));
+         }
+       }
+     }else if(e.move==2){
+       // A remote hammer strike stays locked to the chosen point.
+       glow.Beam(at+Y*.11f,at+Y*(1.3f-.96f*q),.12f,A(fire,.58f+.39f*q),.08f);
+     }
+     return;
+   }
+   // Rig.tip already includes world elevation. Batch.Flush lifts the quad once.
+   V tip=e.rig.tip;
+   if(_terrain!=null)tip.y-=Floor41(tip);
+   V origin=e.p+Y*.077f;
+   if(e.kind==2){
+     // Same flight distance as the single cast in Enemy / EnemyProjectiles.
+     float distance=5.23f*2.2f;
+     if(wild!=null&&WildBlocked(e.p,e.p+e.d*distance)){
+       float low=0,high=distance;
+       for(int i=0;i<6;i++){
+         float mid=(low+high)*.5f;
+         if(WildBlocked(e.p,e.p+e.d*mid))high=mid;else low=mid;
+       }
+       distance=low;
+     }
+     Color tint=Color.Lerp(violet,Ink(0xf3d1fc),soon*.75f);
+     for(float start=.52f;start<distance;start+=1.06f){
+       float end=Min(start+.83f,distance);
+       glow.Beam(origin+e.d*start,origin+e.d*end,.054f,A(tint,.36f+.35f*q),.58f);
+     }
+     if(distance>.7f)ThreatChevron(origin+e.d*Lerp(.6f,distance,q),e.d,.32f,tint);
+     glow.Disc(tip,.31f+.36f*q,A(tint,.35f+.58f*q));
+   }else{
+     // SwingAtParty accepts dot(facing, direction) > .04.
+     float half=Acos(.04f),start=Atan2(e.d.x,e.d.z)-half;
+     float r=enemies[1].radius;
+     Color tint=Color.Lerp(Ink(0xda5632),Ink(0xffbf8b),soon);
+     glow.Halo(origin,r-.057f,.057f,A(tint,.85f),start,half*2,22);
+     foreach(int s in sides){
+       V edge=Dir(start+half*(s+1));
+       glow.Beam(origin+edge*.29f,origin+edge*r,.032f,A(tint,.64f));
+     }
+     if(q>.14f)glow.Halo(origin,(r-.1f)*q,.085f,A(tint,.34f+.47f*q),start,half*2,18);
+     glow.Disc(tip,.27f+.31f*q,A(tint,.31f+.61f*q));
+   }
  }
  void TickNumbers(float dt){
    for(int i=nums.Count-1;i>=0;i--){
@@ -213,6 +299,7 @@ public partial class Ash {
  void DrawFX(float dt){
    RenderShelves();
    float scenery=_drawScene?TeamScale:1;
+   if(wild==null){
    for(int i=0;i<126;i++){
     float x=Repeat(Sin(i*37.1f)*19+timer*.31f,28)-14,z=Repeat(i*1.273f+timer*.245f,21)-10.5f;
     V a=new V(x*scenery,1.2f+.81f*Sin(i+timer),z*scenery);
@@ -222,6 +309,7 @@ public partial class Ash {
     float q=Repeat(timer*(.48f+i*.012f)+i*.317f,1);
     V p=X*(side*13.37f*scenery+.26f*Sin(i*4+q*7))+Z*(.71f*scenery)+Y*q*1.94f;
     glow.Disc(p,.32f*(1-q),A(fire,.38f));glow.Beam(p,p+Y*.09f,.025f,A(gold,1-q));
+   }
    }
    if(!_inRoom||h.hp>0){
      glow.Halo(h.p+Y*(_lift+.043f),.678f,.026f,A(gold,.69f));
@@ -241,29 +329,23 @@ public partial class Ash {
       glow.Beam(at+d,at+d*(1.1f+.23f*Abs(Cos(a*5+timer))),.046f,gold,0);
      }
     }
-    if(e.act>0&&!e.fired){
-     float q=e.phase/ImpactTime(e);
-     if(e.kind>=3){
-      if(e.move==1){
-       V d=V.Cross(e.d,Y)*.55f;
-       foreach(int s in sides)glow.Beam(e.origin+d*s+Y*.08f,e.target+d*s+Y*.08f,.042f,danger);
-      }
-      Warn(e.move==1||e.move==2?e.target:e.p,ImpactRadius(e),q);
-     }else if(e.kind==2){
-      glow.Beam(e.p+Y*.69f,e.p+Y*.69f+e.d*10,.026f,A(violet,.68f));glow.Disc(e.rig.tip,.79f,A(violet,q));
-     }else{
-      glow.Halo(e.p+Y*.05f,enemies[1].radius,.052f,A(danger,.88f),Atan2(e.d.x,e.d.z)-Acos(.04f),2*Acos(.04f),22);
-      glow.Disc(e.rig.tip,.51f,A(danger,q));
-     }
-    }
+    if(e.hp>0&&e.act>0&&!e.fired)EnemyWindup(e);
    }
    DrawEnemyStatus();
    if(!_inRoom)DrawBlades();
    else foreach(var c in _fighters)if(c!=null&&c.h.hp>0)c.DrawBlades();
    foreach(var j in jobs){
     if(j.kind==3){
-     glow.Beam(j.p,j.p-j.d*1.42f,.26f,violet,0);glow.Disc(j.p,.79f,violet);glow.Disc(j.p,.324f,Color.white);
-    }else if(j.kind==4)Warn(j.p,j.r,1-j.delay/1.2f);
+     V ground=j.p-Y*.78f;
+     dark.Disc(ground,enemies[2].radius,A(Ink(0x230f33),.54f),true);
+     glow.Beam(j.p,j.p-j.d*1.28f,.24f,violet,0);
+     glow.Disc(j.p,.68f,violet);glow.Disc(j.p,.29f,Color.white);
+     ThreatChevron(ground+j.d*enemies[2].radius,j.d,.22f,A(violet,.82f));
+    }else if(j.kind==4){
+     // Only the remaining delay is replicated. Keep the outline for the
+     // full warning, then count down the same final 840 ms on every peer.
+     Warn(j.p,j.r,1-j.delay/.84f,true);
+    }
    }
    if(finale>0){
     glow.Fire(fallen-Y,fallen+Y*14,2.36f*finale,A(fire,finale*.81f),.28f);

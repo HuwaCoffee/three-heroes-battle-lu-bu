@@ -46,14 +46,46 @@ public partial class Ash {
  }
  Unit Closest(V p,float r,HashSet<Unit> exclude=null){
    Unit found=null;
-   foreach(var e in mob)if(Live(e)&&(exclude==null||!exclude.Contains(e))){
+   foreach(var e in mob)if(Live(e)&&(exclude==null||!exclude.Contains(e))&&(wild==null||!WildBlocked(p,e.p))){
      float d=Dist(p,e.p);if(d<r||found==null&&d==r){found=e;r=d;}
    }
    return found;
  }
  void Heal(float n){if(h.hp>0)h.hp=Min(h.max,h.hp+n);}
  float BonusSpeed()=>Min(150,S("AS")+(timer<hasteUntil?P("W08"):0));
- float MoveSpeed()=>Min(10,S("MS")*(1+.01f*((timer<hasteUntil?P("W08",1):0)+(shield>0?P("G09",1):0))));
+ float MoveSpeed(){
+   float speed=S("MS")*(1+.01f*((timer<hasteUntil?P("W08",1):0)+(shield>0?P("G09",1):0)));
+   if(wild!=null&&wh!=null&&wh.travelRamp>0){
+     // Leave the first 0.16 s at walking speed for short positioning taps.
+     float ramp=SmoothStep(0,1,InverseLerp(.2f,1,wh.travelRamp));
+     speed*=Lerp(1,wild.tuning.travelSpeedPercent*.01f,ramp);
+   }
+   return Min(10,speed);
+ }
+ // The solo simulation and the host run this once per hero per movement step.
+ void WildTravel(float dt){
+   // Let ordinary running catch up with repeated rolls. The roll itself still
+   // travels the same distance, but its early cooldown does not build speed.
+   if((wild.phase!=0&&wild.phase!=2)||wh.source!=-1||h.hp<=0||walk.sqrMagnitude<.01f||
+      h.act!=0||h.dash>0||cd[3]>.4f||h.hurt>0||bufTime>0||high||zone!=null||h.unarmed){
+     wh.travelRamp=0;
+     return;
+   }
+   // Ease down over the last 4 m. Once engaged, clear the outer radius before
+   // accelerating again. Troops retreating from a cleared site no longer count.
+   float limit=1;
+   for(int i=1;i<Isles.Length;i++){
+     if(wild.active[i]==0||HasWildBit(wild.done,i)||WildBlocked(h.p,Isles[i].p))continue;
+     limit=Min(limit,InverseLerp(15,19,Dist(h.p,Isles[i].p)));
+   }
+   foreach(var e in mob){
+     if(e.hp<=0||HasWildBit(wild.done,e.wildSite)||WildBlocked(h.p,e.p))continue;
+     limit=Min(limit,InverseLerp(9,13,Dist(h.p,e.p)));
+   }
+   if(limit<=0)wh.travelBlocked=true;
+   else if(limit>=1)wh.travelBlocked=false;
+   wh.travelRamp=wh.travelBlocked?0:Min(limit,wh.travelRamp+dt/.8f);
+ }
  void Charge(float n){if(!high&&h.act!=6&&timer>=lockUntil)Gain(n*S("ER")*.01f);}
  int Power(float ratio,float bonus=0,float multiplier=1)=>Max(0,FloorToInt(S("ATK")*.01f*ratio*(1+.01f*(S("ALL")+bonus))*multiplier+.5f));
  void Echo(Unit e,int n,TickKind tick=TickKind.None){
@@ -124,6 +156,7 @@ public partial class Ash {
    h.reverse=role==0&&!h.jump&&reverseNext;
    swing=Has("J04")&&!h.jump?forms[0]:basicForm;
    h.Start(1,1/(swing.rate*(1+BonusSpeed()*.01f)));
+   _bladeAirPending=true;
    bool continuous=role==0&&Has("J01");
    h.release=(continuous&&h.reverse?P("J01",2):swing.wind)*swing.rate;
    chainAt=continuous?P("J01",h.reverse?1:0)*swing.rate:1;
@@ -141,7 +174,6 @@ public partial class Ash {
    var f=swing;
    var v=new Volley();
    float range=f.range;
-   Play(h.reverse?"Swing1":"Swing0",.63f);
    if(role==0){
      // Commit once at the contact frame, independent of how many units were hit.
      if(Has("J04"))swordStep=(swordStep+1)%N("J04");
@@ -149,6 +181,7 @@ public partial class Ash {
      float bestLoss=0;
      foreach(var e in Nearby(h.p,range)){
        if(f.angle<360&&(e.p-h.p).sqrMagnitude>.000001f&&V.Dot(h.d,(e.p-h.p).normalized)+.000001f<Cos(f.angle*.5f*Deg2Rad))continue;
+       if(wild!=null&&WildBlocked(h.p,e.p))continue;
        float before=e.hp;
        int damage=Direct(e,0,f.power,f.proc,first:!v.connected);
        v.dealt[e]=damage;

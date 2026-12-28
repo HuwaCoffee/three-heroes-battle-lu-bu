@@ -5,7 +5,7 @@ public partial class Ash
 {
     static readonly Color coal=Ink(0x100f13), paper=Ink(0xffe7b7), ochre=Ink(0xddaf6c), cinnabar=Ink(0x9b3923);
     float MenuX=>W*.239f;
-    float MenuRow(int i)=>cy-44+i*81;
+    float MenuRow(int i)=>cy-59+i*67;
     void OnPreRender()
     {
         bool solo=mode==Mode.Title||mode==Mode.Help;
@@ -60,7 +60,7 @@ public partial class Ash
     bool Tap(bool hot)
     {
         if(!hot||!click)return false;
-        click=false;Play("Choose",.35f);return true;
+        click=false;Play("Click",.38f);return true;
     }
     bool Soft(string word,float x,float y,float w,float ht=40)
     {
@@ -113,7 +113,7 @@ public partial class Ash
             Pin(x,y,18,c);L(-17,0,-8,0);L(8,0,17,0);L(0,-17,0,-8);L(0,8,0,17);
         }
     }
-    static readonly string[] mainWords={"单人出征","三人联机","训练场"};
+    static readonly string[] mainWords={"雾钟远征","三人联机","训练场","铸庭试炼"};
     void Front()
     {
         Mist();
@@ -121,10 +121,10 @@ public partial class Ash
         float x=MenuX;
         T("渡夜",x-260,cy-324,520,185,138,ivory,0,true);
         Ornament(x,cy-108,486,ochre,191);
-        T("焚日铸庭",x-124,cy-134,248,49,28,ochre,0,true);
+        T("雾钟半岛",x-124,cy-134,248,49,28,ochre,0,true);
         int selected=0;
-        for(int i=0;i<3;i++)if(Hot(x-190,MenuRow(i),380,68))selected=i;
-        for(int i=0;i<3;i++){
+        for(int i=0;i<4;i++)if(Hot(x-190,MenuRow(i),380,68))selected=i;
+        for(int i=0;i<4;i++){
             float y=MenuRow(i);
             bool on=selected==i;
             Color tint=on?gold:Ink(0xd8bc92);
@@ -137,9 +137,9 @@ public partial class Ash
             }
             Insignia(i,x-115,y+34,on?gold:ochre);
             T(mainWords[i],x-72+(on?4:0),y,218,68,32,on?gold:ivory,1,true);
-            if(i!=2&&on)T(i==0?"Enter":"F9",x+100,y,66,68,17,ochre,2);
+            if(i<2&&on)T(i==0?"Enter":"F9",x+100,y,66,68,17,ochre,2);
             if(Tap(Hot(x-190,y,380,68))){
-                if(i==0)OpenRoster();else if(i==1)CoopOpen();else EnterPractice(role);
+                if(i==0)OpenRoster();else if(i==1)CoopOpen();else if(i==2)EnterPractice(role);else OpenRoster(true);
                 return;
             }
         }
@@ -150,7 +150,7 @@ public partial class Ash
         Diamond(x+85,cy+265,5,brass);
         if(Soft("退出游戏",x+94,cy+241,119,49))_overlay=Overlay.Quit;
         if(_bookWarning!="")T(_bookWarning,35,H-123,W-70,50,19,Ink(0xffad86),1);
-        T("DUYE    4.0",43,H-68,240,36,16,brass,1);
+        T("DUYE    4.1.4    ·    灰烬孤岛",43,H-68,316,36,16,brass,1);
         if(Soft("F11   全屏",W-275,H-71,112))FullScreen();
         if(Soft(muted?"M   开声":"M   静音",W-148,H-71,110))ToggleMute();
     }

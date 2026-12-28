@@ -32,6 +32,14 @@ public partial class Ash
         Debug.Log($"REWARD TEXT CHECK count={descriptions} passed={!verificationFailed}");
         Shot("home");
         UIClick(MenuX-146,cy+265);Require(_overlay==Overlay.Settings);Shot("settings");
+        UIClick(cx+155,cy-342);Require(_cameraPage);
+        UIClick(cx-161,cy+315);Require(_viewPitch==48&&_classicView41);
+        UIClick(cx+170,cy-244);Require(!_classicView41);
+        UIClick(cx+272,cy-107);Require(_viewPitch==49);
+        UIClick(cx+51,cy+37);Require(Mathf.Abs(_viewScale-.96f)<.001f);
+        UIClick(cx-161,cy+315);Require(_viewPitch==48&&_classicView41&&_viewScale==1);
+        Shot("lens42");
+        UIClick(cx-160,cy-343);Require(!_cameraPage);
         UIClick(cx+170,cy+178);Require(!_numbers);
         UIClick(cx+170,cy+178);Require(_numbers);
         UIClick(cx+100,cy+316);Require(_overlay==Overlay.None);

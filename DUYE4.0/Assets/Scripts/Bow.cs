@@ -63,7 +63,7 @@ public partial class Ash {
        _rainVolley=null;
        Face();if(walk.sqrMagnitude>.01f)h.d=walk.normalized;
        h.act=0;h.dash=.235f;h.iframe=.325f;cd[3]=cap[3];bufTime=0;trail.Clear();
-       Spray(h.p,gold,16,2);Play("Swing1",.58f,.82f);
+       Spray(h.p,gold,16,2);PlayDash();
      }else if(buffer==6&&spirit>=100){bufTime=0;CastUltimate();}
      else if(buffer==5&&cd[1]<=0)BeginDraw(true);
      else if(buffer==1&&h.act==0)BeginDraw(false);
@@ -81,7 +81,7 @@ public partial class Ash {
      if(rain&&!automatic&&released)h.d=_rainAim;
      else Face(bowManual,loose?releaseAim:mouseWorld);
      if(!automatic&&!released&&h.phase>=1&&!fullCue){
-       fullCue=true;Play("Near",.28f,1.72f);
+       fullCue=true;Play("BowReady",.47f,rain?.94f:1.03f);
      }
      bool fire=rain?h.phase>=1&&(automatic||released):
        automatic?h.phase>=1:loose&&h.phase*h.duration+.00001f>=TapTime/bowSpeed;
@@ -127,7 +127,8 @@ public partial class Ash {
      V dir=RainDirection(i);
      shots.Add(new Bolt{volley=_rainVolley,origin=h.p,p=h.p,d=dir,left=FanRange,
        speed=RainSpeed*(1+P("R17",2)*.01f),factor=special.power*(1+P("R17",1)*.01f)});
-     if(i%4==0)Play("Arrow",i==0?.68f:.44f,1.05f+i*.035f);
+     // The whole fan is one release, including the accelerated volley.
+     if(i==0)Play("VolleyBow",.76f,Clamp(.04f/_rainInterval,.88f,1.23f));
    }
    if(_rainIndex==RainCount)_rainVolley=null;
  }
@@ -145,7 +146,7 @@ public partial class Ash {
      if(Has("R01")){Emit(Turn(h.d,-P("R01")));Emit(Turn(h.d,P("R01")));}
      Emit(h.d);
    }
-   Play("Arrow",.68f,Lerp(1.42f,.94f,fraction));
+   Play("Arrow",Lerp(.5f,.74f,fraction),Lerp(1.14f,.93f,fraction));
  }
  void ArrowHit(Bolt b,Unit e){
    var v=b.volley;v.counts.TryGetValue(e,out int prior);
@@ -163,7 +164,8 @@ public partial class Ash {
  }
  void Detonate(Bolt b,V center){
    float radius=P("R03",1);
-   Bright(center,fire,1.35f);Spray(center+Y*.6f,gold,24,5);Play("Weight1",.66f,.82f);
+   Bright(center,fire,1.35f);Spray(center+Y*.6f,gold,24,5);
+   PlayFrom("ArrowBlast",center,.72f,.98f);
    foreach(var e in Nearby(center,radius))if(Live(e))ArrowHit(b,e);
  }
  bool StepArrow(Bolt b,float dt){

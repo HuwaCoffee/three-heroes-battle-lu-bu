@@ -47,7 +47,7 @@ public partial class Ash {
   }
  }
  static Dictionary<int,Mesh> shapes=new();
- class Rig {
+ partial class Rig {
   public Transform root,body,head,sword,hips;Transform[] leg=new Transform[2],shin=new Transform[2],foot=new Transform[2],arm=new Transform[2],sleeve=new Transform[2],hand=new Transform[2],pauldron=new Transform[2];
   public V tip,guard;
   float lastPose=-1,visibleYaw,torsoYaw;
@@ -181,7 +181,16 @@ public partial class Ash {
   }
   public void Recall()=>player?.Recall();
   public void FlyHammer(V p,bool planted,float t)=>player?.FlyHammer(p,planted,t);
-  public void Dispose(){if(player!=null)player.Release();else Destroy(root.gameObject);if(mat)Destroy(mat);if(cloth)Destroy(cloth);}
+  public void Dispose(){
+   if(player!=null)player.Release();
+   else{
+     // Destroy is deferred. An offscreen capture can render several encounters
+     // before the frame ends, so retire the old guard immediately.
+     if(Application.isBatchMode)root.gameObject.SetActive(false);
+     Destroy(root.gameObject);
+   }
+   if(mat)Destroy(mat);if(cloth)Destroy(cloth);
+  }
   static void Link(Transform t,V a,V b,float len){
    t.localPosition=a;t.localRotation=Q.FromToRotation(Y,(b-a).normalized);t.localScale=new V(1,(b-a).magnitude/len,1);
   }
@@ -196,10 +205,11 @@ public partial class Ash {
    float goal=(u.d.x*u.d.x+u.d.z*u.d.z)>.00001f?Atan2(u.d.x,u.d.z)*Rad2Deg:visibleYaw;
    // Smooth changes of target on the whole rig, without turning the chest independently.
    visibleYaw=fresh||!hero?goal:MoveTowardsAngle(visibleYaw,goal,dt*1200);
-   root.position=u.p;root.rotation=Q.AngleAxis(visibleYaw,Y);
+   root.position=Surface41(u.p);root.rotation=Q.AngleAxis(visibleYaw,Y);
    if(player!=null){
      player.Pose(u,t,dt,iceAge);guard=player.guard;tip=player.tip;return;
    }
+   if(u.wildSite>=0&&WildArmor(u,t))return;
    float pace=u.pace,run=u.run,beat=Sin(pace),breath=Sin(t*3+kind),f=u.phase;
    int type=u.act;
    if(hero&&type==1){type=f<Split?1:2;f=type==1?f/Split:(f-Split)/(1-Split);}
@@ -264,6 +274,11 @@ public partial class Ash {
     foot[i].localPosition=boot;foot[i].localRotation=pivot*Q.Euler(43*run*Max(0,-s*Cos(pace)),s*12+hipYaw*.24f,0);
     V shoulder=chest+body.localRotation*X*s*(big?.379f:.294f);
     V fist=grip+dir*(i==1?.047f:-.19f);
+    if(i==0&&_bridgeShield){
+        fist=hip+pivot*new V(-.33f,.14f+beat*run*.042f,.43f);
+        _bridgeShield.localPosition=fist+pivot*Z*.12f;
+        _bridgeShield.localRotation=pivot*Q.Euler(-16+4*run*beat,-13,4);
+    }
     V elbow=Joint(shoulder,fist,pivot*(X*s*.69f-Y*.77f-Z*.25f),.376f);
     pauldron[i].localPosition=shoulder;pauldron[i].localRotation=body.localRotation*Q.Euler(0,0,s*14);
     Link(arm[i],shoulder,elbow,.341f);Link(sleeve[i],elbow,fist,.309f);

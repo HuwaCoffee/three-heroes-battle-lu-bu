@@ -8,7 +8,7 @@ public partial class Ash
     {
         if(!InTrial)
         {
-            if(Connected){RosterScreen(true);return;}
+            if(Connected){RosterScreen(true);if(Connected&&!InTrial)ExpeditionSelector();return;}
             Mist();
             float x=W*.24f,y=cy-300;
             T("三人联机",x-290,y,580,90,53,ivory,0,true);
@@ -37,6 +37,13 @@ public partial class Ash
             if(Time.unscaledTime<_tipUntil)T(_tip,x-285,y+611,570,70,18,gold);
             return;
         }
+        if(InExpedition){
+            WildGUI();
+            if(!WildModal)RescueHints();
+            else if(Time.unscaledTime<_tipUntil)WMessage(_tip,52,19,wWarm);
+            return;
+        }
+        if(_party.Expedition&&_party.Stage>=Party.Won){TeamSummary();return;}
         if(_party.Stage==Party.Pick&&_rewardOpen){
             RewardHUD();
             if(Time.unscaledTime<_confirmLeave)Mid(_tip,102,19,gold);
@@ -89,7 +96,7 @@ public partial class Ash
         {
             Box(0,0,W,H,A(shadow,.69f));
             Sheet(cx-493,cy-207,986,414,brass);
-            Caption(_party.Stage==Party.Won?"日蚀已尽":"铸庭失守",cy-180);
+            Caption(_party.Stage==Party.Won?"日蚀已尽":_party.Expedition?"守夜失败":"铸庭失守",cy-180);
             int seconds=_party.FightTicks/60;
             Mid($"战斗  {seconds/60:00}∶{seconds%60:00}     ·     击破  {_party.Kills}",cy-78,19,paper);
             for(int i=0;i<3;i++){

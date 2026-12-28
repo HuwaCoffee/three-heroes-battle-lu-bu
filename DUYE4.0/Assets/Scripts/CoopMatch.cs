@@ -8,8 +8,8 @@ public partial class Ash
     // Each seat owns one instance of the existing combat state. Only the camera instance
     // receives Unity callbacks. The other two live on inactive objects and are stepped explicitly.
     readonly Ash[] _fighters=new Ash[3];
-    readonly Unit[] _hostiles=new Unit[Party.MaxFoes];
-    readonly Ailments[,] _ailments=new Ailments[3,Party.MaxFoes];
+    readonly Unit[] _hostiles=new Unit[Party.WorldSlots];
+    readonly Ailments[,] _ailments=new Ailments[3,Party.WorldSlots];
 
     Ash Seat(int id,int kind)
     {
@@ -30,7 +30,7 @@ public partial class Ash
         c.kills=c.chain=c.slashes=0;c.clean=c.saved=c.automatic=false;c.finale=0;
         Array.Clear(c.amount,0,4);Array.Clear(c.hits,0,4);Array.Clear(c.uses,0,4);
         _fighters[id]=c;
-        for(int j=0;j<Party.MaxFoes;j++)_ailments[id,j]=new Ailments();
+        for(int j=0;j<_hostiles.Length;j++)_ailments[id,j]=new Ailments();
         return c;
     }
     void ReleaseSeat(int id)
@@ -57,6 +57,8 @@ public partial class Ash
     void CoopClear()
     {
         if(!_drawScene)return;
+        _lastWorldPhase=-1;
+        if(wild!=null)WildStop();
         for(int i=0;i<3;i++)ReleaseSeat(i);
         DisposeFoes();ClearFX();_court.localScale=V.one;_drawScene=false;_recording=false;_cues.Clear();
     }
@@ -74,7 +76,7 @@ public partial class Ash
         if(wave==1)Music("Watch");
         if(wave==Party.BossWave)Music("Pulse");
         Shader.SetGlobalFloat("_Night",wave==Party.BossWave?.7f:.2f);
-        for(int i=0;i<3;i++)for(int j=0;j<Party.MaxFoes;j++)_ailments[i,j]=new Ailments();
+        for(int i=0;i<3;i++)for(int j=0;j<_hostiles.Length;j++)_ailments[i,j]=new Ailments();
         foreach(var c in _fighters)if(c!=null){
             if(c.high||c.h.act==6)c.lockUntil=c.timer+2;
             c.ClearThrown();c.ResetRoom();
@@ -93,7 +95,7 @@ public partial class Ash
         internal const int MaxFoes=12;
         internal int Stage,Wave,Kills,Cycle,Tick;
         internal readonly Body[] Players={new(),new(),new()};
-        internal readonly Body[] Foes=new Body[MaxFoes];
+        internal Body[] Foes=new Body[MaxFoes];
         internal int Count {get{int n=0;foreach(var p in Players)if(p.Active)n++;return n;}}
         internal int Left {get{int n=0;foreach(var e in Foes)if(e.Active)n++;return n;}}
         readonly Ash world;
@@ -121,11 +123,15 @@ public partial class Ash
             if(connected)for(int j=0;j<3;j++)if(!Array.Exists(Players,p=>p.Active&&p.Kind==j)){kind=j;break;}
             // A replacement player cannot inherit either side of an interrupted rescue.
             for(int i=0;i<Players.Length;i++)_rescueHeld[id,i]=_rescueHeld[i,id]=0;
+            if(!connected&&Expedition&&world.wild!=null){
+                world.wild.pins[id]=V.zero;world.wild.ages[id]=0;
+            }
             world.ReleaseSeat(id);
             var p=Players[id]=new Body{Active=connected,Kind=kind};
             if(Stage==Waiting)return;
             if(connected){
                 p.fighter=world.Seat(id,kind);p.unit=p.fighter.h;p.fighter.BeginWave(Wave);
+                if(Expedition)world.WildJoin(id);
                 if(Stage==Pick)p.fighter.PrepareDrop();
             }
             world.SyncTeam();
@@ -153,8 +159,12 @@ public partial class Ash
                 p.fighter=world.Seat(id,p.Kind);p.unit=p.fighter.h;
                 p.fighter.BeginWave(Wave);p.Input=default;p.Choice=0;p.Down=false;
             }
-            for(int i=0;i<MaxFoes;i++)Foes[i]=new Body();
-            StartTrialWave();
+            for(int i=0;i<Foes.Length;i++)Foes[i]=new Body();
+            if(Expedition){
+                Batch=BrandTicks=BrandCount=0;
+                world.TeamResetRescue();
+                world.WildStart();
+            }else StartTrialWave();
             world.SyncTeam();
         }
         internal void Input(int index,CombatInput input,int option,int wave,int cycle)
@@ -196,7 +206,7 @@ public partial class Ash
         // Ailment timers and on-kill effects belong to the caster, HP and displacement are shared.
         internal void Activate(int id)
         {
-            for(int j=0;j<MaxFoes;j++)if(Foes[j].Active)Foes[j].unit.state=world._ailments[id,j];
+            for(int j=0;j<Foes.Length;j++)if(Foes[j].Active)Foes[j].unit.state=world._ailments[id,j];
         }
         internal void Step()
         {
@@ -209,6 +219,10 @@ public partial class Ash
             }
             if(Stage!=Fight)return;
             FightTicks++;
+            if(Expedition){
+                world.WildStep(1f/60);
+                if(Stage!=Fight)return;
+            }
             foreach(var e in world.mob){e.pulling=false;e.controlTime=Tick/60f;}
             for(int i=0;i<3;i++){
                 var p=Players[i];if(!p.Active||p.Hp<=0)continue;
@@ -226,14 +240,19 @@ public partial class Ash
                 }
             }
             world.EnemyProjectiles(1f/60);
-            for(int j=0;j<MaxFoes;j++)if(Foes[j].Active&&Foes[j].Hp>0)EnemyStep(Foes[j]);
+            for(int j=0;j<Foes.Length;j++)if(Foes[j].Active&&Foes[j].Hp>0)EnemyStep(Foes[j]);
             foreach(var c in world._fighters)if(c!=null&&c.h.hp>0&&c.high)c.GuardHigh();
-            for(int j=0;j<MaxFoes;j++){
+            for(int j=0;j<Foes.Length;j++){
                 var e=Foes[j];if(!e.Active||e.Hp>0)continue;
                 for(int i=0;i<3;i++)if(Players[i].Active){Activate(i);Players[i].fighter.OnFallen(e.unit);}
+                if(Expedition){
+                    world.WildKill(e.unit);
+                    if(!e.Active||Foes[j]!=e)continue;
+                    if(world.boss==e.unit){world.boss=null;world.SyncTeam();}
+                }
                 e.Active=false;Kills++;world.mob.Remove(e.unit);world._hostiles[j]=null;
                 var owner=e.unit.finisher;
-                if(owner!=null&&(e.unit.launchDistance>0||e.unit.deathPush>0))
+                if(owner!=null&&owner.h!=null&&(e.unit.launchDistance>0||e.unit.deathPush>0))
                     e.exit=owner.ThrowDefeated(e.unit,owner.h.p,e.unit.deathPush);
                 else e.unit.rig.Dispose();
             }
@@ -245,6 +264,12 @@ public partial class Ash
                 u.teamMarks=0;
                 for(int i=0;i<3;i++)if(Players[i].Active&&Players[i].Hp>0)
                     u.teamMarks|=StatusMarks(world._ailments[i,u.foeIndex],Players[i].fighter.timer);
+            }
+            if(Expedition){
+                if(Stage!=Fight)return;
+                RescueStep();
+                if(!Array.Exists(Players,p=>p.Active&&p.Hp>0))world.TeamEnd(false);
+                return;
             }
             if(Wave==BossWave&&!Foes[0].Active){
                 Stage=Won;
@@ -268,6 +293,7 @@ public partial class Ash
         void EnemyStep(Body e)
         {
             var u=e.unit;V before=u.p;
+            if(Expedition&&world.WildLeash(u,1f/60))return;
             world.Enemy(u,1f/60);
             if(u.kind==4&&world.OnIce(u.p)&&!world.OnIce(before))u.p=before;
             else if(u.kind!=4&&!u.pulling)

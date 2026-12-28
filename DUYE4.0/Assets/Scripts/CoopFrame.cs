@@ -10,26 +10,34 @@ public partial class Ash
     sealed partial class Party
     {
         static readonly string[] Fields={"JS2","P02","L03","F03","I10"};
-        static void Point(BinaryWriter w,V p){
-            w.Write((short)RoundToInt(p.x*100));w.Write((short)RoundToInt(p.z*100));
+        // Two centimetres per unit cover ±655 m including the outer camera margin.
+        // Legacy trial snapshots keep their original centimetre precision.
+        void Point(BinaryWriter w,V p){
+            float scale=Expedition?50:100;
+            w.Write(Coordinate(p.x,scale));w.Write(Coordinate(p.z,scale));
         }
-        static V Point(BinaryReader r)=>new V(r.ReadInt16()*.01f,0,r.ReadInt16()*.01f);
+        V Point(BinaryReader r){
+            float scale=Expedition?.02f:.01f;
+            return new V(r.ReadInt16()*scale,0,r.ReadInt16()*scale);
+        }
         static void Seconds(BinaryWriter w,float t)=>w.Write((ushort)Clamp(RoundToInt(t*1000),0,65535));
         static float Seconds(BinaryReader r)=>r.ReadUInt16()*.001f;
-        static void WriteUnit(BinaryWriter w,Unit u){
+        void WriteUnit(BinaryWriter w,Unit u){
             Point(w,u.p);Point(w,u.d);
-            w.Write((ushort)Max(0,CeilToInt(u.hp)));w.Write((ushort)CeilToInt(u.max));
+            int life=Max(0,CeilToInt(u.hp)),limit=CeilToInt(u.max);
+            if(Expedition){w.Write(life);w.Write(limit);}
+            else {w.Write((ushort)life);w.Write((ushort)limit);}
             w.Write((byte)u.act);Seconds(w,u.phase);Seconds(w,u.duration);Seconds(w,u.run);
             Seconds(w,u.hurt);Seconds(w,u.dash);Seconds(w,u.freeze);
             w.Write(u.pace);w.Write(u.fired);
         }
-        static void ReadUnit(BinaryReader r,Unit u){
+        void ReadUnit(BinaryReader r,Unit u){
             u.p=Point(r);u.d=Point(r).normalized;
-            u.hp=r.ReadUInt16();u.max=r.ReadUInt16();u.act=r.ReadByte();
+            u.hp=Expedition?r.ReadInt32():r.ReadUInt16();u.max=Expedition?r.ReadInt32():r.ReadUInt16();u.act=r.ReadByte();
             u.phase=Seconds(r);u.duration=Seconds(r);u.run=Seconds(r);
             u.hurt=Seconds(r);u.dash=Seconds(r);u.freeze=Seconds(r);
             u.pace=r.ReadSingle();u.fired=r.ReadBoolean();
-            if(u.max==0||u.hp>u.max||u.act>6||!float.IsFinite(u.pace))throw new InvalidDataException();
+            if(u.max<=0||u.hp<0||u.hp>u.max||u.act>6||!float.IsFinite(u.pace))throw new InvalidDataException();
         }
         static int Limit(BinaryWriter w,int n,int max){
             n=Min(n,max);w.Write((byte)n);return n;
@@ -46,6 +54,7 @@ public partial class Ash
             Seconds(w,u.hammerCharge);Seconds(w,u.blink);Seconds(w,u.release);Seconds(w,c.bowSpeed);
             w.Write(c.high);Point(w,c.summit);Seconds(w,c.highAge);Seconds(w,c.highDuration);Seconds(w,c.lockUntil-c.timer);w.Write(c._rainByMouse);w.Write(c._rainReleased);w.Write((byte)c.sunPulses);
             w.Write((byte)c.hammerState);Point(w,c.hammerAt);Point(w,c.landing);Seconds(w,c.returnAt-c.timer);
+            if(Expedition){Point(w,c.omniCenter);Seconds(w,c.cap[1]);}
             if(Stage==Pick){
                 w.Write((byte)c._dropKind);w.Write(c._rewardOpen);
                 w.Write((byte)c._options.Count);foreach(int reward in c._options)w.Write((byte)reward);
@@ -70,11 +79,11 @@ public partial class Ash
             int id=r.ReadByte();if(id>catalog.Length+stats.Length)throw new InvalidDataException();
             return id;
         }
-        readonly int[] _frameRewards=new int[Rounds.Length];
+        readonly int[] _frameRewards=new int[byte.MaxValue];
         void ReadPlayer(BinaryReader r,Body p,int id){
             var c=p.fighter=world.Seat(id,p.Kind);var u=p.unit=c.h;c.round=Wave;
             // Rejoining can replace a seat between snapshots without an empty seat frame.
-            int count=r.ReadByte();if(count>_frameRewards.Length)throw new InvalidDataException();
+            int count=r.ReadByte();if(!Expedition&&count>Rounds.Length)throw new InvalidDataException();
             bool reset=c.got.Count>count;
             for(int i=0;i<count;i++){
                 _frameRewards[i]=Reward(r);
@@ -85,6 +94,7 @@ public partial class Ash
             c.swing=c.basicForm;
             float prev=u.hp;
             ReadUnit(r,u);
+            if(Expedition&&c==world&&u.hp<prev&&c.timer>0)c.hitred=.39f;
             if(u.hp>prev&&c.timer>0&&u.hp-prev>=2)world.Popup(u.p+Y*2.45f,"+"+CeilToInt(u.hp-prev),jade,true);
             if(u.hp<prev&&c.timer>0)world.Popup(u.p+Y*2.45f,"-"+CeilToInt(prev-u.hp),danger,true);
             p.Damage=r.ReadInt32();p.Choice=r.ReadByte();p.Rescue=r.ReadByte();p.Rescued=r.ReadBoolean();
@@ -96,6 +106,7 @@ public partial class Ash
             u.hammerCharge=Seconds(r);u.blink=Seconds(r);u.release=Seconds(r);c.bowSpeed=Max(.001f,Seconds(r));
             c.high=r.ReadBoolean();c.summit=Point(r);c.highAge=Seconds(r);c.highDuration=Seconds(r);c.lockUntil=c.timer+Seconds(r);c._rainByMouse=r.ReadBoolean();c._rainReleased=r.ReadBoolean();c.sunPulses=r.ReadByte();
             int old=c.hammerState;c.hammerState=r.ReadByte();c.hammerAt=Point(r);c.landing=Point(r);c.returnAt=c.timer+Seconds(r);
+            if(Expedition){c.omniCenter=Point(r);c.cap[1]=Seconds(r);}
             if(c.hammerState!=0)u.rig.FlyHammer(c.hammerAt,c.hammerState==2,c.timer);
             else if(old!=0)u.rig.Recall();
             if(Stage==Pick){
@@ -108,7 +119,7 @@ public partial class Ash
                     if((reward<catalog.Length?catalog[reward].pool:AttributePool)!=c._dropKind)throw new InvalidDataException();
                     c._options.Add(reward);
                 }
-            }else c.ResetReward();
+            }else if(!Expedition)c.ResetReward();
             c.shots.Clear();c.zones.Clear();c.embers.Clear();
             for(int n=r.ReadByte();n>0;n--){
                 c.shots.Add(new Bolt{origin=Point(r),p=Point(r),d=Point(r).normalized,
@@ -122,7 +133,7 @@ public partial class Ash
                 c.embers.Add(new Patch{at=Point(r),radius=Seconds(r),until=c.timer+Seconds(r)});
         }
         internal void Write(BinaryWriter w){
-            w.Write((byte)Stage);w.Write((byte)Wave);w.Write(Kills);w.Write(Cycle);w.Write(Tick);
+            w.Write((byte)(Stage|(Expedition?128:0)));w.Write((byte)Wave);w.Write(Kills);w.Write(Cycle);w.Write(Tick);
             foreach(var p in Players){
                 w.Write(p.Active);if(!p.Active)continue;
                 w.Write((byte)p.Kind);if(Stage!=Waiting)WritePlayer(w,p);else w.Write(p.Ready);
@@ -130,7 +141,7 @@ public partial class Ash
             if(Stage==Waiting){w.Write(RoomNumber);return;}
             w.Write((byte)Batch);w.Write(FightTicks);w.Write((byte)BrandTicks);w.Write((byte)BrandCount);
             for(int n=0;n<BrandCount;n++)Point(w,Brands[n]);
-            for(int i=0;i<MaxFoes;i++){
+            for(int i=0;i<Foes.Length;i++){
                 var e=Foes[i];w.Write(e.Active);
                 if(!e.Active){
                     var f=e.exit;
@@ -141,20 +152,25 @@ public partial class Ash
                     }
                     continue;
                 }
-                w.Write((byte)e.Kind);w.Write((byte)e.Group);WriteUnit(w,e.unit);Point(w,e.unit.target);
+                w.Write((byte)e.Kind);w.Write((byte)e.Group);
+                if(Expedition){w.Write((short)e.unit.wildSite);w.Write(e.unit.wildLead);}
+                WriteUnit(w,e.unit);Point(w,e.unit.target);
                 w.Write((byte)e.unit.move);w.Write(e.unit.enraged);
                 if(e.unit.move==1)Point(w,e.unit.origin);
                 w.Write(e.unit.teamMarks);Seconds(w,e.unit.quakeUntil-e.unit.controlTime);
             }
-            int count=Limit(w,world.jobs.Count,24);
+            int count=Limit(w,world.jobs.Count,Expedition?128:24);
             for(int i=0;i<count;i++){
                 var job=world.jobs[i];w.Write((byte)job.kind);Point(w,job.p);Seconds(w,job.delay);
                 if(job.kind==3)Point(w,job.d);else Seconds(w,job.r);
             }
-            world.WriteCues(w);
+            world.WriteCues(w,Expedition);
+            if(Expedition)world.WildWrite(w);
         }
         internal void Read(BinaryReader r){
-            Stage=r.ReadByte();Wave=r.ReadByte();Kills=r.ReadInt32();Cycle=r.ReadInt32();Tick=r.ReadInt32();
+            int header=r.ReadByte();
+            SetExpedition((header&128)!=0);
+            Stage=header&127;Wave=r.ReadByte();Kills=r.ReadInt32();Cycle=r.ReadInt32();Tick=r.ReadInt32();
             if(Stage>Lost||Wave>BossWave||Stage!=Waiting&&Wave==0)throw new InvalidDataException();
             if(Stage!=Waiting)world.SceneFor(Cycle,Wave);
             for(int id=0;id<3;id++){
@@ -168,7 +184,7 @@ public partial class Ash
             Batch=r.ReadByte();FightTicks=r.ReadInt32();BrandTicks=r.ReadByte();BrandCount=r.ReadByte();
             if(Batch>(Wave==BossWave?KingPhases.Length:Plan.Packs)||BrandTicks>WarningTicks||BrandCount>3)throw new InvalidDataException();
             for(int n=0;n<BrandCount;n++)Brands[n]=Point(r);
-            for(int i=0;i<MaxFoes;i++){
+            for(int i=0;i<Foes.Length;i++){
                 var e=Foes[i];e.Active=r.ReadBoolean();
                 var u=world._hostiles[i];
                 if(!e.Active){
@@ -189,10 +205,12 @@ public partial class Ash
                 e.Kind=r.ReadByte();if(e.Kind<1||e.Kind>4)throw new InvalidDataException();
                 int group=r.ReadByte();
                 if(u!=null&&(group!=e.Group||u.kind!=e.Kind)){
+                    if(u==world.boss)world.boss=null;
                     world.mob.Remove(u);u.rig.Dispose();u=world._hostiles[i]=null;
                 }
                 e.Group=group;
                 e.unit=u??world.AddFoe(i,e.Kind,V.zero);
+                if(Expedition){e.unit.wildSite=r.ReadInt16();e.unit.wildLead=r.ReadBoolean();}
                 ReadUnit(r,e.unit);e.unit.target=Point(r);
                 e.unit.move=r.ReadByte();e.unit.enraged=r.ReadBoolean();
                 if(e.unit.move==1)e.unit.origin=Point(r);
@@ -202,18 +220,22 @@ public partial class Ash
                 e.unit.quakeUntil=e.unit.controlTime+Seconds(r);
             }
             world.jobs.Clear();
-            int count=r.ReadByte();if(count>24)throw new InvalidDataException();
+            int count=r.ReadByte();if(count>(Expedition?128:24))throw new InvalidDataException();
             for(int i=0;i<count;i++){
                 var job=new Job{kind=r.ReadByte(),p=Point(r),delay=Seconds(r)};
                 if(job.kind==3){job.p+=Y*.86f;job.d=Point(r).normalized;}
                 else if(job.kind==4)job.r=Seconds(r);else throw new InvalidDataException();
                 world.jobs.Add(job);
             }
-            world.SyncTeam();world.ReadCues(r);
+            world.SyncTeam();world.ReadCues(r,Expedition);
+            if(Expedition)world.WildRead(r);
         }
     }
     // Short-lived feedback is sent once and never controls combat or rewards.
-    static readonly string[] CueSounds={"Arrow","Cut0","Cut1","Weight0","Weight1","Outer","Swing0","Swing1","Near","Break"};
+    static readonly string[] CueSounds={"Arrow","Cut0","Cut1","Weight0","Weight1","Outer","Swing0","Swing1","Near","Break",
+        "Dash","Perfect","Heal","Level","Charge","Shatter0","Shatter1","Sigil","Salvo","Rift","Warden",
+        "HammerSwing","HammerCast","HammerBurst","Fist","BowReady","VolleyBow","ArrowHit","ArrowBlast","BowBurst",
+        "BladeArt","BladeBurst","FoeSwipe","FoeSlam","FoeBolt","GuardBreak","Harvest"};
     int _seat;
     byte _volleyId;
     readonly Volley[] _shownVolleys=new Volley[256];
@@ -221,11 +243,14 @@ public partial class Ash
     System.Collections.Generic.List<Cue> _cues=new();
     void RecordCue(Cue cue){if(_inRoom&&_recording&&_cues.Count<128)_cues.Add(cue);}
     bool _recording;
-    void WriteCues(BinaryWriter w){
+    static short Coordinate(float metres,float scale)=>(short)Clamp(RoundToInt(metres*scale),short.MinValue,short.MaxValue);
+    void WriteCues(BinaryWriter w,bool expedition){
+        float scale=expedition?50:100;
         void Position(V point){
-            w.Write((short)RoundToInt(point.x*100));w.Write((short)RoundToInt(point.y*100));w.Write((short)RoundToInt(point.z*100));
+            w.Write(Coordinate(point.x,scale));w.Write(Coordinate(point.y,scale));w.Write(Coordinate(point.z,scale));
         }
-        int n=Min(_cues.Count,Max(0,(4096-(int)w.BaseStream.Position)/24));
+        int budget=expedition?CoopLink.MaxFrame-2048:4096;
+        int n=Min(_cues.Count,Max(0,(budget-(int)w.BaseStream.Position)/24));
         w.Write((byte)n);
         for(int i=0;i<n;i++){
             var a=_cues[i];
@@ -243,8 +268,9 @@ public partial class Ash
         }
         _cues.Clear();
     }
-    void ReadCues(BinaryReader r){
-        V Position()=>new V(r.ReadInt16()*.01f,r.ReadInt16()*.01f,r.ReadInt16()*.01f);
+    void ReadCues(BinaryReader r,bool expedition){
+        float scale=expedition?.02f:.01f;
+        V Position()=>new V(r.ReadInt16()*scale,r.ReadInt16()*scale,r.ReadInt16()*scale);
         for(int n=r.ReadByte();n>0;n--){
             int kind=r.ReadByte(),value=r.ReadUInt16();V pos=Position(),b=Position();
             int foe=0,seat=0,flags=0,volley=0;Color32 color=default;
@@ -252,7 +278,8 @@ public partial class Ash
             else color=new Color32(r.ReadByte(),r.ReadByte(),r.ReadByte(),r.ReadByte());
             float radius=r.ReadUInt16()*.001f,life=r.ReadUInt16()*.001f;
             if(kind==10){
-                if(value<CueSounds.Length)Play(CueSounds[value],radius,life);
+                // Old packets left these spare color bytes zero. Keep the same packet size.
+                if(value<CueSounds.Length)ReceiveSound(CueSounds[value],pos,radius,life,color.r-1,color.g==1);
             }else if(kind==11){
                 if(foe==byte.MaxValue){
                     bool critical=(flags&8)!=0;

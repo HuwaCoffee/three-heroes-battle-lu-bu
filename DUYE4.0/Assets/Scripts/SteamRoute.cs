@@ -55,7 +55,7 @@ internal sealed class SteamRoute : CoopRoute
             {
                 var msg=SteamNetworkingMessage_t.FromIntPtr(_incoming[i]);
                 ulong id=msg.m_identityPeer.GetSteamID64();
-                if(msg.m_cbSize<3 || msg.m_cbSize>4098 || (!_owner && id!=Server))continue;
+                if(msg.m_cbSize<3 || msg.m_cbSize>CoopLink.MaxFrame+2 || (!_owner && id!=Server))continue;
                 if(!_active.Contains(id) && !SteamFriends.HasFriend(new CSteamID(id),EFriendFlags.k_EFriendFlagImmediate))continue;
                 byte[] data=new byte[msg.m_cbSize];
                 Marshal.Copy(msg.m_pData,data,0,data.Length);

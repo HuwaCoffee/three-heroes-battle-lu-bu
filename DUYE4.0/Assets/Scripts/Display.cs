@@ -12,27 +12,6 @@ public partial class Ash {
  bool click;Material ink,glyph;
  Mode? pendingClick;
  Vector2 clickPosition;
- Dictionary<string,AudioClip> clips=new();AudioSource music;AudioSource[] voices=new AudioSource[16];int voice;Ash _audioOwner;
- float volume=.72f;
- void AudioInit(){
-   foreach(var a in Resources.LoadAll<AudioClip>(""))clips[a.name]=a;
-   music=gameObject.AddComponent<AudioSource>();music.loop=true;music.volume=.49f;
-   for(int i=0;i<voices.Length;i++)voices[i]=gameObject.AddComponent<AudioSource>();
- }
- void Play(string name,float volume=.84f,float pitch=1){
-   if(!clips.TryGetValue(name,out var clip))return;
-   if(_recording){
-     int index=System.Array.IndexOf(CueSounds,name);
-     if(index>=0)RecordCue(new Cue{kind=10,value=index,radius=volume,life=pitch});
-   }
-   var mixer=_audioOwner??this;
-   var a=voices[mixer.voice++%voices.Length];a.clip=clip;a.pitch=pitch;a.volume=volume*mixer._effectsGain;a.Play();
- }
- void Music(string name){if(!clips.ContainsKey(name))return;music.clip=clips[name];music.Play();}
- void SoundStep(float dt){
-   AudioListener.volume=muted||auto?0:volume;
-   music.volume=MoveTowards(music.volume,(mode==Mode.Pause||mode==Mode.Pick?.12f:.5f)*_musicGain,dt*1.6f);
- }
  void InitUI(){
   ink=new Material(Resources.Load<Shader>("Overlay"));glyph=new Material(Resources.Load<Shader>("Letterpress"));
   
@@ -45,17 +24,21 @@ public partial class Ash {
   // Capture the press during Update. The editor may render after the input edge has cleared.
   bool leftPressed=Input.GetMouseButtonDown(0);
   ReadLeftButton(Input.GetMouseButton(0),leftPressed);
-  if(mode!=Mode.Fight&&leftPressed){
+  if((mode!=Mode.Fight||wild!=null)&&leftPressed){
     pendingClick=mode;
     clickPosition=Input.mousePosition;
   }
   if(Key(KeyCode.F11))FullScreen();
-  if(Key(KeyCode.M))ToggleMute();
+  if(Key(KeyCode.M)&&(wild==null||mode!=Mode.Fight))ToggleMute();
   if(_overlay!=Overlay.None){
     if(Key(KeyCode.Escape))ClosePanel();
     return;
   }
-  if(Key(KeyCode.F2)&&mode==Mode.Fight)clean=!clean;
+  if(Key(KeyCode.F2)&&mode==Mode.Fight&&!WildModal)clean=!clean;
+  if(wild!=null&&mode==Mode.Fight&&!WildModal&&Key(KeyCode.F4)){
+      SwapView42();
+  }
+  if(wild!=null&&WildModal)clean=false;
   if(mode==Mode.Title&&(Key(KeyCode.F6)||Key(KeyCode.F7)||Key(KeyCode.F8))){EnterPractice(Key(KeyCode.F8)?2:Key(KeyCode.F7)?1:0);return;}
   if(practice&&mode==Mode.Fight){
     PracticeInput(leftPressed);
@@ -77,6 +60,7 @@ public partial class Ash {
    return;
   }
   if(Key(KeyCode.Escape)){
+    if(mode==Mode.Fight&&wild!=null&&WildModal)return;
     if(mode==Mode.Fight)Pause();else if(mode==Mode.Pause)mode=Mode.Fight;
     else if(mode==Mode.Help)mode=Mode.Title;else if(mode==Mode.Lost||mode==Mode.Won)Menu();else _overlay=Overlay.Quit;
   }else if(Key(KeyCode.Return)){
@@ -300,11 +284,11 @@ public partial class Ash {
    if(mode==Mode.Title||mode==Mode.Help){Front();return;}
    if(mode==Mode.Roster){RosterScreen();return;}
    if(h==null)return;
-   if(mode==Mode.Fight){HUD();return;}
+   if(mode==Mode.Fight){if(wild!=null){if(!clean)WildGUI();}else HUD();return;}
    if(mode==Mode.Pick){RewardHUD();return;}
    Box(0,0,W,H,A(shadow,.79f));Report();
  }
- Vector2 Project(V p){var v=cam.WorldToScreenPoint(p);return new Vector2(v.x/sc,H-v.y/sc);}
+ Vector2 Project(V p){var v=cam.WorldToScreenPoint(Surface41(p));return new Vector2(v.x/sc,H-v.y/sc);}
  void Bar(float x,float y,float w,float ht,float k,Color tint){
    Box(x-2,y-2,w+4,ht+4,shadow);Box(x,y,w,ht,Ink(0x371c1f));Box(x,y,w*Clamp01(k),ht,tint);
    Box(x,y,w*Clamp01(k),ht*.23f,A(Color.white,.25f));
@@ -394,6 +378,7 @@ public partial class Ash {
    SoloMeters();
  }
  void Report(){
+   if(wild!=null){WildReport();return;}
    bool pause=mode==Mode.Pause;
    Sheet(cx-475,cy-411,950,816,brass);
    Mid(pause?"暂歇":mode==Mode.Won?"日蚀已尽":"铸庭失守",cy-384,48,ivory,true);

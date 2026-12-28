@@ -12,15 +12,18 @@ public partial class Ash
     string _proof="", _proofDir="";
     float _proofStart,_fullAt;
     int _logWave=-1,_logCount=-1;
-    bool _didFight,_didRestart;
+    bool _didFight,_didRestart,_wildProof;
 
     void CoopProofSetup()
     {
         if(!Application.isBatchMode || auto)return;
         var args=Environment.GetCommandLineArgs();
+        if(Array.IndexOf(args,"-partyJourney")>=0){StartCoroutine(MeasureFullParty());return;}
+        if(Array.IndexOf(args,"-wildBalance")>=0){StartCoroutine(MeasureParty());return;}
         int pos=Array.IndexOf(args,"-coopCheck");
         if(pos<0 || args.Length<=pos+2)return;
         _proof=args[pos+1];_proofDir=args[pos+2];
+        _wildProof=Array.IndexOf(args,"-wildProof")>=0;
         if(!Directory.Exists(_proofDir)){Application.Quit(3);return;}
         Application.runInBackground=true;
         Application.targetFrameRate=60;
@@ -262,12 +265,13 @@ public partial class Ash
     bool _checkRescue;
     void CoopBot()
     {
+        if(_wildProof&&InExpedition){WildBot();return;}
         int keys=0;
         if(MySeat>0&&_party.Stage==Party.Waiting&&!_party.Players[MySeat].Ready)_pick=Party.ReadyOn;
         if(_party.Stage==Party.Pick && _shownStage==Party.Pick && _party.Players[MySeat].Choice==0){
             if(_rewardOpen){
                 if(Time.realtimeSinceStartup-pickTime>.48f)_pick=1+MySeat%_options.Count;
-            }else if(!WithinReach){
+            }else if(!WithinReach||h.p.magnitude>RewardReach-.15f){
                 keys=(h.p.x>.4f?1:h.p.x<-.4f?2:0)|(h.p.z>.4f?8:h.p.z<-.4f?4:0);
             }else if(clock-_dropBorn>.9f&&(_botKeys&CombatInput.Interact)==0)keys=CombatInput.Interact;
         }
@@ -294,6 +298,150 @@ public partial class Ash
         var target=_party.Near(h==null?V.zero:h.p);
         CoopInput(new CombatInput{keys=keys,pressed=keys&~_botKeys,point=target?.P??V.zero});
         _botKeys=keys;
+    }
+
+    // Only used by -batchmode -coopCheck with -wildProof. No test input or
+    // clock overrides run during a normal game. Guests use the live input path.
+    static V ProofPin(int seat)=>new V(156+seat*17,0,-167-seat*3);
+    void WildBot()
+    {
+        int command=0,keys=0;
+        V point=h.p+Z*3;
+        if(wh.source!=-1&&_options.Count>0)command=4+MySeat%_options.Count;
+        else if(wild.phase==0&&wild.ages[MySeat]<=0){
+            command=7;wildPoint=ProofPin(MySeat);
+        }else if(_party.Players[1].Hp==0){
+            if(MySeat==2)keys=CombatInput.Interact;
+        }else if(wild.phase==0&&!WildTaken(1)){
+            if(WildNearDrop()==1)command=1;
+            else if(_party.Near(h.p) is Party.Body e){
+                point=e.P;
+                V d=point-h.p;
+                if(d.magnitude>1.8f){
+                    if(d.x<-.45f)keys|=1;if(d.x>.45f)keys|=2;
+                    if(d.z>.45f)keys|=4;if(d.z<-.45f)keys|=8;
+                }
+                if(role==1?(_party.Tick%33<25):role==2||_party.Tick%12<6)keys|=CombatInput.LeftMouse;
+                if(role==0&&d.magnitude<3)keys|=CombatInput.Skill;
+            }
+        }
+        CoopInput(new CombatInput{keys=keys,pressed=keys&~_botKeys,point=point},command);
+        _botKeys=keys;
+    }
+
+    IEnumerator WildPartyProof(bool hosting)
+    {
+        var m=_party;
+        int step=0;
+        float since=Time.realtimeSinceStartup;
+        bool rescuing=false,sawFlag=false,sawOpening=false;
+        void Advance(string check){
+            Debug.Log($"COOP_WORLD seat={MySeat} step={step} ticks={m.FightTicks} "+check);
+            step++;since=Time.realtimeSinceStartup;
+        }
+        bool Everyone(Func<Ash,bool> ok)=>Array.TrueForAll(_fighters,c=>c!=null&&ok(c));
+        void Gather(V where){
+            for(int i=0;i<3;i++)_fighters[i].h.p=where+X*(i-1)*1.6f;
+        }
+        while(Time.realtimeSinceStartup-_proofStart<160){
+            yield return null;
+            float age=Time.realtimeSinceStartup-since;
+            if(!Connected||m.Stage==Party.Lost||age>30){
+                CheckEnd(false,$"world step={step} stage={m.Stage} age={age:F1} phase={wild?.phase} issue={_tip}");yield break;
+            }
+            if(step==0){
+                if(hosting&&m.CanStart&&age>.5f)CoopBegin();
+                if(!InExpedition)continue;
+                Advance($"arrival z={h.p.z:F1}");continue;
+            }
+            if(step==1){
+                if(!Everyone(c=>c.got.Count==1&&c.wh.source==-1))continue;
+                if(!Array.TrueForAll(m.Players,p=>p.P.z< -100))continue;
+                bool pins=true;
+                for(int i=0;i<3;i++)if(Dist(wild.pins[i],ProofPin(i))>.1f)pins=false;
+                if(!pins)continue;
+                Advance("three weapon choices and distant pins");
+                if(hosting){Gather(Isles[0].p);m.Players[1].unit.hp=0;}
+                continue;
+            }
+            if(step==2){
+                var fallen=m.Players[1];
+                if(fallen.Rescue>0)rescuing=true;
+                if(!rescuing||fallen.Hp==0)continue;
+                Advance("guest rescue hp="+fallen.Hp);
+                if(hosting)Gather(Isles[1].p-Z*4);
+                continue;
+            }
+            if(step==3){
+                if(!Array.Exists(m.Players,p=>p.Damage>0)||m.Kills==0&&age<3)continue;
+                Advance($"combat damage={m.Players[0].Damage}/{m.Players[1].Damage}/{m.Players[2].Damage}");
+                continue;
+            }
+            if(step==4){
+                if(hosting){
+                    foreach(var e in mob)if(e.wildSite==1)e.hp=0;
+                    if(wild.drops[1]!=V.zero)Gather(wild.drops[1]);
+                }
+                if(!Everyone(c=>c.WildTaken(1)))continue;
+                if(hosting){
+                    Gather(Isles[4].p-Z*5);WildExplore();
+                    var lead=mob.Find(e=>e.wildLead&&e.wildSite==4);
+                    lead.hp=lead.max*.6f;WildRetinue();
+                }
+                Advance("all personal drops claimed");continue;
+            }
+            if(step<=9){
+                if(step==5){
+                    var banner=mob.Find(e=>e.wildBanner&&e.wildSite==4&&e.hp>0);
+                    if(banner!=null){
+                        sawFlag=true;
+                        if(hosting&&age>.65f)banner.hp=0;
+                    }
+                    if(sawFlag&&!sawOpening&&mob.Exists(e=>e.wildSite==4&&e.wildLead&&e.wildOpening>0)){
+                        sawOpening=true;Debug.Log("COOP_FLANK seat="+MySeat+" banner and opening synced");
+                    }
+                    if(wild.phase!=0&&!sawOpening){CheckEnd(false,"daytime opening missing");yield break;}
+                }
+                // Drive the two nights and the intermission through real transitions,
+                // only shortening travel, day timers and the leaders' remaining HP.
+                int phase=step-5;
+                if(wild.phase==phase){
+                    if(phase==1||phase==3){
+                        if(hosting&&age>1.25f)foreach(var e in mob)e.hp=0;
+                    }else if(hosting&&age>1.25f){
+                        if(phase!=4)Gather(Isles[wild.guard].p);
+                        wild.left=.01f;
+                    }
+                    continue;
+                }
+                if(wild.phase!=phase+1){CheckEnd(false,"phase jump "+wild.phase);yield break;}
+                Advance("entered phase="+wild.phase);continue;
+            }
+            if(step==10){
+                Unit leader=mob.Find(e=>e.wildLead&&e.wildSite==WildEnd);
+                if(leader==null||h.p.z<320||leader.p.z<320)continue;
+                if(hosting&&leader.max<65536)leader.hp=leader.max=120000;
+                if(leader.max<65536)continue;
+                Advance($"final hp={leader.max} z={leader.p.z:F1}");
+                if(hosting)CoopShot("world-final");
+                continue;
+            }
+            if(step==11){
+                if(hosting&&age>1&&m.Stage==Party.Fight)foreach(var e in mob)e.hp=0;
+                if(m.Stage!=Party.Won)continue;
+                if(hosting)CoopShot("world-report");
+                Advance("victory");continue;
+            }
+            if(step==12){
+                if(hosting&&age>1)Regroup();
+                if(m.Stage!=Party.Waiting)continue;
+                if(wild!=null||_drawScene||h!=null||mob.Count!=0){CheckEnd(false,"world cleanup");yield break;}
+                Advance("regroup");
+                if(hosting)yield return new WaitForSecondsRealtime(.8f);
+                CheckEnd(true,"expedition complete");yield break;
+            }
+        }
+        CheckEnd(false,"world timeout step="+step);
     }
 
     void CoopShot(string filename)
@@ -371,6 +519,7 @@ public partial class Ash
                 CheckEnd(ok,_tip);yield break;
             }
             if(!Connected)continue;
+            if(_wildProof){yield return WildPartyProof(hosting);yield break;}
             var m=_party;
             if(m.Count!=_logCount || _logWave!=m.Wave)
             {
@@ -453,7 +602,7 @@ public partial class Ash
                     success=success && !_inRoom && mode==Mode.Title && _link==null && h==null && mob.Count==0;
                     if(success)
                     {
-                        OpenRoster();ChooseRole(0);Deploy();
+                        OpenRoster(true);ChooseRole(0);Deploy();
                         success=mode==Mode.Fight && h!=null && mob.Count>0;
                         Menu();
                     }

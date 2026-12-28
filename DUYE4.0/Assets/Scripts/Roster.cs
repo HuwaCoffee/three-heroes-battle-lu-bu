@@ -31,7 +31,9 @@ public partial class Ash {
      _onStage[i]=-1;_presentedAt[i]=-10;_focus[i]=0;
    }
  }
- void OpenRoster(){
+ bool oldTrial;
+ void OpenRoster(bool trial=false){
+   oldTrial=trial;
    Clear();mode=Mode.Roster;Music("Title");
    for(int i=0;i<3;i++)if(SwordActor.Available(i))lineup[i]=new SwordActor(i);
    _focus[role]=1;_presentedAt[role]=clock;
@@ -39,12 +41,11 @@ public partial class Ash {
  }
  void ChooseRole(int id){
    role=(id+3)%3;
-   if(mode==Mode.Roster)_presentedAt[role]=clock;
-   Play("Choose",.3f);
+   if(mode==Mode.Roster){_presentedAt[role]=clock;Play("Click",.42f,.95f);}
  }
  void Deploy(){
    if(role!=0&&lineup[role]==null)return;
-   StartRun();
+   StartRun(false,!oldTrial&&!auto);
  }
  void LobbyModels(){
    if(showcase!=null||standIn!=null)HideHero();
@@ -137,7 +138,7 @@ public partial class Ash {
    float head=cy-427;
    Insignia(lobby?1:0,left+23,head+40,ochre);
    T(lobby?"出征队伍":"选择英雄",left+62,head,242,77,40,ivory,1,true);
-   T(lobby?$"三人联机    {_party.Count} / 3":"单人出征",left+274,head+8,272,65,20,ochre,1);
+   T(lobby?$"三人联机    {_party.Count} / 3":oldTrial?"铸庭试炼":"雾钟远征 · 单人",left+274,head+8,272,65,20,ochre,1);
    Fade(left,head+83,right-left,1.5f,brass,A(brass,.23f));
    Diamond(left,head+83,8,ochre);
    if(lobby)T($"队号  {_party.RoomNumber:D5}     /     我是 P{MySeat+1}",right-494,head+8,492,65,21,paper,2);Diamond(right,head+83,8,ochre);

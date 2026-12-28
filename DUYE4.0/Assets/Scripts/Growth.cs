@@ -97,7 +97,11 @@ public partial class Ash {
    &&(role!=1||r.pool!=0||!got.Exists(i=>i<catalog.Length&&BowConflict(r.id,catalog[i].id)))&&!Has(r.id)&&(r.pool==1||r.owner==(role==0?Titles[0]:role==1?"射手":"大锤"))
    &&!groups.Contains(r.group)&&Needs(r.needs)&&Needs(r.also);
  bool CanGrow(Stat a)=>levels[a.id]<a.limit&&S(a.id)<a.cap;
- float NextValue(Stat a)=>a.AtLevel(role,levels[a.id]+1);
+ float NextValue(Stat a){
+   float value=a.AtLevel(role,levels[a.id]+1);
+   if(wild!=null&&wh!=null&&a.PercentOfBase)value+=(wh.level-1)*(a.id=="HP"?4:2);
+   return Min(a.cap,value);
+ }
  void ResetReward(){
    _rewardOpen=false;_options.Clear();
  }

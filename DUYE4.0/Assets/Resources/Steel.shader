@@ -5,9 +5,12 @@ Shader "Foundry/Steel" {
  Pass {
  Cull Off
  CGPROGRAM
+ #pragma target 4.0
  #pragma vertex vert
  #pragma fragment frag
  #include "UnityCG.cginc"
+ #include "PeninsulaSun.cginc"
+ float _Wastes42,_GreyHour;
  float4 _Heat;
  float4 _Flare;
  float4 _Torch;
@@ -19,7 +22,7 @@ Shader "Foundry/Steel" {
  }
  float4 frag(F i):SV_Target{
    float3 n=normalize(i.n);
-   float3 eye=float3(0,.743,-.669); n*=sign(dot(n,eye));
+   float3 eye=normalize(float3(0,1,-lerp(.9004,_Cot42,_Wastes42))); n*=sign(dot(n,eye));
    float3 key=normalize(float3(-.72,.65,.45));
    float3 r=reflect(-eye,n);
    float m=i.c.a;
@@ -34,6 +37,11 @@ Shader "Foundry/Steel" {
    result+=rim*(.12+m*.42)*lerp(float3(.5,.65,.9),float3(1,.87,.56),nl);
    result*=.9+.17*grain;
    result*=smoothstep(-.24,.52,i.p.y)*.56+.44;
+   if(_Wastes42>.5){
+     result=desat42(result,.43)*float3(.855,.872,.899);
+     result/=1+.32*max(0,result-.54);
+     result+=candles42(i.p,n,eye,.52)*(.19+.42*b)+float3(.14,.163,.183)*rim;
+   }
    float3 delta=_Flare.xyz-i.p;
    result+=_Torch.rgb*(.2+.8*saturate(dot(n,normalize(delta))))*_Flare.w/(1+dot(delta,delta)*.4);
    result+=_Heat.rgb*(.3+rim+nl*.6);
@@ -46,12 +54,14 @@ Shader "Foundry/Steel" {
   Cull Off ZWrite Off Blend SrcAlpha OneMinusSrcAlpha
   Stencil {Ref 1 Comp NotEqual Pass Replace}
   CGPROGRAM
+  #pragma target 3.0
   #pragma vertex vert
   #pragma fragment frag
   #include "UnityCG.cginc"
+  #include "Footing42.cginc"
   float4 vert(float4 v:POSITION):SV_POSITION{
    float3 p=mul(unity_ObjectToWorld,v).xyz;
-   p.xz+=float2(.66,-.42)*p.y;p.y=.009;
+   p=foot42(p,float2(.66,-.42),.009);
    return mul(UNITY_MATRIX_VP,float4(p,1));
   }
   float4 frag():SV_Target{return float4(.025,.016,.042,.47);}

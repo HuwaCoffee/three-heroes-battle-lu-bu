@@ -35,8 +35,8 @@ public partial class Ash
             renderer.receiveShadows=false;
         }
         public void Dispose(){
-            _object.SetActive(false);
-            Destroy(_object);Destroy(_mesh);Destroy(_material);
+            if(_object){_object.SetActive(false);Destroy(_object);}
+            if(_mesh)Destroy(_mesh);if(_material)Destroy(_material);
         }
         public void Show(V center,float radius,float time,float thaw){
             age=time;

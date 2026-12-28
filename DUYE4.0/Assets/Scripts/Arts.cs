@@ -13,6 +13,7 @@ public partial class Ash {
  int sunPulses;
  V landing;
  bool hammerHeld,windManual,alternateFist;
+ bool _hammerAirPending;
  V _queuedSpinDir,_spinOriginDir;
  float _spinTravelled,_spinTurn;
  sealed class Thrown {
@@ -51,7 +52,7 @@ public partial class Ash {
    float time=h.punch?.32f:1/basicForm.rate;
    h.Start(1,time/(1+BonusSpeed()*.01f));
    h.release=h.punch?.32f:basicForm.wind/time;
-   Play("Swing1",.6f,h.punch?1.45f:.76f);
+   _hammerAirPending=!h.punch;
  }
  void BeginArt(int act){
    bufTime=0;strikeIndex=0;trail.Clear();h.recoverWalk=false;
@@ -69,13 +70,14 @@ public partial class Ash {
      if(Has("H06")){Face(!auto,mouseWorld);Hurl();return;}
      if(auto)Face(false,h.p);else h.d=_queuedSpinDir;
      _spinOriginDir=h.d;_spinTravelled=_spinTurn=0;
-     h.Start(5,special.life);h.iframe=.54f;Play("Outer",.58f,.83f);
+     h.Start(5,special.life);h.iframe=.54f;_hammerAirPending=true;
    }else{
      ReturnHammer();spirit=0;sunPulses=0;pulseText.Clear();uses[2]++;
      V point=auto?(Nearest(h.p)?.p??h.p):mouseWorld;
      landing=ClampArena(h.p+V.ClampMagnitude(point-h.p,12));
+     if(wild!=null)landing=Reach41(h.p,landing);
      Face(true,landing);omniCenter=V.Lerp(h.p,landing,.5f);
-     h.Start(6,ultimate.life);h.iframe=h.duration+.22f;Play("Near",.88f,.65f);
+     h.Start(6,ultimate.life);h.iframe=h.duration+.22f;_hammerAirPending=true;
      BlessUltimate();
    }
  }
@@ -91,7 +93,7 @@ public partial class Ash {
      if(buffer==7&&cd[3]<=0){
        Face();if(walk.sqrMagnitude>.01f)h.d=walk.normalized;
        h.act=0;h.dash=.235f;h.iframe=.325f;cd[3]=cap[3];bufTime=0;trail.Clear();
-       Spray(h.p,gold,16,2);Play("Swing1",.58f,.82f);
+       Spray(h.p,gold,16,2);PlayDash();
      }else if(buffer==6&&spirit>=100)BeginArt(6);
      else if(buffer==5&&cd[1]<=0&&hammerState==0)BeginArt(5);
      else if(buffer==1&&h.act==0)BeginArt(1);
@@ -103,6 +105,11 @@ public partial class Ash {
      motion=h.d*Lerp(20,13,1-h.dash/.235f);
      LineFx(h.p+Y*.65f,h.p+motion*dt+Y*.65f,.73f,gold,.16f);
    }else if(h.act==1){
+     // The head starts moving after the lift. An interrupted lift makes no impact sound.
+     if(_hammerAirPending&&(h.release-h.phase)*h.duration<=.20f){
+       _hammerAirPending=false;
+       Play("HammerSwing",.64f+.12f*h.hammerCharge,(h.reverse?1.03f:.97f)-.09f*h.hammerCharge);
+     }
      if(strikeIndex==0&&h.phase>=h.release){strikeIndex++;HammerStrike();}
      if(strikeIndex==1&&h.phase>=h.release+.21f&&walk.sqrMagnitude>.01f&&bufTime<=0)h.recoverWalk=true;
      if(!h.recoverWalk)motion=V.zero;
@@ -150,7 +157,7 @@ public partial class Ash {
        landed=true;
        if(!repeat.launched)repeat.launched=LaunchHammerKill(target,repeat.dir,repeat.charge);
      }
-     if(landed)Play("Weight1",.60f,repeat.punch?1.36f:1.06f);
+     if(landed)Play(repeat.punch?"Fist":"Weight1",repeat.punch?.49f:.67f,repeat.punch?1.06f:1.02f);
    }
  }
  void HammerStrike(){
@@ -180,15 +187,18 @@ public partial class Ash {
      if(!launched)launched=LaunchHammerKill(e,h.d,strength);
    }
    if(repeat!=null){repeat.launched=launched;_hammerRepeats.Add(repeat);}
-   if(v.connected)Play("Weight0",h.punch?.52f:.79f,h.punch?1.4f:.78f);
+   if(v.connected){
+     if(h.punch)Play("Fist",.58f,h.reverse?1.04f:.96f);
+     else Play("Weight0",.84f+.1f*strength,(h.reverse?1.02f:.96f)-.12f*strength);
+   }
    if(!h.punch){
      V head=ClampArena(h.p+h.d*radius*.68f);
-     if(Has("H04"))Quake(head,strength);
+     if(Has("H04"))Quake(head,strength,!v.connected);
      if(strength>.3f)Rocks(head,radius*.5f,11);
    }
  }
  float QuakeSpeed(Unit e)=>e.quakeUntil>ControlTime(e)?1-P("H04",2)*.01f*(e.kind==4?.5f:1):1;
- void Quake(V center,float scale){
+ void Quake(V center,float scale,bool soundOnContact=false){
    float radius=P("H04")*HammerRangeScale(scale);
    Ring(center,radius,gold,.32f);Rocks(center,radius*.75f,14);
    for(int i=0;i<8;i++){
@@ -197,7 +207,7 @@ public partial class Ash {
      LineFx(mid+Y*.09f,center+dir*radius+Y*.09f,.044f,gold,.37f);
    }
    var targets=Nearby(center,radius);
-   if(targets.Count>0)Play("Weight1",.59f,.68f);
+   if(soundOnContact&&targets.Count>0)PlayFrom("Weight1",center,.62f,.9f);
    foreach(var e in targets){
      e.quakeUntil=Max(e.quakeUntil,ControlTime(e)+P("H04",3));
      Extra(e,P("H04",1)*(1+scale));
@@ -219,16 +229,18 @@ public partial class Ash {
  }
  void SunStep(){
    h.p=V.Lerp(h.origin,landing,Seg(h.phase,.17f,SunHit));
+   if(_hammerAirPending&&(SunHit-h.phase)*h.duration<=.27f){
+     _hammerAirPending=false;Play("HammerSwing",.67f,.83f);
+   }
    while(sunPulses<SunBeats&&h.phase*h.duration>=(sunPulses+1)*ultimate.period){
      sunPulses++;Ring(landing,ultimate.radius,jade,.29f);
      HealPulse(h);foreach(var ally in allies)HealPulse(ally);
-     Play("Near",.4f,1+sunPulses*.15f);
    }
    if(strikeIndex==0&&h.phase>=SunHit){
      strikeIndex=1;h.p=landing;
      foreach(var e in Nearby(landing,ultimate.radius))Direct(e,2,ultimate.power,0);
      Ring(landing,ultimate.radius,gold,.34f);Impact(landing,gold,.19f);Rocks(landing,1.9f,25);
-     Play("Weight1",.94f,.61f);
+     Play("HammerBurst",.92f);
    }
  }
  // Special and thrown hammer. State 0 is held, 1 outbound, 2 planted, 3 returning.
@@ -244,6 +256,7 @@ public partial class Ash {
  float SkillScale=>1+P("H07",1)*.01f;
  void ResetHammer(){
    _hammerRepeats.Clear();
+   _hammerAirPending=false;
    hammerState=0;catchRequested=alternateFist=hammerHeld=false;
    nextTrail=nextBurn=0;embers.Clear();pulseText.Clear();flightHits.Clear();
    if(h!=null){h.unarmed=false;h.rig.Recall();}
@@ -258,7 +271,7 @@ public partial class Ash {
    embers.Add(new Patch{at=at,radius=radius,until=timer+P("H05")});
    if(nextBurn<=0)nextBurn=timer+P("H05",1);
  }
- void SkillPulse(V at,float radius,float power,float movement){
+ bool SkillPulse(V at,float radius,float power,float movement){
    bool hit=false;
    foreach(var e in Nearby(at,radius)){
      if(!Live(e))continue;
@@ -270,9 +283,14 @@ public partial class Ash {
    }
    if(hit)Charge(special.energy);
    Ring(at,radius,gold,.28f);Scatter(at,radius);
+   return hit;
  }
  void SpinStep(float dt){
    float f=h.phase;
+   // One rotating chain spans both passes. Actual contact is a separate cue.
+   if(_hammerAirPending&&f>=StarFirst-.08f){
+     _hammerAirPending=false;Play("HammerCast",.68f,.94f);
+   }
    // Steer within the original arc. Neutral and directly opposite input hold the last heading.
    if(f<StarSlam&&walk.sqrMagnitude>.01f&&V.Dot(walk,_spinOriginDir)>-.985f){
      float target=Clamp(V.SignedAngle(_spinOriginDir,walk,Y),-StarTurnLimit,StarTurnLimit);
@@ -293,21 +311,23 @@ public partial class Ash {
  void SpinStrike(int index){
    bool slam=index==3;
    float movement=slam?(Has("H08")?P("H08",2):.55f):0;
-   SkillPulse(h.p,(slam?StarSlamRadius:special.radius)*SkillSize,slam?StarSlamPower:special.power,movement);
+   bool connected=SkillPulse(h.p,(slam?StarSlamRadius:special.radius)*SkillSize,slam?StarSlamPower:special.power,movement);
    if(slam){Impact(h.p,gold,.14f);Rocks(h.p,1.4f,15);}
-   Play(slam?"Weight0":"Swing1",.76f,slam?.69f:.89f);
+   if(slam)Play("Weight0",.88f,.87f);
+   else if(connected)Play("Weight1",.59f,index==1?1.07f:.97f);
  }
  void Hurl(){
    hammerAt=h.p;hammerState=1;catchRequested=false;flightHits.Clear();
    float range=auto?P("H06"):Clamp(Dist(mouseWorld,h.p),1,P("H06"));
    hammerGoal=ClampArena(h.p+h.d*range);
+   if(wild!=null)hammerGoal=Reach41(h.p,hammerGoal);
    h.Start(4,.31f);h.unarmed=true;nextTrail=0;h.rig.FlyHammer(hammerAt,false,timer);
-   Play("Swing1",.8f,.74f);
+   Play("HammerCast",.74f,1.06f);
  }
  void CatchHammer(){
-   h.p=hammerAt;h.act=0;ReturnHammer();
+   h.p=wild!=null?Reach41(h.p,hammerAt):hammerAt;h.act=0;ReturnHammer();
    SkillPulse(h.p,3.5f*SkillSize,220,P("H08",2));
-   Impact(h.p,gold,.11f);Play("Weight1",.71f,.78f);
+   Impact(h.p,gold,.11f);Play("Weight1",.82f,.9f);
  }
  void TickHammerWorld(float dt){
    TickHammerRepeats(dt);
@@ -330,13 +350,16 @@ public partial class Ash {
      hammerAt=V.MoveTowards(hammerAt,goal,P("H06",1)*dt);
      foreach(var e in Nearby(hammerAt,.85f*SkillSize))if(flightHits.Add(e)){
        Direct(e,1,(back?120:160)*SkillScale,special.proc);
-       if(flightHits.Count==1)Charge(special.energy);
+       if(flightHits.Count==1){
+         Charge(special.energy);
+         if(back||Dist(hammerAt,goal)>2.5f)PlayFrom("Weight1",hammerAt,.56f,1.07f);
+       }
      }
      if(timer>=nextTrail){Scatter(hammerAt,1.2f*SkillSize);nextTrail=timer+.045f;}
      if(Dist(hammerAt,goal)<.001f){
        if(back){ReturnHammer();return;}
        hammerState=2;returnAt=timer+P("H06",2);
-       SkillPulse(hammerAt,2.4f*SkillSize,120,0);Play("Weight0",.67f,.86f);
+       SkillPulse(hammerAt,2.4f*SkillSize,120,0);PlayFrom("Weight0",hammerAt,.82f,.93f);
        if(Has("H04"))Quake(hammerAt,0);
      }
    }
@@ -345,8 +368,10 @@ public partial class Ash {
      if(catchRequested&&h.dash<=0){
        catchRequested=false;bufTime=0;Face(true,hammerAt);
        h.Start(3,Max(.09f,Dist(h.p,hammerAt)/P("H06",3)));h.iframe=h.duration+.08f;
-       Play("Outer",.65f,1.1f);
-     }else if(timer>=returnAt){hammerState=3;flightHits.Clear();}
+       Play("HammerSwing",.54f,1.12f);
+     }else if(timer>=returnAt){
+       hammerState=3;flightHits.Clear();PlayFrom("HammerCast",hammerAt,.54f,1.14f);
+     }
    }
    h.rig.FlyHammer(hammerAt,hammerState==2,timer);
  }

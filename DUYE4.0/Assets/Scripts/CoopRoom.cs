@@ -22,6 +22,7 @@ public partial class Ash
     int MySeat => _link==null?-1:_link.Seat;
     bool Connected => MySeat>=0 && _party.Players[MySeat].Active;
     bool InTrial => Connected && _party.Stage!=Party.Waiting;
+    bool InExpedition => InTrial && _party.Expedition && _party.Stage==Party.Fight && wild!=null;
     void CoopOpen()
     {
         if(_inRoom)return;
@@ -44,12 +45,18 @@ public partial class Ash
         if(menu){_inRoom=false;Application.runInBackground=_oldBackground;}
         Menu();
     }
-    void OnDestroy(){ClearShelf();_link?.Dispose(); _link=null;}
+    void OnDestroy(){
+        // On scene teardown the camera, court and map can be destroyed in any order.
+        // Release runtime meshes here without trying to re-open the lobby.
+        try{if(_drawScene&&wild!=null)WildClear();ClearShelf();}
+        finally{var link=_link;_link=null;link?.Dispose();}
+    }
     void CoopStart(bool hosting)
     {
         if(_link!=null)return;
         if(!hosting&&!AcceptCode(_invite)){CoopNote("请粘贴房主发来的完整邀请。");return;}
         _party=new Party(this);
+        _party.SetExpedition(hosting&&(_proof==""||_wildProof));
         _link=new CoopLink{Member=_party.Occupy,Receive=CoopReceive};
         _lastKeys=-1; _pick=0;_stepBank=_sendAt=_snapshotAt=0;
         _shownStage=_shownWave=_shownCycle=-1; _tip="";
@@ -72,20 +79,41 @@ public partial class Ash
     void CoopReceive(int seat,BinaryReader r)
     {
         if(!_link.Host){_party.Read(r);return;}
-        var input=new CombatInput{keys=r.ReadUInt16(),pressed=r.ReadUInt16(),
-            point=new V(r.ReadInt16()/100f,0,r.ReadInt16()/100f)};
-        _party.Input(seat,input,r.ReadByte(),r.ReadByte(),r.ReadInt32());
+        int keys=r.ReadUInt16(),pressed=r.ReadUInt16();
+        int x=r.ReadInt16(),z=r.ReadInt16(),pick=r.ReadByte(),header=r.ReadByte(),cycle=r.ReadInt32();
+        bool expedition=(header&128)!=0;
+        int wave=header&127;
+        // Ignore in-flight lobby actions from before a game mode or round change.
+        if(expedition!=_party.Expedition||cycle!=_party.Cycle||wave!=_party.Wave)return;
+        float scale=expedition?.02f:.01f;
+        var input=new CombatInput{keys=keys,pressed=pressed,point=new V(x*scale,0,z*scale)};
+        _party.Input(seat,input,pick,wave,cycle);
+        if(expedition){
+            int command=r.ReadInt32();
+            if(command!=0&&InExpedition){
+                V point=new V(r.ReadInt16()*.02f,0,r.ReadInt16()*.02f);
+                WildCommand(seat,command,point);
+            }
+        }
     }
-    void CoopInput(CombatInput input)
+    void CoopInput(CombatInput input,int command=0)
     {
-        if(_link.Host)_party.Input(0,input,_pick,_party.Wave,_party.Cycle);
-        else if(input.keys!=_lastKeys||input.pressed!=0||_pick>0||Time.unscaledTime>=_sendAt)
+        if(_link.Host){
+            _party.Input(0,input,_pick,_party.Wave,_party.Cycle);
+            if(command!=0&&InExpedition)WildCommand(0,command,wildPoint);
+        }
+        else if(input.keys!=_lastKeys||input.pressed!=0||_pick>0||command!=0||Time.unscaledTime>=_sendAt)
         {
+            bool expedition=_party.Expedition;
             _link.Send(CoopLink.Packet(CoopLink.Input,w=>{
                 w.Write((ushort)input.keys);w.Write((ushort)input.pressed);
-                w.Write((short)RoundToInt(100*Clamp(input.point.x,-100,100)));
-                w.Write((short)RoundToInt(100*Clamp(input.point.z,-100,100)));
-                w.Write((byte)_pick);w.Write((byte)_party.Wave);w.Write(_party.Cycle);
+                float scale=expedition?50:100;
+                w.Write(Coordinate(input.point.x,scale));w.Write(Coordinate(input.point.z,scale));
+                w.Write((byte)_pick);w.Write((byte)(_party.Wave|(expedition?128:0)));w.Write(_party.Cycle);
+                if(expedition){
+                    w.Write(command);
+                    if(command!=0){w.Write(Coordinate(wildPoint.x,50));w.Write(Coordinate(wildPoint.z,50));}
+                }
             }));
             _lastKeys=input.keys;_sendAt=Time.unscaledTime+(input.keys!=0?1/60f:.1f);
         }
@@ -96,10 +124,10 @@ public partial class Ash
     {
         if(_proof=="")
         {
-            if(Key(KeyCode.M))ToggleMute();
+            if(Key(KeyCode.M)&&!InExpedition)ToggleMute();
             if(Key(KeyCode.F11))FullScreen();
             if(_overlay!=Overlay.None&&Key(KeyCode.Escape))ClosePanel();
-            else if(Key(KeyCode.Escape))
+            else if(Key(KeyCode.Escape)&&!(InExpedition&&WildModal))
             {
                 if(Connected&&_link.Host&&_party.Count>1&&_party.Stage>=Party.Won)_overlay=Overlay.LeaveRoom;
                 else if(Connected && _link.Host && _party.Count>1 && _party.Stage<Party.Won && Time.unscaledTime>=_confirmLeave)
@@ -109,7 +137,7 @@ public partial class Ash
                 }
                 else {CoopLeave("",_link==null||InTrial&&_party.Stage>=Party.Won);return;}
             }
-            if((!InTrial||_party.Stage!=Party.Fight)&&Input.GetMouseButtonDown(0)){pendingClick=mode;clickPosition=Input.mousePosition;}
+            if((!InTrial||_party.Stage!=Party.Fight||InExpedition)&&Input.GetMouseButtonDown(0)){pendingClick=mode;clickPosition=Input.mousePosition;}
         }
         if(_link==null)
         {
@@ -124,10 +152,13 @@ public partial class Ash
             if(Key(KeyCode.Return))CoopStart(false);
             return;
         }
+        int previousCount=_party.Count;
         try{_link.Tick();}
-        catch(Exception e){Debug.LogWarning("Coop transport: "+e.GetType().Name);CoopLeave("网络中断，请重建房间。");return;}
+        catch(Exception e){Debug.LogWarning("Coop transport: "+e);CoopLeave("网络中断，请重建房间。");return;}
         if(_link.Issue!=""){CoopLeave(_link.Issue);return;}
         if(!Connected){ShowHero();return;}
+        if(InExpedition&&previousCount>_party.Count&&Time.unscaledTime>=_confirmLeave)
+            CoopNote("队友已离开  ·  按 C 复制邀请，补充队员",5);
         if(_proof=="")
         {
             bool collecting=_party.Stage==Party.Pick&&_party.Players[MySeat].Choice==0;
@@ -139,19 +170,27 @@ public partial class Ash
                     if(_link.Host)CoopBegin();else ToggleReady();
                 }else if(_link.Host&&_party.Stage>=Party.Won)Regroup();
             }
-            if(Key(KeyCode.C)&&_overlay==Overlay.None)CoopCopy();
+            if(Key(KeyCode.C)&&_overlay==Overlay.None&&(!InExpedition||_party.Count<3&&Time.unscaledTime>=_confirmLeave))CoopCopy();
             CombatInput input=default;
+            int command=0;
             if(_party.Stage==Party.Fight && Application.isFocused){
-                if(!Input.GetMouseButton(0))_awaitUp=false;
-                input=SampleCombat(!_awaitUp&&Input.GetMouseButton(0),!_awaitUp&&Input.GetMouseButtonDown(0));
-                // A rescue uses a held key. Loot still requires a fresh press after the wave.
-                if(Down(KeyCode.F))input.keys|=CombatInput.Interact;
+                bool modal=InExpedition&&WildModal;
+                if(InExpedition)command=WildInput();
+                if(modal||InExpedition&&WildModal)_awaitUp=true;
+                else {
+                    if(InExpedition&&Key(KeyCode.F4))SwapView42();
+                    if(InExpedition)zoom=Clamp(zoom-Input.mouseScrollDelta.y*.06f,.78f,1.36f);
+                    if(!Input.GetMouseButton(0))_awaitUp=false;
+                    input=SampleCombat(!_awaitUp&&Input.GetMouseButton(0),!_awaitUp&&Input.GetMouseButtonDown(0));
+                    // A rescue uses a held key. Loot still requires a fresh press.
+                    if(Down(KeyCode.F))input.keys|=CombatInput.Interact;
+                }
             }
             if(collecting&&!_rewardOpen&&Application.isFocused){
                 input.keys=WalkKeys();
                 if(Key(KeyCode.F))input.pressed=CombatInput.Interact;
             }
-            CoopInput(input);
+            CoopInput(input,command);
         }
         else CoopBot();
         if(_link.Host)
@@ -206,7 +245,7 @@ public partial class Ash
         GUIUtility.systemCopyBuffer=_link.Invite;
         CoopNote("邀请已复制",3);
     }
-    int _poseTick=-1;
+    int _poseTick=-1,_lastWorldPhase=-1;
     void CoopPose(float dt)
     {
         TickNumbers(dt);
@@ -214,8 +253,22 @@ public partial class Ash
         // Rendering can run faster than the room. A duplicate pose would reset the running clip to idle.
         bool changed=_poseTick!=_party.Tick;
         _poseTick=_party.Tick;
-        cam.orthographicSize=TeamScale*Max(8.1f,13.7f/cam.aspect);
-        cam.transform.position=-cam.transform.forward*37+Dir(87*clock)*shake*shakeGain;
+        if(_party.Expedition){
+            if(_lastWorldPhase!=wild.phase){
+                _lastWorldPhase=wild.phase;pendingClick=null;_awaitUp=true;
+                WildUIReset();wildClick=0;
+                nums.Clear();fx.Clear();hitred=flash=flare=shakeZoom=0;
+                if(!_link.Host)foreach(var c in _fighters)if(c!=null){
+                    c.ClearShelf();c.ClearThrown();c.trail.Clear();
+                }
+            }
+            hitred-=dt;flash*=Exp(-9*dt);flare*=Exp(-2*dt);shakeZoom*=Exp(-9*dt);
+            WildView(dt);
+        }
+        else {
+            cam.orthographicSize=TeamScale*Max(8.1f,13.7f/cam.aspect);
+            cam.transform.position=-cam.transform.forward*37+Dir(87*clock)*shake*shakeGain;
+        }
         for(int i=0;i<3;i++){
             var c=_fighters[i];if(c==null)continue;
             var u=c.h;

@@ -16,10 +16,13 @@ Shader "Foundry/Twilight"
         {
             Cull Off
             CGPROGRAM
-            #pragma target 3.5
-            #pragma vertex vert
+            
+            #pragma target 4.0
+ #pragma vertex vert
             #pragma fragment frag
             #include "UnityCG.cginc"
+ #include "../Resources/PeninsulaSun.cginc"
+ float _Wastes42;
             sampler2D _Visage, _Regalia, _Gossamer;
             float4 _Tint;
             float _Rim;
@@ -105,6 +108,10 @@ Shader "Foundry/Twilight"
                 c+=lerp(1,base,.53)*(.038*pow(shine,10)+metal*(.23*pow(shine,15)+.77*pow(shine,63)));
                 c+=float3(.99,.86,.75)*rim*(_Rim*(.19+max(0,dot(n,k)))+.12*metal);
                 c=lerp(c,float3(1.36,.69,.043),glint);
+                if(_Wastes42>.5){
+                    c=desat42(c,.73)*.93+float3(.162,.192,.231)*rim;
+                    c+=candles42(i.world,n,v,.49)*(.14+.37*c);
+                }
                 return float4(c,1);
             }
             ENDCG
@@ -114,14 +121,15 @@ Shader "Foundry/Twilight"
             Cull Off ZWrite Off Blend SrcAlpha OneMinusSrcAlpha
             Stencil { Ref 1 Comp NotEqual Pass Replace }
             CGPROGRAM
-            #pragma vertex vert
+            #pragma target 3.0
+  #pragma vertex vert
             #pragma fragment frag
             #include "UnityCG.cginc"
+  #include "../Resources/Footing42.cginc"
             float4 vert(float4 vertex:POSITION):SV_POSITION
             {
                 float3 p=mul(unity_ObjectToWorld,vertex).xyz;
-                p.xz+=p.y*float2(-.52,-.56);
-                p.y=.006;
+                p=foot42(p,float2(-.52,-.56),.006);
                 return mul(UNITY_MATRIX_VP,float4(p,1));
             }
             float4 frag():SV_Target {return float4(.006,.006,.018,.47);}

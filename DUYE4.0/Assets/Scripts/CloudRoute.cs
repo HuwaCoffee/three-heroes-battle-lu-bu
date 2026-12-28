@@ -182,7 +182,7 @@ internal sealed class CloudRoute : CoopRoute
         {
             using var handshake=new CancellationTokenSource(12000);
             using var timeout=handshake.Token.Register(()=>c.Close());
-            byte[] buf=new byte[4098];
+            byte[] buf=new byte[CoopLink.MaxFrame+2];
             bool first=true;
             while(!_stop.IsCancellationRequested && c.Socket.State==WebSocketState.Open)
             {

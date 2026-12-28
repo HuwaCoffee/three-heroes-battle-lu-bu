@@ -372,9 +372,9 @@ public partial class Ash {
      auto=false;mouseWorld=h.p+X*5;mouseAim=true;hammerHeld=pick==3;Queue(1);
      if(hammerHeld){Ticks(90);hammerHeld=false;}
      Ticks(90);auto=true;
-     Require(voice==audioStart+1&&voices[audioStart%voices.Length].clip.name=="Swing1");
+     Require(voice==audioStart+1&&_lastCue=="HammerSwing");
      Require(hits[0]==0&&hits[3]==0&&_hammerRepeats.Count==0);
-     Debug.Log($"HAMMER MISS pick={pick} sounds={voice-audioStart} clip={voices[audioStart%voices.Length].clip.name}");
+     Debug.Log($"HAMMER MISS pick={pick} sounds={voice-audioStart} clip={_lastCue}");
    }
    StartPractice(2);PracticePick(1);PracticePick(2);panel["CR"]=0;
    for(int i=1;i<mob.Count;i++)mob[i].wait=10;

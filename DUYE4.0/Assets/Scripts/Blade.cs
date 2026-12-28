@@ -7,6 +7,7 @@ public partial class Ash {
  static readonly Color jade=Ink(0x61ffec);
  float spirit;
  bool second,_queuedTwinManual;
+ bool _bladeAirPending;
  V _queuedTwinPoint,omniCenter;
  int strikeIndex,steps;
  bool practice;
@@ -89,6 +90,7 @@ public partial class Ash {
    if(d.sqrMagnitude>.02f)h.d=d.normalized;
  }
  void Player(float dt){
+   if(wild!=null&&wh!=null)WildTravel(dt);
    h.Tick(dt);cd[1]-=dt;cd[3]-=dt;
    if(role==1){BowPlayer(dt);return;}
    if(role==2){HammerPlayer(dt);return;}
@@ -109,7 +111,7 @@ public partial class Ash {
      if(a==7&&cd[3]<=0){
        Face();if(walk.sqrMagnitude>.01f)h.d=walk.normalized;
        h.act=0;h.dash=.235f;h.iframe=.325f;cd[3]=cap[3];bufTime=0;trail.Clear();
-       Spray(h.p,gold,16,2);Play("Swing1",.58f,.82f);
+       Spray(h.p,gold,16,2);PlayDash();
      }else if(a==6&&spirit>=100){
        bufTime=0;
        CastUltimate();
@@ -125,6 +127,11 @@ public partial class Ash {
      V from=h.p;speed=h.d*Lerp(20,13,1-h.dash/.235f);
      LineFx(from+Y*.65f,from+speed*dt+Y*.65f,.73f,gold,.16f);
    }else if(h.act==1){
+     // Bring the swish ahead of contact, including the long drawn slash.
+     if(_bladeAirPending&&(h.release-h.phase)*h.duration<=.084f){
+       _bladeAirPending=false;
+       Play(h.reverse?"Swing1":"Swing0",LightCut?.54f:.67f,h.jump?.82f:LightCut?(h.reverse?1.08f:1):.9f);
+     }
      if(strikeIndex==0&&h.phase>=h.release){strikeIndex++;FireBasic();}
      if(h.recoverWalk){
        if(walk.sqrMagnitude>.01f)h.d=PlanarTurn(h.d,walk,dt*19);
