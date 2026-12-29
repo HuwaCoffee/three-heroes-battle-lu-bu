@@ -8,8 +8,9 @@ internal sealed class GroundSurfaceCache : System.IDisposable
 {
     const int CellsPerMetre=4;
     const int PixelsPerCell=16;
-    const int CellsPerSide=256; // Power of two for wrapping coordinates below.
-    const int TextureSize=CellsPerSide*PixelsPerCell;
+    // 48 by 40 metres covers the standard camera, even over the bridge.
+    // Keep the same 64 texels per metre if the camera later needs a larger area.
+    const int StandardColumns=192,StandardRows=160,MaxCells=256;
     const string ReadKeyword="FIELD_READ";
     static readonly int Colours=Shader.PropertyToID("_FieldColours");
     static readonly int InverseSpan=Shader.PropertyToID("_InvFieldSpan");
@@ -23,13 +24,17 @@ internal sealed class GroundSurfaceCache : System.IDisposable
     readonly CommandBuffer _commands;
     readonly MaterialPropertyBlock _properties=new MaterialPropertyBlock();
     RectInt _covered;
+    int _columns,_rows;
     bool _reading;
 
     internal static GroundSurfaceCache Create(Camera camera,Mesh mesh,Rect relief,Material land){
         if(!camera||SystemInfo.graphicsDeviceType==GraphicsDeviceType.Null||
-           SystemInfo.maxTextureSize<TextureSize||!SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGB32))
+           SystemInfo.maxTextureSize<MaxCells*PixelsPerCell||!SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGB32))
             return null;
-        var surface=new RenderTexture(TextureSize,TextureSize,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.Linear){
+        bool compact=SystemInfo.npotSupport==NPOTSupport.Full;
+        int width=(compact?StandardColumns:MaxCells)*PixelsPerCell;
+        int height=(compact?StandardRows:MaxCells)*PixelsPerCell;
+        var surface=new RenderTexture(width,height,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.Linear){
             wrapMode=TextureWrapMode.Repeat,filterMode=FilterMode.Bilinear,anisoLevel=1,name="Mistbell ground"};
         if(surface.Create())return new GroundSurfaceCache(camera,mesh,relief,land,surface);
         Object.Destroy(surface);
@@ -47,8 +52,18 @@ internal sealed class GroundSurfaceCache : System.IDisposable
         _writer.DisableKeyword(ReadKeyword);
         _writer.EnableKeyword("FIELD_BAKE");
         _land.SetTexture(Colours,surface);
-        _land.SetFloat(InverseSpan,(float)CellsPerMetre/CellsPerSide);
+        UpdateSpan();
         Camera.onPreCull+=Prepare;
+    }
+
+    void UpdateSpan(){
+        _columns=_surface.width/PixelsPerCell;_rows=_surface.height/PixelsPerCell;
+        _land.SetVector(InverseSpan,new Vector4((float)CellsPerMetre/_columns,(float)CellsPerMetre/_rows,0,0));
+        _covered=default;
+    }
+    static int Wrap(int coordinate,int span){
+        int cell=coordinate%span;
+        return cell<0?cell+span:cell;
     }
 
     public void Dispose(){
@@ -103,9 +118,17 @@ internal sealed class GroundSurfaceCache : System.IDisposable
         // Scene view and cameras wider than the texture must always see the full map.
         if(view!=_camera){SetReading(false);return;}
         RectInt next=VisibleCells();
-        if(next.width==0||next.width>CellsPerSide||next.height>CellsPerSide){
+        if(next.width==0||next.width>MaxCells||next.height>MaxCells){
             SetReading(false);
             return;
+        }
+        if(next.width>_columns||next.height>_rows){
+            // Expand at most once per axis. Zoom and shake must not thrash allocations.
+            _commands.Clear();
+            _surface.Release();
+            if(next.width>_columns)_surface.width=MaxCells*PixelsPerCell;
+            if(next.height>_rows)_surface.height=MaxCells*PixelsPerCell;
+            UpdateSpan();
         }
         if(!_surface.IsCreated()){
             _covered=default;
@@ -136,9 +159,9 @@ internal sealed class GroundSurfaceCache : System.IDisposable
     // its own projection without mutating the material used by in-flight draws.
     void Paint(int left,int back,int width,int height){
         for(int z=back;z<back+height;){
-            int row=z&(CellsPerSide-1), h=Min(back+height-z,CellsPerSide-row);
+            int row=Wrap(z,_rows), h=Min(back+height-z,_rows-row);
             for(int x=left;x<left+width;){
-                int column=x&(CellsPerSide-1), w=Min(left+width-x,CellsPerSide-column);
+                int column=Wrap(x,_columns), w=Min(left+width-x,_columns-column);
                 _commands.SetViewport(new Rect(column*PixelsPerCell,row*PixelsPerCell,w*PixelsPerCell,h*PixelsPerCell));
                 _properties.SetVector(FieldRect,new Vector4((float)x/CellsPerMetre,(float)z/CellsPerMetre,
                     (float)CellsPerMetre/w,(float)CellsPerMetre/h));

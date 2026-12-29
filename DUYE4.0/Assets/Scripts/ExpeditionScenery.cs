@@ -96,8 +96,7 @@ public partial class Ash
             Iron=Ink(0x4b4e58), Cloth=Ink(0x8f292b), Cream=Ink(0xcdba90), Ember=Ink(0xff9935,0),
             Blue=Ink(0x89dce7,0), Rune=Ink(0xf4be65,0);
         const int Side=1440, Units=2, Half=Side/2, Cell=8;
-        readonly GameObject root=new GameObject("Mistbell  |  雾钟岛");
-        readonly List<Mesh> meshes=new();
+        GameObject root;
         readonly Dictionary<int,Geometry> sectors=new();
         readonly Dictionary<int,List<Trunk>> walls=new();
         readonly List<(V pos,float size,Color tint)> lamps=new();
@@ -253,13 +252,12 @@ public partial class Ash
             if(!sectors.TryGetValue(key,out var g))sectors.Add(key,g=new Geometry());
             return g;
         }
-        void Put(Mesh mesh,Material mat,string name){
-            meshes.Add(mesh);
+        MeshRenderer Put(Mesh mesh,Material mat,string name){
             GameObject obj=new GameObject(name,typeof(MeshFilter),typeof(MeshRenderer));
             obj.transform.SetParent(root.transform,false);
             obj.GetComponent<MeshFilter>().sharedMesh=mesh;
             var view=obj.GetComponent<MeshRenderer>();view.sharedMaterial=mat;
-            view.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;view.receiveShadows=false;
+            view.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;view.receiveShadows=false;return view;
         }
         void Box(V basePos,float w,float height,float depth,Color c,float yaw=0){
             V f=Dir(yaw)*(.5f*depth),s=Dir(yaw+PI*.5f)*(.5f*w),h=Y*height;
@@ -962,7 +960,9 @@ public partial class Ash
                 name="Landmark coordinates",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp};
             mask.SetPixels32(px);mask.Apply(false,true);return mask;
         }
-        internal void Build(){
+        const int GrainSize=192;
+        Color32[] _noise;
+        void PlaceIsland(){
             paint=new Color32[Side*Side];
             // Paint the coast first, so clearings and the base of the jetty can sit on it.
             for(int x=0;x<Side;x++){
@@ -975,38 +975,40 @@ public partial class Ash
             BuildHarbor41();BuildWood41();BuildForge41();Highlands41();
             Outposts41();Details41();
             Sanctums42();Holdings42();Kilns42();
+            _noise=new Color32[GrainSize*GrainSize];
+            for(int i=0;i<_noise.Length;i++)_noise[i]=new Color32((byte)seed.Next(256),(byte)seed.Next(256),(byte)seed.Next(256),(byte)seed.Next(256));
+        }
+        internal void Build(){
+            root=new GameObject("Mistbell  |  雾钟岛");
             sites=CourtMasks();
             atlas=new Texture2D(Side,Side,TextureFormat.RGBA32,false,true){
                 name="Mistbell channels",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp};
-            atlas.SetPixels32(paint);atlas.Apply(false,true);paint=null;
             // A single tile of RGBA noise is reused at several frequencies, including the sea.
-            const int width=192;
-            grain=new Texture2D(width,width,TextureFormat.RGBA32,true,true){
+            grain=new Texture2D(GrainSize,GrainSize,TextureFormat.RGBA32,true,true){
                 name="Island grain",filterMode=FilterMode.Trilinear,wrapMode=TextureWrapMode.Repeat};
-            var random=new Color32[width*width];
-            for(int i=0;i<random.Length;i++)random[i]=new Color32((byte)seed.Next(256),(byte)seed.Next(256),(byte)seed.Next(256),(byte)seed.Next(256));
-            grain.SetPixels32(random);grain.Apply(true,true);
+            sunMap41=new Texture2D(SunW,SunH,TextureFormat.R8,false,true){
+                name="Island occluders",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
+            _heightField42=new Texture2D(HeightColumns,HeightRows,TextureFormat.R8,false,true){
+                name="Actor footing",wrapMode=TextureWrapMode.Clamp};
+            if(!ReadIsland()){
+                GenerateIsland();
+                atlas.SetPixels32(paint);paint=null;
+                grain.SetPixels32(_noise);_noise=null;
+                sunMap41.LoadRawTextureData(_depth41);_depth41=null;
+                _heightField42.LoadRawTextureData(FootingTable());
+                var floor=new Geometry();
+                _relief=Ground41(floor);
+                _fieldMesh=_bakeBuffer.Make(floor);
+            }
+            atlas.Apply(false,true);grain.Apply(true,true);sunMap41.Apply(false,true);
             land=new Material(Resources.Load<Shader>("ExpScapeLand"));
             stone=new Material(Resources.Load<Shader>("ExpScapeStone"));
             land.SetTexture("_Sites",sites);land.SetTexture("_Atlas",atlas);land.SetTexture("_Dust",grain);
             stone.SetTexture("_Dust",grain);
-            var floor=new Geometry();
-            _relief=Ground41(floor);
-            var buffer=new BakeBuffer();
-            _fieldMesh=buffer.Make(floor);
             Put(_fieldMesh,land,"Shallows · roads · ruins");
-            // Geometry pages are immutable after placement. Only plain face data and
-            // the depth array go to workers. Unity objects stay on the main thread.
-            var pieces=new Geometry[sectors.Count];
-            sectors.Values.CopyTo(pieces,0);
-            var sun=BakeSunAsync(pieces,_depth41);
-            try{
-                foreach(var tile in pieces)Put(buffer.Make(tile),stone,"Mistbell");
-            }finally{
-                sun.GetAwaiter().GetResult();
-            }
-            FinishShade41();BindWeather42();BakeHaze();
-            sectors.Clear();
+            stone.SetTexture("_Sun41",sunMap41);land.SetTexture("_Sun41",sunMap41);
+            BindWeather42();BakeHaze();
+            Camera.onPreCull+=PrepareScenery;
         }
         Texture2D _hazeLut;
         // Only the screen-space falloff is invariant. Cloud noise and time of day
@@ -1026,6 +1028,27 @@ public partial class Ash
             _hazeLut.SetPixels32(data);_hazeLut.Apply(false,true);
             land.SetTexture("_HazeFalloff",_hazeLut);
             stone.SetTexture("_HazeFalloff",_hazeLut);
+        }
+        const int CrowdEnter=16,CrowdExit=12;
+        internal bool Crowded{get;private set;}
+        void UpdateCrowd(Ash owner,V eye){
+            if(!ReducedMeshes||HeroMeshLevel<2||owner.zoom*owner._viewScale<1||owner.mob.Count<CrowdExit){
+                Crowded=false;
+                return;
+            }
+            // Ignore distant groups fighting other seats. Separate thresholds avoid
+            // toggling every piece of armour when an enemy enters or leaves the view.
+            int threshold=Crowded?CrowdExit:CrowdEnter;
+            float halfHeight=_camera.orthographicSize;
+            float halfWidth=halfHeight*_camera.aspect;
+            float depth=halfHeight/Max(.1f,-_camera.transform.forward.y);
+            int nearby=0;
+            foreach(var enemy in owner.mob){
+                if(enemy.wait>0||enemy.hp<=0||Mathf.Abs(enemy.p.x-eye.x)>halfWidth+enemy.size||
+                    Mathf.Abs(enemy.p.z-eye.z)>depth+enemy.size)continue;
+                if(++nearby>=threshold){Crowded=true;return;}
+            }
+            Crowded=false;
         }
         internal bool ReducedMeshes{get;private set;}
         // Keep finer silhouettes in the close camera preset and on larger displays.
@@ -1047,8 +1070,10 @@ public partial class Ash
         }
         internal void Dispose(){
             _groundCache?.Dispose();_groundCache=null;
+            Camera.onPreCull-=PrepareScenery;
+            DisposeScenery();
             if(root){root.SetActive(false);Destroy(root);}
-            foreach(var mesh in meshes)if(mesh)Destroy(mesh);
+            if(_fieldMesh)Destroy(_fieldMesh);
             if(sunMap41)Destroy(sunMap41);
             if(_hazeLut)Destroy(_hazeLut);
             if(_heightField42)Destroy(_heightField42);
@@ -1060,7 +1085,9 @@ public partial class Ash
             DayId=Shader.PropertyToID("_Dusk"), SecondId=Shader.PropertyToID("_Second"),ThirdId=Shader.PropertyToID("_Third");
         readonly Vector4[] players=new Vector4[3];
         internal void Paint(Ash owner,V eye,V player,float dt,float night,V center,float radius,bool finale){
+            PrepareScenery(owner.cam);PreloadScenery();
             HeroMeshLevel=(short)(owner._viewScale<1||owner.cam.pixelHeight>1080?1:2);
+            UpdateCrowd(owner,eye);
             float t=owner.clock;
             int phase=owner.wild.phase;
             float active=phase<4&&radius<799&&radius>0?1:0;

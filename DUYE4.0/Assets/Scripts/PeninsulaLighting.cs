@@ -9,7 +9,7 @@ public partial class Ash
         // Fixed sun, orthographic shadow depth baked once from static geometry.
         // 6 texels per metre. Cover coast through final arena in a single map.
         const int SunW=3840,SunH=3840;
-        byte[] _depth41=new byte[SunW*SunH];
+        byte[] _depth41;
         Texture2D sunMap41;
         static float SunRow(V p)=>(p.z-.51f*p.y+256)*6;
         static V Light41(V p)=>new V((p.x+.73f*p.y+320)*6,SunRow(p),Clamp((p.y+5)*11,0,255));
@@ -36,8 +36,11 @@ public partial class Ash
 
         sealed partial class Geometry
         {
+            V _min=V.positiveInfinity,_max=V.negativeInfinity;
+            internal Bounds Bounds=>new Bounds((_max+_min)*.5f,_max-_min);
             float _lowestRow=SunH,_highestRow=-1;
             void Extend(V p){
+                _min=V.Min(_min,p);_max=V.Max(_max,p);
                 float row=SunRow(p);
                 if(row<_lowestRow)_lowestRow=row;
                 if(row>_highestRow)_highestRow=row;
@@ -84,12 +87,6 @@ public partial class Ash
                     }
                 }
             }
-        }
-        void FinishShade41(){
-            sunMap41=new Texture2D(SunW,SunH,TextureFormat.R8,false,true){
-                name="Island occluders",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
-            sunMap41.LoadRawTextureData(_depth41);sunMap41.Apply(false,true);_depth41=null;
-            stone.SetTexture("_Sun41",sunMap41);land.SetTexture("_Sun41",sunMap41);
         }
     }
 }

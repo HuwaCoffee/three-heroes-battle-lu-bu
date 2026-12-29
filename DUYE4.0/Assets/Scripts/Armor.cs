@@ -24,9 +24,18 @@ public partial class Ash {
  class Lathe{
   public bool skip;
   List<V> v=new();List<int> idx=new();List<Color> c=new();
-  readonly List<int> simplified=new();
+  readonly List<int> simplified=new(),crowd=new();
+  const float LargeRim=.22f;
   public void Cast(Color col,V center,Q rotation,int count,float ridge,params float[] profile){
    if(skip)return;int start=v.Count;
+   // Keep the same number of sides down an entire section so neighbouring
+   // strips meet. Large caps shape heads and hammer strikes.
+   int normalSides=count>=16?12:Min(count,6);
+   int crowdSides=count>=16?6:Min(count,4);
+   for(int j=0;j<profile.Length;j+=3){
+    if(Max(profile[j+1],profile[j+2])<LargeRim)continue;
+    crowdSides=normalSides;break;
+   }
    for(int j=0;j<profile.Length;j+=3){
     for(int k=0;k<count;k++){
      float a=k*PI*2/count, r=1+ridge*(k%2);
@@ -37,17 +46,18 @@ public partial class Ash {
     if(j==0)continue;
     // Reuse the same rings, silhouette endpoints and full-detail normals. Skip
     // triangles of zero area on caps where all vertices share the same centre.
-    int sides=count>=16?12:Min(count,6);
     int row=start+j/3*count;
-    for(int k=0;k<sides;k++){
-     int u=row+k*count/sides,w=row+((k+1)%sides)*count/sides;
-     if(profile[j-2]!=0||profile[j-1]!=0){
-      simplified.Add(u-count);simplified.Add(w-count);simplified.Add(u);
-     }
-     if(profile[j+1]!=0||profile[j+2]!=0){
-      simplified.Add(w-count);simplified.Add(w);simplified.Add(u);
-     }
-    }
+    bool upper=profile[j+1]!=0||profile[j+2]!=0;
+    bool lower=profile[j-2]!=0||profile[j-1]!=0;
+    JoinRings(simplified,row,count,normalSides,lower,upper);
+    JoinRings(crowd,row,count,crowdSides,lower,upper);
+   }
+  }
+  static void JoinRings(List<int> output,int row,int count,int sides,bool lower,bool upper){
+   for(int k=0;k<sides;k++){
+    int u=row+k*count/sides,w=row+((k+1)%sides)*count/sides;
+    if(lower){output.Add(u-count);output.Add(w-count);output.Add(u);}
+    if(upper){output.Add(w-count);output.Add(w);output.Add(u);}
    }
   }
   public void Plate(Color col,V p,params float[] profile)=>Cast(col,p,Q.identity,20,.025f,profile);
@@ -59,15 +69,16 @@ public partial class Ash {
   public Mesh Bake(){
    Mesh m=new Mesh();m.SetVertices(v);m.SetTriangles(idx,0);m.SetColors(c);m.RecalculateNormals();m.RecalculateBounds();
    if(simplified.Count>0&&simplified.Count<idx.Count){
-    uint full=(uint)idx.Count;idx.AddRange(simplified);
+    uint full=(uint)idx.Count;idx.AddRange(simplified);idx.AddRange(crowd);
     m.SetTriangles(idx,0,false);
-    m.lodCount=2;
+    m.lodCount=3;
     m.SetLods(new[]{
      new MeshLodRange{indexStart=0,indexCount=full},
-     new MeshLodRange{indexStart=full,indexCount=(uint)simplified.Count}
+     new MeshLodRange{indexStart=full,indexCount=(uint)simplified.Count},
+     new MeshLodRange{indexStart=full+(uint)simplified.Count,indexCount=(uint)crowd.Count}
     },0);
    }
-   v.Clear();idx.Clear();simplified.Clear();c.Clear();return m;
+   v.Clear();idx.Clear();simplified.Clear();crowd.Clear();c.Clear();return m;
   }
  }
  static Dictionary<int,Mesh> shapes=new();
@@ -88,12 +99,19 @@ public partial class Ash {
    part.forceMeshLod=_meshLevel;
    _armorParts.Add(part);
   }
-  void SelectDetail(){
+  void SetCrowdLighting(){
+   if(_meshLevel==2)mat.EnableKeyword("DUYE_BALANCED");
+   else mat.DisableKeyword("DUYE_BALANCED");
+  }
+  void SelectDetail(Unit unit=null){
    short level=0;
-   if(_terrain!=null&&_terrain.ReducedMeshes)
+   if(_terrain!=null&&_terrain.ReducedMeshes){
     level=_oni?_terrain.HeroMeshLevel:(short)1;
+    if(_terrain.Crowded&&unit!=null&&unit.kind>0&&unit.kind<4&&!unit.wildLead)level=2;
+   }
    if(level==_meshLevel)return;
    _meshLevel=level;
+   if(dressed)SetCrowdLighting();
    if(_oni)_oni.SetMeshLevel(level);
    if(_armorParts!=null)foreach(var part in _armorParts)part.forceMeshLod=level;
   }
@@ -253,7 +271,7 @@ public partial class Ash {
    V d=b-a;return (a+b)*.5f+V.ProjectOnPlane(pole,d.normalized).normalized*Sqrt(Max(.0001f,len*len-d.sqrMagnitude*.25f));
   }
   public void Pose(Unit u,float t,float iceAge=-1){
-   SelectDetail();
+   SelectDetail(u);
    bool hero=kind==0,big=kind>=3;
    float dt=t-lastPose;
    bool fresh=lastPose<0||dt<=0||dt>.25f;

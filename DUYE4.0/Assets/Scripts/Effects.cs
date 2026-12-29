@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 using System.Collections.Generic;
 using static UnityEngine.Mathf;
 using V=UnityEngine.Vector3;
@@ -12,39 +13,73 @@ public partial class Ash {
     for(int i=0;i<=edges;i++)points[i]=Dir(i*(2*PI)/edges);
     return points;
   }
-  List<V> v=new(16384);List<Color32> c=new(16384);List<Vector2> uv=new(16384);List<int> ix=new(24576);
-  Mesh mesh;public Batch(string shader){
-   var go=new GameObject(shader,typeof(MeshFilter),typeof(MeshRenderer));mesh=new Mesh();mesh.MarkDynamic();
-   mesh.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;
-   go.GetComponent<MeshFilter>().sharedMesh=mesh;
-   go.GetComponent<MeshRenderer>().sharedMaterial=new Material(Resources.Load<Shader>(shader));
+  const int InitialVertices=16384;
+  struct EffectVertex {
+   internal V point;
+   internal Color32 tint;
+   internal Vector2 uv;
+  }
+  static readonly VertexAttributeDescriptor[] Layout={
+   new(VertexAttribute.Position,VertexAttributeFormat.Float32,3),
+   new(VertexAttribute.Color,VertexAttributeFormat.UNorm8,4),
+   new(VertexAttribute.TexCoord0,VertexAttributeFormat.Float32,2)
+  };
+  EffectVertex[] _vertices=new EffectVertex[InitialVertices];
+  readonly Mesh _mesh;
+  readonly Material _material;
+  readonly GameObject _root;
+  int _used,_capacity;
+  public Batch(string shader){
+   _root=new GameObject(shader,typeof(MeshFilter),typeof(MeshRenderer));
+   _mesh=new Mesh();_mesh.MarkDynamic();
+   _root.GetComponent<MeshFilter>().sharedMesh=_mesh;
+   _material=new Material(Resources.Load<Shader>(shader));
+   _root.GetComponent<MeshRenderer>().sharedMaterial=_material;
+  }
+  public void Dispose(){
+   if(_root)Destroy(_root);
+   if(_mesh)Destroy(_mesh);
+   if(_material)Destroy(_material);
+  }
+  void Resize(){
+   _capacity=_vertices.Length;
+   _mesh.SetVertexBufferParams(_capacity,Layout);
+   int[] indices=new int[_capacity/4*6];
+   for(int n=0,i=0;n<_capacity;n+=4){
+    indices[i++]=n;indices[i++]=n+1;indices[i++]=n+2;
+    indices[i++]=n;indices[i++]=n+2;indices[i++]=n+3;
+   }
+   _mesh.SetIndexBufferParams(indices.Length,IndexFormat.UInt32);
+   _mesh.SetIndexBufferData(indices,0,0,indices.Length);
+   _mesh.subMeshCount=1;
   }
   public void Flush(){
-   if(_terrain!=null)for(int i=0;i<v.Count;i+=4){
-      V a=(v[i]+v[i+1]+v[i+2]+v[i+3])*.25f;
-      float lift=Floor41(a);if(lift<.002f)continue;
-      for(int k=i;k<i+4;k++)v[k]+=Y*lift;
-   }
-   // Every quad uses the same six-index pattern. Only grow it at a new high-water mark.
-   int indexCount=v.Count/4*6;
-   for(int n=ix.Count/6*4;n<v.Count;n+=4){
-     ix.Add(n);ix.Add(n+1);ix.Add(n+2);ix.Add(n);ix.Add(n+2);ix.Add(n+3);
-   }
-   mesh.Clear();mesh.SetVertices(v);mesh.SetTriangles(ix,0,indexCount,0);mesh.SetUVs(0,uv);mesh.SetColors(c);
-   v.Clear();c.Clear();uv.Clear();
+   if(_capacity!=_vertices.Length)Resize();
+   // The index buffer never changes within a capacity. Bounds must follow
+   // the active triangles only, including on the frame after a large volley.
+   if(_used>0)_mesh.SetVertexBufferData(_vertices,0,0,_used);
+   _mesh.SetSubMesh(0,new SubMeshDescriptor(0,_used/4*6));
+   if(_used>0)_mesh.bounds=_mesh.GetSubMesh(0).bounds;
+   _used=0;
   }
-  public void Quad(V a,V b,V d,V e,Color ca,Color cb,bool soft=false,float offset=0){
-    v.Add(a);v.Add(b);v.Add(d);v.Add(e);c.Add(ca);c.Add(cb);c.Add(cb);c.Add(ca);
-    if(soft){uv.Add(new Vector2(offset-1,-1));uv.Add(new Vector2(offset+1,-1));uv.Add(new Vector2(offset+1,1));uv.Add(new Vector2(offset-1,1));}
-    else for(int j=0;j<4;j++)uv.Add(Vector2.zero);
+  public void Quad(V a,V b,V d,V e,Color32 ca,Color32 cb,bool soft=false,float offset=0){
+   if(_terrain!=null){
+    float lift=Floor41((a+b+d+e)*.25f);
+    if(lift>=.002f){a.y+=lift;b.y+=lift;d.y+=lift;e.y+=lift;}
+   }
+   if(_used==_vertices.Length)System.Array.Resize(ref _vertices,_vertices.Length*2);
+   _vertices[_used++]=new EffectVertex{point=a,tint=ca,uv=soft?new Vector2(offset-1,-1):default};
+   _vertices[_used++]=new EffectVertex{point=b,tint=cb,uv=soft?new Vector2(offset+1,-1):default};
+   _vertices[_used++]=new EffectVertex{point=d,tint=cb,uv=soft?new Vector2(offset+1, 1):default};
+   _vertices[_used++]=new EffectVertex{point=e,tint=ca,uv=soft?new Vector2(offset-1, 1):default};
   }
-  public void Disc(V p,float r,Color co,bool ground=false){
+  public void Disc(V p,float r,Color32 co,bool ground=false){
     V a=X*r,b=(ground?Z:Vup)*r;Quad(p-a-b,p+a-b,p+a+b,p-a+b,co,co,true);
   }
-  public void Beam(V a,V b,float w,Color col,float end=1){
-   V d=V.Cross(b-a,Eye).normalized*w*.5f;Quad(a-d,b-d*end,b+d*end,a+d,col,col);
+  public void Beam(V a,V b,float w,Color32 col,float end=1){
+    V d=V.Cross(b-a,Eye).normalized*w*.5f;Quad(a-d,b-d*end,b+d*end,a+d,col,col);
   }
-  public void Fire(V a,V b,float width,Color col,float taper=.24f){
+  public void Fire(V a,V b,float width,Color32 col,float taper=.24f){
     V d=V.Cross(b-a,Eye).normalized*width;
     Quad(a-d,a+d,b+d*taper,b-d*taper,col,col,true,4);
   }
@@ -52,10 +87,11 @@ public partial class Ash {
    if(start==0&&length==2*PI&&jitter==0){
     V[] circle=n==32?smallRing:n==48?largeRing:n==54?standardRing:n==96?wideRing:null;
     if(circle!=null){
+     Color32 tint=col;
      V inner=p+circle[0]*r,outer=p+circle[0]*(r+w);
      for(int i=1;i<=n;i++){
       V nextInner=p+circle[i]*r,nextOuter=p+circle[i]*(r+w);
-      Quad(inner,nextInner,nextOuter,outer,col,col);
+      Quad(inner,nextInner,nextOuter,outer,tint,tint);
       inner=nextInner;outer=nextOuter;
      }
      return;
@@ -65,7 +101,7 @@ public partial class Ash {
    for(int i=1;i<=n;i++){
     V b=Dir(start+i*length/n);float j=jitter==0?0:Sin(i*42.167f)*jitter;
     float fade=length<6?Sin(PI*i/n):1;
-    Color shade=A(col,col.a*fade);
+    Color32 shade=A(col,col.a*fade);
     Quad(p+a*(r+prev),p+b*(r+j),p+b*(r+j+w),p+a*(r+prev+w),shade,shade);
     a=b;prev=j;
    }
@@ -97,7 +133,15 @@ public partial class Ash {
  readonly List<Job> jobs=new(InitialThreatCapacity);
  List<Fx> fx=new();List<Tail> trail=new();List<TextFX> nums=new();
  Transform _court;
+ // Inactive co-op seats borrow the camera's effects and must not release them.
+ bool _ownsBatches;
+ void ReleaseBatches(){
+   if(!_ownsBatches)return;
+   _ownsBatches=false;
+   glow?.Dispose();dark?.Dispose();
+ }
  void InitFX(){
+   _ownsBatches=true;
    var floor=new GameObject("Chapel",typeof(MeshFilter),typeof(MeshRenderer));var m=new Mesh();
    _court=floor.transform;
    V a=X*14.4f,b=Z*(8.1f/sy);
@@ -231,7 +275,7 @@ public partial class Ash {
  }
  // A steady edge shows the true hit radius. Moving marks only convey time
  // and direction, so a charging enemy never implies damage along its route.
- void ThreatChevron(V point,V forward,float size,Color color){
+ void ThreatChevron(V point,V forward,float size,Color32 color){
    V back=point-forward*size,side=V.Cross(Y,forward)*size*.61f;
    glow.Beam(point,back+side,size*.31f,color,.16f);
    glow.Beam(point,back-side,size*.31f,color,.16f);
@@ -322,6 +366,10 @@ public partial class Ash {
      if(n.life<=0)nums.RemoveAt(i);
    }
  }
+ static class BoltPalette {
+  internal static readonly Color32 Shadow=A(Ink(0x230f33),.54f),Rim=violet,
+   Core=Color.white,Direction=A(violet,.82f);
+ }
  void DrawFX(float dt){
    RenderShelves();
    float scenery=_drawScene?TeamScale:1;
@@ -363,10 +411,10 @@ public partial class Ash {
    foreach(var j in jobs){
     if(j.kind==3){
      V ground=j.p-Y*.78f;
-     dark.Disc(ground,enemies[2].radius,A(Ink(0x230f33),.54f),true);
-     glow.Beam(j.p,j.p-j.d*1.28f,.24f,violet,0);
-     glow.Disc(j.p,.68f,violet);glow.Disc(j.p,.29f,Color.white);
-     ThreatChevron(ground+j.d*enemies[2].radius,j.d,.22f,A(violet,.82f));
+     dark.Disc(ground,enemies[2].radius,BoltPalette.Shadow,true);
+     glow.Beam(j.p,j.p-j.d*1.28f,.24f,BoltPalette.Rim,0);
+     glow.Disc(j.p,.68f,BoltPalette.Rim);glow.Disc(j.p,.29f,BoltPalette.Core);
+     ThreatChevron(ground+j.d*enemies[2].radius,j.d,.22f,BoltPalette.Direction);
     }else if(j.kind==4){
      // Only the remaining delay is replicated. Keep the outline for the
      // full warning, then count down the same final 840 ms on every peer.

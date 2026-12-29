@@ -12,15 +12,18 @@ public partial class Ash
         readonly Vector4[] _embers42=new Vector4[LanternCount42];
         readonly float[] _cost42=new float[LanternCount42];
         Texture2D _heightField42;
-        void BindWeather42(){
-            const int tw=512,th=832;
+        const int HeightColumns=512,HeightRows=832;
+        static byte[] FootingTable(){
+            const int tw=HeightColumns,th=HeightRows;
             var table=new byte[tw*th];
             for(int z=0;z<th;z++)for(int x=0;x<tw;x++){
                 var q=new V((x+.5f)*.25f-136,0,(z+.5f)*.25f-160);
                 table[x+z*tw]=(byte)RoundToInt(63.75f*Floor41(q));
             }
-            _heightField42=new Texture2D(tw,th,TextureFormat.R8,false,true){name="Actor footing",wrapMode=TextureWrapMode.Clamp};
-            _heightField42.LoadRawTextureData(table);_heightField42.Apply(false,true);
+            return table;
+        }
+        void BindWeather42(){
+            _heightField42.Apply(false,true);
             Shader.SetGlobalTexture("_Heights42",_heightField42);
             void Bind(string id,string asset){
                 foreach(string channel in new[]{"Diffuse","nor_gl","arm"}){

@@ -18,6 +18,7 @@ public partial class Ash
     }
     IEnumerator WildRunAudit(){
         yield return null;
+        IEnumerator paced=null;
         try{
             var args=System.Environment.GetCommandLineArgs();
             int preset=System.Array.IndexOf(args,"-wildQuality");
@@ -31,16 +32,23 @@ public partial class Ash
             else if(System.Array.IndexOf(args,"-pass41")>=0)PeninsulaAudit41();
             else if(System.Array.IndexOf(args,"-run41")>=0){
                 for(int i=0;i<3;i++)WildMeasure(2,true,false,i);
-            }else if(System.Array.IndexOf(args,"-wildBench")>=0)WildBench();
+            }else if(System.Array.IndexOf(args,"-wildStress")>=0)WildBench(true);
+            else if(System.Array.IndexOf(args,"-wildPace")>=0)paced=WildPace();
+            else if(System.Array.IndexOf(args,"-wildBench")>=0)WildBench();
             else if(System.Array.IndexOf(args,"-wildWalkTime")>=0)WildMeasure(0,true);
             else if(System.Array.IndexOf(args,"-wildEast")>=0)WildMeasure(1,true,true);
             else if(System.Array.IndexOf(args,"-wildNorth")>=0)WildMeasure(2,true);
             else if(System.Array.IndexOf(args,"-wildSoloTime")>=0){
                 for(int i=0;i<3;i++)WildMeasure(i);
             }else WildAudit();
-            Debug.Log("MISTBELL_PASS");Application.Quit();
         }
-        catch(System.Exception e){Debug.LogException(e);Application.Quit(12);}
+        catch(System.Exception e){Debug.LogException(e);Application.Quit(12);yield break;}
+        while(paced!=null){
+            try{if(!paced.MoveNext())break;}
+            catch(System.Exception e){Debug.LogException(e);Application.Quit(12);yield break;}
+            yield return null;
+        }
+        Debug.Log("MISTBELL_PASS");Application.Quit();
     }
     void WildAssert(bool result,string text){
         if(!result)throw new System.InvalidOperationException(text);
@@ -68,15 +76,19 @@ public partial class Ash
             cam.targetTexture=previousTarget;RenderTexture.active=previous;RenderTexture.ReleaseTemporary(target);Destroy(tex);
         }
     }
+    static RenderTexture RentBenchmarkTarget()=>RenderTexture.GetTemporary(Screen.width,Screen.height,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.Default,
+            Mathf.Max(1,QualitySettings.antiAliasing));
+
     // Offscreen throughput probe. GPU is synchronised at the end of each block,
     // not each frame. This is not an estimate of input latency or desktop FPS.
-    void WildBench(){
+    void WildBench(bool stress=false){
+        if(stress){_viewPitch=48;_classicView41=true;_viewScale=1;}
         var watch=System.Diagnostics.Stopwatch.StartNew();
         role=0;UnityEngine.Random.InitState(81741);StartRun(false,true);MeasureChoose();
         var previous=RenderTexture.active;
-        var rt=RenderTexture.GetTemporary(Screen.width,Screen.height,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.Default,
-            Mathf.Max(1,QualitySettings.antiAliasing));
+        var rt=RentBenchmarkTarget();
         Debug.Log($"BENCH load={watch.Elapsed.TotalMilliseconds:F1}ms {SystemInfo.graphicsDeviceName} {rt.width}x{rt.height} {_graphicsPreset} samples={rt.antiAliasing}");
+        var previousTarget=cam.targetTexture;
         var sample=new Texture2D(1,1,TextureFormat.RGB24,false);
         cam.targetTexture=rt;
         void Flush(){RenderTexture.active=rt;sample.ReadPixels(new Rect(0,0,1,1),0,0);RenderTexture.active=previous;}
@@ -93,14 +105,18 @@ public partial class Ash
             Flush();watch.Stop();
             Debug.Log($"BENCH {label} {watch.Elapsed.TotalMilliseconds/180:F2}ms mob={mob.Count}");
         }
-        Sample("pier");
-        h.p=Isles[9].p-Z*6;Sample("fortress");
-        h.p=Isles[20].p-Z*6;Sample("volcano");
-        h.p=Isles[wild.guard].p-Z*6;wild.left=.01f;Sample("night");
-        boss.hp=boss.max*.28f;Sample("night-guards");
-        WildNight(true);Sample("final");
-        cam.targetTexture=null;RenderTexture.active=previous;
-        RenderTexture.ReleaseTemporary(rt);Destroy(sample);
+        try{
+            if(stress){WildStress(Flush);return;}
+            Sample("pier");
+            h.p=Isles[9].p-Z*6;Sample("fortress");
+            h.p=Isles[20].p-Z*6;Sample("volcano");
+            h.p=Isles[wild.guard].p-Z*6;wild.left=.01f;Sample("night");
+            boss.hp=boss.max*.28f;Sample("night-guards");
+            WildNight(true);Sample("final");
+        }finally{
+            cam.targetTexture=previousTarget;RenderTexture.active=previous;
+            RenderTexture.ReleaseTemporary(rt);Destroy(sample);
+        }
     }
     void WildMeasure(int hero,bool journey=false,bool eastern=false,int route41=-1){
         role=hero;UnityEngine.Random.InitState(81741);StartRun(false,true);MeasureChoose();
@@ -398,6 +414,17 @@ public partial class Ash
         Hit(deferred,Mathf.CeilToInt(deferred.hp),0,h.p,0);Sim(1/60f);
         V pending=wild.drops[29];
         WildAssert(pending!=V.zero&&!WildTaken(29),"deferred claim");
+        // Stream the scenery away and back without advancing combat time.
+        var start=h.p;int count=jobs.Count;
+        uint done=wild.done;ulong taken=wh.taken;
+        var kit=got.ToArray();
+        jobs.Add(new Job{kind=3,p=start+Y*.86f,d=X,delay=.25f});
+        h.p=Isles[0].p;WildView(0);DrawFX(0);
+        h.p=start;WildView(0);DrawFX(0);
+        WildAssert(jobs.Count==count+1&&jobs[count].p==start+Y*.86f&&jobs[count].delay==.25f,"streaming preserves a distant projectile");
+        jobs.RemoveAt(count);
+        WildAssert(wild.done==done&&wh.taken==taken&&wild.drops[29]==pending&&
+            System.Linq.Enumerable.SequenceEqual(kit,got),"streaming preserves cleared encounters, gear and unclaimed drops");
         Go(wild.guard);WildCommand(0,1,V.zero);Select("CR");
         wildPage=2;WildShot("11-stats");wildPage=3;WildShot("12-talent");wildPage=0;
         WildAssert(wh.level>=6&&wh.spent==2,"first day growth");

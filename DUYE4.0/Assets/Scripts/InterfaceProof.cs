@@ -20,6 +20,68 @@ public partial class Ash
         WildAssert(jobs.Count==0,"projectile expires on time");
         Menu();
     }
+    void CheckSceneryViews(){
+        var island=GameObject.Find("Mistbell  |  雾钟岛");
+        var start=h.p;
+        System.Collections.Generic.HashSet<Bounds> VisibleAt(Vector3 pos){
+            h.p=pos;WildView(0);DrawFX(0);cam.Render();
+            var planes=GeometryUtility.CalculateFrustumPlanes(cam);
+            var visible=new System.Collections.Generic.HashSet<Bounds>();
+            foreach(var view in island.GetComponentsInChildren<MeshRenderer>()){
+                if(view.name=="Mistbell"&&view.enabled&&GeometryUtility.TestPlanesAABB(planes,view.bounds))
+                    visible.Add(view.bounds);
+            }
+            return visible;
+        }
+        var pier=VisibleAt(start);
+        var bridge=VisibleAt(Isles[13].p);
+        WildAssert(pier.Count>0&&bridge.Count>0&&!pier.Overlaps(bridge),"distant view renders different sectors immediately");
+        bool retired=true;
+        foreach(var view in island.GetComponentsInChildren<MeshRenderer>()){
+            if(view.enabled&&pier.Contains(view.bounds))retired=false;
+        }
+        WildAssert(retired,"old pier sectors retire at the bridge");
+        WildAssert(pier.SetEquals(VisibleAt(start)),"same pier bounds on the first frame back");
+    }
+    void CheckCrowdViews(){
+        SetupStressEncounter(16,WildEnd);
+        void Detail(int expected,string scenario){
+            WildView(0);DrawFX(0);
+            var enemy=mob[0];
+            enemy.rig.Pose(enemy,timer);
+            foreach(var part in enemy.rig.root.GetComponentsInChildren<MeshRenderer>()){
+                var filter=part.GetComponent<MeshFilter>();
+                if(!filter||!filter.sharedMesh||filter.sharedMesh.lodCount<3)continue;
+                WildAssert(part.forceMeshLod==expected&&part.sharedMaterial.IsKeywordEnabled("DUYE_BALANCED")==(expected==2),scenario);
+                return;
+            }
+            WildAssert(false,"armour with crowd detail");
+        }
+        int crowded=cam.pixelHeight<=1080?2:1;
+        Detail(crowded,"crowd at sixteen");
+        mob[0].wildLead=true;Detail(1,"leader keeps standard detail");mob[0].wildLead=false;
+        zoom=.9f;Detail(1,"scrolling closer keeps detail");zoom=1;
+        SelectGraphics(GraphicsPreset.Original);ApplyGraphics();Detail(0,"original preset restores full detail");
+        SelectGraphics(GraphicsPreset.Balanced);ApplyGraphics();Detail(0,"balanced preset restores full detail");
+        SelectGraphics(GraphicsPreset.Performance);ApplyGraphics();Detail(crowded,"crowd restored on performance preset");
+        for(int i=12;i<16;i++)mob[i].p=Isles[0].p;
+        Detail(crowded,"crowd hysteresis at twelve");
+        mob[11].p=Isles[0].p;Detail(1,"distant groups no longer reduce local detail");
+        mob[11].p=h.p+X;Detail(1,"returning to twelve does not retrigger the crowd");
+    }
+    void CheckVolleyBuffers(){
+        ClearFX();
+        var mesh=GameObject.Find("Glow").GetComponent<MeshFilter>().sharedMesh;
+        int next=0;
+        const int volley=1024,indicesPerBolt=5*6; // Tail, two discs and two direction strokes.
+        RefillThreats(volley,0,h.p,ref next);DrawFX(0);
+        uint peak=mesh.GetIndexCount(0);
+        WildAssert(jobs.Count==volley&&peak>=volley*indicesPerBolt,"full volley survives effect buffer growth");
+        jobs.Clear();RefillThreats(1,0,h.p,ref next);DrawFX(0);
+        WildAssert(mesh.GetIndexCount(0)>=indicesPerBolt&&mesh.GetIndexCount(0)<peak,"smaller volley drops stale indices");
+        ClearFX();
+        WildAssert(mesh.GetIndexCount(0)==0&&jobs.Count==0,"clearing a volley leaves no active triangles");
+    }
     void GraphicsCheck()
     {
         var meter=new FrameRateMeter();
@@ -104,6 +166,11 @@ public partial class Ash
                 try{
                     cam.aspect=16f/9;cam.Render();
                     WildAssert(cache.IsCreated()&&land.IsKeywordEnabled("FIELD_READ"),"ground cache covers game camera");
+                    float size=cam.orthographicSize;
+                    cam.orthographicSize=15.25f;cam.Render();
+                    WildAssert(cache.width==4096&&cache.height==4096&&land.IsKeywordEnabled("FIELD_READ"),
+                        "zoom out expands the surface without lowering texel density");
+                    cam.orthographicSize=size;
                     cam.aspect=5;cam.Render();
                     WildAssert(!land.IsKeywordEnabled("FIELD_READ"),"wide view falls back to the world material");
                     cache.Release();cam.aspect=16f/9;cam.Render();
@@ -116,7 +183,9 @@ public partial class Ash
             cache=Ground().GetTexture("_FieldColours") as RenderTexture;
             Menu();
             WildAssert(!cache||!cache.IsCreated(),"leaving the island releases the surface");
-            StartRun(false,true);MeasureChoose();CheckMaterials();Menu();
+            StartRun(false,true);MeasureChoose();CheckMaterials();
+            CheckSceneryViews();
+            CheckCrowdViews();CheckVolleyBuffers();Menu();
         }finally{cam.targetTexture=null;RenderTexture.active=last;RenderTexture.ReleaseTemporary(target);}
     }
     IEnumerator InterfaceCheck()

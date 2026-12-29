@@ -10,6 +10,7 @@ Shader "Foundry/ExpWarden" {
  Cull Off
  CGPROGRAM
  #pragma target 4.0
+ #pragma multi_compile_local _ DUYE_BALANCED
  #pragma vertex vert
  #pragma fragment frag
  #include "UnityCG.cginc"

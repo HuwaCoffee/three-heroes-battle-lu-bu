@@ -28,7 +28,7 @@ Shader "Mistbell/Land"
             #include "PeninsulaSun.cginc"
             sampler2D _Atlas,_Dust,_Sites,_FieldColours;
             float4 _FieldRect;
-            float _InvFieldSpan;
+            float2 _InvFieldSpan;
             float4 _Storm,_Flare,_Torch;
             float _Dusk;
 

@@ -50,7 +50,7 @@ public partial class Ash
         void DressWild(Unit u){
             dressed=true;int site=u.wildSite;
             if(!wardenShade)wardenShade=Resources.Load<Shader>("ExpWarden");
-            if(wardenShade)mat.shader=wardenShade;
+            if(wardenShade){mat.shader=wardenShade;SetCrowdLighting();}
             (int coat,int trim,int magic)=site switch{
                 13=>(0x54403c,0xdfab5d,0xff993a),
                 29=>(0x234980,0xd3b077,0x83e6fc),
