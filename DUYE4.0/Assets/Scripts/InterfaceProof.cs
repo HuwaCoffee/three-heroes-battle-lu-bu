@@ -6,6 +6,87 @@ public partial class Ash
     {
         pendingClick=mode;clickPosition=new Vector2(x*sc,Screen.height-y*sc);cam.Render();
     }
+    void CheckEnemyThreats(){
+        StartRun(true);
+        var origin=h.p+X*3+Y*.86f;
+        jobs.Add(new Job{kind=3,p=origin,d=Z,delay=.25f});
+        jobs.Add(new Job{kind=4,p=h.p-X*6,r=1.4f,delay=.125f});
+        EnemyProjectiles(.0625f);
+        WildAssert(jobs.Count==2&&jobs[1].delay==.0625f&&
+            Vector3.Distance(jobs[0].p,origin+Z*(5.23f*.0625f))<.0001f,"projectile movement and warning countdown");
+        EnemyProjectiles(.0625f);
+        WildAssert(jobs.Count==1&&jobs[0].delay==.125f,"strike expires without dropping the next projectile");
+        EnemyProjectiles(.125f);
+        WildAssert(jobs.Count==0,"projectile expires on time");
+        Menu();
+    }
+    void GraphicsCheck()
+    {
+        var meter=new FrameRateMeter();
+        for(int i=0;i<5;i++)meter.Sample(.1f);
+        WildAssert(meter.FramesPerSecond==10,"slow frames are not clamped to the simulation step");
+        for(int i=0;i<72;i++)meter.Sample(1f/144);
+        WildAssert(meter.FramesPerSecond==144,"FPS uses the elapsed time of the current sample");
+        meter=default;
+        meter.Sample(0);meter.Sample(.125f);meter.Sample(.375f);
+        WildAssert(meter.FramesPerSecond==4,"variable frame duration and zero delta");
+        CheckEnemyThreats();
+
+        void PickGraphics(float offset,int samples){
+            UIClick(cx+offset,cy-189);
+            if(_graphicsPending)ApplyGraphics();
+            WildAssert(QualitySettings.antiAliasing==samples,"MSAA "+samples);
+        }
+        void CheckMaterials(){
+            foreach(string name in new[]{"Shallows · roads · ruins","Mistbell"}){
+                var material=GameObject.Find(name).GetComponent<MeshRenderer>().sharedMaterial;
+                WildAssert(material.shader.isSupported&&
+                    material.IsKeywordEnabled("DUYE_FAST")==(_graphicsPreset==GraphicsPreset.Performance)&&
+                    material.IsKeywordEnabled("DUYE_BALANCED")==(_graphicsPreset==GraphicsPreset.Balanced),
+                    name+" "+_graphicsPreset);
+            }
+        }
+        var target=RenderTexture.GetTemporary(Screen.width,Screen.height,24,RenderTextureFormat.ARGB32);
+        var last=RenderTexture.active;cam.targetTexture=target;
+        try{
+            Menu();cam.Render();
+            UIClick(MenuX-146,cy+265);WildAssert(_overlay==Overlay.Settings,"open settings");
+            WildShot("settings-game");
+            UIClick(cx,cy-342);WildAssert(_settingsPage==SettingsPage.Graphics,"graphics tab");
+            PickGraphics(-210,0);
+            UIClick(cx+170,cy-34);
+            WildAssert(_showFps&&Application.targetFrameRate==120,"FPS display independent of cap");
+            UIClick(cx+170,cy+49);
+            WildAssert(_showFps&&Application.targetFrameRate==144,"cap independent of FPS display");
+            WildShot("settings-graphics");
+            UIClick(cx+210,cy-342);UIClick(cx-210,cy+181);
+            WildAssert(_viewScale==.8f&&zoom==1,"near camera");
+            WildShot("settings-camera");
+            UIClick(cx-161,cy+315);
+            WildAssert(_viewScale==1&&_showFps&&_graphicsPreset==GraphicsPreset.Performance,"reset camera page only");
+            UIClick(cx+100,cy+316);
+            WildAssert(_overlay==Overlay.None&&_settingsPage==SettingsPage.Game,"return to menu");
+            role=0;Random.InitState(81741);StartRun(false,true);MeasureChoose();
+            CheckMaterials();
+            var island=_island;var hero=h;var at=h.p;
+            Pause();UIClick(cx,cy+256);UIClick(cx,cy-342);
+            WildAssert(_settingsPage==SettingsPage.Graphics,"graphics from pause");
+            PickGraphics(210,4);CheckMaterials();
+            UIClick(cx-161,cy+315);
+            if(_graphicsPending)ApplyGraphics();
+            WildAssert(!_showFps&&_frameRate.Label==null&&_graphicsPreset==DefaultGraphics&&
+                Application.targetFrameRate==120&&QualitySettings.antiAliasing==2,"graphics defaults");
+            CheckMaterials();
+            UIClick(cx+100,cy+316);UIClick(cx+236,cy+324);
+            WildAssert(mode==Mode.Fight&&_island==island&&h==hero&&h.p==at,"resume without rebuilding the run");
+            foreach(var preset in new[]{GraphicsPreset.Original,GraphicsPreset.Balanced,GraphicsPreset.Performance}){
+                SelectGraphics(preset);ApplyGraphics();CheckMaterials();
+                WildShot("pier-"+preset);
+            }
+            _viewScale=.8f;WildShot("pier-near");_viewScale=1;
+            Menu();StartRun(false,true);MeasureChoose();CheckMaterials();Menu();
+        }finally{cam.targetTexture=null;RenderTexture.active=last;RenderTexture.ReleaseTemporary(target);}
+    }
     IEnumerator InterfaceCheck()
     {
         var wait=new WaitForEndOfFrame();
@@ -32,14 +113,14 @@ public partial class Ash
         Debug.Log($"REWARD TEXT CHECK count={descriptions} passed={!verificationFailed}");
         Shot("home");
         UIClick(MenuX-146,cy+265);Require(_overlay==Overlay.Settings);Shot("settings");
-        UIClick(cx+155,cy-342);Require(_cameraPage);
+        UIClick(cx+155,cy-342);Require(_settingsPage==SettingsPage.Camera);
         UIClick(cx-161,cy+315);Require(_viewPitch==48&&_classicView41);
         UIClick(cx+170,cy-244);Require(!_classicView41);
         UIClick(cx+272,cy-107);Require(_viewPitch==49);
         UIClick(cx+51,cy+37);Require(Mathf.Abs(_viewScale-.96f)<.001f);
         UIClick(cx-161,cy+315);Require(_viewPitch==48&&_classicView41&&_viewScale==1);
         Shot("lens42");
-        UIClick(cx-160,cy-343);Require(!_cameraPage);
+        UIClick(cx-160,cy-343);Require(_settingsPage==SettingsPage.Game);
         UIClick(cx+170,cy+178);Require(!_numbers);
         UIClick(cx+170,cy+178);Require(_numbers);
         UIClick(cx+100,cy+316);Require(_overlay==Overlay.None);

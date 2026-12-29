@@ -9,7 +9,8 @@ public partial class Ash
     int _fps=120;
     bool _numbers=true;
     Mode _practiceReturn;
-    bool _cameraPage;
+    enum SettingsPage { Game, Graphics, Camera }
+    SettingsPage _settingsPage;
     void LoadPreferences(){
         _classicView41=PlayerPrefs.GetInt("court.orthographic42",1)!=0;
         _viewPitch=Clamp(PlayerPrefs.GetInt("court.pitch42",48),42,56);
@@ -21,6 +22,10 @@ public partial class Ash
         _ambienceGain=PlayerPrefs.GetFloat("court.ambience",1);
         shakeGain=PlayerPrefs.GetFloat("court.shake",1);
         _numbers=PlayerPrefs.GetInt("court.numbers",1)==1;
+        int preset=PlayerPrefs.GetInt("court.graphicsPreset",(int)DefaultGraphics);
+        _graphicsPreset=preset>=(int)GraphicsPreset.Performance&&preset<=(int)GraphicsPreset.Original
+            ?(GraphicsPreset)preset:DefaultGraphics;
+        ShowFps(PlayerPrefs.GetInt("court.showFps",0)==1);
         _fps=PlayerPrefs.GetInt("court.fps",120);
         Application.targetFrameRate=_fps;
         if(PlayerPrefs.HasKey("court.fullscreen")&&System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-screen-fullscreen")<0)
@@ -38,6 +43,8 @@ public partial class Ash
         PlayerPrefs.SetFloat("court.ambience",_ambienceGain);
         PlayerPrefs.SetFloat("court.shake",shakeGain);
         PlayerPrefs.SetInt("court.numbers",_numbers?1:0);
+        PlayerPrefs.SetInt("court.graphicsPreset",(int)_graphicsPreset);
+        PlayerPrefs.SetInt("court.showFps",_showFps?1:0);
         PlayerPrefs.SetInt("court.fps",_fps);
         PlayerPrefs.Save();
     }
@@ -45,12 +52,12 @@ public partial class Ash
         if(_practiceReturn==Mode.Roster){practice=false;OpenRoster();}
         else {Menu();mode=_practiceReturn;}
     }
-    void ClosePanel(){_cameraPage=false;_overlay=Overlay.None;pendingClick=null;SavePreferences();}
+    void ClosePanel(){_settingsPage=SettingsPage.Game;_overlay=Overlay.None;pendingClick=null;SavePreferences();}
     void ToggleMute(){muted=!muted;SavePreferences();}
     void FullScreen(){
         bool target=!Screen.fullScreen;
         Screen.fullScreenMode=target?FullScreenMode.FullScreenWindow:FullScreenMode.Windowed;
-        if(!auto&&_proof==""){PlayerPrefs.SetInt("court.fullscreen",target?1:0);PlayerPrefs.Save();}
+        if(!auto&&!Application.isBatchMode&&_proof==""){PlayerPrefs.SetInt("court.fullscreen",target?1:0);PlayerPrefs.Save();}
     }
     void Option(float y,string label,string value,System.Action change){
         T(label,cx-302,y,235,52,22,ivory,1);
@@ -68,6 +75,21 @@ public partial class Ash
         Diamond(x+258*gain,y+26,13,gold);
         T(RoundToInt(100*gain)+"%",cx+173,y,78,52,19,paper);
     }
+    void GraphicsPanel(float top){
+        T("画质预设",cx-302,top,224,40,22,ivory,1);
+        T("当前分辨率    "+Screen.width+" × "+Screen.height,cx-42,top,346,40,19,brass,2);
+        if(Plaque("流畅",cx-304,top+54,188,_graphicsPreset==GraphicsPreset.Performance,54))SelectGraphics(GraphicsPreset.Performance);
+        if(Plaque("均衡",cx-94,top+54,188,_graphicsPreset==GraphicsPreset.Balanced,54))SelectGraphics(GraphicsPreset.Balanced);
+        if(Plaque("原画",cx+116,top+54,188,_graphicsPreset==GraphicsPreset.Original,54))SelectGraphics(GraphicsPreset.Original);
+        string detail=_graphicsPreset==GraphicsPreset.Performance?"简化地表、阴影与火光，关闭多重采样。":
+            _graphicsPreset==GraphicsPreset.Balanced?"保留地表纹理，精简光影，2× 抗锯齿。":"完整环境材质与光影，4× 抗锯齿。";
+        Mid(detail,top+130,19,fog);
+        Ornament(cx,top+184,614,line);
+        Option(top+211,"显示实时 FPS",_showFps?"开启":"关闭",()=>ShowFps(!_showFps));
+        Option(top+293,"帧率上限",_fps+" FPS",()=>{_fps=_fps==60?90:_fps==90?120:_fps==120?144:60;Application.targetFrameRate=_fps;});
+        Option(top+375,"显示模式      F11",Screen.fullScreen?"全屏":"窗口",FullScreen);
+        Mid("各档保持当前分辨率。想拉近角色，可在出征镜头选近景。",top+464,18,brass);
+    }
     void Panel(){
         Box(0,0,W,H,A(shadow,.74f));
         if(_overlay!=Overlay.Settings){
@@ -82,11 +104,13 @@ public partial class Ash
             return;
         }
         Sheet(cx-370,cy-393,740,786,brass);
-        if(Plaque("游戏设置",cx-301,cy-368,285,!_cameraPage,54))_cameraPage=false;
-        if(Plaque("出征镜头",cx+16,cy-368,285,_cameraPage,54))_cameraPage=true;
+        if(Plaque("游戏设置",cx-304,cy-368,188,_settingsPage==SettingsPage.Game,54))_settingsPage=SettingsPage.Game;
+        if(Plaque("画面设置",cx-94,cy-368,188,_settingsPage==SettingsPage.Graphics,54))_settingsPage=SettingsPage.Graphics;
+        if(Plaque("出征镜头",cx+116,cy-368,188,_settingsPage==SettingsPage.Camera,54))_settingsPage=SettingsPage.Camera;
         Ornament(cx,cy-291,615,brass);
         float top=cy-270;
-        if(_cameraPage){
+        if(_settingsPage==SettingsPage.Graphics)GraphicsPanel(top);
+        else if(_settingsPage==SettingsPage.Camera){
             Option(top,"投影方式    F4",_classicView41?"正交俯视":"弱透视",()=>_classicView41=!_classicView41);
             T(_classicView41?"远近等大，上下移动的距离感更稳定。":"保留轻微的近大远小，镜头跟随角色。",cx-301,top+56,610,44,19,fog,1);
             void SetLens(float y,string title,string value,System.Action less,System.Action more){
@@ -98,24 +122,29 @@ public partial class Ash
             SetLens(top+139,"俯视角度",_viewPitch+"°",()=>_viewPitch=Max(42,_viewPitch-1),()=>_viewPitch=Min(56,_viewPitch+1));
             T("角度越大，越接近从正上方看。推荐 48°。",cx-301,top+198,610,44,19,fog,1);
             SetLens(top+282,"视野范围",RoundToInt(100*_viewScale)+"%",()=>_viewScale=Max(.8f,_viewScale-.04f),()=>_viewScale=Min(1.28f,_viewScale+.04f));
-            T("数值越大，视野越宽。局内可用滚轮微调。",cx-301,top+344,610,44,19,fog,1);
-            Mid("昼夜和首领战沿用同一组镜头设置",top+438,19,brass);
+            T("近景下角色更大，周边视野更窄。局内可用滚轮微调。",cx-301,top+344,610,44,19,fog,1);
+            void LensPreset(float x,string label,float scale){
+                if(Plaque(label,x,top+425,188,Approximately(_viewScale,scale),52)){_viewScale=scale;zoom=1;}
+            }
+            LensPreset(cx-304,"近景  80%",.8f);LensPreset(cx-94,"标准  100%",1);LensPreset(cx+116,"远景  120%",1.2f);
         }else{
-        VolumeRow(top,"主音量",ref volume);
-        VolumeRow(top+57,"音乐音量",ref _musicGain);
-        VolumeRow(top+114,"音效音量",ref _effectsGain);
-        VolumeRow(top+171,"环境音量",ref _ambienceGain);
-        Option(top+228,"静音      M",muted?"开启":"关闭",ToggleMute);
-        Option(top+285,"显示模式      F11",Screen.fullScreen?"全屏":"窗口",FullScreen);
-        Option(top+342,"帧率上限",_fps+" FPS",()=>{_fps=_fps==60?90:_fps==90?120:_fps==120?144:60;Application.targetFrameRate=_fps;});
-        Option(top+399,"画面震动",shakeGain==0?"关闭":shakeGain==1?"强":"弱",()=>shakeGain=shakeGain==1?.4f:shakeGain>0?0:1);
-        Option(top+456,"伤害数字",_numbers?"显示":"隐藏",()=>_numbers=!_numbers);
+            VolumeRow(top,"主音量",ref volume);
+            VolumeRow(top+68,"音乐音量",ref _musicGain);
+            VolumeRow(top+136,"音效音量",ref _effectsGain);
+            VolumeRow(top+204,"环境音量",ref _ambienceGain);
+            Option(top+272,"静音      M",muted?"开启":"关闭",ToggleMute);
+            Option(top+360,"画面震动",shakeGain==0?"关闭":shakeGain==1?"强":"弱",()=>shakeGain=shakeGain==1?.4f:shakeGain>0?0:1);
+            Option(top+440,"伤害数字",_numbers?"显示":"隐藏",()=>_numbers=!_numbers);
         }
         Ornament(cx,cy+258,615,brass);
         if(Btn("恢复默认",cx-304,cy+292,250)){
-            if(_cameraPage){_viewPitch=48;_viewScale=zoom=1;_classicView41=true;return;}
-            muted=false;volume=.72f;_musicGain=_effectsGain=_ambienceGain=shakeGain=1;_numbers=true;Application.targetFrameRate=_fps=120;
-            if(Screen.fullScreen)FullScreen();
+            if(_settingsPage==SettingsPage.Camera){_viewPitch=48;_viewScale=zoom=1;_classicView41=true;return;}
+            if(_settingsPage==SettingsPage.Graphics){
+                SelectGraphics(DefaultGraphics);ShowFps(false);Application.targetFrameRate=_fps=120;
+                if(Screen.fullScreen)FullScreen();
+                return;
+            }
+            muted=false;volume=.72f;_musicGain=_effectsGain=_ambienceGain=shakeGain=1;_numbers=true;
         }
         if(Btn("保存并返回    Esc",cx-25,cy+292,329,true))ClosePanel();
     }

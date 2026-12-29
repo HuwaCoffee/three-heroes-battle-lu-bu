@@ -5,6 +5,13 @@ using V=UnityEngine.Vector3;
 using R=UnityEngine.Random;
 public partial class Ash {
  class Batch {
+  // Closed, unbroken rings reuse the exact same directions every frame.
+  static readonly V[] smallRing=Circle(32),largeRing=Circle(48),standardRing=Circle(54),wideRing=Circle(96);
+  static V[] Circle(int edges){
+    var points=new V[edges+1];
+    for(int i=0;i<=edges;i++)points[i]=Dir(i*(2*PI)/edges);
+    return points;
+  }
   List<V> v=new(16384);List<Color32> c=new(16384);List<Vector2> uv=new(16384);List<int> ix=new(24576);
   Mesh mesh;public Batch(string shader){
    var go=new GameObject(shader,typeof(MeshFilter),typeof(MeshRenderer));mesh=new Mesh();mesh.MarkDynamic();
@@ -18,14 +25,18 @@ public partial class Ash {
       float lift=Floor41(a);if(lift<.002f)continue;
       for(int k=i;k<i+4;k++)v[k]+=Y*lift;
    }
-   mesh.Clear();mesh.SetVertices(v);mesh.SetTriangles(ix,0);mesh.SetUVs(0,uv);mesh.SetColors(c);
-   v.Clear();c.Clear();ix.Clear();uv.Clear();
+   // Every quad uses the same six-index pattern. Only grow it at a new high-water mark.
+   int indexCount=v.Count/4*6;
+   for(int n=ix.Count/6*4;n<v.Count;n+=4){
+     ix.Add(n);ix.Add(n+1);ix.Add(n+2);ix.Add(n);ix.Add(n+2);ix.Add(n+3);
+   }
+   mesh.Clear();mesh.SetVertices(v);mesh.SetTriangles(ix,0,indexCount,0);mesh.SetUVs(0,uv);mesh.SetColors(c);
+   v.Clear();c.Clear();uv.Clear();
   }
   public void Quad(V a,V b,V d,V e,Color ca,Color cb,bool soft=false,float offset=0){
-    int n=v.Count;v.Add(a);v.Add(b);v.Add(d);v.Add(e);c.Add(ca);c.Add(cb);c.Add(cb);c.Add(ca);
+    v.Add(a);v.Add(b);v.Add(d);v.Add(e);c.Add(ca);c.Add(cb);c.Add(cb);c.Add(ca);
     if(soft){uv.Add(new Vector2(offset-1,-1));uv.Add(new Vector2(offset+1,-1));uv.Add(new Vector2(offset+1,1));uv.Add(new Vector2(offset-1,1));}
     else for(int j=0;j<4;j++)uv.Add(Vector2.zero);
-    ix.Add(n);ix.Add(n+1);ix.Add(n+2);ix.Add(n);ix.Add(n+2);ix.Add(n+3);
   }
   public void Disc(V p,float r,Color co,bool ground=false){
     V a=X*r,b=(ground?Z:Vup)*r;Quad(p-a-b,p+a-b,p+a+b,p-a+b,co,co,true);
@@ -38,9 +49,21 @@ public partial class Ash {
     Quad(a-d,a+d,b+d*taper,b-d*taper,col,col,true,4);
   }
   public void Halo(V p,float r,float w,Color col,float start=0,float length=2*PI,int n=54,float jitter=0){
+   if(start==0&&length==2*PI&&jitter==0){
+    V[] circle=n==32?smallRing:n==48?largeRing:n==54?standardRing:n==96?wideRing:null;
+    if(circle!=null){
+     V inner=p+circle[0]*r,outer=p+circle[0]*(r+w);
+     for(int i=1;i<=n;i++){
+      V nextInner=p+circle[i]*r,nextOuter=p+circle[i]*(r+w);
+      Quad(inner,nextInner,nextOuter,outer,col,col);
+      inner=nextInner;outer=nextOuter;
+     }
+     return;
+    }
+   }
    V a=Dir(start);float prev=0;
    for(int i=1;i<=n;i++){
-    V b=Dir(start+i*length/n);float j=Sin(i*42.167f)*jitter;
+    V b=Dir(start+i*length/n);float j=jitter==0?0:Sin(i*42.167f)*jitter;
     float fade=length<6?Sin(PI*i/n):1;
     Color shade=A(col,col.a*fade);
     Quad(p+a*(r+prev),p+b*(r+j),p+b*(r+j+w),p+a*(r+prev+w),shade,shade);
@@ -51,7 +74,7 @@ public partial class Ash {
  static V Vup=new(0,.66913f,sy),Eye=new(0,sy,-.66913f);
  static Color A(Color c,float a){c.a=Clamp01(a);return c;}
  Batch glow,dark;
- class Job{public V p,d;public float delay,r,total;public int kind,tag,damage;}
+ struct Job{public V p,d;public float delay,r;public int kind;}
  class Fx{public V p,v,b;public Color c;public int kind;public float life,full,r,spin;}
  struct Tail{public V a,b;public float birth;}
  enum TickKind { None,Burn,Poison,Bleed }
@@ -69,7 +92,10 @@ public partial class Ash {
    public TickKind tick;
    public Vector2 offset;
  }
- List<Job> jobs=new();List<Fx> fx=new();List<Tail> trail=new();List<TextFX> nums=new();
+ // Reserve one full expedition snapshot. Solo attacks may still grow beyond this.
+ const int InitialThreatCapacity=128;
+ readonly List<Job> jobs=new(InitialThreatCapacity);
+ List<Fx> fx=new();List<Tail> trail=new();List<TextFX> nums=new();
  Transform _court;
  void InitFX(){
    var floor=new GameObject("Chapel",typeof(MeshFilter),typeof(MeshRenderer));var m=new Mesh();
@@ -198,7 +224,7 @@ public partial class Ash {
        EnemyHit(seat,enemies[2].damage,j.p-j.d);j.delay=0;break;
      }
     }
-    if(j.delay>0)continue;
+    if(j.delay>0){jobs[i]=j;continue;}
     jobs.RemoveAt(i);V p=j.p;
     if(j.kind==4)Slam(j.p,j.r,19,true);
    }

@@ -48,6 +48,8 @@ public partial class Ash {
  }
  static Dictionary<int,Mesh> shapes=new();
  partial class Rig {
+  const int MantleColumns=17,MantleRows=15;
+  const float MantleHalfWidth=(MantleColumns-1)*.5f;
   public Transform root,body,head,sword,hips;Transform[] leg=new Transform[2],shin=new Transform[2],foot=new Transform[2],arm=new Transform[2],sleeve=new Transform[2],hand=new Transform[2],pauldron=new Transform[2];
   public V tip,guard;
   float lastPose=-1,visibleYaw,torsoYaw;
@@ -171,10 +173,14 @@ public partial class Ash {
    }
    sword=Part("Weapon");
    if(hero||king||mage){
-    cloth=new Mesh();cloth.MarkDynamic();clothV=new V[17*15];var colors=new Color[clothV.Length];var tris=new List<int>();
-    for(int j=0;j<15;j++)for(int i=0;i<17;i++){
-     int n=i+j*17;colors[n]=i==1||i==15||j==12?Ink(0x966436,.52f):red;
-     if(j>0&&i>0)tris.AddRange(new[]{n-18,n-1,n,n-18,n,n-17});
+    cloth=new Mesh();cloth.MarkDynamic();clothV=new V[mantleShape.Length];var colors=new Color[clothV.Length];
+    var tris=new List<int>((MantleRows-1)*(MantleColumns-1)*6);
+    for(int j=0;j<MantleRows;j++)for(int i=0;i<MantleColumns;i++){
+     int n=i+j*MantleColumns;colors[n]=i==1||i==MantleColumns-2||j==MantleRows-3?Ink(0x966436,.52f):red;
+     if(j==0||i==0)continue;
+     int above=n-MantleColumns;
+     tris.Add(above-1);tris.Add(n-1);tris.Add(n);
+     tris.Add(above-1);tris.Add(n);tris.Add(above);
     }
     cloth.vertices=clothV;cloth.colors=colors;cloth.triangles=tris.ToArray();Part("Mantle",cloth);
    }
@@ -192,7 +198,9 @@ public partial class Ash {
    if(mat)Destroy(mat);if(cloth)Destroy(cloth);
   }
   static void Link(Transform t,V a,V b,float len){
-   t.localPosition=a;t.localRotation=Q.FromToRotation(Y,(b-a).normalized);t.localScale=new V(1,(b-a).magnitude/len,1);
+   V direction=b-a;
+   t.SetLocalPositionAndRotation(a,Q.FromToRotation(Y,direction.normalized));
+   t.localScale=new V(1,direction.magnitude/len,1);
   }
   static V Joint(V a,V b,V pole,float len){
    V d=b-a;return (a+b)*.5f+V.ProjectOnPlane(pole,d.normalized).normalized*Sqrt(Max(.0001f,len*len-d.sqrMagnitude*.25f));
@@ -205,7 +213,7 @@ public partial class Ash {
    float goal=(u.d.x*u.d.x+u.d.z*u.d.z)>.00001f?Atan2(u.d.x,u.d.z)*Rad2Deg:visibleYaw;
    // Smooth changes of target on the whole rig, without turning the chest independently.
    visibleYaw=fresh||!hero?goal:MoveTowardsAngle(visibleYaw,goal,dt*1200);
-   root.position=Surface41(u.p);root.rotation=Q.AngleAxis(visibleYaw,Y);
+   root.SetPositionAndRotation(Surface41(u.p),Q.AngleAxis(visibleYaw,Y));
    if(player!=null){
      player.Pose(u,t,dt,iceAge);guard=player.guard;tip=player.tip;return;
    }
@@ -243,14 +251,14 @@ public partial class Ash {
    hip=pivot*hip;
    float hipYaw=twist*.46f-6*counter;
    Q pelvis=pivot*Q.AngleAxis(hipYaw,Y);
-   hips.localPosition=hip;hips.localRotation=pelvis;
+   hips.SetLocalPositionAndRotation(hip,pelvis);
    // Recoil may tip the torso back by at most 19.2 degrees for 0.16 s.
    float recoil=Clamp(u.hurt,0f,.16f)*120f;
    float lean=5+run*13+duck*51+(!hero&&!big?9:0)-recoil;
-   body.localPosition=hip;body.localRotation=pivot*Q.Euler(lean,twist+7*counter,3*counter);
-   V chest=hip+body.localRotation*Y*.482f;
-   head.localPosition=hip+body.localRotation*Y*.76f+pivot*Z*.018f;
-   head.localRotation=pivot*Q.Euler(6+duck*55,twist*.45f,0);
+   Q torso=pivot*Q.Euler(lean,twist+7*counter,3*counter);
+   body.SetLocalPositionAndRotation(hip,torso);
+   V chest=hip+torso*Y*.482f;
+   head.SetLocalPositionAndRotation(hip+torso*Y*.76f+pivot*Z*.018f,pivot*Q.Euler(6+duck*55,twist*.45f,0));
    V grip=hip+pivot*new V(.142f+slash*.47f,.305f+lift*.412f-.105f*run,.449f+thrust-.093f*Abs(slash)+.106f*run);
    float az=31+slash*93+((type==2)?-62*Seg(f,0,.2f)*(1-Seg(f,.7f,1)):0);
    float elev=17+lift*68-run*17;
@@ -262,7 +270,8 @@ public partial class Ash {
    V dir=pivot*Q.Euler(-elev,az,0)*Z;
    // Analytic blade frame avoids the roll flip as the blade crosses the lateral axis.
    V bladeSide=pivot*Q.AngleAxis(az,Y)*X;
-   sword.localPosition=grip;sword.localRotation=Q.LookRotation(V.Cross(dir,bladeSide),dir)*Q.Euler(0,35+twist*.52f,0);
+   Q weapon=Q.LookRotation(V.Cross(dir,bladeSide),dir)*Q.Euler(0,35+twist*.52f,0);
+   sword.SetLocalPositionAndRotation(grip,weapon);
    tip=sword.TransformPoint(Y*reach);guard=sword.TransformPoint(Y*.28f);
    for(int i=0;i<2;i++){
     float s=i*2-1;
@@ -271,8 +280,8 @@ public partial class Ash {
     boot=pivot*boot;
     V knee=Joint(top,boot,pelvis*(Z+X*s*.39f),.471f);
     Link(leg[i],top,knee,.45f);Link(shin[i],knee,boot,.45f);
-    foot[i].localPosition=boot;foot[i].localRotation=pivot*Q.Euler(43*run*Max(0,-s*Cos(pace)),s*12+hipYaw*.24f,0);
-    V shoulder=chest+body.localRotation*X*s*(big?.379f:.294f);
+    foot[i].SetLocalPositionAndRotation(boot,pivot*Q.Euler(43*run*Max(0,-s*Cos(pace)),s*12+hipYaw*.24f,0));
+    V shoulder=chest+torso*X*s*(big?.379f:.294f);
     V fist=grip+dir*(i==1?.047f:-.19f);
     if(i==0&&_bridgeShield){
         fist=hip+pivot*new V(-.33f,.14f+beat*run*.042f,.43f);
@@ -280,23 +289,37 @@ public partial class Ash {
         _bridgeShield.localRotation=pivot*Q.Euler(-16+4*run*beat,-13,4);
     }
     V elbow=Joint(shoulder,fist,pivot*(X*s*.69f-Y*.77f-Z*.25f),.376f);
-    pauldron[i].localPosition=shoulder;pauldron[i].localRotation=body.localRotation*Q.Euler(0,0,s*14);
+    pauldron[i].SetLocalPositionAndRotation(shoulder,torso*Q.Euler(0,0,s*14));
     Link(arm[i],shoulder,elbow,.341f);Link(sleeve[i],elbow,fist,.309f);
-    hand[i].localPosition=fist;hand[i].localRotation=sword.localRotation;
+    hand[i].SetLocalPositionAndRotation(fist,weapon);
    }
    if(cloth){
-    for(int j=0;j<15;j++)for(int i=0;i<17;i++){
-     float w=(i-8)/8f,q=j/14f;
-     float l=q*(1-.13f*Pow(q,5)*Abs(Sin(i*3.74f)));
-     float fold=.055f*Sin(w*14+2*l+t*2)+.04f*Cos(7*w-6*l);
-     V attach=hip+body.localRotation*new V(w*.29f,.54f,-.134f-.082f*(1-w*w));
-     V hem=hip+pivot*new V(w*(.54f+.11f*run)-.34f+.13f*Sin(t*4-3*l),-.63f+.68f*run+.08f*Sin(t*6+3*w),-.81f-1.07f*run+.15f*w);
-     V p=V.Lerp(attach,hem,l);p+=pivot*new V(-.15f*Sin(PI*l),fold*l+.12f*Sin(PI*l),fold-.21f*Sin(PI*l));
-     clothV[j*17+i]=p;
+    for(int i=0;i<MantleColumns;i++){
+     float w=(i-MantleHalfWidth)/MantleHalfWidth;
+     V attach=hip+torso*new V(w*.29f,.54f,-.134f-.082f*(1-w*w));
+     float hemY=-.63f+.68f*run+.08f*Sin(t*6+3*w),hemZ=-.81f-1.07f*run+.15f*w;
+     for(int j=0;j<MantleRows;j++){
+      int index=j*MantleColumns+i;
+      var point=mantleShape[index];
+      float fold=.055f*Sin(point.phase+t*2)+point.crease;
+      V hem=hip+pivot*new V(w*(.54f+.11f*run)-.34f+.13f*Sin(t*4-3*point.length),hemY,hemZ);
+      clothV[index]=V.Lerp(attach,hem,point.length)+pivot*new V(-.15f*point.arc,fold*point.length+.12f*point.arc,fold-.21f*point.arc);
+     }
     }
     cloth.vertices=clothV;cloth.RecalculateNormals();cloth.RecalculateBounds();
    }
    mat.SetColor("_Heat",u.hurt>0?new Color(1,.67f,.43f)*Min(1,u.hurt*11):u.iframe>0?new Color(.086f,.144f,.21f):u.enraged?new Color(.49f,.085f,0):Color.black);
+  }
+  // Rest coordinates are identical for every mantle. Only the wind and pose vary.
+  static readonly (float length,float phase,float crease,float arc)[] mantleShape=BuildMantleShape();
+  static (float,float,float,float)[] BuildMantleShape(){
+   var shape=new (float,float,float,float)[MantleColumns*MantleRows];
+   for(int j=0;j<MantleRows;j++)for(int i=0;i<MantleColumns;i++){
+    float w=(i-MantleHalfWidth)/MantleHalfWidth,q=j/(float)(MantleRows-1);
+    float l=q*(1-.13f*Pow(q,5)*Abs(Sin(i*3.74f)));
+    shape[j*MantleColumns+i]=(l,w*14+2*l,.04f*Cos(7*w-6*l),Sin(PI*l));
+   }
+   return shape;
   }
  }
 }

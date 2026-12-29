@@ -19,14 +19,23 @@ public partial class Ash
     IEnumerator WildRunAudit(){
         yield return null;
         try{
-            if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-pass41")>=0)PeninsulaAudit41();
-            else if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-run41")>=0){
+            var args=System.Environment.GetCommandLineArgs();
+            int preset=System.Array.IndexOf(args,"-wildQuality");
+            if(preset>=0){
+                if(preset+1>=args.Length||!System.Enum.TryParse(args[preset+1],true,out GraphicsPreset quality)
+                    ||!System.Enum.IsDefined(typeof(GraphicsPreset),quality))
+                    throw new System.ArgumentException("-wildQuality Performance | Balanced | Original");
+                SelectGraphics(quality);ApplyGraphics();
+            }
+            if(System.Array.IndexOf(args,"-graphicsCheck")>=0)GraphicsCheck();
+            else if(System.Array.IndexOf(args,"-pass41")>=0)PeninsulaAudit41();
+            else if(System.Array.IndexOf(args,"-run41")>=0){
                 for(int i=0;i<3;i++)WildMeasure(2,true,false,i);
-            }else if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-wildBench")>=0)WildBench();
-            else if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-wildWalkTime")>=0)WildMeasure(0,true);
-            else if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-wildEast")>=0)WildMeasure(1,true,true);
-            else if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-wildNorth")>=0)WildMeasure(2,true);
-            else if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-wildSoloTime")>=0){
+            }else if(System.Array.IndexOf(args,"-wildBench")>=0)WildBench();
+            else if(System.Array.IndexOf(args,"-wildWalkTime")>=0)WildMeasure(0,true);
+            else if(System.Array.IndexOf(args,"-wildEast")>=0)WildMeasure(1,true,true);
+            else if(System.Array.IndexOf(args,"-wildNorth")>=0)WildMeasure(2,true);
+            else if(System.Array.IndexOf(args,"-wildSoloTime")>=0){
                 for(int i=0;i<3;i++)WildMeasure(i);
             }else WildAudit();
             Debug.Log("MISTBELL_PASS");Application.Quit();
@@ -46,23 +55,28 @@ public partial class Ash
         }
         if(SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Null)return;
         int w=Screen.width,ht=Screen.height;
-        var previous=RenderTexture.active;
-        var target=RenderTexture.GetTemporary(w,ht,24,RenderTextureFormat.ARGB32);
+        var previous=RenderTexture.active;var previousTarget=cam.targetTexture;
+        var target=RenderTexture.GetTemporary(w,ht,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.Default,
+            Mathf.Max(1,QualitySettings.antiAliasing));
         var tex=new Texture2D(w,ht,TextureFormat.RGB24,false);
-        cam.targetTexture=target;cam.Render();
-        RenderTexture.active=target;
-        tex.ReadPixels(new Rect(0,0,w,ht),0,0);tex.Apply();
-        File.WriteAllBytes(Path.Combine(_auditRoot,file+".png"),tex.EncodeToPNG());
-        cam.targetTexture=null;RenderTexture.active=previous;RenderTexture.ReleaseTemporary(target);Destroy(tex);
+        try{
+            cam.targetTexture=target;cam.Render();
+            RenderTexture.active=target;
+            tex.ReadPixels(new Rect(0,0,w,ht),0,0);tex.Apply();
+            File.WriteAllBytes(Path.Combine(_auditRoot,file+".png"),tex.EncodeToPNG());
+        }finally{
+            cam.targetTexture=previousTarget;RenderTexture.active=previous;RenderTexture.ReleaseTemporary(target);Destroy(tex);
+        }
     }
     // Offscreen throughput probe. GPU is synchronised at the end of each block,
     // not each frame. This is not an estimate of input latency or desktop FPS.
     void WildBench(){
         var watch=System.Diagnostics.Stopwatch.StartNew();
         role=0;UnityEngine.Random.InitState(81741);StartRun(false,true);MeasureChoose();
-        Debug.Log($"BENCH load={watch.Elapsed.TotalMilliseconds:F1}ms {SystemInfo.graphicsDeviceName} {Screen.width}x{Screen.height}");
         var previous=RenderTexture.active;
-        var rt=RenderTexture.GetTemporary(Screen.width,Screen.height,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.Default,4);
+        var rt=RenderTexture.GetTemporary(Screen.width,Screen.height,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.Default,
+            Mathf.Max(1,QualitySettings.antiAliasing));
+        Debug.Log($"BENCH load={watch.Elapsed.TotalMilliseconds:F1}ms {SystemInfo.graphicsDeviceName} {rt.width}x{rt.height} {_graphicsPreset} samples={rt.antiAliasing}");
         var sample=new Texture2D(1,1,TextureFormat.RGB24,false);
         cam.targetTexture=rt;
         void Flush(){RenderTexture.active=rt;sample.ReadPixels(new Rect(0,0,1,1),0,0);RenderTexture.active=previous;}

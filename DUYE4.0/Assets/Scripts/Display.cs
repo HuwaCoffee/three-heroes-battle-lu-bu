@@ -278,6 +278,7 @@ public partial class Ash {
      if(_inRoom)CoopPaint();else Paint();
      click=tap;Panel();
    }else if(_inRoom)CoopPaint();else Paint();
+   DrawFrameRate();
    GL.PopMatrix();
  }
  void Paint(){ 

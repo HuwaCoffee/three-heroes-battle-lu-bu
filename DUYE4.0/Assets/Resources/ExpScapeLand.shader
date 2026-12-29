@@ -14,11 +14,14 @@ Shader "Mistbell/Land"
         Tags { "Queue"="Geometry-30" "RenderType"="Opaque" }
         Pass
         {
+            // Scenery renders first. A coplanar path or board must keep its colour.
+            ZTest Less
             Cull Off
             CGPROGRAM
             #pragma target 4.0
             #pragma vertex vert
             #pragma fragment frag
+            #pragma multi_compile_local_fragment _ DUYE_BALANCED DUYE_FAST
             #include "UnityCG.cginc"
             #include "PeninsulaSun.cginc"
             sampler2D _Atlas,_Dust,_Sites;
@@ -93,12 +96,17 @@ Shader "Mistbell/Land"
                 float3 forest=tex2D(_Barrens_Diffuse,soilUV).rgb;
                 float3 dirt=tex2D(_Lane_Diffuse,dirtUV).rgb;
                 float3 slab=tex2D(_Pave_Diffuse,paveUV).rgb;
+                #if defined(DUYE_FAST)
+                float broken=saturate(.4+1.4*w);
+                float mossy=saturate(.5+2*w);
+                #else
                 float3 rockAO=tex2D(_Pave_arm,paveUV).rgb;
                 float3 baseAO=lerp(tex2D(_Barrens_arm,soilUV).rgb,tex2D(_Lane_arm,dirtUV).rgb,road);
                 float2 baseSlope=lerp(tex2D(_Barrens_nor_gl,soilUV).rg,tex2D(_Lane_nor_gl,dirtUV).rg,road);
                 float2 slope=tex2D(_Pave_nor_gl,paveUV).rg;
                 float broken=smoothstep(.41,.72,drift*.6+moss.r*.22+rockAO.g*.18);
                 float mossy=smoothstep(.32,.69,drift*.59+moss.b*.41);
+                #endif
                 forest=desat42(forest,.26)*lerp(float3(.69,.66,.56),float3(.38,.49,.386),mossy);
                 forest*=lerp(float3(1,1,1),float3(1.37,.81,.75),clay);
                 forest=lerp(forest,shadeGrey(forest)*float3(1.33,1.47,1.55),ice);
@@ -121,16 +129,16 @@ Shader "Mistbell/Land"
                 if(theme==4||theme==8)flag*=float3(.84,.76,.71);
                 // Each shrine has its own count of petals, stonework and ore.
                 float2 home=p-q;
-                bool frost=home.x<-206&&home.y>90;
-                float petals=home.x<0?(frost?6:home.y>0?8:5):(home.y<0?7:home.x<180?4:3);
-                float2 roseUV=float2(q.x*.86+q.y*.5,-q.x*.5+q.y*.86);
-                float phi=atan2(roseUV.y,roseUV.x+.0001);
-                float groove=abs(r-(4.93+2.17*cos(petals*phi))+.045*w);
-                float tracing=1-smoothstep(.018,.079,min(groove,abs(groove-.22)));
-                float fall=abs(frac((phi*petals/6.28318+.5))-.5);
-                float3 mineral=home.x<0?(frost?float3(.56,.73,.79):home.y>0?float3(.61,.27,.13):float3(.63,.55,.39)):
-                    (home.y<0?float3(.81,.38,.149):home.x<180?float3(.412,.572,.588):float3(.38,.54,.26));
-                if(theme==7){
+                UNITY_BRANCH if(theme==7){
+                    bool frost=home.x<-206&&home.y>90;
+                    float petals=home.x<0?(frost?6:home.y>0?8:5):(home.y<0?7:home.x<180?4:3);
+                    float2 roseUV=float2(q.x*.86+q.y*.5,-q.x*.5+q.y*.86);
+                    float phi=atan2(roseUV.y,roseUV.x+.0001);
+                    float groove=abs(r-(4.93+2.17*cos(petals*phi))+.045*w);
+                    float tracing=1-smoothstep(.018,.079,min(groove,abs(groove-.22)));
+                    float fall=abs(frac((phi*petals/6.28318+.5))-.5);
+                    float3 mineral=home.x<0?(frost?float3(.56,.73,.79):home.y>0?float3(.61,.27,.13):float3(.63,.55,.39)):
+                        (home.y<0?float3(.81,.38,.149):home.x<180?float3(.412,.572,.588):float3(.38,.54,.26));
                     flag*=min(1,mineral*.65+float3(.46,.512,.537));
                     float heart=1-smoothstep(1.56,1.79,r);
                     float carved=1-smoothstep(.01,.069,abs(r-(8.04-fall*.73)));
@@ -139,7 +147,7 @@ Shader "Mistbell/Land"
                     flag+=mineral*(.08+.09*grit.b)*smoothstep(0,.47,fall)*saturate(7-r);
                     hard=lerp(hard,1,1-smoothstep(7,9,r));
                 }
-                if(theme==3||theme==4){
+                UNITY_BRANCH if(theme==3||theme==4){
                     float2 stretch=abs(q);
                     float lane=abs(stretch.x-6.72);
                     float channel=1-smoothstep(.48,.59,lane);
@@ -171,16 +179,21 @@ Shader "Mistbell/Land"
                 if(finale>.5){hard=1;flag*=float3(.46,.424,.406);}
                 alb=lerp(alb,flag,hard);
                 alb=lerp(alb,engraving*(.92+.24*grit.r),rosette);
+                float shadow=shade41(wp,.15);
+                float3 sky=lerp(float3(.507,.545,.59),float3(.276,.328,.456),_Dusk);
+                #if defined(DUYE_FAST)
+                float sun=(1-.84*shadow)*(.98+.39*(cloud.r-.5))*(1-.8*_Dusk);
+                float3 lighting=sky*(1-.28*shadow)+float3(.61,.56,.49)*sun;
+                float3 col=alb*lighting*.91;
+                #else
                 float2 relief=(lerp(baseSlope,slope,hard)-.5)*(1.26-.93*rosette);
                 float3 arm=lerp(baseAO,rockAO,hard);
                 float damp=smoothstep(.44,.7,cluster.a*.51+moss.x*.34+sand.g*.15)*saturate(arm.x+.18);
                 float wet=saturate(.18+damp*.68+hard*(1-arm.g)*.5);
                 float3 n=normalize(float3(relief.x,1,relief.y));
                 float3 key=normalize(float3(-.73,1,.51));
-                float shadow=shade41(wp,.15);
                 float nl=saturate(dot(key,n));
                 float sun=(1-.84*shadow)*broad*(1-.8*_Dusk);
-                float3 sky=lerp(float3(.507,.545,.59),float3(.276,.328,.456),_Dusk);
                 float3 lighting=sky*(1-.28*shadow)+float3(.824,.749,.658)*nl*sun;
                 if(finale>.5)lighting=float3(.57,.535,.529)*(.77+cloud.r*.39);
                 float3 col=alb*(.52+.48*arm.x)*lighting*(.86+.26*drift);
@@ -188,14 +201,25 @@ Shader "Mistbell/Land"
                 float spec=gloss*wet*(.041+.31*sun);
                 col+=float3(.86,.902,.934)*spec;
                 col+=float3(.092,.121,.15)*damp*smoothstep(.36,.72,arm.r)*(.47+.67*slope.y);
+                #endif
                 col*=1-atlas.a*.59;
                 float2 tide=float2(time*.29,-time*.89);
                 float4 waves=field(p*float2(.85,3.8)+tide);
+                #if defined(DUYE_FAST) || defined(DUYE_BALANCED)
+                float4 current=field(p*float2(3.85,13.6)-tide*2.71);
+                #else
                 float4 current=field(p*float2(.31,1.81)-tide*.62);
+                #endif
                 float wave=waves.x*.49+current.z*.37+sand.z*.14;
                 float gorge=step(i.h,-.13)*step(abs(p.y-9),5.12);
                 float river=max(gorge,smoothstep(.087,.39,atlas.b+(wave-.5)*.17));
                 float depth=smoothstep(.15,.92,atlas.b);
+                #if defined(DUYE_FAST) || defined(DUYE_BALANCED)
+                float3 riverbed=lerp(float3(.163,.218,.216),float3(.063,.123,.128),max(depth,gorge));
+                float3 water=riverbed*(.61+wave*.71);
+                float foam=smoothstep(.61,.83,wave);
+                water+=float3(.21,.259,.286)*(.34*wave+.77*foam+.24*smoothstep(.68,.86,current.r));
+                #else
                 float2 curl=float2(p.x-.96*time,p.y+.31*sin(p.x*.7+time*.9));
                 float rapids=field(curl*float2(3.7,9.6)).x*.63+field(curl*float2(6.6,15)).g*.37;
                 float foam=field(curl*float2(1.7,4.3)).b*.62+rapids*.38;
@@ -209,10 +233,20 @@ Shader "Mistbell/Land"
                 water+=float3(.316,.388,.416)*glimmer*smoothstep(.33,.72,rapids);
                 water+=float3(.136,.151,.158)*(smoothstep(.67,.832,rapids)+.36*smoothstep(.61,.83,wave));
                 water*=.8+.35*current.z;
+                #endif
                 col=lerp(col,water*(.73+.47*sun),river);
                 float heat=smoothstep(.66,.91,moss.a*.6+cluster.a*.29+sand.b*.11);
                 col+=float3(.5,.107,.019)*heat*(.75+.14*sin(time*2+p.x))*lava*(1-road);
-                if(finale>.5||altar>.5){
+                #if defined(DUYE_FAST)
+                // Retain the arena boundary and hot coals without animating each slot or crack.
+                if(finale>.5){
+                    col=alb*float3(.56,.51,.5)*(1-.42*smoothstep(10,20,rad));
+                    col+=float3(.124,.093,.049)*smoothstep(.49,.69,engraving.r)*rosette*.6;
+                    col=lerp(col,float3(.041,.018,.024)+float3(.38,.09,.017)*wave,smoothstep(18.97,19.08,rad));
+                    col+=float3(.25,.064,.02)*exp(-abs(rad-19)*.72);
+                }
+                #else
+                UNITY_BRANCH if(finale>.5||altar>.5){
                     float2 a=lerp(p-float2(170,149),hub,finale);
                     float rr=length(a);
                     col=furnace(col,a,rr,moss.b*.51+drift*.49,.62+.61*grit.r,time);
@@ -224,7 +258,7 @@ Shader "Mistbell/Land"
                     col+=float3(.85,.206,.019)*scorch*smoothstep(.59,.74,broken*drift)*(.31+.47*wave);
                 }
                 col+=candles42(wp,n,eye,.57*wet)*(.17+.63*alb);
-                if(finale>.5){
+                UNITY_BRANCH if(finale>.5){
                    col*=.82+.27*moss.b;
                    float2 splitUV=hub*.63+cluster.xy*2.11+moss.zy*.48+sand.rb*.071;
                    float2 split=abs(frac(splitUV)-.5);
@@ -237,6 +271,7 @@ Shader "Mistbell/Land"
                    col*=1-.42*smoothstep(10,20,rad);
                    col+=float3(.023,.017,.013)*smoothstep(.42,.75,cloud.b);
                 }
+                #endif
                 col=air42(col,wp,uv,cloud.b,_Dusk);
                 float edge=length(p-_Storm.xy)-_Storm.z;
                 float density=smoothstep(-.3,2.1,edge)*_Storm.w;

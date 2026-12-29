@@ -14,6 +14,7 @@ public partial class Ash
         WildClear();
         _terrain=_island=new Wildland();
         _island.Build();
+        _island.SetGraphics(_graphicsPreset);
     }
     void WildClear()
     {
@@ -995,6 +996,15 @@ public partial class Ash
             }
             FinishShade41();BindWeather42();
             sectors.Clear();
+        }
+        internal void SetGraphics(GraphicsPreset preset){
+            void Configure(Material material){
+                if(preset==GraphicsPreset.Performance)material.EnableKeyword("DUYE_FAST");
+                else material.DisableKeyword("DUYE_FAST");
+                if(preset==GraphicsPreset.Balanced)material.EnableKeyword("DUYE_BALANCED");
+                else material.DisableKeyword("DUYE_BALANCED");
+            }
+            Configure(land);Configure(stone);
         }
         internal void Dispose(){
             if(root){root.SetActive(false);Destroy(root);}

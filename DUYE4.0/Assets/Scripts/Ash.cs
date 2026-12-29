@@ -79,11 +79,12 @@ public partial class Ash:MonoBehaviour{
    LoadBalance();
    cam=GetComponent<Camera>();cam.orthographic=true;cam.nearClipPlane=.1f;cam.farClipPlane=90;
    cam.transform.rotation=Quaternion.Euler(48,0,0);
-   QualitySettings.vSyncCount=0;Application.targetFrameRate=120;QualitySettings.antiAliasing=4;
+   QualitySettings.vSyncCount=0;Application.targetFrameRate=120;
    steel=new Material(Resources.Load<Shader>("Steel")); InitFX();InitUI();AudioInit();
    auto=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-ashVerify")>=0;
    if(auto){R.InitState(317);Application.runInBackground=true;Application.targetFrameRate=240;StartCoroutine(Check());}
    if(!auto&&!Application.isBatchMode)LoadPreferences();
+   ApplyGraphics();
    Menu();
    CoopProofSetup();WildAuditSetup();SetupSoundProof();
  }
@@ -145,13 +146,18 @@ public partial class Ash:MonoBehaviour{
    Play("Choose",.82f,1.22f);
    ResetReward();Next();
  }
- void OnApplicationFocus(bool yes){if(!yes&&!auto&&mode==Mode.Fight)Pause();}
+ void OnApplicationFocus(bool yes){
+   _frameRate=default;
+   if(!yes&&!auto&&mode==Mode.Fight)Pause();
+ }
  void Pause(){if(role==2&&h.act==2)h.act=0;if(role==1&&h.act!=0&&!h.fired)h.act=0;mode=Mode.Pause;bufTime=0;}
  bool Key(KeyCode k)=>Input.GetKeyDown(k);
  bool Down(KeyCode k)=>Input.GetKey(k);
  float FrameStep=>Time.captureDeltaTime>0?Time.captureDeltaTime:Time.unscaledDeltaTime;
  void Update(){
+   if(_graphicsPending)ApplyGraphics();
    if(_auditWorld)return;
+   if(_showFps)_frameRate.Sample(Time.unscaledDeltaTime);
    float dt=Min(FrameStep,.05f);clock+=dt;
    SoundStep(dt);
    if(_inRoom){CoopUpdate(dt);return;}
