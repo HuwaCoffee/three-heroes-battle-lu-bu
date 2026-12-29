@@ -35,7 +35,7 @@ public partial class Ash
             }
             var g=new GameObject("Sigil "+key,typeof(MeshFilter),typeof(MeshRenderer));
             g.transform.SetParent(parent,false);g.GetComponent<MeshFilter>().sharedMesh=mesh;
-            g.GetComponent<MeshRenderer>().sharedMaterial=mat;return g.transform;
+            UseArmorMesh(g.GetComponent<MeshRenderer>(),mesh);return g.transform;
         }
         static void Diadem(Lathe m,float r,int n,int spikes){
             V D(float k)=>X*Cos(PI*2*k/n)+Y*Sin(PI*2*k/n);

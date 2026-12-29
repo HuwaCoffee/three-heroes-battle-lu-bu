@@ -34,6 +34,11 @@ Shader "Mistbell/Stone"
                 float2 q=p.xz-center.xz-offset*(dy-1.04);
                 return (1-smoothstep(2.6,8.4,dot(q,q)))*smoothstep(.21,.92,dy)*smoothstep(-.91,.08,center.z-p.z);
             }
+            // Same projected X as cutaway. 2.901 slightly exceeds sqrt(8.4).
+            bool canCut(float3 p,float4 pilot){
+                float dy=p.y-pilot.z;
+                return abs(p.x-pilot.x-pilot.w*(dy-1.04))<2.901 && p.z<pilot.y+.91 && dy>.21;
+            }
         ENDCG
         // Resolve the visible samples before material work. The same projection in both
         // passes keeps the cutaway, leaf and cloth gaps open for the terrain behind them.
@@ -47,11 +52,13 @@ Shader "Mistbell/Stone"
             #pragma fragment depthFrag
             float4 depthFrag(Out i):SV_Target{
                 float3 p=i.w;
-                float cut=cutaway(p,_Pilot.xyz);
-                if(_Second.x!=-999)cut=max(cut,cutaway(p,_Second.xyz));
-                if(_Third.x!=-999)cut=max(cut,cutaway(p,_Third.xyz));
-                float dither=frac(52.982*frac(dot(floor(i.pos.xy),float2(.06711,.005837))));
-                clip(1-cut*.986-dither);
+                UNITY_BRANCH if(_Second.x!=-999||canCut(p,_Pilot)){
+                    float cut=cutaway(p,_Pilot.xyz);
+                    if(_Second.x!=-999)cut=max(cut,cutaway(p,_Second.xyz));
+                    if(_Third.x!=-999)cut=max(cut,cutaway(p,_Third.xyz));
+                    float dither=frac(52.982*frac(dot(floor(i.pos.xy),float2(.06711,.005837))));
+                    clip(1-cut*.986-dither);
+                }
 
                 float2 grainUV=(p.xz+p.y*float2(.39,1.04))*.095;
                 float2 dustUV=(p.xz+.32*p.y)/192*4.3;
@@ -77,6 +84,26 @@ Shader "Mistbell/Stone"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_local_fragment _ DUYE_BALANCED DUYE_FAST
+            float4 finishStone(float3 col,float3 p,float3 n,float2 screen,float vapor){
+                UNITY_BRANCH if(_Flare.w>0){
+                    float3 flash=_Flare.xyz-p;
+                    col+=_Torch.rgb*_Flare.w*(.22+.52*saturate(dot(n,normalize(flash))))/(1+dot(flash,flash)*.41);
+                }
+                UNITY_BRANCH if(_Storm.w>0){
+                    float edge=length(p.xz-_Storm.xy)-_Storm.z;
+                    col=lerp(col,float3(.121,.129,.295),_Storm.w*.53*smoothstep(0,6,edge));
+                }
+                return float4(air42(col,p,screen,vapor,_Dusk),1);
+            }
+            #if defined(DUYE_FAST)
+            float3 lightStone(float3 alb,float3 p,float3 n,float nl,float3 sky,float shadow,float cloud){
+                float sun=(1-.79*shadow)*(.95+.43*(cloud-.5))*(1-.79*_Dusk);
+                float3 col=alb*(sky*(.72+.28*n.y)*(1-.24*shadow)+float3(.75,.68,.566)*nl*sun);
+                col*=lerp(.64,.91,saturate(p.y*.75+n.y*.52));
+                if(p.z>285)col*=.58;
+                return col;
+            }
+            #endif
             float4 frag(Out i):SV_Target{
                 float3 p=i.w;
                 float3 gn=normalize(cross(ddx(p),ddy(p)));
@@ -100,25 +127,32 @@ Shader "Mistbell/Stone"
                 float2 dx=ddx(st),dy=ddy(st);
                 float3 tex;
                 float3 key=normalize(float3(-.73,1,.51));
+                #if defined(DUYE_FAST)
+                float2 suv=(6*(p.xz+float2(.73,-.51)*p.y+float2(320,256))+.5)/3840;
+                float shadow=step((p.y+5+.31)*11/255,tex2D(_Sun41,suv).r);
+                #else
                 float shadow=shade41(p,.31);
+                #endif
                 float3 sky=lerp(float3(.53,.606,.697),float3(.331,.395,.515),_Dusk);
                 float needles=grit.x*.48+dust.r*.29+grit.b*.23;
                 #if defined(DUYE_FAST)
                 // Keep the colour grain on the pier and walls without normal or roughness maps.
-                UNITY_BRANCH if(rock)tex=tex2Dgrad(_Face_Diffuse,st,dx,dy).rgb;
-                else if(wood||herb||leaf)tex=tex2Dgrad(_Grain_Diffuse,st,dx,dy).rgb;
+                UNITY_BRANCH if(rock){
+                    float grey=shadeGrey(tex2Dgrad(_Face_Diffuse,st,dx,dy).rgb);
+                    float3 stoneColour=desat42(tint,.35)*float3(.90,.977,1.01)*max(.06,grey*3.07-.23);
+                    float3 lit=lightStone(stoneColour,p,gn,saturate(dot(gn,key)),sky,shadow,fog.r);
+                    return finishStone(lit,p,gn,i.screen.xy/i.screen.w,fog.b);
+                }
+                UNITY_BRANCH if(wood||herb||leaf)tex=tex2Dgrad(_Grain_Diffuse,st,dx,dy).rgb;
                 else tex=tex2Dgrad(_Mortar_Diffuse,st,dx,dy).rgb;
                 float3 n=gn;
                 float nl=saturate(dot(n,key));
                 float grey=shadeGrey(tex);
                 float3 alb=desat42(tint,.35)*(wood?float3(.87,.82,.78)*max(.21,grey*3.15-.21):
-                    rock?float3(.90,.977,1.01)*max(.06,grey*3.07-.23):(.40+1.3*grey));
+                    (.40+1.3*grey));
                 if(leaf||herb)alb=desat42(tint,.59)*float3(.75,.91,.79)*(.31+1.34*needles);
-                else if(banner&&!rock)alb=desat42(tint,.52)*(.48+grit.r*.48);
-                float sun=(1-.79*shadow)*(.95+.43*(fog.r-.5))*(1-.79*_Dusk);
-                float3 col=alb*(sky*(.72+.28*n.y)*(1-.24*shadow)+float3(.75,.68,.566)*nl*sun);
-                col*=lerp(.64,.91,saturate(p.y*.75+n.y*.52));
-                if(p.z>285)col*=.58;
+                else if(banner)alb=desat42(tint,.52)*(.48+grit.r*.48);
+                float3 col=lightStone(alb,p,n,nl,sky,shadow,fog.r);
                 #else
                 float3 an,arm;
                 UNITY_BRANCH if(rock){
@@ -174,11 +208,7 @@ Shader "Mistbell/Stone"
                     col=desat42(tint,.66)*threads*(.43+.28*nl+.23*dust.r)+candles42(p,n,eye,0)*.21;
                 }
                 if(i.c.a<.1)col=lerp(col,desat42(tint,.93)*1.14,tint.r>.83?.93:.44);
-                float3 flash=_Flare.xyz-p;
-                col+=_Torch.rgb*_Flare.w*(.22+.52*saturate(dot(n,normalize(flash))))/(1+dot(flash,flash)*.41);
-                float edge=length(p.xz-_Storm.xy)-_Storm.z;
-                col=lerp(col,float3(.121,.129,.295),_Storm.w*.53*smoothstep(0,6,edge));
-                return float4(air42(col,p,i.screen.xy/i.screen.w,fog.b,_Dusk),1);
+                return finishStone(col,p,n,i.screen.xy/i.screen.w,fog.b);
             }
             ENDCG
         }

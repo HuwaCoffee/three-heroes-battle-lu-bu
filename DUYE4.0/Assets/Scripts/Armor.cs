@@ -24,6 +24,7 @@ public partial class Ash {
  class Lathe{
   public bool skip;
   List<V> v=new();List<int> idx=new();List<Color> c=new();
+  readonly List<int> simplified=new();
   public void Cast(Color col,V center,Q rotation,int count,float ridge,params float[] profile){
    if(skip)return;int start=v.Count;
    for(int j=0;j<profile.Length;j+=3){
@@ -32,6 +33,20 @@ public partial class Ash {
      v.Add(center+rotation*new V(profile[j+1]*Sin(a)*r,profile[j],profile[j+2]*Cos(a)*r));c.Add(col);
      int u=start+j/3*count+k,w=u+(k+1)%count-k;
      if(j>0){idx.Add(u-count);idx.Add(w-count);idx.Add(u);idx.Add(w-count);idx.Add(w);idx.Add(u);}
+    }
+    if(j==0)continue;
+    // Reuse the same rings, silhouette endpoints and full-detail normals. Skip
+    // triangles of zero area on caps where all vertices share the same centre.
+    int sides=count>=16?12:Min(count,6);
+    int row=start+j/3*count;
+    for(int k=0;k<sides;k++){
+     int u=row+k*count/sides,w=row+((k+1)%sides)*count/sides;
+     if(profile[j-2]!=0||profile[j-1]!=0){
+      simplified.Add(u-count);simplified.Add(w-count);simplified.Add(u);
+     }
+     if(profile[j+1]!=0||profile[j+2]!=0){
+      simplified.Add(w-count);simplified.Add(w);simplified.Add(u);
+     }
     }
    }
   }
@@ -43,7 +58,16 @@ public partial class Ash {
   public void Egg(Color col,V p,float x,float y,float z)=>Plate(col,p,-y,0,0,-y*.72f,x*.75f,z*.75f,-y*.25f,x,z,y*.3f,x,z,y*.8f,x*.7f,z*.72f,y,0,0);
   public Mesh Bake(){
    Mesh m=new Mesh();m.SetVertices(v);m.SetTriangles(idx,0);m.SetColors(c);m.RecalculateNormals();m.RecalculateBounds();
-   v.Clear();idx.Clear();c.Clear();return m;
+   if(simplified.Count>0&&simplified.Count<idx.Count){
+    uint full=(uint)idx.Count;idx.AddRange(simplified);
+    m.SetTriangles(idx,0,false);
+    m.lodCount=2;
+    m.SetLods(new[]{
+     new MeshLodRange{indexStart=0,indexCount=full},
+     new MeshLodRange{indexStart=full,indexCount=(uint)simplified.Count}
+    },0);
+   }
+   v.Clear();idx.Clear();simplified.Clear();c.Clear();return m;
   }
  }
  static Dictionary<int,Mesh> shapes=new();
@@ -55,8 +79,31 @@ public partial class Ash {
   float lastPose=-1,visibleYaw,torsoYaw;
   int kind; float reach; Material mat;Mesh cloth;V[] clothV;
   SwordActor player;
+  readonly OniAppearance _oni;
+  readonly List<MeshRenderer> _armorParts;
+  short _meshLevel;
+  void UseArmorMesh(MeshRenderer part,Mesh mesh){
+   part.sharedMaterial=mat;
+   if(mesh.lodCount<2)return;
+   part.forceMeshLod=_meshLevel;
+   _armorParts.Add(part);
+  }
+  void SelectDetail(){
+   short level=0;
+   if(_terrain!=null&&_terrain.ReducedMeshes)
+    level=_oni?_terrain.HeroMeshLevel:(short)1;
+   if(level==_meshLevel)return;
+   _meshLevel=level;
+   if(_oni)_oni.SetMeshLevel(level);
+   if(_armorParts!=null)foreach(var part in _armorParts)part.forceMeshLod=level;
+  }
   public Rig(int k,float size,int role){
-   if(k==0&&SwordActor.Available(role)){kind=0;player=new SwordActor(role);root=player.root;return;}
+   if(k==0&&SwordActor.Available(role)){
+    kind=0;player=new SwordActor(role);root=player.root;
+    _oni=root.GetComponent<OniAppearance>();SelectDetail();return;
+   }
+   _armorParts=new List<MeshRenderer>(24);
+   SelectDetail();
    kind=k;bool hero=k==0,heavy=k>=3,king=k==4,mage=k==2;
    root=new GameObject(new[]{"Vesper","Thrall","Cantor","Warden","The Hollow Sun"}[k]).transform;
    root.localScale=V.one*size;
@@ -66,7 +113,7 @@ public partial class Ash {
     var g=new GameObject(label,typeof(MeshFilter),typeof(MeshRenderer));g.transform.SetParent(root,false);
     id++;
     if(mesh==null&&!shapes.TryGetValue(id,out mesh))shapes.Add(id,mesh=l.Bake());
-    g.GetComponent<MeshFilter>().sharedMesh=mesh;g.GetComponent<MeshRenderer>().sharedMaterial=mat;return g.transform;
+    g.GetComponent<MeshFilter>().sharedMesh=mesh;UseArmorMesh(g.GetComponent<MeshRenderer>(),mesh);return g.transform;
    }
    Color iron=Ink(hero?0x394353:king?0x433124:heavy?0x564d41:mage?0x32283a:0x4d443b,.78f),
     trim=Ink(hero?0xba8a4a:heavy?0xb28244:0x78684f,.87f),edge=Ink(hero?0x9aabbb:0x857860,.85f),
@@ -206,6 +253,7 @@ public partial class Ash {
    V d=b-a;return (a+b)*.5f+V.ProjectOnPlane(pole,d.normalized).normalized*Sqrt(Max(.0001f,len*len-d.sqrMagnitude*.25f));
   }
   public void Pose(Unit u,float t,float iceAge=-1){
+   SelectDetail();
    bool hero=kind==0,big=kind>=3;
    float dt=t-lastPose;
    bool fresh=lastPose<0||dt<=0||dt>.25f;

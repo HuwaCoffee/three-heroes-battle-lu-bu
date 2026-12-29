@@ -51,15 +51,25 @@ float3 candles42(float3 p,float3 n,float3 eye,float sheen){
     return float3(1,.456,.21)*light+float3(1,.66,.38)*shine*sheen*3;
     #endif
 }
+sampler2D _HazeFalloff;
 float3 air42(float3 c,float3 p,float2 uv,float vapor,float night){
+    #if defined(DUYE_FAST)
+    float3 falloff=tex2D(_HazeFalloff,uv).rgb;
+    float haze=falloff.x/3+falloff.y*.5*vapor;
+    #else
     float2 d=uv-.5;
     float m=dot(d,d);
     float haze=smoothstep(.05,.52,m)*(.19+.23*vapor);
     haze+=smoothstep(.55,1,uv.y)*(.09+.18*vapor);
+    #endif
     haze+=.16*saturate(-p.y*.34)*vapor;
     float3 fog=lerp(float3(.34,.391,.425),float3(.19,.221,.274),night);
     if(p.z>285)fog=float3(.23,.17,.159);
     c=lerp(max(c,0),fog,saturate(haze));
+    #if defined(DUYE_FAST)
+    c*=falloff.z;
+    #else
     c*=1-.54*smoothstep(.04,.59,m);
+    #endif
     return max(.014,(c-.13)*1.065+.13);
 }

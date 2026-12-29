@@ -17,7 +17,13 @@ public sealed class OniAppearance : MonoBehaviour
         _showOriginal = false;
     }
 
+    void Awake() => SetMeshLevel(0);
     void OnEnable() => Apply();
+
+    internal void SetMeshLevel(short level)
+    {
+        if (costume) costume.forceMeshLod = level;
+    }
 
     void LateUpdate()
     {

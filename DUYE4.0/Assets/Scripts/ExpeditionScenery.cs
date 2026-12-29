@@ -12,7 +12,7 @@ public partial class Ash
     void WildBuild()
     {
         WildClear();
-        _terrain=_island=new Wildland();
+        _terrain=_island=new Wildland(cam);
         _island.Build();
         _island.SetGraphics(_graphicsPreset);
     }
@@ -116,6 +116,12 @@ public partial class Ash
         Color32[] paint;
         Texture2D atlas,grain,sites;
         Material land,stone;
+        const int SceneryCellSize=12;
+        readonly Camera _camera;
+        Mesh _fieldMesh;
+        Rect _relief;
+        GroundSurfaceCache _groundCache;
+        internal Wildland(Camera camera){_camera=camera;}
         float dusk=.22f;
         struct Trunk{public V p;public float r;public V ext;public bool ledge;}
         // Obstacles are rounded so that holding a direction slides past an edge.
@@ -193,7 +199,7 @@ public partial class Ash
         // The generator visits a sector many times. Store faces in fixed-size
         // pages while placing objects, then expand one sector at a time. This
         // avoids repeatedly doubling three vertex/index lists in every sector.
-        sealed class Geometry
+        sealed partial class Geometry
         {
             const int PageSize=256;
             struct Face {
@@ -227,7 +233,6 @@ public partial class Ash
                         triangles.Add(n);triangles.Add(n+2);triangles.Add(n+3);
                     }
                 }
-                pages.Clear();count=0;
             }
         }
         sealed class BakeBuffer
@@ -244,7 +249,7 @@ public partial class Ash
             }
         }
         Geometry G(V p){
-            int key=Grid(FloorToInt(p.x/32),FloorToInt(p.z/32));
+            int key=Grid(FloorToInt(p.x/SceneryCellSize),FloorToInt(p.z/SceneryCellSize));
             if(!sectors.TryGetValue(key,out var g))sectors.Add(key,g=new Geometry());
             return g;
         }
@@ -986,18 +991,47 @@ public partial class Ash
             land.SetTexture("_Sites",sites);land.SetTexture("_Atlas",atlas);land.SetTexture("_Dust",grain);
             stone.SetTexture("_Dust",grain);
             var floor=new Geometry();
-            Ground41(floor);
+            _relief=Ground41(floor);
             var buffer=new BakeBuffer();
-            Put(buffer.Make(floor),land,"Shallows · roads · ruins");
-            foreach(var tile in sectors.Values){
-                Mesh piece=buffer.Make(tile);
-                Put(piece,stone,"Mistbell");
-                Shade41(buffer);
+            _fieldMesh=buffer.Make(floor);
+            Put(_fieldMesh,land,"Shallows · roads · ruins");
+            // Geometry pages are immutable after placement. Only plain face data and
+            // the depth array go to workers. Unity objects stay on the main thread.
+            var pieces=new Geometry[sectors.Count];
+            sectors.Values.CopyTo(pieces,0);
+            var sun=BakeSunAsync(pieces,_depth41);
+            try{
+                foreach(var tile in pieces)Put(buffer.Make(tile),stone,"Mistbell");
+            }finally{
+                sun.GetAwaiter().GetResult();
             }
-            FinishShade41();BindWeather42();
+            FinishShade41();BindWeather42();BakeHaze();
             sectors.Clear();
         }
+        Texture2D _hazeLut;
+        // Only the screen-space falloff is invariant. Cloud noise and time of day
+        // are still evaluated at the original pixel coordinates.
+        void BakeHaze(){
+            const int size=128;
+            var data=new Color32[size*size];
+            for(int y=0;y<size;y++)for(int x=0;x<size;x++){
+                float u=(x+.5f)/size,v=(y+.5f)/size;
+                float m=(u-.5f)*(u-.5f)+(v-.5f)*(v-.5f);
+                float edge=SmoothStep(0,1,InverseLerp(.05f,.52f,m));
+                float far=SmoothStep(0,1,InverseLerp(.55f,1,v));
+                float vignette=1-.54f*SmoothStep(0,1,InverseLerp(.04f,.59f,m));
+                data[y*size+x]=new Color((.19f*edge+.09f*far)*3,(.23f*edge+.18f*far)*2,vignette,1);
+            }
+            _hazeLut=new Texture2D(size,size,TextureFormat.RGBA32,false,true){name="Mistbell falloff",wrapMode=TextureWrapMode.Clamp};
+            _hazeLut.SetPixels32(data);_hazeLut.Apply(false,true);
+            land.SetTexture("_HazeFalloff",_hazeLut);
+            stone.SetTexture("_HazeFalloff",_hazeLut);
+        }
+        internal bool ReducedMeshes{get;private set;}
+        // Keep finer silhouettes in the close camera preset and on larger displays.
+        internal short HeroMeshLevel{get;private set;}
         internal void SetGraphics(GraphicsPreset preset){
+            ReducedMeshes=preset==GraphicsPreset.Performance;
             void Configure(Material material){
                 if(preset==GraphicsPreset.Performance)material.EnableKeyword("DUYE_FAST");
                 else material.DisableKeyword("DUYE_FAST");
@@ -1005,11 +1039,18 @@ public partial class Ash
                 else material.DisableKeyword("DUYE_BALANCED");
             }
             Configure(land);Configure(stone);
+            if(preset==GraphicsPreset.Performance)
+                _groundCache??=GroundSurfaceCache.Create(_camera,_fieldMesh,_relief,land);
+            else{
+                _groundCache?.Dispose();_groundCache=null;
+            }
         }
         internal void Dispose(){
+            _groundCache?.Dispose();_groundCache=null;
             if(root){root.SetActive(false);Destroy(root);}
             foreach(var mesh in meshes)if(mesh)Destroy(mesh);
             if(sunMap41)Destroy(sunMap41);
+            if(_hazeLut)Destroy(_hazeLut);
             if(_heightField42)Destroy(_heightField42);
             Shader.SetGlobalFloat("_Wastes42",0);
             if(land)Destroy(land);if(stone)Destroy(stone);
@@ -1019,6 +1060,7 @@ public partial class Ash
             DayId=Shader.PropertyToID("_Dusk"), SecondId=Shader.PropertyToID("_Second"),ThirdId=Shader.PropertyToID("_Third");
         readonly Vector4[] players=new Vector4[3];
         internal void Paint(Ash owner,V eye,V player,float dt,float night,V center,float radius,bool finale){
+            HeroMeshLevel=(short)(owner._viewScale<1||owner.cam.pixelHeight>1080?1:2);
             float t=owner.clock;
             int phase=owner.wild.phase;
             float active=phase<4&&radius<799&&radius>0?1:0;
@@ -1032,6 +1074,12 @@ public partial class Ash
             if(owner._inRoom)foreach(var f in owner._fighters){
                 if(f==null||f==owner||f.h==null||count>=3)continue;
                 players[count++]=new Vector4(f.h.p.x,f.h.p.z,Floor41(f.h.p),0);
+            }
+            // The horizontal projection is constant per player. The depth pass uses
+            // it as a conservative bound before evaluating the full cutaway.
+            if(!owner.cam.orthographic){
+                var lens=owner.cam.transform.position;
+                for(int i=0;i<count;i++)players[i].w=(lens.x-players[i].x)/Max(.1f,lens.y-players[i].z);
             }
             while(count<3)players[count++]=new Vector4(-999,-999,0,0);
             stone.SetVector(PilotId,players[0]);stone.SetVector(SecondId,players[1]);stone.SetVector(ThirdId,players[2]);

@@ -48,7 +48,7 @@ public partial class Ash
     void OnDestroy(){
         // On scene teardown the camera, court and map can be destroyed in any order.
         // Release runtime meshes here without trying to re-open the lobby.
-        try{if(_drawScene&&wild!=null)WildClear();ClearShelf();}
+        try{if(_island!=null)WildClear();ClearShelf();}
         finally{var link=_link;_link=null;link?.Dispose();}
     }
     void CoopStart(bool hosting)

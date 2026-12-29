@@ -4,6 +4,7 @@ Shader "Mistbell/Land"
     {
         _Atlas("Routes  Courts  River  Occlusion", 2D)="black" {}
         _Dust("Grain", 2D)="gray" {}
+        [HideInInspector] _FieldColours("Static ground",2D)="black"{}
         _Sun41("Sun",2D)="black"{}
         _Sites("Landmark atlas",2D)="black" {}
         _Dusk("Dusk",Range(0,1))=0
@@ -21,10 +22,13 @@ Shader "Mistbell/Land"
             #pragma target 4.0
             #pragma vertex vert
             #pragma fragment frag
+            #pragma multi_compile_local _ FIELD_BAKE FIELD_READ
             #pragma multi_compile_local_fragment _ DUYE_BALANCED DUYE_FAST
             #include "UnityCG.cginc"
             #include "PeninsulaSun.cginc"
-            sampler2D _Atlas,_Dust,_Sites;
+            sampler2D _Atlas,_Dust,_Sites,_FieldColours;
+            float4 _FieldRect;
+            float _InvFieldSpan;
             float4 _Storm,_Flare,_Torch;
             float _Dusk;
 
@@ -32,7 +36,15 @@ Shader "Mistbell/Land"
             Vary vert(float4 vertex:POSITION)
             {
                 Vary o;o.pos=UnityObjectToClipPos(vertex);o.h=vertex.y;
-                o.world=mul(unity_ObjectToWorld,vertex).xz;o.screen=ComputeScreenPos(o.pos);
+                o.world=mul(unity_ObjectToWorld,vertex).xz;
+                #if defined(FIELD_BAKE)
+                // Draw the same island mesh into a strip of a world-aligned XZ atlas.
+                o.pos=float4((o.world-_FieldRect.xy)*_FieldRect.zw*2-1,.5,1);
+                #if UNITY_UV_STARTS_AT_TOP
+                o.pos.y=-o.pos.y;
+                #endif
+                #endif
+                o.screen=ComputeScreenPos(o.pos);
                 return o;
             }
             float4 field(float2 p){return tex2D(_Dust,p/192.0);}
@@ -71,14 +83,25 @@ Shader "Mistbell/Land"
                 float3 eye=normalize(lerp(_WorldSpaceCameraPos-wp,float3(0,1,-_Cot42),unity_OrthoParams.w));
                 float time=_Time.y;
                 float4 atlas=tex2D(_Atlas,(p+.25)/720+.5);
+                float4 cloud=field(p*.19+float2(.14,-.065)*time);
+                float4 sand=field(p*3.85);
+                float finale=step(285,p.y);
+                float2 hub=p-float2(0,lerp(11,350,finale));
+                float disk=lerp(6.5,9.5,finale);
+                float rad=length(hub);
+                float rosette=1-smoothstep(disk-.028,disk+.018,rad);
+                float3 engraving=tex2D(_Vesper,hub/(disk*2)+.5).rgb;
+                #if defined(FIELD_READ) && defined(DUYE_FAST)
+                float4 baked=tex2D(_FieldColours,p*_InvFieldSpan);
+                float3 alb=baked.rgb;
+                float shadow=baked.a;
+                #else
                 float4 plot=tex2D(_Sites,(p+.5)/720+.5)*255;
                 float theme=floor(plot.z+.5);
                 float2 q=(plot.xy-128)*.2;
                 float r=length(q);
-                float4 cloud=field(p*.19+float2(.14,-.065)*time);
                 float4 cluster=field(p*.154);
                 float4 moss=field(p*.75);
-                float4 sand=field(p*3.85);
                 float4 grit=field(p*13.78);
                 float broad=lerp(.59,1.28,smoothstep(.14,.89,cloud.r*.65+cloud.a*.35));
                 float drift=dot(cluster.rg,float2(.26,.18))+moss.g*.32+sand.b*.16+grit.z*.08;
@@ -169,17 +192,15 @@ Shader "Mistbell/Land"
                     flag*=1-.26*(1-smoothstep(.52,.59,furnaceRim));
                     flag+=float3(.119,.072,.02)*(1-smoothstep(.027,.075,abs(furnaceRim-.41)));
                 }
-                float finale=step(285,p.y);
                 float altar=step(length(p-float2(170,149)),17);
-                float2 hub=p-float2(0,lerp(11,350,finale));
-                float disk=lerp(6.5,9.5,finale);
-                float rad=length(hub);
-                float rosette=1-smoothstep(disk-.028,disk+.018,rad);
-                float3 engraving=tex2D(_Vesper,hub/(disk*2)+.5).rgb;
                 if(finale>.5){hard=1;flag*=float3(.46,.424,.406);}
                 alb=lerp(alb,flag,hard);
                 alb=lerp(alb,engraving*(.92+.24*grit.r),rosette);
                 float shadow=shade41(wp,.15);
+                #if defined(FIELD_BAKE)
+                return float4(alb,shadow);
+                #endif
+                #endif
                 float3 sky=lerp(float3(.507,.545,.59),float3(.276,.328,.456),_Dusk);
                 #if defined(DUYE_FAST)
                 float sun=(1-.84*shadow)*(.98+.39*(cloud.r-.5))*(1-.8*_Dusk);
@@ -204,14 +225,25 @@ Shader "Mistbell/Land"
                 #endif
                 col*=1-atlas.a*.59;
                 float2 tide=float2(time*.29,-time*.89);
+                float gorge=step(i.h,-.13)*step(abs(p.y-9),5.12);
+                float wave=0;
+                #if defined(DUYE_FAST)
+                // On dry ground the wave term is zero-weighted, except in the closing
+                // storm and final arena. Take derivatives before the divergent branch.
+                float2 px=ddx(p)/192,py=ddy(p)/192;
+                UNITY_BRANCH if(atlas.b>.001||gorge>.5||finale>.5||(_Storm.w>0&&length(p-_Storm.xy)-_Storm.z>-.31)){
+                float2 flow=float2(.85,3.8),fine=float2(3.85,13.6);
+                float4 waves=tex2Dgrad(_Dust,(p*flow+tide)/192,px*flow,py*flow);
+                float4 current=tex2Dgrad(_Dust,(p*fine-tide*2.71)/192,px*fine,py*fine);
+                #else
                 float4 waves=field(p*float2(.85,3.8)+tide);
-                #if defined(DUYE_FAST) || defined(DUYE_BALANCED)
+                #if defined(DUYE_BALANCED)
                 float4 current=field(p*float2(3.85,13.6)-tide*2.71);
                 #else
                 float4 current=field(p*float2(.31,1.81)-tide*.62);
                 #endif
-                float wave=waves.x*.49+current.z*.37+sand.z*.14;
-                float gorge=step(i.h,-.13)*step(abs(p.y-9),5.12);
+                #endif
+                wave=waves.x*.49+current.z*.37+sand.z*.14;
                 float river=max(gorge,smoothstep(.087,.39,atlas.b+(wave-.5)*.17));
                 float depth=smoothstep(.15,.92,atlas.b);
                 #if defined(DUYE_FAST) || defined(DUYE_BALANCED)
@@ -235,11 +267,27 @@ Shader "Mistbell/Land"
                 water*=.8+.35*current.z;
                 #endif
                 col=lerp(col,water*(.73+.47*sun),river);
-                float heat=smoothstep(.66,.91,moss.a*.6+cluster.a*.29+sand.b*.11);
-                col+=float3(.5,.107,.019)*heat*(.75+.14*sin(time*2+p.x))*lava*(1-road);
+                #if defined(DUYE_FAST)
+                }
+                #endif
+                #if defined(FIELD_READ) && defined(DUYE_FAST)
+                // Drift is in [-.5,.5]. Only the volcanic quadrant can have live embers.
+                UNITY_BRANCH if(p.x>46&&p.y>23&&finale<.5){
+                    float4 cluster=tex2Dlod(_Dust,float4(p*.154/192,0,0));
+                    float4 moss=tex2Dlod(_Dust,float4(p*.75/192,0,0));
+                    float4 grit=tex2Dlod(_Dust,float4(p*13.78/192,0,0));
+                    float w=dot(cluster.rg,float2(.26,.18))+moss.g*.32+sand.b*.16+grit.z*.08-.5;
+                    float road=smoothstep(.15,.68,atlas.r+.85*w+(moss.r-.5)*.22);
+                    float lava=smoothstep(75,173,p.x+56*w)*smoothstep(60,134,p.y+73*w);
+                #endif
+                    float heat=smoothstep(.66,.91,moss.a*.6+cluster.a*.29+sand.b*.11);
+                    col+=float3(.5,.107,.019)*heat*(.75+.14*sin(time*2+p.x))*lava*(1-road);
+                #if defined(FIELD_READ) && defined(DUYE_FAST)
+                }
+                #endif
                 #if defined(DUYE_FAST)
                 // Retain the arena boundary and hot coals without animating each slot or crack.
-                if(finale>.5){
+                UNITY_BRANCH if(finale>.5){
                     col=alb*float3(.56,.51,.5)*(1-.42*smoothstep(10,20,rad));
                     col+=float3(.124,.093,.049)*smoothstep(.49,.69,engraving.r)*rosette*.6;
                     col=lerp(col,float3(.041,.018,.024)+float3(.38,.09,.017)*wave,smoothstep(18.97,19.08,rad));
@@ -273,12 +321,16 @@ Shader "Mistbell/Land"
                 }
                 #endif
                 col=air42(col,wp,uv,cloud.b,_Dusk);
-                float edge=length(p-_Storm.xy)-_Storm.z;
-                float density=smoothstep(-.3,2.1,edge)*_Storm.w;
-                col=lerp(col,float3(.121,.112,.242)+float3(.16,.217,.344)*wave,density*.73);
-                col+=float3(.373,.56,1)*_Storm.w*(.71*exp(-abs(edge)*7.7)+.23*exp(-abs(edge)*.57));
-                float2 flare=p-_Flare.xz;
-                col+=_Torch.rgb*_Flare.w*(col+.11)/(1+dot(flare,flare)*.28);
+                UNITY_BRANCH if(_Storm.w>0){
+                    float edge=length(p-_Storm.xy)-_Storm.z;
+                    float density=smoothstep(-.3,2.1,edge)*_Storm.w;
+                    col=lerp(col,float3(.121,.112,.242)+float3(.16,.217,.344)*wave,density*.73);
+                    col+=float3(.373,.56,1)*_Storm.w*(.71*exp(-abs(edge)*7.7)+.23*exp(-abs(edge)*.57));
+                }
+                UNITY_BRANCH if(_Flare.w>0){
+                    float2 flare=p-_Flare.xz;
+                    col+=_Torch.rgb*_Flare.w*(col+.11)/(1+dot(flare,flare)*.28);
+                }
                 return float4(col,1);
             }
             ENDCG

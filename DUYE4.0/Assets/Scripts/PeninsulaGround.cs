@@ -138,21 +138,22 @@ public partial class Ash
             }
         }
         // Tessellate only the two local changes in elevation. Water is below both decks.
-        void Ground41(Geometry g){
-            void Rect(float x0,float z0,float x1,float z1){
+        Rect Ground41(Geometry g){
+            const int west=-132,east=-27,south=-120,north=36;
+            void Patch(float x0,float z0,float x1,float z1){
                 V Point(float x,float z){V p=Pt41(x,z);p.y=Relief41(p);return p;}
                 g.Quad(Point(x0,z0),Point(x1,z0),Point(x1,z1),Point(x0,z1),Color.white);
             }
-            Rect(-360,-296,360,-120);Rect(-360,36,360,420);
-            Rect(-360,-120,-132,36);Rect(-27,-120,360,36);
-            for(int x=-132;x< -27;x++)for(int z=-120;z<36;z++){
+            Patch(-360,-296,360,south);Patch(-360,north,360,420);
+            Patch(-360,south,west,north);Patch(east,south,360,north);
+            for(int x=west;x<east;x++)for(int z=south;z<north;z++){
                 if(x>=-123&&x< -55&&z>=4&&z<14)continue;
-                Rect(x,z,x+1,z+1);
+                Patch(x,z,x+1,z+1);
             }
             for(int x=-123;x< -55;x++){
                 g.Quad(new V(x,-4.45f,4),new V(x+1,-4.45f,4),new V(x+1,-4.45f,14),new V(x,-4.45f,14),Color.white);
-
             }
+            return Rect.MinMaxRect(west,south,east,north);
         }
     }
 }

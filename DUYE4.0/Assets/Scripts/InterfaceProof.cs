@@ -46,6 +46,15 @@ public partial class Ash
                     name+" "+_graphicsPreset);
             }
         }
+        Material Ground()=>GameObject.Find("Shallows · roads · ruins").GetComponent<MeshRenderer>().sharedMaterial;
+        void CheckOniDetail(int expected){
+            foreach(var renderer in h.rig.root.GetComponentsInChildren<SkinnedMeshRenderer>()){
+                if(!renderer.enabled||renderer.sharedMesh.lodCount<3)continue;
+                WildAssert(renderer.forceMeshLod==expected,"CrimsonOni mesh level "+expected);
+                return;
+            }
+            WildAssert(false,"CrimsonOni mesh has full, close and distant geometry");
+        }
         var target=RenderTexture.GetTemporary(Screen.width,Screen.height,24,RenderTextureFormat.ARGB32);
         var last=RenderTexture.active;cam.targetTexture=target;
         try{
@@ -82,9 +91,32 @@ public partial class Ash
             foreach(var preset in new[]{GraphicsPreset.Original,GraphicsPreset.Balanced,GraphicsPreset.Performance}){
                 SelectGraphics(preset);ApplyGraphics();CheckMaterials();
                 WildShot("pier-"+preset);
+                if(preset==GraphicsPreset.Performance)continue;
+                CheckOniDetail(0);
+                WildAssert(!Ground().IsKeywordEnabled("FIELD_READ"),"full ground shading "+preset);
             }
+            CheckOniDetail(cam.pixelHeight>1080?1:2);
             _viewScale=.8f;WildShot("pier-near");_viewScale=1;
-            Menu();StartRun(false,true);MeasureChoose();CheckMaterials();Menu();
+            CheckOniDetail(1);
+            var land=Ground();
+            var cache=land.GetTexture("_FieldColours") as RenderTexture;
+            if(cache){
+                try{
+                    cam.aspect=16f/9;cam.Render();
+                    WildAssert(cache.IsCreated()&&land.IsKeywordEnabled("FIELD_READ"),"ground cache covers game camera");
+                    cam.aspect=5;cam.Render();
+                    WildAssert(!land.IsKeywordEnabled("FIELD_READ"),"wide view falls back to the world material");
+                    cache.Release();cam.aspect=16f/9;cam.Render();
+                    WildAssert(cache.IsCreated()&&land.IsKeywordEnabled("FIELD_READ"),"lost surface recovers");
+                }finally{cam.ResetAspect();}
+            }else WildAssert(!land.IsKeywordEnabled("FIELD_READ"),"uncached rendering on unsupported devices");
+            SelectGraphics(GraphicsPreset.Balanced);ApplyGraphics();
+            WildAssert(!cache||!cache.IsCreated(),"switching presets releases the surface");
+            SelectGraphics(GraphicsPreset.Performance);ApplyGraphics();cam.Render();
+            cache=Ground().GetTexture("_FieldColours") as RenderTexture;
+            Menu();
+            WildAssert(!cache||!cache.IsCreated(),"leaving the island releases the surface");
+            StartRun(false,true);MeasureChoose();CheckMaterials();Menu();
         }finally{cam.targetTexture=null;RenderTexture.active=last;RenderTexture.ReleaseTemporary(target);}
     }
     IEnumerator InterfaceCheck()
