@@ -82,14 +82,6 @@ public partial class Ash
         return -1;
     }
     bool WildPrayed(int site)=>(wh.visited&(1UL<<site))!=0;
-    bool WildHelping(Ash helper){
-        if(!_inRoom||helper.h==null||helper.h.hp<=0)return false;
-        for(int i=0;i<3;i++){
-            var ally=_fighters[i];
-            if(ally?.h!=null&&ally!=helper&&ally.h.hp<=0&&Dist(helper.h.p,ally.h.p)<=Party.RescueRadius&&!PathBlocked41(helper.h.p,ally.h.p))return true;
-        }
-        return false;
-    }
     string WildSupplyHint(int current){
         if((wild.phase!=0&&wild.phase!=2)||wh.pots>1||!WildPrayed(current)||wild.left<45)return "";
         float range=(wild.left-22)*2f;
@@ -102,7 +94,7 @@ public partial class Ash
         return best>=0?"本处已补给  ·  "+Isles[best].name+"可补药  "+CeilToInt(range)+"m":"";
     }
     string WildPrompt(){
-        if(wild==null||wh==null||h==null||h.hp<=0||wh.source!=-1||WildHelping(this))return "";
+        if(wild==null||wh==null||h==null||h.hp<=0||wh.source!=-1)return "";
         int i=WildNearDrop();
         if(i>=0&&i<32&&Isles[i].type=="forge"&&hammerCount>=2)return "F   领取 · 经验与补给";
         if(i>=0)return "F   领取 · "+WildPrize(i,i<32?Isles[i].type:"",IsRaid(i));
@@ -228,7 +220,7 @@ public partial class Ash
             if(cmd>=4&&cmd<=6)c.WildChoose(cmd-4);
             return;
         }
-        if(cmd==1){if(!WildHelping(c))c.WildInteract();}
+        if(cmd==1)c.WildInteract();
         else if(cmd==2){
             if(c.wh.pots<=0){c.Tell("药品耗尽 · 前往教堂",1);return;}
             if(c.h.hp>=c.h.max||c.wh.drink>0)return;

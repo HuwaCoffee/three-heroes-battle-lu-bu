@@ -46,7 +46,9 @@ public partial class Ash
             var c=p.fighter;var u=c.h;
             w.Write((byte)c.got.Count);foreach(int reward in c.got)w.Write((byte)reward);
             WriteUnit(w,u);
-            w.Write(p.Damage);w.Write((byte)p.Choice);w.Write((byte)p.Rescue);w.Write(p.Rescued);
+            w.Write(p.Damage);w.Write((byte)p.Choice);
+            w.Write(p.Rescue);w.Write((ushort)GraceLeft(p));w.Write((byte)p.Tier);
+            if(u.hp<=0)Point(w,p.DownAt);
             w.Write(c.timer);Seconds(w,c.cd[1]);Seconds(w,c.cd[3]);Seconds(w,c.shake);
             w.Write((byte)FloorToInt(c.spirit));w.Write((ushort)CeilToInt(c.shield));
             w.Write((byte)c.strikeIndex);w.Write((byte)c.swordStep);
@@ -97,7 +99,12 @@ public partial class Ash
             if(Expedition&&c==world&&u.hp<prev&&c.timer>0)c.hitred=.39f;
             if(u.hp>prev&&c.timer>0&&u.hp-prev>=2)world.Popup(u.p+Y*2.45f,"+"+CeilToInt(u.hp-prev),jade,true);
             if(u.hp<prev&&c.timer>0)world.Popup(u.p+Y*2.45f,"-"+CeilToInt(prev-u.hp),danger,true);
-            p.Damage=r.ReadInt32();p.Choice=r.ReadByte();p.Rescue=r.ReadByte();p.Rescued=r.ReadBoolean();
+            p.Damage=r.ReadInt32();p.Choice=r.ReadByte();
+            p.Rescue=r.ReadSingle();int grace=r.ReadUInt16();p.Tier=r.ReadByte();
+            if(u.hp<=0)p.DownAt=Point(r);
+            if(p.Tier>2||!float.IsFinite(p.Rescue)||p.Rescue<0||p.Rescue>RescueLimit(p)||grace>GraceTicks)
+                throw new InvalidDataException("Invalid rescue progress");
+            p.Down=u.hp<=0;p.RescueUntil=p.Rescue>0?Tick+grace:0;p.AtLastHit=p.Rescue;
             c.timer=r.ReadSingle();c.cd[1]=Seconds(r);c.cd[3]=Seconds(r);c.shake=Seconds(r);
             c.spirit=r.ReadByte();c.shield=r.ReadUInt16();
             c.strikeIndex=r.ReadByte();c.swordStep=r.ReadByte();
@@ -134,6 +141,10 @@ public partial class Ash
         }
         internal void Write(BinaryWriter w){
             w.Write((byte)(Stage|(Expedition?128:0)));w.Write((byte)Wave);w.Write(Kills);w.Write(Cycle);w.Write(Tick);
+            if(Stage!=Waiting){
+                w.Write((ushort)Rules.target);w.Write((ushort)Rules.secondTarget);w.Write((ushort)Rules.thirdTarget);
+                w.Write((ushort)GraceTicks);w.Write(Rules.crawlRadius);
+            }
             foreach(var p in Players){
                 w.Write(p.Active);if(!p.Active)continue;
                 w.Write((byte)p.Kind);if(Stage!=Waiting)WritePlayer(w,p);else w.Write(p.Ready);
@@ -172,7 +183,12 @@ public partial class Ash
             SetExpedition((header&128)!=0);
             Stage=header&127;Wave=r.ReadByte();Kills=r.ReadInt32();Cycle=r.ReadInt32();Tick=r.ReadInt32();
             if(Stage>Lost||Wave>BossWave||Stage!=Waiting&&Wave==0)throw new InvalidDataException();
-            if(Stage!=Waiting)world.SceneFor(Cycle,Wave);
+            if(Stage!=Waiting){
+                Rules.target=r.ReadUInt16();Rules.secondTarget=r.ReadUInt16();Rules.thirdTarget=r.ReadUInt16();
+                Rules.graceSeconds=r.ReadUInt16()/60f;Rules.crawlRadius=r.ReadSingle();
+                if(!Rules.ValidFrame())throw new InvalidDataException("Invalid rescue settings");
+                world.SceneFor(Cycle,Wave);
+            }
             for(int id=0;id<3;id++){
                 var p=Players[id];p.Active=r.ReadBoolean();
                 if(!p.Active){world.ReleaseSeat(id);continue;}
@@ -235,13 +251,23 @@ public partial class Ash
     static readonly string[] CueSounds={"Arrow","Cut0","Cut1","Weight0","Weight1","Outer","Swing0","Swing1","Near","Break",
         "Dash","Perfect","Heal","Level","Charge","Shatter0","Shatter1","Sigil","Salvo","Rift","Warden",
         "HammerSwing","HammerCast","HammerBurst","Fist","BowReady","VolleyBow","ArrowHit","ArrowBlast","BowBurst",
-        "BladeArt","BladeBurst","FoeSwipe","FoeSlam","FoeBolt","GuardBreak","Harvest"};
+        "BladeArt","BladeBurst","FoeSwipe","FoeSlam","FoeBolt","GuardBreak","Harvest","RescueRise"};
     int _seat;
     byte _volleyId;
     readonly Volley[] _shownVolleys=new Volley[256];
     struct Cue {public byte volley;public int kind,value,foe,seat,flags;public Unit target;public V p,b;public Color32 color;public float radius,life;}
     System.Collections.Generic.List<Cue> _cues=new();
-    void RecordCue(Cue cue){if(_inRoom&&_recording&&_cues.Count<128)_cues.Add(cue);}
+    // The tail of a busy frame can be dropped. Keep rescue confirmation ahead of
+    // cosmetic debris even if a single skill also hit a large crowd.
+    void RecordCue(Cue cue){
+        if(!_inRoom||!_recording)return;
+        if(cue.kind==RescueCue||cue.kind==10&&CueSounds[cue.value]=="RescueRise"){
+            if(_cues.Count==128)_cues.RemoveAt(127);
+            int at=0;
+            while(at<_cues.Count&&_cues[at].kind==RescueCue)at++;
+            _cues.Insert(at,cue);
+        }else if(_cues.Count<128)_cues.Add(cue);
+    }
     bool _recording;
     static short Coordinate(float metres,float scale)=>(short)Clamp(RoundToInt(metres*scale),short.MinValue,short.MaxValue);
     void WriteCues(BinaryWriter w,bool expedition){
@@ -280,6 +306,8 @@ public partial class Ash
             if(kind==10){
                 // Old packets left these spare color bytes zero. Keep the same packet size.
                 if(value<CueSounds.Length)ReceiveSound(CueSounds[value],pos,radius,life,color.r-1,color.g==1);
+            }else if(kind==RescueCue){
+                PresentRescue(pos,b,color.r,color.g,(RescueContact)color.b,radius,life,value,color.a/255f);
             }else if(kind==11){
                 if(foe==byte.MaxValue){
                     bool critical=(flags&8)!=0;
@@ -294,5 +322,6 @@ public partial class Ash
                 Spray(pos+Y,(flags&8)!=0?gold:fire,5,2.7f);
             }else if(kind==2||kind==4||kind==5||kind==9)Add(kind,pos,life,radius,color).b=b;
         }
+        FlushAmbientAid();
     }
 }

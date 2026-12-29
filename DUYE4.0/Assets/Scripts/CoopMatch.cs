@@ -23,11 +23,12 @@ public partial class Ash
             c._inRoom=true;c.cam=cam;c._audioOwner=this;c.voices=voices;c.clips=clips;
             c.dark=dark;c.glow=glow;c.fx=fx;c.nums=nums;c.mob=mob;
         }
-        c._seat=id;c._cues=_cues;c._recording=_link.Host;
+        c._seat=id;c._party=_party;c._cues=_cues;c._recording=_link.Host;
         c.role=kind;c.h=new Unit(0,new V((id-1)*2.6f,0,-2.4f),kind);
         c.got.Clear();c.InitGrowth();c.walk=V.zero;c.mouseAim=false;c.second=false;
         c.timer=c.hold=c.lastHit=c.shake=c.flash=c.flare=c.shakeZoom=c.hitred=0;
         c.kills=c.chain=c.slashes=0;c.clean=c.saved=c.automatic=false;c.finale=0;
+        c._lastAidBeat=-1;c._aidAt=-1;c._aidBefore=c._aidForce=0;
         Array.Clear(c.amount,0,4);Array.Clear(c.hits,0,4);Array.Clear(c.uses,0,4);
         _fighters[id]=c;
         for(int j=0;j<_hostiles.Length;j++)_ailments[id,j]=new Ailments();
@@ -60,6 +61,7 @@ public partial class Ash
         _lastWorldPhase=-1;
         if(wild!=null)WildStop();
         for(int i=0;i<3;i++)ReleaseSeat(i);
+        _ambientAid=default;
         DisposeFoes();ClearFX();_court.localScale=V.one;_drawScene=false;_recording=false;_cues.Clear();
     }
     void SceneFor(int cycle,int wave)
@@ -102,8 +104,12 @@ public partial class Ash
         internal Party(Ash owner){world=owner;for(int i=0;i<MaxFoes;i++)Foes[i]=new Body();}
         internal sealed class Body
         {
-            internal bool Active,Down,Rescued,Ready;
-            internal int Group,Rescue;
+            internal bool Active,Down,Ready;
+            internal int Group,RescueUntil,Tier,ReliefAt;
+            internal V DownAt;
+            internal float Rescue,AtLastHit;
+            internal bool CanRescue=>Active&&Down&&Hp==0;
+            internal void ClearRescue(){AtLastHit=Rescue=0;RescueUntil=0;}
             internal int Kind,Choice,Damage,LastPacket,Elapsed,HitAt;
             internal Thrown exit;
             internal CombatInput Input;
@@ -121,8 +127,7 @@ public partial class Ash
         {
             int kind=id;
             if(connected)for(int j=0;j<3;j++)if(!Array.Exists(Players,p=>p.Active&&p.Kind==j)){kind=j;break;}
-            // A replacement player cannot inherit either side of an interrupted rescue.
-            for(int i=0;i<Players.Length;i++)_rescueHeld[id,i]=_rescueHeld[i,id]=0;
+            // Progress belongs to the casualty. A new occupant starts with a fresh Body.
             if(!connected&&Expedition&&world.wild!=null){
                 world.wild.pins[id]=V.zero;world.wild.ages[id]=0;
             }
@@ -147,6 +152,7 @@ public partial class Ash
         }
         internal void Begin()
         {
+            LoadRescueSettings();
             Cycle++;Wave=Kills=FightTicks=0;
             foreach(var p in Players)p.Damage=0;
             NextWave();
@@ -187,10 +193,11 @@ public partial class Ash
                 if((input.pressed&CombatInput.Interact)!=0)c.InteractDrop();
                 return;
             }
-            if(Stage!=Fight||p.Hp<=0)return;
-            // A release and another press can both arrive before the next simulation step.
-            if((p.Input.keys&CombatInput.Interact)!=0&&(input.keys&CombatInput.Interact)==0)
-                for(int i=0;i<Players.Length;i++)_rescueHeld[index,i]=0;
+            if(Stage!=Fight)return;
+            if(p.Hp<=0){
+                // Keep held directions only. In particular never queue a dodge, attack or pickup on revival.
+                p.Input=new CombatInput{keys=input.keys&15};p.LastPacket=Tick;return;
+            }
             input.pressed|=p.Input.pressed;
             p.Input=input;p.LastPacket=Tick;
         }
@@ -223,6 +230,8 @@ public partial class Ash
                 world.WildStep(1f/60);
                 if(Stage!=Fight)return;
             }
+            // Everyone aims at the same post-crawl position, independent of seat order.
+            MoveCasualties();
             foreach(var e in world.mob){e.pulling=false;e.controlTime=Tick/60f;}
             for(int i=0;i<3;i++){
                 var p=Players[i];if(!p.Active||p.Hp<=0)continue;
@@ -239,6 +248,7 @@ public partial class Ash
                     foreach(var e in world.mob)if(Live(e))c.TickStatus(e,s);
                 }
             }
+            world.FlushAmbientAid();
             world.EnemyProjectiles(1f/60);
             for(int j=0;j<Foes.Length;j++)if(Foes[j].Active&&Foes[j].Hp>0)EnemyStep(Foes[j]);
             foreach(var c in world._fighters)if(c!=null&&c.h.hp>0&&c.high)c.GuardHigh();
@@ -279,7 +289,7 @@ public partial class Ash
                 Stage=Pick;
                 world.ClearFX();
                 foreach(var p in Players)if(p.Active){
-                    p.Input=default;p.Down=false;p.Rescue=0;
+                    p.Input=default;p.Down=false;p.ClearRescue();
                     p.fighter.PrepareDrop();
                 }
             }else{

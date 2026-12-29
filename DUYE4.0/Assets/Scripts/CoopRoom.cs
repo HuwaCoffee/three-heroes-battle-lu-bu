@@ -37,6 +37,7 @@ public partial class Ash
     void CoopNote(string text,float seconds=6){_tip=text;_tipUntil=Time.unscaledTime+seconds;}
     void CoopLeave(string reason="",bool menu=false)
     {
+        _rescuePractice=false;
         _link?.Dispose();_link=null;
         CoopClear();_party=null;
         role=_soloRole;
@@ -63,7 +64,7 @@ public partial class Ash
         try
         {
             if(hosting?_routeChoice!=2:CoopRoute.IsCode(_invite))
-                _link.Internet(hosting,hosting?_routeChoice:_invite.StartsWith("DSB-")?1:_invite.StartsWith("DPB-")?3:0,_invite,
+                _link.Internet(hosting,hosting?_routeChoice:_invite.StartsWith("DSD-")?1:_invite.StartsWith("DPD-")?3:0,_invite,
                     _proof!="" && _proofDir.EndsWith("-ws"),_webTestPort);
             else if(hosting)_link.Open(_adapters[_adapter]);
             else _link.Join(_invite);
@@ -122,6 +123,7 @@ public partial class Ash
 
     void CoopUpdate(float dt)
     {
+        if(_rescuePractice){UpdateRescuePractice(dt);return;}
         if(_proof=="")
         {
             if(Key(KeyCode.M)&&!InExpedition)ToggleMute();
@@ -182,8 +184,6 @@ public partial class Ash
                     if(InExpedition)zoom=Clamp(zoom-Input.mouseScrollDelta.y*.06f,.78f,1.36f);
                     if(!Input.GetMouseButton(0))_awaitUp=false;
                     input=SampleCombat(!_awaitUp&&Input.GetMouseButton(0),!_awaitUp&&Input.GetMouseButtonDown(0));
-                    // A rescue uses a held key. Loot still requires a fresh press.
-                    if(Down(KeyCode.F))input.keys|=CombatInput.Interact;
                 }
             }
             if(collecting&&!_rewardOpen&&Application.isFocused){
@@ -248,6 +248,8 @@ public partial class Ash
     int _poseTick=-1,_lastWorldPhase=-1;
     void CoopPose(float dt)
     {
+        // No combat tick drains shake in a draft or on a results screen.
+        if(_party.Stage!=Party.Fight||h.hp<=0)shake=shakeZoom=0;
         TickNumbers(dt);
         if(!_link.Host)UpdateThrown(dt,true);
         // Rendering can run faster than the room. A duplicate pose would reset the running clip to idle.
@@ -272,7 +274,9 @@ public partial class Ash
         for(int i=0;i<3;i++){
             var c=_fighters[i];if(c==null)continue;
             var u=c.h;
-            u.rig.root.gameObject.SetActive(u.hp>0);
+            bool prone=_party.Stage==Party.Fight&&_party.Players[i].CanRescue;
+            u.rig.root.gameObject.SetActive(u.hp>0||prone);
+            if(prone){if(changed)u.rig.Crawl(u,_party.Tick/60f,c.AidBreath);continue;}
             if(u.hp<=0)continue;
             if(changed)u.rig.Pose(u,_party.Stage==Party.Pick?clock:c.timer,c.high?c.highAge:-1);
         }

@@ -79,7 +79,7 @@ public partial class Ash {
      h.phase=waitingArrowPhase>=0?waitingArrowPhase:Clamp01(h.phase);
      bool released=rain?_rainReleased:loose;
      if(rain&&!automatic&&released)h.d=_rainAim;
-     else Face(bowManual,loose?releaseAim:mouseWorld);
+     else Face(bowManual,loose?releaseAim:mouseWorld,true);
      if(!automatic&&!released&&h.phase>=1&&!fullCue){
        fullCue=true;Play("BowReady",.47f,rain?.94f:1.03f);
      }
@@ -133,7 +133,7 @@ public partial class Ash {
    if(_rainIndex==RainCount)_rainVolley=null;
  }
  void FireArrows(float fraction){
-   var v=new Volley();
+   var v=new Volley{draw=fraction};
    float range=BowRange(fraction),speed=basicForm.speed;
    float power=Has("R05")?P("R05",2):Lerp(TapPower,Has("R03")?P("R03",2):basicForm.power,fraction);
    if(Has("R01"))power*=P("R01",1)*.01f;
@@ -151,6 +151,13 @@ public partial class Ash {
  void ArrowHit(Bolt b,Unit e){
    var v=b.volley;v.counts.TryGetValue(e,out int prior);
    if(v.rain?prior>0&&!Has("R18"):Has("R01")&&prior>=N("R01",2))return;
+   if(e.kind==0){
+     // Count one release per target. Extra arrows only contribute the smaller follow-up value.
+     float points=v.rain?(prior>0?Aid.rainExtra:Aid.rain):
+         prior>0?Aid.arrowExtra:Lerp(Aid.arrowTap,Has("R03")?Aid.arrowBlast:Aid.arrowFull,v.draw);
+     if(RescueHit(e,b.origin,points,prior>0?RescueContact.Beat:RescueContact.Arrow))v.counts[e]=prior+1;
+     return;
+   }
    float power=b.factor;
    if(v.rain&&prior>0)power*=P("R18")*.01f;
    if(!v.rain&&b.jumps>0){
@@ -166,6 +173,8 @@ public partial class Ash {
    float radius=P("R03",1);
    Bright(center,fire,1.35f);Spray(center+Y*.6f,gold,24,5);
    PlayFrom("ArrowBlast",center,.72f,.98f);
+   foreach(var ally in allies)
+     if(ally.hp<=0&&Dist(ally.p,center)<=radius&&!WildBlocked(center,ally.p))ArrowHit(b,ally);
    foreach(var e in Nearby(center,radius))if(Live(e))ArrowHit(b,e);
  }
  bool StepArrow(Bolt b,float dt){
@@ -179,21 +188,24 @@ public partial class Ash {
    float length=Dist(from,b.p);
    bool pierce=rain?Has("R19"):Has("R04");
    Unit first=null;float earliest=float.MaxValue;
-   foreach(var e in mob){
-     if(!Live(e)||b.touched.Contains(e))continue;
+   void Sweep(Unit e){
+     if(b.touched.Contains(e))return;
      V delta=e.p-from;float t=V.Dot(delta,b.d),radius=.24f+.39f*e.size;
-     if(t<0&&delta.sqrMagnitude>radius*radius)continue;
+     if(t<0&&delta.sqrMagnitude>radius*radius)return;
      float side2=(delta-b.d*Clamp(t,0,length)).sqrMagnitude;
-     if(side2>radius*radius)continue;
-     if(pierce){b.touched.Add(e);ArrowHit(b,e);continue;}
+     if(side2>radius*radius)return;
+     if(e.kind==0&&(RescueTarget(e)==null||WildBlocked(b.origin,e.p)))return;
+     if(pierce){b.touched.Add(e);ArrowHit(b,e);return;}
      float at=Max(0,t-Sqrt(Max(0,radius*radius-(delta-b.d*t).sqrMagnitude)));
      if(at<earliest){first=e;earliest=at;}
    }
+   foreach(var e in mob)if(Live(e))Sweep(e);
+   foreach(var ally in allies)if(ally.hp<=0)Sweep(ally);
    if(first!=null){
      FadeArrow(b,Max(0,length-earliest),true);
      if(blast){Detonate(b,first.p);return true;}
      b.touched.Add(first);ArrowHit(b,first);
-     if(!rain&&b.jumps<N("R02",1)){
+     if(first.kind!=0&&!rain&&b.jumps<N("R02",1)){
        var next=Closest(first.p,P("R02"),b.touched);
        if(next!=null){
          b.origin=b.p=first.p;b.seeking=next;b.jumps++;b.left=P("R02");

@@ -18,31 +18,25 @@ public partial class Ash
                 glow.Beam(at+d*.34f,at+d*(Party.BrandRadius-.27f),.075f,A(fire,.78f));
             }
         }
-        foreach(var p in _party.Players)if(p.Active&&p.Hp==0&&!p.Rescued){
+        foreach(var p in _party.Players)if(p.CanRescue){
             V at=p.P+Y*.11f;
-            dark.Disc(at,Party.RescueRadius,A(Ink(0x07453c),.76f),true);
-            glow.Halo(at,Party.RescueRadius,.07f,A(jade,.84f));
-            glow.Halo(at,Party.RescueRadius-.21f,.14f,jade,0,PI*2*p.Rescue/Party.RescueTicks);
-            glow.Beam(at-X*.57f,at+X*.57f,.19f,jade);
-            glow.Beam(at-Z*.75f,at+Z*.75f,.21f,jade);
+            // Only a soft contact shadow. The floating seal is the one progress display.
+            dark.Disc(at,1.28f,A(Ink(0x20142e),.86f),true);
+            // Show only the nearby part of the crawl boundary, and only to the casualty.
+            if(p.fighter==this){
+                V offset=p.P-p.DownAt;
+                float reach=_party.Rules.crawlRadius;
+                float fade=InverseLerp(reach*.68f,reach*.97f,offset.magnitude);
+                if(fade>0){
+                    float angle=Atan2(offset.x,offset.z);
+                    // Break the arc at the body so the boundary cannot obscure its hands.
+                    float gap=Min(.4f,.98f/reach);
+                    for(int side=-1;side<=1;side+=2)
+                        glow.Halo(p.DownAt+Y*.09f,reach,.055f,A(gold,fade*.86f),angle+(side<0?-.77f:gap),.77f-gap,16);
+                }
+            }
         }
     }
-    void RescueHints()
-    {
-        for(int id=0;id<3;id++){
-            var p=_party.Players[id];
-            if(!p.Active||p.Hp>0||p.Rescued)continue;
-            Vector2 at=Project(p.P);
-            // The expedition HUD already points to allies beyond the camera.
-            if(_party.Expedition&&(Abs(at.x-cx)>cx-102||Abs(at.y-cy)>cy-121))continue;
-            float y=at.y-67;
-            bool near=Party.InRescueRange(_party.Players[MySeat],p);
-            string hint=p.Rescue>0?$"救援 {p.Rescue*100/Party.RescueTicks}%":near?$"按住 F {Party.RescueSeconds} 秒":"倒地";
-            Box(at.x-80,y,160,34,A(shadow,.9f));
-            T($"P{id+1}  {hint}",at.x-80,y,160,34,16,jade);
-        }
-    }
-
     sealed partial class Party
     {
         internal enum Formation { Gates, Flanks, Ring, NorthSouth }
@@ -68,10 +62,8 @@ public partial class Ash
         internal int KingHP=>enemies[4].Life(Count);
         internal static readonly int[] KingPhases={65,30};
         const int EarlyTicks=6*60, BackupTicks=10*60;
-        internal const int RescueSeconds=4, RescueTicks=RescueSeconds*60, WarningTicks=84;
-        // Host-only, indexed by helper and downed player. Only the leading progress is sent.
-        readonly int[,] _rescueHeld=new int[3,3];
-        internal const float RescueRadius=2.6f, BrandRadius=2.55f;
+        internal const int WarningTicks=84;
+        internal const float BrandRadius=2.55f;
         internal RoundPlan Plan=>Rounds[Wave-1];
         internal int Batch, BrandCount, BrandTicks, FightTicks;
         internal readonly V[] Brands=new V[3];
@@ -82,8 +74,8 @@ public partial class Ash
         {
             Batch=BrandCount=BrandTicks=firstTarget=0;
             nextFire=Tick+6*60;
-            System.Array.Clear(_rescueHeld,0,_rescueHeld.Length);
-            foreach(var p in Players){p.Rescue=0;p.Rescued=false;}
+            ResetRescue();
+            if(world._rescuePractice)return;
             if(Wave==BossWave){
                 // Never drop the king directly onto the party after the last draft.
                 V site=Z*6;
@@ -151,6 +143,7 @@ public partial class Ash
 
         void Reinforcements()
         {
+            if(world._rescuePractice)return;
             if(Wave==BossWave){
                 var king=Foes[0];
                 if(king.Active&&Batch<KingPhases.Length&&king.Hp*100<=king.MaxHp*KingPhases[Batch])SendPack();
@@ -186,36 +179,6 @@ public partial class Ash
                 firstTarget=(firstTarget+1)%3;
                 BrandTicks=WarningTicks;
                 nextFire=Tick+60*(king?(Batch==2?5:7):10);
-            }
-        }
-
-        internal static bool InRescueRange(Body ally,Body fallen)=>
-            ally.Active&&ally.Hp>0&&Dist(ally.P,fallen.P)<=RescueRadius&&!PathBlocked41(ally.P,fallen.P);
-
-        void RescueStep()
-        {
-            for(int target=0;target<Players.Length;target++){
-                var p=Players[target];
-                if(!p.Active||p.Hp>0)continue;
-                var c=p.fighter;
-                if(!p.Down){
-                    p.Down=true;p.Input=default;c.StopBlade();c.h.act=0;c.h.dash=0;
-                }
-                if(p.Rescued)continue;
-                p.Rescue=0;
-                for(int helper=0;helper<Players.Length;helper++){
-                    var ally=Players[helper];
-                    bool helping=(ally.Input.keys&CombatInput.Interact)!=0&&InRescueRange(ally,p);
-                    int held=helping?_rescueHeld[helper,target]+1:0;
-                    _rescueHeld[helper,target]=held;
-                    p.Rescue=Max(p.Rescue,held);
-                }
-                if(p.Rescue<RescueTicks)continue;
-                p.Rescue=0;p.Rescued=!Expedition;p.Down=false;
-                // A second fall in one expedition needs a fresh four-second hold.
-                for(int i=0;i<Players.Length;i++)_rescueHeld[i,target]=0;
-                c.h.hp=Ceil(c.h.max*.4f);c.h.iframe=1.5f;c.h.v=V.zero;
-                world.Ring(p.P,RescueRadius,jade,.55f);
             }
         }
 

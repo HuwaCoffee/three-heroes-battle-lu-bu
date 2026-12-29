@@ -6,6 +6,7 @@ using R=UnityEngine.Random;
 public partial class Ash {
  sealed class Volley {
    public bool connected,rain;
+   public float draw;
    public byte cueId;
    public readonly Dictionary<Unit,int> counts=new(),dealt=new();
  }
@@ -150,7 +151,7 @@ public partial class Ash {
  bool NextJump=>role==0&&Has("J04")&&swordStep==N("J04")-1;
  void BeginBasic(){
    V aim=mouseAim?mouseWorld:_queuedTwinPoint;
-   Face(_queuedTwinManual,aim);
+   Face(_queuedTwinManual,aim,true);
    strikeIndex=0;bufTime=0;
    h.jump=NextJump;
    h.reverse=role==0&&!h.jump&&reverseNext;
@@ -178,9 +179,14 @@ public partial class Ash {
      // Commit once at the contact frame, independent of how many units were hit.
      if(Has("J04"))swordStep=(swordStep+1)%N("J04");
      if(!h.jump)reverseNext=!reverseNext;
+     bool InCut(V at)=>f.angle>=360||(at-h.p).sqrMagnitude<=.000001f||
+       V.Dot(h.d,(at-h.p).normalized)+.000001f>=Cos(f.angle*.5f*Deg2Rad);
+     foreach(var ally in allies)
+       if(ally.hp<=0&&Dist(h.p,ally.p)<=range&&InCut(ally.p))
+         RescueHit(ally,h.p,h.jump?Aid.swordLeap:Has("J03")?Aid.swordDraw:Has("J01")?Aid.swordChain:Aid.sword,RescueContact.Blade);
      float bestLoss=0;
      foreach(var e in Nearby(h.p,range)){
-       if(f.angle<360&&(e.p-h.p).sqrMagnitude>.000001f&&V.Dot(h.d,(e.p-h.p).normalized)+.000001f<Cos(f.angle*.5f*Deg2Rad))continue;
+       if(!InCut(e.p))continue;
        if(wild!=null&&WildBlocked(h.p,e.p))continue;
        float before=e.hp;
        int damage=Direct(e,0,f.power,f.proc,first:!v.connected);
@@ -202,6 +208,9 @@ public partial class Ash {
      float step=Min(b.left,dt*P("J02",3));V next=b.p+b.d*step;
      b.p=ClampArena(next);b.left-=step;
      float width=P("J02",2)*.5f;
+     foreach(var ally in allies)
+       if(ally.hp<=0&&Dist(ally.p,b.p)<=width+.39f*ally.size&&b.touched.Add(ally))
+         RescueHit(ally,b.origin,Aid.swordWave);
      foreach(var e in Nearby(b.p,width+1.1f)){
        if(!Live(e)||Dist(e.p,b.p)>width+.39f*e.size||!b.touched.Add(e))continue;
        int basis=b.volley.dealt.TryGetValue(e,out int hit)?hit:Power(b.factor,P("F01")+P("I01"));

@@ -173,15 +173,19 @@ public partial class Ash
         float pan=0;
         if((remote||world)&&h!=null){
             V d=point-h.p;
-            gain*=(remote?.57f:1)*(1-SmoothStep(0,1,InverseLerp(5,26,d.magnitude)));
+            float near=1-SmoothStep(0,1,InverseLerp(5,26,d.magnitude));
             pan=Clamp(d.x*.048f,-.63f,.63f);
+            // A night recall can move the team between the hit and the next
+            // snapshot. Keep the team confirmation audible at the new position.
+            if(name=="RescueRise"){gain*=Lerp(.66f,1,near);pan*=near;}
+            else gain*=(remote?.57f:1)*near;
             if(gain<.012f)return;
         }
         MixCue(name,gain,pitch,pan,remote);
     }
     void MixCue(string name,float gain,float pitch,float pan,bool remote){
         if(!clips.TryGetValue(name,out var clip))return;
-        bool important=!remote&&(name=="Charge"||name=="Perfect"||name=="Break"||name=="Level"||name=="Far"||
+        bool important=!remote&&(name=="Charge"||name=="Perfect"||name=="Break"||name=="Level"||name=="Far"||name=="RescueRise"||
             name=="Fall"||name=="Sigil"||name=="Salvo"||name=="Warden"||name=="GuardBreak"||
             name=="HammerBurst"||name=="BowBurst"||name=="BladeBurst");
         if(!auto){
@@ -190,11 +194,17 @@ public partial class Ash
                 "Charge"=>.26f,"Far"=>.75f,"Level"=>.32f,"Click"=>.055f,"Choose"=>.12f,
                 "Near"=>.105f,"Shatter0"=>.09f,"Arrow"=>.038f,"Rift"=>.17f,
                 "Sigil"=>.28f,"Warden"=>2f,"Salvo"=>.19f,"FoeSwipe"=>.135f,"FoeBolt"=>.13f,
+                "RescueRise"=>.24f,"RescueBeat"=>.092f,"RescueHammer"=>.08f,"RescueArrow"=>.064f,"RescueBlade"=>.064f,
                 "FoeSlam"=>.095f,"Harvest"=>.22f,"GuardBreak"=>.22f,"ArrowHit"=>.078f,_=>.026f
             };
             if(cueTimes.TryGetValue(name,out float t)&&clock-t<gap)return;
             if(name=="Choose"&&cueTimes.TryGetValue("Level",out t)&&clock-t<.3f)return;
-            cueTimes[name]=clock;
+            // A quieter ally who uses the same weapon one tick earlier must
+            // not consume the window for the listener's own strike.
+            if(remote&&name.StartsWith("Rescue",System.StringComparison.Ordinal)){
+                if(cueTimes.TryGetValue("RemoteRescue",out t)&&clock-t<gap)return;
+                cueTimes["RemoteRescue"]=clock;
+            }else cueTimes[name]=clock;
         }
         if(important)duckUntil=Max(duckUntil,clock+(name=="Far"||name=="Fall"?.66f:.28f));
         int id=voice++%voices.Length;
@@ -214,5 +224,8 @@ public partial class Ash
         s.volume=cueLevels[id]*_effectsGain;
         protectedUntil[id]=clock+(important?.65f:0);
         s.Play();
+        _traceEffect?.Invoke(name,s.pitch,s.volume,s.panStereo);
+        if(_proof!=""&&name.StartsWith("Rescue",System.StringComparison.Ordinal))
+            Debug.Log($"COOP_CONTACT seat={MySeat} clip={name} level={s.volume:F3} pitch={s.pitch:F3} pan={s.panStereo:F2}");
     }
 }

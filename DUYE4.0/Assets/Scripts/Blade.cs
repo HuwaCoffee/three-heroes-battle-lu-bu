@@ -84,8 +84,10 @@ public partial class Ash {
    }
  }
  void Face()=>Face(mouseAim,mouseWorld);
- void Face(bool manual,V point){
+ void Face(bool manual,V point,bool attack=false){
    var e=manual?null:Nearest(h.p);
+   if(attack&&!manual&&_inRoom&&(e==null||Dist(h.p,e.p)>basicForm.range))
+     e=ClosestRescue(basicForm.range)??e;
    V d=manual?point-h.p:e!=null?e.p-h.p:walk;
    if(d.sqrMagnitude>.02f)h.d=d.normalized;
  }

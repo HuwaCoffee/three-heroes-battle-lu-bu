@@ -173,6 +173,7 @@ public partial class Ash
             if(final||Dist(c.h.p,center)>17){
                 if(!final&&c.wh.pots>0)c.wh.pots--;
                 c.h.p=center-Z*5+X*(i-1)*2.6f;c.h.d=Z;
+                if(_inRoom&&c.h.hp<=0)_party.Players[i].DownAt=c.h.p;
             }
             if(c.wh.source==WildStarter){c.WildChoose(0);}
             c.wh.visited|=1UL<<w.guard;

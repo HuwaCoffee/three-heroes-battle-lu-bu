@@ -41,6 +41,7 @@ public partial class Ash {
      bool first=z.pulses==1;
      Play("BladeArt",first?.69f:.48f,((z.pulses-1)/stride&1)==0?1:.96f);
    }
+   RescueArea(z.p,z.radius,Aid.swordSpin);
    bool connected=false;
    foreach(var e in Nearby(z.p,z.radius)){
      if(!Live(e))continue;
@@ -106,9 +107,10 @@ public partial class Ash {
      zones.RemoveAt(i--);
    }
  }
+ Unit OmniTarget()=>Closest(h.p,ultimate.radius)??ClosestRescue(ultimate.radius);
  void CastUltimate(){
    if(role==0){
-     if(zone!=null||Closest(h.p,ultimate.radius)==null){Tell("无可用目标",0,.9f);return;}
+     if(zone!=null||OmniTarget()==null){Tell("无可用目标",0,.9f);return;}
      h.blink=ultimate.period;
      steps=RoundToInt(ultimate.life/h.blink);
      h.Start(6,ultimate.life);strikeIndex=0;
@@ -125,7 +127,7 @@ public partial class Ash {
  void TickOmni(){
    float elapsed=h.phase*h.duration;
    if(strikeIndex<steps&&elapsed+.0001f>=(strikeIndex+.5f)*h.blink){
-     var target=Closest(h.p,ultimate.radius);
+     var target=OmniTarget();
      if(target==null){FinishOmni();return;}
      V at=target.p,dir=Dir(strikeIndex*2.4f);
      V end=ClampArena(at+dir*1.03f);
@@ -134,9 +136,10 @@ public partial class Ash {
      // Leave space for contact ticks between blinks.
      if(strikeIndex%2==1)Play(strikeIndex%4==1?"Swing0":"Swing1",.36f,1.23f);
      Ring(at,1.3f,jade,.16f);
-     Direct(target,2,ultimate.power,0);
+     if(target.kind==0)RescueHit(target,h.p,Aid.swordUltimate);
+     else Direct(target,2,ultimate.power,0);
    }
-   if(h.phase>=1||Closest(h.p,ultimate.radius)==null)FinishOmni();
+   if(h.phase>=1||OmniTarget()==null)FinishOmni();
    else h.iframe=h.duration-elapsed;
  }
  void FinishOmni(){

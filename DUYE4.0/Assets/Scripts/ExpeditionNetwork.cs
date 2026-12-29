@@ -34,13 +34,6 @@ public partial class Ash
             return u;
         }
 
-        internal void ResetRescue()
-        {
-            Array.Clear(_rescueHeld,0,_rescueHeld.Length);
-            foreach(var p in Players){
-                p.Rescue=0;p.Rescued=false;p.Down=false;
-            }
-        }
     }
 
     Unit TeamSpawn(int kind,V at,int hp,int group=0)=>_party.PlaceFoe(kind,at,hp,group);

@@ -14,7 +14,7 @@ using UnityEngine;
 // a separate WebRTC data channel to the owner. No media tracks are requested.
 internal sealed class DirectRoute : CoopRoute
 {
-    const string Label="duye-v7";
+    const string Label="duye-v9";
     const string LinkError="直连未成功。请让房主改用中继开房，或选择 Steam 备用。";
     [Serializable] class Description {public string type, sdp;}
     [Serializable] class Info
@@ -55,7 +55,7 @@ internal sealed class DirectRoute : CoopRoute
     internal override void Open(bool host,string code)
     {
         _host=host;
-        Code=host?"DPB-"+Nonce():code;
+        Code=host?"DPD-"+Nonce():code;
         using(var sha=SHA256.Create())
             _room="dya-"+BitConverter.ToString(sha.ComputeHash(Encoding.ASCII.GetBytes(Code)),0,12).Replace("-","").ToLowerInvariant();
         _me=host?_room:"dya-"+Nonce().ToLowerInvariant();

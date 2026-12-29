@@ -15,7 +15,7 @@ internal sealed partial class CoopLink : IDisposable
     internal const byte Hello = 1, Input = 2, Frame = 3, Reject = 4, Bye = 5;
     // Single, bounded snapshot across all transports. The old trial still budgets 4 KiB.
     internal const int MaxFrame = 16 * 1024;
-    internal const string Version = "DY47";
+    internal const string Version = "DY49";
     internal int Seat = -1;
     internal string Invite = "";
     internal string Issue = "";

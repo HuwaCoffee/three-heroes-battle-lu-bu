@@ -4,7 +4,7 @@
 
 ## 第一次开局
 
-旧邀请已失效，请更新后重新开房。三个人使用同一版 `渡夜4.0-最新版.zip`，如有调参还需将相同的「渡夜数值.xlsx」放到各自桌面，各自完整解压，运行 `DUYE4.0.exe`。保留同目录下的文件和子目录。主菜单点「三人联机」或按 **F9**。
+为保证三人看到相同的圆环、听到新的回响，请都使用三段环救援试玩包，如有调参还需将相同的「渡夜数值.xlsx」放到各自桌面，各自完整解压，运行 `DUYE4.0.exe`。保留同目录下的文件和子目录。主菜单点「三人联机」或按 **F9**。
 
 1. **房主**点「在线开房」，看到房间后按 **C** 或点「复制邀请」。把整条邀请私发给两位朋友。只把邀请给你信任的队友。
 2. **队友**复制整条邀请，回到三人联机界面，按 **Ctrl + V** 或点「粘贴」，再按 **Enter** 加入。不要点开房。邀请栏只显示首尾片段，复制按钮会复制完整邀请。
@@ -20,7 +20,7 @@
 | 普攻 | Q 或 J 自动朝向附近敌人。鼠标左键手动瞄准 |
 | 武器 | 主宰点按站定挥刀，命中收势后可走位，游侠蓄力松开发射，破晓辰星按住挥锤 |
 | 技能与爆发 | E 或右键施放剑刃风暴、箭雨或天惊。箭雨按住瞄准，松手扫射。满能量按 R 施放无敌斩、冰川或天光。天光按鼠标落点为范围内存活队友治疗三次 |
-| 救援 | 站在倒地队友的绿圈内，持续按住 F 满 4 秒 |
+| 救援 | 瞄准十字圆环下方的倒地队友，用普攻或攻击技能命中。F 用于互动和拾取 |
 | 选角、选强化 | 数字 1、2、3 或点击对应按钮 |
 | 离开 | Esc 返回或离开。有队友在场时，房主按 Esc 后依提示在三秒内再按一次确认。备战页点击「解散房间」或结算页选择「返回主菜单」，有队友时需确认 |
 
@@ -39,7 +39,43 @@
 
 **落火**　第四波起，开战第 6 秒锁定玩家脚下，随后每 10 秒再锁一次。金边红圈固定后有 1.4 秒可以离开，半径 2.55 米。圈内的队友也会受伤，冰川上同样要躲。把落火引开，给队友留出救援位置。
 
-**救援**　队友倒地后，在绿圈内持续按住 F 满 4 秒。松键或离圈会清空自己的进度。可以边打边救。多人救援时各自计时，显示进度最高的一人。起身恢复 40% 最大生命并获得 1.5 秒无敌。每人每波可被救起一次，首领战单独计算。同波再次倒地需等下一波。全队倒地时挑战失败。
+### 攻击救援
+
+**单人练习**　在主菜单按 F5 或点击「救援练习」。用 1、2、3 切换主宰、卓尔游侠、破晓辰星。T 重开最初的练习，Esc 回主菜单。练习不联网。
+
+- **自己倒地**　按 Y，用 WASD 向队友爬行。按 V 呼叫或暂停队友协助。被救起后按 N 再倒一次，观察第二档和第三档的门槛。
+- **练习救人**　瞄准十字圆环下方的倒地角色，主宰点按左键，游侠按住左键蓄力后松开，辰星按住左键挥锤。按 V 切换另一名队员协助。Q 或 J 优先瞄准射程内敌人，混战时推荐手动瞄准。
+- **同时救两人**　按 1 选主宰，再按 B。两名倒地队友会从两侧向中间爬。等两人进入身边的攻击范围后按 E，将两人留在剑刃风暴范围内，两人都是首倒时，一次完整风暴就能同时救起。
+
+**看圆环**　倒地者头顶的十字表示可以救援。初次倒地点亮一段紫环，连续倒地会点亮两段、三段。亮着的部分表示还需完成的救援量。每次有效命中削去一截，短暂留下一道金色痕迹，清空后起身。中断太久，亮段会逐渐回长。队伍栏只标注「待救援」或「救援中」。
+
+**听回响**　在练习中按 Y 倒地，再按 V 呼叫队友。救援攻击命中时，肩背轻微起伏，暖光向身体收拢，能听见一声短促的回响。接近救起时音调渐高，起身时全队能听见一声清响。施救者能听出落点方向，倒地者在自己身上听到回应。剑刃风暴同时救两人时，施救者每拍只听到一次，两名倒地者各自听到自己的回应。可在设置中调整音效音量。
+
+**倒地后**　角色留在原处，可以用 WASD 在倒地点周围缓慢爬行，受场地、地形和障碍物限制。接近活动边界时，倒地者能看到金色弧线。倒地期间只能移动，不会吸引敌人、攻击、闪避、喝药或拾取。被召回守夜场地时以落点重新计算移动范围，保留救援进度。全队同时倒地仍会失败。
+
+**命中与衰减**　救援值取决于实际命中的招式和蓄力程度。各人可接力攻击同一目标，每名倒地者有独立的进度。攻击力、暴击、增伤、敌人护甲和被动持续伤害不改变单次救援值，攻速可以改变命中间隔。队友不会受伤、被击退或额外贡献伤害统计与能量。范围攻击可以同时命中敌人与倒地队友。
+
+默认停手超过 3 秒后，已累积的救援值每秒衰减 12 点。再次命中立即刷新保护时间。进度归零仍可救援，没有死亡倒计时。攒满后恢复 40% 最大生命并获得 1.5 秒无敌。
+
+**重复救援**　雾钟远征和六波试炼均可重复救起同一人。连续倒地依次需要 100、115、130 点，第三档封顶。每名角色从起身开始连续存活每满 90 秒降一档，倒地时不降档。进入下一波或守夜成功后回到首档。不同席位的门槛互不影响。
+
+房主每局读取 `Assets/StreamingAssets/Rescue.json`，试玩包对应 `DUYE4.0_Data/StreamingAssets/Rescue.json`。更改后重开一局生效，F5 练习中按 T 可重载。配置缺失或无效时使用默认值。以下攻击参数均为每个目标每次有效命中的救援点数。
+
+| 参数 | 默认值 | 含义 |
+| --- | --- | --- |
+| `target`、`secondTarget`、`thirdTarget` | 100、115、130 | 连续倒地三档门槛，按非递减顺序填写 |
+| `reliefSeconds` | 90 | 存活降一档所需秒数 |
+| `graceSeconds`、`decayPerSecond` | 3、12 | 最后命中后的保护秒数及之后每秒流失的点数 |
+| `crawlSpeed`、`crawlRadius` | 0.8、6 | 每秒爬行米数、相对倒地点的半径（米） |
+| `sword`、`swordChain`、`swordDraw`、`swordLeap`、`swordWave` | 13、9.5、34、20、3 | 普通斩击、连续斩击、拔刀斩、跳劈、剑气 |
+| `swordSpin`、`swordUltimate` | 5.25、18 | 剑刃风暴每跳、无敌斩每击 |
+| `arrowTap`、`arrowFull`、`arrowBlast`、`arrowExtra` | 8、15、35、2 | 点射、满蓄、满蓄爆炸箭、同次齐射重复命中。首箭随蓄力程度线性变化 |
+| `rain`、`rainExtra` | 20、4 | 箭雨首箭，密集箭雨后续每箭 |
+| `hammer`、`hammerFull`、`fist`、`quake` | 22、45、11、6 | 普通重锤、满蓄、拳击、震地。蓄力值线性变化，双重锤击两段各计一半 |
+| `hammerSweep`、`hammerSlam`、`hammerUltimate` | 20、35、75 | 天惊每次横扫、砸地、天光落地 |
+| `hammerThrow`、`hammerReturn`、`hammerLand`、`hammerCatch` | 30、20、20、40 | 飞锤去程、回程、落地、接锤 |
+
+调参时先看连续命中的时长。默认首倒，普通刀 8 刀，满蓄箭 7 箭，普通锤 5 锤。每击会保留小数。房主负责移动、命中、衰减与救起判定，并同步给其他玩家。
 
 **铸钟之王**　首领有 10,220 点生命（三人默认值），半血进入狂暴，血条上两处金标为 65% 和 30%。每到一处就有 3 名近战与 2 名法师增援。落火锁定所有存活玩家，最后阶段间隔缩短至 5 秒。击倒首领直接获胜。结算计时只统计战斗时间。
 
@@ -59,15 +95,17 @@
 
 ## 三种方式分别用到了什么
 
-- **在线开房 · DPB**。通过 [PeerJS 的公共配对服务](https://peerjs.com/) 交换临时连接信息，再用 [Unity WebRTC 数据通道](https://docs.unity3d.com/Packages/com.unity.webrtc@3.0/manual/datachannel.html) 直连房主。使用 Cloudflare 和 Google 的公共 STUN 服务协助寻找可用地址。配对服务会处理连接信息，直连双方能看到彼此的网络地址。没有打开摄像头或麦克风。严格限制 UDP 的网络或部分运营商网络可能无法直连。
-- **中继开房 · DYB**。只有房主会启动随附的 [cloudflared](https://github.com/cloudflare/cloudflared/releases/tag/2026.12.2)，通过 [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) 建立临时公网入口。入口只响应本次游戏的 WebSocket 路径，不提供文件访问。游戏数据经 Cloudflare 转发，正常关闭房间时结束组件。这是临时测试服务，可能限流或中断。
-- **Steam 备用 · DSB**。使用 [Steam Networking Messages](https://partner.steamgames.com/doc/api/ISteamNetworkingMessages)，仅接受房主好友的邀请连接。此内部测试版使用 Steam 示例应用 [Spacewar](https://partner.steamgames.com/doc/sdk/api/example?language=english) 的 App ID 480，客户端可能显示该名称。正式发布前应改成自己的 App ID，并检查发布所需的素材与组件授权。
+- **在线开房 · DPD**。通过 [PeerJS 的公共配对服务](https://peerjs.com/) 交换临时连接信息，再用 [Unity WebRTC 数据通道](https://docs.unity3d.com/Packages/com.unity.webrtc@3.0/manual/datachannel.html) 直连房主。使用 Cloudflare 和 Google 的公共 STUN 服务协助寻找可用地址。配对服务会处理连接信息，直连双方能看到彼此的网络地址。没有打开摄像头或麦克风。严格限制 UDP 的网络或部分运营商网络可能无法直连。
+- **中继开房 · DYD**。只有房主会启动随附的 [cloudflared](https://github.com/cloudflare/cloudflared/releases/tag/2026.12.2)，通过 [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) 建立临时公网入口。入口只响应本次游戏的 WebSocket 路径，不提供文件访问。游戏数据经 Cloudflare 转发，正常关闭房间时结束组件。这是临时测试服务，可能限流或中断。
+- **Steam 备用 · DSD**。使用 [Steam Networking Messages](https://partner.steamgames.com/doc/api/ISteamNetworkingMessages)，仅接受房主好友的邀请连接。此内部测试版使用 Steam 示例应用 [Spacewar](https://partner.steamgames.com/doc/sdk/api/example?language=english) 的 App ID 480，客户端可能显示该名称。正式发布前应改成自己的 App ID，并检查发布所需的素材与组件授权。
 
 ## 这版包含什么
 
 单人出征、试玩与联机共用英雄的输入处理、技能、伤害、强化和回复规则。每个席位有独立的能量、冷却、状态计时和已选强化，同英雄可以重复选择。单人仍为原场地与四波规则，联机场地长宽各增加 32%，可活动面积增加约 74%。试玩场的随时切换角色与搭配强化仅供本机练习。
 
-**本机回归**　用 `-swordCheck` 检查单人战斗和三人房主逻辑。日志中的 `COOP TRIAL CHECK` 覆盖入圈、离圈、复起次数、团灭、刷怪上限、换批状态清理、六次选强化、落火、两次增援、击杀首领和重开。`-uiCheck` 可查看 `teamRescuePrompt.png`、`teamRescue.png`、`teamReward4.png` 和 `teamReward5.png`。三进程对战用 `-coopCheck host` 或本机 WebSocket 测试模式的 `-coopCheck web` 配合两个 `-coopCheck guest`，每个进程都需追加同一空目录的路径。仅验证掉落时，给本机回环的房主和两名队员都加 `-dropCheck`，会模拟清场，实测六波的移动、交互、选择与同步。同时添加 `-rescueCheck` 可验证队员按住 F 救援、三方同步和后续拾取。WebSocket 目录名须以 `-ws` 结尾。等房主生成 `invite.txt` 后启动队员，核对三份日志的 `COOP_TEST`。掉落测试检查每份日志的六条 `COOP_DROP`，完整对战检查 `COOP_CLEAR`。
+**救援反馈回归**　默认配置下运行 `-ashVerify <截图目录> -ashRole 0 -rescueFeedbackCheck`。核对 `COOP SEAL CHECK`、`COOP SEAL RECEIVERS`、`COOP IMPACT CHECK`、`COOP IMPACT PAIR`、`rescueImpact0` 至 `rescueImpact2`、`rescueImpactSelf`、`rescueImpactBoth`、`sealTier2`、`sealTier3` 和 `sealStacked`。在同一条命令追加 `-impactFilm`，可导出每秒 30 帧的实机画面和记录每次音效触发时刻、音高、音量、声像的 `impact.tsv`。单独运行 `-duyeSoundProof` 可检查音量设置、生效的同武器救援音和远征转场后的起身提示。三端联调时核对各份日志的 `COOP_CONTACT` 和 `COOP_RESCUE` 或 `COOP_WORLD`。
+
+**本机回归**　使用默认配置运行 `-ashVerify <截图目录> -crawlCheck`，验证三套骨骼、爬行速度和边界、输入拦截、接力救援、群体救援和独立降档。截图包括 `crawl0`、`crawlLimit1`、`crawlThird2` 和 `crawlTogether`。用 `-swordCheck` 检查单人战斗和三人房主逻辑。日志中的 `COOP TRIAL CHECK` 覆盖攻击命中、脱离与衰减、复起次数、团灭、刷怪上限、换批状态清理、六次选强化、落火、两次增援、击杀首领和重开。`COOP DOWN CAMERA` 和 `COOP EXPEDITION RESCUE` 分别验证倒地镜头、远征拾取和重复救援。`-uiCheck` 可查看 `teamRescuePrompt.png`、`teamRescue.png`、`teamRescueDecay.png`、`teamReward4.png` 和 `teamReward5.png`。三进程对战用 `-coopCheck host` 或本机 WebSocket 测试模式的 `-coopCheck web` 配合两个 `-coopCheck guest`，每个进程都需追加同一空目录的路径。仅验证掉落时，给本机回环的房主和两名队员都加 `-dropCheck`，会模拟清场，实测六波的移动、交互、选择与同步。同时添加 `-rescueCheck` 可验证队员爬行、连续三次攻击救援、门槛同步和后续拾取。`-wildProof` 检查远征。房主另加 `-proofHammerCharge` 可固定第三位队员的蓄力锤选项。WebSocket 目录名须以 `-ws` 结尾。等房主生成 `invite.txt` 后启动队员，核对三份日志的 `COOP_TEST`。掉落测试检查每份日志的六条 `COOP_DROP`，完整对战检查 `COOP_CLEAR`。
 
 **已知限制**　尚未复测异地公网、实际中继和三个 Steam 账号。队员的输入仍要到房主结算，跨网可能有延迟。画面同步时会限制单帧可见的特效数量，房主的伤害、飞行物与状态结算不受此上限影响。
 

@@ -1,0 +1,37 @@
+{
+    "target": 100,
+    "secondTarget": 115,
+    "thirdTarget": 130,
+    "reliefSeconds": 90,
+    "graceSeconds": 3.0,
+    "decayPerSecond": 12.0,
+    "crawlSpeed": 0.8,
+    "crawlRadius": 6.0,
+
+    "sword": 13,
+    "swordChain": 9.5,
+    "swordDraw": 34,
+    "swordLeap": 20,
+    "swordWave": 3,
+    "swordSpin": 5.25,
+    "swordUltimate": 18,
+
+    "arrowTap": 8,
+    "arrowFull": 15,
+    "arrowBlast": 35,
+    "arrowExtra": 2,
+    "rain": 20,
+    "rainExtra": 4,
+
+    "hammer": 22,
+    "hammerFull": 45,
+    "fist": 11,
+    "quake": 6,
+    "hammerSweep": 20,
+    "hammerSlam": 35,
+    "hammerThrow": 30,
+    "hammerReturn": 20,
+    "hammerLand": 20,
+    "hammerCatch": 40,
+    "hammerUltimate": 75
+}

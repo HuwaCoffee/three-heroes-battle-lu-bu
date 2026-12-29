@@ -50,7 +50,8 @@ public partial class Ash
             foreach (string name in new[] {
                 "Title", "Traverse", "Raid", "Crown", "Tide", "Embers", "Pines",
                 "Dash", "Perfect", "Click", "Heal", "Level", "Weight0", "Arrow",
-                "Siege", "LastKing", "Sigil", "Salvo", "Rift", "Warden"
+                "Siege", "LastKing", "Sigil", "Salvo", "Rift", "Warden",
+                "RescueBlade", "RescueArrow", "RescueHammer", "RescueBeat", "RescueRise"
             })
                 Check(clips.TryGetValue(name, out var clip) && clip != null &&
                     clip.samples > 0 && clip.loadState != AudioDataLoadState.Failed, "missing clip " + name);
@@ -169,7 +170,18 @@ public partial class Ash
             _effectsGain = 0;
             Play("Arrow");
             Check(Gain("Arrow") < .001f, "effects mute");
+            Play("RescueBlade");
+            Check(Gain("RescueBlade") < .001f, "rescue effects mute");
             _effectsGain = 1;
+            Play("RescueArrow");
+            Check(Gain("RescueArrow") > 0, "rescue effects level");
+            MixCue("RescueHammer",.28f,1,0,true);
+            MixCue("RescueHammer",.54f,1,0,false);
+            Check(Gain("RescueHammer")>.45f, "same weapon ally masked own rescue");
+            PlayFrom("RescueRise",h.p+Z*38,.6f,1);
+            float farRise=Gain("RescueRise");
+            Check(farRise>.33f&&farRise<.35f,"team cue after relocation");
+            Debug.Log($"DUYE_RESCUE_AUDIO own={Gain("RescueHammer"):F3} distantRise={farRise:F3}");
             walk = X;
             Queue(7);
             Player(.01f);

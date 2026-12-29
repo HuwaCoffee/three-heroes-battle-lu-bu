@@ -103,17 +103,20 @@ public partial class Ash
             }
             return new CombatInput{keys=keys,point=destination};
         }
+        int lastRescuePhoto=-1;
         bool Help(){
             Ash fallen=Array.Find(_fighters,c=>c.h.hp<=0);
             if(fallen==null)return false;
             for(int i=0;i<3;i++){
                 Ash c=_fighters[i];if(c.h.hp<=0)continue;
-                CombatInput input=Walk(c,fallen.h.p,1.8f);
-                if(Dist(c.h.p,fallen.h.p)<Party.RescueRadius)input.keys|=CombatInput.Interact;
+                CombatInput input=Walk(c,fallen.h.p,1.55f);
+                if(Dist(c.h.p,fallen.h.p)<=1.55f)input.keys|=RescueAttackKeys(c,m.Tick);
                 Send(i,input);
             }
             Advance();if(fallen.h.hp>0)heals++;
-            else if(Array.Exists(m.Players,p=>p.Rescue==103))Snap("rescue-"+heals);
+            else if(pics&&lastRescuePhoto!=heals&&Array.Exists(m.Players,p=>m.RescueFraction(p)>=.45f)){
+                lastRescuePhoto=heals;Snap("rescue-"+heals);
+            }
             return true;
         }
         void March(V goal,float stop,bool road,int site){

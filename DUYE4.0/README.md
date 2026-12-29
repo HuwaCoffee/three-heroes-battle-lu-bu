@@ -24,7 +24,7 @@
 
 选角时，左侧日轮标出自己的英雄。单人可点击人物或下方名牌，也可用左右方向键切换。联机时点击「我的英雄」一栏换人，允许多人选同一英雄。右侧显示普攻、特殊和大招的名称、按键和一句简介，与「招式与操作」共用文案。选中破晓辰星后，她会举锤、下砸、收锤。整段动作约 1.63 秒，播完后用 0.16 秒过渡到待机。播放时仍可换人或出征。
 
-联机铸庭长宽各扩大 32%，场上最多同时出现 12 名敌人。第四波起离开金边红圈躲避落火。在倒地队友的绿圈内持续按住 F 满 4 秒可将其救起。松开 F 或离圈需重新计时，每人每波可被救起一次。三个英雄与单人共用战斗和强化代码。三台电脑需使用同一版程序，旧邀请不通用。默认直连不需要登录 Steam。Windows x64 版本随工程保留 WebRTC、Steamworks.NET 与临时中继组件，具体使用范围和限制见联机说明。请只和熟人分享邀请。
+联机铸庭长宽各扩大 32%，场上最多同时出现 12 名敌人。第四波起离开金边红圈躲避落火。倒地后用 WASD 在倒地点 6 米内爬行。队友用普攻或攻击技能命中你，合力攒满 100 点即可救起。停手 3 秒后每秒流失 12 点，归零仍能救。没有死亡倒计时。六波试炼与雾钟远征都可重复救援，连续倒地需要 100、115、130 点。存活每满 90 秒降一档，进入下一波或守夜成功后重置。三个英雄与单人共用战斗和强化代码。三台电脑需使用同一版程序，旧邀请不通用。默认直连不需要登录 Steam。Windows x64 版本随工程保留 WebRTC、Steamworks.NET 与临时中继组件，具体使用范围和限制见联机说明。请只和熟人分享邀请。
 
 ## 射手试招
 
@@ -126,7 +126,9 @@ Unity 编辑器、工程内的 Windows 版本和独立解压版都从当前 Wind
 
 ## 开发与回归测试
 
-- 联机的场地倍率、六波敌人、首领增援、落火与救援在 `Assets/Scripts/CoopTrial.cs`。逐波配置和测试方法见 [三人试炼](docs/online.md#六波守军与铸钟之王)。单人沿用 `Ash.cs` 的四波。
+- 联机的场地倍率、六波敌人、首领增援、落火与救援提示在 `Assets/Scripts/CoopTrial.cs`。逐波配置和测试方法见 [三人试炼](docs/online.md#六波守军与铸钟之王)。单人沿用 `Ash.cs` 的四波。
+- 倒地状态、爬行范围和救援值计算在 `Assets/Scripts/CoopRescue.cs`，三位角色的爬行姿势在 `Assets/Scripts/CrawlPose.cs`。房主每局读取 `Assets/StreamingAssets/Rescue.json`。主菜单按 F5 可离线练习，Y 体验爬行，V 呼叫队友，N 在救起后再次倒地，B 练习同时救两人。操作、数值说明与回归方法见 [攻击救援](docs/online.md#攻击救援)。
+- 倒地者的三段圆环在 `Assets/Scripts/RescueSeal.cs`。`RescueFeedback.cs` 控制受击回响、暖光、肩背起伏和刀锤短暂停顿，`CrawlPose.cs` 保持手脚支撑。五个音效在 `Assets/Resources/Sound/Rescue*.wav`，在 `IslandSound.cs` 混音，由 `CoopFrame.cs` 同步。使用 `-ashVerify <截图目录> -ashRole 0 -rescueFeedbackCheck` 检查空挥、三种武器、自己倒地、同时救两人和联机特效数量达到上限时的反馈。
 
 - 选角布局、技能简述和席位显示在 `Assets/Scripts/Roster.cs`，亮相动作在 `SwordActor.Present`。界面字体和三位英雄的技能图标在 `Display.cs`。用下方验证命令追加 `-uiCheck` 检查选角、试玩、出征和模拟队伍换人。查看日志中的 `COURT_UI_PASS True` 及截图 `pose0` 至 `pose2`、`twoSeats`、`team`、`sameHero`、`hammerLanding` 和 `hammerReturn`。
 - `Assets/Scripts/GlacierView.cs` 控制冰台网格、起跳、台面高度和碎裂。`Assets/Resources/Glacier.shader` 控制冰层颜色、裂纹与光泽。服务器沿用地面坐标判定。`-uiCheck` 还会检查高地上的射击、自然结束、出圈、重复按 R 和队友高度。查看 `GLACIER_CHECK True`、`glacier61.png` 和 `teamIce.png`。追加 `-film` 可输出 30 帧每秒的选角与冰川演示序列。

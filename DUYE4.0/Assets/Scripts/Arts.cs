@@ -58,7 +58,7 @@ public partial class Ash {
    bufTime=0;strikeIndex=0;trail.Clear();h.recoverWalk=false;
    if(act==1){
      windManual=_queuedTwinManual;
-     Face(windManual,mouseAim?mouseWorld:_queuedTwinPoint);
+     Face(windManual,mouseAim?mouseWorld:_queuedTwinPoint,true);
      if(!auto&&Has("H03")&&hammerState==0&&hammerHeld){
        h.reverse=reverseNext;h.Start(2,P("H03")/(1+BonusSpeed()*.01f));return;
      }
@@ -84,7 +84,7 @@ public partial class Ash {
  void HammerPlayer(float dt){
    TickHammerWorld(dt);
    if(h.act==2){
-     Face(windManual,mouseWorld);h.phase=Clamp01(h.phase);
+     Face(windManual,mouseWorld,true);h.phase=Clamp01(h.phase);
      if(!hammerHeld)StartSwing(h.phase);
    }
    if(h.act==3&&h.phase>=1)CatchHammer();
@@ -152,6 +152,7 @@ public partial class Ash {
      _hammerRepeats.RemoveAt(i);
      bool landed=false;
      foreach(var target in repeat.targets){
+       if(target.kind==0){RescueHit(target,h.p,HammerAid(repeat.punch,repeat.charge)*.5f,RescueContact.Beat);continue;}
        if(!Live(target))continue;
        Direct(target,0,repeat.power,basicForm.proc,push:0,secondHit:true);
        landed=true;
@@ -174,15 +175,19 @@ public partial class Ash {
    float push=paired||h.punch?0:HammerPush*(1+strength);
    bool launched=false;var v=new Volley();swing=basicForm;
    HammerRepeat repeat=null;
+   bool InSwing(V offset)=>offset.magnitude<=close||V.Dot(offset.normalized,h.d)>=minDot;
+   void SecondBeat(Unit target){
+     repeat??=new HammerRepeat{delay=P("H01",1),power=power,charge=strength,dir=h.d,punch=h.punch};
+     repeat.targets.Add(target);
+   }
+   foreach(var ally in allies){
+     if(ally.hp>0||Dist(h.p,ally.p)>radius||!InSwing(ally.p-h.p))continue;
+     if(RescueHit(ally,h.p,HammerAid(h.punch,strength)*(paired?.5f:1),h.punch?RescueContact.Fist:RescueContact.Hammer)&&paired)SecondBeat(ally);
+   }
    foreach(var e in Nearby(h.p,radius)){
-     if(!Live(e))continue;
-     V delta=e.p-h.p;
-     if(delta.magnitude>close&&V.Dot(delta.normalized,h.d)<minDot)continue;
+     if(!Live(e)||!InSwing(e.p-h.p))continue;
      Direct(e,0,power,basicForm.proc,first:!v.connected,push:push);
-     if(paired&&Live(e)){
-       repeat??=new HammerRepeat{delay=P("H01",1),power=power,charge=strength,dir=h.d,punch=h.punch};
-       repeat.targets.Add(e);
-     }
+     if(paired&&Live(e))SecondBeat(e);
      Connect(v);
      if(!launched)launched=LaunchHammerKill(e,h.d,strength);
    }
@@ -206,6 +211,7 @@ public partial class Ash {
      LineFx(center+Y*.09f,mid+Y*.09f,.066f,fire,.34f);
      LineFx(mid+Y*.09f,center+dir*radius+Y*.09f,.044f,gold,.37f);
    }
+   RescueArea(center,radius,Aid.quake);
    var targets=Nearby(center,radius);
    if(soundOnContact&&targets.Count>0)PlayFrom("Weight1",center,.62f,.9f);
    foreach(var e in targets){
@@ -238,6 +244,7 @@ public partial class Ash {
    }
    if(strikeIndex==0&&h.phase>=SunHit){
      strikeIndex=1;h.p=landing;
+     RescueArea(landing,ultimate.radius,Aid.hammerUltimate,RescueContact.Hammer);
      foreach(var e in Nearby(landing,ultimate.radius))Direct(e,2,ultimate.power,0);
      Ring(landing,ultimate.radius,gold,.34f);Impact(landing,gold,.19f);Rocks(landing,1.9f,25);
      Play("HammerBurst",.92f);
@@ -249,6 +256,8 @@ public partial class Ash {
  float returnAt,nextTrail;
  V hammerAt,hammerGoal;
  readonly HashSet<Unit> flightHits=new();
+ readonly HashSet<Unit> flightRescues=new();
+ void ClearFlight(){flightHits.Clear();flightRescues.Clear();}
  sealed class Patch{public V at;public float radius,until;}
  readonly List<Patch> embers=new();
  float nextBurn;
@@ -258,11 +267,11 @@ public partial class Ash {
    _hammerRepeats.Clear();
    _hammerAirPending=false;
    hammerState=0;catchRequested=alternateFist=hammerHeld=false;
-   nextTrail=nextBurn=0;embers.Clear();pulseText.Clear();flightHits.Clear();
+   nextTrail=nextBurn=0;embers.Clear();pulseText.Clear();ClearFlight();
    if(h!=null){h.unarmed=false;h.rig.Recall();}
  }
  void ReturnHammer(){
-   hammerState=0;catchRequested=false;flightHits.Clear();
+   hammerState=0;catchRequested=false;ClearFlight();
    h.unarmed=false;h.rig.Recall();
    if(h.act==1&&h.punch)h.act=0;
  }
@@ -271,7 +280,8 @@ public partial class Ash {
    embers.Add(new Patch{at=at,radius=radius,until=timer+P("H05")});
    if(nextBurn<=0)nextBurn=timer+P("H05",1);
  }
- bool SkillPulse(V at,float radius,float power,float movement){
+ bool SkillPulse(V at,float radius,float power,float movement,float rescuePoints){
+   RescueArea(at,radius,rescuePoints,RescueContact.Hammer);
    bool hit=false;
    foreach(var e in Nearby(at,radius)){
      if(!Live(e))continue;
@@ -311,13 +321,13 @@ public partial class Ash {
  void SpinStrike(int index){
    bool slam=index==3;
    float movement=slam?(Has("H08")?P("H08",2):.55f):0;
-   bool connected=SkillPulse(h.p,(slam?StarSlamRadius:special.radius)*SkillSize,slam?StarSlamPower:special.power,movement);
+   bool connected=SkillPulse(h.p,(slam?StarSlamRadius:special.radius)*SkillSize,slam?StarSlamPower:special.power,movement,slam?Aid.hammerSlam:Aid.hammerSweep);
    if(slam){Impact(h.p,gold,.14f);Rocks(h.p,1.4f,15);}
    if(slam)Play("Weight0",.88f,.87f);
    else if(connected)Play("Weight1",.59f,index==1?1.07f:.97f);
  }
  void Hurl(){
-   hammerAt=h.p;hammerState=1;catchRequested=false;flightHits.Clear();
+   hammerAt=h.p;hammerState=1;catchRequested=false;ClearFlight();
    float range=auto?P("H06"):Clamp(Dist(mouseWorld,h.p),1,P("H06"));
    hammerGoal=ClampArena(h.p+h.d*range);
    if(wild!=null)hammerGoal=Reach41(h.p,hammerGoal);
@@ -326,7 +336,7 @@ public partial class Ash {
  }
  void CatchHammer(){
    h.p=wild!=null?Reach41(h.p,hammerAt):hammerAt;h.act=0;ReturnHammer();
-   SkillPulse(h.p,3.5f*SkillSize,220,P("H08",2));
+   SkillPulse(h.p,3.5f*SkillSize,220,P("H08",2),Aid.hammerCatch);
    Impact(h.p,gold,.11f);Play("Weight1",.82f,.9f);
  }
  void TickHammerWorld(float dt){
@@ -348,6 +358,9 @@ public partial class Ash {
      bool back=hammerState==3;
      V goal=back?h.p:hammerGoal;
      hammerAt=V.MoveTowards(hammerAt,goal,P("H06",1)*dt);
+     foreach(var ally in allies)
+       if(ally.hp<=0&&Dist(hammerAt,ally.p)<=.85f*SkillSize&&flightRescues.Add(ally))
+         RescueHit(ally,hammerAt,back?Aid.hammerReturn:Aid.hammerThrow,RescueContact.Hammer);
      foreach(var e in Nearby(hammerAt,.85f*SkillSize))if(flightHits.Add(e)){
        Direct(e,1,(back?120:160)*SkillScale,special.proc);
        if(flightHits.Count==1){
@@ -359,7 +372,7 @@ public partial class Ash {
      if(Dist(hammerAt,goal)<.001f){
        if(back){ReturnHammer();return;}
        hammerState=2;returnAt=timer+P("H06",2);
-       SkillPulse(hammerAt,2.4f*SkillSize,120,0);PlayFrom("Weight0",hammerAt,.82f,.93f);
+       SkillPulse(hammerAt,2.4f*SkillSize,120,0,Aid.hammerLand);PlayFrom("Weight0",hammerAt,.82f,.93f);
        if(Has("H04"))Quake(hammerAt,0);
      }
    }
@@ -370,7 +383,7 @@ public partial class Ash {
        h.Start(3,Max(.09f,Dist(h.p,hammerAt)/P("H06",3)));h.iframe=h.duration+.08f;
        Play("HammerSwing",.54f,1.12f);
      }else if(timer>=returnAt){
-       hammerState=3;flightHits.Clear();PlayFrom("HammerCast",hammerAt,.54f,1.14f);
+       hammerState=3;ClearFlight();PlayFrom("HammerCast",hammerAt,.54f,1.14f);
      }
    }
    h.rig.FlyHammer(hammerAt,hammerState==2,timer);

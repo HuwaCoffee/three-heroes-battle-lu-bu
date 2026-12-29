@@ -123,10 +123,186 @@ public partial class Ash
         for(int j=0;j<128;j++)_cues.Add(new Cue{kind=11,value=10});
         int length=CoopLink.Packet(CoopLink.Frame,m.Write).Length;
         Require(length<=4098);
+        CheckDownCamera(m);
+        CheckRescueWeapons(m);
         CheckTrialStages(m);
+        CheckExpeditionRescue(m);
         CoopLeave("",true);auto=true;
         Require(_court.localScale==V.one && Abs(ClampArena(X*40).x-12.62f)<.001f);
         Debug.Log("COOP COMBAT CHECK skills, release aim, ally heals, duplicate heroes, rejoin and frame size="+length);
+    }
+
+    void CheckDownCamera(Party m)
+    {
+        m.Begin();
+        foreach(var e in mob)e.stun=60;
+        h.iframe=0;Hurt(5,h.p-Z);
+        float kick=shake;
+        m.Step();
+        Require(kick>0&&shake>0&&shake<kick);
+        h.iframe=0;h.hp=1;Hurt(10,h.p-Z);
+        m.Step();
+        Require(h.hp<=0&&m.Players[0].Down);
+        CoopPose(1f/60);
+        V still=cam.transform.position;
+        float drift=0;
+        for(int i=0;i<180;i++){
+            // A boss impact can still reach the host's effects after the host falls.
+            if(i==60)Impact(h.p+X*4,fire,.14f);
+            m.Step();clock+=1f/60;
+            if(i%15==0){CoopPose(1f/60);drift=Max(drift,Dist(still,cam.transform.position));}
+        }
+        Debug.Log($"COOP DOWN CAMERA kick={kick:F3} residual={shake:F4} drift={drift:F5}");
+        Require(shake==0&&shakeZoom==0&&drift<.0001f);
+    }
+
+    void CheckExpeditionRescue(Party m)
+    {
+        for(int i=0;i<3;i++)m.Players[i].Kind=i;
+        m.SetExpedition(true);m.Begin();
+        foreach(var c in _fighters)c.WildCancel();
+        var fallen=m.Players[0];var helper=m.Players[2];
+        h.p=Isles[0].p;helper.unit.p=h.p+X*1.7f;
+        void Fall(){
+            h.iframe=0;h.hp=1;Hurt(10,h.p-Z);
+            m.Step();
+            Require(fallen.CanRescue&&fallen.Rescue==0&&shake==0);
+        }
+        void Swing(){
+            m.Input(2,new CombatInput{keys=CombatInput.LeftMouse,pressed=CombatInput.LeftMouse,point=h.p},0,m.Wave,m.Cycle);
+            m.Step();
+        }
+        void Help(){
+            Swing();
+            for(int t=0;t<400&&fallen.Hp==0;t++){
+                m.Input(2,new CombatInput{keys=CombatInput.LeftMouse,point=h.p},0,m.Wave,m.Cycle);
+                m.Step();
+            }
+            m.Input(2,default,0,m.Wave,m.Cycle);
+            Require(fallen.Hp==40&&!fallen.Down&&fallen.Tier>0&&fallen.Rescue==0&&h.iframe==1.5f);
+            Hurt(8,h.p-X);Require(fallen.Hp==40&&shake==0);
+            for(int t=0;t<95;t++)m.Step();
+            Hurt(8,h.p-X);Require(fallen.Hp==32&&shake>0);
+        }
+        Fall();
+        // F can still collect the adjacent supply while a teammate waits for help.
+        wild.drops[1]=h.p;
+        WildCommand(2,1,V.zero);
+        Require(helper.fighter.WildTaken(1)&&fallen.Rescue==0);
+        Swing();m.Input(2,default,0,m.Wave,m.Cycle);
+        for(int t=0;t<35;t++)m.Step();
+        Require(fallen.Rescue>0&&m.GraceLeft(fallen)>0);
+        for(int t=0;t<31*60;t++)m.Step();
+        Require(m.Stage==Party.Fight&&fallen.CanRescue&&fallen.Rescue==0&&shake==0);
+        Help();Fall();Require(m.RescueLimit(fallen)==115);Help();
+        Fall();Require(m.RescueLimit(fallen)==130);
+        V spawn=h.p;
+        for(int t=0;t<60;t++){
+            m.Input(0,new CombatInput{keys=2|CombatInput.Fire,pressed=CombatInput.Roll},0,m.Wave,m.Cycle);
+            m.Step();
+        }
+        Require(Dist(spawn,h.p)>.70f&&Dist(spawn,h.p)<.81f&&fallen.Hp==0&&h.act==0);
+        h.p=Isles[0].p;wild.guard=Dist(Isles[1].p,h.p)>17?1:2;
+        WildNight(false);
+        Require(Dist(h.p,fallen.DownAt)<.001f&&Dist(h.p,spawn)>4f);
+        V pulled=h.p;m.Step();
+        Require(Dist(pulled,h.p)<.02f&&fallen.CanRescue&&m.RescueLimit(fallen)==130);
+        WildAdvance(WildFirst);
+        Require(!fallen.Down&&fallen.Tier==0&&fallen.Hp>0);
+        Debug.Log("COOP EXPEDITION RESCUE pickup, 31s idle, repeat revives, crawl, night pull, dawn reset passed="+!verificationFailed);
+    }
+
+    void CheckRescueWeapons(Party m)
+    {
+        void Start(int first,int second){
+            m.Players[0].Kind=first;m.Players[1].Kind=second;m.Players[2].Kind=1;
+            m.Begin();
+            // Keep the 15 m sword wave's exit path clear in rescue-only timing runs.
+            foreach(var e in mob){e.stun=100;e.p=X*12+Z*7;}
+            var fallen=m.Players[2];fallen.unit.hp=0;fallen.unit.p=V.zero;
+            h.p=-X*(first==1?7:1.8f);
+            _fighters[1].h.p=Z*(second==1?7:1.8f);
+            m.Step();
+        }
+        void TimeRescue(int first,int second=-1,string upgrade="",int tier=0,bool tap=false){
+            Start(first,Max(0,second));
+            if(upgrade!="")Take(upgrade);
+            if(tap)h.p=-X*2.5f;
+            var p=m.Players[2];p.Tier=tier;int[] prior=new int[2];
+            int target=m.RescueLimit(p);
+            int ticks=0;
+            while(ticks<420&&p.Hp==0){
+                for(int i=0;i<(second<0?1:2);i++){
+                    int keys=tap?(ticks%18==0?CombatInput.LeftMouse:0):RescueAttackKeys(_fighters[i],ticks);
+                    m.Input(i,new CombatInput{keys=keys,pressed=keys&~prior[i],point=p.P},0,m.Wave,m.Cycle);
+                    prior[i]=keys;
+                }
+                m.Step();ticks++;
+            }
+            Debug.Log($"COOP RESCUE TIME roles={first}/{second} upgrade={(tap?"tap":upgrade)} target={target} ticks={ticks} seconds={ticks/60f:F2} hp={p.Hp}");
+            Require(p.Hp==32&&p.Tier==Min(2,tier+1)&&p.Rescue==0);
+            if(upgrade!="")Require(ticks>=132&&ticks<=300);
+            else Require(second<0?ticks>=170&&ticks<=252+60*tier:ticks>=78&&ticks<=132+36*tier);
+            foreach(var member in m.Players)Require(member.Damage==0&&member.Energy==0);
+        }
+        for(int tier=0;tier<=2;tier++){
+            TimeRescue(0,tier:tier);TimeRescue(1,tier:tier);TimeRescue(2,tier:tier);
+            TimeRescue(0,1,tier:tier);TimeRescue(0,2,tier:tier);TimeRescue(1,2,tier:tier);
+        }
+        foreach(string mod in new[]{"J01","J02","J03","J04"})TimeRescue(0,-1,mod);
+        TimeRescue(1,tap:true);
+        foreach(string mod in new[]{"R01","R03","R05"})TimeRescue(1,-1,mod);
+        foreach(string mod in new[]{"H01","H03","H04"})TimeRescue(2,-1,mod);
+        // A wave that continues past the teammate can still damage a real enemy.
+        Start(0,1);Take("J02");
+        var rear=m.Foes[0].unit;rear.hp=rear.max=1000;rear.p=X*6;
+        m.Input(0,new CombatInput{keys=CombatInput.LeftMouse,pressed=CombatInput.LeftMouse,point=V.zero},0,m.Wave,m.Cycle);
+        m.Step();m.Input(0,default,0,m.Wave,m.Cycle);
+        for(int i=0;i<44;i++)m.Step();
+        Require(m.Players[2].Rescue==Aid.sword+Aid.swordWave&&rear.hp<rear.max&&m.Players[0].Damage==rear.max-rear.hp);
+        Debug.Log($"COOP RESCUE WAVE progress={m.Players[2].Rescue} rear={rear.max-rear.hp} credited={m.Players[0].Damage}");
+        // Ordinary damage multipliers must not leak into rescue, including charged attacks.
+        foreach(int hero in new[]{0,1,2}){
+            Start(hero,0);
+            if(hero==2)Take("H03");
+            Take("F01");
+            panel["ATK"]=400;panel["ALL"]=150;panel["CR"]=100;
+            var ally=m.Players[2];int old=0;
+            for(int t=0;t<140&&ally.Rescue==0;t++){
+                int keys=RescueAttackKeys(this,t);
+                m.Input(0,new CombatInput{keys=keys,pressed=keys&~old,point=ally.P},0,m.Wave,m.Cycle);
+                old=keys;m.Step();
+            }
+            Debug.Log($"COOP RESCUE STATS hero={hero} atk={S("ATK")} all={S("ALL")} rescue={ally.Rescue:F2}");
+            Require(Abs(ally.Rescue-(hero==0?13:hero==1?15:45))<.01f&&spirit==0);
+        }
+
+        Start(0,1);
+        var fallen=m.Players[2];
+        h.hp=50;Take("J13");
+        float savedHP=h.hp;
+        m.Input(0,new CombatInput{keys=CombatInput.Skill,pressed=CombatInput.Skill},0,m.Wave,m.Cycle);
+        for(int i=0;i<25;i++)m.Step();
+        Require(fallen.Rescue>0&&h.hp==savedHP&&spirit==0&&amount[1]==0);
+        float before=fallen.Rescue;
+        var enemy=m.Foes[0].unit;enemy.p=fallen.P+Z;enemy.hp=10000;
+        for(int i=0;i<12;i++)m.Step();
+        Require(fallen.Rescue>before&&enemy.hp<10000&&amount[1]>0&&spirit>0);
+        m.Occupy(2,false);m.Occupy(2,true);
+        Require(m.Players[2].Rescue==0&&m.Players[2].Hp>0);
+        Start(1,2);
+        h.p=-X*3;
+        // A fan without the multi-hit upgrade credits at most one arrow.
+        var bowInput=new CombatInput{keys=CombatInput.Right,pressed=CombatInput.Right,point=m.Players[2].P};
+        m.Input(0,bowInput,0,m.Wave,m.Cycle);m.Step();
+        bowInput.keys=bowInput.pressed=0;m.Input(0,bowInput,0,m.Wave,m.Cycle);
+        for(int i=0;i<74;i++)m.Step();
+        Require(Abs(m.Players[2].Rescue-20)<.01f&&spirit==0);
+        _fighters[1].spirit=100;
+        m.Input(1,new CombatInput{pressed=CombatInput.Ultra,point=V.zero},0,m.Wave,m.Cycle);
+        for(int i=0;i<55;i++)m.Step();
+        Require(m.Players[2].Rescue>90&&m.Players[2].Hp==0);
+        Debug.Log("COOP RESCUE WEAPONS ranged, team, skills, simultaneous foe, seat replacement passed="+!verificationFailed);
     }
 
     // Exercise boundary cases deterministically, separately from the live three-process match.
@@ -146,32 +322,45 @@ public partial class Ash
         foreach(var e in mob)e.stun=60;
         var fallen=m.Players[1];fallen.unit.hp=0;
         h.p=fallen.P-X*1.75f;_fighters[2].h.p=fallen.P+X*6;
-        var help=new CombatInput{keys=CombatInput.Interact};
-        void Hold(int ticks,int seats){
-            for(int n=0;n<ticks;n++){
-                m.Input(0,(seats&1)!=0?help:default,0,m.Wave,m.Cycle);
-                m.Input(2,(seats&4)!=0?help:default,0,m.Wave,m.Cycle);
-                m.Step();
-            }
+        Require(m.RescueLimit(fallen)==100&&m.GraceTicks==180);
+        void Tap(int seat,V point){
+            m.Input(seat,new CombatInput{keys=CombatInput.LeftMouse,pressed=CombatInput.LeftMouse,point=point},0,m.Wave,m.Cycle);
+            m.Step();m.Input(seat,default,0,m.Wave,m.Cycle);
         }
-        Steps(241);Require(fallen.Hp==0&&fallen.Rescue==0);
-        m.Input(0,new CombatInput{pressed=CombatInput.Interact},0,m.Wave,m.Cycle);
-        m.Step();Require(fallen.Rescue==0);
-        Hold(120,1);Replay();Require(fallen.Rescue==120&&fallen.Hp==0);
-        Hold(1,0);Require(fallen.Rescue==0);
-        Hold(50,1);h.p=fallen.P-X*(Party.RescueRadius+.01f);
-        Hold(1,1);Require(fallen.Rescue==0);
+        for(int t=0;t<250;t++){
+            m.Input(0,new CombatInput{keys=CombatInput.Interact,pressed=t==0?CombatInput.Interact:0},0,m.Wave,m.Cycle);
+            m.Step();
+        }
+        Require(fallen.CanRescue&&fallen.Rescue==0);
+        Tap(0,h.p-X);Steps(36);Require(fallen.Rescue==0);
+        h.p=fallen.P-X*4;
+        Tap(0,fallen.P);Steps(36);Require(fallen.Rescue==0);
         h.p=fallen.P-X*1.75f;
-        Hold(35,1);Steps(31);Require(fallen.Rescue==0);
-        Hold(8,1);m.Input(0,default,0,m.Wave,m.Cycle);
-        Hold(1,1);Require(fallen.Rescue==1);
+        Tap(0,fallen.P);Steps(35);
+        Require(Abs(fallen.Rescue-13)<.001f&&spirit==0&&m.Players[0].Damage==0);
+        float retained=fallen.Rescue;
+        int left=m.GraceLeft(fallen);
+        h.p=fallen.P-X*6;
+        Replay();Require(m.GraceLeft(fallen)==left&&fallen.Rescue==retained&&fallen.CanRescue);
+        Steps(left);Require(fallen.Rescue==retained);
+        Steps(24);Require(Abs(fallen.Rescue-(retained-4.8f))<.001f);
         _fighters[2].h.p=fallen.P+X*1.8f;
-        Hold(59,1);Hold(60,5);Require(fallen.Rescue==120);
-        Hold(1,4);Require(fallen.Rescue==61);
-        Hold(178,4);Replay();Require(fallen.Hp==0&&fallen.Rescue==239);
-        Hold(1,4);Require(fallen.Hp==32&&fallen.Rescued&&fallen.Rescue==0&&fallen.unit.iframe>1);
-        fallen.unit.hp=0;Hold(241,5);Require(fallen.Hp==0&&fallen.Rescue==0);
-        Debug.Log("COOP RESCUE CHECK idle, tap, release, range, timeout, overlap, 239/240 ticks, once per wave passed="+!verificationFailed);
+        Tap(2,fallen.P);Steps(18);
+        Require(fallen.Rescue>retained&&m.GraceLeft(fallen)>110&&fallen.Hp==0);
+        Steps(380);Require(fallen.Rescue==0&&fallen.RescueUntil==0&&fallen.CanRescue);
+        h.p=fallen.P-X*1.75f;
+        for(int t=0;t<240&&fallen.Hp==0;t++){
+            int cut=t%30==0?CombatInput.LeftMouse:0;
+            m.Input(0,new CombatInput{keys=cut,pressed=cut,point=fallen.P},0,m.Wave,m.Cycle);
+            m.Input(2,new CombatInput{keys=CombatInput.LeftMouse,pressed=t==0?CombatInput.LeftMouse:0,point=fallen.P},0,m.Wave,m.Cycle);
+            m.Step();
+        }
+        Require(fallen.Hp==32&&fallen.Tier==1&&fallen.Rescue==0&&fallen.unit.iframe==1.5f);
+        Require(m.Players[0].Damage==0&&m.Players[2].Damage==0);
+        fallen.unit.hp=0;m.Step();Tap(0,fallen.P);Steps(70);
+        Require(fallen.Hp==0&&fallen.Rescue>0&&fallen.CanRescue&&m.RescueLimit(fallen)==115);
+        Replay();Require(m.RescueLimit(fallen)==115&&fallen.CanRescue);
+        Debug.Log("COOP RESCUE CHECK F ignored, misses, hit, replay, grace, decay, assist, zero, repeat rescue passed="+!verificationFailed);
         Steps(360);Require(m.Batch==1&&m.Left==8);
         for(int i=0;i<4;i++)m.Foes[i].unit.hp=0;
         var previous=m.Foes[0].unit;
@@ -257,7 +446,7 @@ public partial class Ash
         m.Occupy(2,false);Require(!m.CanStart);m.Occupy(2,true);Require(!m.CanStart);
         m.Input(2,default,Party.ReadyOn,0,m.Cycle);Require(m.CanStart);
         m.Begin();
-        Require(m.FightTicks==0&&m.Kills==0&&m.Batch==1&&!fallen.Rescued&&got.Count==0);
+        Require(m.FightTicks==0&&m.Kills==0&&m.Batch==1&&fallen.Tier==0&&got.Count==0);
         Debug.Log($"COOP TRIAL CHECK waves={Party.Rounds.Length} guards={total} rescue, capacity, fire, king, wipe and restart passed={!verificationFailed}");
     }
 
@@ -276,8 +465,16 @@ public partial class Ash
             }else if(clock-_dropBorn>.9f&&(_botKeys&CombatInput.Interact)==0)keys=CombatInput.Interact;
         }
         if(_checkRescue&&_party.Stage==Party.Fight&&_party.Wave==1){
-            // In the loopback test only the remote guest in seat 3 holds F.
-            if(MySeat==2&&_party.FightTicks>=60)keys=CombatInput.Interact;
+            // A real guest moves the casualty, the other guest swings at the new position.
+            var targetSeat=_party.Players[1];
+            if(targetSeat.CanRescue){
+                float moved=Dist(targetSeat.P,targetSeat.DownAt);
+                if(MySeat==1&&moved<.62f)keys=targetSeat.Tier==1?1:2;
+                if(MySeat==2&&moved>.48f&&_party.FightTicks>=60)
+                    keys=RescueAttackKeys(this,_party.Tick);
+            }
+            CoopInput(new CombatInput{keys=keys,pressed=keys&~_botKeys,point=targetSeat.P});
+            _botKeys=keys;return;
         }else if(_party.Stage==Party.Fight)
         {
             var p=_party.Players[MySeat];var e=_party.Near(p.P);
@@ -311,7 +508,11 @@ public partial class Ash
         else if(wild.phase==0&&wild.ages[MySeat]<=0){
             command=7;wildPoint=ProofPin(MySeat);
         }else if(_party.Players[1].Hp==0){
-            if(MySeat==2)keys=CombatInput.Interact;
+            point=_party.Players[1].P;
+            var fallen=_party.Players[1];
+            float crawled=Dist(fallen.P,fallen.DownAt);
+            if(MySeat==1&&fallen.CanRescue&&crawled<.64f)keys=2;
+            if(MySeat==2&&crawled>.45f)keys=RescueAttackKeys(this,_party.Tick);
         }else if(wild.phase==0&&!WildTaken(1)){
             if(WildNearDrop()==1)command=1;
             else if(_party.Near(h.p) is Party.Body e){
@@ -335,6 +536,8 @@ public partial class Ash
         int step=0;
         float since=Time.realtimeSinceStartup;
         bool rescuing=false,sawFlag=false,sawOpening=false;
+        float lastRescue=-1;
+        bool waitingShot=false,progressShot=false,crawlSeen=false;
         void Advance(string check){
             Debug.Log($"COOP_WORLD seat={MySeat} step={step} ticks={m.FightTicks} "+check);
             step++;since=Time.realtimeSinceStartup;
@@ -350,7 +553,16 @@ public partial class Ash
                 CheckEnd(false,$"world step={step} stage={m.Stage} age={age:F1} phase={wild?.phase} issue={_tip}");yield break;
             }
             if(step==0){
-                if(hosting&&m.CanStart&&age>.5f)CoopBegin();
+                if(hosting&&m.CanStart&&age>.5f){
+                    CoopBegin();
+                    // Only pin the starter choice for an explicit wire regression.
+                    if(Array.IndexOf(Environment.GetCommandLineArgs(),"-proofHammerCharge")>=0){
+                        var options=_fighters[2]._options;
+                        int charge=IndexOfReward("H03"),at=options.IndexOf(charge);
+                        if(at>=0)options[at]=options[2];
+                        options[2]=charge;
+                    }
+                }
                 if(!InExpedition)continue;
                 Advance($"arrival z={h.p.z:F1}");continue;
             }
@@ -366,8 +578,27 @@ public partial class Ash
             }
             if(step==2){
                 var fallen=m.Players[1];
+                if(!crawlSeen&&fallen.CanRescue&&Dist(fallen.P,fallen.DownAt)>.48f){
+                    crawlSeen=true;
+                    Debug.Log($"COOP_CRAWL seat={MySeat} distance={Dist(fallen.P,fallen.DownAt):F2} target={m.RescueLimit(fallen)}");
+                    CoopShot("world-crawl-"+MySeat);
+                }
+                if(!waitingShot&&fallen.CanRescue){
+                    waitingShot=true;
+                    var helper=m.Players[2].fighter;
+                    Debug.Log($"COOP_DOWN seat={MySeat} helper={helper.role} upgrade={catalog[helper.got[0]].id} distance={Dist(helper.h.p,fallen.P):F2} blocked={WildBlocked(helper.h.p,fallen.P)}");
+                    CoopShot("world-down-"+MySeat);
+                }
+                if(!progressShot&&m.RescueFraction(fallen)>=.4f){
+                    progressShot=true;CoopShot("world-rescue-"+MySeat);
+                }
+                if(hosting&&fallen.Rescue!=lastRescue&&m.FightTicks<620&&m.GraceLeft(fallen)==m.GraceTicks){
+                    lastRescue=fallen.Rescue;
+                    Debug.Log($"COOP_PROGRESS tick={m.FightTicks} rescue={fallen.Rescue:F2} grace={m.GraceLeft(fallen)}");
+                }
                 if(fallen.Rescue>0)rescuing=true;
                 if(!rescuing||fallen.Hp==0)continue;
+                if(!crawlSeen||fallen.Tier!=1){CheckEnd(false,"expedition crawl or tier missing");yield break;}
                 Advance("guest rescue hp="+fallen.Hp);
                 if(hosting)Gather(Isles[1].p-Z*4);
                 continue;
@@ -468,7 +699,8 @@ public partial class Ash
         string path=Path.Combine(_proofDir,"invite.txt");
         bool dropsOnly=(_proof=="host"||_proof=="guest")&&Array.IndexOf(Environment.GetCommandLineArgs(),"-dropCheck")>=0;
         _checkRescue=dropsOnly&&Array.IndexOf(Environment.GetCommandLineArgs(),"-rescueCheck")>=0;
-        bool receivedProgress=false,rescueDone=false;
+        bool receivedProgress=false,rescueDone=false,crawlSeen=false;
+        int rescuesSeen=0;
         int seenDrops=0;
         bool hosting=_proof=="host"||_proof=="lan"||_proof=="web"||_proof=="direct";
         if(hosting)
@@ -541,17 +773,32 @@ public partial class Ash
             if(dropsOnly&&m.Stage!=Party.Waiting){
                 if(_checkRescue&&!rescueDone){
                     var fallen=m.Players[1];
-                    if(m.FightTicks>900||m.Wave!=1||m.FightTicks<60&&fallen.Rescue>0){
+                    if(m.FightTicks>1650||m.Wave!=1||m.FightTicks<60&&fallen.Rescue>0){
                         CheckEnd(false,"invalid rescue timing");yield break;
                     }
-                    if(fallen.Rescue>0)receivedProgress=true;
-                    if(!fallen.Rescued)continue;
-                    if(!receivedProgress||m.FightTicks<300||fallen.Hp!=32){
+                    if(fallen.CanRescue){
+                        if(fallen.Tier!=rescuesSeen){CheckEnd(false,"wrong rescue tier");yield break;}
+                        if(!crawlSeen&&Dist(fallen.P,fallen.DownAt)>.45f){
+                            crawlSeen=true;
+                            Debug.Log($"COOP_CRAWL seat={MySeat} tier={fallen.Tier} target={m.RescueLimit(fallen)} moved={Dist(fallen.P,fallen.DownAt):F2}");
+                        }
+                        if(!receivedProgress&&fallen.Rescue>0){
+                            receivedProgress=true;CoopShot($"trial-crawl-{MySeat}-{rescuesSeen}");
+                        }
+                        continue;
+                    }
+                    if(!receivedProgress||fallen.Hp==0)continue;
+                    if(!crawlSeen||m.FightTicks<=60||fallen.Hp!=32||fallen.Tier!=Min(2,rescuesSeen+1)){
                         CheckEnd(false,"rescue progress or HP");yield break;
                     }
-                    rescueDone=true;
-                    Debug.Log($"COOP_RESCUE seat={MySeat} ticks={m.FightTicks} hp={fallen.Hp}");
-                    if(hosting)yield return new WaitForSecondsRealtime(.3f);
+                    rescuesSeen++;rescueDone=rescuesSeen==3;
+                    receivedProgress=crawlSeen=false;
+                    Debug.Log($"COOP_RESCUE seat={MySeat} count={rescuesSeen} ticks={m.FightTicks} hp={fallen.Hp}");
+                    if(hosting){
+                        yield return new WaitForSecondsRealtime(.6f);
+                        if(!rescueDone)fallen.unit.hp=0;
+                    }
+                    if(!rescueDone)continue;
                 }
                 // Loopback regression only. Clear guards and let CoopBot walk, interact and claim normally.
                 if(m.Stage==Party.Pick&&_rewardOpen&&m.Wave>seenDrops){

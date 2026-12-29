@@ -150,7 +150,8 @@ public partial class Ash
         Diamond(x+85,cy+265,5,brass);
         if(Soft("退出游戏",x+94,cy+241,119,49))_overlay=Overlay.Quit;
         if(_bookWarning!="")T(_bookWarning,35,H-123,W-70,50,19,Ink(0xffad86),1);
-        T("DUYE    4.1.4    ·    灰烬孤岛",43,H-68,316,36,16,brass,1);
+        T("DUYE    4.1.4    ·    灰烬孤岛    ·    三段环救援试玩",43,H-68,440,36,16,brass,1);
+        if(Soft("F5   救援练习",W-449,H-71,148)){OpenRescuePractice();return;}
         if(Soft("F11   全屏",W-275,H-71,112))FullScreen();
         if(Soft(muted?"M   开声":"M   静音",W-148,H-71,110))ToggleMute();
     }

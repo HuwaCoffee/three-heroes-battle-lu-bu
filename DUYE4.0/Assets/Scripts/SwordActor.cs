@@ -4,7 +4,7 @@ using static UnityEngine.Mathf;
 using V=UnityEngine.Vector3;
 using Q=UnityEngine.Quaternion;
 public partial class Ash {
- sealed class SwordActor {
+ sealed partial class SwordActor {
    static readonly string[] Paths={"idle_aggressive","run_run","attack_anim","attack2_anim","attack_spin_cast","attack_spin_anim","attack_omni_cast","omni_anim","attack_crit_anim"};
    static readonly string[][] Clips={Paths,
      new[]{"idle_anim","run_anim","attack01_anim","attack_frost_arrow_anim","cast_multishot","cast2_silence_anim"},
@@ -73,7 +73,12 @@ public partial class Ash {
        elbows[i].rotation=Q.FromToRotation(hands[i].position-elbows[i].position,b)*elbows[i].rotation;
      }
    }
-   public void Release(){if(hammerModel)Destroy(hammerModel.gameObject);if(hammerMesh)Destroy(hammerMesh);if(cord)Destroy(cord);if(line)Destroy(line);Destroy(root.gameObject);}
+   public void Release(){
+     // A practice restart may render the next party before Unity processes Destroy.
+     root.gameObject.SetActive(false);
+     if(hammerModel){hammerModel.gameObject.SetActive(false);Destroy(hammerModel.gameObject);}
+     if(hammerMesh)Destroy(hammerMesh);if(cord)Destroy(cord);if(line)Destroy(line);Destroy(root.gameObject);
+   }
    public Transform root;
    public V guard,tip;
    readonly Transform _blade;
@@ -110,7 +115,7 @@ public partial class Ash {
      _stride=new Q[_legs.Length];
      top=B("Bow3_0_A_R");bottom=B("Bow2_0_A_L");nock=B("attach_bone");bow=B("Bow1_0");spine=B("spine2");
 
-     var g=new GameObject("String",typeof(MeshFilter),typeof(MeshRenderer));g.transform.SetParent(root,false);
+     var g=_stringObject=new GameObject("String",typeof(MeshFilter),typeof(MeshRenderer));g.transform.SetParent(root,false);
      cord=new Mesh();cord.MarkDynamic();cord.vertices=pts;
      cord.triangles=new[]{0,1,2,2,1,3,2,3,4,4,3,5,6,7,8,8,7,9,10,11,12,10,12,13,10,13,11};
      line=new Material(Resources.Load<Shader>("Bowstring"));g.GetComponent<MeshFilter>().sharedMesh=cord;g.GetComponent<MeshRenderer>().sharedMaterial=line;
@@ -134,6 +139,7 @@ public partial class Ash {
        .Select(s=>Resources.Load<AnimationClip>(Folder(id)+s)).ToArray();
      if(_motion.Any(c=>!c)||id==0&&_point.magnitude<.3f)throw new System.Exception("Sword rig missing motion or blade tip");
      _pelvis=root.Find(id==2?"pelvis":"root");
+     _crawl=new CrawlSkeleton(_bones,_pelvis,_role);
      if(id==0){
        _motion[8].SampleAnimation(root.gameObject,0);
        _jumpAnchor=_pelvis.localPosition;
@@ -183,6 +189,11 @@ public partial class Ash {
      if(cord)StringPose();
    }
    public void Pose(Unit u,float t,float dt,float iceAge){
+     if(_state==Prone){
+       _crawl.UnhideWeapon();
+       if(cord)_stringObject.SetActive(true);
+       _lastPosition=u.p;dt=1f/60;
+     }
      V step=u.p-_lastPosition;
      float travel=dt>0&&_state>=0?step.magnitude:0;
      _lastPosition=u.p;
@@ -207,7 +218,7 @@ public partial class Ash {
        _stridePhase=Repeat(_stridePhase+direction*Min(travel,Max(0,dt)*8)/(2.86f*root.localScale.z),1);
        _strideWeight=MoveTowards(_strideWeight,travel>.0001f?u.run*.84f:0,Max(.001f,dt)*10);
      }else if(_role==2&&u.act!=0&&!u.recoverWalk){
-       float phase=u.phase;
+       float phase=BracedPhase(u,t);
        if(u.act==1){
          state=u.punch?0:u.reverse?8:2;
          // On the 49-frame timeline, weapon_end crosses forward on slice frame 12 and overhead frame 13.
@@ -239,7 +250,7 @@ public partial class Ash {
        s=Clamp01(phase)*_motion[state].length;
      }else if(u.act==1&&!u.recoverWalk){
        state=u.jump?8:u.reverse?3:2;
-       float f=AttackPhase(u,u.jump?11f/29:.36f);
+       float f=AttackPhase(BracedPhase(u,t),u.release,u.jump?11f/29:.36f);
        s=Min(1,f)*_motion[state].length;
      }else if(u.act==5){
        state=elapsed<SpinWind?4:5;
@@ -261,13 +272,15 @@ public partial class Ash {
      Sample(state,s,dt,rainYaw);
      if(_role==2&&u.unarmed&&u.act!=4)PunchPose(u);
    }
-   static float AttackPhase(Unit u,float hit){
-     float release=Clamp(u.release,.01f,.99f);
-     return u.phase<release?u.phase/release*hit:hit+(1-hit)*(u.phase-release)/(1-release);
+   static float AttackPhase(float phase,float at,float hit){
+     float release=Clamp(at,.01f,.99f);
+     return phase<release?phase/release*hit:hit+(1-hit)*(phase-release)/(1-release);
    }
+   float _fadeSpan=.057f;
    void Sample(int state,float seconds,float dt,float rainYaw=0){
      if(state!=_state){
-       _fade=_state<0?0:state==5?.035f:.057f;
+       _fadeSpan=_state==Prone?.16f:.057f;
+       _fade=_state==-1?0:state==5?.035f:_fadeSpan;
        for(int i=1;i<_bones.Length;i++){_pos[i]=_bones[i].localPosition;_rot[i]=_bones[i].localRotation;}
        _state=state;
      }
@@ -291,7 +304,7 @@ public partial class Ash {
      }
      if(_fade>0){
        _fade=Max(0,_fade-Max(.001f,dt));
-       float f=SmoothStep(0,1,_fade/.057f);
+       float f=SmoothStep(0,1,_fade/_fadeSpan);
        for(int i=1;i<_bones.Length;i++){
          var b=_bones[i];
          b.SetLocalPositionAndRotation(V.Lerp(b.localPosition,_pos[i],f),Q.Slerp(b.localRotation,_rot[i],f));

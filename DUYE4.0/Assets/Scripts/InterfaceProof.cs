@@ -6,6 +6,262 @@ public partial class Ash
     {
         pendingClick=mode;clickPosition=new Vector2(x*sc,Screen.height-y*sc);cam.Render();
     }
+    System.Action<string,float,float,float> _traceEffect;
+    IEnumerator CheckRescueFeedback()
+    {
+        OpenRescuePractice();
+        var wait=new WaitForEndOfFrame();
+        var trace=new System.Text.StringBuilder();
+        bool capture=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-impactFilm")>=0;
+        _effectsGain=1;
+        int contacts=0,rises=0,sounds=0;
+        string last="",label="";
+        _traceEffect=(name,pitch,gain,pan)=>{
+            sounds++;
+            if(name=="RescueRise")rises++;
+            else if(name.StartsWith("Rescue",System.StringComparison.Ordinal)){
+                last=name;contacts++;Require(gain>0&&pitch>.7f&&pitch<1.2f);
+                if(label=="receiverPair")Require(gain>.30f&&pan==0);
+            }
+            trace.AppendLine(System.FormattableString.Invariant($"{label}\t{_party.FightTicks}\t{name}\t{pitch:F5}\t{gain:F5}\t{pan:F5}"));
+        };
+        void Begin(string tag,int hero,bool watch=false,bool pair=false){
+            label="setup";
+            ResetRescuePractice(hero,watch,pair);
+            label=tag;contacts=rises=sounds=0;last="";
+        }
+        void Step(CombatInput input){
+            CoopInput(input);StepRescuePractice();CoopPose(1f/60);
+            int tick=_party.FightTicks;
+            if(!capture||tick%2!=0||label=="miss1"||label=="miss2"||label=="fade"||label=="pair"&&tick<166)return;
+            cam.orthographicSize=label=="strike1"?7.2f:6.25f;
+            if(label=="strike1")cam.transform.position-=X*2.65f;
+            Shot($"frame-{label}-{tick:D4}");
+        }
+        string[] strikes={"RescueBlade","RescueArrow","RescueHammer"};
+        for(int hero=0;hero<3;hero++){
+            Begin("miss"+hero,hero);
+            int prior=0;
+            for(int t=0;t<108;t++){
+                int keys=t<43?RescueAttackKeys(this,t):0;
+                Step(new CombatInput{keys=keys,pressed=keys&~prior,point=h.p-X*9});prior=keys;
+                if(capture&&t%18==0)yield return wait;
+            }
+            Require(sounds>0&&contacts==0&&rises==0&&_party.Players[1].Rescue==0);
+            Require(!fx.Exists(f=>f.kind==RescueCue));
+            Begin("strike"+hero,hero);
+            var p=_party.Players[1];prior=0;
+            yield return wait;
+            for(int t=0;t<30;t++)Step(default);
+            int start=_party.FightTicks;
+            int landed=0,first=-1;
+            for(int t=0;t<290&&p.Hp==0;t++){
+                float before=p.Rescue;int keys=RescueAttackKeys(this,t);
+                Step(new CombatInput{keys=keys,pressed=keys&~prior,point=p.P});prior=keys;
+                if(p.Rescue>before||p.Hp>0){
+                    landed++;
+                    Require(contacts==landed&&last==strikes[hero]&&fx.Exists(f=>f.kind==RescueCue));
+                    if(p.Hp<=0){
+                        Require(p.fighter.AidAge==0&&Mathf.Abs(p.fighter._aidBefore-before/100)<.0001f);
+                        Require(LitAidSegments(p.Tier,_party.RescueFraction(p))<LitAidSegments(p.Tier,p.fighter._aidBefore));
+                    }
+                    if(first<0)first=t;
+                }
+                if(t==first+2&&first>=0){Require(p.fighter.AidBreath<0);Shot("rescueImpact"+hero);}
+                if(t==first+7&&first>=0)Require(p.fighter.AidBreath>0);
+                if(capture&&t%18==0)yield return wait;
+            }
+            Require(p.Hp>0&&rises==1&&contacts==(hero==0?8:hero==1?7:5));
+            Require(_party.FightTicks-start==(hero==0?197:hero==1?226:224));
+            Require(shake==0&&p.fighter.shake==0&&spirit==100&&_party.Players[0].Damage==0);
+            Debug.Log($"COOP IMPACT hero={hero} clip={last} contacts={contacts} finish={rises} ticks={_party.FightTicks-start} passed={!verificationFailed}");
+            if(capture)for(int t=0;t<54;t++){Step(default);if(t%18==0)yield return wait;}
+            if(hero!=0)continue;
+            // Reuse the practice repeat button, including the actual tier history.
+            for(int tier=1;tier<=2;tier++){
+                label="tier"+(tier+1);contacts=rises=prior=0;
+                RepeatCasualty();
+                for(int t=0;t<32;t++)Step(default);
+                Require(p.CanRescue&&p.Tier==tier&&LitAidSegments(tier,_party.RescueFraction(p))==tier+1);
+                Require(p.fighter.AidBreath==0);
+                Shot("sealTier"+(tier+1));
+                for(int t=0;t<320&&p.Hp==0;t++){
+                    int keys=RescueAttackKeys(this,t);
+                    Step(new CombatInput{keys=keys,pressed=keys&~prior,point=p.P});prior=keys;
+                    if(t==90)Shot("sealCut"+(tier+1));
+                    if(capture&&t%18==0)yield return wait;
+                }
+                Require(p.Hp>0&&rises==1&&contacts==(tier==1?9:10));
+                if(capture)for(int t=0;t<54;t++){Step(default);if(t%18==0)yield return wait;}
+            }
+            label="fade";RepeatCasualty();
+            for(int i=0;i<3;i++){
+                Require(RescueHit(p.unit,h.p,Aid.sword,RescueContact.Blade));
+                for(int t=0;t<27;t++)Step(default);
+            }
+            float Remains()=>LitAidSegments(p.Tier,_party.RescueFraction(p));
+            float after=Remains();
+            Require(Mathf.Abs(after-2.1f)<.001f);
+            for(int i=_party.GraceLeft(p);i>0;i--)Step(default);
+            Require(Remains()==after);
+            for(int i=0;i<60;i++)Step(default);
+            Require(Remains()>after&&Remains()<3);
+            Shot("sealDecay");
+            for(int i=0;i<240;i++)Step(default);
+            Require(Remains()==3&&p.CanRescue&&p.fighter.AidBreath==0);
+            Debug.Log("COOP SEAL CHECK repeat, removal, decay, no expiry and pose passed="+!verificationFailed);
+        }
+        Begin("self",0,true);_assist=true;
+        yield return wait;
+        for(int t=0;t<380&&h.hp==0;t++){
+            Step(default);
+            Require(shake==0&&shakeZoom==0&&h.hurt==0);
+            if(contacts==1&&_party.GraceLeft(_party.Players[0])==178)Shot("rescueImpactSelf");
+            if(capture&&t%18==0)yield return wait;
+        }
+        Require(h.hp>0&&rises==1&&contacts==5);
+        if(capture)for(int t=0;t<54;t++){Step(default);if(t%18==0)yield return wait;}
+        Begin("pair",0,false,true);
+        yield return wait;
+        for(int t=0;t<205;t++){Step(default);if(capture&&t%18==0)yield return wait;}
+        var a=_party.Players[1];var b=_party.Players[2];
+        int beats=0;
+        for(int t=0;t<280&&a.Hp==0;t++){
+            float before=a.Rescue;
+            Step(new CombatInput{pressed=t==0?CombatInput.Skill:0,point=Z});
+            if(a.Rescue>before||a.Hp>0)beats++;
+            if(beats==6&&_party.GraceLeft(a)==178)Shot("rescueImpactBoth");
+            if(capture&&t%18==0)yield return wait;
+        }
+        Require(a.Hp>0&&b.Hp>0&&beats==20&&contacts==beats&&last=="RescueBeat"&&rises==1);
+        Debug.Log($"COOP IMPACT PAIR hits={beats*2} sounds={contacts} passed={!verificationFailed}");
+        if(capture)for(int t=0;t<54;t++){Step(default);if(t%18==0)yield return wait;}
+        Begin("stacked",0,false,true);
+        _party.Players[1].unit.p=_party.Players[2].unit.p=Vector3.zero;
+        for(int i=0;i<26;i++){StepRescuePractice();CoopPose(1f/60);}
+        Shot("sealStacked");
+        // Test both target orders. Each downed listener gets the local
+        // centered pulse, never another listener's quieter off-axis pulse.
+        for(int order=0;order<2;order++){
+            Begin("receiverPair",0,true);
+            var remote=_party.Players[1];
+            remote.unit.hp=0;_party.Step();
+            var caster=_fighters[2];
+            Require(caster.RescueHit(order==0?remote.unit:h,caster.h.p,5));
+            Require(caster.RescueHit(order==0?h:remote.unit,caster.h.p,5));
+            _party.Step();
+            Require(contacts==1&&remote.Rescue==5&&_party.Players[0].Rescue==5&&_ambientAid.clip==null);
+        }
+        Debug.Log("COOP SEAL RECEIVERS both target orders, centered sound passed="+!verificationFailed);
+        Begin("network",0);
+        var target=_party.Players[1];
+        _cues.Clear();
+        for(int i=0;i<128;i++)_cues.Add(new Cue{kind=4,life=.1f});
+        _recording=true;
+        Require(RescueHit(target.unit,h.p,Aid.sword,RescueContact.Blade));
+        Require(contacts==1&&_cues.Count==128&&_cues[0].kind==RescueCue);
+        using(var bytes=new System.IO.MemoryStream()){
+            WriteCues(new System.IO.BinaryWriter(bytes),false);
+            _lastAidBeat=-1;_recording=false;fx.Clear();bytes.Position=0;
+            ReadCues(new System.IO.BinaryReader(bytes),false);
+            Require(contacts==2&&last=="RescueBlade"&&fx.FindAll(f=>f.kind==RescueCue).Count==1);
+            Require(bytes.Position==bytes.Length&&target.Rescue==13&&target.Hp==0);
+        }
+        _traceEffect=null;
+        System.IO.File.WriteAllText(System.IO.Path.Combine(logdir,"impact.tsv"),trace.ToString());
+        Debug.Log("COOP IMPACT CHECK whiffs, three weapons, receiver, double rescue, saturated cue frame passed="+!verificationFailed);
+        CoopLeave("",true);
+    }
+
+    IEnumerator CheckCrawlPractice(){
+        var wait=new WaitForEndOfFrame();
+        OpenRescuePractice();
+        yield return wait;Shot("rescueStart");
+        void Move(int direction,int frames){
+            for(int i=0;i<frames;i++){
+                int attacks=CombatInput.LeftMouse|CombatInput.Roll|CombatInput.Skill|CombatInput.Ultra;
+                CoopInput(new CombatInput{keys=direction|attacks,pressed=attacks,point=h.p+Z});
+                StepRescuePractice();
+                CoopPose(1f/60);
+            }
+        }
+        for(int hero=0;hero<3;hero++){
+            ResetRescuePractice(hero,true);
+            var p=_party.Players[0];var start=p.P;
+            yield return wait;
+            Move(2|8,90);
+            Require(p.CanRescue&&p.Rescue==0&&p.Action==0&&h.rig.root.gameObject.activeSelf&&shake==0);
+            Require(Mathf.Abs(Dist(p.P,start)-1.2f)<.015f);
+            var hip=h.rig.root.Find(hero==2?"pelvis":"root");
+            var weaponName=hero==0?"sword_1":hero==1?"Bow1_0":"weapon_0";
+            var held=System.Array.Find(h.rig.root.GetComponentsInChildren<Transform>(),v=>v.name==weaponName);
+            Require(hip.position.y<.6f&&held.localScale.x<.01f);
+            Shot("crawl"+hero);
+            cam.orthographicSize=2.95f;
+            cam.transform.position=p.P+Y*.45f-cam.transform.forward*37;
+            Shot("crawlDetail"+hero);
+            Move(2|8,385);
+            float travelled=Dist(p.P,start);
+            Require(Mathf.Abs(travelled-6)<.01f&&p.Hp==0&&p.Action==0);
+            Shot("crawlLimit"+hero);
+            Move(1|4,55);
+            var stop=p.P;Move(0,20);
+            Require(Dist(p.P,stop)<.001f&&Dist(p.P,start)<5.4f);
+            _assist=true;
+            for(int i=0;i<420&&p.Hp==0;i++){
+                CoopInput(default);StepRescuePractice();
+                CoopPose(1f/60);
+                if(i==130)Shot("crawlHelp"+hero);
+            }
+            Require(p.Hp==Mathf.CeilToInt(p.MaxHp*.4f)&&p.Tier==1&&p.Rescue==0&&h.iframe>0);
+            for(int i=0;i<20;i++){StepRescuePractice();CoopPose(1f/60);}
+            Shot("crawlSaved"+hero);
+            Require(h.rig.root.gameObject.activeSelf&&Dist(h.p,h.rig.root.position)<.01f);
+            Require(hip.position.y>.8f&&held.localScale.x>.1f);
+            RepeatCasualty();Move(1,60);
+            Require(_party.RescueLimit(p)==115&&p.CanRescue);
+            _assist=true;
+            for(int i=0;i<390&&p.Hp==0;i++){CoopInput(default);StepRescuePractice();}
+            Require(p.Hp>0&&p.Tier==2);
+            RepeatCasualty();Move(0,20);Shot("crawlThird"+hero);
+            Require(_party.RescueLimit(p)==130&&p.CanRescue);
+            Debug.Log($"COOP CRAWL PRACTICE hero={hero} radius={travelled:F2} tiers=100/115/130 elapsed={_party.FightTicks} passed={!verificationFailed}");
+        }
+        // Move two casualties from outside the attack range into a single area cast.
+        ResetRescuePractice(0,both:true);
+        var m=_party;var a=m.Players[1];var b=m.Players[2];
+        yield return wait;
+        for(int i=0;i<200;i++){StepRescuePractice();CoopPose(1f/60);}
+        Require(Dist(a.P,b.P)<2.85f&&a.CanRescue&&b.CanRescue);
+        CoopInput(new CombatInput{pressed=CombatInput.Skill,point=Z});
+        for(int i=0;i<280;i++){
+            StepRescuePractice();CoopPose(1f/60);
+            if(i==120){
+                Require(a.Rescue>0&&a.Rescue==b.Rescue&&a.CanRescue&&b.CanRescue);
+                Shot("crawlTogether");
+            }
+        }
+        Require(_standUp>0&&a.Hp>0&&b.Hp>0&&a.Tier==1&&b.Tier==1&&spirit==100);
+        // A tier only cools off while alive. The current casualty's threshold stays fixed.
+        a.unit.hp=0;m.Step();
+        int interval=Mathf.RoundToInt(m.Rules.reliefSeconds*60);
+        m.AddRescue(a,60);
+        for(int i=1;i<=interval+1;i++){
+            m.Step();
+            if(i==180)Require(a.Rescue==60);
+            if(i==300)Require(a.Rescue==36);
+            if(i==480)Require(a.Rescue==0);
+        }
+        Require(a.Tier==1&&a.CanRescue&&b.Tier==0&&m.RescueLimit(a)==115);
+        m.AddRescue(a,115);m.Step();
+        Require(a.Tier==2&&a.Hp>0);
+        for(int i=1;i<interval;i++)m.Step();
+        Require(a.Tier==2);m.Step();Require(a.Tier==1);
+        for(int i=0;i<interval;i++)m.Step();
+        Require(a.Tier==0);
+        Debug.Log("COOP CRAWL TOGETHER single cast, decay 3/5/8s, independent alive-only tier relief passed="+!verificationFailed);
+        CoopLeave("",true);
+    }
     void CheckEnemyThreats(){
         StartRun(true);
         var origin=h.p+X*3+Y*.86f;
@@ -401,14 +657,18 @@ public partial class Ash
         for(int i=0;i<60;i++)_party.Step();
         Require(casualty.Rescue==0&&casualty.Hp==0);
         yield return wait;Shot("teamRescuePrompt");
-        for(int i=0;i<120;i++){
-            _party.Input(0,new CombatInput{keys=CombatInput.Interact},0,_party.Wave,_party.Cycle);
+        for(int i=0;i<102;i++){
+            int press=i%30==0?CombatInput.LeftMouse:0;
+            _party.Input(0,new CombatInput{keys=press,pressed=press,point=casualty.P},0,_party.Wave,_party.Cycle);
             _party.Step();
         }
         yield return wait;Shot("teamRescue");
-        Require(casualty.Rescue==Party.RescueTicks/2&&casualty.Hp==0);
+        Require(casualty.Rescue>0&&casualty.Hp==0&&_party.GraceLeft(casualty)>0);
+        float retained=casualty.Rescue;
         _party.Input(0,default,0,_party.Wave,_party.Cycle);
-        _party.Step();Require(casualty.Rescue==0);
+        for(int i=0;i<_party.GraceTicks+25;i++)_party.Step();
+        Require(casualty.Rescue>0&&casualty.Rescue<retained);
+        yield return wait;Shot("teamRescueDecay");
         // Exercise the actual party transitions and render the second weapon and stat offers.
         _party.Begin();
         for(int wave=1;wave<=5;wave++){
@@ -430,6 +690,32 @@ public partial class Ash
             _party.Step();
         }
         CoopLeave("",true);
+        UIClick(W-375,H-51);yield return wait;
+        Require(_rescuePractice&&_party.Count==3&&_party.Left==0&&_party.Players[1].CanRescue);
+        Shot("rescuePractice");
+        for(int pass=0;pass<4;pass++){
+            if(pass>0){ResetRescuePractice(pass%3);yield return wait;}
+            _assist=pass==3;
+            int old=0;
+            for(int t=0;t<300&&_standUp==0;t++){
+                int keys=RescueAttackKeys(this,t);
+                CoopInput(new CombatInput{keys=keys,pressed=keys&~old,point=_party.Players[1].P});
+                old=keys;StepRescuePractice();
+                if(t==99&&pass==0){CoopPose(1f/60);Shot("rescuePracticeHit");}
+            }
+            Require(_standUp>0&&_standUp<=(_assist?135:240)&&_party.Left==0&&_party.Players[1].Hp>0);
+        }
+        CoopPose(1f/60);Shot("rescuePracticeDuo");
+        ResetRescuePractice(0,true);yield return wait;
+        for(int t=0;t<160;t++)StepRescuePractice();
+        CoopPose(1f/60);Shot("rescuePracticeDown");
+        Require(h.hp==0&&shake==0&&_party.Players[0].Rescue==0);
+        _assist=true;
+        for(int t=0;t<320;t++)StepRescuePractice();
+        Require(_standUp>180&&h.hp==40);
+        CoopLeave("",true);
+        Require(!_inRoom&&!_rescuePractice&&mode==Mode.Title&&_party==null);
+        Debug.Log("RESCUE PRACTICE CHECK hero swaps, duo, down, menu passed="+!verificationFailed);
         Debug.Log("GLACIER_CHECK "+!verificationFailed);
     }
 }

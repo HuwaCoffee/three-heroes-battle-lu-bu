@@ -63,7 +63,7 @@ public partial class Ash
         WHealth();
         WProgress(leader,banner);
         if(h.hp>0)WAbilities();
-        else WMessage(_inRoom?"已倒地    等待队友救援":"已倒地",H-112,23,wBlood);
+        else if(!_inRoom)WMessage("已倒地",H-112,23,wBlood);
         if(h.hp>0){
             string prompt=WildPrompt();
             if(!string.IsNullOrEmpty(prompt))WMessage(prompt,H-259,21,wWhite);
@@ -160,6 +160,13 @@ public partial class Ash
         WVeil(9,top+(own?31:19),left+width+93,own?76:46);
         WCameo(center,own?28:20,c.role,seat);
         string prefix=_inRoom?"P"+(id+1)+"  ":"";
+        if(_inRoom&&hero.hp<=0){
+            float y=center.y-14;
+            WOneLine(prefix+Titles[c.role],left,y,own?143:119,29,own?19:16,own?wWhite:seat,1,true);
+            WOneLine(RescueStatus(_party.Players[id]),left+width-62,y,62,29,own?18:16,AidLilac,2);
+            if(own)_wLastLife=0;
+            return;
+        }
         WOneLine(prefix+Titles[c.role],left,top-3,own?131:115,29,own?19:16,own?wWhite:seat,1,true);
         string rhs=hero.hp>0?(own?CeilToInt(hero.hp)+" / "+CeilToInt(hero.max):"Lv."+c.wh.level):"倒地";
         float numberWidth=own?106:62;
@@ -196,7 +203,7 @@ public partial class Ash
             wh.level<15?"下次锻体    Lv. "+((wh.level/3+1)*3):"锻体已完成";
         T(next,x-31,66,286,32,17,available>0?wWarm:wSilver,2);
         T("M  地图     P  角色     Tab  天赋",x-52,99,307,28,16,wSoft,2);
-        if(wild.elapsed<18&&leader==null){
+        if(h.hp>0&&wild.elapsed<18&&leader==null){
             WOneLine("F  互动     G  饮药     空格  闪避",x-65,129,320,28,16,wSilver,2);
             WOneLine("E  特殊技     R  满能量时施放大招",x-75,156,330,28,16,wSilver,2);
             if(wild.tuning.travelSpeedPercent>100)
@@ -309,7 +316,8 @@ public partial class Ash
         if(_inRoom)for(int i=0;i<3;i++){
             var c=_fighters[i];
             if(c==null||c.h==null||i==WSelf||c.h.hp>0)continue;
-            WTag(c.h.p,"P"+(i+1)+" 倒地",wBlood,true);
+            var p=_party.Players[i];
+            WTag(c.h.p,"P"+(i+1)+" "+RescueStatus(p),AidLilac,true);
         }
         if(wild.phase==5)return;
         bool personal=WFlag(WSelf);
@@ -363,8 +371,8 @@ public partial class Ash
         if(span<1&&offOnly)return;
         XY point=mid+delta/Max(1,span);
         float distance=Dist(h.p,pos);
-        string text=name+"  "+CeilToInt(distance)+"m";
-        float half=Min(140,14+name.Length*8.8f+28);
+        string text=offOnly?name:name+"  "+CeilToInt(distance)+"m";
+        float half=Min(140,14+name.Length*8.8f+(offOnly?0:28));
         point.x=Clamp(point.x,half+22,W-half-22);
         if(point.x<414)point.y=Max(point.y,_inRoom?232:136);
         else if(point.x>W-390)point.y=Max(point.y,wild.elapsed<18?243:158);

@@ -39,7 +39,7 @@ public partial class Ash
         }
         if(InExpedition){
             WildGUI();
-            if(!WildModal)RescueHints();
+            if(!WildModal&&!clean)RescueHints();
             else if(Time.unscaledTime<_tipUntil)WMessage(_tip,52,19,wWarm);
             return;
         }
@@ -54,7 +54,7 @@ public partial class Ash
         {
             var p=_party.Players[i];if(!p.Active)continue;
             var c=Accents[p.Kind];
-            LifePlate(23,22+i*59,p.Kind,p.Hp,p.MaxHp,i==MySeat?"我  ":"P"+(i+1)+"  ",true);
+            LifePlate(23,22+i*59,p.Kind,p.Hp,p.MaxHp,i==MySeat?"我  ":"P"+(i+1)+"  ",true,p);
             if(_fighters[i]!=null && p.Hp>0)
             {
                 Vector2 v=Project(_fighters[i].h.rig.root.position+Y*2.56f);
@@ -69,11 +69,11 @@ public partial class Ash
         }
         var me=_party.Players[MySeat];
         if(_party.Stage==Party.Fight){
-            CombatTop(_party.Wave,_party.Remaining,true);
+            if(_rescuePractice)RescuePracticeHUD();
+            else CombatTop(_party.Wave,_party.Remaining,true);
             if(Time.unscaledTime<_tipUntil)Mid(_tip,103,19,gold);
             RescueHints();
-            if(me.Hp<=0)Mid(me.Rescued?"本波救援已用":"等待救援",H-96,22,paper);
-            else {
+            if(me.Hp>0){
                 SkillTray(spirit,hammerState==1||hammerState==2?0:cd[1],cd[3],true);
                 for(int i=0;i<got.Count;i++)Badge(got[i],24+43*i,203,36);
                 GrowthHUD();

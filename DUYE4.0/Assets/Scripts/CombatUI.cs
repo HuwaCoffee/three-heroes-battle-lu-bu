@@ -2,7 +2,7 @@ using UnityEngine;
 using static UnityEngine.Mathf;
 public partial class Ash
 {
-    void LifePlate(float x,float y,int who,int hp,int max,string prefix,bool compact)
+    void LifePlate(float x,float y,int who,int hp,int max,string prefix,bool compact,Party.Body member=null)
     {
         var tint=Accents[who];
         float ht=compact?54:72;
@@ -12,6 +12,11 @@ public partial class Ash
         Pin(x+35,c,compact?31:38,tint);
         Diamond(x+35,c,compact?28:35,coal);
         T(Marks[who],x+9,c-20,52,40,compact?19:24,tint,0,true);
+        if(member!=null&&member.CanRescue){
+            T(prefix+Titles[who],x+70,c-16,159,32,17,ivory,1);
+            T(RescueStatus(member),x+203,c-16,90,32,16,AidLilac,2);
+            return;
+        }
         T(prefix+Titles[who],x+70,y+(compact?1:6),155,32,compact?17:20,ivory,1);
         T(hp<=0?"倒地":hp+" / "+max,x+192,y+(compact?1:6),101,32,16,hp<=0?danger:paper,2);
         Bar(x+71,y+(compact?35:43),221,compact?7:10,(float)hp/Max(1,max),compact?tint:Ink(0xc54332));

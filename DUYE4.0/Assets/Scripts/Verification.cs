@@ -878,6 +878,12 @@ public partial class Ash {
    rt=new RenderTexture(Screen.width,Screen.height,24);rt.Create();cam.targetTexture=rt;
    var end=new WaitForEndOfFrame();
    for(int i=0;i<6;i++)yield return end;
+   if(System.Array.IndexOf(args,"-rescueFeedbackCheck")>=0){
+     yield return CheckRescueFeedback();Application.Quit(verificationFailed?1:0);yield break;
+   }
+   if(System.Array.IndexOf(args,"-crawlCheck")>=0){
+     yield return CheckCrawlPractice();Application.Quit(verificationFailed?1:0);yield break;
+   }
    if(System.Array.IndexOf(args,"-bowTimingCheck")>=0){
      CheckBowTiming();Application.Quit(verificationFailed?1:0);yield break;
    }

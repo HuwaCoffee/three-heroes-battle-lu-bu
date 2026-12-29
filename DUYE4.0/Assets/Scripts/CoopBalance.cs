@@ -89,7 +89,7 @@ public partial class Ash
             for(int t=0;t<700&&Array.Exists(m.Players,p=>p.Hp==0)&&m.Stage==Party.Fight;t++){
                 for(int i=0;i<3;i++)if(m.Players[i].Hp>0){
                     var help=MeasureInput(_fighters[i],lead);
-                    help.keys&=15|CombatInput.Interact;
+                    help.pressed=help.keys&~prior[i];prior[i]=help.keys;
                     m.Input(i,help,0,m.Wave,m.Cycle);
                 }
                 m.Step();
@@ -124,6 +124,17 @@ public partial class Ash
         EndDay();if(!Fight(WildSecond))return;
         EndDay();Fight(WildEnd);
     }
+    // Exercise normal press/release edges and target selection in the journey and wire checks.
+    static int RescueAttackKeys(Ash c,int tick)
+    {
+        if(c.h.dash>0)return 0;
+        // Charged hammer needs a fresh press after every recovery. Re-pressing
+        // during the first half of the swing loses the edge and cannot auto-repeat.
+        bool held=c.role==1?(c.Drawing?c.h.phase<1:c.h.act==0):
+            c.role==2?!c.Has("H03")||c.h.act==0||c.h.act==2&&c.h.phase<1:
+            c.Has("J01")||tick%6<3;
+        return held?CombatInput.LeftMouse:0;
+    }
     CombatInput MeasureInput(Ash c,Unit lead)
     {
         var self=c.h;
@@ -134,14 +145,13 @@ public partial class Ash
             destination=ally.h.p;rescue=true;break;
         }
         V delta=destination-self.p;
-        float reach=rescue?1.8f:c.role==1?3.8f:1.7f;
+        float reach=rescue?(c.role==1?4f:1.55f):c.role==1?3.8f:1.7f;
         bool danger=false;
         foreach(var e in mob){
             float left=(ImpactTime(e)-e.phase)*e.duration;
             if(e.kind>=3&&e.act!=0&&!e.fired&&left>.01f&&left<.2f&&Dist(e.move==1||e.move==2?e.target:e.p,self.p)<ImpactRadius(e)+.3f)danger=true;
         }
         foreach(var j in jobs)if(j.kind==4&&j.delay<.18f&&Dist(j.p,self.p)<j.r+.2f)danger=true;
-        if(rescue&&delta.magnitude<Party.RescueRadius)keys|=CombatInput.Interact;
         if(!rescue&&danger&&c.cd[3]<=0&&c.zone==null&&self.iframe<.1f){
             keys|=CombatInput.Roll;
             delta=(Z*delta.x-X*delta.z).normalized*9;
@@ -150,8 +160,12 @@ public partial class Ash
             if(delta.x<-.5f)keys|=1;if(delta.x>.5f)keys|=2;
             if(delta.z>.5f)keys|=4;if(delta.z<-.5f)keys|=8;
         }
+        if(rescue){
+            if(delta.magnitude<=reach)keys|=RescueAttackKeys(c,_party.Tick);
+            return new CombatInput{keys=keys,point=destination};
+        }
         float gap=Dist(lead.p,self.p);
-        if(self.dash>0||(keys&CombatInput.Roll)!=0||rescue&&delta.magnitude>Party.RescueRadius)
+        if(self.dash>0||(keys&CombatInput.Roll)!=0)
             return new CombatInput{keys=keys,point=destination};
         if(!rescue&&c.spirit>=100&&gap<7&&_party.Tick%18==0)keys|=CombatInput.Ultra;
         else if(c.role==1&&c.Drawing&&self.act==5){
