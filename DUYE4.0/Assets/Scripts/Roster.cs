@@ -167,7 +167,13 @@ public partial class Ash {
      string seat=$"P{i+1}   "+(i==0?"房主":ready?"已准备":"未准备")+(mine?"  ·  我":"");
      T(seat,mid-step/2,cy+108,step,30,18,ready?jade:mine?gold:fog);
      T(Titles[kind],mid-step/2,cy+138,step,42,27,c,0,true);
-     if(mine)Ornament(mid,cy+189,step-32,c);
+     if(_party.Expedition){
+       var carried=mine&&!ready?_port.Equipped(kind):_party.Players[i].keepsake;
+       if(carried!=Relic.None){
+         PortIcon(carried,mid-57,cy+195,32);
+         WOneLine(PortName(carried),mid-35,cy+178,125,34,18,wWarm,1,true);
+       }else WOneLine("未携带信物",mid-step/2,cy+178,step,34,17,fog);
+     }else if(mine)Ornament(mid,cy+189,step-32,c);
    }
    if(lobby){
      T("我的英雄",left,cy+220,122,54,20,ochre,1);
@@ -186,6 +192,7 @@ public partial class Ash {
    }
    float bottom=cy+350;
    Box(left,bottom-22,right-left,1,A(brass,.36f));
+   if((lobby?_party.Expedition:!oldTrial)&&PortRosterEntry(lobby,who,left,bottom,stage))return;
    if(lobby){
      if(Btn(_link.Host?"解散房间":"离开房间",left,bottom,191,false,56)){if(_link.Host&&_party.Count>1)_overlay=Overlay.LeaveRoom;else CoopLeave();return;}
      if(Btn("复制邀请   C",right-DetailsWidth,bottom,212,false,56))CoopCopy();

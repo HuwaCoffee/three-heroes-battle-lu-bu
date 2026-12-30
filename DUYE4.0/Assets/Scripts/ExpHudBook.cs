@@ -240,6 +240,10 @@ public partial class Ash
         string title=initial?"选择初始武器强化":body?"锻体":WildPrize(source,source<32?Isles[source].type:"",IsRaid(source));
         string sub=initial?Titles[role]+"     ·     武器强化上限两项":body?"可锻体 "+Max(0,wh.level/3-wh.spent)+" 次    ·    每次选择一项":
             (source<32?Isles[source].name:"守夜奖励")+"     ·     "+Titles[role];
+        if(wh.port.back){
+            title=initial?"试铸  ·  特殊技强化":"借潮  ·  "+WildSchool(PortPair(source))+"赐福";
+            sub=initial?Titles[role]+"    ·    两面合计只选一项":Isles[source].name+"    ·    选定后用去本局借潮机会";
+        }
         WOneLine(title,cx-366,y-(sc<.56f?153:144),732,62,40,wWhite,0,true);
         WOneLine(sub,cx-358,y-78,716,32,19,wSoft);
         Ornament(cx,y-27,688,wEdge);
@@ -252,7 +256,14 @@ public partial class Ash
             float top=hot?y-6:y;
             var color=WGiftTint(n);
             WPaper(x,top,width,height,hot?color:Color.Lerp(wEdge,color,.48f),hot);
-            WSigil(new XY(mid,top+75),42,n);
+            if(n<catalog.Length&&catalog[n].type=="双重")PortPairSigil(new XY(mid,top+75),42,n);
+            else WSigil(new XY(mid,top+75),42,n);
+            string mark=PortCardHint(n);
+            if(mark!=""){
+                Color colorTag=mark[0]=='会'?Ink(0xffab8f):wGlow;
+                Box(x+10,top+9,width-20,27,A(wBlack,.92f));
+                WOneLine(mark,x+16,top+8,width-32,29,17,colorTag,0,true);
+            }
             WOneLine(WCategory(n),x+12,top+129,width-24,29,18,color);
             WOneLine(RewardName(n),x+11,top+164,width-22,52,31,wWhite,0,true);
             if(n>=catalog.Length&&n<catalog.Length+stats.Length){
@@ -283,9 +294,13 @@ public partial class Ash
             }
             Ornament(mid,top+373,width-66,A(color,.7f));
             WKey((j+1).ToString(),mid,top+400,34,hot?wWhite:color);
-            if(active&&Tap(hot)){WildClick(4+j);return;}
+            if(active&&Tap(hot)){WildClick((wh.port.back?14:4)+j);return;}
         }
-        T("点击卡片或按数字键选择",cx-312,y+461,624,35,19,wSilver);
+        if(PortCanFlip(source)){
+            string swap=wh.port.back?"翻回原选项":initial?"翻面查看特殊技":"借取"+WildSchool(PortPair(source))+"赐福";
+            if(Btn("Tab    "+swap,cx-166,y+445,332,true,49)){WildClick(8);return;}
+            WOneLine(initial?"可来回翻看，按 1 / 2 / 3 取一张":"每局可借一次，翻看不消耗",cx-300,y+551,600,32,17,wSilver);
+        }else T("点击卡片或按数字键选择",cx-312,y+461,624,35,19,wSilver);
         if(!initial){
             bool over=Hot(cx-108,y+502,216,39);
             T("Esc    稍后选择",cx-108,y+502,216,39,18,over?wWhite:wSoft);

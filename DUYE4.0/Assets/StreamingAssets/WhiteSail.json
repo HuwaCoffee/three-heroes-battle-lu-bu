@@ -1,0 +1,12 @@
+{
+    "flaskHalfPercent": 30,
+    "flaskWindow": 6,
+    "claspSeconds": 4,
+    "echoWindow": 3,
+    "echoCooldown": 8,
+    "echoEnergy": 10,
+    "lanternLife": 9,
+    "lanternLeaveMetres": 2.75,
+    "lanternReturnMetres": 2.1,
+    "returnPercent": 18
+}

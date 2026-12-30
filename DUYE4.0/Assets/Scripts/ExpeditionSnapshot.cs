@@ -29,6 +29,7 @@ public partial class Ash
         // 255 denotes a standard bearer, other values are 50 ms of vulnerability.
         foreach(var u in _hostiles)if(u!=null)
             writer.Write((byte)(u.wildBanner?255:Mathf.Clamp(Mathf.CeilToInt(u.wildOpening*20),0,200)));
+        PortWriteFrame(writer);
     }
     void WildRead(BinaryReader reader){
         V Point()=>new V(reader.ReadInt16()/64f,0,reader.ReadInt16()/64f);
@@ -39,7 +40,7 @@ public partial class Ash
         if(w.phase>5||w.guard>=Isles.Length||!float.IsFinite(w.radius)||!float.IsFinite(w.left)||!float.IsFinite(w.elapsed))
             throw new InvalidDataException("雾钟半岛阶段无效");
         if(prev!=w.phase){
-            if((w.phase&1)==1){wildPage=0;wildClick=0;pendingClick=null;}
+            if((w.phase&1)==1){wildPage=0;wildClick=0;pendingClick=null;if(_portOpen)ClosePort();}
             Music((w.phase&1)==1?"Pulse":"Watch");
         }
         for(int i=0;i<3;i++){w.pins[i]=Point();w.ages[i]=reader.ReadSingle();}
@@ -48,7 +49,7 @@ public partial class Ash
         for(int i=0;i<3;i++){
             if(!reader.ReadBoolean())continue;
             var c=_fighters[i];if(c==null)throw new InvalidDataException("缺失席位");
-            c.wild=w;var a=c.wh??=new WildHero();
+            c.wild=w;var a=c.wh??=new WildHero(c.role);
             a.level=reader.ReadByte();a.xp=reader.ReadInt32();a.pots=reader.ReadByte();a.maxPots=reader.ReadByte();
             a.spent=reader.ReadByte();a.source=reader.ReadSByte();a.taken=reader.ReadUInt64();a.visited=reader.ReadUInt64();
             int num=reader.ReadByte();if(a.level<1||a.level>15||num>3||a.source< -3||a.source>=35)throw new InvalidDataException();
@@ -71,5 +72,6 @@ public partial class Ash
             u.wildBanner=value==255;
             u.wildOpening=u.wildLead&&value<=200?value*.05f:0;
         }
+        PortReadFrame(reader);
     }
 }

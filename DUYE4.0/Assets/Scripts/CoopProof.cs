@@ -24,6 +24,7 @@ public partial class Ash
         if(pos<0 || args.Length<=pos+2)return;
         _proof=args[pos+1];_proofDir=args[pos+2];
         _wildProof=Array.IndexOf(args,"-wildProof")>=0;
+        _harborWire=_wildProof&&Array.IndexOf(args,"-harborWire")>=0;
         if(!Directory.Exists(_proofDir)){Application.Quit(3);return;}
         Application.runInBackground=true;
         Application.targetFrameRate=60;
@@ -454,6 +455,7 @@ public partial class Ash
     bool _checkRescue;
     void CoopBot()
     {
+        if(_harborWire)PortWirePrepare();
         if(_wildProof&&InExpedition){WildBot();return;}
         int keys=0;
         if(MySeat>0&&_party.Stage==Party.Waiting&&!_party.Players[MySeat].Ready)_pick=Party.ReadyOn;
@@ -504,7 +506,9 @@ public partial class Ash
     {
         int command=0,keys=0;
         V point=h.p+Z*3;
-        if(wh.source!=-1&&_options.Count>0)command=4+MySeat%_options.Count;
+        if(_harborWire&&MySeat==1&&wh.source==WildStarter&&!wh.port.back){
+            if(!_sentFlip){command=8;_sentFlip=true;}
+        }else if(wh.source!=-1&&_options.Count>0)command=(wh.port.back?14:4)+MySeat%_options.Count;
         else if(wild.phase==0&&wild.ages[MySeat]<=0){
             command=7;wildPoint=ProofPin(MySeat);
         }else if(_party.Players[1].Hp==0){
@@ -537,7 +541,7 @@ public partial class Ash
         float since=Time.realtimeSinceStartup;
         bool rescuing=false,sawFlag=false,sawOpening=false;
         float lastRescue=-1;
-        bool waitingShot=false,progressShot=false,crawlSeen=false;
+        bool waitingShot=false,progressShot=false,crawlSeen=false,lobbyShot=false;
         void Advance(string check){
             Debug.Log($"COOP_WORLD seat={MySeat} step={step} ticks={m.FightTicks} "+check);
             step++;since=Time.realtimeSinceStartup;
@@ -553,7 +557,10 @@ public partial class Ash
                 CheckEnd(false,$"world step={step} stage={m.Stage} age={age:F1} phase={wild?.phase} issue={_tip}");yield break;
             }
             if(step==0){
-                if(hosting&&m.CanStart&&age>.5f){
+                if(_harborWire&&!lobbyShot&&m.Stage==Party.Waiting&&m.CanStart&&age>.25f){
+                    lobbyShot=true;CoopShot("wire-lobby-"+MySeat);
+                }
+                if(hosting&&m.CanStart&&age>(_harborWire?1.2f:.5f)){
                     CoopBegin();
                     // Only pin the starter choice for an explicit wire regression.
                     if(Array.IndexOf(Environment.GetCommandLineArgs(),"-proofHammerCharge")>=0){
@@ -572,6 +579,8 @@ public partial class Ash
                 bool pins=true;
                 for(int i=0;i<3;i++)if(Dist(wild.pins[i],ProofPin(i))>.1f)pins=false;
                 if(!pins)continue;
+                if(_harborWire&&!PortWireItems()){CheckEnd(false,"loadout or remote flip mismatch");yield break;}
+                if(_harborWire)CoopShot("wire-field-"+MySeat);
                 Advance("three weapon choices and distant pins");
                 if(hosting){Gather(Isles[0].p);m.Players[1].unit.hp=0;}
                 continue;
@@ -660,6 +669,7 @@ public partial class Ash
             if(step==11){
                 if(hosting&&age>1&&m.Stage==Party.Fight)foreach(var e in mob)e.hp=0;
                 if(m.Stage!=Party.Won)continue;
+                if(_harborWire&&!PortWireResult()){CheckEnd(false,"ledger mismatch");yield break;}
                 if(hosting)CoopShot("world-report");
                 Advance("victory");continue;
             }

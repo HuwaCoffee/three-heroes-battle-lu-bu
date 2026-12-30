@@ -9,7 +9,7 @@ public partial class Ash
 
     void OpenRescuePractice()
     {
-        CoopOpen();_rescuePractice=true;_link=CoopLink.JourneyHost();
+        CoopOpen(true);_rescuePractice=true;_link=CoopLink.JourneyHost();
         _party=new Party(this);
         for(int i=0;i<3;i++)_party.Occupy(i,true);
         ResetRescuePractice(0);

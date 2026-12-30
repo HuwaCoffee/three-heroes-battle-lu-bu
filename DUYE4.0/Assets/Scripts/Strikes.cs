@@ -123,6 +123,7 @@ public partial class Ash {
    bool heavy=ratio>=200||(role==0&&slot==0&&h.jump)||(role==2&&slot==1&&ratio>=StarSlamPower)
      ||(role==1&&slot==0&&ratio>=basicForm.power);
    Hit(e,damage,slot,h.p,push>=0?push:slot==0?1:0,secondHit,critical,heavy,volley);
+   if(wild!=null&&damage>0)PortStrike(e,slot);
    if(slot==0&&role!=0)Leech(actual,S("LS"));
    if(critical){
      if(bleeding&&Trigger("W07"))Extra(e,P("W07"));

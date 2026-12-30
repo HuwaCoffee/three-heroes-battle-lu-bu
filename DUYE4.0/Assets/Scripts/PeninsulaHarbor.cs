@@ -163,8 +163,9 @@ public partial class Ash
             g.Tri(B(hand*1.18f,10.32f,.34f),B(hand*2.63f,9.96f,.1f),B(hand*1.19f,9.43f,.32f),Ink(0xdc6335));
             // Bent canvas is stitched from vertical gores. A compass star is
             // laid on that same parametric surface, not a facing billboard.
-            V Sail(float u,float v,float front=0)=>B((u-.5f)*(6.7f-v*.46f),
-                2.48f+6.05f*v+Sin(PI*u)*.38f*(1-v),.1f-Sin(PI*v)*(1.21f+.46f*Sin(PI*u))-.047f*Cos(PI*16*u)-front);
+            V Sail(float u,float v,float front=0){
+                var profile=SailShape(u,v,front);return B(profile.x,profile.y,profile.z);
+            }
             for(int i=0;i<16;i++)for(int j=0;j<12;j++){
                 float u=i/16f,v=j/12f,x=(i+1)/16f,y=(j+1)/12f;
                 Color c=j==0||i==0||i==15?HbrCobalt:j==1||j==11?HbrRope:Tone(HbrWhite,.93f,1.02f);

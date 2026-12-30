@@ -28,7 +28,14 @@ public partial class Ash
                     throw new System.ArgumentException("-wildQuality Performance | Balanced | Original");
                 SelectGraphics(quality);ApplyGraphics();
             }
-            if(System.Array.IndexOf(args,"-elementCheck")>=0)CheckCourtElements();
+            int resume=System.Array.IndexOf(args,"-harborReload");
+            int route=System.Array.IndexOf(args,"-harborRoute");
+            if(System.Array.IndexOf(args,"-harborPreviewCheck")>=0)PortPreviewCheck();
+            else if(System.Array.IndexOf(args,"-harborStory")>=0)PortStoryAudit();
+            else if(route>=0)PortRouteAudit(int.Parse(args[route+1]),int.Parse(args[route+2]));
+            else if(resume>=0)PortRestartAudit(args[resume+1]);
+            else if(System.Array.IndexOf(args,"-harborCheck")>=0)PortAudit();
+            else if(System.Array.IndexOf(args,"-elementCheck")>=0)CheckCourtElements();
             else if(System.Array.IndexOf(args,"-graphicsCheck")>=0)GraphicsCheck();
             else if(System.Array.IndexOf(args,"-pass41")>=0)PeninsulaAudit41();
             else if(System.Array.IndexOf(args,"-run41")>=0){
@@ -120,7 +127,7 @@ public partial class Ash
         }
     }
     void WildMeasure(int hero,bool journey=false,bool eastern=false,int route41=-1){
-        role=hero;UnityEngine.Random.InitState(81741);StartRun(false,true);MeasureChoose();
+        role=hero;UnityEngine.Random.InitState(_portMeasure?_portMeasureSeed:81741);StartRun(false,true);MeasureChoose();
         float travel=0;
         int travelTicks=0;
         void March(V destination,float radius,bool navigate){
@@ -155,14 +162,26 @@ public partial class Ash
             ApplyCombat(default);
             while(wild.phase==current&&mode==Mode.Fight){Sim(1/60f);clock+=1/60f;fx.Clear();nums.Clear();}
         }
+        void StoryLanding(int id){
+            if(_portEpisode==0||!PortCargo||PortOrder.Site(_port.planFar)!=id)return;
+            if(PortDestination()<0)March(Isles[id].p,5.6f,true);
+            WildAssert(PortDeliver(),"voluntary landing on existing itinerary "+id);
+        }
         void Rest(int id){
             Reach(id,4);WildInteract();MeasureChoose();
+            StoryLanding(id);
             for(int j=0;j<5&&wh.spent<wh.level/3;j++){WildInteract();MeasureChoose();}
+            if(_portDeliveryTest&&id==2&&wh.port.delivery==0){
+                WildAssert(PortCargo&&PortDeliver(),"voluntary stop at pine church");
+            }
         }
         void Attack(Unit enemy,int ticks){
             V delta=enemy.p-h.p;float dist=delta.magnitude;
-            if(route41>=0&&PathBlocked41(h.p,enemy.p)){
-                delta=WildApproach(h.p,enemy.p)*9;dist=9;
+            if((route41>=0||_portPassage>0)&&PathBlocked41(h.p,enemy.p)){
+                // Navigation to a site stops at battle range. Continue around
+                // tall ledges before swinging at a captain on the other side.
+                V aim=_portPassage>0?Aim41(h.p,enemy.p):enemy.p;
+                delta=WildApproach(h.p,aim)*9;dist=9;
             }
             int keys=0;
             foreach(var u in mob){
@@ -205,10 +224,13 @@ public partial class Ash
                 Attack(ward??(target!=null&&Dist(target.p,h.p)<4?target:lead),ticks);
                 float step=1/60f;if(hold>0){hold-=step;step*=.12f;}
                 Sim(step*.5f);if(mode==Mode.Fight)Sim(step*.5f);
-                if(h.hp<=0)throw new System.Exception($"Defeat at site {id} time={ticks/60f:F1} left={lead.hp:F0}");
+                if(h.hp<=0){
+                    if(_portMeasure&&_portExpectLoss)throw new PortDefeat(id);
+                    throw new System.Exception($"Defeat at site {id} time={ticks/60f:F1} left={lead.hp:F0}");
+                }
                 if(journey){
                     clock+=step;
-                    if((id==9||id==19||id>=32)&&ticks%600==200)
+                    if(_portEpisode==0&&(id==9||id==19||id>=32)&&ticks%600==200)
                         WildShot($"journey-{id}-{ticks}");
                 }
                 fx.Clear();nums.Clear();ticks++;
@@ -219,10 +241,23 @@ public partial class Ash
             for(int j=0;j<5&&mode==Mode.Fight;j++)Sim(.01f);
             if(id==34)return mode==Mode.Won;
             if(journey)March(wild.drops[id],3,false);else h.p=wild.drops[id];
+            if(_portMeasure&&WildNearDrop()!=id){
+                Debug.Log($"PORT_APPROACH site={id} player={h.p:F5} drop={wild.drops[id]:F5}");
+                March(wild.drops[id],.55f,false);
+            }
             WildCommand(0,1,V.zero);MeasureChoose();
+            if(_portMeasure){
+                PortObserve();
+                WildAssert(WildTaken(id),"collected while walking "+id);
+                StoryLanding(id);
+            }
             ApplyCombat(default);
             if(id<32)for(int j=0;j<300&&mode==Mode.Fight;j++){Sim(1/60f);fx.Clear();nums.Clear();}
             return true;
+        }
+        if(_portMeasure&&_portPassage>0){
+            PortSailProof(Fight,Rest,March,()=>travel,WaitForNext);
+            Menu();return;
         }
         if(route41>=0){
             WildAssert(Fight(1),"pier departure");
@@ -268,7 +303,8 @@ public partial class Ash
         Rest(wild.guard);WaitForNext();
         Debug.Log("SOLO_BUILD "+string.Join("/",got.ConvertAll(RewardName)));
         WildAssert(Fight(34),"normal damage finish "+hero);
-        if(journey){Debug.Log($"JOURNEY total={wild.elapsed:F1} travel={travel:F0} marchSeconds={travelTicks/60f:F1} level={wh.level} weapon={hammerCount} blessings={godCount} body={wh.spent}");WildShot("journey-won");
+        if(_portMeasure)PortRouteEnd();
+        if(journey&&_portEpisode==0){Debug.Log($"JOURNEY total={wild.elapsed:F1} travel={travel:F0} marchSeconds={travelTicks/60f:F1} level={wh.level} weapon={hammerCount} blessings={godCount} body={wh.spent}");WildShot("journey-won");
             _reviewTrail=true;WildShot("journey-path1");_trailDay=1;WildShot("journey-path2");
         }
         Menu();

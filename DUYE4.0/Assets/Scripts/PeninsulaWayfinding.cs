@@ -5,8 +5,8 @@ public partial class Ash
 {
     static bool PathBlocked41(V from,V to)=>_terrain!=null&&_terrain.Hit(from,to,.25f,true);
     static V Aim41(V from,V aim){
-        if(_terrain!=null&&_terrain.Guide41(from,aim,out V d))
-            return from+d*Min(5,Dist(from,aim));
+        if(_terrain!=null&&_terrain.Guide41(from,aim,out V d,true))
+            return from+V.ClampMagnitude(d,Min(5,Dist(from,aim)));
         return aim;
     }
     sealed partial class Wildland
@@ -20,11 +20,11 @@ public partial class Ash
         static readonly int[] Dirs41={1,-1,NavWidth41,-NavWidth41,NavWidth41+1,NavWidth41-1,-NavWidth41+1,-NavWidth41-1};
         static int Tile41(V a)=>RoundToInt(a.x)+171+NavWidth41*(RoundToInt(a.z)+234);
         static V GridPos41(int i)=>Pt41(i%NavWidth41-171,i/NavWidth41-234);
-        int Seed41(V p){
+        int Seed41(V p,bool waypoint=false){
             int at=Tile41(p),best=-1;float dist=100;
             for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
                 int k=at+i+j*NavWidth41;V q=GridPos41(k);float e=(q-p).sqrMagnitude;
-                if(e>=dist||q.z<Coast(q.x)+1.1f||Hit(p,q,.24f,true)||(Push(q)-q).sqrMagnitude>.0001f)continue;
+                if(e>=dist||q.z<Coast(q.x)+1.1f||Hit(p,q,waypoint?.32f:.24f,true)||(Push(q)-q).sqrMagnitude>.0001f)continue;
                 best=k;dist=e;
             }
             return best;
@@ -40,12 +40,12 @@ public partial class Ash
             }
             _edges41[k]=(ushort)m;return m;
         }
-        internal bool Guide41(V p,V goal,out V steer){
+        internal bool Guide41(V p,V goal,out V steer,bool waypoint=false){
             steer=V.zero;
             if(p.x< -161||p.x>32||p.z>58||p.z< -225||goal.x< -166||goal.x>41||goal.z>67||goal.z< -225||
-               !Hit(p,goal,.29f,true))return false;
+               !Hit(p,goal,waypoint?.32f:.29f,true))return false;
             p.y=goal.y=0;
-            int end=Seed41(p),start=Seed41(Push(goal));
+            int end=Seed41(p,waypoint),start=Seed41(Push(goal),waypoint);
             if(start<0||end<0||start==end)return false;
             _query41++;int read=0,tail=1;
             _fifo41[0]=start;_visit41[start]=_query41;_next41[start]=-1;
@@ -61,11 +61,23 @@ public partial class Ash
             V next=p;
             for(int k=end;k!=-1;k=_next41[k]){
                 V q=GridPos41(k);
-                if((q-p).sqrMagnitude>160||Hit(p,q,.285f,true))break;
+                if((q-p).sqrMagnitude>160)break;
+                if(Hit(p,q,waypoint?.32f:.285f,true)){
+                    // Match the avatar's collision radius, then approach the
+                    // last visible part of a tight corner instead of reversing
+                    // toward a grid cell centre a few centimetres behind us.
+                    if(waypoint&&next!=p&&(next-p).sqrMagnitude<9){
+                        for(int i=7;i>0;i--){
+                            V part=V.Lerp(next,q,i*.125f);
+                            if(!Hit(p,part,.32f,true)){next=part;break;}
+                        }
+                    }
+                    break;
+                }
                 next=q;
             }
             if((next-p).sqrMagnitude<.0001f)return false;
-            steer=(next-p).normalized;return true;
+            steer=waypoint?next-p:(next-p).normalized;return true;
         }
     }
 }

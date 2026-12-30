@@ -7,25 +7,28 @@ public partial class Ash
     const int WildStarter=-2,WildBody=-3;
     const float PickupRange=4.2f;
     const int WildFirst=32,WildSecond=33,WildEnd=34;
-    bool WildModal=>wild!=null&&(wildPage!=0||wh!=null&&wh.source!=-1||_overlay!=Overlay.None);
+    bool WildModal=>wild!=null&&(_portOpen||wildPage!=0||wh!=null&&wh.source!=-1||_overlay!=Overlay.None);
     V wildPoint;
     int wildClick;
     void WildClick(int cmd)=>WildClick(cmd,V.zero);
     void WildClick(int cmd,V point){wildClick=cmd;wildPoint=point;}
     int WildInput(){
-        if(wild==null||wh==null||_overlay!=Overlay.None)return 0;
+        if(wild==null||wh==null||_overlay!=Overlay.None||_portOpen)return 0;
         int cmd=wildClick;wildClick=0;
         if(Key(KeyCode.Escape)){
             if(wildPage!=0){wildPage=0;return 0;}
             return wh.source!=-1?3:0;
         }
         if(wh.source==-1)WildPanels();
+        if(wildPage==1&&Key(KeyCode.H)){PortGuideToggle();return 0;}
         if(cmd>0)return cmd;
         if(wildPage!=0)return 0;
         if(wh.source!=-1){
-            for(int j=0;j<3;j++)if(Key(KeyCode.Alpha1+j))return 4+j;
+            if(Key(KeyCode.Tab)&&PortCanFlip(wh.source))return 8;
+            for(int j=0;j<3;j++)if(Key(KeyCode.Alpha1+j))return (wh.port.back?14:4)+j;
             return 0;
         }
+        if(Key(KeyCode.V)&&PortDeliver())return 0;
         if(Key(KeyCode.G))return 2;
         if(Key(KeyCode.F))return 1;
         return 0;
@@ -66,12 +69,23 @@ public partial class Ash
             "beast"=>"巨兽赐福",_=>WildSchool(i)+"赐福"
         };
     }
+    // Beside a column the character capsule may not fit where a hand can.
+    // Keep the same range and the solid/ledge test even at touching distance.
+    static bool WildPickupClear(V from,V to){
+        if(_terrain==null)return true;
+        float margin=(from-to).sqrMagnitude<=1.5f*1.5f?0:.25f;
+        return !_terrain.Hit(from,to,margin,true);
+    }
+    bool WildCanTake(int id){
+        V gift=wild.drops[id];
+        return gift!=V.zero&&!WildTaken(id)&&Dist(h.p,gift)<=PickupRange&&WildPickupClear(h.p,gift);
+    }
     int WildNearDrop(){
         int best=-1;float d=PickupRange;
         for(int i=1;i<=WildSecond;i++){
             V p=wild.drops[i];if(p==V.zero||WildTaken(i))continue;
             float next=Dist(h.p,p);
-            if(next<=d&&!PathBlocked41(h.p,p)){best=i;d=next;}
+            if(next<=d&&WildPickupClear(h.p,p)){best=i;d=next;}
         }
         return best;
     }
@@ -110,12 +124,14 @@ public partial class Ash
     }
     // Per-source offers survive a cancelled interaction. Changing a prerequisite only
     // replaces invalid choices, never re-rolls still eligible choices.
-    void WildOffer(int source){
+    void WildOffer(int source,bool reverse=false){
+        if(reverse&&!PortCanFlip(source))return;
+        int key=reverse?source+128:source;
         var options=new List<int>();
-        if(wh.drafts.TryGetValue(source,out var before))foreach(var n in before){
+        if(wh.drafts.TryGetValue(key,out var before))foreach(var n in before){
             if(n<catalog.Length?Allowed(catalog[n]):CanGrow(stats[n-catalog.Length]))options.Add(n);
         }
-        var rng=new System.Random(unchecked(wild.seed+role*1487+source*191+wh.offerSerial*731));
+        var rng=new System.Random(unchecked(wild.seed+role*1487+key*191+wh.offerSerial*731));
         if(source==WildBody){
             var pool=new List<int>();
             for(int i=0;i<stats.Length;i++)if(CanGrow(stats[i])&&!options.Contains(i+catalog.Length))pool.Add(i+catalog.Length);
@@ -126,9 +142,11 @@ public partial class Ash
             var candidates=new List<int>();
             for(int n=0;n<catalog.Length;n++){
                 var r=catalog[n];
+                if(reverse&&!PortFlipCard(r,source))continue;
                 if(r.pool==(weapon?WeaponPool:ElementPool)&&Allowed(r)&&!options.Contains(n))candidates.Add(n);
             }
             int Rank(Reward r){
+                if(reverse)return 0;
                 if(weapon){
                     if(source!=WildStarter)return 0;
                     if(role==0)return r.group=="剑术"?0:2;
@@ -155,24 +173,29 @@ public partial class Ash
             }
         }
         if(options.Count==0)return;
-        wh.drafts[source]=options;
+        wh.drafts[key]=options;
+        wh.port.back=reverse;
         _options.Clear();_options.AddRange(options);wh.source=source;
         _dropKind=source==WildBody?AttributePool:options[0]<catalog.Length?catalog[options[0]].pool:WeaponPool;
         _rewardOpen=true;walk=V.zero;bufTime=0;Play("Choose",.45f);
     }
     void WildCancel(){
+        wh.port.back=false;
         wh.source=-1;_options.Clear();_rewardOpen=false;wildClick=0;
     }
     void WildChoose(int choice){
         int source=wh.source;
         if(source==-1||choice<0||choice>=_options.Count)return;
-        if(source>=0&&(WildTaken(source)||wild.drops[source]==V.zero||Dist(h.p,wild.drops[source])>PickupRange)){WildCancel();return;}
+        if(source>=0&&!WildCanTake(source)){WildCancel();return;}
         if(source==WildBody&&(wh.spent>=wh.level/3||!WildRestHere())){WildCancel();return;}
         int n=_options[choice];
+        if(wh.port.back&&(!PortCanFlip(source)||n>=catalog.Length||!PortFlipCard(catalog[n],source)))return;
         if(!Grant(n))return;
+        if(wh.port.back)wh.port.picked=n;
+        wh.port.Claim(source,IsRaid(source),true,n<catalog.Length&&catalog[n].type=="双重");
         if(source>=0)wh.taken|=1UL<<source;
         if(source==WildBody)wh.spent++;
-        wh.drafts.Remove(source);wh.offerSerial++;
+        wh.drafts.Remove(source);wh.drafts.Remove(source+128);wh.offerSerial++;
         WildCancel();
         Tell("获得  ·  "+RewardName(n),2);
         Ring(h.p,1.65f,jade,.54f);Play("Choose",.7f,1.2f);
@@ -184,6 +207,7 @@ public partial class Ash
             string type=i<32?Isles[i].type:"";
             if(i==WildSecond||!IsRaid(i)&&(type=="camp"||type=="elite"||type=="fort"||type=="forge"&&hammerCount>=2)){
                 wh.taken|=1UL<<i;
+                wh.port.Claim(i,IsRaid(i),false,false);
                 int xp=type=="camp"?24:type=="elite"?48:type=="fort"?76:40;
                 int priorLevel=wh.level;
                 WildXP(xp);wh.pots=Min(wh.maxPots,wh.pots+(i==WildSecond?wh.maxPots:1));
@@ -197,12 +221,21 @@ public partial class Ash
         if(i<0)return;
         if(Isles[i].type=="tower"&&!HasWildBit(wild.towers,i)){
             wild.towers|=1u<<i;wild.reveal=true;
+            // Scouting is a shared action. A team-mate cannot steal the one use.
+            for(int seat=0;seat<TargetCount;seat++){
+                var c=WildPlayer(seat);
+                if(c?.wh!=null)c.wh.port.facts|=PortFact.Tower;
+            }
             Tell("守夜地  ·  "+Isles[wild.guard].name,2,3f);Play("Far");Ring(h.p,4,ice,.8f);
             if(!WildRest(i))return;
         }
         if(!WildRest(i))return;
         if(!WildPrayed(i)){
-            if(Isles[i].type=="church")wh.maxPots=Min(6,wh.maxPots+1);
+            if(Isles[i].type=="church"){
+                wh.maxPots=Min(6,wh.maxPots+1);
+                int j=System.Array.IndexOf(PortChurches,i);
+                if(j>=0)wh.port.churches|=(byte)(1<<j);
+            }
             wh.visited|=1UL<<i;wh.pots=wh.maxPots;
             Heal(h.max);Ring(h.p,2.5f,jade,.65f);Play("Choose");Tell("生命与药品已补满",2);
         }
@@ -216,15 +249,19 @@ public partial class Ash
             wild.pins[seat]=new V(point.x,0,point.z);wild.ages[seat]=120;return;
         }
         if(c.wh.source!=-1){
+            if(cmd==8){c.PortFlip();return;}
             if(cmd==3&&c.wh.source!=WildStarter)c.WildCancel();
-            if(cmd>=4&&cmd<=6)c.WildChoose(cmd-4);
+            // If a player picked before a networked flip was acknowledged, never
+            // give them a card from the side they have not seen.
+            int first=c.wh.port.back?14:4;
+            if(cmd>=first&&cmd<=first+2)c.WildChoose(cmd-first);
             return;
         }
         if(cmd==1)c.WildInteract();
         else if(cmd==2){
             if(c.wh.pots<=0){c.Tell("药品耗尽 · 前往教堂",1);return;}
             if(c.h.hp>=c.h.max||c.wh.drink>0)return;
-            c.wh.pots--;c.wh.drink=1.6f;c.Heal(c.h.max*.45f);
+            c.wh.pots--;c.wh.drink=1.6f;c.PortDrink();
             c.Ring(c.h.p,1.6f,jade,.6f);c.Play("Heal",.62f);
         }
     }

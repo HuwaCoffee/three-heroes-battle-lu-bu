@@ -93,6 +93,7 @@ public partial class Ash {
    }
  }
  void BlessUltimate(){
+   PortReturnLight();
    if(Has("L03"))Field("L03",h.p,P("L03",2),P("L03"),P("L03",1));
    if(Has("F03"))Field("F03",h.p,P("F03"),P("F03",1),1);
    if(Has("I03"))foreach(var u in Nearby(h.p,P("I03"))){Extra(u,P("I03",1));Chill(u,N("I03",2));}

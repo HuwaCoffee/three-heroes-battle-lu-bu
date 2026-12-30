@@ -425,7 +425,11 @@ public partial class Ash
             if(next>=0&&next!=site)WOneLine("沿路先到    "+WSiteName(next),x+6,y+290,span-12,33,18,wWarm,1);
             else if(WGuard)WOneLine("守夜点    "+Isles[wild.guard].name,x+6,y+290,span-12,33,18,wWarm,1);
         }
-        Ornament(mid,y+344,span,wEdge);
+        if(site>=0&&site<32&&PortPair(site)>0&&wh.port.held==Relic.Compass&&!wh.port.Has(PortFact.Flipped)&&!WildTaken(site)){
+            string tide=PortCanFlip(site)?"借潮  ·  "+WildSchool(site)+"  ↔  "+WildSchool(PortPair(site)):"借潮  ·  对岸暂无可选赐福";
+            WOneLine(tide,x+5,y+319,span-10,25,16,wGlow,1,true);
+        }
+        Ornament(mid,y+349,span,wEdge);
         for(int i=0;i<wLegend.Length;i++){
             string kind=wLegend[i];
             XY p=new XY(x+16+(i%2)*span*.5f,y+377+(i/2)*39);
@@ -441,8 +445,7 @@ public partial class Ash
         }
         Ornament(mid,y+609,span,wEdge);
         string mark=WFlag(WSelf)?"我的标记还剩 "+CeilToInt(wild.ages[WSelf])+" 秒":"标记保留 120 秒";
-        T("点击地名或空地标记",x,y+629,span,32,19,wWhite);
-        T(mark,x,y+664,span,26,16,wSoft);
+        PortMapGuide(x,y,span,mark);
         WKey("M",mid-39,y+height-21,34,wSilver);
         T("返回",mid-7,y+height-38,76,34,18,wSilver,1);
         if(Tap(Hot(x,y+height-44,span,44)))wildPage=0;
@@ -493,6 +496,7 @@ public partial class Ash
         WRoads(route);
         WBoundary();
         WPoints(hover,target);
+        PortMapMarkers();
         Frame(left,top,width,height,A(wEdge,.67f),1.2f);
         XY north=new XY(left+44,top+68);
         WBegin();WSeal(north,19,wSoft,false);WStar(north,5,28,wWhite);WStar(north,24,4,wSoft);

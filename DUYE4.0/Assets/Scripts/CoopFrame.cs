@@ -149,7 +149,11 @@ public partial class Ash
                 w.Write(p.Active);if(!p.Active)continue;
                 w.Write((byte)p.Kind);if(Stage!=Waiting)WritePlayer(w,p);else w.Write(p.Ready);
             }
-            if(Stage==Waiting){w.Write(RoomNumber);return;}
+            if(Stage==Waiting){
+                w.Write(RoomNumber);
+                if(Expedition)foreach(var p in Players)w.Write((byte)p.keepsake);
+                return;
+            }
             w.Write((byte)Batch);w.Write(FightTicks);w.Write((byte)BrandTicks);w.Write((byte)BrandCount);
             for(int n=0;n<BrandCount;n++)Point(w,Brands[n]);
             for(int i=0;i<Foes.Length;i++){
@@ -195,7 +199,13 @@ public partial class Ash
                 p.Kind=r.ReadByte();if(p.Kind>2)throw new InvalidDataException();
                 if(Stage!=Waiting)ReadPlayer(r,p,id);else p.Ready=r.ReadBoolean();
             }
-            if(Stage==Waiting){RoomNumber=r.ReadUInt16();if(world._drawScene)world.ReturnToLobby();return;}
+            if(Stage==Waiting){
+                RoomNumber=r.ReadUInt16();
+                if(Expedition&&PortTail(r))foreach(var p in Players)p.keepsake=PortReadItem(r);
+                if(world._drawScene)world.ReturnToLobby();
+                if(!Expedition)world._portOpen=false;
+                return;
+            }
             if(!Players[world.MySeat].Active)throw new InvalidDataException();
             Batch=r.ReadByte();FightTicks=r.ReadInt32();BrandTicks=r.ReadByte();BrandCount=r.ReadByte();
             if(Batch>(Wave==BossWave?KingPhases.Length:Plan.Packs)||BrandTicks>WarningTicks||BrandCount>3)throw new InvalidDataException();
@@ -244,7 +254,11 @@ public partial class Ash
                 world.jobs.Add(job);
             }
             world.SyncTeam();world.ReadCues(r,Expedition);
-            if(Expedition)world.WildRead(r);
+            if(Expedition){
+                world.WildRead(r);
+                if(Stage==Fight&&world.wh!=null)world.wh.port.sailed=true;
+                if(Stage>=Won)world.PortObserve(true,Stage==Won);
+            }
         }
     }
     // Short-lived feedback is sent once and never controls combat or rewards.

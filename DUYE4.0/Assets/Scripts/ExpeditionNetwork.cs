@@ -61,6 +61,7 @@ public partial class Ash
     {
         if(_party.Stage!=Party.Fight)return;
         _party.Stage=won?Party.Won:Party.Lost;
+        PortObserve(true,won);
         jobs.Clear();pendingClick=null;_pick=0;
     }
 
@@ -93,9 +94,10 @@ public partial class Ash
         Ornament(cx,cy-116,872,brass);
         Mid($"我的强化      武器 {hammerCount}      赐福 {godCount}      锻体 {wh.spent}",cy-101,20,ochre);
         for(int i=0;i<got.Count&&i<28;i++){
-            float x=cx-438+i%4*221,y=cy-41+i/4*42;
+            float x=cx-438+i%4*221,y=cy-53+i/4*34;
             T(RewardName(got[i]),x,y,214,36,19,WGiftTint(got[i]));
         }
+        if(PortResult(cx-440,cy+205,880))return;
         if(Btn("返回主菜单",cx-444,cy+288,280)){
             if(_link.Host&&_party.Count>1)_overlay=Overlay.LeaveRoom;else CoopLeave("",true);
             return;

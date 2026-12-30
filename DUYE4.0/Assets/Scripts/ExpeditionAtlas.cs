@@ -61,6 +61,8 @@ public partial class Ash
     };
     static readonly V WildFinal=new V(0,0,350);
     sealed class WildHero {
+        public readonly PortVoyage port=new();
+        public WildHero(int hero){port.hero=hero;}
         public int level=1,xp,pots=3,maxPots=3,spent,source=-1;
         public ulong taken,visited;
         public float drink;
@@ -118,6 +120,7 @@ public partial class Ash
         return fallback;
     }
     sealed class WildState {
+        public int[] pairs;
         public readonly WildTuning tuning=LoadWildTuning();
         public readonly WildHistory history=new();
         public WildState(){left=tuning.firstDaySeconds;}

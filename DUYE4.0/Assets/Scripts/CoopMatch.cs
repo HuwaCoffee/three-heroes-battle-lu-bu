@@ -104,6 +104,7 @@ public partial class Ash
         internal Party(Ash owner){world=owner;for(int i=0;i<MaxFoes;i++)Foes[i]=new Body();}
         internal sealed class Body
         {
+            internal Relic keepsake;
             internal bool Active,Down,Ready;
             internal int Group,RescueUntil,Tier,ReliefAt;
             internal V DownAt;
@@ -177,7 +178,8 @@ public partial class Ash
         {
             var p=Players[index];if(!p.Active||wave!=Wave||cycle!=Cycle)return;
             if(Stage==Waiting){
-                if(option>=1&&option<=3&&option-1!=p.Kind){p.Kind=option-1;p.Ready=false;}
+                if(option>=1&&option<=3&&option-1!=p.Kind){p.Kind=option-1;p.Ready=false;p.keepsake=Relic.None;}
+                if(index==0&&Expedition)p.keepsake=world._port.Equipped(p.Kind);
                 if(index>0&&(option==ReadyOn||option==ReadyOff))p.Ready=option==ReadyOn;
                 return;
             }

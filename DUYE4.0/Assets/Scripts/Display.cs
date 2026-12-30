@@ -34,6 +34,7 @@ public partial class Ash {
     if(Key(KeyCode.Escape))ClosePanel();
     return;
   }
+  if(PortInput())return;
   if(Key(KeyCode.F2)&&mode==Mode.Fight&&!WildModal)clean=!clean;
   if(wild!=null&&mode==Mode.Fight&&!WildModal&&Key(KeyCode.F4)){
       SwapView42();
@@ -273,12 +274,13 @@ public partial class Ash {
    pendingClick=null;
    Vector2 pointer=click?clickPosition:(Vector2)Input.mousePosition;
    mp=new Vector2(pointer.x/sc,H-pointer.y/sc);
-   if(_overlay!=Overlay.None){
+   if(_portOpen)PortScreen();
+   else if(_overlay!=Overlay.None){
      bool tap=click;click=false;
      if(_inRoom)CoopPaint();else Paint();
      click=tap;Panel();
    }else if(_inRoom)CoopPaint();else Paint();
-   DrawFrameRate();
+   if(!_portOpen)DrawFrameRate();
    GL.PopMatrix();
  }
  void Paint(){ 

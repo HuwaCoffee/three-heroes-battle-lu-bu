@@ -5,7 +5,7 @@ public partial class Ash
 {
     static readonly Color coal=Ink(0x100f13), paper=Ink(0xffe7b7), ochre=Ink(0xddaf6c), cinnabar=Ink(0x9b3923);
     float MenuX=>W*.239f;
-    float MenuRow(int i)=>cy-59+i*67;
+    float MenuRow(int i)=>cy-79+(i==4?1:i==0?0:i+1)*58;
     void OnPreRender()
     {
         bool solo=mode==Mode.Title||mode==Mode.Help;
@@ -113,7 +113,7 @@ public partial class Ash
             Pin(x,y,18,c);L(-17,0,-8,0);L(8,0,17,0);L(0,-17,0,-8);L(0,8,0,17);
         }
     }
-    static readonly string[] mainWords={"雾钟远征","三人联机","训练场","铸庭试炼"};
+    static readonly string[] mainWords={"雾钟远征","三人联机","训练场","铸庭试炼","白帆渡"};
     void Front()
     {
         Mist();
@@ -123,23 +123,25 @@ public partial class Ash
         Ornament(x,cy-108,486,ochre,191);
         T("雾钟半岛",x-124,cy-134,248,49,28,ochre,0,true);
         int selected=0;
-        for(int i=0;i<4;i++)if(Hot(x-190,MenuRow(i),380,68))selected=i;
-        for(int i=0;i<4;i++){
+        for(int i=0;i<mainWords.Length;i++)if(Hot(x-190,MenuRow(i),398,57))selected=i;
+        for(int i=0;i<mainWords.Length;i++){
             float y=MenuRow(i);
             bool on=selected==i;
             Color tint=on?gold:Ink(0xd8bc92);
             if(on){
-                Fade(x-171,y,305,68,A(cinnabar,.31f),A(cinnabar,0));
+                Fade(x-171,y,305,57,A(cinnabar,.31f),A(cinnabar,0));
                 Stroke(x-175,y+23,x-159,y+34,2.6f,gold);
                 Stroke(x-175,y+45,x-159,y+34,2.6f,gold);
                 Diamond(x-176,y+34,8,gold);
-                Fade(x-163,y+66,330,1.4f,A(tint,.75f),A(tint,0));
+                Fade(x-163,y+56,330,1.4f,A(tint,.75f),A(tint,0));
             }
-            Insignia(i,x-115,y+34,on?gold:ochre);
-            T(mainWords[i],x-72+(on?4:0),y,218,68,32,on?gold:ivory,1,true);
-            if(i<2&&on)T(i==0?"Enter":"F9",x+100,y,66,68,17,ochre,2);
-            if(Tap(Hot(x-190,y,380,68))){
-                if(i==0)OpenRoster();else if(i==1)CoopOpen();else if(i==2)EnterPractice(role);else OpenRoster(true);
+            if(i==4)PortFrontIcon(x-115,y+30,on);
+            else Insignia(i,x-115,y+30,on?gold:ochre);
+            T(i==1&&_portPreview?"单人预览":mainWords[i],x-72+(on?4:0),y,192,57,30,on?gold:ivory,1,true);
+            if(i==4)WOneLine(_port.unread!=0?"港口有新信   L":"港灯  "+PortCount(_port.lights)+"/6    L",x+49,y+2,119,57,16,_port.unread!=0?gold:wGlow,2);
+            if(i<2&&on)T(i==0?"Enter":"F9",x+100,y,66,57,17,ochre,2);
+            if(Tap(Hot(x-190,y,398,57))){
+                if(i==0)OpenRoster();else if(i==1)CoopOpen();else if(i==2)EnterPractice(role);else if(i==4)OpenPort();else OpenRoster(true);
                 return;
             }
         }
@@ -150,7 +152,8 @@ public partial class Ash
         Diamond(x+85,cy+265,5,brass);
         if(Soft("退出游戏",x+94,cy+241,119,49))_overlay=Overlay.Quit;
         if(_bookWarning!="")T(_bookWarning,35,H-123,W-70,50,19,Ink(0xffad86),1);
-        T("DUYE    4.1.4    ·    灰烬孤岛    ·    三段环救援试玩",43,H-68,440,36,16,brass,1);
+        T("DUYE    4.1.4    ·    白帆渡    ·    "+(_portPreview?"单人预览，退出即重置":"归港试玩"),43,H-68,510,36,16,brass,1);
+        if(_portStore.status!="")WOneLine(_portStore.status,43,H-94,550,30,17,gold,1);
         if(Soft("F5   救援练习",W-449,H-71,148)){OpenRescuePractice();return;}
         if(Soft("F11   全屏",W-275,H-71,112))FullScreen();
         if(Soft(muted?"M   开声":"M   静音",W-148,H-71,110))ToggleMute();

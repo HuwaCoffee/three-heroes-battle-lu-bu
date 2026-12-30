@@ -25,6 +25,7 @@ public partial class Ash
     }
     void MeasureChoose()
     {
+        if(_portMeasure&&wh.source!=-1&&PortCanFlip(wh.source)&&!wh.port.back)PortFlip();
         var wish=new[]{"J01","J02","R05","R01","R02","H01","H04","D04","W10","L01","L02","W01","W02","W08","F02","G02","HP","ATK","AS","DR"};
         while(wh.source!=-1&&_options.Count!=0){
             int choice=0,best=int.MaxValue;

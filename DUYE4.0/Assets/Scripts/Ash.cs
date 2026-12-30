@@ -82,10 +82,12 @@ public partial class Ash:MonoBehaviour{
    QualitySettings.vSyncCount=0;Application.targetFrameRate=120;
    steel=new Material(Resources.Load<Shader>("Steel")); InitFX();InitUI();AudioInit();
    auto=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-ashVerify")>=0;
+   PortLoad();
    if(auto){R.InitState(317);Application.runInBackground=true;Application.targetFrameRate=240;StartCoroutine(Check());}
    if(!auto&&!Application.isBatchMode)LoadPreferences();
    ApplyGraphics();
    Menu();
+   if(_portPreview)OpenPort(1);
    CoopProofSetup();WildAuditSetup();SetupSoundProof();
  }
  void Clear(){
@@ -95,7 +97,7 @@ public partial class Ash:MonoBehaviour{
    movingTarget=null;ClearAllies();StopBlade();ClearThrown();HideHero();if(h!=null)h.rig.Dispose();h=boss=null;foreach(var e in mob)e.rig.Dispose();mob.Clear();
    ClearFX();Shader.SetGlobalFloat("_Night",0);Shader.SetGlobalVector("_Flare",Vector4.zero);
  }
- void Menu(){_overlay=Overlay.None;practice=false;Clear();mode=Mode.Title;Music("Title");ShowHero();}
+ void Menu(){_portOpen=false;_overlay=Overlay.None;practice=false;Clear();mode=Mode.Title;Music("Title");ShowHero();}
  static readonly int[] soloCounts={22,33,46,58};
  void StartRun(bool training=false,bool expedition=false){
   practice=training;
@@ -163,8 +165,8 @@ public partial class Ash:MonoBehaviour{
    float dt=Min(FrameStep,.05f);clock+=dt;
    SoundStep(dt);
    if(_inRoom){CoopUpdate(dt);return;}
-   if(!auto&&mode==Mode.Title&&_overlay==Overlay.None&&Key(KeyCode.F5)){OpenRescuePractice();return;}
-   if(!auto&&mode==Mode.Title&&Key(KeyCode.F9)){CoopOpen();return;}
+   if(!auto&&!_portOpen&&mode==Mode.Title&&_overlay==Overlay.None&&Key(KeyCode.F5)){OpenRescuePractice();return;}
+   if(!auto&&!_portOpen&&mode==Mode.Title&&Key(KeyCode.F9)){CoopOpen();return;}
    if(!auto&&ElemInput())return;
    MenuInput();if(mode==Mode.Title||mode==Mode.Help)ShowHero();
    if(mode==Mode.Roster){StageRoster();return;}
@@ -392,6 +394,7 @@ public partial class Ash:MonoBehaviour{
    // window (including the 90 ms tail) earns a single audible near miss.
    if(h.dodgeCueArmed&&h.hp>0&&n>0&&h.iframe>0&&h.dash>-.09f&&Abs(h.iframe-h.dash-.09f)<.001f){
      h.dodgeCueArmed=false;
+     PortDodge();
      Play("Perfect",.74f);
    }
    if(h.iframe>0||h.hp<=0)return;
@@ -559,6 +562,7 @@ public partial class Ash:MonoBehaviour{
    if(!practice&&quota==0&&mob.Count==0&&round<5&&(delay+=dt)>.8f)Draft();
  }
  void Finish(bool win){
+    if(wild!=null)PortObserve(true,win);
     mode=win?Mode.Won:Mode.Lost;Play(win?"Choose":"Fall");Music("Title");pickTime=Time.realtimeSinceStartup;
  }
 }

@@ -11,6 +11,7 @@ public partial class Ash
         return NightSites[first]==avoid?NightSites[(first+1)%NightSites.Length]:NightSites[first];
     }
     void WildBoot(){
+        _portOpen=false;_portToast="";_portToastUntil=0;
         wild=new WildState();_trailDay=0;
         _court.gameObject.SetActive(false);cam.farClipPlane=135;
         cam.transform.rotation=Quaternion.Euler(48,0,0);zoom=1;
@@ -20,9 +21,12 @@ public partial class Ash
     void WildStart(){
         WildBoot();
         wild.seed=R.Range(1,999999);wild.guard=ChooseGuard(-1);wild.players=_inRoom?3:1;
+        wild.pairs=PortPairs(wild.seed);
         for(int i=0;i<TargetCount;i++){
             var c=WildPlayer(i);if(c==null)continue;
-            c.wild=wild;c.wh=new WildHero();c.saved=false;
+            c.wild=wild;c.wh=new WildHero(c.role);c.saved=false;
+            c.wh.port.sailed=true;
+            c.wh.port.held=_inRoom?_party.Players[i].keepsake:_port.Equipped(c.role);
             c.h.p=Isles[0].p+X*(_inRoom?(i-1)*2f:0);
             c.h.d=Z;c.h.v=V.zero;c.h.iframe=2;c.spirit=0;
             c.WildOffer(WildStarter);
@@ -34,7 +38,8 @@ public partial class Ash
         var c=WildPlayer(seat);if(c==null)return;
         Ash partner=null;
         for(int j=0;j<TargetCount&&partner==null;j++)if(j!=seat)partner=Living(j);
-        c.wild=wild;c.wh=new WildHero();
+        c.wild=wild;c.wh=new WildHero(c.role);
+        c.wh.port.sailed=_party.Stage==Party.Fight;
         c.h.p=partner?.h.p??(wild.phase==5?WildFinal:Isles[wild.guard].p);
         c.h.iframe=6;
         if(partner!=null&&partner!=c&&partner.wh!=null)c.WildXP((partner.wh.level-1)*100);
@@ -42,6 +47,7 @@ public partial class Ash
     }
     void WildStop(){
         if(wild==null)return;
+        PortObserve();
         _reviewTrail=false;WildClear();WildUIReset();_court.gameObject.SetActive(true);cam.farClipPlane=90;
         for(int i=0;i<3;i++){
             var c=_fighters[i];if(c==null)continue;
@@ -74,6 +80,8 @@ public partial class Ash
         cam.transform.position=focus+Dir(clock*87)*shake*shakeGain*.72f-cam.transform.forward*range;
         Shader.SetGlobalVector("_Flare",new Vector4(floc.x,1.71f,floc.z,flare));Shader.SetGlobalColor("_Torch",fcolor);
         WildDraw(dt);
+        PortSailsView();
+        PortLanternView();
         WildDrawOpenings();
         if(wild.ward>0)WildDrawWard();
         for(int i=1;i<=WildSecond;i++){
@@ -105,9 +113,10 @@ public partial class Ash
             if(w.ages[i]>0&&(w.ages[i]-=dt)<=0)w.pins[i]=V.zero;
             var c=WildPlayer(i);if(c==null||c.wh==null)continue;
             var personal=c.wh;
+            c.PortTick();
             if(personal.source!=WildStarter)ready=true;
             if(personal.drink>0)personal.drink-=dt;
-            if(personal.source>=0&&(c.h.hp<=0||Dist(c.h.p,w.drops[personal.source])>PickupRange))c.WildCancel();
+            if(personal.source>=0&&(c.h.hp<=0||!c.WildCanTake(personal.source)))c.WildCancel();
             if(personal.source==WildBody&&(c.h.hp<=0||!c.WildRestHere()))c.WildCancel();
         }
         if(!ready)return;
@@ -156,11 +165,13 @@ public partial class Ash
             c.StopBlade();c.ClearThrown();
             c.h.act=0;c.h.jump=false;c.h.v=V.zero;c.h.dash=0;c.h.pushTime=0;
             if(c.wh.source!=WildStarter)c.WildCancel();
+            c.wh.port.ClearWindow();
             c.h.iframe=1.8f;
         }
     }
     void WildNight(bool final){
         var w=wild;
+        if(_portOpen)ClosePort();
         WildSweep();
         w.phase=final?5:w.phase+1;w.radius=final?19:18;w.reveal=true;w.left=0;
         // A daytime route should not pull anyone back out of the night arena.
@@ -195,6 +206,7 @@ public partial class Ash
     }
     void WildAdvance(int id){
         var w=wild;
+        for(int i=0;i<TargetCount;i++)WildPlayer(i)?.wh?.port.Complete(id);
         if(id==WildEnd){
             if(_inRoom)TeamEnd(true);else Finish(true);
             return;
@@ -242,13 +254,14 @@ public partial class Ash
         Mid($"攻击 {S("ATK"):0}      生命 {h.max:0}      暴击 {S("CR")}%      减伤 {S("DR")}%      充能 {S("ER")}% ",cy-195,18,ivory);
         Mid($"武器 {hammerCount}      赐福 {godCount}      锻体 {wh.spent}",cy-144,19,ice);
         for(int i=0;i<Min(got.Count,24);i++){
-            float x=cx-385+(i%4)*196,y=cy-85+i/4*42;
+            float x=cx-385+(i%4)*196,y=cy-94+i/4*36;
             T(RewardName(got[i]),x,y,184,36,18,got[i]>=catalog.Length?jade:catalog[got[i]].pool==0?gold:ice);
         }
         if(pause){
-            Mid("M 地图标点     P 角色     F 交互     G 饮药     空格 闪避",cy+191,18,fog);
+            Mid("M 地图标点     P 角色     L 白帆渡     F 交互     G 饮药     空格 闪避",cy+191,18,fog);
             if(Btn("游戏设置",cx-103,cy+235,206,false,42))_overlay=Overlay.Settings;
         }else {
+            if(PortResult(cx-385,cy+133,770))return;
             T($"总伤害  {amount[0]+amount[1]+amount[2]+amount[3]}    ·    大招施放  {uses[2]} 次",cx-318,cy+207,416,47,20,ivory,1);
             if(Btn("远征足迹",cx+111,cy+209,210,false,44))_reviewTrail=true;
         }

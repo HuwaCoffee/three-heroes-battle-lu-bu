@@ -62,11 +62,14 @@ public partial class Ash
         WNavigation(leader!=null);
         WHealth();
         WProgress(leader,banner);
+        PortHUD(leader!=null);
         if(h.hp>0)WAbilities();
         else if(!_inRoom)WMessage("已倒地",H-112,23,wBlood);
         if(h.hp>0){
             string prompt=WildPrompt();
             if(!string.IsNullOrEmpty(prompt))WMessage(prompt,H-259,21,wWhite);
+            int destination=PortDestination();
+            if(destination>=0)WMessage("V   交灯  ·  "+PortSkinName(PortSkin(_port.order,destination==1)),H-309,20,wWarm);
         }
         if(WHasNotice)
             WMessage(notice,91,19,noticeColor==2?wWarm:wSilver);
@@ -350,6 +353,19 @@ public partial class Ash
         }
         if(drop>=0&&radius>3)WTag(wild.drops[drop],"待领取",wGlow);
         if(personal||fight||drop>=0||h.hp<=0||wild.phase==1||wild.phase>=3||wild.left<=120)return;
+        if(!_port.quiet&&(_port.guide>0||_port.want>0||PortOrderFocus||PortMoldQuest)){
+            int site=PortNextSite();
+            if(site>0){
+                var point=Isles[site].p;
+                bool landing=PortOrderFocus&&PortCargo&&(!_port.planFar||PortFarReady);
+                if((!WGuard||wild.guard!=site||landing)&&Dist(h.p,point)>(Facility(site)||landing?PortMooring:12)){
+                    WFollow(_sampleRoad41,point,h.p);
+                    WTag(point,(PortNeedsBorrow(site)?"借潮 · ":"")+Isles[site].name,wGlow,false,_sampleRoad41.aim);
+                }
+                return;
+            }
+            if(PortOrderFocus&&PortDestination()>=0)return;
+        }
         int goal=_wSuggestion=WDayGoal();
         if(goal>=0&&Dist(h.p,Isles[goal].p)>(Facility(goal)?6:12)){
             if((goal==12||goal==29||goal==13)&&wild.phase==0){

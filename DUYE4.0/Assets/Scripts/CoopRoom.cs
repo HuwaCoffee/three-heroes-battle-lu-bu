@@ -23,9 +23,10 @@ public partial class Ash
     bool Connected => MySeat>=0 && _party.Players[MySeat].Active;
     bool InTrial => Connected && _party.Stage!=Party.Waiting;
     bool InExpedition => InTrial && _party.Expedition && _party.Stage==Party.Fight && wild!=null;
-    void CoopOpen()
+    void CoopOpen(bool localPractice=false)
     {
         if(_inRoom)return;
+        if(_portPreview&&!localPractice){OpenPort(1);PortPrompt("预览仅限单人，联机请启动正常存档版。");return;}
         _soloRole=role;
         _routeChoice=3;
         _oldBackground=Application.runInBackground;
@@ -47,6 +48,7 @@ public partial class Ash
         Menu();
     }
     void OnDestroy(){
+        _portStore?.Release();
         // On scene teardown the camera, court and map can be destroyed in any order.
         // Release runtime meshes here without trying to re-open the lobby.
         try{if(_island!=null)WildClear();ClearShelf();}
@@ -88,9 +90,11 @@ public partial class Ash
         if(expedition!=_party.Expedition||cycle!=_party.Cycle||wave!=_party.Wave)return;
         float scale=expedition?.02f:.01f;
         var input=new CombatInput{keys=keys,pressed=pressed,point=new V(x*scale,0,z*scale)};
+        bool locked=_party.Stage==Party.Waiting&&_party.Players[seat].Ready;
         _party.Input(seat,input,pick,wave,cycle);
         if(expedition){
             int command=r.ReadInt32();
+            if(_party.Stage==Party.Waiting&&!locked&&command==0)PortReceiveLoadout(seat,pick,r);
             if(command!=0&&InExpedition){
                 V point=new V(r.ReadInt16()*.02f,0,r.ReadInt16()*.02f);
                 WildCommand(seat,command,point);
@@ -114,6 +118,10 @@ public partial class Ash
                 if(expedition){
                     w.Write(command);
                     if(command!=0){w.Write(Coordinate(wildPoint.x,50));w.Write(Coordinate(wildPoint.z,50));}
+                    if(_party.Stage==Party.Waiting){
+                        int kind=_pick>=1&&_pick<=3?_pick-1:_party.Players[MySeat].Kind;
+                        w.Write((byte)kind);w.Write((byte)_port.Equipped(kind));
+                    }
                 }
             }));
             _lastKeys=input.keys;_sendAt=Time.unscaledTime+(input.keys!=0?1/60f:.1f);
@@ -124,12 +132,14 @@ public partial class Ash
     void CoopUpdate(float dt)
     {
         if(_rescuePractice){UpdateRescuePractice(dt);return;}
+        bool portInput=false;
         if(_proof=="")
         {
             if(Key(KeyCode.M)&&!InExpedition)ToggleMute();
             if(Key(KeyCode.F11))FullScreen();
-            if(_overlay!=Overlay.None&&Key(KeyCode.Escape))ClosePanel();
-            else if(Key(KeyCode.Escape)&&!(InExpedition&&WildModal))
+            portInput=_overlay==Overlay.None&&PortInput();
+            if(!portInput&&_overlay!=Overlay.None&&Key(KeyCode.Escape))ClosePanel();
+            else if(!portInput&&Key(KeyCode.Escape)&&!(InExpedition&&WildModal))
             {
                 if(Connected&&_link.Host&&_party.Count>1&&_party.Stage>=Party.Won)_overlay=Overlay.LeaveRoom;
                 else if(Connected && _link.Host && _party.Count>1 && _party.Stage<Party.Won && Time.unscaledTime>=_confirmLeave)
@@ -165,14 +175,14 @@ public partial class Ash
         {
             bool collecting=_party.Stage==Party.Pick&&_party.Players[MySeat].Choice==0;
             bool picking=collecting&&_rewardOpen&&Time.realtimeSinceStartup-pickTime>.24f;
-            if(_overlay==Overlay.None&&(_party.Stage==Party.Waiting||picking))
+            if(!portInput&&_overlay==Overlay.None&&(_party.Stage==Party.Waiting||picking))
                 for(int i=0;i<3;i++)if(Key(KeyCode.Alpha1+i))_pick=i+1;
-            if(Key(KeyCode.Return)&&_overlay==Overlay.None){
+            if(!portInput&&Key(KeyCode.Return)&&_overlay==Overlay.None){
                 if(_party.Stage==Party.Waiting){
                     if(_link.Host)CoopBegin();else ToggleReady();
                 }else if(_link.Host&&_party.Stage>=Party.Won)Regroup();
             }
-            if(Key(KeyCode.C)&&_overlay==Overlay.None&&(!InExpedition||_party.Count<3&&Time.unscaledTime>=_confirmLeave))CoopCopy();
+            if(!portInput&&Key(KeyCode.C)&&_overlay==Overlay.None&&(!InExpedition||_party.Count<3&&Time.unscaledTime>=_confirmLeave))CoopCopy();
             CombatInput input=default;
             int command=0;
             if(_party.Stage==Party.Fight && Application.isFocused){
@@ -232,6 +242,7 @@ public partial class Ash
         if(_link?.Host!=true||_party.Stage!=Party.Waiting)return;
         if(!_party.CanStart){CoopNote(_party.Count<3?"等待三名玩家到齐":"请等待两名队员准备完毕",2);return;}
         if(_pick>0)_party.Input(0,default,_pick,0,_party.Cycle);
+        if(_party.Expedition)_party.Players[0].keepsake=_port.Equipped(_party.Players[0].Kind);
         _party.Begin();_pick=0;_snapshotAt=0;_awaitUp=true;_tipUntil=0;_confirmLeave=0;
     }
     void CoopPaste()

@@ -210,6 +210,10 @@ public partial class Ash
         attributes.CopyTo(stats,0);units.CopyTo(enemies,0);moves.CopyTo(forms,0);skills.CopyTo(kit,0);rewards.CopyTo(catalog,0);
     }
     void LoadBalance(){
+        if(Application.isBatchMode&&Array.IndexOf(Environment.GetCommandLineArgs(),"-harborDefaults")>=0){
+            Debug.Log("BALANCE DEFAULTS packaged values (batch verification)");
+            return;
+        }
         try{
             string path=BalancePath();
             if(!File.Exists(path)){Debug.Log("BALANCE DEFAULTS 未找到桌面数值表 "+path);return;}
