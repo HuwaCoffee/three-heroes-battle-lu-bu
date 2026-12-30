@@ -29,11 +29,12 @@ public partial class Ash
         for(int i=0;i<TargetCount;i++)if(Living(i)?.InsideHigh(at)==true)return true;
         return false;
     }
-    void EnemyHit(int id,float damage,V origin){
+    void EnemyHit(int id,float damage,V origin,Unit caster=null){
         var c=Living(id);if(c==null)return;
         if(_inRoom)_party.Activate(id);
         // A lone fighter has neither aggro sharing nor a partner to revive them.
         if(wild!=null&&wild.players==1)damage*=wild.tuning.soloDamagePercent*.01f;
+        if(c._elementsActive&&caster!=null)damage=c.ElemWeaken(caster,damage);
         c.Hurt(damage,origin);
     }
     void SwingAtParty(Unit foe,float radius,int damage){
@@ -41,7 +42,7 @@ public partial class Ash
             var c=Living(i);if(c==null||OnIce(c.h.p))continue;
             V off=c.h.p-foe.p;
             if((wild==null||!WildBlocked(foe.p,c.h.p))&&off.magnitude<radius&&(off.sqrMagnitude<.0001f||V.Dot(foe.d,off.normalized)>.04f))
-                EnemyHit(i,damage,foe.p);
+                EnemyHit(i,damage,foe.p,foe);
         }
         Arc(foe.p+Y,foe.d,radius,danger,.18f);
     }

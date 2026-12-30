@@ -41,6 +41,7 @@ public partial class Ash {
      bool first=z.pulses==1;
      Play("BladeArt",first?.69f:.48f,((z.pulses-1)/stride&1)==0?1:.96f);
    }
+   if(_elementsActive&&z.pulses==1)ElemAnchor(1,z.p);
    RescueArea(z.p,z.radius,Aid.swordSpin);
    bool connected=false;
    foreach(var e in Nearby(z.p,z.radius)){
@@ -120,7 +121,7 @@ public partial class Ash {
      high=true;highAge=0;highDuration=ultimate.life;
      GuardHigh();
    }
-   uses[2]++;spirit=0;Play(role==0?"BladeBurst":"BowBurst",.82f);
+   uses[2]++;if(_elementsActive&&role==1)ElemReadyBow();spirit=0;Play(role==0?"BladeBurst":"BowBurst",.82f);
    if(role==0)Ring(h.p,1.5f,jade,.45f);
    BlessUltimate();
  }
@@ -179,6 +180,7 @@ public partial class Ash {
  }
  void EndHigh(){
    if(!high)return;
+   if(_elementsActive)ElemLandBow();
    high=false;lockUntil=timer+2;
  }
 }

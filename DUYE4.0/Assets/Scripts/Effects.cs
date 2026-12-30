@@ -110,7 +110,7 @@ public partial class Ash {
  static V Vup=new(0,.66913f,sy),Eye=new(0,sy,-.66913f);
  static Color A(Color c,float a){c.a=Clamp01(a);return c;}
  Batch glow,dark;
- struct Job{public V p,d;public float delay,r;public int kind;}
+ struct Job{public Unit elCaster;public V p,d;public float delay,r;public int kind;}
  class Fx{public V p,v,b;public Color c;public int kind;public float life,full,r,spin;}
  struct Tail{public V a,b;public float birth;}
  enum TickKind { None,Burn,Poison,Bleed }
@@ -265,7 +265,7 @@ public partial class Ash {
      j.p+=j.d*dt*5.23f;
      for(int seat=0;seat<TargetCount;seat++){
        var c=Living(seat);if(c==null||Dist(c.h.p+Y*.86f,j.p)>=enemies[2].radius)continue;
-       EnemyHit(seat,enemies[2].damage,j.p-j.d);j.delay=0;break;
+       EnemyHit(seat,enemies[2].damage,j.p-j.d,j.elCaster);j.delay=0;break;
      }
     }
     if(j.delay>0){jobs[i]=j;continue;}
@@ -372,6 +372,7 @@ public partial class Ash {
  }
  void DrawFX(float dt){
    RenderShelves();
+   if(_elementsActive&&mode==Mode.Fight)ElemWorld();
    float scenery=_drawScene?TeamScale:1;
    if(wild==null){
    for(int i=0;i<126;i++){

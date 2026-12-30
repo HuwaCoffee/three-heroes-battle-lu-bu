@@ -8,6 +8,7 @@ public partial class Ash {
    public bool connected,rain;
    public float draw;
    public byte cueId;
+   public int elSerial;
    public readonly Dictionary<Unit,int> counts=new(),dealt=new();
  }
  sealed class Bolt {
@@ -61,6 +62,7 @@ public partial class Ash {
      float ramp=SmoothStep(0,1,InverseLerp(.2f,1,wh.travelRamp));
      speed*=Lerp(1,wild.tuning.travelSpeedPercent*.01f,ramp);
    }
+   if(_elementsActive&&timer<_elFlow)speed*=1+_elements.sprintPercent*.01f;
    return Min(10,speed);
  }
  // The solo simulation and the host run this once per hero per movement step.
@@ -139,6 +141,7 @@ public partial class Ash {
    if((e.freeze>0||e.kind==4&&st.chill>=5)&&Trigger("I07")){Thaw(e);st.chill=0;Extra(e,P("I07"));}
    if(slot<2&&st.chill>0&&Trigger("I09"))for(int i=0;i<N("I09");i++)Extra(e,P("I09",1));
    if(slot==0&&first&&poisoned>=P("P09")&&Trigger("P09"))Extra(e,P("P09",1));
+   if(_elementsActive&&!secondHit)ElemDirect(e,slot,volley);
    if(slot<2)BlessHit(e,slot,chance);
    return damage;
  }

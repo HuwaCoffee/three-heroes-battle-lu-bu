@@ -25,6 +25,7 @@ public partial class Ash {
    if(timer<guardUntil)factor*=1-P("G02",1)*.01f;
    if(zone!=null)factor*=1-P("J22")*.01f;
    n=Floor(n*Max(.25f,factor)+.5f);
+   if(_elementsActive&&ElemAbsorb(ref n))return true;
    if(shield>0){
      float absorb=Min(n,shield);shield-=absorb;n-=absorb;
      if(Trigger("G06"))Blast(h.p,P("G06"),P("G06",1),jade);

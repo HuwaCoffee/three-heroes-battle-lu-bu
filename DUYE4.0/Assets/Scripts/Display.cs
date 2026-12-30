@@ -66,7 +66,7 @@ public partial class Ash {
   }else if(Key(KeyCode.Return)){
     if(mode==Mode.Pause)mode=Mode.Fight;
     else if(mode==Mode.Title||mode==Mode.Help)OpenRoster();
-    else if(mode==Mode.Lost||mode==Mode.Won)OpenRoster();
+    else if(mode==Mode.Lost||mode==Mode.Won)OpenRoster(_elementTrial);
   }
  }
  void Box(float x,float y,float w,float h,Color c){
@@ -282,6 +282,7 @@ public partial class Ash {
    GL.PopMatrix();
  }
  void Paint(){ 
+   if(_elementPanel){ElemSelect();return;}
    if(mode==Mode.Title||mode==Mode.Help){Front();return;}
    if(mode==Mode.Roster){RosterScreen();return;}
    if(h==null)return;
@@ -377,6 +378,7 @@ public partial class Ash {
    }
    DrawNumbers();
    SoloMeters();
+   if(_elementTrial)ElemHUD();
  }
  void Report(){
    if(wild!=null){WildReport();return;}
@@ -403,12 +405,13 @@ public partial class Ash {
     if(Btn("游戏设置",cx-125,cy+232,250,false,44))_overlay=Overlay.Settings;
    }else if(hover>=0)Mid(RewardText(hover),cy+154,19,fog);
    else Mid(mode==Mode.Won?"已击败铸钟之王":round==5?"止步于铸钟之王":$"第 {round} 波    还剩 {quota+mob.Count} 名敌人",cy+154,21,paper);
+   if(_elementTrial)ElemReport(pause);
    if(Btn("返回主菜单",cx-377,cy+300,227)){Menu();return;}
    if(Btn(pause?"重新备战":"招式与操作",cx-113,cy+300,226)){
-     if(pause)OpenRoster();else{Menu();mode=Mode.Help;}return;
+     if(pause)OpenRoster(_elementTrial);else{Menu();mode=Mode.Help;}return;
    }
    if(Btn(pause?"继续战斗":"再次挑战",cx+150,cy+300,227,true)){
-     if(pause)mode=Mode.Fight;else OpenRoster();
+     if(pause)mode=Mode.Fight;else OpenRoster(_elementTrial);
    }
  }
 }

@@ -245,6 +245,7 @@ public partial class Ash {
    if(strikeIndex==0&&h.phase>=SunHit){
      strikeIndex=1;h.p=landing;
      RescueArea(landing,ultimate.radius,Aid.hammerUltimate,RescueContact.Hammer);
+     if(_elementsActive)ElemAnchor(2,landing);
      foreach(var e in Nearby(landing,ultimate.radius))Direct(e,2,ultimate.power,0);
      Ring(landing,ultimate.radius,gold,.34f);Impact(landing,gold,.19f);Rocks(landing,1.9f,25);
      Play("HammerBurst",.92f);
@@ -321,6 +322,8 @@ public partial class Ash {
  void SpinStrike(int index){
    bool slam=index==3;
    float movement=slam?(Has("H08")?P("H08",2):.55f):0;
+   if(_elementsActive&&index==1)ElemGust();
+   if(_elementsActive&&slam)ElemAnchor(1,h.p);
    bool connected=SkillPulse(h.p,(slam?StarSlamRadius:special.radius)*SkillSize,slam?StarSlamPower:special.power,movement,slam?Aid.hammerSlam:Aid.hammerSweep);
    if(slam){Impact(h.p,gold,.14f);Rocks(h.p,1.4f,15);}
    if(slam)Play("Weight0",.88f,.87f);
@@ -372,6 +375,7 @@ public partial class Ash {
      if(Dist(hammerAt,goal)<.001f){
        if(back){ReturnHammer();return;}
        hammerState=2;returnAt=timer+P("H06",2);
+       if(_elementsActive)ElemAnchor(1,hammerAt);
        SkillPulse(hammerAt,2.4f*SkillSize,120,0,Aid.hammerLand);PlayFrom("Weight0",hammerAt,.82f,.93f);
        if(Has("H04"))Quake(hammerAt,0);
      }

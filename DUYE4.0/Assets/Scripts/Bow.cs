@@ -115,7 +115,7 @@ public partial class Ash {
  V RainDirection(int i)=>Turn(h.d,RainArc*(.5f-i/(RainCount-1f)));
  void BeginRain(){
    // All arrows share the release direction, hit counts, energy and cooldown.
-   _rainVolley=new Volley{rain=true};_rainIndex=0;
+   _rainVolley=new Volley{rain=true,elSerial=uses[1]};_rainIndex=0;
    _rainInterval=special.period/Sqrt(1+P("R17",2)*.01f);
    float sweep=(RainCount-1)*_rainInterval;
    h.duration=sweep+RainRecovery;h.release=sweep/h.duration;
@@ -133,7 +133,7 @@ public partial class Ash {
    if(_rainIndex==RainCount)_rainVolley=null;
  }
  void FireArrows(float fraction){
-   var v=new Volley{draw=fraction};
+   var v=new Volley{draw=fraction,elSerial=uses[0]+1};
    float range=BowRange(fraction),speed=basicForm.speed;
    float power=Has("R05")?P("R05",2):Lerp(TapPower,Has("R03")?P("R03",2):basicForm.power,fraction);
    if(Has("R01"))power*=P("R01",1)*.01f;

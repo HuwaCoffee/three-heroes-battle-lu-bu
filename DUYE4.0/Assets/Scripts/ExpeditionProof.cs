@@ -28,7 +28,8 @@ public partial class Ash
                     throw new System.ArgumentException("-wildQuality Performance | Balanced | Original");
                 SelectGraphics(quality);ApplyGraphics();
             }
-            if(System.Array.IndexOf(args,"-graphicsCheck")>=0)GraphicsCheck();
+            if(System.Array.IndexOf(args,"-elementCheck")>=0)CheckCourtElements();
+            else if(System.Array.IndexOf(args,"-graphicsCheck")>=0)GraphicsCheck();
             else if(System.Array.IndexOf(args,"-pass41")>=0)PeninsulaAudit41();
             else if(System.Array.IndexOf(args,"-run41")>=0){
                 for(int i=0;i<3;i++)WildMeasure(2,true,false,i);

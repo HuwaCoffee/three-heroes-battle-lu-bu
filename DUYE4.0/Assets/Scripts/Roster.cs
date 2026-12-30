@@ -45,7 +45,9 @@ public partial class Ash {
  }
  void Deploy(){
    if(role!=0&&lineup[role]==null)return;
+   bool elements=oldTrial&&!_inRoom&&!auto;
    StartRun(false,!oldTrial&&!auto);
+   if(elements)ElemBeginTrial();
  }
  void LobbyModels(){
    if(showcase!=null||standIn!=null)HideHero();
@@ -200,6 +202,7 @@ public partial class Ash {
      }
    }else{
      if(Btn("返回   Esc",left,bottom,191,false,56)){Menu();return;}
+     if(oldTrial&&ElemRoster(left+217,bottom,stage-217))return;
      if(Btn("试玩",right-DetailsWidth,bottom,182,false,56)){EnterPractice(role);return;}
      if(Btn("出征    Enter",right-342,bottom-5,342,true,66))Deploy();
    }

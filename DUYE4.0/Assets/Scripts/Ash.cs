@@ -89,6 +89,7 @@ public partial class Ash:MonoBehaviour{
    CoopProofSetup();WildAuditSetup();SetupSoundProof();
  }
  void Clear(){
+   ElemLeave();
    ResetTransientSound();
    if(wild!=null)WildStop();
    movingTarget=null;ClearAllies();StopBlade();ClearThrown();HideHero();if(h!=null)h.rig.Dispose();h=boss=null;foreach(var e in mob)e.rig.Dispose();mob.Clear();
@@ -113,6 +114,7 @@ public partial class Ash:MonoBehaviour{
    h.hp=Min(h.max,h.hp+70);h.iframe=.75f;
    for(int i=0;i<4;i++)cd[i]=0;
    ResetRoom();
+   if(_elementTrial)ElemNextWave();
    if(round==5){
     quota=0;boss=Spawn(4,ClampArena(h.p.z>0?-Z*4.5f:Z*4.5f));boss.cool=1.05f;
     Play("Near");Music("Watch");noticeT=0;
@@ -148,7 +150,7 @@ public partial class Ash:MonoBehaviour{
  }
  void OnApplicationFocus(bool yes){
    _frameRate=default;
-   if(!yes&&!auto&&mode==Mode.Fight)Pause();
+   if(!yes&&!auto&&mode==Mode.Fight&&!_elementPanel)Pause();
  }
  void Pause(){if(role==2&&h.act==2)h.act=0;if(role==1&&h.act!=0&&!h.fired)h.act=0;mode=Mode.Pause;bufTime=0;}
  bool Key(KeyCode k)=>Input.GetKeyDown(k);
@@ -163,6 +165,7 @@ public partial class Ash:MonoBehaviour{
    if(_inRoom){CoopUpdate(dt);return;}
    if(!auto&&mode==Mode.Title&&_overlay==Overlay.None&&Key(KeyCode.F5)){OpenRescuePractice();return;}
    if(!auto&&mode==Mode.Title&&Key(KeyCode.F9)){CoopOpen();return;}
+   if(!auto&&ElemInput())return;
    MenuInput();if(mode==Mode.Title||mode==Mode.Help)ShowHero();
    if(mode==Mode.Roster){StageRoster();return;}
   if(mode==Mode.Pick){
@@ -393,6 +396,7 @@ public partial class Ash:MonoBehaviour{
    }
    if(h.iframe>0||h.hp<=0)return;
    if(Mitigate(ref n))return;
+   if(_elementsActive)ElemWound(n);
    h.hp-=n;h.iframe=.54f;h.hurt=.16f;hitred=.39f;shake=.13f;
    if(!(timer<steadyUntil||zone!=null&&Has("J22")))h.p=ClampArena(h.p+(h.p-from).normalized*.21f);Play("Break",.74f);
    Popup(h.p+Y*2.39f,"–"+CeilToInt(n),danger,true);Spray(h.p+Y,fire,14,4.7f);
@@ -408,6 +412,7 @@ public partial class Ash:MonoBehaviour{
      var c=Living(i);if(c==null)continue;
      if(_inRoom)e.state=_ailments[i,e.foeIndex];
      slow=Min(slow,c.SlowFactor(e)*c.QuakeSpeed(e));
+     if(c._elementsActive)slow=Min(slow,c.ElemSlow(e));
      V offset=c.h.p-e.p;if(offset.magnitude<dist){dist=offset.magnitude;d=offset;}
    }
    if(dist==float.MaxValue)return;
@@ -448,7 +453,7 @@ public partial class Ash:MonoBehaviour{
       }
       if(e.hp<=0)return;
       if(mage){
-       jobs.Add(new Job{kind=3,p=e.p+Y*.86f,d=e.d,delay=2.2f});PlayFrom("FoeBolt",e.p,.53f,.94f);
+       jobs.Add(new Job{kind=3,elCaster=_elementsActive?e:null,p=e.p+Y*.86f,d=e.d,delay=2.2f});PlayFrom("FoeBolt",e.p,.53f,.94f);
       }else if(big){
        float radius=ImpactRadius(e);
        V site=e.move==2?e.target:e.p;
@@ -479,7 +484,7 @@ public partial class Ash:MonoBehaviour{
      // immunity (e.g. after taking damage) does not count as dodging.
      if(c.h.iframe<=0||c.h.dash<=-.09f)connected=true;
      else if(c.h.dodgeCueArmed&&Abs(c.h.iframe-c.h.dash-.09f)<.001f)WildNightCounter(attacker);
-     EnemyHit(i,n,p);
+     EnemyHit(i,n,p,attacker);
    }
    return connected;
  }
@@ -498,6 +503,7 @@ public partial class Ash:MonoBehaviour{
    if((burstTime-=dt)<=0)chain=0;
    foreach(var target in mob)target.pulling=false;
    Player(dt);Spells(dt);
+   if(_elementsActive)ElemStep(dt);
    for(int i=mob.Count-1;i>=0;i--){
     Unit e=mob[i];
     if(e.hp<=0){
