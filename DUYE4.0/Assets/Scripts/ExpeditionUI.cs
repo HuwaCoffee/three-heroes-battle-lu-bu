@@ -58,19 +58,20 @@ public partial class Ash
         if(hitred>0)Frame(0,0,W,H,A(wBlood,hitred),10);
         if(clean)return;
         Unit leader=WEnemyBars(out bool banner);
+        string prompt=WildPrompt();
+        int destination=PortDestination();
+        float actionY=H-259;
+        float deliveryY=destination>=0&&prompt!=""?actionY-50:actionY;
+        _wTagBottom=deliveryY-44;
         DrawNumbers();
         WNavigation(leader!=null);
         WHealth();
         WProgress(leader,banner);
-        PortHUD(leader!=null);
+        PortHUD(leader,destination>=0);
         if(h.hp>0)WAbilities();
         else if(!_inRoom)WMessage("已倒地",H-112,23,wBlood);
-        if(h.hp>0){
-            string prompt=WildPrompt();
-            if(!string.IsNullOrEmpty(prompt))WMessage(prompt,H-259,21,wWhite);
-            int destination=PortDestination();
-            if(destination>=0)WMessage("V   交灯  ·  "+PortSkinName(PortSkin(_port.order,destination==1)),H-309,20,wWarm);
-        }
+        if(prompt!="")WMessage(prompt,actionY,21,wWhite);
+        if(destination>=0)WMessage("V   交灯  ·  "+PortSkinName(PortSkin(_port.order,destination==1)),deliveryY,20,wWarm);
         if(WHasNotice)
             WMessage(notice,91,19,noticeColor==2?wWarm:wSilver);
         if(_inRoom&&Time.unscaledTime<_tipUntil&&!string.IsNullOrEmpty(_tip))
@@ -201,16 +202,13 @@ public partial class Ash
         T(wh.level>=15?"满级经验":"升级经验",x,18,146,29,18,wSoft,1);
         T(wh.level>=15?wh.xp.ToString():wh.xp+" / 100",x+105,18,150,29,19,wWhite,2,true);
         WGlassBar(x,54,255,6,wh.level>=15?1:wh.xp*.01f,wGlow);
-        int available=Max(0,wh.level/3-wh.spent);
-        string next=available>0?"待锻体 × "+available+"    前往补给点":
-            wh.level<15?"下次锻体    Lv. "+((wh.level/3+1)*3):"锻体已完成";
-        T(next,x-31,66,286,32,17,available>0?wWarm:wSilver,2);
-        T("M  地图     P  角色     Tab  天赋",x-52,99,307,28,16,wSoft,2);
-        if(h.hp>0&&wild.elapsed<18&&leader==null){
-            WOneLine("F  互动     G  饮药     空格  闪避",x-65,129,320,28,16,wSilver,2);
-            WOneLine("E  特殊技     R  满能量时施放大招",x-75,156,330,28,16,wSilver,2);
-            if(wild.tuning.travelSpeedPercent>100)
-                WOneLine("WASD  野外持续移动自动加速",x-65,183,320,28,16,wGlow,2);
+        if(leader==null){
+            int available=wh.level/3-wh.spent;
+            bool travel=h.hp>0&&wild.elapsed<18&&wild.tuning.travelSpeedPercent>100;
+            if(available>0)WOneLine("待锻体 × "+available+"    前往补给点",x,66,255,28,17,wWarm,2);
+            else if(travel)WOneLine("WASD  野外持续移动自动加速",x,66,255,28,16,wGlow,2);
+            string keys=PortEntryAllowed?"M  地图    P  角色    Tab  天赋    L  白帆渡":"M  地图    P  角色    Tab  天赋";
+            WOneLine(keys,x-52,available>0||travel?96:66,307,28,16,wSoft,2);
         }
         bool day=wild.phase==0||wild.phase==2;
         bool timed=day||wild.phase==4;
@@ -273,6 +271,7 @@ public partial class Ash
         GL.End();
     }
     readonly XY[] _wTags=new XY[10];
+    float _wTagBottom;
     int _wTagCount,_wSuggestion=-1;
     // Score only benefits this hero can still use. The small preference for the
     // previous suggestion prevents the arrow flickering between two nearby sites.
@@ -390,16 +389,20 @@ public partial class Ash
         string text=offOnly?name:name+"  "+CeilToInt(distance)+"m";
         float half=Min(140,14+name.Length*8.8f+(offOnly?0:28));
         point.x=Clamp(point.x,half+22,W-half-22);
-        if(point.x<414)point.y=Max(point.y,_inRoom?232:136);
-        else if(point.x>W-390)point.y=Max(point.y,wild.elapsed<18?243:158);
-        if(Abs(point.x-cx)<Min(476,W*.265f)+half){
+        // Keep the whole tag and its direction arrow clear of the HUD, even after stacking.
+        float ceiling=0,bottom=H-42;
+        if(point.x-half<435){ceiling=_inRoom?246:138;bottom=H-177;}
+        if(point.x+half>W-390)ceiling=166;
+        if(Abs(point.x-cx)<Max(392,Min(476,W*.265f))+half){
             bool tip=_inRoom&&Time.unscaledTime<_tipUntil&&!string.IsNullOrEmpty(_tip);
-            float ceiling=120+(WHasNotice?52:0)+(tip?52:0);
-            point.y=Clamp(point.y,ceiling,H-294);
+            ceiling=Max(ceiling,124+(WHasNotice?52:0)+(tip?52:0));
+            bottom=_wTagBottom;
         }
+        point.y=Clamp(point.y,ceiling,bottom);
         for(int k=0;k<_wTagCount;k++)
             if(Abs(_wTags[k].x-point.x)<half+100&&Abs(_wTags[k].y-point.y)<36)
                 point.y+=point.y>cy?-49:49;
+        point.y=Clamp(point.y,ceiling,bottom);
         if(_wTagCount<_wTags.Length)_wTags[_wTagCount++]=point;
         WBegin();
         WGlow(point,half,A(wBlack,.42f));

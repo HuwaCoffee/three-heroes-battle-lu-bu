@@ -152,7 +152,8 @@ public partial class Ash
         return true;
     }
     bool PortRosterEntry(bool lobby,int hero,float left,float bottom,float stage){
-        var k=_port.Equipped(hero);
+        // In a team the keepsake already appears directly below its owner.
+        var k=lobby?Relic.None:_port.Equipped(hero);
         float x=left+(lobby?533:213),w=Min(442,stage-(x-left));
         if(k!=Relic.None)PortIcon(k,x+19,bottom+27,41);
         string text=k==Relic.None?(lobby?"白帆渡":"白帆渡  ·  "+(_port.lights!=0?"选信物":"查看委托")):PortName(k);
@@ -261,35 +262,37 @@ public partial class Ash
         return false;
     }
 
-    void PortHUD(bool inCombat){
+    void PortHUD(Unit leader,bool landing){
         if(h.hp<=0)return;
         var t=wh.port;
         bool toast=clock<_portToastUntil&&_portToast.Length>0;
-        string quest=!inCombat&&PortSeaDay?PortQuestHint():"";
-        string held=PortRelicHint();
+        bool live=t.until>wild.elapsed||t.ready>wild.elapsed||
+            t.held==Relic.Clasp&&leader!=null&&leader.wildOpening>0;
+        string quest=!toast&&!live&&!landing&&leader==null&&PortSeaDay?PortQuestHint():"";
+        string held=live||(!toast&&quest==""&&leader==null)?PortRelicHint():"";
         if(!toast&&quest==""&&held=="")return;
-        float top=H-130;
-        float span=Min(378,cx-275);
-        Fade(0,top-3,span+57,81,A(wBlack,.92f),A(wBlack,0));
-        Box(23,top+7,2,54,toast?wWarm:wEdge);
+        // Keep a live relic window visible even when a reward arrives.
+        string extra="";
         if(toast){
-            WOneLine(_portToast,37,top,span-10,36,19,wWarm,1,true);
-            WOneLine(_portStore.status!=""?_portStore.status:t.newSail?"L   回港查看尾声    ·    不影响出征":PortCargo?"M   选岸    ·    V   到岸交灯":"L   查看白帆渡    ·    归港后可换信物",37,top+33,span-10,29,16,wSilver,1);
-            return;
+            if(held!="")extra=_portToast;
+            else if(_portStore.status!="")extra=_portStore.status;
+            else if(t.newSail)extra="L   回港查看尾声";
+            else if(PortCargo&&!landing)extra="M   选岸    ·    V   到岸交灯";
         }
-        float indent=38;
+        float height=extra==""?42:72,top=H-54-height;
+        float span=Min(378,cx-275);
+        Color tint=toast||t.until>wild.elapsed?wWarm:held!=""?wGlow:wSilver;
+        Fade(0,top,span+57,height,A(wBlack,.92f),A(wBlack,0));
+        Box(23,top+5,2,height-10,tint);
         if(held!=""){
-            PortIcon(t.held,57,top+31,43);
-            indent=89;
-            WOneLine(PortName(t.held)+"   "+held,indent,top,span-53,34,17,t.until>wild.elapsed?wWarm:wGlow,1,true);
+            PortIcon(t.held,56,top+21,36);
+            WOneLine(PortName(t.held)+"   "+held,82,top,span-50,42,17,tint,1,true);
+        }else if(toast)WOneLine(_portToast,37,top,span-10,42,19,tint,1,true);
+        else{
+            PortFrontIcon(54,top+21,false);
+            WOneLine(quest,81,top,span-49,42,17,tint,1);
         }
-        if(quest!=""){
-            if(held=="")WOneLine(_port.want!=0?"流派追踪    M":PortOrderFocus?"送灯  ·  "+PortOrder.name+"    M":"白帆渡    ·    "+Story(PortTask()).quest+"    M",indent,top,span,33,17,wWarm,1,true);
-            WOneLine(quest,indent,top+32,span-(indent-32),29,17,wSilver,1);
-        }else if(held!=""){
-            string tag=t.Mastered?"回信已达成":t.held==Relic.Mold||t.held==Relic.Compass?"白帆渡  ·  随身信物":"本局触发  "+t.procs+" 次";
-            WOneLine(tag,indent,top+33,span-52,29,16,wSilver,1);
-        }
+        if(extra!="")WOneLine(extra,37,top+38,span-10,29,16,wSilver,1);
     }
     void PortMapGuide(float x,float y,float span,string mark){
         bool toggle=Hot(x+12,y+694,span-24,38);

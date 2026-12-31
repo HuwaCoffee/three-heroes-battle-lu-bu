@@ -15,18 +15,7 @@ public partial class Ash
     }
     ForgeBoard FEdit=>_forgeDraft[_forgeHero];
     static readonly string[] ForgeActionsText={"普攻","技能","大招","冲刺"};
-    Rect ForgeToggle=>new(27,got.Count==0?144:192,242,45);
-    bool ForgeRoster(float x,float y,float width){
-        if(Btn(_forgeClassic?"元素配装   B":"技能强化   B",x,y,216,false,56)){
-            if(_forgeClassic)ElemOpen();else ForgeOpen();
-            return true;
-        }
-        if(Soft(_forgeClassic?"切回技能强化":"旧版元素",x+228,y,133,56)){
-            _forgeClassic=!_forgeClassic;return true;
-        }
-        if(width>500)T(_forgeClassic?"旧版试炼":"自由试配",x+368,y,width-368,56,18,_forgeClassic?fog:jade,1);
-        return false;
-    }
+    Rect ForgeToggle=>new(27,got.Count==0?144:192,305,44);
     void ForgeOpen(){
         if(_inRoom||practice||wild!=null||_forgeClassic||!(ElementRoster||_forgeActive)||_forgeActive&&finale>0)return;
         ForgePreferences();

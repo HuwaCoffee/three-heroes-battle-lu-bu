@@ -2,7 +2,7 @@
 
 ## 入口
 
-用 Unity 6000.3.18f1 打开本工程，运行 `Assets/Foundry.unity`。按 Enter 选主宰，Enter 出征，选择「连续斩击」，向北走约 42 米至哨营。击杀守卫长，在死亡位置的光柱按 F。M 标记目的地，P 查属性，Tab 看天赋，G 饮药。旧的单人四波、三人六波与三个角色训练场仍可独立进入。
+用 Unity 6000.3.18f1 打开本工程，运行 `Assets/Foundry.unity`。按 Enter 选主宰，Enter 出征，选择「连续斩击」，向北走约 42 米至哨营。击杀守卫长，在死亡位置的光柱按 F。M 标记目的地，P 查属性，Tab 看天赋，G 饮药。单人四波从主菜单「铸庭试炼」进入，选角时按 B 配置技能。三人六波由房主在联机大厅切换模式。主菜单按 F5 可离线练习救援。
 
 菜单 **Ash → Build Mistbell** 使用当前场景生成独立 Windows x64 包，默认放在 `Builds/Mistbell`。命令行使用 `-executeMethod MistbellBuild.Windows -mistbellOutput <独立目录>`。原 Ash → Build 会重建原场景并更新旧目录。不要混用不同版本的联机包。
 

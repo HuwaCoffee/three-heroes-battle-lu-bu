@@ -9,9 +9,9 @@ public partial class Ash
         var pos=ForgeOrigin+new Vector2(x,y)*ForgeScale;return new Vector2(pos.x,Screen.height-pos.y);
     }
     static readonly Rect FsMainAction=new(1380,852,264,56),FsSecondAction=new(1658,852,186,56),
-        FsRefund=new(1687,921,157,46),FsApply=new(1295,1007,235,56),FsSave=new(1124,1010,150,50),
-        FsPlans=new(673,1010,170,50),FsBuddy=new(856,1010,143,50),FsUndo=new(1006,1010,106,50),
-        FsReset=new(1570,1009,155,52),FsBack=new(1733,1009,123,52),FsHelp=new(474,1008,165,54),
+        FsRefund=new(1687,921,157,46),FsApply=new(1550,1006,294,56),FsSave=new(1380,1006,154,56),
+        FsPlans=new(255,1006,188,56),FsBuddy=new(459,1006,155,56),FsUndo=new(806,1006,132,56),
+        FsReset=new(640,1006,150,56),FsBack=new(65,1006,145,56),FsHelp=new(391,42,59,56),
         FsQuota=new(869,145,196,56),FsHorizontal=new(1086,146,112,52),FsVertical=new(1198,146,112,52);
     static Rect ForgeHeroRect(int i)=>new(618+i*232,43,228,81);
     bool ForgeHover(Rect r)=>_forgeDialog==ForgeDialog.None&&r.Contains(mp);
@@ -40,11 +40,11 @@ public partial class Ash
         }
         if(_forgeRight)return;
         for(int i=0;i<3;i++)if(ForgeHeroRect(i).Contains(mp)){ForgeFocusHero(i);return;}
-        if(FsHelp.Contains(mp)||Hot(391,42,59,56))ForgeShowDialog(ForgeDialog.Help);
+        if(FsHelp.Contains(mp))ForgeShowDialog(ForgeDialog.Help);
         else if(FsHorizontal.Contains(mp))_forgeAcross=true;
         else if(FsVertical.Contains(mp))_forgeAcross=false;
         else if(FsQuota.Contains(mp))ForgeShowDialog(ForgeDialog.Quota);
-        else if(ForgePrimary.Contains(mp)||Hot(325,1009,132,52))ForgeInspect();
+        else if(ForgePrimary.Contains(mp))ForgeInspect();
         else if(ForgeSecondary&&FsSecondAction.Contains(mp)){
             if(_forgeHole<0)ForgeShowDialog(ForgeDialog.Overview);
             else if(_forgeHole==0)ForgeClearSlot();
@@ -55,7 +55,7 @@ public partial class Ash
         else if(!string.IsNullOrEmpty(ForgeCurrentId)&&Hot(1375,548,478,289))ForgeShowDialog(ForgeDialog.Details);
         else if(FsReset.Contains(mp))ForgeShowDialog(ForgeDialog.Reset);
         else if(FsPlans.Contains(mp))ForgeShowDialog(ForgeDialog.Preset);
-        else if(FsUndo.Contains(mp))ForgeUndo();
+        else if(_forgeUndo.Count>0&&FsUndo.Contains(mp))ForgeUndo();
         else if(FsBuddy.Contains(mp))ForgeCompanionToggle();
         else if(FsApply.Contains(mp))ForgeApply(true);
         else if(mode==Mode.Roster&&FsSave.Contains(mp))ForgeApply(false);
@@ -74,7 +74,7 @@ public partial class Ash
                 ForgeDimBoard(offset);
                 ForgeDialogPaint();
             }
-            // The normal bottom-left meter would cover the arrow-key legend.
+            // The normal bottom-left meter would cover the back button.
             // Use the free span between the title and the first hero tab.
             if(_showFps&&!(clean&&mode==Mode.Fight))
                 ForgeText(_frameRate.Label??"– FPS",452,49,143,44,21,FsGold);
@@ -116,7 +116,7 @@ public partial class Ash
         ForgeImage("heroes"+_forgeHero,584,25);
         for(int i=0;i<3;i++)if(ForgeHover(ForgeHeroRect(i))&&i!=_forgeHero)
             Box(618+232*i,48,228,72,Ink(0xf8d59b,.09f));
-        if(ForgeHover(new Rect(391,42,59,56)))ForgeImage("help",407,57);
+        if(ForgeHover(FsHelp))ForgeImage("help",407,57);
         ForgeCount(out int opened,out int available);
         ForgeImage("solo",74,158,28,28);
         string run=_forgeActive?(round==5?"首领":"第 "+round+" 波"):"铸庭";
@@ -136,7 +136,11 @@ public partial class Ash
         ForgeImage("special",66,928,36,36);ForgeText("原技能",105,923,90,46,20,FsIvory,1);
         ForgeImage("rare",192,930,32,32);ForgeText("特殊强化",226,923,98,46,20,FsBlue,1);
         ForgeImage("normal",333,930,32,32);ForgeText("专属与通用",367,923,126,46,20,FsGold,1);
-        ForgeText("黄孔可混装专属和通用强化",1010,923,295,46,20,FsGrey,2);
+        if(_forgeNotice!=null&&Time.unscaledTime<_forgeNoticeEnd)
+            ForgeText(_forgeNotice,509,918,801,56,20,FsGold,2,.4f,true);
+        else if(ForgeHover(FsBack))ForgeText("返回将放弃本次编辑",874,923,436,46,20,FsGold,2);
+        else if(ForgeHover(FsBuddy))ForgeText("陪练会协助射击，可测试友军强化",874,923,436,46,20,FsGrey,2);
+        else if(ForgeHover(FsHelp))ForgeText("H  强化说明与快捷键",874,923,436,46,20,FsGrey,2);
         ForgeDrawDetail();ForgeCommands();
     }
     void ForgeDrawSkill(int s){
@@ -177,8 +181,9 @@ public partial class Ash
         string style=blue?"exclusive":item!=null?"common":k<row.Count?"empty":
             k==row.Count&&ForgeCanOpen(s)?(lit?"ready":"Ready"):(lit?"lock":"Locked");
         float p=lit?19:0;
-        ForgeImage(ForgeAxis+style+(lit?"Lit":""),r.x-p,r.y-p,r.width+2*p,r.height+2*p);
         bool hot=ForgeHover(r);
+        float alpha=!hot&&style=="Locked"?.58f:1;
+        ForgeImage(ForgeAxis+style+(lit?"Lit":""),r.x-p,r.y-p,r.width+2*p,r.height+2*p,alpha);
         if(hot&&!lit){
             Box(r.x,r.y,r.width,r.height,Ink(0xecdbbd,.075f));
             Frame(r.x,r.y,r.width,r.height,Ink(0xe0c8a2,.7f));

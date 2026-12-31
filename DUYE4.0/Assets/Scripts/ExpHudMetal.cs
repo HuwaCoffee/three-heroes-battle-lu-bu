@@ -145,6 +145,8 @@ public partial class Ash
         if(ready>=1)WEngraving(e,31,false);
         else T(Max(0,cd[1]).ToString("0.0"),e.x-49,e.y-22,98,42,21,wWhite,0,true,true);
         WEngraving(u,45,true);
+        WKey("E",e.x-24,H-28,26,ready>=1?wSilver:wSoft);
+        WKey("R",u.x-36,H-28,26,spirit>=100?wGlow:wSilver);
         string status=high?ultimate.name+"  "+Max(0,highDuration-highAge).ToString("0.0")+" 秒":
             timer<lockUntil?"充能暂停  "+(lockUntil-timer).ToString("0.0")+" 秒":
             NextJump&&!h.jump?"下次跳劈":role==2&&h.act==2?"蓄力  "+RoundToInt(100*h.phase)+"%":

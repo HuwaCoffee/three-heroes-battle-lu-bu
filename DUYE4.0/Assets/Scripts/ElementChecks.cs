@@ -3,6 +3,9 @@ using V=UnityEngine.Vector3;
 
 public partial class Ash
 {
+    // The archived loadout mode can only run inside the explicit batch audit.
+    bool _elementAudit;
+    bool _forgeClassic=>_auditWorld&&_elementAudit;
     // -batchmode -mistbellAudit <folder> -elementCheck. No PlayerPrefs reads or writes.
     void CheckCourtElements()
     {
@@ -36,7 +39,7 @@ public partial class Ash
             ReadElementSlots("BBZ!MN")[1]==0&&ReadElementSlots("BBZ!MN")[2]==0,
             "Local slot serialization rejects duplicates and invalid IDs");
         UnityEngine.Random.InitState(81741);
-        OpenRoster(true);_forgeClassic=true;ChooseRole(2);StageRoster();
+        _elementAudit=true;OpenRoster(true);ChooseRole(2);StageRoster();
         WildAssert(ElementEditable&&ElMask(1)==0,"Only solo court offers empty sockets by default");
         if(graphics){
             WildShot("01-roster");

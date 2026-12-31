@@ -258,7 +258,8 @@ public partial class Ash
             T(RewardName(got[i]),x,y,184,36,18,got[i]>=catalog.Length?jade:catalog[got[i]].pool==0?gold:ice);
         }
         if(pause){
-            Mid("M 地图标点     P 角色     L 白帆渡     F 交互     G 饮药     空格 闪避",cy+191,18,fog);
+            WOneLine("左键 / Q  普攻     右键 / E  特殊技     R  满能量大招     空格  闪避     G  饮药",cx-385,cy+147,770,32,18,paper);
+            WOneLine("M  地图标点     P  角色     Tab  天赋     L  白帆渡     F  交互     V  到岸交灯",cx-385,cy+184,770,32,18,fog);
             if(Btn("游戏设置",cx-103,cy+235,206,false,42))_overlay=Overlay.Settings;
         }else {
             if(PortResult(cx-385,cy+133,770))return;

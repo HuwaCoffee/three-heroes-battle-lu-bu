@@ -136,7 +136,7 @@ public partial class Ash
     }
     readonly ForgeBoard[] _forgeSaved=new ForgeBoard[3];
     readonly Dictionary<string,Reward> _forgeForms=new();
-    bool _forgeActive,_forgePanel,_forgeClassic,_forgeBuddy;
+    bool _forgeActive,_forgePanel,_forgeBuddy;
     int _forgeHealthStep;
     int ForgeHealthScale=>_forgeHealthStep==1?5:_forgeHealthStep==2?20:1;
     void ForgeCycleHealth(){

@@ -39,7 +39,10 @@ public partial class Ash
             void Click(float x,float y,string shot){
                 pendingClick=mode;clickPosition=new Vector2(x*sc,(H-y)*sc);WildShot(shot);
             }
-            WildShot("01-roster");Click(RosterLeft+305,cy+374,"02-open");
+            WildShot("01-roster");
+            Click(RosterLeft+536,cy+374,"01a-no-switch");
+            WildAssert(!_forgeClassic&&!_forgePanel&&!_elementPanel&&!ElementEditable,"Old toggle cannot switch loadouts");
+            Click(W-RosterLeft-DetailsWidth+91,cy+374,"02-open");
             WildAssert(_forgePanel&&!_elementPanel,"Choose forge on the court roster");
             WildAssert(ForgeBase.name=="斩击"&&FEdit.Special(0)=="JQ1"&&FEdit.SpecialCount==4,"Sword original and four independent special slots");
             WildShot("03-board");
@@ -86,9 +89,19 @@ public partial class Ash
             WildAssert(_forgeHole==2&&FEdit.row[2].Count==3&&_forgeDialog==ForgeDialog.Equip,"Free socket opens");
             Confirm("08-equipped");
             WildAssert(FEdit.Has(2,"JR1A"),"Exclusive plus general in yellow sockets");
-            Hit(770,1032,"09-preset");WildAssert(_forgeDialog==ForgeDialog.Preset,"Quick builds available");
-            ForgePanelKey(KeyCode.Escape);ForgePanelKey(KeyCode.H);WildShot("09a-guide");ForgePanelKey(KeyCode.Escape);
-            Hit(1202,1035,"12-apply");WildShot("13-ready");
+            void Command(Rect area,string shot)=>Hit(area.center.x,area.center.y,shot);
+            Command(FsPlans,"09-preset");WildAssert(_forgeDialog==ForgeDialog.Preset,"Quick builds available");
+            ForgePanelKey(KeyCode.Escape);Command(FsHelp,"09a-guide");
+            WildAssert(_forgeDialog==ForgeDialog.Help,"Open help from the title");ForgePanelKey(KeyCode.H);
+            Command(FsReset,"09b-reset");WildAssert(_forgeDialog==ForgeDialog.Reset,"Reset still asks for confirmation");
+            ForgePanelKey(KeyCode.Escape);
+            var buddy=_forgeWithBuddy;
+            Command(FsBuddy,"09c-buddy");WildAssert(_forgeWithBuddy!=buddy,"Toggle companion");
+            Command(FsUndo,"09d-undo");WildAssert(_forgeWithBuddy==buddy,"Undo companion toggle");
+            Command(FsSave,"12-apply");WildShot("13-ready");
+            WildAssert(mode==Mode.Roster&&!_forgePanel,"Save and stay on roster");
+            ForgeOpen();Command(FsBack,"13a-back");
+            WildAssert(mode==Mode.Roster&&!_forgePanel,"Back returns to roster");
             Click(W-RosterLeft-165,cy+380,"14-start");
         }else{
             ForgeOpen();ForgeChooseSlot(2,0);ForgePut("JR1");ForgeChooseSlot(2,2,true);
@@ -241,7 +254,7 @@ public partial class Ash
     // edges, aim and pickup interaction as a local player. No refill or health commands.
     void ForgeTrialRun(int who){
         UnityEngine.Random.InitState(8317+who);
-        _forgeClassic=_forgeBuddy=false;_forgeSaved[who]=DefaultForge(who);
+        _forgeBuddy=false;_forgeSaved[who]=DefaultForge(who);
         OpenRoster(true);ChooseRole(who);Deploy();
         string starting=_forge.Code();int rewards=0,previous=0;
         int Dirs(V d)=>(d.x>.4f?2:d.x<-.4f?1:0)|(d.z>.4f?4:d.z<-.4f?8:0);

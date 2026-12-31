@@ -31,13 +31,16 @@ public partial class Ash
     void ForgeHUD(){
         var r=ForgeToggle;
         bool hot=Hot(r.x,r.y,r.width,r.height);
-        Fade(r.x,r.y,r.width,r.height,A(shadow,.93f),A(shadow,.68f));
+        Fade(r.x,r.y,r.width,r.height,A(shadow,.93f),A(shadow,hot||ForgeHealthScale>1?.68f:0));
         Box(r.x,r.y,2,r.height,hot?gold:brass);
-        T("技能强化",r.x+14,r.y,125,r.height,20,hot?gold:paper,1,true);Cap("B",r.x+184,r.y+9,39,true);
+        Cap("B",r.x+15,r.y+9,33,true);
+        T("技能强化",r.x+62,r.y,110,r.height,19,hot?gold:paper,1,true);
+        if(ForgeHealthScale>1)WOneLine("敌人生命 ×"+ForgeHealthScale,r.x+170,r.y,121,r.height,16,gold,2);
         if(Tap(hot)){ForgeOpen();return;}
-        Fade(r.x,r.y+46,r.width,57,A(shadow,.76f),A(shadow,.32f));
-        T("T   补满大招",r.x+13,r.y+46,r.width-18,27,17,ivory,1);
-        T("Y   敌人生命  ×"+ForgeHealthScale,r.x+13,r.y+72,r.width-18,28,17,ForgeHealthScale>1?gold:ivory,1);
+        if(hot||timer<8){
+            Fade(r.x,r.yMax,r.width,35,A(shadow,.84f),A(shadow,.45f));
+            WOneLine("T  补满大招      Y  切换敌人生命",r.x+15,r.yMax,r.width-28,35,16,ivory,1);
+        }
         string hint=null;
         if(role==0){
             if(h.act==6){

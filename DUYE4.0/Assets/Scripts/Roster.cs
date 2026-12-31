@@ -45,9 +45,9 @@ public partial class Ash {
  }
  void Deploy(){
    if(role!=0&&lineup[role]==null)return;
-   bool elements=oldTrial&&!_inRoom&&!auto;
+   bool soloCourt=oldTrial&&!_inRoom&&!auto;
    StartRun(false,!oldTrial&&!auto);
-   if(elements){if(_forgeClassic)ElemBeginTrial();else ForgeBegin();}
+   if(soloCourt){if(_forgeClassic)ElemBeginTrial();else ForgeBegin();}
  }
  void LobbyModels(){
    if(showcase!=null||standIn!=null)HideHero();
@@ -103,11 +103,19 @@ public partial class Ash {
    ForgeBoard board=ElementRoster&&!_forgeClassic?SavedForge(who):null;
    Color tint=Accents[who];
    float w=DetailsWidth;
-   Sheet(x,y,w,620,tint,.94f);
-   T(Titles[who],x+33,y+17,w-151,78,53,ivory,1,true);
+   // Solo hero tabs already show each play style. Keep the extra line for lobby or loadout details.
+   float trim=board==null&&!_inRoom?46:0;
+   y+=trim*.5f;
+   Sheet(x,y,w,620-trim,tint,.94f);
+   ForgeText(Titles[who],x+33,y+14,w-151,78,48,ivory,1,4);
    Box(x+w-115,y+39,80,36,A(tint,.14f));
    T(who==1?"远程":"近战",x+w-115,y+38,80,36,19,tint);
-   T(board==null?Styles[who]:"空格   "+ForgeOriginal(who,3).name+(board.Special(3)!=""?" · "+FName(board.Special(3)):"")+"    黄孔已装 "+board.Count+" 件",x+36,y+94,w-70,37,21,tint,1);
+   if(board!=null){
+     string dodge=ForgeOriginal(who,3).name+(board.Special(3)!=""?" · "+FName(board.Special(3)):"");
+     WOneLine("空格   "+dodge,x+35,y+91,276,37,19,tint,1);
+     WOneLine("黄孔已装 "+board.Count+" 件",x+w-203,y+91,168,37,18,fog,2);
+   }else if(_inRoom)T(Styles[who],x+36,y+94,w-70,37,21,tint,1);
+   y-=trim;
    Ornament(x+w*.5f,y+150,w-48,brass);
    for(int j=0;j<3;j++){
      float v=y+171+j*145;
@@ -115,10 +123,10 @@ public partial class Ash {
      Icon(j*4,x+34,v+10,71,who);
      Frame(x+34,v+10,71,71,A(c,.82f),1.6f);
      T(SkillKinds[j],x+24,v+85,91,31,18,c);
-     T(SkillName(who,j),x+130,v+9,255,46,31,ivory,1,true);
-     Cap(SkillKeys[j],x+w-125,v+19,93,true);
-     if(board==null)T(SkillBriefs[who][j],x+130,v+61,w-155,39,21,Ink(0xfff3e6),1);
-     else T(ForgeBrief(board,j),x+130,v+56,w-155,67,18,Ink(0xfff3e6),1);
+     ForgeText(SkillName(who,j),x+130,v+9,255,46,29,ivory,1,2);
+     Cap(SkillKeys[j],x+w-136,v+19,103);
+     if(board==null)WOneLine(SkillBriefs[who][j],x+130,v+61,w-155,39,20,Ink(0xe0d8cc),1);
+     else ForgeText(ForgeBrief(board,j),x+130,v+56,w-155,67,19,Ink(0xe0d8cc),1,.4f,true);
      if(j<2)Fade(x+30,v+130,w-60,1.3f,A(brass,.42f),A(brass,.09f));
    }
  }
@@ -127,10 +135,10 @@ public partial class Ash {
    float ht=solo?84:54;
    Box(x,y,width,ht,A(coal,.9f));
    Fade(x,y,width,ht,A(c,on?.26f:hot?.16f:.055f),A(c,0),true);
-   Frame(x,y,width,ht,A(c,on||hot?1:.52f),on?2:1);
-   if(on){Pin(x+width*.5f,y,14,c);Box(x+14,y+ht-4,width-28,2,c);}
+   if(on||hot)Frame(x,y,width,ht,A(c,on?.9f:.5f));
+   if(on){Pin(x+width*.5f,y,12,c);Box(x+14,y+ht-3,width-28,2,c);}
    Cap((i+1).ToString(),x+14,y+(ht-26)/2,30,on);
-   T(Titles[i],x+38,y+(solo?9:4),width-49,solo?40:43,solo?28:22,on?c:ivory,0,true);
+   ForgeText(Titles[i],x+38,y+(solo?9:4),width-49,solo?40:43,solo?28:22,on?c:ivory,0,2);
    if(solo)T(Styles[i],x+30,y+47,width-45,27,16,on?paper:fog);
  }
  void RosterScreen(bool lobby=false){
@@ -141,7 +149,7 @@ public partial class Ash {
    Fade(right-DetailsWidth-95,0,DetailsWidth+95+left,H,A(shadow,0),A(shadow,.82f));
    float head=cy-427;
    Insignia(lobby?1:0,left+23,head+40,ochre);
-   T(lobby?"出征队伍":"选择英雄",left+62,head,242,77,40,ivory,1,true);
+   ForgeText(lobby?"出征队伍":"选择英雄",left+62,head,205,77,40,ivory,1,4);
    T(lobby?$"三人联机    {_party.Count} / 3":oldTrial?"铸庭试炼":"雾钟远征 · 单人",left+274,head+8,272,65,20,ochre,1);
    Fade(left,head+83,right-left,1.5f,brass,A(brass,.23f));
    Diamond(left,head+83,8,ochre);
@@ -210,9 +218,12 @@ public partial class Ash {
        if(Btn(ready?"取消准备   Enter":"准备   Enter",right-312,bottom-5,312,!ready,66))ToggleReady();
      }
    }else{
-     if(Btn("返回   Esc",left,bottom,191,false,56)){Menu();return;}
-     if(oldTrial&&ForgeRoster(left+217,bottom,stage-217))return;
-     if(Btn(oldTrial?"训练场":"试玩",right-DetailsWidth,bottom,182,false,56)){EnterPractice(role);return;}
+     if(Soft("Esc    返回",left,bottom,151,56)){Menu();return;}
+     if(oldTrial){
+       if(_forgeClassic){
+         if(ElemRoster(left+217,bottom,stage-217))return;
+       }else if(Btn("技能强化   B",right-DetailsWidth,bottom,182,false,56)){ForgeOpen();return;}
+     }
      if(Btn(oldTrial?"进入试炼    Enter":"出征    Enter",right-342,bottom-5,342,true,66))Deploy();
    }
  }

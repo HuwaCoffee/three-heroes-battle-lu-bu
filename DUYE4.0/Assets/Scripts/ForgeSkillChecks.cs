@@ -9,7 +9,7 @@ public partial class Ash
     const int FQ=CombatInput.Fire,FL=CombatInput.LeftMouse,FE=CombatInput.Skill,
         FR=CombatInput.Ultra,FD=CombatInput.Roll,FM=CombatInput.Right;
     Unit ForgeSetup(int who,string code,bool companion=false){
-        role=who;oldTrial=true;_forgeClassic=false;_forgeBuddy=companion;
+        role=who;oldTrial=true;_forgeBuddy=companion;
         _forgeSaved[role]=ForgeBoard.Read(role,code,_forgeTuning);
         if(_forgeSaved[role]==null)throw new System.InvalidOperationException("Illegal loadout "+code);
         StartRun();ForgeBegin();quota=0;
@@ -122,7 +122,7 @@ public partial class Ash
         ForgeExpect(ElementRoster&&!practice&&!_forgeActive,"Training returns to the originating solo roster");
         if(SystemInfo.graphicsDeviceType!=UnityEngine.Rendering.GraphicsDeviceType.Null){
             ForgeOpen();ForgeFocusHero(1);ForgePreset(2);
-            pendingClick=mode;clickPosition=ForgeScreenPoint(1400,1033);
+            pendingClick=mode;clickPosition=ForgeScreenPoint(FsApply.center.x,FsApply.center.y);
             WildShot("38-launch");
             ForgeExpect(_forgeActive&&role==1&&Ft(0,"RQ2")&&mode==Mode.Fight,"Apply-and-play button starts the selected hero and kit");
         }

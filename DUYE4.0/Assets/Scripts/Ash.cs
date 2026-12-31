@@ -170,8 +170,10 @@ public partial class Ash:MonoBehaviour{
    float dt=Min(FrameStep,.05f);clock+=dt;
    SoundStep(dt);
    if(_inRoom){CoopUpdate(dt);return;}
-   if(!auto&&!_portOpen&&mode==Mode.Title&&_overlay==Overlay.None&&Key(KeyCode.F5)){OpenRescuePractice();return;}
-   if(!auto&&!_portOpen&&mode==Mode.Title&&Key(KeyCode.F9)){CoopOpen();return;}
+   if(!auto&&!_portOpen&&mode==Mode.Title&&_overlay==Overlay.None){
+     if(Key(KeyCode.F5)){OpenRescuePractice();return;}
+     if(Key(KeyCode.F9)){CoopOpen();return;}
+   }
    if(!auto&&(ForgeInput()||ElemInput()))return;
    MenuInput();if(mode==Mode.Title||mode==Mode.Help)ShowHero();
    if(mode==Mode.Roster){StageRoster();return;}

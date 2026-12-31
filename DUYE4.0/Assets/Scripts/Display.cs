@@ -40,7 +40,6 @@ public partial class Ash {
       SwapView42();
   }
   if(wild!=null&&WildModal)clean=false;
-  if(mode==Mode.Title&&(Key(KeyCode.F6)||Key(KeyCode.F7)||Key(KeyCode.F8))){EnterPractice(Key(KeyCode.F8)?2:Key(KeyCode.F7)?1:0);return;}
   if(practice&&mode==Mode.Fight){
     PracticeInput(leftPressed);
     if(Key(KeyCode.Escape)){BackFromPractice();return;}

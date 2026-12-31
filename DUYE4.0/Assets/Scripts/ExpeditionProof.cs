@@ -384,7 +384,7 @@ public partial class Ash
         var last=RenderTexture.active;cam.targetTexture=target;
         try{
             role=0;Menu();cam.Render();
-            UIClick(MenuX,MenuRow(0)+34);WildAssert(mode==Mode.Roster&&!oldTrial,"roster via menu");
+            ClickMenu(MenuEntry.Expedition);WildAssert(mode==Mode.Roster&&!oldTrial,"roster via menu");
             StageRoster();cam.Render();UIClick(W-RosterLeft-134,cy+374);
             WildAssert(wild!=null&&mode==Mode.Fight&&wh.source==WildStarter,"deploy via button");
             cam.Render();_wOpened=Time.unscaledTime-1;int take=_options[1];
@@ -400,7 +400,7 @@ public partial class Ash
             UIClick(cx+375,cy+311);WildAssert(!_reviewTrail,"close trails");
             UIClick(cx+245,cy+324);
             WildAssert(wild!=null&&wh.source==WildStarter&&got.Count==0,"again button");
-            Menu();cam.Render();UIClick(MenuX,MenuRow(3)+34);StageRoster();
+            Menu();cam.Render();ClickMenu(MenuEntry.Court);StageRoster();
             UIClick(W-RosterLeft-134,cy+374);
             WildAssert(mode==Mode.Fight&&wild==null&&mob.Count>0,"legacy button");
             Menu();
@@ -432,6 +432,7 @@ public partial class Ash
             h.p=wild.drops[id];WildCommand(0,1,V.zero);
         }
         Select("J01");WildShot("02-start");
+        Pause();WildShot("02-pause");mode=Mode.Fight;
         Go(1);WildShot("03-camp");Resolve(1);int xp0=wh.xp;
         WildCommand(0,1,V.zero);WildAssert(xp0==wh.xp,"no duplicate claim");
         Go(2);WildCommand(0,1,V.zero);WildShot("04-church");

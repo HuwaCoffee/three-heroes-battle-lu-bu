@@ -2,6 +2,10 @@ using System.Collections;
 using UnityEngine;
 public partial class Ash
 {
+    void ClickMenu(MenuEntry item){
+        var point=MenuArea(item).center;
+        UIClick(point.x,point.y);
+    }
     void UIClick(float x,float y)
     {
         pendingClick=mode;clickPosition=new Vector2(x*sc,Screen.height-y*sc);cam.Render();
@@ -481,7 +485,8 @@ public partial class Ash
         UIClick(cx+170,cy+178);Require(!_numbers);
         UIClick(cx+170,cy+178);Require(_numbers);
         UIClick(cx+100,cy+316);Require(_overlay==Overlay.None);
-        UIClick(MenuX,MenuRow(2)+34);yield return wait;
+        // Exercise the internal combat fixture without adding a player-facing entry.
+        EnterPractice(0);yield return wait;
         Require(practice&&role==0);Shot("trial");Require(ActionName(0)==SkillName(role,0));
         UIClick(TrialX+119,27+182+38+15);Require(Has("J01"));
         UIClick(TrialX+130,27+97);yield return wait;
@@ -493,9 +498,11 @@ public partial class Ash
         UIClick(TrialX+52,27+576);Require(role==0&&!Has("J01"));
         UIClick(TrialX+203,27+25);Require(_trialFold);Shot("fold");
         UIClick(TrialX+203,27+25);UIClick(TrialX+190,27+576);yield return wait;Require(mode==Mode.Title);
-        UIClick(MenuX,MenuRow(1)+34);yield return wait;Require(_inRoom);Shot("online");
-        CoopLeave("",true);yield return wait;mode=Mode.Help;yield return wait;Shot("manual");
-        Menu();yield return wait;UIClick(MenuX,MenuRow(0)+34);yield return wait;
+        ClickMenu(MenuEntry.Team);yield return wait;Require(_inRoom);Shot("online");
+        CoopLeave("",true);yield return wait;
+        UIClick(MenuX,cy+265);yield return wait;Require(mode==Mode.Help);Shot("manual");
+        UIClick(W*.258f+111,cy+285);yield return wait;Require(mode==Mode.Roster&&!practice&&!oldTrial);
+        Menu();yield return wait;ClickMenu(MenuEntry.Expedition);yield return wait;
         Require(mode==Mode.Roster);
         for(int i=0;i<3;i++){
             UIClick(SlotX(i),i==1?cy:cy+221);
@@ -516,8 +523,7 @@ public partial class Ash
             Shot(i==0?"roster":"roster"+i);
         }
         UIClick(W-RosterLeft-DetailsWidth+90,cy+372);yield return wait;
-        Require(practice&&role==2);
-        UIClick(TrialX+190,27+576);Require(mode==Mode.Roster&&role==2&&!practice);
+        Require(mode==Mode.Roster&&role==2&&!practice&&!_elementPanel&&!_forgePanel);
         // The local client is in seat 2. Its hero can differ from the last solo pick.
         Menu();CoopOpen();_link=new CoopLink{Seat=1};_party=new Party(this);
         _party.Occupy(0,true);_party.Occupy(1,true);
@@ -690,7 +696,7 @@ public partial class Ash
             _party.Step();
         }
         CoopLeave("",true);
-        UIClick(W-375,H-51);yield return wait;
+        ClickMenu(MenuEntry.Rescue);yield return wait;
         Require(_rescuePractice&&_party.Count==3&&_party.Left==0&&_party.Players[1].CanRescue);
         Shot("rescuePractice");
         for(int pass=0;pass<4;pass++){

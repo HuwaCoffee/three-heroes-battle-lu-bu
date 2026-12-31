@@ -108,16 +108,20 @@ public partial class Ash
             ForgeText("退回此孔",FsRefund.x,FsRefund.y,FsRefund.width,FsRefund.height,18,ForgeHover(FsRefund)?FsIvory:FsGrey,2);
     }
     void ForgeCommands(){
-        ForgeImage("commands",42,989);
-        void Highlight(Rect r){if(ForgeHover(r))Box(r.x,r.y,r.width,r.height,Ink(0xf6d796,.085f));}
-        Highlight(FsHelp);Highlight(FsReset);Highlight(FsBack);
-        ForgeButton(FsPlans,"P  快捷搭配",false,true,false,19);
-        ForgeButton(FsBuddy,_forgeWithBuddy?"陪练  开":"陪练  关",_forgeWithBuddy,true,false,19);
-        ForgeText("Z  撤销",FsUndo.x,FsUndo.y,FsUndo.width,FsUndo.height,19,
-            _forgeUndo.Count==0?Ink(0x777a80):ForgeHover(FsUndo)?FsGold:FsPaper);
-        if(mode==Mode.Roster)ForgeButton(FsSave,"仅应用",false,true,false,19);
+        Box(0,989,1920,91,Ink(0x06090d,.82f));
+        Box(74,989,1770,Max(1,1/sc),A(FsGold,.34f));
+        void ActionLabel(Rect r,string word){
+            bool hot=ForgeHover(r);
+            if(hot)Box(r.x,r.y,r.width,r.height,A(FsGold,.09f));
+            ForgeText(word,r.x,r.y,r.width,r.height,21,hot?FsGold:FsGrey);
+        }
+        ActionLabel(FsBack,"Esc  返回");
+        Box(229,1020,1.5f,28,A(FsGold,.42f));
+        ForgeButton(FsPlans,"P  快捷搭配",false,true,false,21);
+        ForgeButton(FsBuddy,_forgeWithBuddy?"陪练  开":"陪练  关",_forgeWithBuddy,true,false,21);
+        ActionLabel(FsReset,"重置配置");
+        if(_forgeUndo.Count>0)ActionLabel(FsUndo,"Z  撤销");
+        if(mode==Mode.Roster)ForgeButton(FsSave,"仅应用",false,true,false,21);
         ForgeButton(FsApply,mode==Mode.Roster?"B  应用并开打":role==_forgeHero?"B  应用配置":"B  换人并应用",true);
-        if(_forgeNotice!=null&&Time.unscaledTime<_forgeNoticeEnd)
-            ForgeText(_forgeNotice,509,918,514,56,20,FsGold,0,.4f,true);
     }
 }

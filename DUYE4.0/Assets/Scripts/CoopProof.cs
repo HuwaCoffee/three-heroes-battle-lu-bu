@@ -718,8 +718,7 @@ public partial class Ash
             CoopShot("home");
             if(rt!=null)
             {
-                pendingClick=mode;clickPosition=new Vector2(MenuX*sc, Screen.height-(MenuRow(1)+34)*sc);
-                cam.Render();
+                ClickMenu(MenuEntry.Team);
                 if(!_inRoom){CheckEnd(false,"menu click");yield break;}
                 Debug.Log("COOP_MENU_BUTTON_OK");
             }

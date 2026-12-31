@@ -5,7 +5,12 @@ public partial class Ash
 {
     static readonly Color coal=Ink(0x100f13), paper=Ink(0xffe7b7), ochre=Ink(0xddaf6c), cinnabar=Ink(0x9b3923);
     float MenuX=>W*.239f;
-    float MenuRow(int i)=>cy-79+(i==4?1:i==0?0:i+1)*58;
+    enum MenuEntry { Expedition, Team, Harbor, Court, Rescue }
+    Rect MenuArea(MenuEntry item){
+        int i=(int)item;
+        return i<3?new Rect(MenuX-204,cy-92+i*66,408,62):
+            new Rect(MenuX-204+(i-3)*204,cy+128,204,86);
+    }
     void OnPreRender()
     {
         bool solo=mode==Mode.Title||mode==Mode.Help;
@@ -113,48 +118,91 @@ public partial class Ash
             Pin(x,y,18,c);L(-17,0,-8,0);L(8,0,17,0);L(0,-17,0,-8);L(0,8,0,17);
         }
     }
-    static readonly string[] mainWords={"雾钟远征","三人联机","训练场","铸庭试炼","白帆渡"};
+    static readonly string[] mainWords={"雾钟远征","三人联机","白帆渡","铸庭试炼","救援练习"};
+    static readonly string[] menuKeys={"Enter","F9","L"};
+    void TrialMark(MenuEntry item,float x,float y,Color tone){
+        WBegin();
+        Vector2 p=new(x,y);
+        if(item==MenuEntry.Court){
+            // Forging hammer, with a thin, polished edge on the striking face.
+            Vector2 down=new(-.71f,.71f),across=new(.71f,.71f),head=p-down*5;
+            WEdge(head,p+down*17,4,tone);
+            WEdge(head-across*11,head+across*11,11,tone);
+            WEdge(head+across*13,head+across*16,14,tone);
+            WStar(p+new Vector2(12,-9),3,5,tone);
+        }else{
+            for(int i=0;i<3;i++)WArc(p,15,2,tone,i*PI*2/3+.12f,PI*2/3-.24f,16);
+            WEdge(p-Vector2.up*8,p+Vector2.up*8,4,tone);
+            WEdge(p-Vector2.right*8,p+Vector2.right*8,4,tone);
+        }
+        GL.End();
+    }
+    void FrontEntry(MenuEntry item,bool focus){
+        Rect r=MenuArea(item);
+        int i=(int)item;
+        float x=r.center.x,y=r.y;
+        string label=item==MenuEntry.Team&&_portPreview?"单人预览":mainWords[i];
+        if(i>=3){
+            if(i>3)Fade(r.x,y+17,1,50,A(brass,.42f),A(brass,.08f),true);
+            TrialMark(item,x,y+24,focus?gold:ochre);
+            ForgeText(label,r.x,y+44,r.width,36,22,focus?gold:ivory,0,2);
+            if(focus)Ornament(x,r.yMax,117,ochre);
+            return;
+        }
+        Color tone=focus?gold:ochre;
+        if(focus){
+            Fade(r.x,y,r.width,r.height,A(cinnabar,.48f),A(cinnabar,0));
+            Fade(r.x,y,r.width,1,A(ochre,.56f),A(ochre,0));
+            Fade(r.x,r.yMax,r.width,1,A(ochre,.7f),A(ochre,0));
+            Pin(r.x,r.center.y,12,gold);
+        }
+        if(item==MenuEntry.Harbor){
+            PortFrontIcon(x-153,r.center.y,focus);
+            bool mail=_port.unread!=0;
+            WOneLine(mail?"有新信":"港灯 "+PortCount(_port.lights)+" / 6",x+12,y,91,r.height,16,mail?gold:wGlow,2);
+        }else Insignia(i,x-153,r.center.y,tone);
+        ForgeText(label,x-107,y,151,r.height,30,focus?gold:ivory,1,3);
+        float width=i==0?62:38;
+        Cap(menuKeys[i],x+154-width*.5f,y+18,width,focus);
+    }
     void Front()
     {
         Mist();
         if(mode==Mode.Help){Manual();return;}
         float x=MenuX;
-        T("渡夜",x-260,cy-324,520,185,138,ivory,0,true);
-        Ornament(x,cy-108,486,ochre,191);
-        T("雾钟半岛",x-124,cy-134,248,49,28,ochre,0,true);
-        int selected=0;
-        for(int i=0;i<mainWords.Length;i++)if(Hot(x-190,MenuRow(i),398,57))selected=i;
-        for(int i=0;i<mainWords.Length;i++){
-            float y=MenuRow(i);
-            bool on=selected==i;
-            Color tint=on?gold:Ink(0xd8bc92);
-            if(on){
-                Fade(x-171,y,305,57,A(cinnabar,.31f),A(cinnabar,0));
-                Stroke(x-175,y+23,x-159,y+34,2.6f,gold);
-                Stroke(x-175,y+45,x-159,y+34,2.6f,gold);
-                Diamond(x-176,y+34,8,gold);
-                Fade(x-163,y+56,330,1.4f,A(tint,.75f),A(tint,0));
+        ForgeText("渡夜",x-248,cy-348,496,182,142,ivory,0,18);
+        Ornament(x,cy-141,457,ochre,178);
+        ForgeText("雾钟半岛",x-120,cy-166,240,50,25,ochre,0,7);
+        MenuEntry? hover=null;
+        for(int i=0;i<mainWords.Length;i++)
+            if(MenuArea((MenuEntry)i).Contains(mp))hover=(MenuEntry)i;
+        for(int i=0;i<mainWords.Length;i++)
+            FrontEntry((MenuEntry)i,(hover??MenuEntry.Expedition)==(MenuEntry)i);
+        if(hover.HasValue&&Tap(true)){
+            switch(hover.Value){
+                case MenuEntry.Expedition:OpenRoster();break;
+                case MenuEntry.Team:CoopOpen();break;
+                case MenuEntry.Harbor:OpenPort();break;
+                case MenuEntry.Court:OpenRoster(true);break;
+                case MenuEntry.Rescue:OpenRescuePractice();break;
             }
-            if(i==4)PortFrontIcon(x-115,y+30,on);
-            else Insignia(i,x-115,y+30,on?gold:ochre);
-            T(i==1&&_portPreview?"单人预览":mainWords[i],x-72+(on?4:0),y,192,57,30,on?gold:ivory,1,true);
-            if(i==4)WOneLine(_port.unread!=0?"港口有新信   L":"港灯  "+PortCount(_port.lights)+"/6    L",x+49,y+2,119,57,16,_port.unread!=0?gold:wGlow,2);
-            if(i<2&&on)T(i==0?"Enter":"F9",x+100,y,66,57,17,ochre,2);
-            if(Tap(Hot(x-190,y,398,57))){
-                if(i==0)OpenRoster();else if(i==1)CoopOpen();else if(i==2)EnterPractice(role);else if(i==4)OpenPort();else OpenRoster(true);
-                return;
-            }
+            return;
         }
-        Ornament(x,cy+216,420,brass);
+        Ornament(x,cy+231,450,A(brass,.74f));
         if(Soft("游戏设置",x-214,cy+241,126,49)){_overlay=Overlay.Settings;return;}
         Diamond(x-73,cy+265,5,brass);
         if(Soft("招式与操作",x-63,cy+241,138,49)){mode=Mode.Help;return;}
         Diamond(x+85,cy+265,5,brass);
         if(Soft("退出游戏",x+94,cy+241,119,49))_overlay=Overlay.Quit;
-        if(_bookWarning!="")T(_bookWarning,35,H-123,W-70,50,19,Ink(0xffad86),1);
-        T("DUYE    4.1.4    ·    白帆渡    ·    "+(_portPreview?"单人预览，退出即重置":"归港试玩"),43,H-68,510,36,16,brass,1);
-        if(_portStore.status!="")WOneLine(_portStore.status,43,H-94,550,30,17,gold,1);
-        if(Soft("F5   救援练习",W-449,H-71,148)){OpenRescuePractice();return;}
+        string hint=hover switch{
+            MenuEntry.Rescue=>"F5    练习救起倒地的队友",
+            MenuEntry.Court=>"单人试炼    ·    选角后按 B 调整配装",
+            _=>null
+        };
+        if(hint!=null&&_bookWarning=="")WOneLine(hint,x-210,cy+298,420,30,17,ochre);
+        if(_bookWarning!="")WOneLine(_bookWarning,43,H-132,W-86,30,18,Ink(0xffad86),1);
+        if(_portStore.status!="")WOneLine(_portStore.status,43,H-100,W-86,30,17,gold,1);
+        T("DUYE    4.1.4"+(_portPreview?"    ·    单人预览，退出即重置":""),43,H-68,510,36,16,brass,1);
         if(Soft("F11   全屏",W-275,H-71,112))FullScreen();
         if(Soft(muted?"M   开声":"M   静音",W-148,H-71,110))ToggleMute();
     }
@@ -172,9 +220,8 @@ public partial class Ash
         }
         Ornament(x,y+490,564,brass);
         T("WASD 移动      空格闪避      Q / J 自动瞄准",x-286,y+508,572,32,18,ivory);
-        T("左键普攻      右键特攻      F6 / F7 / F8 试玩",x-286,y+548,572,30,18,fog);
-        if(Btn("返回",x-269,y+606,132,false,51)){mode=Mode.Title;return;}
-        if(Btn("试玩",x-120,y+606,151,false,51)){EnterPractice(role);return;}
-        if(Btn("选择英雄",x+48,y+606,221,true,51))OpenRoster();
+        T("左键普攻      右键 / E 特殊技      R 大招",x-286,y+548,572,30,18,fog);
+        if(Btn("返回    Esc",x-269,y+606,199,false,51)){mode=Mode.Title;return;}
+        if(Btn("选择英雄    Enter",x-47,y+606,316,true,51))OpenRoster();
     }
 }

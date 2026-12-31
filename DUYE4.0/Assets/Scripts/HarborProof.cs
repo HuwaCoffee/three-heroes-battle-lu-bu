@@ -434,7 +434,7 @@ public partial class Ash
             role=0;Menu();ShotPort("00-title");
             WildAssert(_port.Valid()&&_port.lights==0&&!_port.Wear(0,Relic.Mold),"new player locked");
             if(draw){
-                Click(MenuX,MenuRow(4)+28);
+                ClickMenu(MenuEntry.Harbor);
                 WildAssert(_portOpen&&_portSelected==Relic.Mold,"open port from title");
                 ShotPort("01-arrival");
                 Click(PortPanel+221,PortTop+615);
