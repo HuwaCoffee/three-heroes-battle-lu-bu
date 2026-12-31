@@ -25,12 +25,12 @@ public partial class Ash {
    if(role==0)bufTime=0;
    if(zone!=null)return;
    var skill=special;
-   cap[1]=cd[1]=skill.cd*(1-S("CD")*.01f);uses[1]++;
+   cap[1]=cd[1]=skill.cd*(1-S("CD")*.01f)*ForgeCool(1);uses[1]++;
    float radius=skill.radius;
    if(role==0){
      Face();
-     zone=Field("JS2",h.p,radius,skill.life,skill.period);
-     trail.Clear();h.Start(5,skill.life);
+     zone=Field("JS2",h.p,radius*ForgeRadius(1),skill.life+ForgeTime(1),skill.period);
+     trail.Clear();h.Start(5,zone.life);
    }else BeginRain();
    if(Has("G02")){guardUntil=timer+P("G02",2);Shield(P("G02"));}
  }
@@ -47,6 +47,7 @@ public partial class Ash {
    foreach(var e in Nearby(z.p,z.radius)){
      if(!Live(e))continue;
      Direct(e,1,special.power,special.proc);
+     if(_forgeActive&&_forgeCounter){Extra(e,40*ForgeDamage(1));_forgeCounter=false;}
      connected=true;
    }
    if(connected)Charge(special.energy);
@@ -89,7 +90,8 @@ public partial class Ash {
      var z=zones[i];z.age+=dt;
      if(z==zone){
        z.p=h.p;
-       z.radius=special.radius+P("J19")*Clamp01(z.age/z.life);
+       z.radius=_forgeActive?special.radius*ForgeRadius(1)*(Ft(1,"JE1B")?Lerp(.8f,1.35f,z.age*.5f):1):
+           special.radius+P("J19")*Clamp01(z.age/z.life);
        if(Has("J18"))PullField(z.p,z.radius+P("J18",2),P("J18"),Min(dt,Max(0,z.life-z.age+dt)));
      }else if(z.type=="L03"||z.type=="F03")z.p=h.p;
      while((z.pulses+1)*z.period<=Min(z.age,z.life)+.0001f){
@@ -99,6 +101,7 @@ public partial class Ash {
      if(z.age+.0001f<z.life)continue;
      if(z==zone){
        if(h.act==5)h.act=0;
+       if(_forgeActive)_forgeCounter=false;
        if(Has("J18")){
          Ring(z.p,z.radius,gold,.32f);
          foreach(var e in Nearby(z.p,z.radius))ReleasePull(e,z.p,P("J18",1));
@@ -108,7 +111,7 @@ public partial class Ash {
      zones.RemoveAt(i--);
    }
  }
- Unit OmniTarget()=>Closest(h.p,ultimate.radius)??ClosestRescue(ultimate.radius);
+ Unit OmniTarget()=>_forgeActive&&ForgeCanFollow()?_forgeFirst:Closest(h.p,ultimate.radius)??ClosestRescue(ultimate.radius);
  void CastUltimate(){
    if(role==0){
      if(zone!=null||OmniTarget()==null){Tell("无可用目标",0,.9f);return;}
@@ -116,9 +119,10 @@ public partial class Ash {
      steps=RoundToInt(ultimate.life/h.blink);
      h.Start(6,ultimate.life);strikeIndex=0;
      omniCenter=h.p;h.iframe=h.duration;trail.Clear();
+     if(_forgeActive)ForgeOmniStart();
    }else{
      if(high||!PlaceHigh()){Tell("冰川空间不足",0,.9f);return;}
-     high=true;highAge=0;highDuration=ultimate.life;
+     high=true;highAge=0;highDuration=(_forgeActive&&Ft(2,"RR1")?5.5f:ultimate.life)+ForgeTime(2);
      GuardHigh();
    }
    uses[2]++;if(_elementsActive&&role==1)ElemReadyBow();spirit=0;Play(role==0?"BladeBurst":"BowBurst",.82f);
@@ -128,8 +132,15 @@ public partial class Ash {
  void TickOmni(){
    float elapsed=h.phase*h.duration;
    if(strikeIndex<steps&&elapsed+.0001f>=(strikeIndex+.5f)*h.blink){
+     if(_forgeActive&&_forgeRetreat&&strikeIndex==steps-1){
+       h.p=ClampArena(_forgeOmniOrigin);omniCenter=h.p;strikeIndex++;
+       Ring(h.p,1.3f,jade,.21f);return;
+     }
      var target=OmniTarget();
      if(target==null){FinishOmni();return;}
+     if(_forgeActive&&ForgeCanFollow()){
+       _forgeChased=true;steps-=2;h.duration=steps*h.blink;h.phase=elapsed/h.duration;
+     }
      V at=target.p,dir=Dir(strikeIndex*2.4f);
      V end=ClampArena(at+dir*1.03f);
      h.p=wild!=null?Reach41(h.p,end):end;h.d=-dir;omniCenter=at;strikeIndex++;slashes++;
@@ -138,23 +149,31 @@ public partial class Ash {
      if(strikeIndex%2==1)Play(strikeIndex%4==1?"Swing0":"Swing1",.36f,1.23f);
      Ring(at,1.3f,jade,.16f);
      if(target.kind==0)RescueHit(target,h.p,Aid.swordUltimate);
+     else if(_forgeActive)ForgeOmniHit(target);
      else Direct(target,2,ultimate.power,0);
    }
-   if(h.phase>=1||OmniTarget()==null)FinishOmni();
+   if(h.phase>=1||_forgeActive&&elapsed+.0001f>=h.duration||OmniTarget()==null)FinishOmni();
    else h.iframe=h.duration-elapsed;
  }
  void FinishOmni(){
+   if(_forgeActive)ForgeOmniEnd();
    h.act=0;h.iframe=0;lockUntil=timer+2;trail.Clear();
  }
- bool InsideHigh(V p)=>role==1&&high&&Dist(p,summit)<=ultimate.radius+.001f;
+ bool InsideHigh(V p)=>role==1&&high&&Dist(p,summit)<=ForgeUltimateRadius+.001f;
  bool PlaceHigh(){
    summit=h.p;
-   if(boss==null||boss.hp<=0||Dist(boss.p,h.p)>ultimate.radius+.01f)return true;
+   if(Ft(2,"RR1A")&&walk.sqrMagnitude>.01f){
+     V pos=h.p+walk*Min(1.8f,ForgeUltimateRadius);
+     if(Dist(ClampArena(pos),pos)<.001f&&(boss==null||boss.hp<=0||Dist(boss.p,pos)>ForgeUltimateRadius+.01f)){
+       summit=pos;return true;
+     }
+   }
+   if(boss==null||boss.hp<=0||Dist(boss.p,h.p)>ForgeUltimateRadius+.01f)return true;
    float best=float.PositiveInfinity;
    for(int i=0;i<180;i++){
-     var p=boss.p+Dir(i*PI/90)*(ultimate.radius+.02f);
+     var p=boss.p+Dir(i*PI/90)*(ForgeUltimateRadius+.02f);
      float d=Dist(p,h.p);
-     if(d<best&&d<=ultimate.radius&&Dist(p,ClampArena(p))<.001f){summit=p;best=d;}
+     if(d<best&&d<=ForgeUltimateRadius&&Dist(p,ClampArena(p))<.001f){summit=p;best=d;}
    }
    return best<float.PositiveInfinity;
  }
@@ -162,11 +181,11 @@ public partial class Ash {
    foreach(var e in mob)if(e.kind!=4&&Live(e)&&InsideHigh(e.p)){
      V dir=e.p-summit;
      if(dir.sqrMagnitude<.0001f)dir=Z;
-     V edge=ClampArena(summit+dir.normalized*(ultimate.radius+.05f));
+     V edge=ClampArena(summit+dir.normalized*(ForgeUltimateRadius+.05f));
      if(InsideHigh(edge)){
        float best=float.PositiveInfinity;
        for(int i=0;i<48;i++){
-         V p=ClampArena(summit+Dir(i*PI/24)*(ultimate.radius+.05f));
+         V p=ClampArena(summit+Dir(i*PI/24)*(ForgeUltimateRadius+.05f));
          if(!InsideHigh(p)&&Dist(p,e.p)<best){edge=p;best=Dist(p,e.p);}
        }
      }
@@ -180,6 +199,9 @@ public partial class Ash {
  }
  void EndHigh(){
    if(!high)return;
+   if(Ft(2,"RR1B")&&!InsideHigh(h.p)&&highDuration-highAge>=1.5f){
+      _forgeSlideDir=(h.p-summit).normalized;_forgeSlideLeft=2;
+   }
    if(_elementsActive)ElemLandBow();
    high=false;lockUntil=timer+2;
  }

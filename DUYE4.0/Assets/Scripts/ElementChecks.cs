@@ -36,7 +36,7 @@ public partial class Ash
             ReadElementSlots("BBZ!MN")[1]==0&&ReadElementSlots("BBZ!MN")[2]==0,
             "Local slot serialization rejects duplicates and invalid IDs");
         UnityEngine.Random.InitState(81741);
-        OpenRoster(true);ChooseRole(2);StageRoster();
+        OpenRoster(true);_forgeClassic=true;ChooseRole(2);StageRoster();
         WildAssert(ElementEditable&&ElMask(1)==0,"Only solo court offers empty sockets by default");
         if(graphics){
             WildShot("01-roster");

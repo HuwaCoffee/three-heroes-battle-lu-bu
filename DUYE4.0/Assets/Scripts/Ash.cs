@@ -89,8 +89,12 @@ public partial class Ash:MonoBehaviour{
    Menu();
    if(_portPreview)OpenPort(1);
    CoopProofSetup();WildAuditSetup();SetupSoundProof();
+   if(!auto&&!Application.isBatchMode&&System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-forgeTrial")>=0){
+     OpenRoster(true);ChooseRole(0);ForgeOpen();
+   }
  }
  void Clear(){
+   ForgeLeave();
    ElemLeave();
    ResetTransientSound();
    if(wild!=null)WildStop();
@@ -128,6 +132,7 @@ public partial class Ash:MonoBehaviour{
  }
  Unit Spawn(int k,V pos){
   var e=new Unit(k,pos);e.d=(h.p-pos).normalized;e.cool=.83f+R.value;e.wait=.43f;mob.Add(e);
+  if(_forgeActive)e.hp=e.max*=ForgeHealthScale;
   e.rig.Pose(e,timer);e.rig.root.gameObject.SetActive(false);Add(6,pos+Y*.081f,.51f,1.4f,k==2?violet:fire);Spray(pos,k==2?violet:gold,9,1.9f);return e;
  }
  void Reinforce(){
@@ -152,7 +157,7 @@ public partial class Ash:MonoBehaviour{
  }
  void OnApplicationFocus(bool yes){
    _frameRate=default;
-   if(!yes&&!auto&&mode==Mode.Fight&&!_elementPanel)Pause();
+   if(!yes&&!auto&&mode==Mode.Fight&&!_elementPanel&&!_forgePanel)Pause();
  }
  void Pause(){if(role==2&&h.act==2)h.act=0;if(role==1&&h.act!=0&&!h.fired)h.act=0;mode=Mode.Pause;bufTime=0;}
  bool Key(KeyCode k)=>Input.GetKeyDown(k);
@@ -167,7 +172,7 @@ public partial class Ash:MonoBehaviour{
    if(_inRoom){CoopUpdate(dt);return;}
    if(!auto&&!_portOpen&&mode==Mode.Title&&_overlay==Overlay.None&&Key(KeyCode.F5)){OpenRescuePractice();return;}
    if(!auto&&!_portOpen&&mode==Mode.Title&&Key(KeyCode.F9)){CoopOpen();return;}
-   if(!auto&&ElemInput())return;
+   if(!auto&&(ForgeInput()||ElemInput()))return;
    MenuInput();if(mode==Mode.Title||mode==Mode.Help)ShowHero();
    if(mode==Mode.Roster){StageRoster();return;}
   if(mode==Mode.Pick){
@@ -288,6 +293,7 @@ public partial class Ash:MonoBehaviour{
    bool held=(keys&CombatInput.Fire)!=0||mouseAim;
    bool pressed=(edge&(CombatInput.LeftMouse|CombatInput.Fire))!=0;
    bool dash=(edge&CombatInput.Roll)!=0,ult=(edge&CombatInput.Ultra)!=0,skill=(edge&(CombatInput.Skill|CombatInput.Right))!=0;
+   if(_forgeActive)ForgeActions(input,held,pressed,ref skill,ref dash);
    if(role==1){
      BowButton(mouseAim,(keys&CombatInput.Fire)!=0,_attackPressed,(edge&CombatInput.Fire)!=0);
      RainButton((keys&CombatInput.Right)!=0,(keys&CombatInput.Skill)!=0,(edge&CombatInput.Right)!=0,(edge&CombatInput.Skill)!=0,!dash&&!ult);
@@ -306,7 +312,7 @@ public partial class Ash:MonoBehaviour{
    // Releasing a held attack drops only its automatic repeat. Keep a
    // deliberate tap buffered during recovery, even after key-up.
    if(buffer==1&&_repeatTwin&&(!held||pressed))bufTime=0;
-   if(role==0)held=pressed||held&&Has("J01");
+   if(role==0)held=pressed||held&&(Has("J01")||_forgeActive&&!Has("J03"));
    if(!held||bufTime>0)return;
    Queue(1);
    _repeatTwin=!pressed;
@@ -321,7 +327,7 @@ public partial class Ash:MonoBehaviour{
    if(action==6&&role==0&&zone!=null)return;
    if(action==6&&spirit<100)return;
    if(role==0&&zone!=null&&(action==1||action==7))return;
-   if(role==0&&h.act==1&&h.jump&&strikeIndex==0&&action!=1&&action!=6)return;
+   if(role==0&&h.act==1&&h.jump&&strikeIndex==0&&action!=1&&action!=6&&!(_forgeActive&&action==7))return;
    if(role==1&&action==1){
      if(h.act==0||h.act==5||h.fired)Nock(false,true);
      return;
@@ -371,10 +377,12 @@ public partial class Ash:MonoBehaviour{
    if(wild!=null&&e.wildOpening>0&&n>0)
      n+=RoundToInt(n*OpeningBonus(e)*.01f);
    int dealt=Min(n,CeilToInt(e.hp));
+   if(_forgeActive&&!_forgeBurst&&_forgeMarks.TryGetValue(e,out int sum))_forgeMarks[e]=sum+dealt;
    hits[source]++;amount[source]+=dealt;e.hp-=n;e.hurt=.112f;
-   if(e.kind<=2&&source!=3){e.stun=Max(e.stun,.234f);e.act=0;e.v+=(e.p-from).normalized*push;}
+   if(e.kind<=2&&source!=3&&!(_forgeActive&&_forgeSealed.Contains(e))){e.stun=Max(e.stun,.234f);e.act=0;e.v+=(e.p-from).normalized*push;}
    if(source==0&&role!=1&&!secondHit){hold=Max(hold,role==2?.051f:second?.035f:.018f);shake=Max(shake,role==2?.098f:second?.067f:.032f);}
    if(e.hp<=0){
+    if(_forgeActive&&!_forgeBurst){_forgeSealed.Remove(e);_forgeMarks.Remove(e);}
     if(_inRoom)e.finisher=this;
     if(role==2&&source==0&&e.kind<=2)e.deathPush=push;
     kills++;waveKills++;chain++;burstTime=2.55f;best=Max(best,chain);h.hp=Min(h.max,h.hp+(e.vanguard?.25f:1.1f));
@@ -399,6 +407,9 @@ public partial class Ash:MonoBehaviour{
    }
    if(h.iframe>0||h.hp<=0)return;
    if(Mitigate(ref n))return;
+   if(Ft(1,"JE2B")&&zone!=null&&n>0&&timer>=_forgeCounterAt){
+     _forgeCounterAt=timer+1;_forgeCounter=true;Ring(h.p,.85f,jade,.24f);
+   }
    if(_elementsActive)ElemWound(n);
    h.hp-=n;h.iframe=.54f;h.hurt=.16f;hitred=.39f;shake=.13f;
    if(!(timer<steadyUntil||zone!=null&&Has("J22")))h.p=ClampArena(h.p+(h.p-from).normalized*.21f);Play("Break",.74f);
@@ -407,6 +418,7 @@ public partial class Ash:MonoBehaviour{
  void Enemy(Unit e,float dt){
    if(e.wait>0){e.wait-=dt;if(e.wait<=0)e.rig.root.gameObject.SetActive(true);return;}
    if(!_inRoom&&TickStatus(e,dt))return;
+   if(_forgeActive&&_forgeSealed.Contains(e)){e.hurt=Max(0,e.hurt-dt);e.run=0;return;}
    e.Tick(dt,_inRoom?TeamScale:1);
    if(e.freeze>0){if(e.freeze<=dt)Thaw(e);else e.freeze-=dt;e.Walk(dt,V.zero);return;}
    var cfg=enemies[e.kind];
@@ -477,6 +489,7 @@ public partial class Ash:MonoBehaviour{
    e.Walk(dt,e.pulling||e.pushTime>0?V.zero:speed);e.p=ClampArena(e.p);
  }
  bool Slam(V p,float radius,int n,bool eruption=false,Unit attacker=null){
+   if(_forgeActive)ForgeBuddyHit(p,radius,n);
    Impact(p,danger,.156f);Ring(p,radius,danger,.39f);Rocks(p,1.3f,13);
    if(eruption)PlayFrom("Rift",p,.51f,1.02f+.07f*Sin(p.x+p.z));
    else PlayFrom("FoeSlam",p,.74f,attacker?.kind==4?.86f:1.03f);
@@ -505,7 +518,9 @@ public partial class Ash:MonoBehaviour{
    timer+=dt;lastHit-=dt;noticeT-=dt;hitred-=dt;shake*=Exp(-11*dt);shakeZoom*=Exp(-9*dt);flash*=Exp(-11*dt);flare*=Exp(-5*dt);
    if((burstTime-=dt)<=0)chain=0;
    foreach(var target in mob)target.pulling=false;
+   if(_forgeActive)ForgeBefore(dt);
    Player(dt);Spells(dt);
+   if(_forgeActive)ForgeAfter(dt);
    if(_elementsActive)ElemStep(dt);
    for(int i=mob.Count-1;i>=0;i--){
     Unit e=mob[i];
@@ -536,11 +551,13 @@ public partial class Ash:MonoBehaviour{
     }
     if(wild!=null&&WildLeash(e,dt))continue;
     V before=e.p;Enemy(e,dt);
+    if(_forgeActive&&_forgeSealed.Contains(e))continue;
     // A grounded boss can approach the rim, but cannot dash across it.
     if(e.kind==4&&role==1&&high&&InsideHigh(e.p)&&!InsideHigh(before))e.p=before;
     if(e.wait>0)continue;
     for(int j=0;j<i;j++){
-     Unit other=mob[j];V v=e.p-other.p;float gap=.32f*(other.size+e.size),d=v.magnitude;
+     Unit other=mob[j];if(_forgeActive&&_forgeSealed.Contains(other))continue;
+     V v=e.p-other.p;float gap=.32f*(other.size+e.size),d=v.magnitude;
      if(d<gap&&!(e.pulling&&other.pulling)){V move=v.normalized*Min((gap-d)*.45f,dt*2.6f);if(e.kind!=4)e.p+=move;if(other.kind!=4)other.p-=move;}
     }
     V off=e.p-h.p;

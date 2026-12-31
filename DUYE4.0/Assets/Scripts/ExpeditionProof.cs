@@ -35,6 +35,7 @@ public partial class Ash
             else if(route>=0)PortRouteAudit(int.Parse(args[route+1]),int.Parse(args[route+2]));
             else if(resume>=0)PortRestartAudit(args[resume+1]);
             else if(System.Array.IndexOf(args,"-harborCheck")>=0)PortAudit();
+            else if(System.Array.IndexOf(args,"-forgeCheck")>=0)CheckCourtForge();
             else if(System.Array.IndexOf(args,"-elementCheck")>=0)CheckCourtElements();
             else if(System.Array.IndexOf(args,"-graphicsCheck")>=0)GraphicsCheck();
             else if(System.Array.IndexOf(args,"-pass41")>=0)PeninsulaAudit41();

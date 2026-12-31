@@ -4,7 +4,7 @@ using static UnityEngine.Mathf;
 using V=UnityEngine.Vector3;
 public partial class Ash {
  string ActionName(int i)=>role==2&&h!=null&&i==0&&h.unarmed?"空手":role==2&&i==1&&Has("H06")?
-    (hammerState==1||hammerState==2?"飞身拾锤":hammerState==3?"回锤":"飞星神锤"):i==0&&h!=null?basicForm.name:i==3?"衍生攻击":SkillName(role,i);
+    (hammerState==1||hammerState==2?"飞身拾锤":hammerState==3?"回锤":"飞星神锤"):_forgeActive&&i<3?FName(_forge.row[i][0]):i==0&&h!=null?basicForm.name:i==3?"衍生攻击":SkillName(role,i);
  static string[] key={"Q","E","R","空格"};
  static Color[] hue={Ink(0xffd686),Ink(0xff8844),Ink(0x61ffec),Ink(0xf4eee0)};
  static Color ivory=Ink(0xffefd3),fog=Ink(0xc4c4c3),brass=Ink(0xc7a365),shadow=Ink(0x0a0b0f),line=Ink(0x605142);
@@ -67,7 +67,7 @@ public partial class Ash {
   }else if(Key(KeyCode.Return)){
     if(mode==Mode.Pause)mode=Mode.Fight;
     else if(mode==Mode.Title||mode==Mode.Help)OpenRoster();
-    else if(mode==Mode.Lost||mode==Mode.Won)OpenRoster(_elementTrial);
+    else if(mode==Mode.Lost||mode==Mode.Won)OpenRoster(_elementTrial||_forgeActive);
   }
  }
  void Box(float x,float y,float w,float h,Color c){
@@ -280,10 +280,11 @@ public partial class Ash {
      if(_inRoom)CoopPaint();else Paint();
      click=tap;Panel();
    }else if(_inRoom)CoopPaint();else Paint();
-   if(!_portOpen)DrawFrameRate();
+   if(!_portOpen&&!_forgePanel)DrawFrameRate();
    GL.PopMatrix();
  }
  void Paint(){ 
+   if(_forgePanel){ForgeSelect();return;}
    if(_elementPanel){ElemSelect();return;}
    if(mode==Mode.Title||mode==Mode.Help){Front();return;}
    if(mode==Mode.Roster){RosterScreen();return;}
@@ -367,7 +368,7 @@ public partial class Ash {
     if(e.kind!=4&&(e.hp<e.max||e.kind==3)){
      float w=e.kind==3?106:49;
      Bar(u.x-w*.5f,u.y-4,w,e.kind==3?6:4,e.hp/e.max,Ink(0xc23723));
-     if(e.kind==3)T("执锤卫",u.x-94,u.y-35,188,26,17,ivory);
+     if(e.kind==3&&!(_forgeActive&&ForgeMarked(e)))T("执锤卫",u.x-94,u.y-35,188,26,17,ivory);
     }
     if(e==movingTarget&&e.quakeUntil>timer)T($"减速 {1-QuakeSpeed(e):0%}",u.x-55,u.y-37,110,28,17,gold);
     Vector2 bodyPos=Project(e.p+Y*e.size);
@@ -381,6 +382,7 @@ public partial class Ash {
    DrawNumbers();
    SoloMeters();
    if(_elementTrial)ElemHUD();
+   if(_forgeActive)ForgeHUD();
  }
  void Report(){
    if(wild!=null){WildReport();return;}
@@ -394,10 +396,13 @@ public partial class Ash {
    for(int j=0;j<4;j++)T(columns[j],x+210*j,cy-207,210,42,19,fog);
    for(int i=0;i<4;i++){
     float y=cy-156+i*46;Box(x,y,840,44,A(shadow,.69f));
-    T(ActionName(i),x,y,210,44,21,hue[i]);
-    T(uses[i].ToString(),x+210,y,210,44,21,ivory);T(hits[i].ToString(),x+420,y,210,44,21,ivory);T(amount[i].ToString(),x+630,y,210,44,21,gold);
+    string title=_forgeActive&&i<3?(_forgeShowTotals?ForgeActionsText[i]+"合计":FName(_forge.row[i][0])):ActionName(i);
+    T(title,x,y,210,44,21,hue[i]);
+    T((uses[i]-(ForgeCurrent?_forgeUseAt[i]:0)).ToString(),x+210,y,210,44,21,ivory);
+    T((hits[i]-(ForgeCurrent?_forgeHitAt[i]:0)).ToString(),x+420,y,210,44,21,ivory);
+    T((amount[i]-(ForgeCurrent?_forgeDamageAt[i]:0)).ToString(),x+630,y,210,44,21,gold);
    }
-   int hover=-1;if(got.Count==0)Mid("尚未获得强化",cy+64,18,fog);
+   int hover=-1;if(got.Count==0)Mid(_forgeActive?"技能强化   ·   已装 "+_forge.Count+" 件":"尚未获得强化",cy+64,18,fog);
    for(int i=0;i<got.Count;i++){
      float a=cx-got.Count*107+i*214;if(Hot(a,cy+55,205,55))hover=got[i];Badge(got[i],a,cy+55,55);T(RewardName(got[i]),a+65,cy+55,149,55,18,ivory,1);
    }
@@ -408,12 +413,14 @@ public partial class Ash {
    }else if(hover>=0)Mid(RewardText(hover),cy+154,19,fog);
    else Mid(mode==Mode.Won?"已击败铸钟之王":round==5?"止步于铸钟之王":$"第 {round} 波    还剩 {quota+mob.Count} 名敌人",cy+154,21,paper);
    if(_elementTrial)ElemReport(pause);
+   if(_forgeActive)ForgeReport(pause,hover>=0);
+   if(_forgeActive&&pause&&Btn("技能强化   B",cx-416,cy+232,224,false,44)){ForgeOpen();return;}
    if(Btn("返回主菜单",cx-377,cy+300,227)){Menu();return;}
    if(Btn(pause?"重新备战":"招式与操作",cx-113,cy+300,226)){
-     if(pause)OpenRoster(_elementTrial);else{Menu();mode=Mode.Help;}return;
+     if(pause)OpenRoster(_elementTrial||_forgeActive);else{Menu();mode=Mode.Help;}return;
    }
    if(Btn(pause?"继续战斗":"再次挑战",cx+150,cy+300,227,true)){
-     if(pause)mode=Mode.Fight;else OpenRoster(_elementTrial);
+     if(pause)mode=Mode.Fight;else OpenRoster(_elementTrial||_forgeActive);
    }
  }
 }

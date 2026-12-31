@@ -17,7 +17,7 @@ public partial class Ash
     const string ElementKey="court.elements.v1.";
     bool ElementRoster=>mode==Mode.Roster&&oldTrial&&!_inRoom;
     bool ElementEditable=>!_inRoom&&!practice&&wild==null&&_overlay==Overlay.None&&
-        (ElementRoster||(_elementTrial&&finale<=0&&(mode==Mode.Fight||mode==Mode.Pause)));
+        (ElementRoster&&_forgeClassic||(_elementTrial&&finale<=0&&(mode==Mode.Fight||mode==Mode.Pause)));
 
     static int[] ReadElementSlots(string value)
     {

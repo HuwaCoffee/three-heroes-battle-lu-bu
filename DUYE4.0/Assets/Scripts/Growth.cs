@@ -67,8 +67,13 @@ public partial class Ash {
  Skill special=>kit[role*4+2];
  Skill ultimate=>kit[role*4+3];
  int IndexOfReward(string id)=>System.Array.FindIndex(catalog,r=>r.id==id);
- bool Has(string id)=>owned.ContainsKey(id);
- float P(string id,int index=0)=>owned.TryGetValue(id,out var item)?item.value[index]:0;
+ bool Has(string id)=>owned.ContainsKey(id)||(_forgeActive&&_forgeForms.ContainsKey(id));
+ float P(string id,int index=0){
+   if(owned.TryGetValue(id,out var item))return item.value[index];
+   if(!_forgeActive||!_forgeForms.TryGetValue(id,out item))return 0;
+   if(id=="J22")return Ft(1,"JE2A")?40:60;
+   return item.value[index];
+ }
  int N(string id,int index=0)=>(int)P(id,index);
  float S(string id)=>panel[id];
  bool Trigger(string id,float chance=100){
@@ -108,7 +113,7 @@ public partial class Ash {
  // Generate once, on the authority. Moving up to the drop never rolls new cards.
  void DraftGrowth(){
    ResetReward();
-   _dropKind=WaveDrops[round-1];
+   _dropKind=_forgeActive?AttributePool:WaveDrops[round-1];
    if(_dropKind!=AttributePool){
      var choices=new List<int>();
      for(int i=0;i<catalog.Length;i++)if(catalog[i].pool==_dropKind&&Allowed(catalog[i]))choices.Add(i);

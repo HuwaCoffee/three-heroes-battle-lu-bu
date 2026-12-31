@@ -263,6 +263,9 @@ public partial class Ash {
     if(j.kind==3){
      if(wild!=null&&WildBlocked(j.p,j.p+j.d*dt*5.23f)){jobs.RemoveAt(i);continue;}
      j.p+=j.d*dt*5.23f;
+     if(_forgeActive&&Live(_forgeCompanion)&&Dist(_forgeCompanion.p+Y*.86f,j.p)<enemies[2].radius){
+       ForgeBuddyHit(j.p-Y*.86f,enemies[2].radius,enemies[2].damage);jobs.RemoveAt(i);continue;
+     }
      for(int seat=0;seat<TargetCount;seat++){
        var c=Living(seat);if(c==null||Dist(c.h.p+Y*.86f,j.p)>=enemies[2].radius)continue;
        EnemyHit(seat,enemies[2].damage,j.p-j.d,j.elCaster);j.delay=0;break;
@@ -373,6 +376,7 @@ public partial class Ash {
  void DrawFX(float dt){
    RenderShelves();
    if(_elementsActive&&mode==Mode.Fight)ElemWorld();
+   if(_forgeActive&&mode==Mode.Fight)ForgeWorld();
    float scenery=_drawScene?TeamScale:1;
    if(wild==null){
    for(int i=0;i<126;i++){

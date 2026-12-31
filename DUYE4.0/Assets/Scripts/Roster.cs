@@ -47,7 +47,7 @@ public partial class Ash {
    if(role!=0&&lineup[role]==null)return;
    bool elements=oldTrial&&!_inRoom&&!auto;
    StartRun(false,!oldTrial&&!auto);
-   if(elements)ElemBeginTrial();
+   if(elements){if(_forgeClassic)ElemBeginTrial();else ForgeBegin();}
  }
  void LobbyModels(){
    if(showcase!=null||standIn!=null)HideHero();
@@ -100,13 +100,14 @@ public partial class Ash {
  int _detailsHero=-1;
  void RosterDetails(int who,float x,float y){
    _detailsHero=who;
+   ForgeBoard board=ElementRoster&&!_forgeClassic?SavedForge(who):null;
    Color tint=Accents[who];
    float w=DetailsWidth;
    Sheet(x,y,w,620,tint,.94f);
    T(Titles[who],x+33,y+17,w-151,78,53,ivory,1,true);
    Box(x+w-115,y+39,80,36,A(tint,.14f));
    T(who==1?"远程":"近战",x+w-115,y+38,80,36,19,tint);
-   T(Styles[who],x+36,y+94,w-70,37,21,tint,1);
+   T(board==null?Styles[who]:"空格   "+ForgeOriginal(who,3).name+(board.Special(3)!=""?" · "+FName(board.Special(3)):"")+"    黄孔已装 "+board.Count+" 件",x+36,y+94,w-70,37,21,tint,1);
    Ornament(x+w*.5f,y+150,w-48,brass);
    for(int j=0;j<3;j++){
      float v=y+171+j*145;
@@ -116,7 +117,8 @@ public partial class Ash {
      T(SkillKinds[j],x+24,v+85,91,31,18,c);
      T(SkillName(who,j),x+130,v+9,255,46,31,ivory,1,true);
      Cap(SkillKeys[j],x+w-125,v+19,93,true);
-     T(SkillBriefs[who][j],x+130,v+61,w-155,39,21,Ink(0xfff3e6),1);
+     if(board==null)T(SkillBriefs[who][j],x+130,v+61,w-155,39,21,Ink(0xfff3e6),1);
+     else T(ForgeBrief(board,j),x+130,v+56,w-155,67,18,Ink(0xfff3e6),1);
      if(j<2)Fade(x+30,v+130,w-60,1.3f,A(brass,.42f),A(brass,.09f));
    }
  }
@@ -209,9 +211,9 @@ public partial class Ash {
      }
    }else{
      if(Btn("返回   Esc",left,bottom,191,false,56)){Menu();return;}
-     if(oldTrial&&ElemRoster(left+217,bottom,stage-217))return;
-     if(Btn("试玩",right-DetailsWidth,bottom,182,false,56)){EnterPractice(role);return;}
-     if(Btn("出征    Enter",right-342,bottom-5,342,true,66))Deploy();
+     if(oldTrial&&ForgeRoster(left+217,bottom,stage-217))return;
+     if(Btn(oldTrial?"训练场":"试玩",right-DetailsWidth,bottom,182,false,56)){EnterPractice(role);return;}
+     if(Btn(oldTrial?"进入试炼    Enter":"出征    Enter",right-342,bottom-5,342,true,66))Deploy();
    }
  }
 }

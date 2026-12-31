@@ -123,12 +123,12 @@ public partial class Ash
         else if(_shelf.end<0)_shelf.end=timer;
         float thaw=high?0:Max(0,timer-_shelf.end)/BreakTime;
         if(thaw>=1){ClearShelf();return;}
-        _shelf.Show(summit,ultimate.radius,highAge,thaw);
-        DrawFrost(ultimate.radius,highAge,thaw);
+        _shelf.Show(summit,ForgeUltimateRadius,highAge,thaw);
+        DrawFrost(ForgeUltimateRadius,highAge,thaw);
     }
     float DeckAt(V point){
         if(_shelf==null)return 0;
-        return _shelf.height*SmoothStep(1,0,(Dist(point,summit)-ultimate.radius)/.45f);
+        return _shelf.height*SmoothStep(1,0,(Dist(point,summit)-ForgeUltimateRadius)/.45f);
     }
     void PlaceOnShelf(Ash world){
         float deck=DeckAt(h.p);

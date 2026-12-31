@@ -151,6 +151,10 @@ public partial class Ash {
  void BowGuide(){
    bool rain=h.act==5;
    float length=rain?FanRange:BowRange(DrawAmount);
+   if(!rain&&_forgeActive){
+     if(Ft(0,"RQ1A")&&DrawAmount>=.999f)length*=.65f;
+     if(ForgePin)length=Dist(h.p,ForgePinPoint());
+   }
    Color tint=h.phase>=1?gold:frost;
    V center=h.p+Y*(_lift+.08f);
    glow.Halo(center,.86f,.088f,tint,0,PI*2*h.phase,44);
@@ -174,7 +178,9 @@ public partial class Ash {
        glow.Beam(end-dir*.43f+side*sideSign*.24f,end,.095f,A(tint,alpha));
    }
    if(rain){
-     for(int i=0;i<RainCount;i++)Path(RainDirection(i),0,i==0?1:i==RainCount-1?.84f:.25f);
+     for(int i=0;i<ForgeFanCount;i++)Path(RainDirection(i),0,i==0?1:i==ForgeFanCount-1?.84f:.25f);
+   }else if(Ft(0,"U03")){Path(Turn(h.d,-6),0,1);Path(Turn(h.d,6),0,1);
+   }else if(Ft(0,"RQ2")){Path(h.d,0,1);Path(ForgeArrowSide(-1,DrawAmount),0,.8f);Path(ForgeArrowSide(1,DrawAmount),0,.8f);
    }else if(Has("R05")){Path(h.d,-P("R05",1),1);Path(h.d,P("R05",1),1);}
    else{
      Path(h.d,0,1);
@@ -187,7 +193,7 @@ public partial class Ash {
    float slope=Min(.06f,.62f/Max(.01f,flown+b.left));
    float height=b.jumps==0?1.70f-slope*(flown-back):1.08f;
    // Keep the simulated ray on the floor. Reconstruct launch height from the synced cast age.
-   if((high||_shelf!=null)&&b.jumps==0&&b.speed>0&&Dist(b.origin,summit)<=ultimate.radius+.001f){
+   if((high||_shelf!=null)&&b.jumps==0&&b.speed>0&&Dist(b.origin,summit)<=ForgeUltimateRadius+.001f){
      float sinceEnd=high?0:Max(0,timer-_shelf.end);
      float atLaunch=highAge+sinceEnd-flown/b.speed;
      float lift=atLaunch<=highAge?ArcherLift(atLaunch):0;
@@ -280,7 +286,8 @@ public partial class Ash {
      }
    }
    if(h.act==1&&h.jump&&strikeIndex==0)
-     SwordSector(h.p+Y*(_lift+.05f),h.d,swing.range,swing.angle*Deg2Rad,.046f,A(gold,.76f));
+     SwordSector(h.p+Y*(_lift+.05f),h.d,_forgeActive?ForgeCutRange:swing.range,
+       (_forgeActive?Min(360,ForgeCutAngle*ForgeRadius(0)):swing.angle)*Deg2Rad,.046f,A(gold,.76f));
    if(role==0&&h.act==6)glow.Disc(h.p+Y*(1+_lift),1.75f,A(jade,.45f));
    if(shield>0)glow.Halo(h.p+Y*(_lift+.12f),.93f,.057f,jade);
    if(Drawing)BowGuide();

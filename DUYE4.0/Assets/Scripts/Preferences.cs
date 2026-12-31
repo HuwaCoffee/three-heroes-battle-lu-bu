@@ -49,7 +49,7 @@ public partial class Ash
         PlayerPrefs.Save();
     }
     void BackFromPractice(){
-        if(_practiceReturn==Mode.Roster){practice=false;OpenRoster();}
+        if(_practiceReturn==Mode.Roster){practice=false;OpenRoster(oldTrial);}
         else {Menu();mode=_practiceReturn;}
     }
     void ClosePanel(){_settingsPage=SettingsPage.Game;_overlay=Overlay.None;pendingClick=null;SavePreferences();}

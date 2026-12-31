@@ -8,7 +8,7 @@ public partial class Ash {
  V nextAim,releaseAim;
  float bowSpeed,nextArrowAt,waitingArrowPhase=-1;
  float DrawAmount=>InverseLerp(TapTime/bowSpeed,h.duration,h.phase*h.duration);
- float BowRange(float fraction)=>Lerp(TapRange,basicForm.range,fraction)*(Has("R05")?P("R05")*.01f:1);
+ float BowRange(float fraction)=>Lerp(TapRange,basicForm.range,fraction)*(Has("R05")?P("R05")*.01f:Ft(0,"RQ2A")&&fraction>=.999f?.8f:1);
  float FanRange=>special.radius;
  Volley _rainVolley;
  int _rainIndex;
@@ -39,6 +39,7 @@ public partial class Ash {
      Queue(5);
      if(buffer!=5||bufTime<=0)return;
      _rainByMouse=rightDown;_rainReleased=false;
+     if(_forgeActive){_forgeRainStart=(mouseWorld-h.p).normalized;_forgeRainEnd=V.zero;}
    }else if(!pending||_rainReleased)return;
    bool held=_rainByMouse?rightHeld:keyHeld;
    bool pressedAgain=pending&&(_rainByMouse?rightDown:keyDown);
@@ -54,12 +55,15 @@ public partial class Ash {
    automatic=rain?auto:nextAuto;loose=!rain&&nextLoose;releaseAim=nextAim;
    float duration=rain?(Has("R17")?P("R17"):special.life):Has("R03")?P("R03"):basicForm.wind;
    h.Start(rain?5:1,Max(.001f,duration/bowSpeed));
+   if(_forgeActive&&!rain)_forgeDrawAt=timer+h.duration;
+   if(_forgeActive&&rain)_forgeAssist=null;
    h.release=1;bufTime=0;fullCue=false;
  }
  void BowPlayer(float dt){
    if(h.fired&&h.act!=0&&h.phase>=1)h.act=0;
    if(bufTime>0&&h.dash<=0){
      if(buffer==7&&cd[3]<=0){
+       if(_forgeActive)ForgeDashStart();
        _rainVolley=null;
        Face();if(walk.sqrMagnitude>.01f)h.d=walk.normalized;
        h.act=0;h.dash=.235f;h.iframe=.325f;cd[3]=cap[3];bufTime=0;trail.Clear();
@@ -112,27 +116,29 @@ public partial class Ash {
    else if(Nearest(h.p) is Unit target)h.d=PlanarTurn(h.d,target.p-h.p,dt*9);
    h.v=V.zero;h.Walk(dt,speed);h.p=ClampArena(h.p);
  }
- V RainDirection(int i)=>Turn(h.d,RainArc*(.5f-i/(RainCount-1f)));
+ V RainDirection(int i)=>_forgeActive?ForgeFan(i):Turn(h.d,RainArc*(.5f-i/(RainCount-1f)));
  void BeginRain(){
    // All arrows share the release direction, hit counts, energy and cooldown.
    _rainVolley=new Volley{rain=true,elSerial=uses[1]};_rainIndex=0;
-   _rainInterval=special.period/Sqrt(1+P("R17",2)*.01f);
-   float sweep=(RainCount-1)*_rainInterval;
+   _rainInterval=_forgeActive?special.period:special.period/Sqrt(1+P("R17",2)*.01f);
+   if(_forgeActive)_forgeRainEnd=h.d;
+   float sweep=(ForgeFanCount-1)*_rainInterval;
    h.duration=sweep+RainRecovery;h.release=sweep/h.duration;
    EmitRain(0);
  }
  void EmitRain(float elapsed){
-   while(_rainIndex<RainCount&&elapsed+.00001f>=_rainIndex*_rainInterval){
+   while(_rainIndex<ForgeFanCount&&elapsed+.00001f>=_rainIndex*_rainInterval){
      int i=_rainIndex++;
      V dir=RainDirection(i);
      shots.Add(new Bolt{volley=_rainVolley,origin=h.p,p=h.p,d=dir,left=FanRange,
-       speed=RainSpeed*(1+P("R17",2)*.01f),factor=special.power*(1+P("R17",1)*.01f)});
+       speed=RainSpeed*(1+P("R17",2)*.01f),factor=special.power*(_forgeActive?1:1+P("R17",1)*.01f)});
      // The whole fan is one release, including the accelerated volley.
      if(i==0)Play("VolleyBow",.76f,Clamp(.04f/_rainInterval,.88f,1.23f));
    }
-   if(_rainIndex==RainCount)_rainVolley=null;
+   if(_rainIndex==ForgeFanCount)_rainVolley=null;
  }
  void FireArrows(float fraction){
+   if(_forgeActive){ForgeBowFire(fraction);return;}
    var v=new Volley{draw=fraction,elSerial=uses[0]+1};
    float range=BowRange(fraction),speed=basicForm.speed;
    float power=Has("R05")?P("R05",2):Lerp(TapPower,Has("R03")?P("R03",2):basicForm.power,fraction);
@@ -178,6 +184,7 @@ public partial class Ash {
    foreach(var e in Nearby(center,radius))if(Live(e))ArrowHit(b,e);
  }
  bool StepArrow(Bolt b,float dt){
+   if(_forgeActive)return ForgeArrowStep(b,dt);
    bool rain=b.volley.rain,blast=!rain&&Has("R03");
    if(Live(b.seeking)&&Dist(b.p,b.seeking.p)>.001f)b.d=(b.seeking.p-b.p).normalized;
    float step=Min(b.left,dt*b.speed);

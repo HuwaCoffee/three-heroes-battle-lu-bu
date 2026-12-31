@@ -5,6 +5,10 @@ using V=UnityEngine.Vector3;
 using R=UnityEngine.Random;
 public partial class Ash {
  sealed class Volley {
+   public bool forgeRend;
+   public Unit forgeFirst;
+   public float forgeCorrection;
+   public readonly HashSet<Unit> forgeBack=new();
    public bool connected,rain;
    public float draw;
    public byte cueId;
@@ -12,6 +16,8 @@ public partial class Ash {
    public readonly Dictionary<Unit,int> counts=new(),dealt=new();
  }
  sealed class Bolt {
+   public bool forgeBack,forgePoint,forgeBlast,forgeShard,forgeReturn;
+   public int forgePierced;
    public V origin,p,d;
    public float left,factor=1,speed;
    public int jumps;
@@ -117,7 +123,7 @@ public partial class Ash {
    crit+=S("CR")+(timer<rageUntil?P("W03",1):0)+(shield>0?P("G09"):0);
    bool critical=guaranteed||crit>=100||R.value<crit*.01f;
    float multiplier=critical?Min(500,S("CM")+P("W04")+(cold?P("D11"):0))*.01f:1;
-   int damage=Power(ratio,bonus,multiplier);
+   int damage=Power(ratio,bonus,multiplier*ForgeDamage(slot));
    float actual=Min(e.hp,damage);
    // Grade the move before modifiers, so low remaining HP cannot shrink a finisher.
    bool heavy=ratio>=200||(role==0&&slot==0&&h.jump)||(role==2&&slot==1&&ratio>=StarSlamPower)
@@ -166,6 +172,7 @@ public partial class Ash {
    h.release=(continuous&&h.reverse?P("J01",2):swing.wind)*swing.rate;
    chainAt=continuous?P("J01",h.reverse?1:0)*swing.rate:1;
    walkAt=h.release+(LightCut?LightFollowThrough:HeavyFollowThrough)*swing.rate;
+   if(_forgeActive)ForgeSwordBegin();
    uses[0]++;
  }
  void Connect(Volley v){
@@ -176,6 +183,7 @@ public partial class Ash {
    if(Has("G01")&&++shieldCount%N("G01")==0)Shield(P("G01",1));
  }
  void FireBasic(){
+   if(_forgeActive&&role==0){ForgeSwordArc();return;}
    var f=swing;
    var v=new Volley();
    float range=f.range;
@@ -209,6 +217,7 @@ public partial class Ash {
    for(int i=shots.Count-1;i>=0;i--){
      var b=shots[i];
      if(role==1){if(StepArrow(b,dt))shots.RemoveAt(i);continue;}
+     if(_forgeActive){if(ForgeWaveStep(b,dt))shots.RemoveAt(i);continue;}
      float step=Min(b.left,dt*P("J02",3));V next=b.p+b.d*step;
      b.p=ClampArena(next);b.left-=step;
      float width=P("J02",2)*.5f;

@@ -48,6 +48,7 @@ public partial class Ash
         Menu();
     }
     void OnDestroy(){
+        ReleaseForgeSkin();
         _portStore?.Release();
         // On scene teardown the camera, court and map can be destroyed in any order.
         // Release runtime meshes here without trying to re-open the lobby.

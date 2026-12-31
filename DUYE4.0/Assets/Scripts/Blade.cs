@@ -71,7 +71,7 @@ public partial class Ash {
    Play("Choose",.52f);
    noticeT=0;
  }
- void StopBlade(){ResetHammer();ClearShelf();_rainVolley=null;shots.Clear();zones.Clear();zone=null;high=false;bufTime=0;trail.Clear();_weaponTrace.Clear();}
+ void StopBlade(){if(_forgeActive)ForgeResetEffects();ResetHammer();ClearShelf();_rainVolley=null;shots.Clear();zones.Clear();zone=null;high=false;bufTime=0;trail.Clear();_weaponTrace.Clear();}
  void ResetBlade(){
    StopBlade();spirit=30;second=false;
    cam.transform.rotation=Quaternion.Euler(48,0,0);
@@ -96,6 +96,7 @@ public partial class Ash {
    h.Tick(dt);cd[1]-=dt;cd[3]-=dt;
    if(role==1){BowPlayer(dt);return;}
    if(role==2){HammerPlayer(dt);return;}
+   if(_forgeActive&&role==0)ForgeSwordClock(dt);
    if(h.act==6)TickOmni();
    else if(h.act==1){
      bool nextCut=role==0&&buffer==1&&bufTime>0;
@@ -107,10 +108,11 @@ public partial class Ash {
    }
    if(zone!=null&&buffer==7)bufTime=0;
    // A full-energy R tapped during the leap may start only after the landing hit.
-   bool landingPending=h.act==1&&h.jump&&strikeIndex==0;
+   bool landingPending=h.act==1&&h.jump&&strikeIndex==0&&!(_forgeActive&&buffer==7);
    if(bufTime>0&&h.dash<=0&&h.act!=6&&!landingPending){
      int a=buffer;
      if(a==7&&cd[3]<=0){
+       if(_forgeActive)ForgeDashStart();
        Face();if(walk.sqrMagnitude>.01f)h.d=walk.normalized;
        h.act=0;h.dash=.235f;h.iframe=.325f;cd[3]=cap[3];bufTime=0;trail.Clear();
        Spray(h.p,gold,16,2);PlayDash();
