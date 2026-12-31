@@ -5,6 +5,13 @@ using static UnityEngine.Mathf;
 using V=UnityEngine.Vector3;
 using R=UnityEngine.Random;
 public partial class Ash {
+ // Voyage feedback may change with a socket, frame rate or remote player.
+ // Its random sequence must not advance the one used by enemies or critical hits.
+ // The old foundry checks retain their original seeded sequence.
+ readonly System.Random _fxRandom=new System.Random(80101);
+ float FxUnit=>wild==null?R.value:(float)_fxRandom.NextDouble();
+ float FxSample(float a,float b)=>wild==null?R.Range(a,b):a+(b-a)*FxUnit;
+ int FxTake(int choices)=>wild==null?R.Range(0,choices):_fxRandom.Next(choices);
  class Batch {
   // Closed, unbroken rings reuse the exact same directions every frame.
   static readonly V[] smallRing=Circle(32),largeRing=Circle(48),standardRing=Circle(54),wideRing=Circle(96);
@@ -176,7 +183,7 @@ public partial class Ash {
      RecordCue(new Cue{kind=11,p=e.p,value=damage,target=e,foe=e.foeIndex,seat=_seat,flags=flags,volley=volley?.cueId??0});
    }
    // Reuse the old crit popup's random draw for drift, keeping the combat RNG sequence intact.
-   float drift=critical?R.Range(-9f,9f):0;
+   float drift=critical?FxSample(-9f,9f):0;
    if(damage<=0)return;
    int count=0,lowest=-1,side=0;
    for(int i=0;i<nums.Count;i++){
@@ -214,20 +221,20 @@ public partial class Ash {
      offset=new Vector2(dx,-top-(extra?20:secondHit?42:30)),drift=drift+Clamp(dx,-10,10)
    });
  }
- void Popup(V p,string s,Color c,bool big){nums.Add(new TextFX{p=p+X*R.Range(-.26f,.26f),text=s,c=c,big=big,life=.74f});}
+ void Popup(V p,string s,Color c,bool big){nums.Add(new TextFX{p=p+X*FxSample(-.26f,.26f),text=s,c=c,big=big,life=.74f});}
  Fx Add(int kind,V p,float life,float r,Color c){
-   var f=new Fx{kind=kind,p=p,life=life,full=life,c=c,r=r,spin=R.value*6.28f};fx.Add(f);return f;
+   var f=new Fx{kind=kind,p=p,life=life,full=life,c=c,r=r,spin=FxUnit*6.28f};fx.Add(f);return f;
  }
  void Spray(V p,Color c,int n,float force){
    for(int i=0;i<n;i++){
-    var f=Add(0,p,R.Range(.16f,.61f),R.Range(.015f,.047f),Color.Lerp(c,Color.white,R.value*.55f));
-    f.v=(Dir(R.value*PI*2)*R.Range(.36f,1.89f)+Y*R.Range(.26f,1.77f))*force;
+    var f=Add(0,p,FxSample(.16f,.61f),FxSample(.015f,.047f),Color.Lerp(c,Color.white,FxUnit*.55f));
+    f.v=(Dir(FxUnit*PI*2)*FxSample(.36f,1.89f)+Y*FxSample(.26f,1.77f))*force;
    }
  }
  void Rocks(V p,float scale,int n){
    for(int i=0;i<n;i++){
-    var f=Add(1,p+Y*.12f,R.Range(.57f,1.23f),R.Range(.04f,.192f)*scale,Ink(0x453a34));
-    f.v=(Dir(R.value*PI*2)*R.Range(.56f,4.61f)+Y*R.Range(2.4f,7.47f))*scale;
+    var f=Add(1,p+Y*.12f,FxSample(.57f,1.23f),FxSample(.04f,.192f)*scale,Ink(0x453a34));
+    f.v=(Dir(FxUnit*PI*2)*FxSample(.56f,4.61f)+Y*FxSample(2.4f,7.47f))*scale;
    }
  }
  void Stain(V p,float r)=>Add(3,p+Y*.032f,4.8f,r,Ink(0x270c09));
@@ -262,13 +269,14 @@ public partial class Ash {
     var j=jobs[i];j.delay-=dt;
     if(j.kind==3){
      if(wild!=null&&WildBlocked(j.p,j.p+j.d*dt*5.23f)){jobs.RemoveAt(i);continue;}
+     if(DawnStops(j.p,j.p+j.d*dt*5.23f)){jobs.RemoveAt(i);continue;}
      j.p+=j.d*dt*5.23f;
      if(_forgeActive&&Live(_forgeCompanion)&&Dist(_forgeCompanion.p+Y*.86f,j.p)<enemies[2].radius){
        ForgeBuddyHit(j.p-Y*.86f,enemies[2].radius,enemies[2].damage);jobs.RemoveAt(i);continue;
      }
      for(int seat=0;seat<TargetCount;seat++){
        var c=Living(seat);if(c==null||Dist(c.h.p+Y*.86f,j.p)>=enemies[2].radius)continue;
-       EnemyHit(seat,enemies[2].damage,j.p-j.d,j.elCaster);j.delay=0;break;
+       EnemyHit(seat,enemies[2].damage,j.p-j.d,j.elCaster,true);j.delay=0;break;
      }
     }
     if(j.delay>0){jobs[i]=j;continue;}
@@ -375,6 +383,7 @@ public partial class Ash {
  }
  void DrawFX(float dt){
    RenderShelves();
+        if(InCourt)DawnScene();
    if(_elementsActive&&mode==Mode.Fight)ElemWorld();
    if(_forgeActive&&mode==Mode.Fight)ForgeWorld();
    float scenery=_drawScene?TeamScale:1;
@@ -408,6 +417,7 @@ public partial class Ash {
       glow.Beam(at+d,at+d*(1.1f+.23f*Abs(Cos(a*5+timer))),.046f,gold,0);
      }
     }
+    DawnDrawBlood(e);
     if(e.hp>0&&e.act>0&&!e.fired)EnemyWindup(e);
    }
    DrawEnemyStatus();

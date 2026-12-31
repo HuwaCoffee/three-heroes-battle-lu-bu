@@ -1,4 +1,5 @@
 using UnityEngine;
+using static UnityEngine.Mathf;
 using V=UnityEngine.Vector3;
 
 public partial class Ash
@@ -7,9 +8,10 @@ public partial class Ash
     bool _rescuePractice,_assist,_bothDown;
     int _casualty,_assistKeys,_standUp;
 
-    void OpenRescuePractice()
+    bool _rescueBaseline;
+    void OpenRescuePractice(bool baseline=false)
     {
-        CoopOpen(true);_rescuePractice=true;_link=CoopLink.JourneyHost();
+        CoopOpen(true);_rescuePractice=true;_rescueBaseline=baseline;_link=CoopLink.JourneyHost();
         _party=new Party(this);
         for(int i=0;i<3;i++)_party.Occupy(i,true);
         ResetRescuePractice(0);
@@ -22,7 +24,7 @@ public partial class Ash
         _stepBank=0;_tipUntil=0;_pick=0;
         var m=_party;
         m.Players[0].Kind=hero;m.Players[1].Kind=hero==1?0:1;
-        m.Begin();
+        m.Begin(market:!_rescueBaseline);
         h.p=watch?V.zero:-X*(role==1?7:1.9f);h.d=X;
         _fighters[1].h.p=watch?-X*6:V.zero;
         _fighters[2].h.p=X*(watch?4:1.9f);_fighters[2].h.d=-X;
@@ -54,7 +56,14 @@ public partial class Ash
     void UpdateRescuePractice(float dt)
     {
         if(auto||!Application.isFocused)return;
-        if(Key(KeyCode.Escape)){CoopLeave("",true);return;}
+        if(Input.GetMouseButtonDown(0)){pendingClick=mode;clickPosition=Input.mousePosition;}
+        if(Key(KeyCode.Escape)&&!WildModal){CoopLeave("",true);return;}
+        bool panel=WildModal;
+        int command=CourtInput();
+        if(command!=0)_party.CourtCommand(0,command);
+        if(panel||WildModal){
+            _awaitUp=true;DawnLandings(Market,dt);_cues.Clear();CoopPose(0);return;
+        }
         if(Key(KeyCode.F11))FullScreen();
         if(Key(KeyCode.M))ToggleMute();
         for(int i=0;i<3;i++)if(Key(KeyCode.Alpha1+i)){ResetRescuePractice(i,_casualty==0,_bothDown);return;}
@@ -90,7 +99,16 @@ public partial class Ash
         m.Input(2,new CombatInput{keys=keys,pressed=keys&~_assistKeys,point=fallen.P},0,m.Wave,m.Cycle);
         _assistKeys=keys;
         m.Step();_cues.Clear();
-        if(_standUp==0&&fallen.Hp>0&&(!_bothDown||m.Players[2].Hp>0))_standUp=m.FightTicks;
+        if(_standUp==0&&fallen.Hp>0&&(!_bothDown||m.Players[2].Hp>0)){
+            _standUp=m.FightTicks;
+            if(InCourt&&_casualty!=0&&_courtMarket.paid<DB.courtTeam.Length){
+                int award=DB.courtTeam[_courtMarket.paid++];
+                Gear.cash+=award;Gear.earned+=award;
+                WildXP(Max(0,Min(15,_courtMarket.paid*3)-wh.level)*100);
+                Play("CoinPay",.43f,1.2f);
+                Tell("救援赏金  +"+award+" C    ·    按 P 可配装与锻体",2,2.5f);
+            }
+        }
     }
 
     void RescuePracticeHUD()
@@ -108,7 +126,7 @@ public partial class Ash
         T("1 主宰     2 游侠     3 辰星",x+16,30,253,32,18,ivory,1);
         T(_standUp>0?"N   再倒一次":_bothDown?"B   重试双人救援":"V   队友协助    "+(_assist?"已开启":"已关闭"),x+16,66,253,32,18,_assist&&_standUp==0?jade:paper,1);
         T("Y   自己倒地      B   两人倒地",x+16,102,253,32,18,ivory,1);
-        T("T   重开练习",x+16,138,253,32,18,ivory,1);
+        T("T   重开练习      P   配装",x+16,138,253,32,18,ivory,1);
         T("Esc   返回主菜单",x+16,174,253,32,18,brass,1);
     }
 }

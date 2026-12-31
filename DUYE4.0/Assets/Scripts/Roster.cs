@@ -46,8 +46,8 @@ public partial class Ash {
  void Deploy(){
    if(role!=0&&lineup[role]==null)return;
    bool soloCourt=oldTrial&&!_inRoom&&!auto;
-   StartRun(false,!oldTrial&&!auto);
-   if(soloCourt){if(_forgeClassic)ElemBeginTrial();else ForgeBegin();}
+   StartRun(false,!oldTrial&&!auto,court:soloCourt&&!_forgeClassic&&!_forgeReview);
+   if(soloCourt){if(_forgeClassic)ElemBeginTrial();else if(_forgeReview)ForgeBegin();}
  }
  void LobbyModels(){
    if(showcase!=null||standIn!=null)HideHero();
@@ -98,9 +98,9 @@ public partial class Ash {
  static readonly string[] SkillKinds={"普攻","特殊","大招"};
  static readonly string[] SkillKeys={"左键 / Q / J","右键 / E","R"};
  int _detailsHero=-1;
- void RosterDetails(int who,float x,float y){
+ void RosterDetails(int who,float x,float y,bool expedition){
    _detailsHero=who;
-   ForgeBoard board=ElementRoster&&!_forgeClassic?SavedForge(who):null;
+   ForgeBoard board=_forgeReview&&ElementRoster&&!_forgeClassic?SavedForge(who):null;
    Color tint=Accents[who];
    float w=DetailsWidth;
    // Solo hero tabs already show each play style. Keep the extra line for lobby or loadout details.
@@ -117,6 +117,18 @@ public partial class Ash {
    }else if(_inRoom)T(Styles[who],x+36,y+94,w-70,37,21,tint,1);
    y-=trim;
    Ornament(x+w*.5f,y+150,w-48,brass);
+   if(!_forgeClassic&&!_forgeReview){
+     for(int j=0;j<4;j++){
+       var move=Token(DB.basic[who,j]);float top=y+164+j*100;
+       DawnIcon(move.icon,x+30,top+5,72);
+       WOneLine(DawnLines[j]+"    "+move.name,x+123,top,265,41,24,DawnHues[j],1,true);
+       Cap(j<3?SkillKeys[j]:"空格",x+w-137,top+4,108,true);
+       WOneLine(move.play,x+123,top+40,w-165,36,19,ivory,1);
+       if(j<3)Fade(x+40,top+89,w-76,1,A(brass,.52f),A(brass,.12f));
+     }
+     WOneLine("初始 "+DB.start+" C     ·     F  商店     P  配装与锻体",x+30,y+562,w-60,39,18,wWarm);
+     return;
+   }
    for(int j=0;j<3;j++){
      float v=y+171+j*145;
      Color c=hue[j];
@@ -154,7 +166,7 @@ public partial class Ash {
    Fade(left,head+83,right-left,1.5f,brass,A(brass,.23f));
    Diamond(left,head+83,8,ochre);
    if(lobby)T($"队号  {_party.RoomNumber:D5}     /     我是 P{MySeat+1}",right-494,head+8,492,65,21,paper,2);Diamond(right,head+83,8,ochre);
-   RosterDetails(who,right-DetailsWidth,cy-314);
+   RosterDetails(who,right-DetailsWidth,cy-314,lobby?_party.Expedition:!oldTrial);
    float step=stage/3;
    for(int i=0;i<3;i++){
      float mid=SlotX(i);
@@ -219,10 +231,14 @@ public partial class Ash {
      }
    }else{
      if(Soft("Esc    返回",left,bottom,151,56)){Menu();return;}
-     if(oldTrial){
+     if(oldTrial&&(_forgeClassic||_forgeReview)){
        if(_forgeClassic){
          if(ElemRoster(left+217,bottom,stage-217))return;
        }else if(Btn("技能强化   B",right-DetailsWidth,bottom,182,false,56)){ForgeOpen();return;}
+     }
+     if(!_forgeClassic&&!_forgeReview){
+       if(Btn("配装试招   F3",right-DetailsWidth,bottom,182,false,56)){DawnStudy(role);return;}
+       if(!oldTrial&&Soft("渡口合练   F1",right-DetailsWidth-202,bottom,186,56)){DawnTrain(role);return;}
      }
      if(Btn(oldTrial?"进入试炼    Enter":"出征    Enter",right-342,bottom-5,342,true,66))Deploy();
    }

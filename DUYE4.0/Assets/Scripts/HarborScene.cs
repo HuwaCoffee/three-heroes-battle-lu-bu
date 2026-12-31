@@ -223,7 +223,7 @@ public partial class Ash
         var t=wh.port;
         if(t.Mastered)return "本局已达成回信要求。";
         return t.held switch{
-            Relic.Mold=>t.Has(PortFact.Flipped)?"已用铸模，还需在工坊领一次强化。":"本局已选正面，下一局再翻面。",
+            Relic.Mold=>t.Has(PortFact.Flipped)?"已用铸模，还需在工坊领取补给。":"买任一专属宝石时自动抵扣 10 C。",
             Relic.Compass=>(t.Has(PortFact.Flipped)?"已借潮":"未借潮")+"    /    "+(t.Has(PortFact.Double)?"已取双重":"未取双重"),
             Relic.Bell=>$"已回响 {t.procs} 次    /    "+(t.Has(PortFact.NightUse)?"夜间已触发":"还需夜间触发"),
             Relic.Lantern=>$"折返治疗 {t.procs} 次，守夜或决战中还需一次。",

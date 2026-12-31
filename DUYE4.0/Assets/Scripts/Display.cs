@@ -24,7 +24,7 @@ public partial class Ash {
   // Capture the press during Update. The editor may render after the input edge has cleared.
   bool leftPressed=Input.GetMouseButtonDown(0);
   ReadLeftButton(Input.GetMouseButton(0),leftPressed);
-  if((mode!=Mode.Fight||wild!=null)&&leftPressed){
+  if((mode!=Mode.Fight||Market!=null)&&leftPressed){
     pendingClick=mode;
     clickPosition=Input.mousePosition;
   }
@@ -39,7 +39,7 @@ public partial class Ash {
   if(wild!=null&&mode==Mode.Fight&&!WildModal&&Key(KeyCode.F4)){
       SwapView42();
   }
-  if(wild!=null&&WildModal)clean=false;
+  if(Market!=null&&WildModal)clean=false;
   if(practice&&mode==Mode.Fight){
     PracticeInput(leftPressed);
     if(Key(KeyCode.Escape)){BackFromPractice();return;}
@@ -60,13 +60,13 @@ public partial class Ash {
    return;
   }
   if(Key(KeyCode.Escape)){
-    if(mode==Mode.Fight&&wild!=null&&WildModal)return;
+    if(mode==Mode.Fight&&Market!=null&&WildModal)return;
     if(mode==Mode.Fight)Pause();else if(mode==Mode.Pause)mode=Mode.Fight;
     else if(mode==Mode.Help)mode=Mode.Title;else if(mode==Mode.Lost||mode==Mode.Won)Menu();else _overlay=Overlay.Quit;
   }else if(Key(KeyCode.Return)){
     if(mode==Mode.Pause)mode=Mode.Fight;
     else if(mode==Mode.Title||mode==Mode.Help)OpenRoster();
-    else if(mode==Mode.Lost||mode==Mode.Won)OpenRoster(_elementTrial||_forgeActive);
+    else if(mode==Mode.Lost||mode==Mode.Won)OpenRoster(_elementTrial||_forgeActive||InCourt);
   }
  }
  void Box(float x,float y,float w,float h,Color c){
@@ -111,7 +111,7 @@ public partial class Ash {
       if(!font.GetCharacterInfo(text[j],out CharacterInfo g,px,style))continue;
       float xx=Round(pen*sc)/sc,yy=Round(baseline*sc)/sc;
       float l=xx+g.minX/sc,r=xx+g.maxX/sc,t=yy-g.maxY/sc,b=yy-g.minY/sc;
-      for(int k=0;k<passes.Length;k++){
+      for(int k=!combat&&c.r+c.g+c.b<.36f?1:0;k<passes.Length;k++){
        float dx=passes[k].x,offsetY=passes[k].y;
        GL.Color(k<(combat?4:1)?A(Color.black,c.a*.87f):c);
        Vertex(l+dx,t+offsetY,g.uvTopLeft.x,g.uvTopLeft.y);Vertex(r+dx,t+offsetY,g.uvTopRight.x,g.uvTopRight.y);
@@ -279,7 +279,8 @@ public partial class Ash {
      if(_inRoom)CoopPaint();else Paint();
      click=tap;Panel();
    }else if(_inRoom)CoopPaint();else Paint();
-   if(!_portOpen&&!_forgePanel)DrawFrameRate();
+   if(_filmTake!=null){if(_filmTake.key!="")DawnFilmCaption();}
+   else if(!_portOpen&&!_forgePanel)DrawFrameRate();
    GL.PopMatrix();
  }
  void Paint(){ 
@@ -288,7 +289,7 @@ public partial class Ash {
    if(mode==Mode.Title||mode==Mode.Help){Front();return;}
    if(mode==Mode.Roster){RosterScreen();return;}
    if(h==null)return;
-   if(mode==Mode.Fight){if(wild!=null){if(!clean)WildGUI();}else HUD();return;}
+   if(mode==Mode.Fight){if(wild!=null){if(!clean)WildGUI();}else if(!InCourt||!CourtOverlay())HUD();return;}
    if(mode==Mode.Pick){RewardHUD();return;}
    Box(0,0,W,H,A(shadow,.79f));Report();
  }
@@ -395,14 +396,14 @@ public partial class Ash {
    for(int j=0;j<4;j++)T(columns[j],x+210*j,cy-207,210,42,19,fog);
    for(int i=0;i<4;i++){
     float y=cy-156+i*46;Box(x,y,840,44,A(shadow,.69f));
-    string title=_forgeActive&&i<3?(_forgeShowTotals?ForgeActionsText[i]+"合计":FName(_forge.row[i][0])):ActionName(i);
+    string title=InCourt?DawnLines[i]+"合计":_forgeActive&&i<3?(_forgeShowTotals?ForgeActionsText[i]+"合计":FName(_forge.row[i][0])):ActionName(i);
     T(title,x,y,210,44,21,hue[i]);
     T((uses[i]-(ForgeCurrent?_forgeUseAt[i]:0)).ToString(),x+210,y,210,44,21,ivory);
     T((hits[i]-(ForgeCurrent?_forgeHitAt[i]:0)).ToString(),x+420,y,210,44,21,ivory);
     T((amount[i]-(ForgeCurrent?_forgeDamageAt[i]:0)).ToString(),x+630,y,210,44,21,gold);
    }
-   int hover=-1;if(got.Count==0)Mid(_forgeActive?"技能强化   ·   已装 "+_forge.Count+" 件":"尚未获得强化",cy+64,18,fog);
-   for(int i=0;i<got.Count;i++){
+   int hover=-1;if(InCourt)CourtRecord();else if(got.Count==0)Mid(_forgeActive?"技能强化   ·   已装 "+_forge.Count+" 件":"尚未获得强化",cy+64,18,fog);
+   if(!InCourt)for(int i=0;i<got.Count;i++){
      float a=cx-got.Count*107+i*214;if(Hot(a,cy+55,205,55))hover=got[i];Badge(got[i],a,cy+55,55);T(RewardName(got[i]),a+65,cy+55,149,55,18,ivory,1);
    }
    if(pause){
@@ -416,10 +417,10 @@ public partial class Ash {
    if(_forgeActive&&pause&&Btn("技能强化   B",cx-416,cy+232,224,false,44)){ForgeOpen();return;}
    if(Btn("返回主菜单",cx-377,cy+300,227)){Menu();return;}
    if(Btn(pause?"重新备战":"招式与操作",cx-113,cy+300,226)){
-     if(pause)OpenRoster(_elementTrial||_forgeActive);else{Menu();mode=Mode.Help;}return;
+     if(pause)OpenRoster(_elementTrial||_forgeActive||InCourt);else{Menu();mode=Mode.Help;}return;
    }
    if(Btn(pause?"继续战斗":"再次挑战",cx+150,cy+300,227,true)){
-     if(pause)mode=Mode.Fight;else OpenRoster(_elementTrial||_forgeActive);
+     if(pause)mode=Mode.Fight;else OpenRoster(_elementTrial||_forgeActive||InCourt);
    }
  }
 }

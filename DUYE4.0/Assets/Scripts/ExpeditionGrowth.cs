@@ -7,7 +7,7 @@ public partial class Ash
     const int WildStarter=-2,WildBody=-3;
     const float PickupRange=4.2f;
     const int WildFirst=32,WildSecond=33,WildEnd=34;
-    bool WildModal=>wild!=null&&(_portOpen||wildPage!=0||wh!=null&&wh.source!=-1||_overlay!=Overlay.None);
+    bool WildModal=>Market!=null&&(_portOpen||wildPage!=0||wh!=null&&wh.source!=-1||_overlay!=Overlay.None);
     V wildPoint;
     int wildClick;
     void WildClick(int cmd)=>WildClick(cmd,V.zero);
@@ -19,7 +19,13 @@ public partial class Ash
             if(wildPage!=0){wildPage=0;return 0;}
             return wh.source!=-1?3:0;
         }
-        if(wh.source==-1)WildPanels();
+        if(wh.source==-1){
+            WildPanels();
+            if(wildPage==4){
+                if(_dawnShop>=0&&DawnNear()!=_dawnShop)_dawnShop=-1;
+                if(Key(KeyCode.F)){wildPage=0;return 0;}
+            }
+        }
         if(wildPage==1&&Key(KeyCode.H)){PortGuideToggle();return 0;}
         if(cmd>0)return cmd;
         if(wildPage!=0)return 0;
@@ -28,9 +34,20 @@ public partial class Ash
             for(int j=0;j<3;j++)if(Key(KeyCode.Alpha1+j))return (wh.port.back?14:4)+j;
             return 0;
         }
-        if(Key(KeyCode.V)&&PortDeliver())return 0;
+        if(!_dawnSchool&&!_dawnDrill&&Key(KeyCode.V)&&PortDeliver())return 0;
         if(Key(KeyCode.G))return 2;
-        if(Key(KeyCode.F))return 1;
+        if(Key(KeyCode.X))DawnCycle();
+        if(Key(KeyCode.F)){
+            var s=DawnNearest();if(s!=null)return DawnRequest(DawnOp.Pick,s.serial,s.serial>>8);
+            if(_dawnSchool){DawnPage(0);return 0;}
+            int at=DawnNear();
+            if(at>=0&&WildNearDrop()<0){
+                int camp=WildNearRest();
+                DawnPage(at);
+                return camp>=0&&WildRest(camp)&&!WildPrayed(camp)?1:0;
+            }
+            return 1;
+        }
         return 0;
     }
     static bool HasWildBit(uint bits,int i)=>i>=0&&i<32&&(bits&(1u<<i))!=0;
@@ -58,14 +75,14 @@ public partial class Ash
         h.max=capHP;
         Ring(h.p,1.45f,gold,.55f);
         Play("Level",.68f);
-        Tell("升至 "+wh.level+" 级"+(wh.level/3>wh.spent?"  ·  可在教堂锻体":""),2);
+        Tell("升至 "+wh.level+" 级"+(wh.level/3>wh.spent?"  ·  按 P 可锻体":""),2);
     }
     static string WildPrize(int i,string type,bool raid){
         if(i==WildFirst)return "首夜赐福";
         if(i==WildSecond)return "决战补给";
         if(raid)return "反攻赐福";
         return type switch{
-            "camp"=>"经验与药品","elite"=>"精英战利品","fort"=>"军团印记","forge"=>"武器强化",
+            "camp"=>"经验与药品","elite"=>"精英战利品","fort"=>"军团印记","forge"=>"工坊补给",
             "beast"=>"巨兽赐福",_=>WildSchool(i)+"赐福"
         };
     }
@@ -110,13 +127,14 @@ public partial class Ash
     string WildPrompt(){
         if(wild==null||wh==null||h==null||h.hp<=0||wh.source!=-1)return "";
         int i=WildNearDrop();
-        if(i>=0&&i<32&&Isles[i].type=="forge"&&hammerCount>=2)return "F   领取 · 经验与补给";
+        if(DawnNearest()!=null)return "";
         if(i>=0)return "F   领取 · "+WildPrize(i,i<32?Isles[i].type:"",IsRaid(i));
+        int merchant=DawnNear();
+        if(merchant>=0)return "F   "+(merchant==0?"渡口行商":merchant>=32?"守夜行商":"武器商人")+"   ·   "+Gear.cash+" C";
         i=WildNearRest();
         if(i<0)return "";
         if(Isles[i].type=="tower"&&!HasWildBit(wild.towers,i))return "F   "+Isles[i].name+" · 瞭望";
         if(WildRest(i)){
-            if(wh.spent<wh.level/3)return "F   "+Isles[i].name+" · 锻体  ×"+(wh.level/3-wh.spent);
             if(!WildPrayed(i))return "F   "+Isles[i].name+" · 补给";
             return WildSupplyHint(i);
         }
@@ -205,7 +223,7 @@ public partial class Ash
         int i=WildNearDrop();
         if(i>=0){
             string type=i<32?Isles[i].type:"";
-            if(i==WildSecond||!IsRaid(i)&&(type=="camp"||type=="elite"||type=="fort"||type=="forge"&&hammerCount>=2)){
+            if(i==WildSecond||!IsRaid(i)&&(type=="camp"||type=="elite"||type=="fort"||type=="forge")){
                 wh.taken|=1UL<<i;
                 wh.port.Claim(i,IsRaid(i),false,false);
                 int xp=type=="camp"?24:type=="elite"?48:type=="fort"?76:40;
@@ -239,12 +257,13 @@ public partial class Ash
             wh.visited|=1UL<<i;wh.pots=wh.maxPots;
             Heal(h.max);Ring(h.p,2.5f,jade,.65f);Play("Choose");Tell("生命与药品已补满",2);
         }
-        if(wh.spent<wh.level/3)WildOffer(WildBody);
+
     }
     Ash WildPlayer(int i)=>_inRoom?_fighters[i]:this;
     void WildCommand(int seat,int cmd,V point){
         if(wild==null||seat<0||seat>=TargetCount)return;
         var c=Living(seat);if(c==null||c.wh==null)return;
+        if((cmd&DawnFlag)!=0){c.DawnAction(cmd);return;}
         if(cmd==7&&float.IsFinite(point.x)&&float.IsFinite(point.z)&&Abs(point.x)<=300&&Abs(point.z)<=240){
             wild.pins[seat]=new V(point.x,0,point.z);wild.ages[seat]=120;return;
         }

@@ -67,10 +67,11 @@ public partial class Ash {
  Skill special=>kit[role*4+2];
  Skill ultimate=>kit[role*4+3];
  int IndexOfReward(string id)=>System.Array.FindIndex(catalog,r=>r.id==id);
- bool Has(string id)=>owned.ContainsKey(id)||(_forgeActive&&_forgeForms.ContainsKey(id));
+ bool Has(string id)=>owned.ContainsKey(id)||(Gear!=null&&Gear.legacy.ContainsKey(id))||(_forgeActive&&_forgeForms.ContainsKey(id));
  float P(string id,int index=0){
    if(owned.TryGetValue(id,out var item))return item.value[index];
-   if(!_forgeActive||!_forgeForms.TryGetValue(id,out item))return 0;
+   if(Gear!=null&&Gear.legacy.TryGetValue(id,out var gem))return gem.value[index];
+        if(!_forgeActive||!_forgeForms.TryGetValue(id,out item))return 0;
    if(id=="J22")return Ft(1,"JE2A")?40:60;
    return item.value[index];
  }
@@ -104,7 +105,7 @@ public partial class Ash {
  bool CanGrow(Stat a)=>levels[a.id]<a.limit&&S(a.id)<a.cap;
  float NextValue(Stat a){
    float value=a.AtLevel(role,levels[a.id]+1);
-   if(wild!=null&&wh!=null&&a.PercentOfBase)value+=(wh.level-1)*(a.id=="HP"?4:2);
+   if(Market!=null&&wh!=null&&a.PercentOfBase)value+=(wh.level-1)*(a.id=="HP"?4:2);
    return Min(a.cap,value);
  }
  void ResetReward(){

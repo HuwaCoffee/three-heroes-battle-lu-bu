@@ -13,7 +13,9 @@ public partial class Ash
     System.Action<string,float,float,float> _traceEffect;
     IEnumerator CheckRescueFeedback()
     {
-        OpenRescuePractice();
+        // Preserve the original V4 timing fixture on unmodified forms. CourtMarketProof also
+        // exercises the charged 360 degree starter and live market weapons in the same arena.
+        OpenRescuePractice(baseline:true);
         var wait=new WaitForEndOfFrame();
         var trace=new System.Text.StringBuilder();
         bool capture=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-impactFilm")>=0;
@@ -523,7 +525,9 @@ public partial class Ash
             Shot(i==0?"roster":"roster"+i);
         }
         UIClick(W-RosterLeft-DetailsWidth+90,cy+372);yield return wait;
-        Require(mode==Mode.Roster&&role==2&&!practice&&!_elementPanel&&!_forgePanel);
+        Require(_dawnSchool&&!practice&&role==2&&Gear!=null&&Art("hq2"));
+        DawnLeaveStudy();yield return wait;
+        Require(mode==Mode.Roster&&!oldTrial&&role==2&&!_dawnSchool);
         // The local client is in seat 2. Its hero can differ from the last solo pick.
         Menu();CoopOpen();_link=new CoopLink{Seat=1};_party=new Party(this);
         _party.Occupy(0,true);_party.Occupy(1,true);

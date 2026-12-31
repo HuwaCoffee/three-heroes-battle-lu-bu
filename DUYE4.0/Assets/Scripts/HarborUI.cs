@@ -119,6 +119,7 @@ public partial class Ash
         _portTab=(page+PortTabs.Length)%PortTabs.Length;_portHint="";_portDetailed=false;
     }
     bool PortInput(){
+        if(_dawnSchool)return false;
         if(!_portOpen){
             if(PortEntryAllowed&&Key(KeyCode.L)){OpenPort();return true;}
             if(PortEntryAllowed&&!PortInField&&Key(KeyCode.E)&&PortAcceptNext())return true;
@@ -154,7 +155,7 @@ public partial class Ash
     bool PortRosterEntry(bool lobby,int hero,float left,float bottom,float stage){
         // In a team the keepsake already appears directly below its owner.
         var k=lobby?Relic.None:_port.Equipped(hero);
-        float x=left+(lobby?533:213),w=Min(442,stage-(x-left));
+        float x=left+(lobby?533:183),w=Min(442,stage-(x-left)-(lobby?0:185));
         if(k!=Relic.None)PortIcon(k,x+19,bottom+27,41);
         string text=k==Relic.None?(lobby?"白帆渡":"白帆渡  ·  "+(_port.lights!=0?"选信物":"查看委托")):PortName(k);
         if(!lobby&&k!=Relic.None)text="白帆渡  ·  "+text;
@@ -191,7 +192,7 @@ public partial class Ash
         return true;
     }
     string PortTakeaway(Relic item)=>item switch{
-        Relic.Mold=>"开局按 Tab 翻到特殊技，两面共选一项",
+        Relic.Mold=>"首颗专属宝石少收 10 C，每局一次",
         Relic.Compass=>"神殿按 Tab 借对岸赐福，每局一次",
         Relic.Flask=>$"喝药先回 {PortSip*100:0}%，{PortSipWindow:0.##} 秒内特殊技命中再回 {PortSip*100:0}%",
         Relic.Clasp=>"趁首领露出破绽，普攻缩短特殊技冷却",
@@ -217,10 +218,10 @@ public partial class Ash
         return false;
     }
     string PortEffectLine(Relic item,int count,float benefit,int pick){
-        if(count==0)return item==Relic.Mold?"本局选择常规强化":item==Relic.Compass?"本局没有借潮":"未触发";
+        if(count==0)return item==Relic.Mold?"本局还没买专属宝石":item==Relic.Compass?"本局没有借潮":"未触发";
         string card=pick>=0&&pick<catalog.Length?RewardName(pick):"已使用";
         return item switch{
-            Relic.Mold=>"翻面  ·  "+card,
+            Relic.Mold=>benefit>=10?"专属宝石  ·  省下 10 C":"旧铸模  ·  "+card,
             Relic.Compass=>"借潮  ·  "+card,
             Relic.Flask=>$"二段治疗 {count} 次  ·  回血 {benefit:0.#}",
             Relic.Clasp=>$"触发 {count} 次  ·  减冷却 {benefit:0.#} 秒",
@@ -248,7 +249,7 @@ public partial class Ash
             line="已接 "+PortOrder.name+"   ·   下局去"+Isles[PortOrder.load].name+"领奖";
         }else if(next!=Relic.None&&PortHas(t.newLights,next)){
             first=next;
-            line="已带上 "+PortName(next)+"   ·   "+(next==Relic.Mold?"下局开局按 Tab 翻面":"下次出征生效");
+            line="已带上 "+PortName(next)+"   ·   "+(next==Relic.Mold?"下局首颗专属减 10 C":"下次出征生效");
         }
         if(PortShowEnding)line="六家来送行了  ·  回港看「天亮那班船」";
         if(_portStore.status!="")line=_portStore.status;

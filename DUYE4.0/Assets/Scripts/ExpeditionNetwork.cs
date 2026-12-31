@@ -92,7 +92,7 @@ public partial class Ash
             T(p.Damage+" 伤害",x,cy-173,304,33,19,ivory);
         }
         Ornament(cx,cy-116,872,brass);
-        Mid($"我的强化      武器 {hammerCount}      赐福 {godCount}      锻体 {wh.spent}",cy-101,20,ochre);
+        Mid($"我的强化      宝石 {Gear.Installed}      赐福 {godCount}      锻体 {wh.spent}",cy-101,20,ochre);
         for(int i=0;i<got.Count&&i<28;i++){
             float x=cx-438+i%4*221,y=cy-53+i/4*34;
             T(RewardName(got[i]),x,y,214,36,19,WGiftTint(got[i]));

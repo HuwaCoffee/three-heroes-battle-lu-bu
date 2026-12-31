@@ -303,6 +303,24 @@ public partial class Ash
         }
         GL.End();
     }
+    int DawnAtlasHit(XY pos){
+        foreach(int site in DawnLocations)if(DawnOpen(site)&&(site>=32||WSeen(site))){
+            var p=DawnMapBadge(site);
+            if((pos-p).sqrMagnitude<=14*14)return site;
+        }
+        return -1;
+    }
+    XY DawnMapBadge(int site){
+        XY p=WLand(site<32?Isles[site].p:DawnSite(site));
+        return p+new XY(site>=32?20:-16,site>=32?13:-13);
+    }
+    void DawnMapShops(){
+        foreach(int i in DawnLocations)if(DawnOpen(i)&&(i>=32||WSeen(i))){
+            var p=DawnMapBadge(i);
+            WBegin();WArc(p,12,12,DawnPanelDeep,0,2*PI,16);WArc(p,12,1.3f,wWarm,0,2*PI,16);GL.End();
+            DawnIcon(156,p.x-11,p.y-11,22);
+        }
+    }
     int WSiteHit(XY pointer)
     {
         int target=WNearestSite(WWorld(pointer),22/_wScale);
@@ -413,13 +431,19 @@ public partial class Ash
             WOneLine(WSiteName(site),x+70,y+129,span-71,40,26,wWhite,1,true);
             string status=WGift(site)?"待领取":WBit(wild.raids,site)&&!WBit(wild.done,site)?"守军反攻":
                 WBit(wild.towers,site)?"已揭示":WBit(wild.done,site)?"已攻克":WGuard&&wild.guard==site?"守夜点":WType(place.type);
+            if(System.Array.IndexOf(DawnLocations,site)>=0&&DawnOpen(site)&&WSeen(site))status+="    ·    行商在此";
             WOneLine(status+"    ·    "+RoundToInt(Dist(h.p,place.p))+" 米",x+70,y+169,span-71,26,16,c,1);
-            string prize=place.type=="forge"&&hammerCount>=2?"经验与补给":WildPrize(site,place.type,IsRaid(site));
+            string prize=WildPrize(site,place.type,IsRaid(site));
             string info=WGift(site)?"到发光的掉落处按 F，领取自己的"+prize+"。":
-                WBit(wild.raids,site)&&!WBit(wild.done,site)?"击败反攻守军，领取一次元素赐福。":
+                WBit(wild.raids,site)&&!WBit(wild.done,site)?"击败反攻守军，获得 "+DB.raid+" C 和一次赐福。":
                 !WSeen(site)?"靠近 90 米，或激活所在区域的瞭望塔，查看地名与奖励。":
-                place.type=="forge"&&hammerCount>=2?"已有两项武器强化，可领取经验与补给。":
-                place.type=="church"?(WildPrayed(site)?"本日已补给，仍可在这里锻体。":"补满生命与药品，提升药品上限，可在这里锻体。"):
+                site==0?"渡口行商可选购核心、宝石或开槽，保留 C 也能直接出发。":
+                site==12?"瞭望后行商开店，出售所有核心与宝石。":
+                site==15?"补给并查看行商的完整货架。":
+                place.type=="forge"?"攻克后获得 "+DB.forge+" C 和补给，行商带来完整货架。":
+                site==9||site==19||site==20?place.desc+"。得 "+DawnBounty(site)+" C，解锁商人。":
+                place.type=="church"?(WildPrayed(site)?"本日已补给。按 P 可随时分配锻体点。":"补满生命与药品，提升本局药品上限。"):
+                place.type=="elite"?"击败精英，获得 "+DB.elite+" C、经验和补给。":
                 place.type=="camp"?"击败守卫长，获得经验、生命与药品。":place.desc;
             T(info,x+6,y+201,span-12,87,18,wSilver,1);
             if(next>=0&&next!=site)WOneLine("沿路先到    "+WSiteName(next),x+6,y+290,span-12,33,18,wWarm,1);
@@ -437,11 +461,12 @@ public partial class Ash
             T(WType(kind),p.x+23,p.y-14,span*.5f-35,28,17,wSilver,1);
         }
         WBegin();WStar(new XY(x+16,y+572),7,10,wGlow);WStar(new XY(x+16,y+572),3,6,wSlate);GL.End();
-        T("我的奖励",x+39,y+557,span*.5f-39,30,17,wGlow,1);
+        WOneLine("奖励",x+36,y+557,67,30,17,wGlow,1);
+        DawnIcon(156,x+104,y+558,28);WOneLine("行商",x+142,y+557,65,30,17,wWarm,1);
         if((wild.raids&~wild.done)!=0){
-            XY sigil=new XY(x+16+span*.5f,y+572);
+            XY sigil=new XY(x+222,y+572);
             WBegin();WArc(sigil,10,1.5f,wBlood,0,2*PI,20);WStar(sigil,4,6,wBlood);GL.End();
-            T("反攻据点",sigil.x+23,y+557,span*.5f-39,30,17,wBlood,1);
+            WOneLine("反攻据点",sigil.x+21,y+557,80,30,17,wBlood,1);
         }
         Ornament(mid,y+609,span,wEdge);
         string mark=WFlag(WSelf)?"我的标记还剩 "+CeilToInt(wild.ages[WSelf])+" 秒":"标记保留 120 秒";
@@ -476,11 +501,15 @@ public partial class Ash
             return;
         }
         WTerrain();
-        int hover=WSiteHit(mp);
+        int group=DawnStackAt(mp);
+        int shop=group>=0?-1:DawnAtlasHit(mp);
+        int hover=group>=0?-1:shop>=0&&shop<32?shop:WSiteHit(mp);
         if(Tap(Hot(left,top,width,height))){
             V spot=hover>=0?Isles[hover].p:WGround(mp);
             for(int i=0;i<wild.drops.Length;i++)if(WGift(i)&&
                 (WGiftMark(i)-mp).sqrMagnitude<132){spot=wild.drops[i];hover=WNearestSite(spot,18);break;}
+            if(shop>=0){spot=DawnSite(shop);hover=shop<32?shop:WNearestSite(spot,18);}
+            if(group>=0){spot=_dawnFirst[group].at;hover=WNearestSite(spot,18);}
             _wFocus=hover;
             WildClick(7,spot);
         }
@@ -496,7 +525,7 @@ public partial class Ash
         WRoads(route);
         WBoundary();
         WPoints(hover,target);
-        PortMapMarkers();
+        PortMapMarkers();DawnMapShops();
         Frame(left,top,width,height,A(wEdge,.67f),1.2f);
         XY north=new XY(left+44,top+68);
         WBegin();WSeal(north,19,wSoft,false);WStar(north,5,28,wWhite);WStar(north,24,4,wSoft);
@@ -507,5 +536,6 @@ public partial class Ash
         Box(left+38,top+height-38,2,8,wSilver);Box(left+38+leg,top+height-38,2,8,wSilver);
         T("50 米",left+38,top+height-66,leg,26,15,wSilver);
         WMapInfo(left+width+48,top,span,height,target>=0?target:WNearestSite(h.p,1000),next,showPin&&mark<0?pin:(V?)null);
+        DawnMapItems(group);
     }
 }

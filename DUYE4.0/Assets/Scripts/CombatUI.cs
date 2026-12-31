@@ -80,14 +80,14 @@ public partial class Ash
         LifePlate(27,27,role,CeilToInt(h.hp),CeilToInt(h.max),"",false);
         Box(98,86,221*(1-Clamp01(cd[3]/cap[3])),2,brass);
         if(!practice){
-            for(int i=0;i<got.Count;i++)Badge(got[i],29+i*44,111,37);
+            if(!InCourt)for(int i=0;i<got.Count;i++)Badge(got[i],29+i*44,111,37);
             CombatTop(round,kills,false);
             if(chain>=3){
                 T("× "+chain,W-220,80,178,65,47,ivory,2,true);
                 Box(W-44-118*burstTime/2.55f,151,118*burstTime/2.55f,2,brass);
             }
         }
-        GrowthHUD();
+        if(!InCourt)GrowthHUD();
         if(noticeT>0){
             float y=boss==null?91:106;
             float a=Min(.73f,noticeT*1.6f);
@@ -95,6 +95,7 @@ public partial class Ash
             Fade(cx,y,250,42,A(shadow,a),A(shadow,0));
             T(notice,cx-250,y,500,42,20,A(noticeColor==2?gold:ivory,noticeT*3));
         }
+        if(InCourt){CourtTray();return;}
         bool catchNow=role==2&&(hammerState==1||hammerState==2);
         SkillTray(spirit,catchNow?0:cd[1],cd[3],false);
         if(practice)PracticePanel();

@@ -53,6 +53,8 @@ public partial class Ash
         _proofDir=args[arg+1];
         bool restBell=Array.IndexOf(args,"-restBell")>=0;
         bool pics=Array.IndexOf(args,"-photos")>=0;
+        _dawnPool=Array.IndexOf(args,"-dawnPool")>=0;
+        _dawnRoute=_dawnPool||Array.IndexOf(args,"-dawnRoute")>=0;
         int[] prior=new int[3],downs=new int[3],drank=new int[3];
         float[] walked=new float[3];
         int walking=0,waiting=0,heals=0;
@@ -149,7 +151,7 @@ public partial class Ash
         void Take(int site){
             for(int i=0;i<3;i++){
                 var c=_fighters[i];
-                WildCommand(i,1,V.zero);c.MeasureChoose();
+                WildCommand(i,1,V.zero);c.MeasureChoose();DawnRouteVisit(i,site);
                 for(int j=0;j<5&&c.wh.spent<c.wh.level/3;j++){
                     int prev=c.wh.spent;WildCommand(i,1,V.zero);c.MeasureChoose();if(prev==c.wh.spent)break;
                 }
@@ -200,12 +202,29 @@ public partial class Ash
             }
             if(site==WildEnd)return;
             March(wild.drops[site],3.2f,false,site);Take(site);
+            if(Array.IndexOf(DawnLocations,site)>=0)Browse(site);
             for(int j=0;j<150;j++){
                 if(Help())continue;
                 for(int i=0;i<3;i++)Send(i,default);Advance();
             }
         }
         Log("START");
+        void Browse(int site){
+            if(!_dawnRoute||!DawnOpen(site))return;
+            if(site!=0)March(DawnSite(site),3.45f,true,site);
+            for(int tick=0;tick<(site==0?24:9)*60;tick++){
+                bool donating=_dawnPool&&site==0;
+                if(donating)DawnPool(tick);
+                if(tick==100)for(int seat=0;seat<3;seat++)DawnRouteVisit(seat,site);
+                for(int i=0;i<3;i++){
+                    if(donating&&tick>221&&i==0&&wild.stones.Count>0&&!DawnReachable(wild.stones[0]))
+                        Send(i,Walk(this,wild.stones[0].at,0));
+                    else Send(i,default);
+                }
+                Advance();
+            }
+        }
+        Browse(0);
         foreach(int site in new[]{1,3,4,13,11,9,8,17}){
             if(site==3)Rest(2);if(site==13)Rest(5);if(site==9)Rest(14);Fight(site);
         }

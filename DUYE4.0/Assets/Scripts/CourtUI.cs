@@ -196,13 +196,13 @@ public partial class Ash
         if(Soft("退出游戏",x+94,cy+241,119,49))_overlay=Overlay.Quit;
         string hint=hover switch{
             MenuEntry.Rescue=>"F5    练习救起倒地的队友",
-            MenuEntry.Court=>"单人试炼    ·    选角后按 B 调整配装",
+            MenuEntry.Court=>"单人试炼    ·    进场后按 F 逛行商",
             _=>null
         };
         if(hint!=null&&_bookWarning=="")WOneLine(hint,x-210,cy+298,420,30,17,ochre);
         if(_bookWarning!="")WOneLine(_bookWarning,43,H-132,W-86,30,18,Ink(0xffad86),1);
         if(_portStore.status!="")WOneLine(_portStore.status,43,H-100,W-86,30,17,gold,1);
-        T("DUYE    4.1.4"+(_portPreview?"    ·    单人预览，退出即重置":""),43,H-68,510,36,16,brass,1);
+        T("DUYE    4.2.1    ·    渡口行商"+(_portPreview?"    ·    单人预览，退出即重置":""),43,H-68,510,36,16,brass,1);
         if(Soft("F11   全屏",W-275,H-71,112))FullScreen();
         if(Soft(muted?"M   开声":"M   静音",W-148,H-71,110))ToggleMute();
     }
@@ -213,15 +213,17 @@ public partial class Ash
         T("招式与操作",x-280,y+24,560,69,36,ivory,0,true);
         for(int i=0;i<3;i++)
             if(Btn(Titles[i],x-273+i*186,y+110,174,i==role,44)&&role!=i){HideHero();ChooseRole(i);return;}
-        for(int i=0;i<3;i++){
-            float v=y+192+i*100;Icon(i*4,x-270,v,69);Frame(x-270,v,69,69,brass);
-            T(key[i]+"   "+SkillName(role,i),x-175,v-6,433,35,22,hue[i],1,true);
-            T(SkillBriefs[role][i],x-175,v+30,438,43,19,fog,1);
+        for(int i=0;i<4;i++){
+            var core=Token(DB.basic[role,i]);
+            float v=y+172+i*77;DawnIcon(core.icon,x-272,v,64);
+            WOneLine((i<3?SkillKeys[i]:"空格")+"   ·   "+core.name,x-188,v-3,446,34,21,DawnHues[i],1,true);
+            WOneLine(core.play,x-188,v+31,446,32,18,ivory,1);
         }
         Ornament(x,y+490,564,brass);
-        T("WASD 移动      空格闪避      Q / J 自动瞄准",x-286,y+508,572,32,18,ivory);
-        T("左键普攻      右键 / E 特殊技      R 大招",x-286,y+548,572,30,18,fog);
-        if(Btn("返回    Esc",x-269,y+606,199,false,51)){mode=Mode.Title;return;}
-        if(Btn("选择英雄    Enter",x-47,y+606,316,true,51))OpenRoster();
+        WOneLine("WASD 移动     F 互动     P 配装与锻体     G 饮药",x-286,y+506,572,32,18,ivory);
+        WOneLine("落地 "+DB.start+" C，可留到下家。宝石能转交，开槽要自己买。",x-286,y+548,572,30,18,ochre);
+        if(Btn("返回",x-269,y+606,132,false,51)){mode=Mode.Title;return;}
+        if(Btn("配装试招",x-120,y+606,151,false,51)){DawnStudy(role);return;}
+        if(Btn("选择英雄",x+48,y+606,221,true,51))OpenRoster();
     }
 }

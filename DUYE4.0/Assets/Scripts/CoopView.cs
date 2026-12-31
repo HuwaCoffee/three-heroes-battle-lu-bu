@@ -37,6 +37,7 @@ public partial class Ash
             if(Time.unscaledTime<_tipUntil)T(_tip,x-285,y+611,570,70,18,gold);
             return;
         }
+        if(_dawnDrill&&_party.Stage!=Party.Fight){DrillHUD();return;}
         if(InExpedition){
             WildGUI();
             if(!WildModal&&!clean)RescueHints();
@@ -44,6 +45,7 @@ public partial class Ash
             return;
         }
         if(_party.Expedition&&_party.Stage>=Party.Won){TeamSummary();return;}
+        if(InCourt&&CourtOverlay())return;
         if(_party.Stage==Party.Pick&&_rewardOpen){
             RewardHUD();
             if(Time.unscaledTime<_confirmLeave)Mid(_tip,102,19,gold);
@@ -74,6 +76,11 @@ public partial class Ash
             if(Time.unscaledTime<_tipUntil)Mid(_tip,103,19,gold);
             RescueHints();
             if(me.Hp>0){
+                if(InCourt){
+                    CourtTray();
+                    if(noticeT>0&&Time.unscaledTime>=_tipUntil)WMessage(notice,106,17,wWarm);
+                    return;
+                }
                 SkillTray(spirit,hammerState==1||hammerState==2?0:cd[1],cd[3],true);
                 for(int i=0;i<got.Count;i++)Badge(got[i],24+43*i,203,36);
                 GrowthHUD();
@@ -103,6 +110,7 @@ public partial class Ash
                 var p=_party.Players[i];if(!p.Active)continue;
                 T((i==MySeat?"我  ":"P"+(i+1)+"  ")+Titles[p.Kind],cx-453+302*i,cy-30,302,46,24,Accents[p.Kind],0,true);
                 T(p.Damage+" 伤害",cx-453+302*i,cy+15,302,36,19,ivory);
+                if(InCourt)WOneLine(CourtLedger(p.fighter),cx-453+302*i,cy+48,302,35,16,wWarm);
             }
             if(Btn("返回主菜单",cx-332,cy+88,267)){if(_link.Host&&_party.Count>1)_overlay=Overlay.LeaveRoom;else CoopLeave("",true);return;}
             if(_link.Host){if(Btn("再次挑战   Enter",cx+47,cy+88,295,true))Regroup();}

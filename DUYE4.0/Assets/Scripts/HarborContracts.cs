@@ -16,8 +16,8 @@ public partial class Ash
     static PortStory[] PortInfo;
     static PortStory[] PortStories()=>new PortStory[]{
         new("铁匠铺","双面铸模","第一炉火","到普通营地击败守卫长，在光柱旁按 F 领取补给。最近的是正北的渡口哨营。",
-            "开局按 Tab 翻到特殊技改造。两面可以来回看，合计只取一项。",
-            "开局翻面取特殊技，再去工坊强化武器。",
+            "每次出征首次购买专属宝石时，行商少收 10 C。换核心后仍保留宝石。",
+            "用铸模折价，再领取任一工坊的补给。",
             "“哨营还存着半车煤。带回来，我就能再开一炉。”",
             "“第一炉只够打半把兵器。你在工坊补的另一半，正合手吧？”",0xffbd79),
         new("摆渡船","借潮罗盘","借一阵东风","同一局内，队伍开启任一瞭望塔，自己在任一神殿领取赐福。顺序不限。",
@@ -98,7 +98,7 @@ public partial class Ash
     }
     int PortFreeSlots=>(groups.Contains("普攻赐福")?0:1)+(groups.Contains("特殊赐福")?0:1)+(groups.Contains("大招赐福")?0:1);
     bool PortMoldQuest=>_port.guide==0&&_port.want==0&&_port.order==0&&wh!=null&&
-        wh.port.held==Relic.Mold&&wh.port.Has(PortFact.Flipped)&&!wh.port.Mastered&&hammerCount<2&&
+        wh.port.held==Relic.Mold&&wh.port.Has(PortFact.Flipped)&&!wh.port.Mastered&&
         !PortHas(_port.letters[wh.port.hero],Relic.Mold);
     static int PortSlot(string group)=>group=="普攻赐福"?1:group=="特殊赐福"?2:group=="大招赐福"?4:0;
     string PortCardHint(int n){
@@ -207,7 +207,7 @@ public partial class Ash
         if(_port.quiet)return "";
         if(PortOrderFocus)return PortSailHint();
         if(_port.want!=0)return PortPlanHint();
-        if(PortMoldQuest)return "到任一工坊再领一次武器强化";
+        if(PortMoldQuest)return "到任一工坊领取补给";
         switch(PortTask()){
             case Relic.Mold:return "在普通营地光柱旁按 F 领补给";
             case Relic.Compass:return t.Has(PortFact.Tower)?"已瞭望，领取一次神殿赐福":t.Has(PortFact.Shrine)?"已有赐福，队伍开启任一瞭望塔":"瞭望塔与神殿赐福  0 / 2";
@@ -222,7 +222,7 @@ public partial class Ash
         var t=wh.port;
         float f=Max(0,t.until-wild.elapsed);
         return t.held switch{
-            Relic.Mold=>t.Has(PortFact.Flipped)?t.Mastered?"试铸已完成":"去工坊再取一项强化":"已选常规强化",
+            Relic.Mold=>t.Has(PortFact.Flipped)?t.Mastered?"试铸已完成":"去工坊领取补给":"首颗专属减 10 C",
             Relic.Compass=>t.Has(PortFact.Flipped)?"借潮已用":"神殿按 Tab 借潮  1 / 1",
             Relic.Flask=>f>0?$"特殊技命中回药  {f:0.0} 秒":"喝药后接特殊技",
             Relic.Clasp=>$"普攻击中破绽减冷却  ×{t.procs}",

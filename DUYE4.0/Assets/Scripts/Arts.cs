@@ -60,6 +60,7 @@ public partial class Ash {
      windManual=_queuedTwinManual;
      Face(windManual,mouseAim?mouseWorld:_queuedTwinPoint,true);
      if(!auto&&Has("H03")&&hammerState==0&&hammerHeld){
+        _dawn.hammerReady=false;
        h.reverse=reverseNext;h.Start(2,P("H03")/(1+BonusSpeed()*.01f));
        if(_forgeActive){_forgeHammerSaved=_forgeKeepUntil>timer;_forgeKeepUntil=-1;if(_forgeHammerSaved)h.phase=.5f;}
        return;
@@ -67,7 +68,7 @@ public partial class Ash {
      StartSwing(0);
    }else if(act==5){
      uses[1]++;
-     cap[1]=cd[1]=(Has("H06")?7:special.cd)*(1-S("CD")*.01f)*ForgeCool(1);
+     cap[1]=cd[1]=CoolD(Has("H06")?7:special.cd)*ForgeCool(1);
      if(Has("G02")){guardUntil=timer+P("G02",2);Shield(P("G02"));}
      if(Has("H06")){Face(!auto,mouseWorld);Hurl();return;}
      if(auto)Face(false,h.p);else h.d=_queuedSpinDir;
@@ -75,10 +76,11 @@ public partial class Ash {
      if(_forgeActive)ForgeHammerFace();
      h.Start(5,special.life);h.iframe=.54f;_hammerAirPending=true;
    }else{
+     if(DawnUltimate())return;
      ReturnHammer();spirit=0;sunPulses=0;pulseText.Clear();uses[2]++;
      V point=auto?(Nearest(h.p)?.p??h.p):mouseWorld;
      _forgePartnerGuard=false;
-     landing=ClampArena(h.p+V.ClampMagnitude(point-h.p,Ft(2,"HR1")?15:12));
+     landing=ClampArena(h.p+V.ClampMagnitude(point-h.p,Ft(2,"HR1")?15:12*ReachD(2)));
      if(wild!=null)landing=Reach41(h.p,landing);
      Face(true,landing);omniCenter=V.Lerp(h.p,landing,.5f);
      h.Start(6,ultimate.life);h.iframe=h.duration+.22f;_hammerAirPending=true;
@@ -89,6 +91,11 @@ public partial class Ash {
    TickHammerWorld(dt);
    if(h.act==2){
      Face(windManual,mouseWorld,true);h.phase=Clamp01(h.phase);
+     if(h.phase>=1&&Art("hq2")&&!_dawn.hammerReady){
+       _dawn.hammerReady=true;
+       Play("ForgeReady",.66f,1.09f);
+       Ring(h.p,.94f,gold,.26f);
+     }
      if(!hammerHeld)StartSwing(_forgeActive&&h.phase*h.duration<=.10f?0:h.phase);
    }
    if(h.act==3&&h.phase>=1)CatchHammer();
@@ -97,7 +104,7 @@ public partial class Ash {
      if(buffer==7&&cd[3]<=0){
        if(_forgeActive)ForgeDashStart();
        Face();if(walk.sqrMagnitude>.01f)h.d=walk.normalized;
-       h.act=0;h.dash=.235f;h.iframe=.325f;cd[3]=cap[3];bufTime=0;trail.Clear();
+       DawnStartDash();h.act=0;h.dash=.235f;h.iframe=.325f;cd[3]=cap[3];bufTime=0;trail.Clear();
        Spray(h.p,gold,16,2);PlayDash();
      }else if(buffer==6&&spirit>=100)BeginArt(6);
      else if(buffer==5&&cd[1]<=0&&hammerState==0)BeginArt(5);
@@ -107,7 +114,7 @@ public partial class Ash {
    float speed=MoveSpeed()*(h.unarmed?1.15f:1);
    V motion=walk*speed;
    if(h.dash>0){
-     motion=h.d*Lerp(20,13,1-h.dash/.235f);
+     motion=h.d*Lerp(20,13,1-h.dash/.235f)*ReachD(3);
      LineFx(h.p+Y*.65f,h.p+motion*dt+Y*.65f,.73f,gold,.16f);
    }else if(h.act==1){
      // The head starts moving after the lift. An interrupted lift makes no impact sound.
@@ -135,7 +142,7 @@ public partial class Ash {
    else if(Nearest(h.p) is Unit enemy)h.d=PlanarTurn(h.d,enemy.p-h.p,dt*9);
    h.v=V.zero;h.Walk(dt,motion);h.p=ClampArena(h.p);
  }
- float HammerRangeScale(float charge)=>Has("H03")?Lerp(1,P("H03",2),charge):1;
+ float HammerRangeScale(float charge)=>SizeD(0)*(Has("H03")?Lerp(1,P("H03",2),charge):1);
  float HammerArc=>Has("H03")?P("H03",3):basicForm.angle;
  // A second hit belongs to the original swing, even if the hero has since changed action.
  sealed class HammerRepeat {
@@ -163,6 +170,7 @@ public partial class Ash {
        landed=true;
        if(!repeat.launched)repeat.launched=LaunchHammerKill(target,repeat.dir,repeat.charge);
      }
+     if(landed&&Art("hq32")){cd[1]=Max(0,cd[1]-.3f);Play("StoneEcho",.38f,1.19f);}
      if(landed)Play(repeat.punch?"Fist":"Weight1",repeat.punch?.49f:.67f,repeat.punch?1.06f:1.02f);
    }
  }
@@ -174,9 +182,9 @@ public partial class Ash {
    bool paired=Has("H01");
    float minDot=Cos(Deg2Rad*(h.punch?55:HammerArc*.5f));
    float close=!h.punch&&Has("H03")?.001f:.8f;
-   float radius=h.punch?1.8f:basicForm.range*HammerRangeScale(strength);
+   float radius=h.punch?1.8f*SizeD(0):basicForm.range*HammerRangeScale(strength);
    // Paired swings use an attack ratio, preserving the charge multiplier.
-   float power=h.punch?65:Has("H03")?Lerp(basicForm.power,P("H03",1),strength):basicForm.power;
+   float power=h.punch?65:Has("H03")?Lerp(basicForm.power,Art("hq2")?Gear.Row(0).power:P("H03",1),strength):basicForm.power;
    if(paired)power*=P("H01")/(h.punch?100:basicForm.power);
    float push=paired||h.punch?0:HammerPush*(1+strength);
    bool launched=false;var v=new Volley();swing=basicForm;
@@ -192,7 +200,7 @@ public partial class Ash {
    }
    foreach(var e in Nearby(h.p,radius)){
      if(!Live(e)||!InSwing(e.p-h.p))continue;
-     Direct(e,0,power,basicForm.proc,first:!v.connected,push:push);
+     Direct(e,0,power*(Art("hq23")&&strength>=.999f&&e.kind>=3?1.35f:1),basicForm.proc,first:!v.connected,push:push);
      if(paired&&Live(e))SecondBeat(e);
      Connect(v);
      if(!launched)launched=LaunchHammerKill(e,h.d,strength);
@@ -227,9 +235,9 @@ public partial class Ash {
  }
  // One counter per recipient keeps successive beats clear of the health bar.
  readonly Dictionary<Unit,TextFX> pulseText=new();
- void HealPulse(Unit ally){
-   if(ally.hp<=0||Dist(ally.p,landing)>ForgeUltimateRadius)return;
-   float prev=ally.hp;ally.hp=Min(ally.max,prev+ally.max*SunHeal);
+ bool HealPulse(Unit ally){
+   if(ally.hp<=0||Dist(ally.p,landing)>HighRadius)return false;
+   float prev=ally.hp;ally.hp=Min(ally.max,prev+ally.max*(Art("hr11")?.08f:SunHeal));
    if(ally.hp>prev){
      if(!pulseText.TryGetValue(ally,out var n)||n.life<=0){
        pulseText[ally]=n=new TextFX{c=jade,big=true};nums.Add(n);
@@ -238,6 +246,7 @@ public partial class Ash {
      n.p=ally.p-X*1.52f+Y*2.05f;n.life=.47f;
    }
    Ring(ally.p,.9f,jade,.24f);
+   return ally.hp>prev;
  }
  void SunStep(){
    h.p=V.Lerp(h.origin,landing,Seg(h.phase,.17f,SunHit));
@@ -247,15 +256,18 @@ public partial class Ash {
    }
    while(sunPulses<SunBeats&&h.phase*h.duration>=ForgeHealAt(sunPulses)){
      sunPulses++;if(sunPulses==1&&Ft(2,"HR1B"))continue;
-     Ring(landing,ForgeUltimateRadius,jade,.29f);
-     HealPulse(h);foreach(var ally in allies)HealPulse(ally);
+       Ring(landing,HighRadius,jade,.29f);
+     bool healed=HealPulse(h);
+     foreach(var ally in allies)healed|=HealPulse(ally);
+     // One sound for an effective pulse, even when all three players recover.
+     if(Gear!=null&&healed)PlayFrom("BalmPulse",landing,.51f,1.09f);
    }
    if(strikeIndex==0&&h.phase>=SunHit){
      strikeIndex=1;h.p=landing;
-     RescueArea(landing,ForgeUltimateRadius,Aid.hammerUltimate,RescueContact.Hammer);
+     RescueArea(landing,HighRadius,Aid.hammerUltimate,RescueContact.Hammer);
      if(_elementsActive)ElemAnchor(2,landing);
-     foreach(var e in Nearby(landing,ForgeUltimateRadius))Direct(e,2,ultimate.power,0);
-     Ring(landing,ForgeUltimateRadius,gold,.34f);Impact(landing,gold,.19f);Rocks(landing,1.9f,25);
+     foreach(var e in Nearby(landing,HighRadius)) {Direct(e,2,ultimate.power,0);if(Art("hr12"))ReleasePull(e,landing,3);}
+     Ring(landing,HighRadius,gold,.34f);Impact(landing,gold,.19f);Rocks(landing,1.9f,25);
      Play("HammerBurst",.92f);
    }
  }
@@ -267,10 +279,10 @@ public partial class Ash {
  readonly HashSet<Unit> flightHits=new();
  readonly HashSet<Unit> flightRescues=new();
  void ClearFlight(){flightHits.Clear();flightRescues.Clear();}
- sealed class Patch{public V at;public float radius,until;}
+ sealed class Patch{public V at;public float radius,until,damage,period;}
  readonly List<Patch> embers=new();
  float nextBurn;
- float SkillSize=>_forgeActive?ForgeRadius(1):1+P("H07")*.01f;
+ float SkillSize=>_forgeActive?ForgeRadius(1):SizeD(1)*(1+P("H07")*.01f);
  float SkillScale=>1+P("H07",1)*.01f;
  void ResetHammer(){
    _hammerRepeats.Clear();
@@ -286,7 +298,7 @@ public partial class Ash {
  }
  void Scatter(V at,float radius){
    if(!Has("H05"))return;
-   embers.Add(new Patch{at=at,radius=radius,until=timer+P("H05")});
+   embers.Add(new Patch{at=at,radius=radius,until=timer+P("H05"),damage=P("H05",2)*SkillScale,period=P("H05",1)});
    if(nextBurn<=0)nextBurn=timer+P("H05",1);
  }
  bool SkillPulse(V at,float radius,float power,float movement,float rescuePoints){
@@ -300,7 +312,7 @@ public partial class Ash {
        else e.p=ClampArena(e.p+(e.p-at).normalized*movement*(e.kind==3?.5f:1));
      }
    }
-   if(hit)Charge(special.energy);
+   if(hit)DawnCharge(special.energy,1);
    Ring(at,radius,gold,.28f);Scatter(at,radius);
    return hit;
  }
@@ -318,7 +330,7 @@ public partial class Ash {
      h.d=Turn(_spinOriginDir,_spinTurn);
    }
    // Advance before each impact. Incremental steps preserve external knockback.
-   float distance=StarTravel*(.32f*Seg(f,.055f,StarFirst)+.32f*Seg(f,StarFirst,StarSecond)
+   float distance=StarTravel*ReachD(1)*(.32f*Seg(f,.055f,StarFirst)+.32f*Seg(f,StarFirst,StarSecond)
      +.36f*Seg(f,.49f,StarSlam));
    h.p=ClampArena(h.p+h.d*(distance-_spinTravelled));
    _spinTravelled=distance;
@@ -347,7 +359,7 @@ public partial class Ash {
  void Hurl(){
    if(_forgeActive)_forgeKeepUntil=-1;
    hammerAt=h.p;hammerState=1;catchRequested=false;ClearFlight();
-   float range=auto?P("H06"):Clamp(Dist(mouseWorld,h.p),1,P("H06"));
+   float reach=P("H06")*ReachD(1),range=auto?reach:Clamp(Dist(mouseWorld,h.p),1,reach);
    hammerGoal=ClampArena(h.p+h.d*range);
    if(wild!=null)hammerGoal=Reach41(h.p,hammerGoal);
    h.Start(4,.31f);h.unarmed=true;nextTrail=0;h.rig.FlyHammer(hammerAt,false,timer);
@@ -364,11 +376,11 @@ public partial class Ash {
    embers.RemoveAll(p=>timer>p.until+.0001f);
    if(embers.Count==0)nextBurn=0;
    else if(timer+.0001f>=nextBurn){
-     nextBurn+=P("H05",1);
+     nextBurn+=Max(.01f,embers[0].period);
      foreach(var e in mob){
        if(!Live(e))continue;
        foreach(var patch in embers)if(Dist(patch.at,e.p)<=patch.radius){
-         Extra(e,P("H05",2)*SkillScale);break;
+         Extra(e,patch.damage);break;
        }
      }
    }
@@ -376,25 +388,25 @@ public partial class Ash {
    if(hammerState==1||hammerState==3){
      bool back=hammerState==3;
      V goal=back?h.p:hammerGoal;
-     hammerAt=V.MoveTowards(hammerAt,goal,P("H06",1)*dt);
+     hammerAt=V.MoveTowards(hammerAt,goal,P("H06",1)*VelocityD(1)*dt);
      foreach(var ally in allies)
        if(ally.hp<=0&&Dist(hammerAt,ally.p)<=.85f*SkillSize&&flightRescues.Add(ally))
          RescueHit(ally,hammerAt,back?Aid.hammerReturn:Aid.hammerThrow,RescueContact.Hammer);
      foreach(var e in Nearby(hammerAt,.85f*SkillSize))if(flightHits.Add(e)){
        Direct(e,1,(back?120:160)*SkillScale,special.proc);
        if(flightHits.Count==1){
-         Charge(special.energy);
+         DawnCharge(special.energy,1);
          if(back||Dist(hammerAt,goal)>2.5f)PlayFrom("Weight1",hammerAt,.56f,1.07f);
        }
      }
      if(timer>=nextTrail){Scatter(hammerAt,1.2f*SkillSize);nextTrail=timer+.045f;}
      if(Dist(hammerAt,goal)<.001f){
        if(back){ReturnHammer();return;}
-       hammerState=2;returnAt=timer+P("H06",2)+(Ft(1,"HE1B")?2:0);
+       hammerState=2;returnAt=timer+P("H06",2)*TimeD(1)+(Ft(1,"HE1B")?2:0);
        if(Ft(1,"HE1A")&&_forgeSkillHeld){returnAt=timer;catchRequested=false;}
        if(_elementsActive)ElemAnchor(1,hammerAt);
        SkillPulse(hammerAt,2.4f*SkillSize,120,0,Aid.hammerLand);PlayFrom("Weight0",hammerAt,.82f,.93f);
-       if(Has("H04"))Quake(hammerAt,0);
+       if(Gear==null&&Has("H04"))Quake(hammerAt,0);
      }
    }
    if(hammerState==2&&h.act!=3){
@@ -450,7 +462,7 @@ public partial class Ash {
  }
  void DrawSun(){
    V core=landing+Y*.09f;
-   float r=ForgeUltimateRadius,t=h.phase;
+   float r=HighRadius,t=h.phase;
    if(t<SunHit){
      float charge=Seg(t,0,SunHit),pulse=Clamp01((t*h.duration-sunPulses*ultimate.period)/ultimate.period);
      glow.Disc(core,r,A(fire,.09f+.13f*charge),true);

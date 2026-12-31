@@ -25,6 +25,7 @@ public partial class Ash:MonoBehaviour{
   public byte teamMarks;
   public float controlTime,freezeImmune,quakeUntil,launchDistance,launchPower;
   public V launchDir;
+  public float dawnWound;
   public float release,blink;
   public V p,d=Z,v,target,origin,post41;
   public int kind,act,move,cycle;
@@ -90,11 +91,11 @@ public partial class Ash:MonoBehaviour{
    if(_portPreview)OpenPort(1);
    CoopProofSetup();WildAuditSetup();SetupSoundProof();
    if(!auto&&!Application.isBatchMode&&System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-forgeTrial")>=0){
-     OpenRoster(true);ChooseRole(0);ForgeOpen();
+     OpenRoster(true);ChooseRole(0);Deploy();
    }
  }
  void Clear(){
-   ForgeLeave();
+   CourtLeave();ForgeLeave();
    ElemLeave();
    ResetTransientSound();
    if(wild!=null)WildStop();
@@ -103,15 +104,15 @@ public partial class Ash:MonoBehaviour{
  }
  void Menu(){_portOpen=false;_overlay=Overlay.None;practice=false;Clear();mode=Mode.Title;Music("Title");ShowHero();}
  static readonly int[] soloCounts={22,33,46,58};
- void StartRun(bool training=false,bool expedition=false){
+ void StartRun(bool training=false,bool expedition=false,bool study=false,bool court=false){
   practice=training;
-  Clear();ResetBlade();h=new Unit(0,-Z*1.1f,role);h.d=Dir(.58f);focus=new V();walk=V.zero;mouseAim=false;
+  Clear();_dawnSchool=study;ResetBlade();h=new Unit(0,-Z*1.1f,role);h.d=Dir(.58f);focus=new V();walk=V.zero;mouseAim=false;
   kills=best=chain=round=slashes=0;timer=delay=burstTime=shake=flash=hitred=hold=bufTime=flare=shakeZoom=0;
   got.Clear();uses=new int[4];hits=new int[4];amount=new int[4];
   cd=new float[4];cap=new[]{1,6.5f,1,1.05f};zoom=1;clean=false;
   InitGrowth();Music("Watch");
    if(expedition){mode=Mode.Fight;round=1;finale=0;WildStart();WildView(1);}
-   else {Next();View(1);}
+   else {if(court)CourtStart();else Next();View(1);}
    h.rig.Pose(h,0);DrawFX(0);
  }
  void Tell(string s,int c=0,float len=1.6f){notice=s;noticeColor=c;noticeT=len;}
@@ -148,6 +149,7 @@ public partial class Ash:MonoBehaviour{
    quota-=n;spawnT=5.15f;
  }
  void Draft(){
+   if(InCourt){CourtRest(round+1);return;}
    mode=Mode.Pick;ClearFX();PrepareDrop();Play("Choose");
  }
  void Pick(int n){
@@ -170,12 +172,19 @@ public partial class Ash:MonoBehaviour{
    float dt=Min(FrameStep,.05f);clock+=dt;
    SoundStep(dt);
    if(_inRoom){CoopUpdate(dt);return;}
+   if(!auto&&DawnStudyKeys())return;
    if(!auto&&!_portOpen&&mode==Mode.Title&&_overlay==Overlay.None){
+     if(Key(KeyCode.F1)){DawnTrain();return;}
      if(Key(KeyCode.F5)){OpenRescuePractice();return;}
      if(Key(KeyCode.F9)){CoopOpen();return;}
    }
-   if(!auto&&(ForgeInput()||ElemInput()))return;
-   MenuInput();if(mode==Mode.Title||mode==Mode.Help)ShowHero();
+   if(!auto&&(_forgeReview&&ForgeInput()||ElemInput()))return;
+   var beforeMenu=mode;
+   MenuInput();
+   // Enter deploys the hero or resumes a pause. Skipping the stall
+   // always takes a separate press.
+   if(InCourt&&mode==Mode.Fight&&beforeMenu!=Mode.Fight)return;
+   if(mode==Mode.Title||mode==Mode.Help)ShowHero();
    if(mode==Mode.Roster){StageRoster();return;}
   if(mode==Mode.Pick){
     if(!auto&&Application.isFocused){
@@ -192,7 +201,8 @@ public partial class Ash:MonoBehaviour{
       if(hadPanel&&!WildModal){_menuLeftHeld=Input.GetMouseButton(0);_attackPressed=mouseAim=false;}
       if(WildModal)ApplyCombat(default);else Controls();
       if(WildModal){WildView(dt);h.rig.Pose(h,timer,high?highAge:-1);DrawFX(0);return;}
-    }else Controls();
+    }else if(InCourt&&CourtFrame(dt))return;
+      else Controls();
     if(mode==Mode.Fight){
      if(hold>0){hold-=dt;dt*=.12f;}
      float left=dt;
@@ -208,10 +218,18 @@ public partial class Ash:MonoBehaviour{
    float ar=cam.aspect,limit=Min(8.1f,14.4f/ar);
    float half=Min(limit,Max(5.02f,(boss!=null?7.55f:6.48f)*zoom+Max(0,1.66f-ar)*2.2f));
    if(mode==Mode.Pick)half=Max(half,Min(limit,7.5f));
+   bool shopping=InCourt&&_courtMarket.rest;
+   if(shopping)half=Min(limit,7.95f);
    cam.orthographicSize=half-shakeZoom*shakeGain;
    V desire=(h.act==6?omniCenter:h.p)*.91f+(boss==null?V.zero:(boss.p-h.p)*.26f);
    float dx=Max(0,14.4f-half*ar),dz=Max(0,(8.1f-half)/sy);
    desire.x=Clamp(desire.x,-dx,dx);desire.z=Clamp(desire.z+.48f,-dz,dz);
+   if(shopping){
+     // Keep the stall centered while browsing. At extreme aspect ratios
+     // allow just enough camera travel to follow a departing shopper.
+     desire.x=Clamp(h.p.x-Clamp(h.p.x,-half*ar*.68f,half*ar*.68f),-dx,dx);
+     desire.z=Clamp(h.p.z-Clamp(h.p.z,-half*.75f,half*.75f),-dz,dz);
+   }
    focus=V.Lerp(focus,desire,1-Exp(-10*dt));
    focus.x=Clamp(focus.x,-dx,dx);focus.z=Clamp(focus.z,-dz,dz);
    V j=Dir(87*clock)*shake*shakeGain;
@@ -306,7 +324,11 @@ public partial class Ash:MonoBehaviour{
    if(dash)Queue(7);
    else if(ult)Queue(6);
    else if(skill)Queue(5);
-   else if(role==2&&Has("H03")&&hammerState==0){if(pressed)Queue(1);}
+   else if(role==2&&Has("H03")&&hammerState==0){
+     // A new hold can begin in the backswing. Let the held input start winding
+     // once free, but never turn a released, early click into a second swing.
+     if(pressed||Art("hq2")&&held&&h.act==0&&h.dash<=0&&bufTime<=0)Queue(1);
+   }
    else TwinInput(held||pressed,pressed);
  }
  bool _repeatTwin;
@@ -314,12 +336,13 @@ public partial class Ash:MonoBehaviour{
    // Releasing a held attack drops only its automatic repeat. Keep a
    // deliberate tap buffered during recovery, even after key-up.
    if(buffer==1&&_repeatTwin&&(!held||pressed))bufTime=0;
-   if(role==0)held=pressed||held&&(Has("J01")||_forgeActive&&!Has("J03"));
+   if(role==0)held=pressed||held&&(DawnAutoBlade||_forgeActive&&!Has("J03"));
    if(!held||bufTime>0)return;
    Queue(1);
    _repeatTwin=!pressed;
  }
  void Queue(int action){
+   if(DawnRecast(action))return;
    if(h.act==6||role==2&&h.act==3)return;
    if(role==2&&action==5&&hammerState!=0){
      if(hammerState==1||hammerState==2)catchRequested=true;
@@ -364,9 +387,9 @@ public partial class Ash:MonoBehaviour{
     Spray(e.p+Y*e.size,source==2?jade:source==1?fire:gold,7,3.18f);
     // Hammer contact audio is played once per landed damage beat, not per enemy.
     if(lastHit<=0&&!(role==2&&source==0)){
-      // Keep the simulation's original draws even when the animation owns the impact.
-      int take=source==0?R.Range(0,2):0;
-      float tilt=R.Range(.92f,1.19f);
+      // Audio variations do not affect expedition outcomes.
+      int take=source==0?FxTake(2):0;
+      float tilt=FxSample(.92f,1.19f);
       if(source<3&&tick==TickKind.None&&role!=2){
         string contact=role==1?"ArrowHit":take==0?"Cut0":"Cut1";
         PlayFrom(contact,e.p,critical||heavy?.66f:.50f,Clamp(tilt,.92f,1.08f));
@@ -470,7 +493,7 @@ public partial class Ash:MonoBehaviour{
       }
       if(e.hp<=0)return;
       if(mage){
-       jobs.Add(new Job{kind=3,elCaster=_elementsActive?e:null,p=e.p+Y*.86f,d=e.d,delay=2.2f});PlayFrom("FoeBolt",e.p,.53f,.94f);
+       jobs.Add(new Job{kind=3,elCaster=_elementsActive||Gear!=null?e:null,p=e.p+Y*.86f,d=e.d,delay=2.2f});PlayFrom("FoeBolt",e.p,.53f,.94f);
       }else if(big){
        float radius=ImpactRadius(e);
        V site=e.move==2?e.target:e.p;
@@ -502,11 +525,12 @@ public partial class Ash:MonoBehaviour{
      // immunity (e.g. after taking damage) does not count as dodging.
      if(c.h.iframe<=0||c.h.dash<=-.09f)connected=true;
      else if(c.h.dodgeCueArmed&&Abs(c.h.iframe-c.h.dash-.09f)<.001f)WildNightCounter(attacker);
-     EnemyHit(i,n,p,attacker);
+     EnemyHit(i,n,p,attacker!=null&&attacker.move!=2?attacker:null);
    }
    return connected;
  }
  void Sim(float dt){
+   if(InCourt){if(_courtMarket.rest)return;DawnLandings(Market,dt);}
    if(wild!=null){WildStep(dt);if(mode!=Mode.Fight)return;}
    TickNumbers(dt);
    UpdateThrown(dt);
@@ -526,6 +550,7 @@ public partial class Ash:MonoBehaviour{
    if(_elementsActive)ElemStep(dt);
    for(int i=mob.Count-1;i>=0;i--){
     Unit e=mob[i];
+    if(_dawnSchool){DawnDummy(e,dt);continue;}
     if(e.hp<=0){
       if(wild!=null)WildKill(e);
       OnFallen(e);
@@ -568,7 +593,7 @@ public partial class Ash:MonoBehaviour{
     }
    }
    if(role==1&&high){if(!InsideHigh(h.p))EndHigh();else GuardHigh();}
-   if(wild!=null){if(h.hp<=0)Finish(false);return;}
+   if(wild!=null){if(_dawnSchool)h.hp=Max(1,h.hp);else if(h.hp<=0)Finish(false);return;}
    if(boss!=null&&boss.hp<=0){
      fallen=boss.p;finale=1.52f;hold=0;h.iframe=2;h.act=0;h.run=0;h.dash=0;
      foreach(var enemy in mob)enemy.rig.Dispose();mob.Clear();jobs.Clear();StopBlade();

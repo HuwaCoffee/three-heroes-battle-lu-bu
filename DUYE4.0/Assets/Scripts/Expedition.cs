@@ -15,7 +15,7 @@ public partial class Ash
         wild=new WildState();_trailDay=0;
         _court.gameObject.SetActive(false);cam.farClipPlane=135;
         cam.transform.rotation=Quaternion.Euler(48,0,0);zoom=1;
-        WildUIReset();_reviewTrail=false;wildClick=0;pendingClick=null;clean=false;
+        DawnResetView();WildUIReset();_reviewTrail=false;wildClick=0;pendingClick=null;clean=false;
         WildBuild();
     }
     void WildStart(){
@@ -25,11 +25,11 @@ public partial class Ash
         for(int i=0;i<TargetCount;i++){
             var c=WildPlayer(i);if(c==null)continue;
             c.wild=wild;c.wh=new WildHero(c.role);c.saved=false;
-            c.wh.port.sailed=true;
-            c.wh.port.held=_inRoom?_party.Players[i].keepsake:_port.Equipped(c.role);
+            c.wh.port.sailed=!_dawnSchool;
+            c.wh.port.held=_dawnSchool?Relic.None:_inRoom?_party.Players[i].keepsake:_port.Equipped(c.role);
             c.h.p=Isles[0].p+X*(_inRoom?(i-1)*2f:0);
             c.h.d=Z;c.h.v=V.zero;c.h.iframe=2;c.spirit=0;
-            c.WildOffer(WildStarter);
+            c.DawnInit();
         }
         focus=h.p;Music("Watch");
     }
@@ -40,20 +40,21 @@ public partial class Ash
         for(int j=0;j<TargetCount&&partner==null;j++)if(j!=seat)partner=Living(j);
         c.wild=wild;c.wh=new WildHero(c.role);
         c.wh.port.sailed=_party.Stage==Party.Fight;
+        if(wild.reserves[seat]>=0)c.Gear.cash=wild.reserves[seat];
         c.h.p=partner?.h.p??(wild.phase==5?WildFinal:Isles[wild.guard].p);
         c.h.iframe=6;
         if(partner!=null&&partner!=c&&partner.wh!=null)c.WildXP((partner.wh.level-1)*100);
-        c.WildOffer(WildStarter);
+        c.DawnInit();
     }
     void WildStop(){
         if(wild==null)return;
-        PortObserve();
+        PortObserve();DawnClearWorld();
         _reviewTrail=false;WildClear();WildUIReset();_court.gameObject.SetActive(true);cam.farClipPlane=90;
         for(int i=0;i<3;i++){
             var c=_fighters[i];if(c==null)continue;
             c.wild=null;c.wh=null;c.ResetReward();
         }
-        wh=null;wild=null;wildClick=0;ResetReward();Shader.SetGlobalFloat("_Night",0);
+        wh=null;wild=null;_dawnSchool=false;wildClick=0;ResetReward();Shader.SetGlobalFloat("_Night",0);
     }
     void WildNotice(string msg,int tone=2,float life=2.5f){
         for(int i=0;i<TargetCount;i++)WildPlayer(i)?.Tell(msg,tone,life);
@@ -69,7 +70,7 @@ public partial class Ash
     }
     void WildView(float dt){
         if(wild==null||h==null)return;
-        V center=Surface41(h.act==6?omniCenter:h.p);center.z+=.8f;
+        V center=Surface41(h.act==6?omniCenter:h.p);center.z+=_dawnSchool&&!_dawnCrowd?2.62f:.8f;
         if((focus-center).sqrMagnitude>900)focus=center;
         focus=V.Lerp(focus,center,1-Exp(-13*dt));
         cam.orthographicSize=Clamp(11.4f*_viewScale*zoom,8.3f,15.25f)-shakeZoom*shakeGain*.4f;
@@ -80,7 +81,7 @@ public partial class Ash
         cam.transform.position=focus+Dir(clock*87)*shake*shakeGain*.72f-cam.transform.forward*range;
         Shader.SetGlobalVector("_Flare",new Vector4(floc.x,1.71f,floc.z,flare));Shader.SetGlobalColor("_Torch",fcolor);
         WildDraw(dt);
-        PortSailsView();
+        PortSailsView();DawnScene();
         PortLanternView();
         WildDrawOpenings();
         if(wild.ward>0)WildDrawWard();
@@ -113,14 +114,16 @@ public partial class Ash
             if(w.ages[i]>0&&(w.ages[i]-=dt)<=0)w.pins[i]=V.zero;
             var c=WildPlayer(i);if(c==null||c.wh==null)continue;
             var personal=c.wh;
-            c.PortTick();
+            if(!c._dawnSchool&&!_dawnDrill)c.PortTick();
             if(personal.source!=WildStarter)ready=true;
             if(personal.drink>0)personal.drink-=dt;
             if(personal.source>=0&&(c.h.hp<=0||!c.WildCanTake(personal.source)))c.WildCancel();
             if(personal.source==WildBody&&(c.h.hp<=0||!c.WildRestHere()))c.WildCancel();
         }
         if(!ready)return;
-        w.elapsed+=dt;w.ward=Max(0,w.ward-dt);
+        DawnLandings(w,dt);w.ward=Max(0,w.ward-dt);
+        if(_dawnSchool){DawnSchoolStep(dt);return;}
+        if(_dawnDrill){DrillClock(dt);return;}
         if(w.phase==4){
             w.left=Max(0,w.left-dt);
             if(w.left<=0)WildNight(true);
@@ -186,7 +189,7 @@ public partial class Ash
                 c.h.p=center-Z*5+X*(i-1)*2.6f;c.h.d=Z;
                 if(_inRoom&&c.h.hp<=0)_party.Players[i].DownAt=c.h.p;
             }
-            if(c.wh.source==WildStarter){c.WildChoose(0);}
+
             c.wh.visited|=1UL<<w.guard;
         }
         if(!final)w.history.Mark(w.phase,w.guard,w.elapsed,true);
@@ -235,10 +238,10 @@ public partial class Ash
                 w.raids|=1u<<i;w.done&=~(1u<<i);w.drops[i]=V.zero;
                 for(int j=0;j<TargetCount;j++){var c=WildPlayer(j);if(c!=null)c.wh.taken&=~(1UL<<i);}
             }
-            WildNotice("第二日  ·  先领取首夜赐福，再决定去向",2,5);
+            WildNotice("第二日   ·   领取首夜赐福，光柱边的行商已开店",2,5);
         }else{
             w.phase=4;w.left=w.tuning.preparationSeconds;w.radius=800;w.reveal=true;
-            WildNotice("终战整备  ·  F 补给锻体，"+w.tuning.preparationSeconds+" 秒后进入决战",2,5);
+            WildNotice("终战整备   ·   F 领取补给，再按 F 购物   ·   "+w.tuning.preparationSeconds+" 秒后决战",2,5);
         }
         Play("Choose");Music("Watch");
     }
@@ -252,7 +255,7 @@ public partial class Ash
         Mid($"{Titles[role]}   Lv.{wh.level}      {t/60:00}′{t%60:00}″      攻克 {clear} 处      击破 {kills}",cy-277,21,gold);
         Ornament(cx,cy-221,746,brass);
         Mid($"攻击 {S("ATK"):0}      生命 {h.max:0}      暴击 {S("CR")}%      减伤 {S("DR")}%      充能 {S("ER")}% ",cy-195,18,ivory);
-        Mid($"武器 {hammerCount}      赐福 {godCount}      锻体 {wh.spent}",cy-144,19,ice);
+        Mid($"宝石 {Gear.Installed}      赐福 {godCount}      锻体 {wh.spent}",cy-144,19,ice);
         for(int i=0;i<Min(got.Count,24);i++){
             float x=cx-385+(i%4)*196,y=cy-94+i/4*36;
             T(RewardName(got[i]),x,y,184,36,18,got[i]>=catalog.Length?jade:catalog[got[i]].pool==0?gold:ice);

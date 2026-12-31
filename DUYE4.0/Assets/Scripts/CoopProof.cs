@@ -457,6 +457,7 @@ public partial class Ash
     {
         if(_harborWire)PortWirePrepare();
         if(_wildProof&&InExpedition){WildBot();return;}
+        if(InCourt&&_party.Stage==Party.Pick){CourtWireShop();return;}
         int keys=0;
         if(MySeat>0&&_party.Stage==Party.Waiting&&!_party.Players[MySeat].Ready)_pick=Party.ReadyOn;
         if(_party.Stage==Party.Pick && _shownStage==Party.Pick && _party.Players[MySeat].Choice==0){
@@ -504,11 +505,10 @@ public partial class Ash
     static V ProofPin(int seat)=>new V(156+seat*17,0,-167-seat*3);
     void WildBot()
     {
+        if(DawnWireBot()||DawnLateInput())return;
         int command=0,keys=0;
         V point=h.p+Z*3;
-        if(_harborWire&&MySeat==1&&wh.source==WildStarter&&!wh.port.back){
-            if(!_sentFlip){command=8;_sentFlip=true;}
-        }else if(wh.source!=-1&&_options.Count>0)command=(wh.port.back?14:4)+MySeat%_options.Count;
+        if(wh.source!=-1&&_options.Count>0)command=(wh.port.back?14:4)+MySeat%_options.Count;
         else if(wild.phase==0&&wild.ages[MySeat]<=0){
             command=7;wildPoint=ProofPin(MySeat);
         }else if(_party.Players[1].Hp==0){
@@ -562,26 +562,20 @@ public partial class Ash
                 }
                 if(hosting&&m.CanStart&&age>(_harborWire?1.2f:.5f)){
                     CoopBegin();
-                    // Only pin the starter choice for an explicit wire regression.
-                    if(Array.IndexOf(Environment.GetCommandLineArgs(),"-proofHammerCharge")>=0){
-                        var options=_fighters[2]._options;
-                        int charge=IndexOfReward("H03"),at=options.IndexOf(charge);
-                        if(at>=0)options[at]=options[2];
-                        options[2]=charge;
-                    }
+                    // DawnWireBot buys the hammer through the same shop as a player.
                 }
                 if(!InExpedition)continue;
                 Advance($"arrival z={h.p.z:F1}");continue;
             }
             if(step==1){
-                if(!Everyone(c=>c.got.Count==1&&c.wh.source==-1))continue;
+                if(!_dawnWireFinished||!Everyone(c=>c.wh.source==-1))continue;
                 if(!Array.TrueForAll(m.Players,p=>p.P.z< -100))continue;
                 bool pins=true;
                 for(int i=0;i<3;i++)if(Dist(wild.pins[i],ProofPin(i))>.1f)pins=false;
                 if(!pins)continue;
                 if(_harborWire&&!PortWireItems()){CheckEnd(false,"loadout or remote flip mismatch");yield break;}
                 if(_harborWire)CoopShot("wire-field-"+MySeat);
-                Advance("three weapon choices and distant pins");
+                Advance("three shoppers, three physical drops and distant pins");
                 if(hosting){Gather(Isles[0].p);m.Players[1].unit.hp=0;}
                 continue;
             }
@@ -595,7 +589,7 @@ public partial class Ash
                 if(!waitingShot&&fallen.CanRescue){
                     waitingShot=true;
                     var helper=m.Players[2].fighter;
-                    Debug.Log($"COOP_DOWN seat={MySeat} helper={helper.role} upgrade={catalog[helper.got[0]].id} distance={Dist(helper.h.p,fallen.P):F2} blocked={WildBlocked(helper.h.p,fallen.P)}");
+                    Debug.Log($"COOP_DOWN seat={MySeat} helper={helper.role} upgrade={helper.Gear.Row(0).id} distance={Dist(helper.h.p,fallen.P):F2} blocked={WildBlocked(helper.h.p,fallen.P)}");
                     CoopShot("world-down-"+MySeat);
                 }
                 if(!progressShot&&m.RescueFraction(fallen)>=.4f){
@@ -646,7 +640,10 @@ public partial class Ash
                 // only shortening travel, day timers and the leaders' remaining HP.
                 int phase=step-5;
                 if(wild.phase==phase){
-                    if(phase==1||phase==3){
+                    if(phase==2){
+                        if(hosting&&age<.60f)Gather(Reach41(DawnSite(32),DawnSite(32)-Z*2.74f-X*2.3f));
+                        if(hosting&&age>4&&_dawnLateOK){Gather(Isles[wild.guard].p);wild.left=.01f;}
+                    }else if(phase==1||phase==3){
                         if(hosting&&age>1.25f)foreach(var e in mob)e.hp=0;
                     }else if(hosting&&age>1.25f){
                         if(phase!=4)Gather(Isles[wild.guard].p);
@@ -654,6 +651,7 @@ public partial class Ash
                     }
                     continue;
                 }
+                if(phase==2&&!_dawnLateOK){CheckEnd(false,"second day skill or sound failed to reach this player");yield break;}
                 if(wild.phase!=phase+1){CheckEnd(false,"phase jump "+wild.phase);yield break;}
                 Advance("entered phase="+wild.phase);continue;
             }
@@ -712,6 +710,7 @@ public partial class Ash
         bool receivedProgress=false,rescueDone=false,crawlSeen=false;
         int rescuesSeen=0;
         int seenDrops=0;
+        bool seededRescue=false;int waveBegan=0;
         bool hosting=_proof=="host"||_proof=="lan"||_proof=="web"||_proof=="direct";
         if(hosting)
         {
@@ -772,14 +771,34 @@ public partial class Ash
                 if(_fullAt==0){_fullAt=Time.realtimeSinceStartup;CoopShot("lobby");}
                 if(Time.realtimeSinceStartup-_fullAt>6 || File.Exists(Path.Combine(_proofDir,"start.txt"))){
                     CoopBegin();
-                    if(_checkRescue){
-                        var fallen=m.Players[1];fallen.unit.hp=0;
-                        h.p=fallen.P-X*1.85f;_fighters[2].h.p=fallen.P+X*1.85f;
-                        foreach(var e in mob)e.stun=60;
-                    }
                 }
             }
             if(dropsOnly&&m.Stage!=Party.Waiting){
+                if(m.Stage==Party.Pick){
+                    if(Time.realtimeSinceStartup-_proofStart>95){CheckEnd(false,"stalled at market "+m.Wave);yield break;}
+                    if(m.Wave==1&&Market.stones.Count>0&&!File.Exists(Path.Combine(_proofDir,"transfer-"+MySeat+".png")))
+                        CoopShot("transfer-"+MySeat);
+                    continue;
+                }
+                if(m.Stage==Party.Fight&&m.Wave>seenDrops){
+                    var main=_fighters[0];
+                    bool valid=m.Wave==seenDrops+1&&InCourt&&m.MarketTrial&&main.Art("q1")&&main.Gem(0,'n')==1&&
+                        (m.Wave==1?main.Gear.pack[Token("q11").code]==1&&main.Gear.open[0]==1:main.Art("q11")&&main.Gear.open[0]==2)&&
+                        _fighters[1].Gear.open[0]==1&&_fighters[2].Gear.open[0]==1&&Market.stones.Count==0;
+                    if(!valid){CheckEnd(false,"market state mismatch "+m.Wave);yield break;}
+                    seenDrops++;waveBegan=m.Tick;
+                    Debug.Log($"COURT_WIRE seat={MySeat} wave={m.Wave} cash={Gear.cash} body={wh.spent} level={wh.level} core={main.Gear.Row(0).name} count={main.Gem(0,'n')} wound={main.Art("q11")}");
+                    if(m.Wave==Party.BossWave){
+                        if(hosting){CoopShot("king");yield return new WaitForSecondsRealtime(.9f);}
+                        CheckEnd(seenDrops==7&&wh.level==15&&wh.spent>0,"market trades, six bounties, king reached");yield break;
+                    }
+                }
+                if(hosting&&_checkRescue&&!seededRescue&&m.Stage==Party.Fight){
+                    seededRescue=true;
+                    var fallen=m.Players[1];fallen.unit.hp=0;
+                    h.p=fallen.P-X*1.85f;_fighters[2].h.p=fallen.P+X*1.85f;
+                    foreach(var e in mob)e.stun=60;
+                }
                 if(_checkRescue&&!rescueDone){
                     var fallen=m.Players[1];
                     if(m.FightTicks>1650||m.Wave!=1||m.FightTicks<60&&fallen.Rescue>0){
@@ -809,21 +828,8 @@ public partial class Ash
                     }
                     if(!rescueDone)continue;
                 }
-                // Loopback regression only. Clear guards and let CoopBot walk, interact and claim normally.
-                if(m.Stage==Party.Pick&&_rewardOpen&&m.Wave>seenDrops){
-                    if(m.Wave!=seenDrops+1||_dropKind!=WaveDrops[seenDrops]||_options.Count!=3){
-                        CheckEnd(false,"unexpected reward");yield break;
-                    }
-                    seenDrops++;
-                    Debug.Log($"COOP_DROP seat={MySeat} wave={m.Wave} kind={_dropKind} options={_options.Count}");
-                    if(hosting)CoopShot("offer"+m.Wave);
-                }
-                if(m.Wave==Party.BossWave){
-                    bool ok=seenDrops==Party.Rounds.Length&&got.Count==seenDrops&&hammerCount==2&&godCount==2;
-                    if(hosting)yield return new WaitForSecondsRealtime(.6f);
-                    CheckEnd(ok,"six drops, boss reached");yield break;
-                }
-                if(hosting&&m.Stage==Party.Fight)foreach(var e in mob)e.hp=0;
+                // Speed up enemy cleanup only. Real clients submit every trade and ready request.
+                if(hosting&&m.Stage==Party.Fight&&m.Tick-waveBegan>=26)foreach(var e in mob)e.hp=0;
                 continue;
             }
             if(m.Stage==Party.Fight && m.Count==3 && m.Players[0].Damage>0 && m.Players[1].Damage>0 && m.Players[2].Damage>0 && !_didFight)
@@ -859,7 +865,8 @@ public partial class Ash
                     if(success)
                     {
                         OpenRoster(true);ChooseRole(0);Deploy();
-                        success=mode==Mode.Fight && h!=null && mob.Count>0;
+                        success=mode==Mode.Fight&&CourtStall&&!WildModal&&mob.Count==0&&Gear.cash==DB.start;
+                        if(success){CourtLaunch();success=mob.Count>0&&!CourtStall;}
                         Menu();
                     }
                     CheckEnd(success && _didFight,"host restarted, returned to single player");yield break;

@@ -7,7 +7,9 @@ public partial class Ash
 {
     // -batchmode -mistbellAudit <folder> -forgeCheck. Uses the real roster, combat
     // input, Sim, reward and rendering paths. Batch runs never read/write local kits.
+    bool _forgeReview;
     void CheckCourtForge(){
+        _forgeReview=true;
         UnityEngine.Random.InitState(81745);
         var mains=new HashSet<string>();var mods=new HashSet<string>();
         foreach(var plan in ForgeBuilds){

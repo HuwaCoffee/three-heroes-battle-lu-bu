@@ -6,6 +6,7 @@ using V=UnityEngine.Vector3;
 public partial class Ash {
  sealed class Ailments {
    public int fire,chill,poison,bleed;
+   public float drag,dragEnd,rendNext,rendEnd;
    public float shock,fireEnd,chillEnd,poisonEnd,bleedEnd,fireNext,poisonNext,bleedNext,mist,icePatch;
  }
  bool Cold(Unit e)=>e.state.chill>0||e.freeze>0;
@@ -23,8 +24,10 @@ public partial class Ash {
    if(S("DV")>0&&Random.value<S("DV")*.01f){Popup(h.p+Y,"闪避",jade,false);return true;}
    float factor=1-S("DR")*.01f;
    if(timer<guardUntil)factor*=1-P("G02",1)*.01f;
+   DawnDefence(ref factor);
    if(zone!=null)factor*=1-P("J22")*.01f;
    n=Floor(n*Max(.25f,factor)+.5f);
+   if(DawnAbsorb(ref n))return true;
    if(_elementsActive&&ElemAbsorb(ref n))return true;
    if(shield>0){
      float absorb=Min(n,shield);shield-=absorb;n-=absorb;
@@ -168,10 +171,18 @@ public partial class Ash {
    e.state.chill=0;e.freeze=duration;e.act=0;e.v=V.zero;
  }
  void Thaw(Unit e){if(e.freeze>0){e.freeze=0;e.freezeImmune=ControlTime(e)+2;}}
- float SlowFactor(Unit e)=>1-e.state.chill*((e.kind==4?3:8)+P("I04",1))*.01f;
+ float SlowFactor(Unit e)=>Min(DawnSlowFactor(e),1-e.state.chill*((e.kind==4?3:8)+P("I04",1))*.01f);
  bool TickStatus(Unit e,float dt){
    var s=e.state;
    if(!_inRoom&&e.freeze>0&&e.freeze<=dt)Thaw(e);
+   if(s.rendEnd>0){
+     if(s.rendNext<=Min(timer,s.rendEnd)+.0001f){
+       Extra(e,10,0,TickKind.Bleed);s.rendNext+=1;
+       PlayFrom("RendTick",e.p,.31f,.94f);
+       Spray(e.p+Y*.92f,DawnRed,5,1.83f);
+     }
+     if(timer>=s.rendEnd)s.rendEnd=0;
+   }
    if(s.chill>0){
      if(s.chill==status[2].max&&e.kind!=4&&ControlTime(e)>=e.freezeImmune)Freeze(e,status[3].life);
      if(timer>=s.chillEnd)s.chill=0;

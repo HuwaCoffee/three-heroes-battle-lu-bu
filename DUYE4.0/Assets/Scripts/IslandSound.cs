@@ -169,9 +169,10 @@ public partial class Ash
         (_audioOwner??this).ReceiveSound(name,point,gain,pitch,seat,world);
     }
     void ReceiveSound(string name,V point,float gain,float pitch,int seat,bool world){
+        if(_proof!=""&&_inRoom&&wild!=null&&wild.phase==2&&name=="WaveSplit"&&seat==0)_dawnSplitHeard=true;
         bool contact=name=="ArrowHit"||name=="Cut0"||name=="Cut1"||name=="Harvest"||name=="ArrowBlast";
         bool remote=_inRoom&&seat>=0&&seat!=MySeat&&(!world||contact);
-        if(remote&&(name=="Heal"||name=="Level"||name=="Perfect"||name=="Break"))return;
+        if(remote&&(name=="ForgeReady"||name=="StrideReady"||name=="BowReady"||name=="Heal"||name=="Level"||name=="Perfect"||name=="Break"))return;
         float pan=0;
         if((remote||world)&&h!=null){
             V d=point-h.p;
@@ -189,10 +190,13 @@ public partial class Ash
         if(!clips.TryGetValue(name,out var clip))return;
         bool important=!remote&&(name=="Charge"||name=="Perfect"||name=="Break"||name=="Level"||name=="Far"||name=="RescueRise"||
             name=="Fall"||name=="Sigil"||name=="Salvo"||name=="Warden"||name=="GuardBreak"||
-            name=="HammerBurst"||name=="BowBurst"||name=="BladeBurst");
+            name=="HammerBurst"||name=="BowBurst"||name=="BladeBurst"||name=="SkyCut"||name=="SteelCatch"||name=="PerfectCatch"||name=="ForgeOpen");
         if(!auto){
             // Constrain bursts from multihit attacks without changing simulation time.
             float gap=name switch {
+                "BalmPulse"=>.092f,"WardShatter"=>.13f,"MarkSnap"=>.11f,
+                "ShardBreak"=>.19f,"SoulLock"=>.5f,"ArrowFan"=>.14f,"StrideReady"=>.41f,"ForgeReady"=>.34f,
+                "RendTick"=>.28f,"StarGuard"=>.32f,"ArrowSkip"=>.09f,"BloodEdge"=>.16f,"StoneEcho"=>.21f,"PinShot"=>.22f,"GalePush"=>.16f,
                 "Charge"=>.26f,"Far"=>.75f,"Level"=>.32f,"Click"=>.055f,"Choose"=>.12f,
                 "Near"=>.105f,"Shatter0"=>.09f,"Arrow"=>.038f,"Rift"=>.17f,
                 "Sigil"=>.28f,"Warden"=>2f,"Salvo"=>.19f,"FoeSwipe"=>.135f,"FoeBolt"=>.13f,
@@ -235,6 +239,7 @@ public partial class Ash
         protectedUntil[id]=clock+(important?.65f:0);
         s.Play();
         _traceEffect?.Invoke(name,s.pitch,s.volume,s.panStereo);
+        _filmCue?.Invoke(name,s.pitch,cueLevels[id],s.panStereo);
         if(_proof!=""&&name.StartsWith("Rescue",System.StringComparison.Ordinal))
             Debug.Log($"COOP_CONTACT seat={MySeat} clip={name} level={s.volume:F3} pitch={s.pitch:F3} pan={s.panStereo:F2} take={clip.name}");
     }

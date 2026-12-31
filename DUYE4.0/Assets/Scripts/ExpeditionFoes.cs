@@ -220,9 +220,10 @@ public partial class Ash
         for(int j=0;j<TargetCount;j++){
             var c=WildPlayer(j);if(c?.h==null||Dist(c.h.p,death)>36)continue;
             c.WildXP(xp);
+            int pay=c.DawnBounty(i);c.DawnCredit(i,pay);
             string title=i==9?"黑铁要塞已破 · 援军减少":i==20?"熔岩祭坛熄灭 · 落火减弱":
                 i==19?"巨兽已陨 · 终战落印减少":i<32?Isles[i].name+" 已攻克":"守夜成功";
-            c.Tell(title+"   +"+xp,2,2.3f);
+            c.Tell(title+"   经验 +"+xp+(pay>0?"   +"+pay+" C":"")+(c.wh.level/3>c.wh.spent?"   P 锻体":""),2,3.3f);
         }
         Ring(death,e.kind==4?6:3,gold,.83f);Impact(death,ice,.23f);
         Play("Choose",.87f,.88f);

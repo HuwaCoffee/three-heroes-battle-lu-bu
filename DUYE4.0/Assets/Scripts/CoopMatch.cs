@@ -38,6 +38,7 @@ public partial class Ash
     {
         var c=_fighters[id];if(c==null)return;
         c.allies.Clear();c.ClearThrown();c.StopBlade();c.h.rig.Dispose();c.h=null;
+        if(c.InCourt)c.wh=null;
         if(c!=this)Destroy(c.gameObject);
         _fighters[id]=null;
     }
@@ -60,6 +61,7 @@ public partial class Ash
         if(!_drawScene)return;
         _lastWorldPhase=-1;
         if(wild!=null)WildStop();
+        CourtLeave();
         for(int i=0;i<3;i++)ReleaseSeat(i);
         _ambientAid=default;
         DisposeFoes();ClearFX();_court.localScale=V.one;_drawScene=false;_recording=false;_cues.Clear();
@@ -96,6 +98,7 @@ public partial class Ash
         internal const int Waiting=0,Fight=1,Pick=2,Won=3,Lost=4;
         internal const int MaxFoes=12;
         internal int Stage,Wave,Kills,Cycle,Tick;
+        internal bool MarketTrial;
         internal readonly Body[] Players={new(),new(),new()};
         internal Body[] Foes=new Body[MaxFoes];
         internal int Count {get{int n=0;foreach(var p in Players)if(p.Active)n++;return n;}}
@@ -129,8 +132,11 @@ public partial class Ash
             int kind=id;
             if(connected)for(int j=0;j<3;j++)if(!Array.Exists(Players,p=>p.Active&&p.Kind==j)){kind=j;break;}
             // Progress belongs to the casualty. A new occupant starts with a fresh Body.
+            if(!connected&&MarketTrial&&world._courtMarket!=null&&world._fighters[id]?.Gear!=null)
+                world._courtMarket.reserves[id]=Min(DB.start,world._fighters[id].Gear.cash);
             if(!connected&&Expedition&&world.wild!=null){
                 world.wild.pins[id]=V.zero;world.wild.ages[id]=0;
+                if(world._fighters[id]?.Gear!=null)world.wild.reserves[id]=Min(DB.start,world._fighters[id].Gear.cash);
             }
             world.ReleaseSeat(id);
             var p=Players[id]=new Body{Active=connected,Kind=kind};
@@ -138,7 +144,8 @@ public partial class Ash
             if(connected){
                 p.fighter=world.Seat(id,kind);p.unit=p.fighter.h;p.fighter.BeginWave(Wave);
                 if(Expedition)world.WildJoin(id);
-                if(Stage==Pick)p.fighter.PrepareDrop();
+                if(MarketTrial)world.CourtJoin(id);
+                else if(Stage==Pick)p.fighter.PrepareDrop();
             }
             world.SyncTeam();
         }
@@ -147,13 +154,14 @@ public partial class Ash
         internal bool CanStart=>Stage==Waiting&&Count==3&&Players[1].Ready&&Players[2].Ready;
         internal void Regroup(){
             if(Stage!=Won&&Stage!=Lost)return;
-            Stage=Waiting;Wave=0;
+            Stage=Waiting;Wave=0;MarketTrial=false;
             foreach(var p in Players){p.Ready=false;p.Choice=0;p.Input=default;p.unit=null;p.fighter=null;}
             world.ReturnToLobby();
         }
-        internal void Begin()
+        internal void Begin(bool market=false)
         {
             LoadRescueSettings();
+            MarketTrial=market&&!Expedition;
             Cycle++;Wave=Kills=FightTicks=0;
             foreach(var p in Players)p.Damage=0;
             NextWave();
@@ -161,16 +169,21 @@ public partial class Ash
         void NextWave()
         {
             Stage=Fight;Wave++;world.SceneFor(Cycle,Wave);
+            if(MarketTrial&&Wave==1)world.CourtBoot(world._rescuePractice);
             for(int id=0;id<3;id++){
                 var p=Players[id];if(!p.Active)continue;
                 p.fighter=world.Seat(id,p.Kind);p.unit=p.fighter.h;
-                p.fighter.BeginWave(Wave);p.Input=default;p.Choice=0;p.Down=false;
+                p.fighter.BeginWave(Wave);if(MarketTrial)world.CourtJoin(id);
+                p.Input=default;p.Choice=0;p.Down=false;
             }
             for(int i=0;i<Foes.Length;i++)Foes[i]=new Body();
             if(Expedition){
                 Batch=BrandTicks=BrandCount=0;
                 world.TeamResetRescue();
                 world.WildStart();
+            }else if(MarketTrial&&!world._rescuePractice){
+                Stage=Pick;Batch=BrandTicks=BrandCount=0;
+                ResetRescue();world.CourtRest(Wave);
             }else StartTrialWave();
             world.SyncTeam();
         }
@@ -184,6 +197,10 @@ public partial class Ash
                 return;
             }
             if(Stage==Pick){
+                if(MarketTrial){
+                    p.Input=new CombatInput{keys=input.keys&15};p.LastPacket=Tick;
+                    return;
+                }
                 if(p.Choice!=0)return;
                 var c=p.fighter;
                 if(c._rewardOpen){
@@ -217,10 +234,36 @@ public partial class Ash
         {
             for(int j=0;j<Foes.Length;j++)if(Foes[j].Active)Foes[j].unit.state=world._ailments[id,j];
         }
+        internal void CourtCommand(int seat,int command){
+            if(!MarketTrial||Stage!=Pick&&Stage!=Fight||(uint)seat>=Players.Length)return;
+            var p=Players[seat];var c=p.fighter;
+            if(!p.Active||c?.Gear==null||p.Hp<=0)return;
+            if((command&DawnFlag)!=0){
+                int stamp=c.Gear.stamp;c.DawnAction(command);
+                if(Stage==Pick&&stamp!=c.Gear.stamp)p.Choice=0;
+            }else if(Stage==Pick&&(command==CourtReady||command==CourtWait)){
+                p.Choice=command==CourtReady?1:0;
+                p.Input=default;
+            }
+        }
         internal void Step()
         {
             Tick++;
+            if(MarketTrial&&(Stage==Fight||Stage==Pick))world.DawnLandings(world.Market,1f/60);
             if(Stage==Pick){
+                if(MarketTrial){
+                    bool ready=true;
+                    foreach(var p in Players)if(p.Active){
+                        var c=p.fighter;c.noticeT-=1f/60;
+                        c.CourtWalk(1f/60,p.Choice!=0||Tick-p.LastPacket>30?0:p.Input.keys);
+                        if(p.Choice==0)ready=false;
+                    }
+                    if(ready&&Count>0){
+                        foreach(var p in Players){p.Input=default;p.Choice=0;}
+                        Stage=Fight;world.CourtLaunch();StartTrialWave();world.SyncTeam();
+                    }
+                    return;
+                }
                 foreach(var p in Players)if(p.Active&&p.Choice==0)
                     p.fighter.ApproachDrop(1f/60,Tick-p.LastPacket>30?0:p.Input.keys);
                 if(!Array.Exists(Players,p=>p.Active&&p.Choice==0))NextWave();
@@ -288,6 +331,7 @@ public partial class Ash
                 foreach(var e in Foes)e.Active=false;
                 world.DisposeFoes();world.SyncTeam();
             }else if(Wave!=BossWave&&Remaining==0){
+                if(MarketTrial){NextWave();return;}
                 Stage=Pick;
                 world.ClearFX();
                 foreach(var p in Players)if(p.Active){

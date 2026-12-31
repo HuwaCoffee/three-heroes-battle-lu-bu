@@ -29,13 +29,13 @@ public partial class Ash
         for(int i=0;i<TargetCount;i++)if(Living(i)?.InsideHigh(at)==true)return true;
         return false;
     }
-    void EnemyHit(int id,float damage,V origin,Unit caster=null){
+    void EnemyHit(int id,float damage,V origin,Unit caster=null,bool bolt=false){
         var c=Living(id);if(c==null)return;
         if(_inRoom)_party.Activate(id);
         // A lone fighter has neither aggro sharing nor a partner to revive them.
         if(wild!=null&&wild.players==1)damage*=wild.tuning.soloDamagePercent*.01f;
         if(c._elementsActive&&caster!=null)damage=c.ElemWeaken(caster,damage);
-        c.Hurt(damage,origin);
+        if(!c.DawnContact(caster,origin,bolt))c.Hurt(damage,origin);
     }
     void SwingAtParty(Unit foe,float radius,int damage){
         if(_forgeActive)ForgeBuddyHit(foe.p,radius,damage,foe);

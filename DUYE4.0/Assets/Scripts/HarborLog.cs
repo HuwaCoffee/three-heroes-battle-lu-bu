@@ -32,6 +32,7 @@ public partial class Ash
         public float impact;
         public string special;
         public int[] route;
+        public DawnLog dawn;
         public string[] picks;
         public int target;
         public bool prerequisites;
@@ -124,6 +125,17 @@ public partial class Ash
                 book=data;return State.Valid;
             }catch(Exception ex){Debug.LogWarning("白帆渡存档读取失败 "+ex.GetType().Name);return State.Corrupt;}
         }
+        // A trial can inherit an existing harbor once, without ever rotating the
+        // original's primary, backup or lock. A damaged trial must use its own recovery.
+        public PortBook LoadTrial(string original){
+            if(_readOnly||string.IsNullOrEmpty(_file)||string.IsNullOrEmpty(original)||
+                File.Exists(_file)||File.Exists(_file+".bak"))return Load();
+            var state=Read(original,out var copy);
+            if(state!=State.Valid&&state!=State.Future)state=Read(original+".bak",out copy);
+            if(state!=State.Valid)return PortBook.Fresh();
+            if(!Save(copy))status="白帆渡进度已读取，试玩存档暂时无法写入。";
+            return copy;
+        }
         public PortBook Load(){
             if(string.IsNullOrEmpty(_file))return PortBook.Fresh();
             var state=Read(_file,out var book);
@@ -175,10 +187,10 @@ public partial class Ash
         PortInfo=PortStories();
         PortIndexCards();
         _portPreview=!auto&&Array.IndexOf(Environment.GetCommandLineArgs(),"-harborPreview")>=0;
-        string file=Application.isBatchMode||auto||_portPreview?null:Path.Combine(Application.persistentDataPath,"WhiteSail","harbor.json");
+        string file=Application.isBatchMode||auto||_portPreview?null:Path.Combine(Application.persistentDataPath,"WhiteSail","harbor-market-42.json");
         _portStore=new PortStorage(file);
         _portStore.Acquire();
-        _port=_portStore.Load();
+        _port=_portStore.LoadTrial(file==null?null:Path.Combine(Application.persistentDataPath,"WhiteSail","harbor.json"));
         if(_portPreview){
             _port.lights=PortAll;
             _port.letters[1]=21;_port.letters[2]=42;
@@ -206,7 +218,7 @@ public partial class Ash
     // Progress comes from the authoritative, cumulative facts of THIS seat. A
     // repeated snapshot, closing a menu or re-entering a camp cannot pay twice.
     void PortObserve(bool terminal=false,bool won=false){
-        if(_port==null||wh==null||wild==null||h==null||_rescuePractice||practice)return;
+        if(_port==null||wh==null||wild==null||h==null||_rescuePractice||practice||_dawnSchool||_dawnDrill)return;
         var trip=wh.port;
         // A spectator who joined an already-finished room didn't play this voyage.
         if(trip.reported||_inRoom&&!trip.sailed)return;
@@ -257,7 +269,7 @@ public partial class Ash
             _port.Add(new PortEntry{
                 hero=trip.hero,party=_inRoom?3:1,phase=wild.phase,seconds=Max(0,(int)wild.elapsed),won=won,
                 route=wild.history.clears.ConvertAll(c=>(c.time<<8)|c.key).ToArray(),
-                picks=got.ConvertAll(PortPickKey).ToArray(),target=target,prerequisites=ready,
+                picks=got.ConvertAll(PortPickKey).ToArray(),target=target,prerequisites=ready,dawn=DawnRemember(),
                 sites=PortCount((int)(wild.done|wild.raids)),damage=Max(0,damage),gear=(int)item,
                 measured=true,uses=trip.procs,impact=trip.impact,special=trip.picked>=0?PortPickKey(trip.picked):"",
                 lights=trip.newLights,letters=trip.newLetters,duos=trip.duos,legends=trip.legends,delivery=trip.delivery

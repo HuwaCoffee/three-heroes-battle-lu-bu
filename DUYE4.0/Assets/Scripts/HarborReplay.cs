@@ -37,7 +37,7 @@ public partial class Ash
     }
     void PortStudyAction(){
         if(_port.log.Count==0)return;
-        if(!_portDetailed){_portDetailed=true;_portDay=0;return;}
+        if(!_portDetailed){_portDetailed=true;_portDay=0;_dawnLast=null;return;}
         var entry=_port.log[_portRecord];
         if(entry.target>0&&PortRewardIndex(entry.target)>=0){PortPage(2);_portRecipe=entry.target;}
         else {PortPage(1);PortSelect(entry.gear!=0?(Relic)entry.gear:Relic.Mold);}
@@ -98,7 +98,8 @@ public partial class Ash
         float pane=right+30;
         WOneLine(Titles[entry.hero],pane,y+16,185,54,28,Accents[entry.hero],1,true);
         WOneLine(PortName((Relic)entry.gear),pane+177,y+25,201,38,19,wWarm,2);
-        WOneLine("个人配装    /    按选择顺序",pane,y+74,380,32,17,wSilver,1);
+        if(!DawnJournal(entry,pane,y)){
+        if(entry.dawn==null||_dawnRecall==null)WOneLine("个人配装    /    按选择顺序",pane,y+74,380,32,17,wSilver,1);
         var picks=entry.picks;
         int size=picks?.Length??0;
         if(size==0)WOneLine("未记录强化",pane,y+135,380,40,18,wSoft,1);
@@ -110,6 +111,7 @@ public partial class Ash
             float ux=pane+(i%2)*196,v=y+114+(i/2)*pitch;
             WOneLine((i+1).ToString("00"),ux,v,27,pitch,14,wSoft,1);
             WOneLine(text,ux+32,v,148,pitch,17,tone,1,true);
+        }
         }
         Ornament(right+221,y+439,380,wEdge);
         int target=PortRewardIndex(entry.target);

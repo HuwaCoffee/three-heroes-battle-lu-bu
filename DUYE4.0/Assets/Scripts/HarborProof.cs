@@ -72,6 +72,19 @@ public partial class Ash
         var reopened=new PortStorage(file+".share");reopened.Acquire();
         WildAssert(reopened.Save(reopened.Load()),"profile lock released");reopened.Release();
         WildAssert(_portSettings.Valid()&&!new PortSettings().Valid(),"tuning bounds");
+        var source=new PortStorage(file+".official");var saved=PortBook.Fresh();saved.lights=3;
+        source.Acquire();WildAssert(source.Save(saved),"seed previous profile");source.Release();
+        string original=File.ReadAllText(file+".official");
+        var isolated=new PortStorage(file+".trial");isolated.Acquire();var fork=isolated.LoadTrial(file+".official");
+        WildAssert(fork.lights==3&&isolated.Load().lights==3,"valid progress imported once");
+        fork.lights=7;WildAssert(isolated.Save(fork)&&isolated.LoadTrial(file+".official").lights==7&&File.ReadAllText(file+".official")==original,"trial cannot replace previous profile");isolated.Release();
+    }
+    void PortTestMold(){
+        string key=role==0?"e11":role==1?"be12":"he11";
+        var a=Token(key);int before=Gear.cash;
+        WildAssert(wh.source==-1&&DawnPrice(a)==a.price-10&&_options.Count==0,"mold discount offered "+role);
+        WildCommand(0,DawnRequest(DawnOp.Buy,a.code,1),V.zero);PortObserve();
+        WildAssert(Art(key)&&Gear.cash==before-a.price+10&&DawnPrice(a)==a.price&&Gear.mold&&wh.port.procs==1&&wh.port.impact==10,"first signature discounted once "+role);
     }
     void PortPreviewCheck(){
         WildAssert(_portPreview&&_portOpen&&_portTab==1&&_port.Valid()&&!_inRoom,"preview opens directly on the case");
@@ -82,9 +95,8 @@ public partial class Ash
         PortWearPatchwork();PortCloseDawn();
         PortSelect(Relic.Mold);PortAction();PortStart();
         WildAssert(mode==Mode.Roster&&role==0,"preview roster");
-        Deploy();PortFlip();WildAssert(wh.port.back,"preview has starter flip");
-        WildShot("preview-flip");WildCommand(0,14,V.zero);
-        WildAssert(hammerCount==1,"preview can play");
+        Deploy();PortTestMold();
+        DawnPage(0);DawnBrowse(Token("e11"),1,0);WildShot("preview-shop");wildPage=0;
         Menu();WildShot("preview-title");CoopOpen();
         WildAssert(!_inRoom&&_portOpen,"preview cannot use multiplayer");
         ClosePort();OpenRescuePractice();
@@ -185,6 +197,7 @@ public partial class Ash
     // use normal equip/contract actions and reopen the same file after each run.
     int _portEpisode;
     void PortStoryAudit(){
+        _dawnRoute=true;
         string path=Path.Combine(_auditRoot,"voyages-"+Guid.NewGuid().ToString("N")+".json");
         _portMeasure=true;
         void Reopen(){
@@ -265,15 +278,12 @@ public partial class Ash
         role=0;StartRun(false,true);
         WildAssert(wh.port.held==Relic.Mold&&wh.port.procs==0&&wh.level==1&&wh.pots==3&&
             got.Count==0&&h.hp==h.max&&wh.taken==0&&wild.done==0,"fresh expedition with prior loss reward");
-        WildCommand(0,8,V.zero);
-        WildAssert(wh.port.back&&_options.Count==3&&_options.All(n=>catalog[n].type=="剑刃风暴"),"mold active next process");
-        WildCommand(0,15,V.zero);PortObserve();
-        WildAssert(hammerCount==1&&got.Count==1&&wh.port.procs==1,"one new special upgrade");
+        PortTestMold();
         role=1;StartRun(false,true);
-        WildAssert(wh.port.held==Relic.None&&!PortCanFlip(WildStarter)&&_port.runs==1,"other hero starts empty");
+        WildAssert(wh.port.held==Relic.None&&!PortCanFlip(-1)&&_port.runs==1,"other hero starts empty");
         Debug.Log("HARBOR_RESTART_PASS");
     }
-    bool _harborWire,_sentFlip;
+    bool _harborWire;
     void PortWirePrepare(){
         if(!Connected||_party.Stage!=Party.Waiting||_port.lights!=0)return;
         // Batch tests use a fresh profile in each process and no disk save.
@@ -282,17 +292,17 @@ public partial class Ash
         _port.Wear(_party.Players[MySeat].Kind,own);
     }
     bool PortWireItems(){
-        Debug.Log($"HARBOR_WIRE seat={MySeat} local={wh.port.held} bow={catalog[_fighters[1].got[0]].id}");
+        Debug.Log($"HARBOR_WIRE seat={MySeat} local={wh.port.held} bow={_fighters[1].Gear.Row(0).id}");
         return _fighters[0].wh.port.held==Relic.Lantern&&_fighters[1].wh.port.held==Relic.Mold&&
             _fighters[2].wh.port.held==Relic.Clasp&&_fighters[1].wh.port.Has(PortFact.Flipped)&&
-            !_fighters[0].wh.port.Has(PortFact.Flipped)&&catalog[_fighters[1].got[0]].type=="箭雨";
+            !_fighters[0].wh.port.Has(PortFact.Flipped)&&_fighters[1].Art("be12")&&_fighters[1].Gear.mold;
     }
     bool PortWireResult(){
         PortObserve(true,true);
         int expected=PortBit(wh.port.held)|PortBit(Relic.Mold);
         if(_port.runs!=1||_port.wins!=1||_port.lights!=expected||_port.log[0].hero!=role||
             _port.log[0].gear!=(int)wh.port.held||_port.log[0].party!=3||
-            !_port.log[0].measured||MySeat==1&&_port.log[0].special!=catalog[_fighters[1].got[0]].id){
+            !_port.log[0].measured||MySeat==1&&_port.log[0].impact!=10){
             Debug.Log($"HARBOR_WIRE_FAIL {MySeat} expected={expected} got={_port.lights} runs={_port.runs}");
             return false;
         }
@@ -309,9 +319,8 @@ public partial class Ash
         party.Begin();
         WildAssert(_fighters[0].wh.port.held==Relic.Mold&&_fighters[1].wh.port.held==Relic.Flask&&
             _fighters[2].wh.port.held==Relic.Bell,"three independent loadouts");
-        WildCommand(0,8,V.zero);
-        WildAssert(wh.port.back&&!_fighters[1].wh.port.back,"private reverse side");
-        WildCommand(0,14,V.zero);WildCommand(1,4,V.zero);WildCommand(2,4,V.zero);
+        PortTestMold();
+        WildAssert(!_fighters[1].Gear.mold&&_fighters[1].Gear.cash==100&&wh.port.impact==10,"private shop discount");
         var guest=_fighters[1];guest.h.hp=10;WildCommand(1,2,V.zero);
         h.p=Isles[12].p;WildCommand(0,1,V.zero);
         WildAssert(_fighters.All(c=>c.wh.port.Has(PortFact.Tower)),"tower shared while present");
@@ -324,12 +333,12 @@ public partial class Ash
             guest.wh.port.held=Relic.None;
             guest.wh.port.impact=0;
             party.Read(new BinaryReader(bytes));
-            WildAssert(guest.wh.port.impact==11.25f&&wh.port.picked==got[0],"replay actual effect and special choice");
+            WildAssert(guest.wh.port.impact==11.25f&&wh.port.impact==10&&Art("e11"),"replay actual effect and shop choice");
             WildAssert(bytes.Position==bytes.Length&&len<CoopLink.MaxFrame&&guest.wh.port.held==Relic.Flask&&guest.wh.port.until>wild.elapsed,"read full team snapshot");
             Debug.Log("PORT_FRAME "+len);
         }
         party.Occupy(1,false);party.Occupy(1,true);
-        WildAssert(_fighters[1].wh.port.held==Relic.None&&_fighters[1].wh.port.facts==0&&_fighters[1].wh.source==WildStarter,"replacement has no previous progress or item");
+        WildAssert(_fighters[1].wh.port.held==Relic.None&&_fighters[1].wh.port.facts==0&&_fighters[1].wh.source==-1&&_fighters[1].Gear.Installed==0,"replacement has no previous progress or item");
         TeamEnd(false);PortObserve(true,false);
         WildAssert(_port.runs==1&&_port.log[0].party==3,"team result exactly once");
         party.Occupy(1,false);party.Occupy(1,true);
@@ -444,7 +453,7 @@ public partial class Ash
                 StageRoster();ShotPort("02-roster");
                 Click(W-RosterLeft-137,cy+374);
             }else Start(0,Relic.None);
-            WildAssert(wild!=null&&_options.Count==3&&!PortCanFlip(WildStarter),"new player baseline");
+            WildAssert(wild!=null&&wh.source==-1&&_options.Count==0&&Gear.cash==DB.start&&!PortCanFlip(-1),"new player baseline");
             V heroAtPost=new(-85.1502f,0,26.67755f),prize=new(-85.89363f,0,25.61096f);
             WildAssert(PathBlocked41(heroAtPost,prize)&&WildPickupClear(heroAtPost,prize),"can reach around a forge post when sight is clear");
             WildAssert(!WildPickupClear(new V(-92,0,2),new V(-92,0,16)),"solid gorge still blocks pickups");
@@ -490,24 +499,14 @@ public partial class Ash
                 return;
             }
             Start(0,Relic.Mold);
-            var front=_options.ToArray();
-            ShotPort("08-mold-front");
-            if(draw){
-                _wOpened=Time.unscaledTime-1;
-                Click(cx,cy+255);WildAssert(wildClick==8,"starter flip clicked");
-                WildCommand(0,WildInput(),wildPoint);
-            }else PortFlip();
-            var reverse=_options.ToArray();
-            WildAssert(wh.port.back&&reverse.Length==3&&reverse.All(n=>catalog[n].type=="剑刃风暴"),"sword special trio");
-            ShotPort("09-mold-back");
+            DawnPage(0);DawnBrowse(Token("e11"),1,0);
+            ShotPort("08-mold-price");wildPage=0;
+            PortTestMold();
             WildCommand(0,4,V.zero);
-            WildAssert(got.Count==0&&wh.port.back,"stale front pick ignored");
-            PortFlip();WildAssert(_options.SequenceEqual(front),"same front");
-            PortFlip();WildAssert(_options.SequenceEqual(reverse),"same reverse");
-            PickCard(Array.IndexOf(reverse,IndexOfReward("J18")));
-            WildAssert(Has("J18")&&hammerCount==1&&wh.port.Has(PortFact.Flipped),"limited to one starter");
-            ClearSite(13);PickCard();
-            WildAssert(hammerCount==2&&_port.letters[0]==1&&!_port.Wear(1,Relic.Lantern),"mold letter and weapon cap");
+            WildAssert(got.Count==0&&!wh.port.back&&Art("e11"),"no stale draft on landing");
+            DawnPage(0);DawnBrowse(Token("e12"),1,0);ShotPort("09-mold-spent");wildPage=0;
+            ClearSite(13);
+            WildAssert(hammerCount==0&&WildTaken(13)&&_port.letters[0]==1&&!_port.Wear(1,Relic.Lantern),"discount and forge supply earn mold letter");
             Supply(2);Supply(2);WildAssert(_port.lights==1,"same church not enough");
             Supply(14);WildAssert(PortHas(_port.lights,Relic.Flask),"two churches");
             Supply(12);WildAssert(!PortHas(_port.lights,Relic.Compass),"tower alone not enough");
@@ -535,17 +534,17 @@ public partial class Ash
             PortPage(3);ShotPort("15-journal");
             PortStudyAction();ShotPort("15-replay");
             var report=_port.log[0];
-            WildAssert(report.measured&&report.uses==1&&report.special=="J18"&&_portStore.Load().log[0].special=="J18","record exact flipped card after restart");
+            WildAssert(report.measured&&report.uses==1&&report.impact==10&&_portStore.Load().log[0].impact==10,"saved 10 C mold effect after restart");
+            var oldKit=new DawnKit(report.hero);
+            WildAssert(report.dawn!=null&&report.dawn.Restore(report.hero,oldKit)&&oldKit.active.Contains("e11")&&report.dawn.paid==30&&report.dawn.cash+report.dawn.paid==report.dawn.earn+DB.start,"journal retains exact discounted equipment");
             WildAssert(_portDetailed&&report.route.Length>=4&&report.picks.Length==got.Count&&report.target>0,
                 "report offers a build-derived next goal");
             PortStudyAction();
             WildAssert(_portTab==2&&_portRecipe==report.target&&_port.want==1,"study suggests without replacing tracked card");
             ClosePort();
             for(int kind=1;kind<3;kind++){
-                Start(kind,Relic.Mold);PortFlip();
-                WildAssert(_options.Count==3&&_options.All(n=>PortFlipCard(catalog[n],WildStarter)),"special trio "+kind);
-                ShotPort("16-special-"+kind);
-                PickCard();WildAssert(hammerCount==1,"starter count "+kind);
+                Start(kind,Relic.Mold);PortTestMold();
+                DawnPage(0);DawnBrowse(Token(kind==1?"be12":"he11"),1,0);ShotPort("16-special-"+kind);wildPage=0;
             }
             Start(0,Relic.Compass);PickCard();
             wildPage=1;ShotPort("17-tides");wildPage=0;
@@ -640,7 +639,7 @@ public partial class Ash
             if(draw)Click(PortPanel+222,PortTop+606);else PortAction();
             WildAssert(_port.order==1&&_portStore.Load().order==1,"signed the first passage");
             ClosePort();
-            Start(0,Relic.Mold);PortFlip();PickCard();
+            Start(0,Relic.Mold);PortTestMold();
             WildAssert(PortNextSite()==1&&!PortCargo&&!PortDeliver(),"no delivery before loading");
             OpenPort(1);PortSelect(Relic.Compass);PortAction();
             WildAssert(_port.Equipped(0)==Relic.Mold&&wh.port.held==Relic.Mold&&WildModal,"field journal locks item");

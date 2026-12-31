@@ -3,7 +3,7 @@ using static UnityEngine.Mathf;
 using V=UnityEngine.Vector3;
 public partial class Ash {
  static readonly Color[] tones={Ink(0xffc46b),Ink(0x83e6c5),Ink(0xff8d86)};
- bool ShowDrop=>!_rewardOpen&&(_inRoom?InTrial&&_party.Stage==Party.Pick&&_party.Players[MySeat].Choice==0:mode==Mode.Pick);
+ bool ShowDrop=>!InCourt&&!_rewardOpen&&(_inRoom?InTrial&&_party.Stage==Party.Pick&&_party.Players[MySeat].Choice==0:mode==Mode.Pick);
  // Shared arena centre. Each player's local view hides the drop only after their own interaction.
  void DrawDrop(){
    var tint=tones[_dropKind];float t=Max(0,clock-_dropBorn);
@@ -178,7 +178,7 @@ public partial class Ash {
        glow.Beam(end-dir*.43f+side*sideSign*.24f,end,.095f,A(tint,alpha));
    }
    if(rain){
-     for(int i=0;i<ForgeFanCount;i++)Path(RainDirection(i),0,i==0?1:i==ForgeFanCount-1?.84f:.25f);
+     for(int i=0;i<(Art("be2")?1:ArrowCount);i++)Path(RainDirection(i),0,i==0?1:i==ArrowCount-1?.84f:.25f);
    }else if(Ft(0,"U03")){Path(Turn(h.d,-6),0,1);Path(Turn(h.d,6),0,1);
    }else if(Ft(0,"RQ2")){Path(h.d,0,1);Path(ForgeArrowSide(-1,DrawAmount),0,.8f);Path(ForgeArrowSide(1,DrawAmount),0,.8f);
    }else if(Has("R05")){Path(h.d,-P("R05",1),1);Path(h.d,P("R05",1),1);}
@@ -186,6 +186,7 @@ public partial class Ash {
      Path(h.d,0,1);
      if(Has("R01")){Path(Turn(h.d,P("R01")),0,.7f);Path(Turn(h.d,-P("R01")),0,.7f);}
    }
+   if(!rain)for(int j=0;j<Gem(0,'n');j++)Path(h.d,(j==0?1:-1)*(Has("R05")?.52f:.33f),.76f);
  }
  // Constant slope also gives constant screen speed with the tilted ortho camera.
  // Limit the slope on short taps. Ricochets stay at target height.
@@ -193,7 +194,7 @@ public partial class Ash {
    float slope=Min(.06f,.62f/Max(.01f,flown+b.left));
    float height=b.jumps==0?1.70f-slope*(flown-back):1.08f;
    // Keep the simulated ray on the floor. Reconstruct launch height from the synced cast age.
-   if((high||_shelf!=null)&&b.jumps==0&&b.speed>0&&Dist(b.origin,summit)<=ForgeUltimateRadius+.001f){
+   if((high||_shelf!=null)&&b.jumps==0&&b.speed>0&&Dist(b.origin,summit)<=HighRadius+.001f){
      float sinceEnd=high?0:Max(0,timer-_shelf.end);
      float atLaunch=highAge+sinceEnd-flown/b.speed;
      float lift=atLaunch<=highAge?ArcherLift(atLaunch):0;
@@ -272,9 +273,11 @@ public partial class Ash {
    }
  }
  void DrawCombat(){
+   DawnDrawCombat();
    foreach(var b in shots){
      V p=b.p+Y;
-     if(role==0)glow.Halo(p,.86f,.14f,gold,Atan2(b.d.x,b.d.z)-.88f,1.76f,24);
+     if(role==0&&Gear!=null)DawnDrawWave(b);
+     else if(role==0)glow.Halo(p,.86f,.14f,gold,Atan2(b.d.x,b.d.z)-.88f,1.76f,24);
      else if(!b.volley.rain)DrawBasicArrow(b);
      else{
        float flown=Dist(b.origin,b.p);
@@ -286,7 +289,7 @@ public partial class Ash {
      }
    }
    if(h.act==1&&h.jump&&strikeIndex==0)
-     SwordSector(h.p+Y*(_lift+.05f),h.d,_forgeActive?ForgeCutRange:swing.range,
+     SwordSector(h.p+Y*(_lift+.05f),h.d,_forgeActive?ForgeCutRange:swing.range*SizeD(0),
        (_forgeActive?Min(360,ForgeCutAngle*ForgeRadius(0)):swing.angle)*Deg2Rad,.046f,A(gold,.76f));
    if(role==0&&h.act==6)glow.Disc(h.p+Y*(1+_lift),1.75f,A(jade,.45f));
    if(shield>0)glow.Halo(h.p+Y*(_lift+.12f),.93f,.057f,jade);

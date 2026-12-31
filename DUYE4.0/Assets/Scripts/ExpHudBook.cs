@@ -181,26 +181,29 @@ public partial class Ash
     {
         switch(id){
             case "HP":return LifeCap(value);
-            case "AS":return Min(150,value+(timer<hasteUntil?P("W08"):0));
+            case "AS":return Min(150,value+15*Gem(0,'s')+(_dawn.focus>0?45:0)+(timer<hasteUntil?P("W08"):0));
+            case "CD":return Min(50,value+15*Gem(1,'c'));
             case "MS":return Min(10,value*(1+.01f*((timer<hasteUntil?P("W08",1):0)+(shield>0?P("G09",1):0))))*(role==2&&h.unarmed?1.15f:1);
-            case "CR":return Min(100,value+(basic?P("W01"):0)+(timer<rageUntil?P("W03",1):0)+(shield>0?P("G09"):0));
+            case "CR":return Min(100,value+(basic?P("W01"):0)+DawnCritical(basic?0:1)+(timer<rageUntil?P("W03",1):0)+(shield>0?P("G09"):0));
             case "CM":return Min(500,value+P("W04"));
             case "LS":return Min(LeechCap,value+(role==0?P("J13"):0));
             case "DR":
                 float remaining=1-value*.01f;
                 if(timer<guardUntil)remaining*=1-P("G02",1)*.01f;
+                DawnDefence(ref remaining,false);
                 if(Has("J22")&&(zone!=null||zones.Exists(z=>z.type=="JS2")))remaining*=1-P("J22")*.01f;
                 return 100*(1-Max(.25f,remaining));
             default:return value;
         }
     }
-    float WCastCD(float reduction)=>(Has("H06")?7:special.cd)*(1-reduction*.01f);
+    float WCastCD(float reduction)=>(Gear!=null?Gear.Row(1).cd:Has("H06")?7:special.cd)*(1-WLiveStat("CD",reduction)*.01f);
     float WBonus(int slot,float added=0)
     {
         float bonus=S("ALL")+(shield>0?P("G05"):0)+(slot==0?P("F01")+P("I01"):slot==1?P("W02"):0)+added;
         // Rain and hammer enhancements modify the skill coefficient before
         // Direct applies the global bonus. Multiplying avoids understating the gain.
         if(slot==1)bonus+=(100+bonus)*(role==1?P("R17",1):role==2?P("H07",1):0)*.01f;
+        if(slot>=0&&slot<4)bonus+=(100+bonus)*.12f*Gem(slot,'d');
         return bonus;
     }
     string WPreview(Reward item)
@@ -310,6 +313,7 @@ public partial class Ash
     }
     void WModalClock()
     {
+        if(InCourt)return;
         string phase=wDays[Clamp(wild.phase,0,5)];
         T(phase+"    "+WTime(wild.left>0?wild.left:wild.elapsed),W-336,18,297,40,19,wSilver,2);
     }
@@ -330,9 +334,11 @@ public partial class Ash
         WPaper(x,y,1242,726,wEdge);
         T(Titles[role],x+52,y+32,226,55,34,wWhite,1,true);
         T("Lv. "+wh.level,x+250,y+42,107,39,23,wGlow,1);
-        if(WTab("P   角色详情",x+527,y+32,188,wildPage==2))wildPage=2;
-        if(WTab("Tab   天赋",x+737,y+32,183,wildPage==3))wildPage=3;
-        if(WTab("M   地图",x+945,y+32,154,false)){wildPage=1;return;}
+        if(WTab("P   配装",x+356,y+32,155,false)){DawnPage(-1);return;}
+        if(WTab("角色属性",x+527,y+32,188,wildPage==2))wildPage=2;
+        if(!InCourt&&WTab("Tab   赐福",x+737,y+32,183,wildPage==3))wildPage=3;
+        if(InCourt&&DawnNear()>=0&&WTab("F   行商",x+737,y+32,183,false)){DawnPage(DawnNear());return;}
+        if(!InCourt&&WTab(_dawnSchool?"F   试装":"M   地图",x+945,y+32,154,false)){if(_dawnSchool)DawnPage(0);else wildPage=1;return;}
         if(WTab("Esc",x+1120,y+32,80,false)){wildPage=0;return;}
         Box(x+42,y+104,1158,1,A(wEdge,.74f));
         if(wildPage==2)WStatsPage(x+55,y+129);
@@ -387,7 +393,7 @@ public partial class Ash
             float pos=y+110+i*40;
             if(i%2==0)Box(x-6,pos,428,38,A(wSlate,.32f));
             string label=stat.id switch{
-                "CR"=>"暴击率  普攻 / 技能","LS"=>"普攻吸血","AS"=>"攻速加成",
+                "CR"=>"暴击率  普攻 / 技能","LS"=>"普攻吸血","AS"=>"普攻速度加成",
                 "CD"=>"特殊技冷却缩减","MS"=>"移动速度",_=>stat.name
             };
             WOneLine(label,x+7,pos,213,36,18,wSoft,1);
@@ -405,20 +411,21 @@ public partial class Ash
         Box(x+447,y+5,1,542,A(wEdge,.39f));
         T("招式",a,y,230,37,23,wWhite,1,true);
         T("能量   "+FloorToInt(spirit)+" / 100",a+380,y,264,37,18,wGlow,2);
-        for(int j=0;j<3;j++){
-            float row=y+56+j*92;
-            Icon(j*4,a,row,66);
-            Frame(a,row,66,66,wEdge);
-            WOneLine(ActionName(j),a+87,row-7,296,32,20,wWhite,1,true);
-            WOneLine(j==0?"左键  /  Q":j==1?"右键  /  E":"R",a+428,row-7,207,32,17,wGlow,2);
-            WOneLine(WMoveBrief(j),a+87,row+21,547,28,17,wSilver,1);
-            string extra=WMoveDetail(j);
+        for(int j=0;j<4;j++){
+            float row=y+48+j*72;
+            var move=Gear.Row(j);
+            DawnIcon(move.icon,a,row,59);
+            WOneLine(move.name,a+74,row-2,213,32,20,DawnHues[j],1,true);
+            WOneLine(j<3?SkillKeys[j]:"空格",a+457,row-2,178,32,17,wGlow,2);
+            string extra=DawnCoreMetric(move);
             float bonus=WBonus(j);
-            if(bonus>0&&(role!=1||j!=2))extra+=$"     ·     直接增伤 +{bonus:0.##}%";
-            WOneLine(extra,a+87,row+48,547,27,16,wSoft,1);
+            if(bonus>0&&move.valid.Contains("d"))extra+=$"    ·    增伤 +{bonus:0.##}%";
+            int lit=0;for(int p=4*j;p<4*j+4;p++)if(Gear.lit[p])lit++;
+            extra+="    ·    生效 "+lit+"/"+Gear.open[j]+" 格";
+            WOneLine(extra,a+74,row+29,563,29,17,wSilver,1);
         }
         Ornament(a+320,y+337,642,wEdge);
-        T("成长与补给",a,y+357,310,38,23,wWhite,1,true);
+        T(InCourt?"成长与赏金":"成长与补给",a,y+357,310,38,23,wWhite,1,true);
         T("已锻体  "+wh.spent+" / 5",a+372,y+357,260,38,18,wSoft,2);
         for(int i=1;i<=5;i++){
             float pos=a+62+(i-1)*126;
@@ -428,8 +435,9 @@ public partial class Ash
             Diamond(pos,y+422,13,c);Diamond(pos,y+422,7,i<=wh.spent?wWhite:wBlack);
             T("Lv. "+i*3,pos-45,y+439,90,25,16,c);
         }
-        WOneLine("每级生命 +4，攻击 +2。每 3 级可在教堂或集合点锻体。",a,y+478,642,33,17,wSilver,1);
-        WOneLine($"G   饮药   {wh.pots} / {wh.maxPots}     ·     回复 45% 最大生命",a,y+516,642,32,18,wGlow,1);
+        WOneLine("每级生命 +4，攻击 +2。每 3 级可在配装面板锻体。",a,y+478,642,33,17,wSilver,1);
+        if(InCourt)WOneLine($"本局赏金  {Gear.earned} C    ·    花费  {Gear.paid} C    ·    余额  {Gear.cash} C",a,y+516,642,32,18,wGlow,1);
+        else WOneLine($"G   饮药   {wh.pots} / {wh.maxPots}     ·     回复 45% 最大生命",a,y+516,642,32,18,wGlow,1);
     }
     readonly System.Collections.Generic.List<int> _wRewards=new();
     string WNeed(string condition)
@@ -508,7 +516,7 @@ public partial class Ash
             T(WNeed(r.needs),detail,y+456,376,38,16,Needs(r.needs)?wGlow:wWarm);
             if(r.also!="无")T(WNeed(r.also),detail,y+501,376,38,16,Needs(r.also)?wGlow:wWarm);
         }else{
-            T("武器强化   "+hammerCount+" / 2      元素赐福   "+godCount,detail,y+445,376,39,18,wSilver);
+            T("宝石生效   "+Gear.Installed+"      元素赐福   "+godCount,detail,y+445,376,39,18,wSilver);
             T("悬停查看详情，点击固定选择",detail,y+493,376,31,16,wSoft);
         }
     }

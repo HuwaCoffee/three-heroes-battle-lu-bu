@@ -9,7 +9,9 @@ public partial class Ash {
    public Unit forgeFirst;
    public float forgeCorrection;
    public readonly HashSet<Unit> forgeBack=new();
-   public bool connected,rain;
+   public bool connected,rain,splashed,ripped,turned;
+   public readonly HashSet<Unit> aided=new();
+   public readonly Dictionary<Unit,int> returnHits=new();
    public float draw;
    public byte cueId;
    public int elSerial;
@@ -20,7 +22,9 @@ public partial class Ash {
    public int forgePierced;
    public V origin,p,d;
    public float left,factor=1,speed;
-   public int jumps;
+   public int jumps,order;
+   public float wing;
+   public bool back;
    public Unit seeking;
    public Volley volley;
    public readonly HashSet<Unit> touched=new();
@@ -60,7 +64,7 @@ public partial class Ash {
    return found;
  }
  void Heal(float n){if(h.hp>0)h.hp=Min(h.max,h.hp+n);}
- float BonusSpeed()=>Min(150,S("AS")+(timer<hasteUntil?P("W08"):0));
+ float BonusSpeed()=>Min(150,S("AS")+15*Gem(0,'s')+(_dawn.focus>0?45:0)+(timer<hasteUntil?P("W08"):0));
  float MoveSpeed(){
    float speed=S("MS")*(1+.01f*((timer<hasteUntil?P("W08",1):0)+(shield>0?P("G09",1):0)));
    if(wild!=null&&wh!=null&&wh.travelRamp>0){
@@ -95,7 +99,7 @@ public partial class Ash {
    else if(limit>=1)wh.travelBlocked=false;
    wh.travelRamp=wh.travelBlocked?0:Min(limit,wh.travelRamp+dt/.8f);
  }
- void Charge(float n){if(!high&&h.act!=6&&timer>=lockUntil)Gain(n*S("ER")*.01f);}
+ void Charge(float n){if(!high&&h.act!=6&&timer>=lockUntil&&_dawn.focus<=0)Gain(n*S("ER")*.01f);}
  int Power(float ratio,float bonus=0,float multiplier=1)=>Max(0,FloorToInt(S("ATK")*.01f*ratio*(1+.01f*(S("ALL")+bonus))*multiplier+.5f));
  void Echo(Unit e,int n,TickKind tick=TickKind.None){
    if(!Live(e)||n<=0)return;
@@ -120,16 +124,16 @@ public partial class Ash {
    int poisoned=st.poison;
    bonus+=(burning?P("F05"):0)+(cold?P("I05"):0)+Min(P("P06",1),poisoned*P("P06"))+
      (life<P("W06")?P("W06",1):0)+(shield>0?P("G05"):0);
-   crit+=S("CR")+(timer<rageUntil?P("W03",1):0)+(shield>0?P("G09"):0);
+   crit+=DawnCritical(slot)+(secondHit&&slot==0&&Art("hq31")?30:0)+S("CR")+(timer<rageUntil?P("W03",1):0)+(shield>0?P("G09"):0);
    bool critical=guaranteed||crit>=100||R.value<crit*.01f;
    float multiplier=critical?Min(500,S("CM")+P("W04")+(cold?P("D11"):0))*.01f:1;
-   int damage=Power(ratio,bonus,multiplier*ForgeDamage(slot));
+   int damage=Power(ratio*DawnDamage(slot),bonus,multiplier*ForgeDamage(slot));
    float actual=Min(e.hp,damage);
    // Grade the move before modifiers, so low remaining HP cannot shrink a finisher.
    bool heavy=ratio>=200||(role==0&&slot==0&&h.jump)||(role==2&&slot==1&&ratio>=StarSlamPower)
      ||(role==1&&slot==0&&ratio>=basicForm.power);
    Hit(e,damage,slot,h.p,push>=0?push:slot==0?1:0,secondHit,critical,heavy,volley);
-   if(wild!=null&&damage>0)PortStrike(e,slot);
+   if(damage>0&&Gear!=null){if(wild!=null)PortStrike(e,slot);DawnFirst(e,slot,damage,volley);}
    if(slot==0&&role!=0)Leech(actual,S("LS"));
    if(critical){
      if(bleeding&&Trigger("W07"))Extra(e,P("W07"));
@@ -172,26 +176,30 @@ public partial class Ash {
    h.release=(continuous&&h.reverse?P("J01",2):swing.wind)*swing.rate;
    chainAt=continuous?P("J01",h.reverse?1:0)*swing.rate:1;
    walkAt=h.release+(LightCut?LightFollowThrough:HeavyFollowThrough)*swing.rate;
-   if(_forgeActive)ForgeSwordBegin();
+   if(_forgeActive)ForgeSwordBegin();else DawnWindup();
    uses[0]++;
  }
  void Connect(Volley v){
    if(v.connected)return;
    v.connected=true;
-   if(v.rain){Charge(special.energy);return;}
-   Charge(role==1?basicForm.energy:swing.energy);
+   if(v.rain){DawnCharge(special.energy,1);return;}
+   float gain=role==1?basicForm.energy:swing.energy;
+   if(Art("q2")||Art("q4")&&h.jump)gain=Gear.Row(0).energy;
+   if(Art("hq2")&&!h.punch)gain=Lerp(gain,Gear.Row(0).energy,h.hammerCharge);
+   DawnCharge(gain,0);
    if(Has("G01")&&++shieldCount%N("G01")==0)Shield(P("G01",1));
  }
  void FireBasic(){
    if(_forgeActive&&role==0){ForgeSwordArc();return;}
    var f=swing;
    var v=new Volley();
-   float range=f.range;
+   float range=f.range*SizeD(0);
    if(role==0){
      // Commit once at the contact frame, independent of how many units were hit.
      if(Has("J04"))swordStep=(swordStep+1)%N("J04");
      if(!h.jump)reverseNext=!reverseNext;
-     bool InCut(V at)=>f.angle>=360||(at-h.p).sqrMagnitude<=.000001f||
+     _dawn.spin=Art("q3")&&_dawn.stride>=DawnStride-.0001f;
+     bool InCut(V at)=>_dawn.spin||f.angle>=360||(at-h.p).sqrMagnitude<=.000001f||
        V.Dot(h.d,(at-h.p).normalized)+.000001f>=Cos(f.angle*.5f*Deg2Rad);
      foreach(var ally in allies)
        if(ally.hp<=0&&Dist(h.p,ally.p)<=range&&InCut(ally.p))
@@ -201,7 +209,9 @@ public partial class Ash {
        if(!InCut(e.p))continue;
        if(wild!=null&&WildBlocked(h.p,e.p))continue;
        float before=e.hp;
-       int damage=Direct(e,0,f.power,f.proc,first:!v.connected);
+       float factor=_dawn.spin?1.65f:Art("q23")&&Dist(h.p,e.p)>=range*2/3?1.35f:
+           Art("q44")&&h.jump&&Dist(h.p,e.p)<=1.5f?1.45f:1;
+       int damage=Direct(e,0,DawnSwordPower*factor,f.proc,first:!v.connected,volley:v);
        v.dealt[e]=damage;
        bestLoss=Max(bestLoss,Min(before,damage));
        Connect(v);
@@ -209,7 +219,8 @@ public partial class Ash {
      Leech(bestLoss,S("LS")+P("J13"));
      if(h.jump){Ring(h.p,range,gold,.24f,h.d);Rocks(h.p,range*.56f,10);shake=Max(shake,.09f);}
      if(Has("J03"))Ring(h.p,range,gold,.19f,h.d);
-     if(Has("J02"))shots.Add(new Bolt{volley=v,origin=h.p,p=h.p,d=h.d,left=P("J02",1),factor=f.power});
+     if(Gear!=null)DawnSwordImpact(v,range);
+     else if(Has("J02"))shots.Add(new Bolt{volley=v,origin=h.p,p=h.p,d=h.d,left=P("J02",1),factor=f.power});
      return;
    }
  }
@@ -218,6 +229,7 @@ public partial class Ash {
      var b=shots[i];
      if(role==1){if(StepArrow(b,dt))shots.RemoveAt(i);continue;}
      if(_forgeActive){if(ForgeWaveStep(b,dt))shots.RemoveAt(i);continue;}
+     if(Gear!=null){if(DawnWave(b,dt))shots.RemoveAt(i);continue;}
      float step=Min(b.left,dt*P("J02",3));V next=b.p+b.d*step;
      b.p=ClampArena(next);b.left-=step;
      float width=P("J02",2)*.5f;

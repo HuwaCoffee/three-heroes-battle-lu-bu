@@ -67,7 +67,7 @@ public partial class Ash
                 case "camp":facts|=PortFact.Camp;break;
                 case "elite":case "fort":facts|=PortFact.Elite;break;
                 case "shrine":if(card)facts|=PortFact.Shrine;break;
-                case "forge":if(card)facts|=PortFact.Forge;break;
+                case "forge":facts|=PortFact.Forge;break;
             }
         }
         public void Complete(int id){
@@ -96,13 +96,13 @@ public partial class Ash
     }
     int PortPair(int source)=>wild?.pairs!=null&&source>0&&source<32?wild.pairs[source]:0;
     bool PortFlipCard(Reward r,int source){
-        if(source==WildStarter)return r.pool==WeaponPool&&r.type==(role==0?"剑刃风暴":role==1?"箭雨":"天惊");
+        if(source<0)return false;
         int pair=PortPair(source);
         return pair>0&&r.pool==ElementPool&&r.owner==WildSchool(pair);
     }
     bool PortCanFlip(int source){
         if(wh==null||wild==null||wh.port.Has(PortFact.Flipped))return false;
-        if(source==WildStarter)return wh.port.held==Relic.Mold;
+        if(source<0)return false;
         if(wh.port.held!=Relic.Compass||PortPair(source)<=0||IsRaid(source))return false;
         foreach(var r in catalog)if(PortFlipCard(r,source)&&Allowed(r))return true;
         return false;

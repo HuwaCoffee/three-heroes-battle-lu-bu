@@ -30,7 +30,19 @@ public partial class Ash
             }
             int resume=System.Array.IndexOf(args,"-harborReload");
             int route=System.Array.IndexOf(args,"-harborRoute");
-            if(System.Array.IndexOf(args,"-harborPreviewCheck")>=0)PortPreviewCheck();
+            _dawnRoute=System.Array.IndexOf(args,"-dawnRoute")>=0;
+            int budget=System.Array.IndexOf(args,"-dawnBudget");
+            if(System.Array.IndexOf(args,"-courtMarketCheck")>=0)CourtMarketProof();
+            else if(System.Array.IndexOf(args,"-courtJourney")>=0)CourtJourney();
+            else if(budget>=0)DawnBudgetWalk(args,budget);
+            else if(System.Array.IndexOf(args,"-dawnDrill")>=0)paced=DawnTrainProof();
+            else if(System.Array.IndexOf(args,"-dawnTeamLab")>=0)DawnTeamLab();
+            else if(System.Array.IndexOf(args,"-dawnDrillFilm")>=0)paced=DawnDrillFilm();
+            else if(System.Array.IndexOf(args,"-dawnFilm")>=0)paced=DawnFilm();
+            else if(System.Array.IndexOf(args,"-dawnMechanics")>=0)paced=DawnMechanics();
+            else if(System.Array.IndexOf(args,"-dawnLab")>=0)DawnLab();
+            else if(System.Array.IndexOf(args,"-dawnCheck")>=0)DawnProof();
+            else if(System.Array.IndexOf(args,"-harborPreviewCheck")>=0)PortPreviewCheck();
             else if(System.Array.IndexOf(args,"-harborStory")>=0)PortStoryAudit();
             else if(route>=0)PortRouteAudit(int.Parse(args[route+1]),int.Parse(args[route+2]));
             else if(resume>=0)PortRestartAudit(args[resume+1]);
@@ -127,8 +139,41 @@ public partial class Ash
             RenderTexture.ReleaseTemporary(rt);Destroy(sample);
         }
     }
+    void AuditAttack(Unit enemy,int ticks,int route41=-1,bool kite=false){
+        V delta=enemy.p-h.p;float dist=delta.magnitude;
+        if(WildBlocked(h.p,enemy.p)||(route41>=0||_portPassage>0)&&PathBlocked41(h.p,enemy.p)){
+            // Navigation to a site stops at battle range. Continue around
+            // tall ledges before swinging at a captain on the other side.
+            V aim=_portPassage>0?Aim41(h.p,enemy.p):enemy.p;
+            // Walk around physical cover before shooting. An archer in range
+            // otherwise stands still firing into the same obstacle indefinitely.
+            delta=WildApproach(h.p,aim)*9;dist=float.PositiveInfinity;
+        }
+        int keys=0;
+        foreach(var u in mob){
+            if(!Live(u)||u.act==0||u.fired||cd[3]>0||h.iframe>.1f||zone!=null)continue;
+            float wait=(ImpactTime(u)-u.phase)*u.duration;
+            if(wait>0&&wait<.2f&&Dist(u.move==1||u.move==2?u.target:u.p,h.p)<=ImpactRadius(u)+.3f)keys|=CombatInput.Roll;
+        }
+        foreach(var j in jobs)if(j.kind==4&&j.delay<.17f&&Dist(j.p,h.p)<j.r&&cd[3]<=0&&zone==null)keys|=CombatInput.Roll;
+        if(kite&&role==1&&dist<6)delta=CourtKite(ticks,delta);
+        else if((keys&CombatInput.Roll)!=0)delta=(X*delta.z-Z*delta.x).normalized*8;
+        if(delta.magnitude>(role==1?7:1.9f)){
+            if(delta.x<-.5f)keys|=1;if(delta.x>.5f)keys|=2;if(delta.z>.5f)keys|=4;if(delta.z<-.5f)keys|=8;
+        }
+        if(spirit>=100&&dist<=7&&zone==null&&h.act!=6&&ticks%8==0)keys|=CombatInput.Ultra;
+        else if(role==1&&Drawing&&h.act==5){
+            if(h.phase<1)keys|=CombatInput.Skill;
+        }else if(cd[1]<=0&&dist<(role==1?8f:3.6f)&&h.act==0&&ticks%4==0)keys|=CombatInput.Skill;
+        else if(dist<(role==1?10:2.65f)){
+            if(role==1?(Drawing?h.phase<1:h.act==0&&ticks%2==0):role==2?(!Has("H03")||h.act==0||h.act==2&&h.phase<1):DawnAutoBlade||ticks%8<3)keys|=CombatInput.LeftMouse;
+        }
+        ApplyCombat(new CombatInput{point=enemy.p,keys=keys,pressed=keys&~_lastAudit});_lastAudit=keys;
+    }
     void WildMeasure(int hero,bool journey=false,bool eastern=false,int route41=-1){
-        role=hero;UnityEngine.Random.InitState(_portMeasure?_portMeasureSeed:81741);StartRun(false,true);MeasureChoose();
+        role=hero;UnityEngine.Random.InitState(_portMeasure?_portMeasureSeed:_dawnBudget?_dawnSeed:81741);StartRun(false,true);MeasureChoose();
+        if(_portMeasure&&wh.port.held==Relic.Mold)PortTestMold();
+        DawnRouteVisit(0,0);
         float travel=0;
         int travelTicks=0;
         void March(V destination,float radius,bool navigate){
@@ -168,49 +213,29 @@ public partial class Ash
             if(PortDestination()<0)March(Isles[id].p,5.6f,true);
             WildAssert(PortDeliver(),"voluntary landing on existing itinerary "+id);
         }
+        void VisitShop(int id){
+            if(_dawnBudget&&DawnShoppingNow&&System.Array.IndexOf(DawnLocations,id)>=0&&DawnOpen(id)&&DawnNear()<0){
+                March(DawnSite(id),3.45f,true);
+                if(DawnNear()<0)throw new System.Exception("cannot reach shop "+id);
+            }
+            DawnRouteVisit(0,id);
+        }
         void Rest(int id){
-            Reach(id,4);WildInteract();MeasureChoose();
+            Reach(id,4);WildInteract();MeasureChoose();VisitShop(id);
             StoryLanding(id);
             for(int j=0;j<5&&wh.spent<wh.level/3;j++){WildInteract();MeasureChoose();}
             if(_portDeliveryTest&&id==2&&wh.port.delivery==0){
                 WildAssert(PortCargo&&PortDeliver(),"voluntary stop at pine church");
             }
         }
-        void Attack(Unit enemy,int ticks){
-            V delta=enemy.p-h.p;float dist=delta.magnitude;
-            if(WildBlocked(h.p,enemy.p)||(route41>=0||_portPassage>0)&&PathBlocked41(h.p,enemy.p)){
-                // Navigation to a site stops at battle range. Continue around
-                // tall ledges before swinging at a captain on the other side.
-                V aim=_portPassage>0?Aim41(h.p,enemy.p):enemy.p;
-                // Walk around physical cover before shooting. An archer in range
-                // otherwise stands still firing into the same obstacle indefinitely.
-                delta=WildApproach(h.p,aim)*9;dist=float.PositiveInfinity;
-            }
-            int keys=0;
-            foreach(var u in mob){
-                if(!Live(u)||u.act==0||u.fired||cd[3]>0||h.iframe>.1f||zone!=null)continue;
-                float wait=(ImpactTime(u)-u.phase)*u.duration;
-                if(wait>0&&wait<.2f&&Dist(u.move==1||u.move==2?u.target:u.p,h.p)<=ImpactRadius(u)+.3f)keys|=CombatInput.Roll;
-            }
-            foreach(var j in jobs)if(j.kind==4&&j.delay<.17f&&Dist(j.p,h.p)<j.r&&cd[3]<=0&&zone==null)keys|=CombatInput.Roll;
-            if((keys&CombatInput.Roll)!=0)delta=(X*delta.z-Z*delta.x).normalized*8;
-            if(delta.magnitude>(role==1?7:1.9f)){
-                if(delta.x<-.5f)keys|=1;if(delta.x>.5f)keys|=2;if(delta.z>.5f)keys|=4;if(delta.z<-.5f)keys|=8;
-            }
-            if(spirit>=100&&dist<=7&&zone==null&&h.act!=6&&ticks%8==0)keys|=CombatInput.Ultra;
-            else if(role==1&&Drawing&&h.act==5){
-                if(h.phase<1)keys|=CombatInput.Skill;
-            }else if(cd[1]<=0&&dist<(role==1?8f:3.6f)&&h.act==0&&ticks%4==0)keys|=CombatInput.Skill;
-            else if(dist<(role==1?10:2.65f)){
-                if(role==1?(Drawing?h.phase<1:h.act==0&&ticks%2==0):role==2?(h.act!=2||h.phase<1):Has("J01")||ticks%8<3)keys|=CombatInput.LeftMouse;
-            }
-            ApplyCombat(new CombatInput{point=enemy.p,keys=keys,pressed=keys&~_lastAudit});_lastAudit=keys;
-        }
         bool Fight(int id){
             if(id<32){Reach(id,12);wild.sweep=0;WildStep(.01f);}
             var lead=mob.Find(e=>e.wildLead&&e.wildSite==id);
             if(lead==null){Debug.Log("SOLO missing "+id);return false;}
             int ticks=0,drinks=0,openings=0,isolated=0;
+            var previousUses=(int[])uses.Clone();
+            var previousDamage=(int[])amount.Clone();
+            int lifts=0,cancels=0,readied=0,fullHits=0,partialHits=0,miss=0,interrupt=0;
             bool exposed=false;
             _lastAudit=0;
             while(lead.hp>0&&ticks<60*320&&wild.phase!=4){
@@ -224,21 +249,42 @@ public partial class Ash
                 if(h.hp<h.max*.5f&&wh.pots>0&&wh.drink<=0){WildCommand(0,2,V.zero);drinks++;}
                 var target=Nearest(h.p);
                 Unit ward=wild.ward>0?mob.Find(e=>e.kind==3&&Live(e)):null;
-                Attack(ward??(target!=null&&Dist(target.p,h.p)<4?target:lead),ticks);
+                int oldAct=h.act,oldStrike=strikeIndex,oldHits=hits[0];float oldCharge=h.hammerCharge;
+                AuditAttack(ward??(target!=null&&Dist(target.p,h.p)<4?target:lead),ticks,route41);
                 float step=1/60f;if(hold>0){hold-=step;step*=.12f;}
                 Sim(step*.5f);if(mode==Mode.Fight)Sim(step*.5f);
+                if(_dawnBudget&&Art("hq2")){
+                    if(oldAct!=2&&h.act==2)lifts++;
+                    if(oldAct==2&&h.act!=2){
+                        if(h.act!=1)cancels++;
+                        else if(h.hammerCharge>=.999f)readied++;
+                    }
+                    if(oldAct==1&&oldStrike==0){
+                        if(h.act!=1)interrupt++;
+                        else if(strikeIndex>0){
+                            if(oldHits==hits[0])miss++;
+                            else if(oldCharge>=.999f)fullHits++;else partialHits++;
+                        }
+                    }
+                }
                 if(h.hp<=0){
                     if(_portMeasure&&_portExpectLoss)throw new PortDefeat(id);
                     throw new System.Exception($"Defeat at site {id} time={ticks/60f:F1} left={lead.hp:F0}");
                 }
                 if(journey){
                     clock+=step;
-                    if(_portEpisode==0&&(id==9||id==19||id>=32)&&ticks%600==200)
+                    if(!_dawnBudget&&_portEpisode==0&&(id==9||id==19||id>=32)&&ticks%600==200)
                         WildShot($"journey-{id}-{ticks}");
                 }
                 fx.Clear();nums.Clear();ticks++;
             }
             Debug.Log($"SOLO role={role} site={id} hp={lead.max} L{wh.level} time={ticks/60f:F1} remain={lead.hp:F1} pot={drinks}");
+            if(_dawnBudget){
+                string line="";
+                for(int i=0;i<4;i++)line+=" "+(uses[i]-previousUses[i])+"/"+(amount[i]-previousDamage[i]);
+                if(Art("hq2"))Debug.Log($"DAWN_HAMMER site={id} lifts={lifts} cancels={cancels} full={readied} landedFull={fullHits} partial={partialHits} miss={miss} interrupted={interrupt}");
+                Debug.Log($"DAWN_HITS site={id} gear={Gear.Installed} life={h.hp:f0} uses/damage{line}");
+            }
             if(id<WildFirst)Debug.Log($"ENCOUNTER site={id} openings={openings} soloTail={isolated/60f:F1} waves={wild.active[id]-1}");
             if(lead.hp>0){Debug.Log($"SOLO_TIMEOUT {role} hp={h.hp} player={h.p} lead={lead.p} dist={Dist(h.p,lead.p)} act={h.act} state={h.phase} energy={spirit} count={uses[0]}/{uses[1]}/{uses[2]} mood={hammerState} active={wild.active[id]} blocked={WildBlocked(h.p,lead.p)} opts={wh.source}");return false;}
             for(int j=0;j<5&&mode==Mode.Fight;j++)Sim(.01f);
@@ -248,7 +294,7 @@ public partial class Ash
                 Debug.Log($"PORT_APPROACH site={id} player={h.p:F5} drop={wild.drops[id]:F5}");
                 March(wild.drops[id],.55f,false);
             }
-            WildCommand(0,1,V.zero);MeasureChoose();
+            WildCommand(0,1,V.zero);MeasureChoose();VisitShop(id);
             if(_portMeasure){
                 PortObserve();
                 WildAssert(WildTaken(id),"collected while walking "+id);
@@ -283,7 +329,7 @@ public partial class Ash
                 WildAssert(Floor41(h.p)>2.3f,"walk up terrace");
             }
             WildAssert(Fight(13),"forge claim");
-            WildAssert(WildTaken(13),"weapon upgrade collected");
+            WildAssert(WildTaken(13),"forge supplies collected");
             Debug.Log($"PENINSULA route={route41} walked={travel:F0} time={wild.elapsed:F1} level={wh.level} hp={h.hp}");
             Menu();return;
         }
@@ -307,7 +353,12 @@ public partial class Ash
         Debug.Log("SOLO_BUILD "+string.Join("/",got.ConvertAll(RewardName)));
         WildAssert(Fight(34),"normal damage finish "+hero);
         if(_portMeasure)PortRouteEnd();
-        if(journey&&_portEpisode==0){Debug.Log($"JOURNEY total={wild.elapsed:F1} travel={travel:F0} marchSeconds={travelTicks/60f:F1} level={wh.level} weapon={hammerCount} blessings={godCount} body={wh.spent}");WildShot("journey-won");
+        if(journey&&_portEpisode==0){Debug.Log($"JOURNEY total={wild.elapsed:F1} travel={travel:F0} marchSeconds={travelTicks/60f:F1} level={wh.level} weapon={hammerCount} blessings={godCount} body={wh.spent}");
+            if(_dawnBudget){
+                Debug.Log($"DAWN_LEDGER paid={Gear.paid} earned={Gear.earned} cash={Gear.cash} equip={Gear.Installed}");
+                Menu();return;
+            }
+            WildShot("journey-won");
             _reviewTrail=true;WildShot("journey-path1");_trailDay=1;WildShot("journey-path2");
         }
         Menu();
@@ -388,11 +439,11 @@ public partial class Ash
             role=0;Menu();cam.Render();
             ClickMenu(MenuEntry.Expedition);WildAssert(mode==Mode.Roster&&!oldTrial,"roster via menu");
             StageRoster();cam.Render();UIClick(W-RosterLeft-134,cy+374);
-            WildAssert(wild!=null&&mode==Mode.Fight&&wh.source==WildStarter,"deploy via button");
-            cam.Render();_wOpened=Time.unscaledTime-1;int take=_options[1];
-            UIClick(cx,cy);WildAssert(wildClick==5,"second card click");
+            WildAssert(wild!=null&&mode==Mode.Fight&&wh.source==-1&&Gear.Installed==0&&Gear.cash==DB.start,"deploy via button");
+            DawnPage(0);cam.Render();
+            UIClick(cx+511,cy+355);WildAssert(wildClick!=0,"direct buy click");
             WildCommand(0,WildInput(),wildPoint);
-            WildAssert(wh.source==-1&&got.Contains(take),"equipped by click");
+            WildAssert(wh.source==-1&&Art("q1")&&Gear.cash==DB.start-Token("q1").price,"equipped by click");
             wildPage=1;cam.Render();
             var tag=WLand(Isles[13].p);UIClick(tag.x,tag.y);
             int cmd=WildInput();WildCommand(0,cmd,wildPoint);
@@ -401,10 +452,12 @@ public partial class Ash
             UIClick(cx+188,cy+226);WildAssert(_reviewTrail,"open trails");
             UIClick(cx+375,cy+311);WildAssert(!_reviewTrail,"close trails");
             UIClick(cx+245,cy+324);
-            WildAssert(wild!=null&&wh.source==WildStarter&&got.Count==0,"again button");
+            WildAssert(wild!=null&&wh.source==-1&&got.Count==0&&Art("q3")&&Gear.cash==DB.start&&!Gear.Carries(Token("q1").code),"again button");
             Menu();cam.Render();ClickMenu(MenuEntry.Court);StageRoster();
             UIClick(W-RosterLeft-134,cy+374);
-            WildAssert(mode==Mode.Fight&&wild==null&&mob.Count>0,"legacy button");
+            WildAssert(mode==Mode.Fight&&wild==null&&CourtStall&&mob.Count==0&&Gear.cash==DB.start,"court deploy with wallet");
+            UIClick(cx+190,H-150);CourtFrame(.016f);
+            WildAssert(!CourtStall&&round==1&&mob.Count>0&&Gear.cash==DB.start,"skip first stall without spending");
             Menu();
         }finally{cam.targetTexture=null;RenderTexture.active=last;RenderTexture.ReleaseTemporary(target);}
     }
@@ -412,10 +465,14 @@ public partial class Ash
         UnityEngine.Random.InitState(81741);
         WildShot("00-title");
         role=0;StartRun(false,true);
-        WildAssert(wild!=null&&wh.source==-2&&_options.Count==3,"arrival");
+        WildAssert(wild!=null&&wh.source==-1&&_options.Count==0&&Art("q3"),"arrival");
         WildShot("01-weapons");
         void Select(string id){
-            if(wh.source==-1)return;
+            if(wh.source==-1){
+                int stat=System.Array.FindIndex(stats,t=>t.id==id);
+                if(stat>=0&&wh.spent<wh.level/3)WildCommand(0,DawnRequest(DawnOp.Body,stat),V.zero);
+                return;
+            }
             int k=_options.FindIndex(n=>n<catalog.Length?catalog[n].id==id:n<catalog.Length+stats.Length&&stats[n-catalog.Length].id==id);
             WildCommand(0,4+Mathf.Max(0,k),V.zero);
             WildAssert(wh.source==-1,"choose "+RewardName(got[got.Count-1]));
@@ -433,7 +490,7 @@ public partial class Ash
             WildAssert(wild.drops[id]!=V.zero,"drop "+id);
             h.p=wild.drops[id];WildCommand(0,1,V.zero);
         }
-        Select("J01");WildShot("02-start");
+        WildAssert(Gear.cash==DB.start,"no forced purchases");WildShot("02-start");
         Pause();WildShot("02-pause");mode=Mode.Fight;
         Go(1);WildShot("03-camp");Resolve(1);int xp0=wh.xp;
         WildCommand(0,1,V.zero);WildAssert(xp0==wh.xp,"no duplicate claim");
@@ -445,8 +502,8 @@ public partial class Ash
         WildAssert(System.Linq.Enumerable.SequenceEqual(stable,_options),"no reroll");Select("L02");
         Go(5);WildCommand(0,1,V.zero);WildAssert(wild.reveal,"tower");WildShot("07-tower");
         wildPage=1;WildShot("08-atlas");wildPage=0;
-        Go(13);Resolve(13);Select("J02");WildAssert(hammerCount==2,"weapon cap");
-        Go(14);WildCommand(0,1,V.zero);WildShot("09-body");Select("AS");
+        Go(13);Resolve(13);WildAssert(Gear.earned>=DB.forge&&WildTaken(13)&&wh.source==-1&&DawnOpen(13),"forge commerce and supplies");
+        Go(14);WildCommand(0,1,V.zero);DawnPage(-1);DawnTab(2);WildShot("09-body");wildPage=0;Select("AS");
         Go(11);Resolve(11);Select("W01");
         Go(9);WildShot("10-fort");Resolve(9);
         Go(8);Resolve(8);Go(17);Resolve(17);
@@ -507,7 +564,7 @@ public partial class Ash
         Menu();WildAssert(wild==null&&h==null,"teardown");
         for(int n=1;n<=2;n++){
             role=n;StartRun(false,true);Select("");Go(1);WildShot("20-hero"+n);
-            WildAssert(wh.level==1&&got.Count==1,"clean restart "+n);
+            WildAssert(wh.level==1&&got.Count==0&&Gear.Installed==0&&Gear.paid==0&&Gear.open[0]==1,"clean restart "+n);
             h.iframe=0;Hurt(900,h.p);Sim(.016f);WildAssert(mode==Mode.Lost,"defeat "+n);Menu();
         }
         StartRun();WildAssert(wild==null&&mob.Count>0,"trial remains");Menu();

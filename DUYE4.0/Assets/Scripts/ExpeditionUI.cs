@@ -44,7 +44,9 @@ public partial class Ash
     void WildPanels()
     {
         if(WCard||wh.source!=-1){wildPage=0;return;}
+        if(_dawnSchool&&Key(KeyCode.M))return;
         int open=Key(KeyCode.M)?1:Key(KeyCode.P)?2:Key(KeyCode.Tab)?3:0;
+        if(open==2||Key(KeyCode.B)){if(wildPage==4)wildPage=0;else DawnPage(-1);return;}
         if(open>0){wildPage=wildPage==open?0:open;_wBook=0;_wSkill=-1;}
     }
     void WildGUI()
@@ -52,11 +54,14 @@ public partial class Ash
         if(wild==null||wh==null||h==null)return;
         if(WCard){wildPage=0;WCards();return;}
         _wOffer=-1;
+        if(wildPage==4){DawnPanel();return;}
         if(wildPage==1){WAtlas();return;}
         if(wildPage==2||wildPage==3){WCharacter();return;}
         if(flash>.002f)Box(0,0,W,H,A(wGlow,flash*shakeGain));
         if(hitred>0)Frame(0,0,W,H,A(wBlood,hitred),10);
         if(clean)return;
+        if(_dawnSchool){DawnSchoolUI();return;}
+        if(_dawnDrill){DrillHUD();return;}
         Unit leader=WEnemyBars(out bool banner);
         string prompt=WildPrompt();
         int destination=PortDestination();
@@ -68,7 +73,7 @@ public partial class Ash
         WHealth();
         WProgress(leader,banner);
         PortHUD(leader,destination>=0);
-        if(h.hp>0)WAbilities();
+        if(h.hp>0){DawnHUD();}
         else if(!_inRoom)WMessage("已倒地",H-112,23,wBlood);
         if(prompt!="")WMessage(prompt,actionY,21,wWhite);
         if(destination>=0)WMessage("V   交灯  ·  "+PortSkinName(PortSkin(_port.order,destination==1)),deliveryY,20,wWarm);
@@ -117,6 +122,7 @@ public partial class Ash
             if(!marked&&e.hp>=e.max&&e.kind<3&&!e.wildLead)continue;
             XY a=Project(e.p+Y*(e.size*2.12f+.17f));
             if(a.x<0||a.x>W||a.y<0||a.y>H)continue;
+            if(e.dawnWound>wild.elapsed)DawnWoundBar(e,a.x+(marked?51:e.wildLead?68:e.kind>=3?56:39),a.y+2);
             if(marked){
                 WGlassBar(a.x-34,a.y,68,6,e.hp/Max(1,e.max),wBanner);
                 WBannerIcon(a-XY.up*(22+1.8f*Sin(clock*4)),1);
@@ -178,11 +184,12 @@ public partial class Ash
         float barY=top+(own?33:27);
         float ht=own?9:6;
         WGlassBar(left,barY,width,ht,ratio,ratio<=.27f?Ink(0xfb3b55):Ink(0xc43b51));
+        float shielding=c.shield+c._dawn.ward;
+        if(shielding>0)Box(left,barY-5,width*Clamp01(shielding/Max(1,hero.max)),3,wGlow);
         if(!own)return;
         if(_wHero!=hero){_wHero=hero;_wLastLife=ratio;}
         _wLastLife=Max(ratio,_wLastLife-.34f*Min(.05f,Time.unscaledDeltaTime));
         if(_wLastLife>ratio)Box(left+width*ratio,barY,width*(_wLastLife-ratio),ht,A(wWarm,.85f));
-        if(shield>0)Box(left,barY-5,width*Clamp01(shield/Max(1,hero.max)),3,wGlow);
         Diamond(left-5,barY+ht*.5f,7,wSilver);Diamond(left+width+5,barY+ht*.5f,7,wSoft);
         WOneLine("Lv. "+wh.level,left,top+48,65,26,17,wWhite,1,true);
         WKey("G",left+82,top+62,26,wh.pots>0?wSilver:wEdge);
@@ -193,7 +200,7 @@ public partial class Ash
         WEdge(flask-XY.up*10-XY.right*4,flask-XY.up*10+XY.right*4,2,wSilver);
         GL.End();
         WOneLine(wh.pots+" / "+wh.maxPots,left+127,top+48,64,26,16,wh.pots>0?wWhite:wSoft,1);
-        if(shield>0)WOneLine("盾 "+CeilToInt(shield),left+193,top+48,70,26,16,wGlow,2);
+        if(shield+_dawn.ward>0)WOneLine("盾 "+CeilToInt(shield+_dawn.ward),left+193,top+48,70,26,16,wGlow,2);
     }
     void WProgress(Unit leader,bool banner)
     {
@@ -202,13 +209,16 @@ public partial class Ash
         T(wh.level>=15?"满级经验":"升级经验",x,18,146,29,18,wSoft,1);
         T(wh.level>=15?wh.xp.ToString():wh.xp+" / 100",x+105,18,150,29,19,wWhite,2,true);
         WGlassBar(x,54,255,6,wh.level>=15?1:wh.xp*.01f,wGlow);
-        if(leader==null){
-            int available=wh.level/3-wh.spent;
-            bool travel=h.hp>0&&wild.elapsed<18&&wild.tuning.travelSpeedPercent>100;
-            if(available>0)WOneLine("待锻体 × "+available+"    前往补给点",x,66,255,28,17,wWarm,2);
-            else if(travel)WOneLine("WASD  野外持续移动自动加速",x,66,255,28,16,wGlow,2);
-            string keys=PortEntryAllowed?"M  地图    P  角色    Tab  天赋    L  白帆渡":"M  地图    P  角色    Tab  天赋";
-            WOneLine(keys,x-52,available>0||travel?96:66,307,28,16,wSoft,2);
+        int available=Max(0,wh.level/3-wh.spent);
+        string next=available>0?"待锻体 × "+available+"    按 P 分配":
+            wh.level<15?"下次锻体    Lv. "+((wh.level/3+1)*3):"锻体已完成";
+        T(next,x-31,66,286,32,17,available>0?wWarm:wSilver,2);
+        T("M  地图     P  配装     Tab  赐福",x-52,99,307,28,16,wSoft,2);
+        if(h.hp>0&&wild.elapsed<18&&leader==null){
+            WOneLine("F  互动     G  饮药     空格  闪避",x-65,129,320,28,16,wSilver,2);
+            WOneLine("E  特殊技     R  满能量时施放大招",x-75,156,330,28,16,wSilver,2);
+            if(wild.tuning.travelSpeedPercent>100)
+                WOneLine("WASD  野外持续移动自动加速",x-65,183,320,28,16,wGlow,2);
         }
         bool day=wild.phase==0||wild.phase==2;
         bool timed=day||wild.phase==4;
@@ -262,6 +272,7 @@ public partial class Ash
             }else WOneLine("躲开重砸，趁机反击首领",right-245,y-40,241,34,17,wGlow,2,true);
         }
         WGlassBar(cx-half,y,half*2,8,leader.hp/Max(1,leader.max),Ink(0xbf3750));
+        DawnWoundBar(leader,cx-half+16,y+27,true);
         if(warded)Box(cx-half,y-3,half*2,1.5f,wWarm);
         WBegin();
         for(int i=-1;i<=1;i+=2){
@@ -285,7 +296,7 @@ public partial class Ash
             return 13;
         }
         bool needsRest=wh.pots<=1||h.hp<h.max*.45f;
-        bool train=wh.spent<wh.level/3;
+        bool train=false;
         int choice=-1;
         float best=float.MaxValue;
         for(int i=1;i<Isles.Length;i++){
@@ -322,6 +333,7 @@ public partial class Ash
             WTag(c.h.p,"P"+(i+1)+" "+RescueStatus(p),AidLilac,true);
         }
         if(wild.phase==5)return;
+        if(!fight)DawnNearbyTag();
         bool personal=WFlag(WSelf);
         bool guardPin=personal&&WGuard&&Dist(wild.pins[WSelf],Isles[wild.guard].p)<4;
         if(!personal)_wPinned.goal=-1;
@@ -351,6 +363,10 @@ public partial class Ash
             if(d<radius){drop=j;radius=d;}
         }
         if(drop>=0&&radius>3)WTag(wild.drops[drop],"待领取",wGlow);
+        if(!fight&&(wild.phase==2||wild.phase==4)){
+            int post=wild.phase==4?33:32;V stall=DawnSite(post);float reach=Dist(h.p,stall);
+            if(drop!=post&&reach>10&&(wild.phase==4||reach<=32))WTag(stall,"守夜行商",wWarm);
+        }
         if(personal||fight||drop>=0||h.hp<=0||wild.phase==1||wild.phase>=3||wild.left<=120)return;
         if(!_port.quiet&&(_port.guide>0||_port.want>0||PortOrderFocus||PortMoldQuest)){
             int site=PortNextSite();

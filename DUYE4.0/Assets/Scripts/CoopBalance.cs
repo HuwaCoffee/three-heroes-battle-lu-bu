@@ -133,7 +133,7 @@ public partial class Ash
         // during the first half of the swing loses the edge and cannot auto-repeat.
         bool held=c.role==1?(c.Drawing?c.h.phase<1:c.h.act==0):
             c.role==2?!c.Has("H03")||c.h.act==0||c.h.act==2&&c.h.phase<1:
-            c.Has("J01")||tick%6<3;
+            c.DawnAutoBlade||tick%6<3;
         return held?CombatInput.LeftMouse:0;
     }
     CombatInput MeasureInput(Ash c,Unit lead)
@@ -182,7 +182,7 @@ public partial class Ash
             if(c.role==1){
                 if(c.Drawing?self.phase<1:self.act==0&&self.dash<=0)keys|=CombatInput.LeftMouse;
             }
-            else if(c.role==2?self.act!=2||self.phase<1:c.Has("J01")||_party.Tick%8<4)keys|=CombatInput.LeftMouse;
+            else if(c.role==2?!c.Has("H03")||self.act==0||self.act==2&&self.phase<1:c.DawnAutoBlade||_party.Tick%8<4)keys|=CombatInput.LeftMouse;
         }
         return new CombatInput{keys=keys,point=lead.p};
     }

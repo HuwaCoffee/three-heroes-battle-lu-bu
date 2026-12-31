@@ -29,7 +29,7 @@ public partial class Ash
         // 255 denotes a standard bearer, other values are 50 ms of vulnerability.
         foreach(var u in _hostiles)if(u!=null)
             writer.Write((byte)(u.wildBanner?255:Mathf.Clamp(Mathf.CeilToInt(u.wildOpening*20),0,200)));
-        PortWriteFrame(writer);
+        PortWriteFrame(writer);DawnWrite(writer);
     }
     void WildRead(BinaryReader reader){
         V Point()=>new V(reader.ReadInt16()/64f,0,reader.ReadInt16()/64f);
@@ -72,6 +72,6 @@ public partial class Ash
             u.wildBanner=value==255;
             u.wildOpening=u.wildLead&&value<=200?value*.05f:0;
         }
-        PortReadFrame(reader);
+        PortReadFrame(reader);DawnRead(reader);
     }
 }

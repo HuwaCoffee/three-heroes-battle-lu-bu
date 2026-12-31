@@ -71,7 +71,7 @@ public partial class Ash {
    Play("Choose",.52f);
    noticeT=0;
  }
- void StopBlade(){if(_forgeActive)ForgeResetEffects();ResetHammer();ClearShelf();_rainVolley=null;shots.Clear();zones.Clear();zone=null;high=false;bufTime=0;trail.Clear();_weaponTrace.Clear();}
+ void StopBlade(){if(_forgeActive)ForgeResetEffects();_dawn=new DawnFight();_drawQuick=false;ResetHammer();ClearShelf();_rainVolley=null;shots.Clear();zones.Clear();zone=null;high=false;bufTime=0;trail.Clear();_weaponTrace.Clear();}
  void ResetBlade(){
    StopBlade();spirit=30;second=false;
    cam.transform.rotation=Quaternion.Euler(48,0,0);
@@ -94,6 +94,7 @@ public partial class Ash {
  void Player(float dt){
    if(wild!=null&&wh!=null)WildTravel(dt);
    h.Tick(dt);cd[1]-=dt;cd[3]-=dt;
+   DawnStep(dt);if(DawnBladeAction(dt))return;
    if(role==1){BowPlayer(dt);return;}
    if(role==2){HammerPlayer(dt);return;}
    if(_forgeActive&&role==0)ForgeSwordClock(dt);
@@ -103,7 +104,7 @@ public partial class Ash {
      if(h.phase>=1||nextCut&&h.phase+.00001f>=chainAt)h.act=0;
      // A held chain stays planted. Releasing it gives movement priority over the backswing.
      // Keep the original attack clock so stepping cannot restart the attack.
-     else if(strikeIndex>0&&h.phase>=walkAt&&walk.sqrMagnitude>.01f&&!(nextCut&&Has("J01")))
+     else if(strikeIndex>0&&h.phase>=walkAt&&walk.sqrMagnitude>.01f&&!(nextCut&&DawnAutoBlade))
        h.recoverWalk=true;
    }
    if(zone!=null&&buffer==7)bufTime=0;
@@ -114,7 +115,7 @@ public partial class Ash {
      if(a==7&&cd[3]<=0){
        if(_forgeActive)ForgeDashStart();
        Face();if(walk.sqrMagnitude>.01f)h.d=walk.normalized;
-       h.act=0;h.dash=.235f;h.iframe=.325f;cd[3]=cap[3];bufTime=0;trail.Clear();
+       DawnStartDash();h.act=0;h.dash=.235f;h.iframe=.325f;cd[3]=cap[3];bufTime=0;trail.Clear();
        Spray(h.p,gold,16,2);PlayDash();
      }else if(a==6&&spirit>=100){
        bufTime=0;
@@ -128,7 +129,7 @@ public partial class Ash {
    bufTime-=dt;
    V speed=walk*MoveSpeed();
    if(h.dash>0){
-     V from=h.p;speed=h.d*Lerp(20,13,1-h.dash/.235f);
+     V from=h.p;speed=h.d*Lerp(20,13,1-h.dash/.235f)*ReachD(3);
      LineFx(from+Y*.65f,from+speed*dt+Y*.65f,.73f,gold,.16f);
    }else if(h.act==1){
      // Bring the swish ahead of contact, including the long drawn slash.
@@ -139,14 +140,22 @@ public partial class Ash {
      if(strikeIndex==0&&h.phase>=h.release){strikeIndex++;FireBasic();}
      if(h.recoverWalk){
        if(walk.sqrMagnitude>.01f)h.d=PlanarTurn(h.d,walk,dt*19);
-     }else speed=V.zero;
+      }else if(strikeIndex==0&&Art("q21"))speed*=.5f;
+     else speed=V.zero;
    }else if(h.act==6){
      speed=V.zero;
    }else if(h.act==5){
      if(Has("J22"))speed=V.zero;
    }else if(walk.sqrMagnitude>.05f)h.d=PlanarTurn(h.d,walk,dt*19);
    else if(Nearest(h.p) is Unit enemy)h.d=PlanarTurn(h.d,enemy.p-h.p,dt*9);
-   h.v=V.zero;h.Walk(dt,speed);h.p=ClampArena(h.p);
+   V was=h.p;h.v=V.zero;h.Walk(dt,speed);h.p=ClampArena(h.p);
+   if(Art("q3")&&speed.sqrMagnitude>.001f){
+     bool wasReady=_dawn.stride>=DawnStride-.0001f;
+     _dawn.stride=Min(DawnStride,_dawn.stride+Min(Dist(was,h.p),speed.magnitude*dt));
+     if(!wasReady&&_dawn.stride>=DawnStride-.0001f){
+       Play("StrideReady",.46f);Ring(h.p,.82f,DawnBlue,.21f);
+     }
+   }
  }
  void Area(V p,float radius,int damage,int source,Color tint){
    Ring(p,radius,tint,.34f);Spray(p+Y*.3f,tint,14,4);
