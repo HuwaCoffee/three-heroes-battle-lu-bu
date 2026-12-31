@@ -49,6 +49,29 @@ public partial class Ash
             return _aidForce*(.94f*Sin(PI*u)*(1-u)-.42f*Sin(PI*Clamp01(t/.069f)));
         }
     }
+    // Keep the original asset names/GUIDs. The three recordings are shared
+    // by all weapons. Logical contact names still govern throttling and FX.
+    struct RescueSequence
+    {
+        // Clear attack, delayed bloom, darker attack. No consecutive repeats,
+        // including across the wrap. No draws from the combat random stream.
+        static readonly string[] Takes={
+            "RescueBlade","RescueArrow","RescueHammer",
+            "RescueBlade","RescueHammer","RescueArrow"
+        };
+        const int FullGapTicks=20, RestartTicks=108; // 60 Hz, unsigned 16-bit cue serial.
+        int _lastFull,_next;
+        public string Next(int serial)
+        {
+            int elapsed=(serial-_lastFull)&65535;
+            if(_next!=0&&elapsed<FullGapTicks)return "RescueBeat";
+            if(elapsed>=RestartTicks||_next==Takes.Length)_next=0;
+            _lastFull=serial;
+            return Takes[_next++];
+        }
+    }
+    RescueSequence _localRescueSounds,_distantRescueSounds;
+
     // In a three-player party there is at most one strike that involves
     // neither this listener nor their weapon. Hold it until the end of the
     // current step/packet so a second target can be the listener themselves.
@@ -58,7 +81,7 @@ public partial class Ash
         if(_ambientAid.clip==null)return;
         var a=_ambientAid;_ambientAid=default;
         a.source._lastAidBeat=a.serial;
-        MixCue(a.clip,a.gain,a.pitch,a.pan,true);
+        MixCue(a.clip,a.gain,a.pitch,a.pan,true,a.serial);
     }
     void PresentRescue(V at,V d,int seat,int target,RescueContact kind,float progress,float force,int serial,float before)
     {
@@ -91,17 +114,15 @@ public partial class Ash
             RescueContact.Blade=>"RescueBlade", RescueContact.Arrow=>"RescueArrow",
             RescueContact.Hammer=>"RescueHammer", RescueContact.Fist=>"RescueBeat",_=>"RescueBeat"
         };
-        float amount=beat?.35f:kind==RescueContact.Hammer?.54f:.57f;
-        float pitch=.925f+.17f*Clamp01(progress)+.022f*Sin(f.spin);
-        if(kind==RescueContact.Hammer)pitch-=.05f;
-        if(kind==RescueContact.Fist)pitch-=.14f;
+        float amount=beat?.35f:.57f;
+        float pitch=.962f+.085f*Clamp01(progress)+.009f*Sin(f.spin);
         float pan=receiving?0:Clamp((at.x-h.p.x)*.047f,-.56f,.56f);
         if(!own&&!receiving){
             _ambientAid=(helper,serial,name,level*amount,pitch,pan);
             return;
         }
         helper._lastAidBeat=serial;
-        MixCue(name,level*amount,pitch,pan,false);
+        MixCue(name,level*amount,pitch,pan,false,serial);
     }
 
     // Two curved filaments are drawn towards the chest. No radial streaks,

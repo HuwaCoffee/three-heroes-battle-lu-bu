@@ -29,6 +29,8 @@ public partial class Ash
     void ResetTransientSound(){
         if(_audioOwner!=null)return;
         cueTimes.Clear();
+        _localRescueSounds=default;
+        _distantRescueSounds=default;
         duckUntil=footAt=0;
         stepPhase=-1;
         for(int i=0;i<voices.Length;i++){
@@ -183,7 +185,7 @@ public partial class Ash
         }
         MixCue(name,gain,pitch,pan,remote);
     }
-    void MixCue(string name,float gain,float pitch,float pan,bool remote){
+    void MixCue(string name,float gain,float pitch,float pan,bool remote,int rescueSerial=-1){
         if(!clips.TryGetValue(name,out var clip))return;
         bool important=!remote&&(name=="Charge"||name=="Perfect"||name=="Break"||name=="Level"||name=="Far"||name=="RescueRise"||
             name=="Fall"||name=="Sigil"||name=="Salvo"||name=="Warden"||name=="GuardBreak"||
@@ -216,6 +218,14 @@ public partial class Ash
             }
             if(!important&&protectedUntil[id]>clock)return;
         }
+        // Advance only an audible contact that passed the cooldown and voice
+        // budget. A distant helper cannot take the listener's next full hit.
+        if(rescueSerial>=0){
+            string take=remote?_distantRescueSounds.Next(rescueSerial):_localRescueSounds.Next(rescueSerial);
+            if(clips.TryGetValue(take,out var recording))clip=recording;
+            if(_traceEffect!=null)
+                Debug.Log($"RESCUE_TAKE tick={rescueSerial} event={name} clip={clip.name} remote={remote}");
+        }
         var s=voices[id];
         s.Stop();
         s.clip=clip;_lastCue=clip.name;s.priority=important?18:remote?125:80;
@@ -226,6 +236,6 @@ public partial class Ash
         s.Play();
         _traceEffect?.Invoke(name,s.pitch,s.volume,s.panStereo);
         if(_proof!=""&&name.StartsWith("Rescue",System.StringComparison.Ordinal))
-            Debug.Log($"COOP_CONTACT seat={MySeat} clip={name} level={s.volume:F3} pitch={s.pitch:F3} pan={s.panStereo:F2}");
+            Debug.Log($"COOP_CONTACT seat={MySeat} clip={name} level={s.volume:F3} pitch={s.pitch:F3} pan={s.panStereo:F2} take={clip.name}");
     }
 }

@@ -182,6 +182,29 @@ public partial class Ash
             float farRise=Gain("RescueRise");
             Check(farRise>.33f&&farRise<.35f,"team cue after relocation");
             Debug.Log($"DUYE_RESCUE_AUDIO own={Gain("RescueHammer"):F3} distantRise={farRise:F3}");
+            // Route the same input repeatedly and vary the weapon afterwards.
+            // The waveform depends on timing, never on weapon or remote traffic.
+            ResetTransientSound();
+            void CheckTake(int tick,string key,string expected,bool remote=false){
+                clock+=.2f;
+                int oldVoice=voice;
+                MixCue(key,.54f,1,0,remote,tick);
+                Check(voice==oldVoice+1&&_lastCue==expected,"rescue take "+key+" at "+tick);
+            }
+            CheckTake(65500,"RescueHammer","RescueBlade");
+            CheckTake(65526,"RescueHammer","RescueArrow");
+            CheckTake(2,"RescueBeat","RescueBeat");
+            CheckTake(13,"RescueArrow","RescueBlade",true);
+            CheckTake(14,"RescueBlade","RescueHammer");
+            CheckTake(41,"RescueBlade","RescueBlade");
+            CheckTake(68,"RescueBlade","RescueHammer");
+            CheckTake(95,"RescueBlade","RescueArrow");
+            CheckTake(107,"RescueBeat","RescueBeat");
+            CheckTake(119,"RescueBeat","RescueBlade");
+            CheckTake(240,"RescueArrow","RescueBlade");
+            ResetTransientSound();
+            CheckTake(241,"RescueBeat","RescueBlade");
+            Debug.Log("DUYE_RESCUE_TAKES_PASS shared, rapid, remote isolation, wrap and reset");
             walk = X;
             Queue(7);
             Player(.01f);
