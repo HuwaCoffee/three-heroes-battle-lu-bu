@@ -1,5 +1,5 @@
 const {chromium}=require("playwright"),fs=require('fs'),{pathToFileURL}=require('url'),path=require('path'),assert=require('node:assert/strict');
-const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../../Builds/Tools/渡夜4.2-三人配装簿.html'))).href;
+const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../../Builds/Tools/渡夜4.2.2-三人配装簿.html'))).href;
 (async()=>{const br=await chromium.launch({executablePath:process.env.PLANNER_CHROME||undefined,headless:true,args:['--disable-background-networking','--disable-component-update','--no-first-run']});
 try{
 const page=await br.newPage({viewport:{width:1300,height:860},deviceScaleFactor:1,locale:'zh-CN'});page.setDefaultTimeout(8000);
@@ -19,7 +19,7 @@ const overflow=async(n)=>{const q=await page.evaluate(()=>[document.documentElem
 const body=async(selector)=>page.locator(selector).innerText();
 await page.goto(url);
 if(errs.length)throw Error(errs.join('/'));
-const code=async()=>page.evaluate(()=>JSON.parse(localStorage.getItem('duye42.port.budget.v1')));
+const code=async()=>page.evaluate(()=>JSON.parse(localStorage.getItem('duye422.port.budget.v1')));
 const read=async(selector,expect)=>assert.ok((await body(selector)).includes(expect),[selector,expect,await body(selector)].join('/'));
 const person=p=>hit("person",p);
 const slot=(r,j)=>hit("slot",r+'-'+j);
@@ -32,7 +32,7 @@ await hit('route');await hit('progress',0);await hit('applyRoute');await have('�
 await hit('route');await hit('progress',1);await hit('applyRoute');await have('余 5 C');await hit('undo');await have('差 25 C');await hit('undo');await have('余 5 C');
 await hit('scene',0);await slot(1,1);await hit('cat',0);await hit('offer','n');await read('.inspect','未生效');await read('.inspect','没有可并排');await hit('payer',1);await a();await read('#work','1 颗宝石未生效');let g=await code();assert.deepEqual(g.teams[0][1][1],['n',1]);
 await slot(1,1);await hit('remove');assert.equal((await code()).teams[0][1][1],null);
-await slot(0,0);await hit('offer','q3');await a();await read('#work','未生效');await have('余 95 C');g=await code();assert.deepEqual(g.teams[0][0][2],['q11',2]);await slot(0,2);await read('.inspect','仅「剑气」生效');await hit('undo');await have('余 5 C');
+await slot(0,0);await hit('offer','q0');await a();await read('#work','未生效');await have('余 95 C');g=await code();assert.deepEqual(g.teams[0][0][2],['q11',2]);await slot(0,2);await read('.inspect','仅「剑气」生效');await hit('undo');await have('余 5 C');
 await hit('scene',2);await read('#work','435 C');await have('余 0 C');g=await code();await hit('list');await read('#dlg','预算、货架数量和槽位都够');await hit('code');
 const share=await page.locator('#code').inputValue();await page.locator('#code').fill('DY42.e30=');await hit('import');await read('#msg','没有改变');await page.keyboard.press('Escape');
 await hit('scene',0);await hit('list');await hit('code');await page.locator('#code').fill(share);await hit('import');assert.deepEqual((await code()).teams,g.teams);
@@ -89,6 +89,14 @@ for(const w of [1560,1180,1024,900,840,695,540,390,360,320]){
   await b('close').last().click();
 }
 await style(1300,830);await mode(1);await hit('step',2);await shot('solo');await have('余 0 C');
+const legacy=await code();
+legacy.teams[0][0]=[['q3',0],['q32',0],null,null,null];
+legacy.teams[0][3]=[['d1',0],['d14',0],null,null,null];
+await hit('list');await hit('code');
+await page.locator('#code').fill('DY42.'+Buffer.from(JSON.stringify(legacy)).toString('base64'));await hit('import');
+const updated=await code();
+assert.deepEqual(updated.teams[0][0],[['q0',0],null,null,null,null]);
+assert.deepEqual(updated.teams[0][3],[['d0',0],null,null,null,null]);
 console.log('PASS wave budgets, carryover, payment resets, undo, old and new save codes, disabled mold, gate, 10 widths');
 if(errs.length)throw Error(errs.join('/')); console.log('OK');
 }finally{await br.close()}

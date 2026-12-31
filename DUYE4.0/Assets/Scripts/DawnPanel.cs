@@ -18,17 +18,26 @@ public partial class Ash
     static readonly Color DawnPanelBase=Ink(0x0b151c),DawnPanelDeep=Ink(0x081217),DawnPanelEdge=Ink(0x395463),
         DawnMuted=Ink(0x9cb2bb),DawnActive=Ink(0x63e6d3),DawnNo=Ink(0xff9a84),DawnBlock=Ink(0x162b36);
     static Color DawnTint(DawnItem item)=>item==null?wEdge:item.Universal?DawnActive:item.id=="q11"?DawnRed:DawnHues[item.slot];
-    static readonly string[] DawnTabs={"商店","背包","锻体","图鉴"};
+    static readonly string[] DawnTabs={"试装","背包","锻体","图鉴"};
     static readonly string[] DawnShelves={"核心","专属","通用"};
     static readonly int[] DawnStats={0,1,2,3,5,6,7,8,9,10,12};
     bool DawnLocked=>_inRoom&&_link!=null&&!_link.Host?_dawnRemoteBusy:DawnBusy;
     void DawnIcon(int icon,float x,float y,float size,float dim=1){
+        if(icon==160||icon==161){
+            var accent=icon==160?DawnHues[0]:DawnHues[3];
+            var center=new XY(x+size*.5f,y+size*.5f);
+            WBegin();WArc(center,size*.46f,size*.46f,A(accent,.29f*dim),DawnPanelDeep,0,2*PI,28);
+            WArc(center,size*.46f,Max(1,size*.028f),A(accent,.86f*dim),0,2*PI,28);
+            WArc(center,size*.41f,1,A(accent,.33f*dim),0,2*PI,28);GL.End();
+            ForgePicture(icon==160?"art5":"art9",x+size*.025f,y,size*.95f,size,dim);
+            return;
+        }
         if(!_dawnAtlas)_dawnAtlas=Resources.Load<Texture2D>("DawnSigils");
         if(!_dawnAtlas||icon<0)return;
         RectTex(x,y,size,size,new Color(dim,dim,dim,1),_dawnAtlas,(icon%16)/16f,1-(icon/16+1)/16f,1/16f,1/16f);
     }
     void DawnResetView(){
-        DropComparison();
+        DropComparison();StallReset();
         _dawnStage=_dawnSchool?2:0;_dawnFor=-1;_dawnShop=-1;_dawnRow=_dawnPage=_dawnTab=_dawnShelf=_dawnSelected=0;_dawnSlot=_dawnInspect=-1;
         _dawnPendingInspect=-1;_dawnNews="";_dawnNewsEnd=0;_dawnStamp=0;_dawnIncoming=_dawnPinned=0;
     }
@@ -45,6 +54,7 @@ public partial class Ash
         _dawnFor=-1;_dawnRow=Clamp(_dawnRow,0,3);_dawnShop=shop;
         wildPage=4;pendingClick=null;wildClick=0;_dawnNewsEnd=0;_dawnStamp=Gear.stamp;
         DawnTab(shop<0?1:0);
+        if(AtStall)StallEnter();
         if(shop<0){
             _dawnShelf=-1;
             if(DawnPackCount()==0)_dawnInspect=16+_dawnRow;
@@ -89,6 +99,7 @@ public partial class Ash
         if(core.slot==3)return "冷却 "+DashD().ToString("0.##")+" 秒";
         if(core.slot==2)return "100 能量";
         if(core.slot==1)return "冷却 "+CoolD(core.cd).ToString("0.##")+" 秒";
+        if(Art("q0"))return "间隔 "+(1/(basicForm.rate*(1+BonusSpeed()*.01f))).ToString("0.##")+" 秒";
         if(Art("q3"))return "走满 "+DawnStride+" 米";
         if(Art("q1"))return (1+Gem(0,'n'))+" 道剑气";
         if(Art("q4"))return "第三刀跳劈";
@@ -189,6 +200,7 @@ public partial class Ash
         _dawnGoods.Clear();
         if(_dawnTab==2){_dawnGoods.AddRange(DawnStats);return;}
         for(int pass=0;pass<2;pass++)foreach(var a in DB.items){
+            if(a.Archived)continue;
             if(_dawnTab==1){
                 if(Gear.pack[a.code]==0)continue;
                 if(_dawnShelf>=0&&(_dawnShelf==0?!a.Core:_dawnShelf==1?a.kind!=2:!a.Universal))continue;
@@ -205,17 +217,16 @@ public partial class Ash
     void DawnCard(float x,float y,int code,bool chosen){
         bool body=_dawnTab==2;
         DawnItem a=body?null:Token(code);
-        bool shop=_dawnTab==0;
-        bool sold=shop&&Gear.sold.Contains(DawnSku(_dawnShop,code));
-        bool have=shop&&DawnSubject==this&&a.Core&&(_dawnSchool?Gear.cores[a.slot]==a.code:Gear.Carries(code));
+        bool shop=_dawnSchool&&_dawnTab==0;
+        bool have=shop&&a.Core&&Gear.cores[a.slot]==a.code;
         bool hot=Hot(x,y,264,80);
         Color c=body?wGlow:DawnTint(a);
         bool cap=body&&!CanGrow(stats[code]);
-        var inkColor=sold||have||cap?DawnMuted:c;
+        var inkColor=have||cap?DawnMuted:c;
         Fade(x,y,264,80,Color.Lerp(DawnBlock,c,chosen?.18f:hot?.1f:.018f),chosen?DawnBlock:Ink(0x0c1c26));
         Frame(x,y,264,80,chosen?c:hot?A(c,.69f):DawnPanelEdge,chosen?1.8f:1);
         if(chosen)Box(x+1,y+12,3,56,c);
-        DawnIcon(body?138+code:a.icon,x+9,y+12,56,sold||have||cap?.51f:1);
+        DawnIcon(body?138+code:a.icon,x+9,y+12,56,have||cap?.51f:1);
         if(!body&&(shop||_dawnTab==3)){
             var owner=DawnSubject;
             if(owner.Gear.wish==code||DawnDesired(a)){
@@ -224,30 +235,31 @@ public partial class Ash
             }
         }
         string name=body?stats[code].name:a.name;
-        WOneLine(name,x+74,y+7,shop?120:142,35,19,sold||have||cap?DawnMuted:chosen?wWhite:wSilver,1,true);
+        WOneLine(name,x+74,y+7,shop?120:142,35,19,have||cap?DawnMuted:chosen?wWhite:wSilver,1,true);
         string label="",right="";
         if(body){
             var stat=stats[code];
             label=S(stat.id).ToString("0.##")+stat.unit+"   →   "+NextValue(stat).ToString("0.##")+stat.unit;
             right=cap?"已满":StatGain(stat);
         }else{
-            if(shop)right=have?"已持有":_dawnSchool?"试装":sold?"售罄":DawnPrice(a)+" C";
+            if(shop)right=have?"已持有":"试装";
             else if(_dawnTab==1)right="×"+Gear.pack[code];
             else right=Gear.Carries(code)?"持有":a.price+" C";
             label=a.Core?a.play:a.Universal?a.tag:Token(a.parent).name+"专属";
             if(a.kind==2&&DawnSubject.Gear.Row(_dawnRow).id!=a.parent)label+="  ·  待换";
             if(a.Universal&&DawnSubject.Gear.Reason(_dawnRow,a)!="")label+="  ·  未生效";
         }
-        WOneLine(right,x+194,y+8,59,32,17,shop&&!_dawnSchool&&!sold&&!have&&DawnPrice(a)>Gear.cash?DawnNo:shop?wWarm:inkColor,2,true);
+        WOneLine(right,x+194,y+8,59,32,17,shop?wWarm:inkColor,2,true);
         WOneLine(label,x+74,y+41,179,30,16,chosen?inkColor:DawnMuted,1);
         if(Tap(hot)){_dawnSelected=body?code+1:code;_dawnInspect=-1;Play("MarketTick",.44f,1+.041f*(code%5));}
     }
     void DawnHeader(float x,float y){
-        for(int i=0;i<4;i++){
-            string title=_dawnSchool&&i==0?"试装":DawnTabs[i];
+        int firstTab=_dawnSchool?0:1,step=_dawnSchool?136:181;
+        for(int i=firstTab;i<4;i++){
+            string title=DawnTabs[i];
             if(i==1)title+=" "+DawnPackCount();
             if(i==2&&wh.level/3>wh.spent)title+=" +"+(wh.level/3-wh.spent);
-            if(DawnButton(title,x+i*136,y,128,44,DawnActive,_dawnTab==i,i!=0||_dawnShop>=0||DawnNear()>=0,19)){
+            if(DawnButton(title,x+(i-firstTab)*step,y,step-8,44,DawnActive,_dawnTab==i,i!=0||_dawnShop>=0||DawnNear()>=0,19)){
                 if(i==0&&_dawnShop<0)_dawnShop=DawnNear();
                 DawnTab(i);
             }
@@ -299,7 +311,7 @@ public partial class Ash
             WOneLine(tip,x,y+253,536,32,17,DawnMuted);
             if(DawnButton("查阅完整图鉴",x+169,y+302,198,42,wWarm))DawnTab(3);
         }
-        var status=_dawnTab==0?(_dawnSchool?"试招场  ·  可以反复试装":DawnSubject!=this?"代购给"+Titles[DawnSubject.role]+"  ·  消耗自己的 C":InCourt?"铸庭行商  ·  每件限购一次":_dawnShop==0?"渡口行商  ·  每件限购一次":"行商  ·  每件限购一次"):
+        var status=_dawnTab==0?"试招场  ·  可以反复试装":
             _dawnTab==2?"剩余 "+(wh.level/3-wh.spent)+" 点   ·   已分配 "+wh.spent:"共 "+_dawnGoods.Count+" 项";
         WOneLine(status,x,y+362,282,33,16,DawnMuted,1);
         DawnTogglePage(x+286,y+362,pages);
@@ -338,8 +350,8 @@ public partial class Ash
         WOneLine("已开 "+n+" / 4 格      花费 "+cost+" C      余额 "+Gear.cash+" C",x,y+151,536,38,18,wWarm,1);
         if(DawnButton("返回",x,y+215,143,55,wSilver))_dawnInspect=-1;
         bool can=shop>=0&&Gear.cash>=cost;
-        if(DawnButton(shop<0?"需要靠近商人":can?"确认开槽   ·   "+cost+" C":"还差 "+(cost-Gear.cash)+" C",x+153,y+215,383,55,wWarm,can,can)){
-            DawnClick(DawnOp.Unlock,row,shop*4+n);_dawnInspect=-1;
+        if(DawnButton(shop<0?"需要靠近商人":can?"去行商处开孔   ·   "+cost+" C":"还差 "+(cost-Gear.cash)+" C",x+153,y+215,383,55,wWarm,can,can)){
+            DawnPage(shop);StallStock(row,null,true);
         }
     }
 
@@ -400,27 +412,24 @@ public partial class Ash
                     DawnClick(DawnOp.Remove,_dawnInspect,a.code);_dawnInspect=-1;_dawnTab=1;_dawnSelected=a.code;_dawnShelf=-1;
                 }
             }else{
-                if(DawnButton("查看专属",x,action,206,55,wSilver)){
-                    _dawnInspect=-1;_dawnShelf=1;_dawnPage=_dawnSelected=0;if(_dawnTab==1)_dawnTab=3;
+                if(DawnButton(a.id=="q0"||a.id=="d0"?"查看通用":"查看专属",x,action,206,55,wSilver)){
+                    _dawnInspect=-1;_dawnShelf=a.id=="q0"||a.id=="d0"?2:1;_dawnPage=_dawnSelected=0;if(_dawnTab==1)_dawnTab=3;
                 }
                 bool at=DawnNear()>=0;
                 if(DawnButton(at?"去商店换核心":"查看核心图鉴",x+217,action,319,55,DawnActive,true)){
-                    DawnTab(at?0:3);if(at)_dawnShop=DawnNear();
+                    if(at){DawnPage(DawnNear());if(AtStall)StallStock(line);}else DawnTab(3);
                 }
             }
-        }else if(_dawnTab==0){
-            int price=DawnPrice(a);
-            bool sold=Gear.sold.Contains(DawnSku(_dawnShop,a.code));
-            bool enough=_dawnSchool||Gear.cash>=price,ownedCore=!ordering&&a.Core&&(_dawnSchool?Gear.cores[a.slot]==a.code:Gear.Carries(a.code));
-            bool can=!sold&&enough&&!ownedCore&&_dawnShop>=0;
-            int available=_dawnSchool?DawnTrialSlot(line):Gear.Spare(line);
-            bool direct=!ordering&&!DawnLocked&&(a.Core||available>=0&&Gear.Reason(line,a,available)=="");
-            if(can&&direct&&DawnButton(_dawnSchool?"先放入背包":"只买入背包",x,action,167,55,wSilver))DawnClick(DawnOp.Store,a.code,_dawnShop*4+line);
-            string label=sold?"本店已售罄":ownedCore?"已持有此核心":!enough?"还差 "+(price-Gear.cash)+" C":
-                (ordering?"代购入背包 · "+Titles[DawnSubject.role]:direct?"购买并装上":"买入背包")+"   ·   "+price+" C"+(DawnDiscount(a)?"  已减 10":"");
-            if(_dawnSchool)label=ownedCore?"正在使用同款核心":!direct?"放入背包":!a.Core&&available>=0&&Gear.socket[available]>0?"试装   ·   替换第 "+(available%4+1)+" 格":"免费试装";
-            float gap=can&&direct?179:0;
-            if(DawnButton(label,x+gap,action,536-gap,55,wWarm,can,can,20))DawnClick(ordering?DawnOp.Store:DawnOp.Buy,a.code,_dawnShop*4+line);
+        }else if(_dawnTab==0&&_dawnSchool){
+            bool same=a.Core&&Gear.cores[a.slot]==a.code;
+            int available=DawnTrialSlot(line);
+            bool direct=!DawnLocked&&(a.Core||available>=0&&Gear.Reason(line,a,available)=="");
+            if(!same&&direct&&DawnButton("先放入背包",x,action,167,55,wSilver))
+                DawnClick(DawnOp.Store,a.code,line);
+            string label=same?"正在使用同款核心":!direct?"放入背包":!a.Core&&available>=0&&Gear.socket[available]>0?
+                "试装   ·   替换第 "+(available%4+1)+" 格":"免费试装";
+            float gap=!same&&direct?179:0;
+            if(DawnButton(label,x+gap,action,536-gap,55,wWarm,!same,!same,20))DawnClick(DawnOp.Buy,a.code,line);
         }else if(_dawnTab==1){
             bool valid=a.Core?role==a.hero&&Gear.cores[a.slot]!=a.code:to>=0;
             if(DawnButton("放到地上",x,action,178,55,wWarm,false,a.price>0)){
@@ -445,6 +454,7 @@ public partial class Ash
     void DawnPanel(){
         if(h.hp<=0){wildPage=0;return;}
         if(_dawnShop<0&&_dawnTab==0)DawnTab(1);
+        if(AtStall){StallPanel();return;}
         if(_dawnStamp!=Gear.stamp){
             _dawnStamp=Gear.stamp;
             // Follow the actual socket only after the host confirms. Replacing a gem
@@ -475,7 +485,10 @@ public partial class Ash
         DawnIcon(_dawnSchool?156:151,x+793,y+23,43);
         WOneLine(_dawnSchool?"免费试装":Gear.cash+" C",x+847,y+20,144,48,26,wWarm,1,true);
         if(DawnButton("属性",x+984,y+24,95,43,wSilver)){wildPage=2;return;}
-        if(DawnButton(InCourt?"锻体":"赐福",x+1090,y+24,95,43,wSilver)){if(InCourt){DawnTab(2);return;}wildPage=3;_wBook=0;_wSkill=-1;return;}
+        if(InCourt){
+            int near=DawnNear();
+            if(DawnButton("F  行商",x+1090,y+24,95,43,wWarm,false,near>=0)){DawnPage(near);return;}
+        }else if(DawnButton("赐福",x+1090,y+24,95,43,wSilver)){wildPage=3;_wBook=0;_wSkill=-1;return;}
         if(DawnButton("关闭   Esc",x+1196,y+24,134,43,wSilver)){wildPage=0;return;}
         Box(x+20,y+87,1320,1,DawnPanelEdge);Box(x+777,y+108,1,682,DawnPanelEdge);
         WOneLine("主动招式",x+29,y+95,126,37,18,wSilver,1,true);
@@ -501,7 +514,7 @@ public partial class Ash
         bool news=Time.unscaledTime<_dawnNewsEnd;
         Box(x+24,y+748,740,45,A(news?DawnActive:wEdge,.09f));
         string message=InCourt?CourtPanelTip:_inRoom?"联机中时间继续流动    "+WTime(wild.left)+"    ·    请留意周围敌人":"单人配装时暂停    ·    按 P 或 Esc 返回战斗";
-        if(!InCourt&&_dawnShop>=0&&!_inRoom)message="每人独立结算   ·   可以保留 C，到下一位商人再买";
+        if(!InCourt&&DawnNear()>=0&&!_inRoom)message="F  前往行商    ·    P 或 Esc 返回战斗";
         if(_dawnDrill)message=DrillClear?"渡口合练    ·   选中一件货点求购，模拟队友会代购并放在地上":"合练配装时战斗暂停    ·   正式联机时战斗继续";
         if(_dawnSchool)message="试招场    ·    T  重置战斗    Y  换整套配装    离开后清空";
         WOneLine(news?_dawnNews:message,x+38,y+749,710,42,17,news?wGlow:wWarm,1,news);

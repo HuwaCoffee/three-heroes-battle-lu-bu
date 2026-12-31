@@ -31,6 +31,17 @@ public partial class Ash
             kit.Rebuild();return true;
         }
     }
+    // Convert a copy for live play only. Preserve the exact voyage in the journal.
+    static bool DawnUpdateLegacyKit(DawnKit kit){
+        bool changed=false;
+        for(int row=0;row<4;row++){
+            var a=kit.Row(row);
+            if(a.Archived){kit.cores[row]=DB.basic[a.hero,row];changed=true;}
+        }
+        for(int j=0;j<16;j++)if(Token(kit.socket[j])?.Archived==true){kit.socket[j]=0;changed=true;}
+        if(changed)kit.Rebuild();
+        return changed;
+    }
     DawnLog DawnRemember(){
         if(Gear==null||_dawnSchool)return null;
         var save=new DawnLog{level=wh.level,cash=Gear.cash,earn=Gear.earned,paid=Gear.paid,slots=new string[20]};
@@ -46,6 +57,7 @@ public partial class Ash
     void DawnRehearse(PortEntry entry){
         if(_inRoom||PortInField||entry.dawn==null)return;
         var result=new DawnKit(entry.hero);if(!entry.dawn.Restore(entry.hero,result))return;
+        bool classic=DawnUpdateLegacyKit(result);
         var picks=entry.picks;
         DawnStudy(entry.hero);
         _dawnRehearsal=true;_dawnSentry=false;
@@ -58,7 +70,7 @@ public partial class Ash
             if(i>=catalog.Length&&i<catalog.Length+stats.Length&&Grant(i))wh.spent++;
         }
         DawnStudyReset();
-        Tell("已还原这一局的招式、宝石和锻体。试招场全开槽，不带神殿赐福。",2,5.5f);
+        Tell(classic?"旧版招式已换回斩击与翻滚，旧专属留空。原战报保留。":"已还原这一局的招式、宝石和锻体。试招场全开槽，不带神殿赐福。",2,5.5f);
     }
     bool DawnJournal(PortEntry entry,float x,float y){
         var record=entry.dawn;if(record==null||!record.Complete)return false;

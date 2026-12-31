@@ -72,7 +72,11 @@ public partial class Ash
     void DawnBrowse(DawnItem a,int row,int tab){
         int at=DawnNear();
         if(tab==0&&(at<0||!DawnStock(at,a,DawnSubject.role)))tab=3;
-        DawnTab(tab);if(tab==0)_dawnShop=at;
+        DawnTab(tab);_dawnShop=tab==0?at:-1;
+        if(AtStall){
+            _dawnRow=row;StallEnter(-1,a);
+            Play("MarketOpen",.59f);return;
+        }
         _dawnRow=row;_dawnShelf=a.Core?0:a.Universal?2:1;
         DawnList();int index=_dawnGoods.IndexOf(a.code);
         _dawnPage=Max(0,index/6);_dawnSelected=a.code;
@@ -89,7 +93,11 @@ public partial class Ash
         DawnItem go=null;
         if(n<=2){
             Box(x,y+8,536,1,A(DawnPanelEdge,.72f));
-            if(!a.Universal){
+            if(core==a&&(a.id=="q0"||a.id=="d0")){
+                WOneLine("原招强化   ·   可用下方通用宝石",x+1,y+13,480,32,17,DawnTint(a),1,true);
+                string guide=a.id=="q0"?"范围、伤害、出手速度、回能、会心、首击溅射":"冷却缩减和距离延伸。延伸距离不会延长无敌时间。";
+                WOneLine(guide,x+1,y+50,534,41,17,wSilver,1);
+            }else if(!a.Universal){
                 WOneLine(core.name+"  ·  专属强化",x+1,y+15,316,29,16,DawnTint(core),1,true);
                 WOneLine("点图标查看",x+336,y+15,199,29,15,DawnMuted,2);
                 int i=0;

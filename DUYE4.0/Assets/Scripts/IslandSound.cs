@@ -172,6 +172,9 @@ public partial class Ash
         if(_proof!=""&&_inRoom&&wild!=null&&wild.phase==2&&name=="WaveSplit"&&seat==0)_dawnSplitHeard=true;
         bool contact=name=="ArrowHit"||name=="Cut0"||name=="Cut1"||name=="Harvest"||name=="ArrowBlast";
         bool remote=_inRoom&&seat>=0&&seat!=MySeat&&(!world||contact);
+        // Keep other players' sounds and the wire protocol intact. A local
+        // checkout plays the socket/pack cue once when the item touches down.
+        if(!remote&&(name=="JadeSet"||name=="ForgeOpen")&&StallDelayCue(name))return;
         if(remote&&(name=="ForgeReady"||name=="StrideReady"||name=="BowReady"||name=="Heal"||name=="Level"||name=="Perfect"||name=="Break"))return;
         float pan=0;
         if((remote||world)&&h!=null){

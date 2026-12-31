@@ -14,7 +14,7 @@ public partial class Ash
     IEnumerator CheckRescueFeedback()
     {
         // Preserve the original V4 timing fixture on unmodified forms. CourtMarketProof also
-        // exercises the charged 360 degree starter and live market weapons in the same arena.
+        // exercises the original forward-facing slash and live market weapons in the same arena.
         OpenRescuePractice(baseline:true);
         var wait=new WaitForEndOfFrame();
         var trace=new System.Text.StringBuilder();

@@ -19,7 +19,7 @@ public partial class Ash
         Debug.Log("DAWN_BUDGET_PASS");
     }
     static readonly string[][] DawnShopping={
-        new[]{"q1","n","q11","q13","d","e12","r11","d12"},
+        new[]{"q1","n","q11","q13","d","e12","r11","l"},
         new[]{"n","be12","bq11","d","bq12","br11","bd11"},
         new[]{"hq2","hq21","hq22","hq23","d","he12","hr11","hd11"}
     };

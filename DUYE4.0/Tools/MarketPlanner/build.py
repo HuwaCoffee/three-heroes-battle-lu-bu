@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 GAME = HERE.parents[1]
 RES = GAME / 'Assets' / 'Resources'
 SCRIPTS = GAME / 'Assets' / 'Scripts'
-DEFAULT = GAME / 'Builds' / 'Tools' / '渡夜4.2-三人配装簿.html'
+DEFAULT = GAME / 'Builds' / 'Tools' / '渡夜4.2.2-三人配装簿.html'
 
 
 def read(path):
@@ -36,6 +36,10 @@ def generate():
     config = json.loads(read(RES / 'DawnMarket.json'))
     if (len(config['courtSolo']), len(config['courtTeam']), len(config['slots'])) != (4, 6, 3):
         raise ValueError('Check waves and maximum sockets in DawnMarket.json')
+    # Preserve old voyage records in Unity but do not sell the retired starters.
+    archived = {'q3', 'd1'}
+    config['items'] = [e for e in config['items']
+                       if e['id'] not in archived and e['parent'] not in archived]
     items = {entry['id']: entry for entry in config['items']}
     if len(items) != len(config['items']):
         raise ValueError('Duplicate market item ID')
@@ -60,6 +64,9 @@ def generate():
     data = raw.replace('<', r'\u003c')
     atlas = base64.b64encode((RES / 'DawnSigils.png').read_bytes()).decode('ascii')
     parts = {'ATLAS': atlas, 'CSS': read(HERE / 'party.css'), 'APP': read(HERE / 'party.js')}
+    for art in (5, 9):
+        icon = GAME / 'Assets' / 'StreamingAssets' / 'ForgeUI' / f'art{art}.png'
+        parts[f'ART{art}'] = base64.b64encode(icon.read_bytes()).decode('ascii')
     template = read(HERE / 'party.html')
     for key, value in parts.items():
         template = template.replace(f'@{key}@', value)

@@ -91,7 +91,7 @@ public partial class Ash
             DawnCompareNext();
             WildAssert(_priorDamage==previous&&SampleDamage==0&&spirit==100&&h.hp==h.max,"comparison resets encounter "+stage);
             WildAssert(Gem(0,'n')==Min(2,stage)&&Art("q11")== (stage>=3)&&Art("q13")== (stage>=4)&&
-                Art("e14")&&Art("r23")&&Art("d13"),"one active row changes "+stage);
+                Art("e14")&&Art("r23")&&Art("d0")&&Gem(3,'l')==2&&Gem(3,'c')==1,"one active row changes "+stage);
             for(int x=0;x<16;x++)if(originalKit.socket[x]!=untouched[x])throw new Exception("comparison touched source kit");
             Step(29,0,h.p+Z);Clean();
             Step(4,CombatInput.LeftMouse,h.p+Z*9);
@@ -120,12 +120,12 @@ public partial class Ash
                     throw new Exception($"dark preset {hero}/{style}/{i} "+Token(Gear.socket[i]).name);
             }
             foreach(var a in DB.items){
-                if(!a.Core||a.hero!=hero)continue;
+                if(a.Archived||!a.Core||a.hero!=hero)continue;
                 int row=a.slot,p=row*4;coreCount++;Gear.cores[row]=a.code;
                 Array.Clear(Gear.socket,0,16);
                 for(int i=0;i<4;i++)if(i!=row)Gear.cores[i]=DB.basic[role,i];
                 foreach(var b in DB.items){
-                    if(b.Core)continue;
+                    if(b.Archived||b.Core)continue;
                     Gear.socket[p]=b.code;Gear.socket[p+1]=0;
                     if(b.id=="q14")Gear.socket[p+1]=Token("n").code;
                     Gear.Rebuild();
@@ -177,7 +177,7 @@ public partial class Ash
                 if(DawnBusy)throw new Exception("lingering state locks gear after "+a.id);
             }
         }
-        WildAssert(coreCount==31&&attachments==95&&pairs==372&&styles==12,"full roster coverage");
+        WildAssert(coreCount==31&&attachments==87&&pairs==372&&styles==12,"full roster coverage");
         Menu();WildAssert(!_dawnSchool&&Gear==null,"study cleared on return");
         StartRun(false,true);
         WildAssert(!_dawnSchool&&Gear.open[0]==1&&Gear.cash==100&&wh.level==1&&Gear.Installed==0,"no free gear leaked into voyage");

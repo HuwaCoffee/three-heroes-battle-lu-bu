@@ -13,6 +13,8 @@ public partial class Ash
         public int kind,hero,slot,price,icon;
         public float cd,life,reach,radius,cast,power,energy,wave;
         [NonSerialized] public byte code;
+        // Old voyage records keep their original IDs. No legacy offers or new grants.
+        public bool Archived=>id=="q3"||id=="d1"||parent=="q3"||parent=="d1";
         public bool Core=>kind==1;
         public bool Universal=>kind==0;
     }
@@ -29,7 +31,10 @@ public partial class Ash
                 Array.Exists(courtSolo,p=>p<0)||Array.Exists(courtTeam,p=>p<0))throw new InvalidDataException("铸庭赏金表异常");
             for(int i=0;i<items.Length;i++){
                 var a=items[i];a.code=(byte)(i+1);byId.Add(a.id,a);
-                if(a.Core&&a.price==0)basic[a.hero,a.slot]=a.code;
+                if(a.Core&&a.price==0&&!a.Archived){
+                    if(basic[a.hero,a.slot]!=0)throw new InvalidDataException("起始招式重复");
+                    basic[a.hero,a.slot]=a.code;
+                }
             }
             foreach(byte key in basic)if(key==0)throw new InvalidDataException("缺少起始招式");
         }
@@ -140,7 +145,7 @@ public partial class Ash
         var form=forms[role==1?5:role==2?4:Art("q2")?3:Art("q4")?2:Art("q3")?1:0];
         if(!remote&&form!=basicForm){swordStep=0;reverseNext=false;_dawn.holdCharge=0;_dawn.stride=0;}
         basicForm=form;if(first||h.act==0)swing=basicForm;
-        if(first)_dawn.stride=3;
+        if(first)_dawn.stride=Art("q3")?3:0;
         if(!remote){
             h.max=LifeCap(S("HP"));h.hp=Min(h.hp,h.max);
             cap[3]=DashD();
@@ -155,7 +160,7 @@ public partial class Ash
     bool DawnDiscount(DawnItem a)=>wh.port.held==Relic.Mold&&!Gear.mold&&a.kind==2;
     // Each visit sees the same stock. No reroll on close, purchase, reconnect or core swap.
     bool DawnStock(int site,DawnItem a,int hero){
-        if(a==null||a.hero>=0&&a.hero!=hero)return false;
+        if(a==null||a.Archived||a.hero>=0&&a.hero!=hero)return false;
         if(_dawnSchool)return true;
         if(a.price<=0)return false;
         if(site!=0)return true;
@@ -391,7 +396,7 @@ public partial class Ash
         if(!_inRoom||row>=4)return "";
         if(code==0){Gear.wish=0;return "已取消求购";}
         var a=Token(code);
-        if(a==null||a.price==0||a.hero>=0&&(a.hero!=role||a.slot!=row)||a.Core&&Gear.Carries(code))return "请选择自己需要的物品";
+        if(a==null||a.Archived||a.price==0||a.hero>=0&&(a.hero!=role||a.slot!=row)||a.Core&&Gear.Carries(code))return "请选择自己需要的物品";
         Gear.wish=a.code;Gear.wishRow=(byte)row;
         if(Market.elapsed>=Gear.wishNext){
             Gear.wishNext=Market.elapsed+4;

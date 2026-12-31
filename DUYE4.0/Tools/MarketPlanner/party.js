@@ -81,7 +81,9 @@ function assign(g,h) {
  const basis=sum(target.map(l=>l.a.price))-Math.min(target.filter(l=>l.a.kind===2).length,pay.filter(b=>b.disc).length)*10;
  if(sum(pay.map(b=>b.free))<basis)return '全队余款不够，至少还缺 '+numeral(basis-sum(pay.map(b=>b.free)))+'。';
  const dup=id=>target.filter(l=>l.a.id===id).length;
- target.sort((u,v)=>dup(v.a.id)-dup(u.a.id)||v.a.price-u.a.price);
+ // Ask the owner to cover expensive pieces first. Prioritising duplicates
+ // left 20 C stranded when the next cheapest gemstone cost 25 C.
+ target.sort((u,v)=>v.a.price-u.a.price||dup(v.a.id)-dup(u.a.id));
  const result=[]; let cycle=0;
  function explore(i){
     if(i===target.length)return true;
@@ -104,7 +106,7 @@ function assign(g,h) {
 function scene(i) {
  const g={v:1,i,teams:copy(defaultKits),route:people.map(()=>copy(journeys[i+1])),mold:[false,false,false],show:0,styles:[0,0,0]};
  if(i===0){
-   g.teams[0]=parseKit('q1 n q11/e1/r1/d1',0);
+   g.teams[0]=parseKit('q1 n q11/e1/r1/d0',0);
    g.teams[0][0][1][1]=1;g.teams[0][0][2][1]=2;
  }else{
    for(const h of people)g.teams[h]=parseKit(plans[4*h+(i===3&&h===0?1:0)][h===0&&i>1?3:2],h);
@@ -132,9 +134,29 @@ function valid(g){
      }));
  });
 }
-const storageKey='duye42.port.budget.v1';
+const storageKey='duye422.port.budget.v1';
+// Convert a decoded copy, never the other version's saved parties.
+function convertOldPlan(plan) {
+ let converted=false;
+ if(!plan||!Array.isArray(plan.teams))return false;
+ for(const team of plan.teams){
+   if(!Array.isArray(team))continue;
+   for(const row of team){
+     if(!Array.isArray(row))continue;
+     row.forEach((pair,i)=>{
+       if(!Array.isArray(pair)||pair.length!==2||typeof pair[0]!=='string')return;
+       if(i===0&&(pair[0]==='q3'||pair[0]==='d1')){
+          pair[0]=pair[0]==='q3'?'q0':'d0';converted=true;
+       }else if(i>0&&/^(q3|d1)[1-4]$/.test(pair[0])&&people.includes(pair[1])){
+          row[i]=null;converted=true;
+       }
+     });
+   }
+ }
+ return converted;
+}
 let g=scene(0),h=0,r=0,j=1,cat=0,pick='n',payer=1,history=[],timer=null,draft=null,editSeat=3;
-try{const saved=JSON.parse(localStorage.getItem(storageKey));if(valid(saved))g=saved;}catch{}
+try{const saved=JSON.parse(localStorage.getItem(storageKey)||localStorage.getItem('duye42.port.budget.v1'));convertOldPlan(saved);if(valid(saved))g=saved;}catch{}
 function save(){
  try{localStorage.setItem(storageKey,JSON.stringify(g));el('savehere').textContent='已保存在本机浏览器 · 与游戏存档分开';}
  catch{el('savehere').textContent='仅本次保留 · 清单中可复制配装码';}
@@ -157,6 +179,7 @@ function selectSlot(rr,jj){
 }
 function icon(a,size=34){
  if(typeof a==='string')a=item[a];
+ if(a.id==='q0'||a.id==='d0')return '<i class="ic baseMove" aria-hidden="true" style="--z:'+size+'px;--move:var(--'+(a.id==='q0'?'blade':'roll')+')"></i>';
  return `<i class="ic" aria-hidden="true" style="--z:${size}px;--xx:${(a.icon%16)*100/15}%;--yy:${Math.floor(a.icon/16)*100/15}%"></i>`;
 }
 function svg(id){return `<svg aria-hidden="true"><use href="#${id}"/></svg>`}
@@ -421,10 +444,10 @@ function handle(b){
    try{
      const str=el('code').value.trim();
      if(!str.startsWith('DY42.')||str.length>12000)throw Error();
-     const newG=JSON.parse(atob(str.slice(5)));
+     const newG=JSON.parse(atob(str.slice(5))), converted=convertOldPlan(newG);
      if(!valid(newG))throw Error();
      change(()=>g={v:1,trial:modeOf(newG),wave:newG.wave||0,route:newG.route,mold:newG.mold,styles:newG.styles,show:newG.show,i:-1,teams:newG.teams},false);
-     h=0;selectSlot(0,0);dlg.close();tell('三人的配装和预算已还原。');
+     h=0;selectSlot(0,0);dlg.close();tell(converted?'主宰旧起手已还原斩击和翻滚，旧专属留空，请核对预算。':'三人的配装和预算已还原。');
    }catch{el('msg').textContent='配装码不完整或版本不匹配，原配装没有改变。';return}
    break;
  }

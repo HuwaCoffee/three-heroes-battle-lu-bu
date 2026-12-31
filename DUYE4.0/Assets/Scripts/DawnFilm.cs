@@ -87,7 +87,7 @@ public partial class Ash
             if(t==0)Practice("q1 n n q11 q13");
             if(t==3)buttons=Q;
         });
-        Take(66,"q3","出发    /    渡口","落地有 100 C，先看再买","每人一笔钱。按 F 逛行商，也可以直接出发，把钱留到下一站。",1,.82f,t=>{
+        Take(66,"q0","出发    /    渡口","落地有 100 C，先看再买","每人一笔钱。按 F 逛行商，也可以直接出发，把钱留到下一站。",1,.82f,t=>{
             if(t==0)PartyStart();
             if(t==48)Grade(Gear.cash==100&&DawnNear()==0&&wh.source==-1,"no forced picker");
         });
@@ -141,11 +141,11 @@ public partial class Ash
             if(t==0)Practice("q1 n n q14 q12");
             if(t==8||t==49)buttons=Q;
         });
-        Take(105,"q3",left,"走刃  ＋  轻履  ＋  掠风","出门的第一刀就能环斩。每击中一个敌人，给下一圈预存半米。",.78f,.74f,t=>{
-            if(t==0)Practice("q3 q32 q33 q34",true);
+        Take(105,"q0",left,"斩击","点按挥刀，按住可连续斩击。移动后仍只斩向前方。",.78f,.74f,t=>{
+            if(t==0)Practice("q0",true);
             if(t==6||t==60)buttons=Q;
             if(t>=29&&t<47)buttons=2;
-            if(t==81)Grade(uses[0]==2&&_dawn.stride>0,"two moving rings");
+            if(t==81)Grade(uses[0]==2&&_dawn.stride==0,"two plain slashes");
         });
         Take(90,"q2",left,"拔刀斩  ＋  活鞘  ＋  寸劲","蓄力时挪半步，用刀尖最外侧命中，伤害提高 35%。",.56f,.75f,t=>{
             if(t==0)Practice("q2 q21 q23",true);
@@ -191,8 +191,8 @@ public partial class Ash
             if(t>=12&&t<40)buttons=2;
             if(t>=49&&t<71)buttons=1;
         });
-        Take(76,"d1","主宰    /    冲刺","掠阵斩  ＋  割阵  ＋  穿心","沿路劈开敌人。穿到目标身后，再补一刀。",.47f,.76f,t=>{
-            if(t==0)Practice("d1 d11 d12 d14 l",true);
+        Take(76,"d0","主宰    /    冲刺","翻滚","沿输入方向闪避，短暂无敌。穿过目标不会造成伤害。",.47f,.76f,t=>{
+            if(t==0)Practice("d0",true);
             if(t==15)buttons=D|4;
         });
         Take(92,"d2","主宰    /    冲刺","折返步  ＋  安身  ＋  归势","再按空格回到刀鞘。返程不续无敌，换来短时护盾和更快的第一刀。",.64f,.84f,t=>{

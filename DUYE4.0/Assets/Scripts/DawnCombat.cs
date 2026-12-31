@@ -135,7 +135,7 @@ public partial class Ash
     float DawnDamage(int i)=>1+.12f*Gem(i,'d');
     float DawnCritical(int i)=>8*Gem(i,'k')+(i==0&&_dawn.focus>0&&Art("br22")?18:0);
     float DawnStride=>Art("q32")?2:3;
-    bool DawnAutoBlade=>Has("J01")||Art("q1");
+    bool DawnAutoBlade=>Has("J01")||Art("q0")||Art("q1");
     bool DawnRecast(int action){
         if(Gear==null)return false;
         if(_dawn.Casting)return true;

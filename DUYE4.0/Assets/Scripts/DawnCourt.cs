@@ -109,7 +109,7 @@ public partial class Ash
         int cmd=wildClick;wildClick=0;
         if(Key(KeyCode.Escape)){CourtClose();return 0;}
         if(Key(KeyCode.P)||!_rescuePractice&&Key(KeyCode.B)){
-            if(wildPage==4)CourtClose();else DawnPage(-1);
+            if(AtStall)StallPack();else if(wildPage==4)CourtClose();else DawnPage(-1);
             return 0;
         }
         if(Key(KeyCode.Tab)){
@@ -117,8 +117,11 @@ public partial class Ash
             return 0;
         }
         if(wildPage!=0){
-            if(_dawnShop>=0&&DawnNear()!=_dawnShop)_dawnShop=-1;
-            if(Key(KeyCode.F)){CourtClose();return 0;}
+            if(AtStall&&DawnNear()!=_dawnShop){CourtClose();return 0;}
+            if(Key(KeyCode.F)){
+                if(!AtStall&&DawnNear()>=0)DawnPage(DawnNear());else CourtClose();
+                return 0;
+            }
             return cmd;
         }
         if(cmd!=0)return cmd;

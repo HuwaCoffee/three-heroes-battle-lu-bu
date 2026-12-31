@@ -78,6 +78,24 @@ public partial class Ash
         var isolated=new PortStorage(file+".trial");isolated.Acquire();var fork=isolated.LoadTrial(file+".official");
         WildAssert(fork.lights==3&&isolated.Load().lights==3,"valid progress imported once");
         fork.lights=7;WildAssert(isolated.Save(fork)&&isolated.LoadTrial(file+".official").lights==7&&File.ReadAllText(file+".official")==original,"trial cannot replace previous profile");isolated.Release();
+        string dir=Path.Combine(_auditRoot,"trial-profile-"+Guid.NewGuid().ToString("N"));
+        string real=Path.Combine(dir,"harbor-market-42.json");
+        var originalStore=new PortStorage(real);
+        originalStore.Acquire();
+        try{
+            var actual=PortBook.Fresh();actual.lights=5;
+            WildAssert(originalStore.Save(actual),"seed live wallet for trial profile");
+            string untouched=File.ReadAllText(real);
+            var staged=LoadStallProfile(dir,out var sandbox);
+            try{
+                WildAssert(staged.lights==5&&File.Exists(Path.Combine(dir,"harbor-market-422-trial.json")),"trial inherits live profile beside its open lock");
+                staged.lights=9;
+                WildAssert(sandbox.Save(staged)&&untouched==File.ReadAllText(real)&&!File.Exists(real+".bak"),"trial saves without touching original or backup");
+            }finally{sandbox.Release();}
+            var again=LoadStallProfile(dir,out var later);
+            WildAssert(again.lights==9,"trial progress persists independently");
+            later.Release();
+        }finally{originalStore.Release();}
     }
     void PortTestMold(){
         string key=role==0?"e11":role==1?"be12":"he11";

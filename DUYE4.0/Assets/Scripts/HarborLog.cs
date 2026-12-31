@@ -182,15 +182,23 @@ public partial class Ash
     PortBook _port;
     bool _portPending,_portPreview;
     float _portRetry;
+    // This review build may coexist with a live 4.2.1 player on the same PC.
+    // Never take the live lock or rotate its backups when importing progress.
+    static PortBook LoadStallProfile(string directory,out PortStorage storage){
+        string target=directory==null?null:Path.Combine(directory,"harbor-market-422-trial.json");
+        storage=new PortStorage(target);storage.Acquire();
+        if(directory==null)return storage.Load();
+        string main=Path.Combine(directory,"harbor-market-42.json");
+        if(!File.Exists(main)&&!File.Exists(main+".bak"))main=Path.Combine(directory,"harbor.json");
+        return storage.LoadTrial(main);
+    }
     void PortLoad(){
         _portSettings=PortSettings.Read();
         PortInfo=PortStories();
         PortIndexCards();
         _portPreview=!auto&&Array.IndexOf(Environment.GetCommandLineArgs(),"-harborPreview")>=0;
-        string file=Application.isBatchMode||auto||_portPreview?null:Path.Combine(Application.persistentDataPath,"WhiteSail","harbor-market-42.json");
-        _portStore=new PortStorage(file);
-        _portStore.Acquire();
-        _port=_portStore.LoadTrial(file==null?null:Path.Combine(Application.persistentDataPath,"WhiteSail","harbor.json"));
+        string dir=Application.isBatchMode||auto||_portPreview?null:Path.Combine(Application.persistentDataPath,"WhiteSail");
+        _port=LoadStallProfile(dir,out _portStore);
         if(_portPreview){
             _port.lights=PortAll;
             _port.letters[1]=21;_port.letters[2]=42;

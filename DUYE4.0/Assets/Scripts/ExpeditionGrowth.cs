@@ -22,8 +22,11 @@ public partial class Ash
         if(wh.source==-1){
             WildPanels();
             if(wildPage==4){
-                if(_dawnShop>=0&&DawnNear()!=_dawnShop)_dawnShop=-1;
-                if(Key(KeyCode.F)){wildPage=0;return 0;}
+                if(AtStall&&DawnNear()!=_dawnShop){_dawnShop=-1;wildPage=0;return 0;}
+                if(Key(KeyCode.F)){
+                    if(!AtStall&&!_dawnSchool&&DawnNear()>=0)DawnPage(DawnNear());else wildPage=0;
+                    return 0;
+                }
             }
         }
         if(wildPage==1&&Key(KeyCode.H)){PortGuideToggle();return 0;}

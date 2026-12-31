@@ -19,10 +19,10 @@ public partial class Ash
     // Slashes separate actions. Within a line, the core always comes first.
     static readonly string[,] DawnStyles={
         {
-            "q1 n n q11 q13/e1 e12 e14 t/r2 r21 r22 r23/d1 d11 d13 d14",
+            "q1 n n q11 q13/e1 e12 e14 t/r2 r21 r22 r23/d0 l c l",
             "q2 q21 q22 q23 q24/e2 e21 e22 e23 e24/r1 r11 r12 r13 r14/d2 d21 d22 d23 d24",
-            "q3 q31 q32 q33 q34/e3 e31 e32 e33 e34/r3 r31 r32 r33 r34/d3 d31 d32 d33 d34",
-            "q4 q41 q42 q43 q44/e1 e11 e13 a c/r1 l r12 r13/d1 d12 l c"
+            "q0 a s d x/e3 e31 e32 e33 e34/r3 r31 r32 r33 r34/d3 d31 d32 d33 d34",
+            "q4 q41 q42 q43 q44/e1 e11 e13 a c/r1 l r12 r13/d0 l c l"
         },{
             "bq1 bq11 bq12 bq13 n/be1 be11 be12 be13 n/br2 br21 br22 t/bd1 bd11 bd12 c",
             "bq2 bq21 bq22 bq23 n/be2 be21 be22 be23 n/br1 br11 br12 a/bd2 bd21 bd22 a",
@@ -39,7 +39,7 @@ public partial class Ash
         {
             "Q  三道剑气撕裂，触墙或飞至尽头后折返。R  蓄力时可转向。",
             "空格冲刺后可再按一次折返。按 E 架刀，前 0.2 秒反斩更强。",
-            "走满 2 米，下一刀环斩。再按 E 收痕。R  布下随身剑阵。",
+            "正面挥刀。E  留下剑痕，再按一次收痕。R  布下随身剑阵。",
             "普攻第三刀跳劈，落地时地裂向前延伸。"
         },{
             "按住 Q 或鼠标左键蓄力，松手放箭。R  进入鹰眼。",
@@ -135,7 +135,7 @@ public partial class Ash
         if(Key(KeyCode.Z)){DawnSelectAction();return true;}
         if(Key(KeyCode.V)){DawnCompareNext();return true;}
         if(Key(KeyCode.T)){_priorDamage=-1;DawnStudyReset();return true;}
-        if(Key(KeyCode.C)){_priorDamage=-1;_dawnCrowd=!_dawnCrowd;DawnStudyReset();Tell(_dawnCrowd?"近身阵  ·  试试环斩或范围技":"远靶阵  ·  试试齐射或突进",2);return true;}
+        if(Key(KeyCode.C)){_priorDamage=-1;_dawnCrowd=!_dawnCrowd;DawnStudyReset();Tell(_dawnCrowd?"近身阵  ·  试试斩击或范围技":"远靶阵  ·  试试齐射或突进",2);return true;}
         if(Key(KeyCode.Y)){DawnPreset(role,(_dawnStyle+1)%4);return true;}
         if(Key(KeyCode.H)){
             _dawnSentry=!_dawnSentry;_dawnNextShot=.65f;

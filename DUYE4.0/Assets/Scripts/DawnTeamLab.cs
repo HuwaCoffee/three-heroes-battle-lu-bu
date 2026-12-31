@@ -49,8 +49,8 @@ public partial class Ash
         Do(0,DawnOp.Equip,n);Do(1,DawnOp.Unlock,0,1);
         Check(Gem(0,'n')==1&&b.Gear.cash==25&&b.Gear.open[0]==2&&Gear.open[0]==1,"donor unlock affects donor only");
         Do(0,DawnOp.Unlock,0,1);Check(Gear.cash==10&&Gear.open[0]==1,"gift cannot bypass personal price");
-        Do(0,DawnOp.Toss,Token("q3").code);
-        Check(wild.stones.Count==0&&Gear.pack[Token("q3").code]==1,"bound starting core cannot be given away");
+        Do(0,DawnOp.Toss,Token("q0").code);
+        Check(wild.stones.Count==0&&Gear.pack[Token("q0").code]==1,"bound starting core cannot be given away");
         c.h.p=center;Do(2,DawnOp.Buy,red);
         Check(c.Gear.cash==100&&c.Gear.pack[red]==0,"cannot equip from another hero shelf");
         Do(2,DawnOp.Store,red);Do(2,DawnOp.Store,red);

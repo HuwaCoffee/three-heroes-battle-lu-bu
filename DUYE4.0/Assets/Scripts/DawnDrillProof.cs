@@ -98,7 +98,7 @@ public partial class Ash
                 Go(DawnSite(id));
                 WildAssert(DawnNear()==id,"real matching merchant "+id);
                 if(j==0){
-                    DawnPage(id);_dawnInspect=1;Snap("05-lock");
+                    DawnPage(id);StallStock(0,null,true);Snap("05-lock");
                     Do(DawnOp.Unlock,0,id*4+1);Do(DawnOp.Equip,y,1);
                     WildAssert(Gear.open[0]==2&&Gear.Installed==2&&Gear.cash==95-Token(first).price,"earned 30, opened with 35, equipped both");
                     _dawnInspect=-1;Snap("06-pair");wildPage=0;Wait(50);

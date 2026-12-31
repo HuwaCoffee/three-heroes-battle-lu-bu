@@ -17,10 +17,10 @@ public partial class Ash
     // The second step uses goods carried permanently by full merchants.
     static readonly string[,] DawnOpening={
         {
-            "q1/e1/r1/d1",
-            "q2 q21/e1/r1/d1",
-            "q3 q32/e1/r1/d1",
-            "q3/e1 e11/r1 r12/d1 d12"
+            "q1/e1/r1/d0",
+            "q2 q21/e1/r1/d0",
+            "q0 a/e1/r1/d0",
+            "q0/e1 e11/r1 r12/d0 l"
         },{
             "bq1 n/be1 be12/br1/bd1 bd11",
             "bq2 bq22/be1/br1/bd1",
@@ -35,10 +35,10 @@ public partial class Ash
     };
     static readonly string[,] DawnMiddle={
         {
-            "q1 n q11 q13/e1 e14/r1/d1",
+            "q1 n q11 q13/e1 e14/r1/d0",
             "q2 q21 q22/e2 e21/r1 r11/d2",
-            "q3 q32 q34/e3 e31/r3 r31/d1",
-            "q4 q44 q43/e1 e11/r1 r12/d1 d12"
+            "q0 a s/e3 e31/r3 r31/d0",
+            "q4 q44 q43/e1 e11/r1 r12/d0 l"
         },{
             "bq1 n bq11/be1 be12 be11/br2 br22/bd1 bd11",
             "bq2 bq22 bq23/be2 be21/br1 br11/bd2",
@@ -63,7 +63,9 @@ public partial class Ash
         return cost;
     }
 
-    string DawnPlanFile=>Path.Combine(_auditWorld?_auditRoot:Path.Combine(Application.persistentDataPath,"WhiteSail"),"market-plan-"+role+".json");
+    string DawnPlansDir=>_auditWorld?_auditRoot:Path.Combine(Application.persistentDataPath,"WhiteSail");
+    string DawnPlanFile=>Path.Combine(DawnPlansDir,"market-plan-422-trial-"+role+".json");
+    string DawnPreviousPlan=>Path.Combine(DawnPlansDir,"market-plan-"+role+".json");
     bool DawnPlanLocalOnly=>_portPreview||_inRoom&&_proof!=""&&!_auditWorld;
     DawnKit DawnExample(int style,int stage=2){
         var kit=new DawnKit(role);
@@ -85,11 +87,11 @@ public partial class Ash
         _dawnStyleIndex=0;
         if(DawnPlanLocalOnly)return;
         try{
-            var file=new FileInfo(DawnPlanFile);
+            var file=new FileInfo(File.Exists(DawnPlanFile)?DawnPlanFile:DawnPreviousPlan);
             if(!file.Exists||file.Length>65536)return;
             var plan=JsonUtility.FromJson<DawnLog>(File.ReadAllText(file.FullName));
             var kit=new DawnKit(role);
-            if(plan!=null&&plan.Restore(role,kit)){_dawnSavedPlan=kit;_dawnStyleIndex=-1;}
+            if(plan!=null&&plan.Restore(role,kit)){DawnUpdateLegacyKit(kit);_dawnSavedPlan=kit;_dawnStyleIndex=-1;}
         }catch(Exception e){Debug.LogWarning("收藏读取失败  "+e.Message);}
     }
     static bool DawnSame(DawnKit left,DawnKit right){

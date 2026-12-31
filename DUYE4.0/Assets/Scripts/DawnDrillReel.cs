@@ -108,10 +108,10 @@ public partial class Ash
                     walkTo=V.zero;yield return 30;
                     Need(DawnNear()==id,"reached actual seller");
                     Caption("自费开槽 · 35 C");
-                    DawnPage(id);yield return 24;Click(468,189);yield return 56;
-                    Need(_dawnInspect==1,"select second socket");Click(1121,760);
+                    DawnPage(id);yield return 24;Click(1018,38);yield return 56;
+                    Need(_stallPunch&&_dawnRow==0,"select second socket");Click(1212,757);
                     Need(Gear.open[0]==2&&Gear.cash==5,"paid for slot");yield return 31;
-                    Caption("装上撕裂");
+                    Caption("装上撕裂");DawnPage(-1);
                     Item("q11",1);yield return 52;Click(1182,760);yield return 44;
                     Need(_dawnInspect==1&&Gear.Installed==2&&Art("q11")&&Gem(0,'n')==1,"installed pair");
                     wildPage=0;yield return 30;

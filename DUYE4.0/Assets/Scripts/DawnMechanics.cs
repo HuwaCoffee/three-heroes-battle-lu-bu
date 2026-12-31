@@ -130,6 +130,26 @@ public partial class Ash
         // Aim straight and cancel stationary enemy bolt movement for the contact-frame fixture.
         Press(Q,76);Near(Loss(),405,"draw outer edge");Near(Loss(1),300,"draw inner edge");Near(spirit,6,"draw energy per attack");
         Check(jobs.Exists(j=>j.kind==4)&&jobs.Exists(j=>j.kind==3&&j.p.z<h.p.z)&&!jobs.Exists(j=>j.kind==3&&j.p.z>h.p.z),"front projectile removed, rear and ground attacks remain");
+        Rig("q0 d0");
+        Check(basicForm==forms[0]&&DawnAutoBlade&&!Has("J01")&&!Has("J02"),"stock sword uses original form only");
+        Near(1/basicForm.rate,.45f,"ordinary interval");
+        mob[1].p=h.p-Z*1.75f;mob[2].p=h.p+X*1.6f;
+        Press(Q,96);Near(Loss(),100,"ordinary tap once in front");Near(Loss(1),0,"first cut misses rear");
+        Near(Loss(2),0,"ordinary cut misses side");Near(spirit,3,"ordinary energy once");
+        Check(shots.Count==0&&!heard.Contains("WaveSpin"),"no wave or spin on landing");
+        Rig("q0");Step(123,Q);Step(90);
+        Near(Loss(),300,"held attacks at the original pace and release stops repeat");
+        Rig("q0",8);Step(120,4);
+        Check(Dist(h.p,DawnYard)>3&&_dawn.stride==0&&!heard.Contains("StrideReady"),"walking cannot charge archived sweep");
+        mob[0].p=h.p+Z*1.85f;mob[1].p=h.p-Z*1.65f;
+        Press(Q,65);Near(Loss(),100,"uncharged slash after running");Near(Loss(1),0,"no rear hit after running");
+        Rig("d0",1.6f);Step(1,D|4);
+        Near(cd[3],1.05f,"classic roll cooldown",.012f);Near(h.iframe,.325f,"classic roll iframes",.012f);
+        Step(46);Near(Loss(),0,"no roll collision damage");
+        Check(!heard.Contains("EdgeArc")&&Dist(h.p,DawnYard)>3&&h.iframe<=0,"crossed target without slash or extended iframes");
+        Rig("d0 l");Step(1,D|4);Near(h.iframe,.325f,"extended distance keeps iframes",.012f);Step(46);
+        Near(Loss(),0,"extended roll remains harmless");
+        // Archived fixture verifies old journal decoding. Never offered by a live shop.
         Rig("q3 q31 q32 q33 q34");
         mob[1].p=h.p-Z*1.87f;mob[2].p=h.p-X*1.72f;
         float hp=h.hp=h.max-15;

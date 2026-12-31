@@ -46,7 +46,7 @@ public partial class Ash
         if(WCard||wh.source!=-1){wildPage=0;return;}
         if(_dawnSchool&&Key(KeyCode.M))return;
         int open=Key(KeyCode.M)?1:Key(KeyCode.P)?2:Key(KeyCode.Tab)?3:0;
-        if(open==2||Key(KeyCode.B)){if(wildPage==4)wildPage=0;else DawnPage(-1);return;}
+        if(open==2||Key(KeyCode.B)){if(AtStall)StallPack();else if(wildPage==4)wildPage=0;else DawnPage(-1);return;}
         if(open>0){wildPage=wildPage==open?0:open;_wBook=0;_wSkill=-1;}
     }
     void WildGUI()

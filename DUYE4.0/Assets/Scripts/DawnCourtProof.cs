@@ -41,7 +41,7 @@ public partial class Ash
             TapUI(cx-236,H-150);Check(wildPage==4&&_dawnShop==0,"open stall via button");
             Solo("03-court-stall");
             TapUI(cx+511,cy+355);
-            Check(Art("q1")&&Gear.cash==10&&Gear.pack[Token("q3").code]==1,"buy sword wave by clicking");
+            Check(Art("q1")&&Gear.cash==10&&Gear.pack[Token("q0").code]==1,"buy sword wave by clicking");
             TapUI(cx+615,cy-357);Check(!WildModal,"close shop via button");
             TapUI(cx+161,H-151);
             Check(!CourtStall&&round==1&&mob.Count>0&&DawnNear()<0,"first active wave");
@@ -74,7 +74,7 @@ public partial class Ash
                     var s=DawnNearest();
                     Check(s!=null&&s.sounded&&_dawnObjects.ContainsKey(s.serial)&&_dawnObjects.ContainsKey(s.serial+200000),"mesh, tray and landing cue");
                     Do(DawnOp.Pick,s.serial,s.serial>>8);Do(DawnOp.Equip,quantity,0);
-                    Do(DawnOp.Equip,Token("q3").code);
+                    Do(DawnOp.Equip,Token("q0").code);
                     Check(!Gear.lit[0]&&Gear.socket[0]==quantity,"core change does not eject");
                     Do(DawnOp.Equip,wave);Check(Gem(0,'n')==1,"compatible again");
                     int points=wh.spent;Do(DawnOp.Body,DawnStats[0]);Check(wh.spent==points+1,"body point from wave");
@@ -87,7 +87,7 @@ public partial class Ash
                 if(k==3){
                     Do(DawnOp.Buy,red,12);cash-=30;
                     Check(Art("q11")&&Gear.cash==cash,"install exclusive");
-                    Do(DawnOp.Equip,Token("q3").code);
+                    Do(DawnOp.Equip,Token("q0").code);
                     Check(!Art("q11")&&!Gear.lit[1]&&Gear.socket[1]==red,"wrong parent kept dormant");
                     Do(DawnOp.Equip,wave);
                 }
@@ -197,7 +197,7 @@ public partial class Ash
                 }
                 if(hero==0){
                     Swing(true,14);
-                    WildAssert(count==1&&p.Rescue>0,"charged stride assists behind caster");
+                    WildAssert(Art("q0")&&Art("d0")&&count==0&&p.Rescue==0,"ordinary slash cannot revive a player behind the caster");
                     ResetRescuePractice(hero);p=_party.Players[1];_dawn.stride=0;count=0;
                 }
                 Swing(true,52);

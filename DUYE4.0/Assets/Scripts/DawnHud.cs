@@ -8,6 +8,7 @@ public partial class Ash
         var s=_dawn;
         switch(row){
             case 0:
+                if(Art("q0"))return "长按续刀";
                 if(Art("q3"))return s.stride>=DawnStride-.0001f?"环斩就绪":"蓄势 "+RoundToInt(100*s.stride/DawnStride)+"%";
                 if(Art("q4"))return NextJump?"下刀跳劈":"第 "+(swordStep+1)+" 刀";
                 if(Art("q1"))return (Gem(0,'n')+1)+(Art("q11")?" 道血刃":" 道剑气");

@@ -32,7 +32,9 @@ public partial class Ash
             int route=System.Array.IndexOf(args,"-harborRoute");
             _dawnRoute=System.Array.IndexOf(args,"-dawnRoute")>=0;
             int budget=System.Array.IndexOf(args,"-dawnBudget");
-            if(System.Array.IndexOf(args,"-courtMarketCheck")>=0)CourtMarketProof();
+            if(System.Array.IndexOf(args,"-stallCheck")>=0)StallProof();
+            else if(System.Array.IndexOf(args,"-stallShow")>=0)paced=StallShow();
+            else if(System.Array.IndexOf(args,"-courtMarketCheck")>=0)CourtMarketProof();
             else if(System.Array.IndexOf(args,"-courtJourney")>=0)CourtJourney();
             else if(budget>=0)DawnBudgetWalk(args,budget);
             else if(System.Array.IndexOf(args,"-dawnDrill")>=0)paced=DawnTrainProof();
@@ -452,7 +454,7 @@ public partial class Ash
             UIClick(cx+188,cy+226);WildAssert(_reviewTrail,"open trails");
             UIClick(cx+375,cy+311);WildAssert(!_reviewTrail,"close trails");
             UIClick(cx+245,cy+324);
-            WildAssert(wild!=null&&wh.source==-1&&got.Count==0&&Art("q3")&&Gear.cash==DB.start&&!Gear.Carries(Token("q1").code),"again button");
+            WildAssert(wild!=null&&wh.source==-1&&got.Count==0&&Art("q0")&&Art("d0")&&Gear.cash==DB.start&&!Gear.Carries(Token("q1").code),"again button");
             Menu();cam.Render();ClickMenu(MenuEntry.Court);StageRoster();
             UIClick(W-RosterLeft-134,cy+374);
             WildAssert(mode==Mode.Fight&&wild==null&&CourtStall&&mob.Count==0&&Gear.cash==DB.start,"court deploy with wallet");
@@ -465,7 +467,7 @@ public partial class Ash
         UnityEngine.Random.InitState(81741);
         WildShot("00-title");
         role=0;StartRun(false,true);
-        WildAssert(wild!=null&&wh.source==-1&&_options.Count==0&&Art("q3"),"arrival");
+        WildAssert(wild!=null&&wh.source==-1&&_options.Count==0&&Art("q0")&&Art("d0"),"arrival");
         WildShot("01-weapons");
         void Select(string id){
             if(wh.source==-1){
