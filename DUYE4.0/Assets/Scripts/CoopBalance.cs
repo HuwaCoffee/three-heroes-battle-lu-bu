@@ -147,6 +147,12 @@ public partial class Ash
         }
         V delta=destination-self.p;
         float reach=rescue?(c.role==1?4f:1.55f):c.role==1?3.8f:1.7f;
+        if(wild!=null&&WildBlocked(self.p,destination)){
+            // A blocked rescue and a shot into cover both need a new angle.
+            var steer=WildApproach(self.p,destination);
+            int walk=(steer.x<-.38f?1:steer.x>.38f?2:0)|(steer.z>.38f?4:steer.z<-.38f?8:0);
+            return new CombatInput{point=destination,keys=walk};
+        }
         bool danger=false;
         foreach(var e in mob){
             float left=(ImpactTime(e)-e.phase)*e.duration;

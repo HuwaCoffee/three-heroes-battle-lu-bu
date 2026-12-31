@@ -178,11 +178,13 @@ public partial class Ash
         }
         void Attack(Unit enemy,int ticks){
             V delta=enemy.p-h.p;float dist=delta.magnitude;
-            if((route41>=0||_portPassage>0)&&PathBlocked41(h.p,enemy.p)){
+            if(WildBlocked(h.p,enemy.p)||(route41>=0||_portPassage>0)&&PathBlocked41(h.p,enemy.p)){
                 // Navigation to a site stops at battle range. Continue around
                 // tall ledges before swinging at a captain on the other side.
                 V aim=_portPassage>0?Aim41(h.p,enemy.p):enemy.p;
-                delta=WildApproach(h.p,aim)*9;dist=9;
+                // Walk around physical cover before shooting. An archer in range
+                // otherwise stands still firing into the same obstacle indefinitely.
+                delta=WildApproach(h.p,aim)*9;dist=float.PositiveInfinity;
             }
             int keys=0;
             foreach(var u in mob){
