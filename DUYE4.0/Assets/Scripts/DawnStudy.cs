@@ -21,18 +21,18 @@ public partial class Ash
         {
             "q1 n n q11 q13/e1 e12 e14 t/r2 r21 r22 r23/d0 l c l",
             "q2 q21 q22 q23 q24/e2 e21 e22 e23 e24/r1 r11 r12 r13 r14/d2 d21 d22 d23 d24",
-            "q0 a s d x/e3 e31 e32 e33 e34/r3 r31 r32 r33 r34/d3 d31 d32 d33 d34",
+            "q0 a d d_2 a_2/e3 e31 e32 e33 e34/r3 r31 r32 r33 r34/d3 d31 d32 d33 d34",
             "q4 q41 q42 q43 q44/e1 e11 e13 a c/r1 l r12 r13/d0 l c l"
         },{
             "bq1 bq11 bq12 bq13 n/be1 be11 be12 be13 n/br2 br21 br22 t/bd1 bd11 bd12 c",
             "bq2 bq21 bq22 bq23 n/be2 be21 be22 be23 n/br1 br11 br12 a/bd2 bd21 bd22 a",
             "bq3 bq31 bq32 bq33 n/be1 be12 d c/br2 br22 t/bd1 bd11 l",
-            "bq1 l bq12 v/be1 c be13 g/br1 br11 a t/bd2 bd21 bd22 c"
+            "bq1 l bq12 d_2/be1 c be13 d/br1 br11 a t/bd2 bd21 bd22 c"
         },{
             "hq2 hq21 hq22 hq23 d/he1 he11 he12 he13 a/hr2 hr21 hr22 a/hd1 hd11 hd12 l",
             "hq1 hq11 hq12 a/he2 he21 he22 he23 l/hr1 hr11 hr12 a/hd2 hd21 hd22 a",
-            "hq3 hq31 hq32 d/he2 he21 he23 v/hr2 hr21 hr22 d/hd2 hd21 hd22 t",
-            "hq1 a hq11 g/he1 he13 he12 c/hr1 hr11 hr12 a/hd2 hd21 hd22 t"
+            "hq3 hq31 hq32 d/he2 he21 he23 d_2/hr2 hr21 hr22 d/hd2 hd21 hd22 t",
+            "hq1 a hq11 d_2/he1 he13 he12 c/hr1 hr11 hr12 a/hd2 hd21 hd22 t"
         }
     };
     static readonly string[,] DawnLessons={

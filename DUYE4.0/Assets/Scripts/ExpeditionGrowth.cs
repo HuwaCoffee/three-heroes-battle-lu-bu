@@ -78,7 +78,7 @@ public partial class Ash
         h.max=capHP;
         Ring(h.p,1.45f,gold,.55f);
         Play("Level",.68f);
-        Tell("升至 "+wh.level+" 级"+(wh.level/3>wh.spent?"  ·  按 P 可锻体":""),2);
+        Tell("升至 "+wh.level+" 级"+(wh.level/3>wh.spent?"  ·  按 K 可锻体":""),2);
     }
     static string WildPrize(int i,string type,bool raid){
         if(i==WildFirst)return "首夜赐福";

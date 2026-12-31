@@ -12,7 +12,7 @@ public partial class Ash
         var a=_fighters[0];int cmd=0,keys=0;
         if(MySeat==0){
             int at=DawnNear();
-            if(Gear.open[0]==1&&at>=0)cmd=DawnRequest(DawnOp.Unlock,0,at*4+1);
+            if(Gear.open[0]==1&&at>=0)cmd=Chisels>0?DawnRequest(DawnOp.Unlock,0,1):DawnRequest(DawnOp.Store,Token("awl").code,at*4);
             else if(Gear.open[0]==2&&!Art("q11"))cmd=DawnRequest(DawnOp.Equip,Token("q11").code,1);
             else if(Art("q11")&&_party.FightTicks%52<6)keys=CombatInput.LeftMouse;
         }

@@ -186,7 +186,7 @@ public partial class Ash {
      Path(h.d,0,1);
      if(Has("R01")){Path(Turn(h.d,P("R01")),0,.7f);Path(Turn(h.d,-P("R01")),0,.7f);}
    }
-   if(!rain)for(int j=0;j<Gem(0,'n');j++)Path(h.d,(j==0?1:-1)*(Has("R05")?.52f:.33f),.76f);
+   if(!rain)for(int j=0;j<Gem(0,'n');j++)Path(h.d,(j%2==0?1:-1)*((j/2+1)*.33f+(Has("R05")?.19f:0)),.76f);
  }
  // Constant slope also gives constant screen speed with the tilted ortho camera.
  // Limit the slope on short taps. Ricochets stay at target height.

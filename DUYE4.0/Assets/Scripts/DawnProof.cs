@@ -8,7 +8,7 @@ using V=UnityEngine.Vector3;
 public partial class Ash
 {
     void DawnProof(){
-        UnityEngine.Random.InitState(1132);role=0;Menu();StartRun(false,true);
+        UnityEngine.Random.InitState(1132);role=0;Menu();StartRun(false,true);wild.seed=FindLot("q1","n","awl","q11");
         WildAssert(wh.source==-1&&Gear.cash==100&&Art("q0")&&Art("e1")&&Art("r1")&&Art("d0"),"landing: four default moves, no forced draft, 100 C");
         foreach(var n in new[]{"JadeLand","JadeSet","CoinPay","WaveRend","WaveBack","ForgeOpen","MarketOpen","SteelCatch","SkyCut"})
             WildAssert(clips.ContainsKey(n)&&clips[n].samples>0,"clip "+n);
@@ -26,9 +26,10 @@ public partial class Ash
             _stallAuditTime=100;
         void ShopTap(float x,float y)=>Press(x-40,y-16);
         WildAssert(AtStall&&_dawnSelected==Token("q1").code,"dedicated merchant at landing");
-        ShopTap(721,342);
-        WildAssert(_dawnShelf==1&&_dawnSelected==Token("q11").code&&Gear.cash==100,"inspect sword-wave exclusive without purchase");
-        ShopTap(1014-(_stallCores.Count-1)*110.5f,173);
+        void On(string id){var pt=MerchAt(Array.IndexOf(_stockView,Token(id)));ShopTap(pt.x,pt.y);}
+        On("q11");
+        WildAssert(_dawnSelected==Token("q11").code&&Gear.cash==100,"inspect sword-wave exclusive without purchase");
+        On("q1");
         WildAssert(_dawnSelected==Token("q1").code,"select sword wave");
         ShopTap(1244,760);
         WildAssert(Art("q1")&&Gear.cash==10&&Gear.pack[Token("q0").code]==1,"shop click buys and equips");
@@ -37,12 +38,11 @@ public partial class Ash
         ShopTap(1244,760);WildAssert(Gear.paid==90&&Gear.cash==10,"double-click suppressed");
         _stallAuditTime+=.39f;WildShot("02c-delivered");
         _stallAuditTime+=.93f;
-        ShopTap(690,525);WildShot("03-common");
-        WildAssert(_dawnShelf==2&&_dawnSelected==Token("n").code,"shop universal shelf");
-        ShopTap(1056,48);WildShot("04-slot");
-        WildAssert(_stallPunch&&_dawnRow==0,"slot details");
-        ShopTap(1056,48);ShopTap(894,688);
-        WildShot("05-compat");
+        On("n");WildShot("03-common");
+        WildAssert(_dawnSelected==Token("n").code,"common gemstone");
+        On("awl");WildShot("04-slot");
+        WildAssert(_dawnSelected==Token("awl").code,"slot tool details");
+        On("n");ShopTap(754,701);WildShot("05-compat");
         WildAssert(_dawnRow==1&&_dawnSelected==Token("n").code,"select universal target");
         ShopTap(1345,54);_stallAuditTime=-1;
         WildAssert(wildPage==0,"close panel");
@@ -67,7 +67,7 @@ public partial class Ash
         WildAssert(Gear.pack[extra]==1&&wild.stones.Count==0,"pickup exact object once");
         Action(DawnOp.Equip,extra,0);
         Action(DawnOp.Unlock,0,1);WildAssert(Gear.open[0]==1&&Gear.cash==30,"no borrowing for slot");
-        DawnCredit(19,100);Action(DawnOp.Unlock,0,1);Action(DawnOp.Unlock,0,1);
+        DawnCredit(19,100);Action(DawnOp.Store,Token("awl").code);Action(DawnOp.Unlock,0,1);Action(DawnOp.Unlock,0,1);
         WildAssert(Gear.open[0]==2&&Gear.open[1]==1&&Gear.cash==95,"one row paid once");
         Action(DawnOp.Buy,Token("q11").code);
         WildAssert(Art("q11")&&Gear.cash==65,"rend socket");
@@ -110,15 +110,15 @@ public partial class Ash
             Menu();mode=Mode.Help;WildShot("14-help");cam.Render();
             UIClick(W*.258f-45,cy+285);cam.Render();WildAssert(_dawnSchool&&_port.runs==priorRuns+1,"manual button enters workshop");
             DawnPage(0);DawnBrowse(Token("q2"),0,0);
-            UIClick(cx+488,cy+353);int request2=WildInput();WildCommand(0,request2,V.zero);
+            UIClick(cx+506,cy+320);int request2=WildInput();WildCommand(0,request2,V.zero);
             WildAssert(Art("q2")&&Gear.cash==0&&!Gear.lit[0],"free core changes only in trial");
             wildPage=0;Menu();
         }finally{cam.targetTexture=original;RenderTexture.active=previous;RenderTexture.ReleaseTemporary(trialTexture);}
-        role=0;StartRun(false,true);DawnCredit(9,60);
+        role=0;StartRun(false,true);wild.seed=FindLot("q2","q21","n");DawnCredit(9,60);
         Action(DawnOp.Store,Token("q2").code);
-        Action(DawnOp.Store,Token("q11").code);
+        Action(DawnOp.Store,Token("q21").code);
         Action(DawnOp.Store,Token("n").code);
-        foreach(string id in new[]{"q2","q11","n"})Action(DawnOp.Toss,Token(id).code);
+        foreach(string id in new[]{"q2","q21","n"})Action(DawnOp.Toss,Token(id).code);
         WildAssert(wild.stones.Count==3,"scroll, signature and universal in flight");
         for(int i=0;i<31;i++)Sim(1/120f);WildShot("15-flight");
         for(int i=0;i<103;i++)Sim(1/120f);WildShot("16-ground");
@@ -142,21 +142,21 @@ public partial class Ash
         var planView=RenderTexture.GetTemporary(Screen.width,Screen.height,24,RenderTextureFormat.ARGB32);
         original=cam.targetTexture;previous=RenderTexture.active;cam.targetTexture=planView;
         try{
-            void PickUI(float x,float y){UIClick(cx-680+x,cy-409+y);int cmd=WildInput();if(cmd!=0)WildCommand(0,cmd,wildPoint);}
-            PickUI(500,110);WildShot("20-plan");
+            void PickUI(float x,float y){UIClick(cx-720+x,cy-425+y);int cmd=WildInput();if(cmd!=0)WildCommand(0,cmd,wildPoint);}
+            PickUI(_dawnSchool?1160:1024,35);WildShot("20-plan");
             WildAssert(_dawnTab==4&&_dawnStyleIndex==0,"open matching sample plan");
-            PickUI(872,717);WildShot("21-saved");
+            PickUI(1070,671);WildShot("21-saved");
             WildAssert(_dawnSavedPlan!=null&&DawnSame(Gear,_dawnSavedPlan),"save unique hero plan");
-            _dawnPlanHero=-1;Menu();StartRun(false,true);DawnPage(0);WildShot("22-road-list");DawnPage(-1);
+            _dawnPlanHero=-1;Menu();StartRun(false,true);wild.seed=FindLot("n");DawnPage(0);WildShot("22-road-list");DawnPage(-1);
             WildAssert(_dawnSavedPlan!=null&&DawnDesired(Token("q11"))&&DawnDesired(Token("n"))&&Gear.cash==100&&Gear.Installed==0,"read list without carrying items");
-            PickUI(500,110);WildShot("23-cost");
-            PickUI(948,255);WildAssert(_dawnTab==0&&_dawnSelected==Token("n").code,"click missing gem to preview in actual shop");
+            PickUI(_dawnSchool?1160:1024,35);WildShot("23-cost");
+            PickUI(388,282);WildAssert(_dawnTab==0&&_dawnSelected==Token("n").code,"click missing gem to preview in actual shop");
             Menu();DawnStudy(1);DawnPage(0);WildAssert(_dawnSavedPlan==null,"second hero does not get first plan");
-            Menu();DawnStudy(0);DawnPreset(0,2);DawnPage(0);PickUI(500,110);
-            PickUI(1235,718);WildAssert(_dawnSchool&&!WildModal&&Art("q1")&&Gem(0,'n')==2&&Art("q11"),"try saved kit in workshop");
-            DawnPage(0);PickUI(500,110);PickUI(1233,182);PickUI(1233,182);PickUI(1062,715);
+            Menu();DawnStudy(0);DawnPreset(0,2);DawnPage(0);PickUI(_dawnSchool?1160:1024,35);
+            PickUI(1222,732);WildAssert(_dawnSchool&&!WildModal&&Art("q1")&&Gem(0,'n')==2&&Art("q11"),"try saved kit in workshop");
+            DawnPage(0);PickUI(_dawnSchool?1160:1024,35);PickUI(760,123);PickUI(760,123);PickUI(1280,669);
             WildAssert(_dawnConfirm==2&&DawnSame(Gear,_dawnSavedPlan),"first press cannot overwrite prior list");
-            PickUI(1062,715);_dawnPlanHero=-1;DawnLoadPlan();
+            PickUI(1280,669);_dawnPlanHero=-1;DawnLoadPlan();
             WildAssert(_dawnSavedPlan.Row(0).id=="q2","confirmed replacement saved");
         }finally{cam.targetTexture=original;RenderTexture.active=previous;RenderTexture.ReleaseTemporary(planView);}
         Menu();Debug.Log("DAWN_RENDER_PASS");

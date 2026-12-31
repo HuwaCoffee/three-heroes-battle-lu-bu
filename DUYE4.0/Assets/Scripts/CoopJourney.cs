@@ -54,6 +54,7 @@ public partial class Ash
         bool restBell=Array.IndexOf(args,"-restBell")>=0;
         bool pics=Array.IndexOf(args,"-photos")>=0;
         _dawnPool=Array.IndexOf(args,"-dawnPool")>=0;
+        if(_dawnPool)wild.seed=85360;
         _dawnRoute=_dawnPool||Array.IndexOf(args,"-dawnRoute")>=0;
         int[] prior=new int[3],downs=new int[3],drank=new int[3];
         float[] walked=new float[3];

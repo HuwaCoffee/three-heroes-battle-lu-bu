@@ -106,7 +106,7 @@ public partial class Ash
                 Gear.cash+=award;Gear.earned+=award;
                 WildXP(Max(0,Min(15,_courtMarket.paid*3)-wh.level)*100);
                 Play("CoinPay",.43f,1.2f);
-                Tell("救援赏金  +"+award+" C    ·    按 P 可配装与锻体",2,2.5f);
+                Tell("救援赏金  +"+award+" C    ·    P 配装    K 锻体",2,2.5f);
             }
         }
     }

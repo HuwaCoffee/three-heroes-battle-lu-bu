@@ -13,8 +13,7 @@ public partial class Ash
     DawnKit _dawnSavedPlan;
     readonly DawnKit[,] _dawnPresets=new DawnKit[4,3];
     readonly int[,] _dawnPrices=new int[4,3];
-    // Openings require at most 100 C and only use the stock common to all landing stalls.
-    // The second step uses goods carried permanently by full merchants.
+    // Reference plans are wish lists. A route through the market no longer guarantees them.
     static readonly string[,] DawnOpening={
         {
             "q1/e1/r1/d0",
@@ -37,7 +36,7 @@ public partial class Ash
         {
             "q1 n q11 q13/e1 e14/r1/d0",
             "q2 q21 q22/e2 e21/r1 r11/d2",
-            "q0 a s/e3 e31/r3 r31/d0",
+            "q0 a d/e3 e31/r3 r31/d0",
             "q4 q44 q43/e1 e11/r1 r12/d0 l"
         },{
             "bq1 n bq11/be1 be12 be11/br2 br22/bd1 bd11",
@@ -57,15 +56,20 @@ public partial class Ash
         int cost=0;
         for(int i=0;i<4;i++){
             cost+=p.Row(i).price;
-            for(int j=1;j<p.open[i];j++)cost+=DB.slots[j-1];
+            for(int j=1;j<p.open[i];j++)cost+=Token("awl").price;
         }
         foreach(byte a in p.socket)if(a!=0)cost+=Token(a).price;
         return cost;
     }
 
     string DawnPlansDir=>_auditWorld?_auditRoot:Path.Combine(Application.persistentDataPath,"WhiteSail");
-    string DawnPlanFile=>Path.Combine(DawnPlansDir,"market-plan-422-trial-"+role+".json");
-    string DawnPreviousPlan=>Path.Combine(DawnPlansDir,"market-plan-"+role+".json");
+    string DawnPlanFile=>Path.Combine(DawnPlansDir,"market-plan-423-trial-"+role+".json");
+    string DawnPreviousPlan{
+        get{
+            string last=Path.Combine(DawnPlansDir,"market-plan-422-trial-"+role+".json");
+            return File.Exists(last)?last:Path.Combine(DawnPlansDir,"market-plan-"+role+".json");
+        }
+    }
     bool DawnPlanLocalOnly=>_portPreview||_inRoom&&_proof!=""&&!_auditWorld;
     DawnKit DawnExample(int style,int stage=2){
         var kit=new DawnKit(role);
@@ -134,91 +138,152 @@ public partial class Ash
         DawnStudyReset();Gear.stamp++;
         Play("JadeSet",.71f,.92f);Tell("已在试招场装上方案   ·   F 调整   T 重置",2,3.6f);
     }
-    static int DawnHeld(DawnKit kit,int code){
-        int v=kit.pack[code];
-        for(int i=0;i<4;i++)if(kit.cores[i]==code)v++;
-        for(int i=0;i<16;i++)if(kit.socket[i]==code)v++;
-        return v;
+    // Each physical stone can cover only one target. Reserve restricted grades
+    // first, using the lowest qualifying stone, before budgeting any hammers.
+    sealed class PlanSupply {
+        public readonly int[] cover=new int[16],forge=new int[16];
+        readonly int[] left=new int[256];
+        public int hammers;
+        public void Match(DawnKit kit,DawnKit plan){
+            Array.Clear(cover,0,16);Array.Clear(forge,0,16);hammers=0;
+            for(int i=0;i<left.Length;i++)left[i]=kit.pack[i];
+            foreach(int c in kit.socket)if(c>0)left[c]++;
+            for(int grade=3;grade>=0;grade--)for(int i=0;i<16;i++){
+                var a=Token(plan.socket[i]);if(a==null||a.rank!=grade)continue;
+                for(var alt=a;alt!=null;alt=alt.Next){
+                    if(left[alt.code]<=0)continue;
+                    cover[i]=alt.code;left[alt.code]--;break;
+                }
+            }
+            for(int steps=1;steps<=2;steps++)for(int i=0;i<16;i++){
+                var a=Token(plan.socket[i]);
+                if(cover[i]>0||forge[i]>0||a==null||a.rank<=steps)continue;
+                var from=Token(a.Family+(a.rank-steps==1?"":"_2"));
+                if(left[from.code]<=0)continue;
+                left[from.code]--;forge[i]=from.code;hammers+=steps;
+            }
+        }
+        public static bool Fits(DawnItem ask,DawnItem a)=>a!=null&&(ask==a||
+            ask.Universal&&a.Universal&&a.Family==ask.Family&&a.rank>=ask.rank);
+        public static bool Worn(DawnKit kit,DawnKit plan,int row,DawnItem ask){
+            int available=0,expected=0;
+            for(int t=4*row;t<4*row+4;t++){
+                if(Fits(ask,Token(plan.socket[t])))expected++;
+                if(Fits(ask,Token(kit.socket[t])))available++;
+            }
+            return available>=expected;
+        }
     }
+    readonly PlanSupply _planSupply=new();
     bool DawnDesired(DawnItem a){
-        if(a==null||_dawnSavedPlan==null||DawnSubject!=this)return false;
-        return DawnHeld(_dawnSavedPlan,a.code)>DawnHeld(Gear,a.code);
+        var goal=_dawnSavedPlan;
+        if(a==null||goal==null||DawnSubject!=this)return false;
+        if(a.id=="awl"){
+            int need=0;
+            for(int r=0;r<4;r++)need+=Max(0,goal.open[r]-Gear.open[r]);
+            return need>Chisels;
+        }
+        if(a.Core)return goal.Row(a.slot)==a&&!Gear.Carries(a.code);
+        _planSupply.Match(Gear,goal);
+        if(a.id=="mallet")return _planSupply.hammers>Embers;
+        for(int i=0;i<16;i++){
+            var ask=Token(goal.socket[i]);
+            if(ask!=null&&_planSupply.cover[i]==0&&_planSupply.forge[i]==0&&PlanSupply.Fits(ask,a))return true;
+        }
+        return false;
     }
-    void DawnPlanCard(float x,float y){
-        bool saved=_dawnSavedPlan!=null&&_dawnStyleIndex<0;
-        int scheme=Clamp(_dawnStyleIndex,0,3);
-        var plan=saved?_dawnSavedPlan:_dawnPresets[scheme,_dawnStage];
-        string title=saved?"我的收藏":"推荐  ·  "+DawnSets[role,scheme];
-        WOneLine(title,x,y+54,240,44,22,creamDawn,1,true);
-        if(DawnButton("收藏",x+244,y+59,88,35,DawnActive,saved,_dawnSavedPlan!=null,16)){_dawnStyleIndex=-1;_dawnConfirm=0;return;}
-        if(DawnButton("换一套推荐",x+342,y+59,194,35,wWarm,false,true,17)){
-            _dawnStyleIndex=(_dawnStyleIndex+1)%4;_dawnConfirm=0;Play("MarketTick",.52f);return;
-        }
-        if(!saved)for(int j=0;j<3;j++){
-            if(DawnButton(DawnMilestones[j]+"   "+_dawnPrices[scheme,j]+" C",x+j*182,y+104,172,34,DawnActive,_dawnStage==j,true,16)){
-                _dawnStage=j;_dawnConfirm=0;Play("MarketTick",.53f);return;
-            }
-        }
-        int total=0,need=0,locked=0,count=0,holes=0,dark=0;bool wearing=true;
-        for(int row=0;row<4;row++){
-            var core=plan.Row(row);float top=y+(saved?111+row*98:146+row*89);
-            Fade(x,top,536,saved?91:84,Color.Lerp(DawnBlock,DawnHues[row],.071f),DawnPanelDeep);
-            Frame(x,top,536,saved?91:84,A(DawnPanelEdge,.72f),1);
-            Box(x,top,4,saved?91:84,DawnHues[row]);
-            for(int k=1;k<plan.open[row];k++){
-                total+=DB.slots[k-1];
-                if(k>=Gear.open[row]){need+=DB.slots[k-1];locked+=DB.slots[k-1];holes++;}
-            }
-            for(int j=0;j<5;j++){
-                int pos=row*4+j-1;
-                var a=j==0?core:Token(plan.socket[pos]);
-                float left=x+10+j*105;
-                if(a==null){
-                    WBegin();WStar(new XY(left+47,top+42),6,8,DawnPanelEdge);GL.End();continue;
-                }
-                int copies=1;
-                if(j>0)for(int t=0;t<pos;t++)if(plan.socket[t]==a.code)copies++;
-                bool held=DawnHeld(Gear,a.code)>=copies;
-                if(j==0){if(Gear.Row(row)!=a)wearing=false;}
-                else{
-                    if(Gear.Count(row,a.code,(row+1)*4)<plan.Count(row,a.code,pos+1))wearing=false;
-                    if(!plan.lit[pos])dark++;
-                }
-                if(a.price>0){total+=a.price;if(!held){need+=a.price;count++;}}
-                bool hot=Hot(left,top+3,99,80);
-                if(hot)Frame(left,top+3,99,80,A(wWarm,.82f));
-                DawnIcon(a.icon,left+23,top+4,50,held?1:.71f);
-                WOneLine(a.name,left+2,top+51,95,32,16,j>0&&!plan.lit[pos]?DawnNo:held?DawnActive:wSilver);
-                if(!held){WBegin();WStar(new XY(left+78,top+15),5,7,wWarm);GL.End();}
-                if(Tap(hot)){
-                    _dawnFor=-1;
-                    bool bag=Gear.pack[a.code]>0&&!_dawnSchool;
-                    DawnBrowse(a,row,bag?1:0);
+    void ViewGoalPiece(DawnItem piece,int row,bool held,bool forge){
+        _dawnFor=-1;
+        if(!_dawnSchool){
+            if(Gear.pack[piece.code]>0){DawnBrowse(piece,row,1);return;}
+            if(held||forge){
+                for(int at=0;at<16;at++)if(Gear.socket[at]==piece.code){
+                    DawnPage(-1);
+                    if(forge)PouchTool(at,false);else PouchSelect(at);
                     return;
                 }
             }
+            int site=DawnNear();
+            if(!held&&site>=0&&piece.Universal){
+                foreach(var alt in Wares(site,role)){
+                    if(PlanSupply.Fits(piece,alt)&&!Gear.sold.Contains(DawnSku(site,alt.code))){
+                        DawnBrowse(alt,row,0);return;
+                    }
+                }
+            }
         }
-        string cost=_dawnSchool?"原价合计 "+total+" C   ·   含必要开槽费用":
-            wearing&&holes==0?"目标已装好   ·   "+(dark>0?dark+" 颗按方案处于灰色":"所需招式与宝石均已生效"):
-            count+holes==0?"物品和槽位已备齐   ·   去背包装上":"缺 "+count+" 件和 "+holes+" 格    原价 "+need+" C   ·   开槽自付 "+locked+" C";
-        WOneLine(cost,x,y+503,536,39,19,wWarm,1,true);
-        string tip=dark>0?"这套有 "+dark+" 颗暂未生效。点击灰色宝石查看原因。":
-            saved?"金星是缺件。点击图标查看，开槽费用只能自己出。":
-            InCourt?_dawnStage==0?"开场带来的 "+DB.start+" C 就能买齐，可以留钱。":"先买需要的招式。开槽只能自己付钱。":
-            _dawnStage==0?"渡口就有货。100 C 够买整套，余款可以留到下一站。":
-            _dawnStage==1?"途中商人备齐这些货。点图标查看，再决定自己买还是求购。":
-            "试招场可一键试装。出征集齐全套可能需要队友帮忙。";
-        WOneLine(tip,x,y+541,535,38,16,wSilver,1);
+        DawnBrowse(piece,row,held&&!_dawnSchool?3:0);
+    }
+    void BlueprintPanel(float x,float y){
+        bool saved=_dawnSavedPlan!=null&&_dawnStyleIndex<0;
+        int scheme=Clamp(_dawnStyleIndex,0,3);
+        var plan=saved?_dawnSavedPlan:_dawnPresets[scheme,_dawnStage];
+        string title=saved?"我的收藏":"推荐   /   "+DawnSets[role,scheme];
+        ForgeText(title,x+34,y+93,394,58,29,RelicText,1,2);
+        if(RuneButton("收藏",x+469,y+99,155,43,saved,_dawnSavedPlan!=null)){_dawnStyleIndex=-1;_dawnConfirm=0;return;}
+        if(RuneButton("下一套推荐",x+631,y+99,278,43)){_dawnStyleIndex=(_dawnStyleIndex+1)%4;_dawnConfirm=0;return;}
+        if(!saved)for(int j=0;j<3;j++){
+            if(RuneButton(DawnMilestones[j]+"    "+_dawnPrices[scheme,j]+" C",x+30+j*296,y+158,287,43,_dawnStage==j)){
+                _dawnStage=j;_dawnConfirm=0;return;
+            }
+        }
+        else ForgeText("我的目标只保留搭配，不会带入物品、钱币或已开孔位。",x+35,y+157,864,44,19,RelicAsh,1);
+        int need=0,count=0,holes=0,dark=0;bool wearing=true;string groupOnly=null;
+        _planSupply.Match(Gear,plan);
+        int smith=Max(0,_planSupply.hammers-Embers);
+        for(int row=0;row<4;row++){
+            float top=y+224+row*126;
+            Etch(x+29,top,880,115,RelicLine,.87f);
+            ForgeImage("hKey"+row,x+50,top+43,row==3?100:77,26);
+            int missing=Max(0,plan.open[row]-Gear.open[row]);
+            holes+=missing;
+            for(int j=0;j<5;j++){
+                int pos=row*4+j-1;
+                var a=j==0?plan.Row(row):Token(plan.socket[pos]);
+                float left=x+172+j*146;
+                if(a==null){
+                    ForgeText(j>plan.open[row]?"－":"空孔",left,top+23,134,70,17,RelicSteel);continue;
+                }
+                if(SingleShelf&&NeedsPartner(a))groupOnly=a.name;
+                bool held=j==0?Gear.Carries(a.code):_planSupply.cover[pos]!=0;
+                bool forge=j>0&&_planSupply.forge[pos]>0;
+                var actual=j==0?a:held?Token(_planSupply.cover[pos]):forge?Token(_planSupply.forge[pos]):a;
+                if(j==0){if(Gear.Row(row)!=a)wearing=false;}
+                else{
+                    if(!PlanSupply.Worn(Gear,plan,row,a))wearing=false;
+                    if(!plan.lit[pos])dark++;
+                }
+                if(a.price>0&&!held&&!forge){need+=a.price;count++;}
+                bool hot=Hot(left,top+4,137,107);
+                if(hot){Frame(left,top+4,137,107,A(RelicBrass,.88f));_pouchHover=a;}
+                RelicItem(a,left+31,top+4,76,held?1:.77f);
+                ForgeText(a.name,left+3,top+75,131,32,17,j>0&&!plan.lit[pos]?RelicRed:held?RelicBlue:RelicText);
+                if(forge||held&&actual!=a)ForgeText(forge?"待锻":"已达标",left+91,top+4,49,27,15,forge?RelicFire:RelicBlue);
+                else if(!held){WBegin();WStar(new XY(left+113,top+20),5,8,RelicLight);GL.End();}
+                if(Tap(hot)){ViewGoalPiece(actual,row,held,forge);return;}
+            }
+        }
+        int chisels=Max(0,holes-Chisels);need+=chisels*Token("awl").price+smith*Token("mallet").price;
+        ForgeText("金星标出缺件。高阶宝石可抵同类低阶。点「待锻」查看可淬炼的宝石。",x+31,y+741,879,42,18,RelicAsh,1);
+        Etch(x+948,y+413,476,380,RelicLine,.95f);
+        string cost=wearing&&holes==0?"已按目标装配":count+chisels+smith==0?_planSupply.hammers>0?"材料已齐，可以淬炼":"物品已齐，去背包装配":"还需约 "+need+" C";
+        ForgeText(_dawnSchool?"试装整套方案":cost,x+973,y+431,420,53,26,RelicLight,1,2);
+        ForgeText("还缺   装备 "+count+"    ·    刻印凿 "+chisels+"    ·    余烬锤 "+smith,x+975,y+487,413,42,18,RelicBrass,1);
+        RuneLine(x+973,y+539,422,RelicLine);
+        string tip=groupOnly!=null?"「"+groupOnly+"」需要队友。单人行商不会出售这颗专属。":dark>0?dark+" 颗宝石暂不生效，调整核心或孔位后再试。":
+            _planSupply.hammers>0?"预留 "+_planSupply.hammers+" 柄锤淬炼已有宝石。请先装入目标孔，再使用余烬锤。":
+            "需再开 "+holes+" 孔。按缺件原价估算。队友可代买宝石，锻具请自己购买。";
+        ForgeText(tip,x+976,y+548,413,76,18,RelicAsh,1,.7f,true);
         bool same=DawnSame(Gear,_dawnSavedPlan);
         int chosen=_dawnConfirm;
         void Save(int kind,DawnKit source){
             if(_dawnSavedPlan!=null&&chosen!=kind){_dawnConfirm=kind;return;}
             DawnSavePlan(source);
         }
-        float size=_dawnSchool?171:262;
-        if(DawnButton(chosen==1?"确认替换收藏":same?"身上已收藏":"收藏身上这套",x,y+590,size,53,wWarm,false,!same,17))Save(1,Gear);
-        if(DawnButton(chosen==2?"确认替换收藏":saved?"已设为目标":"设为目标",x+size+11,y+590,size,53,DawnActive,!saved,!saved,17))Save(2,plan);
-        if(_dawnSchool&&DawnButton("试装这套",x+364,y+590,172,53,DawnActive,true,true,18)){DawnTryPlan(plan);return;}
-        WOneLine(chosen>0?"每名角色保留一套。再点一次确认替换，切换页面取消。":"每名角色可收藏一套。换到其他方案不会立即购买。",x,y+650,536,35,16,chosen>0?wWarm:DawnMuted,1);
+        if(RuneButton(chosen==1?"确认覆盖收藏":same?"已收藏身上这套":"收藏身上这套",x+971,y+646,207,52,false,!same,17))Save(1,Gear);
+        if(RuneButton(chosen==2?"确认覆盖收藏":saved?"已设为目标":"设为目标",x+1185,y+646,211,52,!saved,!saved,17))Save(2,plan);
+        if(_dawnSchool){
+            if(RuneButton("试装这套",x+971,y+709,425,58,true))DawnTryPlan(plan);
+        }else ForgeText(chosen>0?"每名角色只保留一套。再点一次确认覆盖。":"每名角色可收藏一套，目标物品在行商处标星。",x+971,y+702,425,72,17,chosen>0?RelicFire:RelicAsh,1,.6f,true);
     }
 }

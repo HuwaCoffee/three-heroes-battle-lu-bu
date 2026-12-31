@@ -10,33 +10,50 @@ public partial class Ash
 {
     [Serializable] sealed class DawnItem {
         public string id,name,desc,tag,valid,parent,grey,link,play;
-        public int kind,hero,slot,price,icon;
+        public int kind,hero,slot,price,icon,rank,value;
+        public bool Tool=>kind==3;
+        public char Family=>id[0];
+        public DawnItem Next=>Universal&&rank>0&&rank<3?Token(id.Substring(0,1)+"_"+(rank+1)):null;
+        public bool Allows(DawnItem gem)=>gem!=null&&!gem.Tool&&(gem.Universal?valid.IndexOf(gem.Family)>=0:gem.parent==id);
         public float cd,life,reach,radius,cast,power,energy,wave;
         [NonSerialized] public byte code;
         // Old voyage records keep their original IDs. No legacy offers or new grants.
-        public bool Archived=>id=="q3"||id=="d1"||parent=="q3"||parent=="d1";
+        public bool Archived=>id=="q3"||id=="d1"||parent=="q3"||parent=="d1"||Universal&&rank==0;
         public bool Core=>kind==1;
         public bool Universal=>kind==0;
     }
     [Serializable] sealed class DawnBook {
         public DawnItem[] items;
+        public StockRules stock;
         public int start,elite,forge,commander,priest,beast,night1,night2,raid;
-        public int[] slots,courtSolo,courtTeam;
+        public int[] courtSolo,courtTeam;
         [NonSerialized] public Dictionary<string,DawnItem> byId;
         [NonSerialized] public byte[,] basic;
         public void Index(){
             byId=new();basic=new byte[3,4];
-            if(items==null||items.Length>254||slots==null||slots.Length!=3)throw new InvalidDataException("配装目录异常");
-            if(start<0||courtSolo?.Length!=soloCounts.Length||courtTeam?.Length!=Party.Rounds.Length||
+            if(items==null||items.Length>254)throw new InvalidDataException("配装目录异常");
+            if(stock==null||!stock.Valid()||start<0||courtSolo?.Length!=soloCounts.Length||courtTeam?.Length!=Party.Rounds.Length||
                 Array.Exists(courtSolo,p=>p<0)||Array.Exists(courtTeam,p=>p<0))throw new InvalidDataException("铸庭赏金表异常");
             for(int i=0;i<items.Length;i++){
                 var a=items[i];a.code=(byte)(i+1);byId.Add(a.id,a);
+                if(a.Tool&&a.price<=0||a.rank>0&&(!a.Universal||a.value<=0||a.rank>3))throw new InvalidDataException("行商物品属性无效");
                 if(a.Core&&a.price==0&&!a.Archived){
                     if(basic[a.hero,a.slot]!=0)throw new InvalidDataException("起始招式重复");
                     basic[a.hero,a.slot]=a.code;
                 }
             }
             foreach(byte key in basic)if(key==0)throw new InvalidDataException("缺少起始招式");
+            foreach(string name in new[]{"awl","mallet"})
+                if(!byId.TryGetValue(name,out var t)||!t.Tool||t.hero!=-1||t.slot!=-1)throw new InvalidDataException("缺少个人锻具");
+            foreach(string family in PlainFamilies){
+                int last=0,prior=0;
+                for(int r=1;r<=3;r++){
+                    string key=r==1?family:family+"_"+r;
+                    if(!byId.TryGetValue(key,out var item)||!item.Universal||item.rank!=r||item.value<=last||item.price<=prior)
+                        throw new InvalidDataException("通用宝石档位异常 "+key);
+                    last=item.value;prior=item.price;
+                }
+            }
         }
     }
     static DawnBook _dawnBook;
@@ -70,7 +87,7 @@ public partial class Ash
         public readonly byte[] pack=new byte[256];
         public readonly byte[] cores=new byte[4],open={1,1,1,1},socket=new byte[16];
         public readonly HashSet<ushort> sold=new();
-        public readonly int[,] bonus=new int[4,26];
+        public readonly int[,] bonus=new int[4,26],effects=new int[4,26];
         public readonly HashSet<string> active=new();
         public readonly Dictionary<string,Reward> legacy=new();
         public readonly bool[] lit=new bool[16];
@@ -82,7 +99,11 @@ public partial class Ash
         }
         public int Count(int row,int item,int stop){
             int n=0;
-            for(int s=row*4;s<stop;s++)if(socket[s]==item)n++;
+            var key=Token(item);
+            for(int s=row*4;s<stop;s++){
+                var gem=Token(socket[s]);
+                if(gem!=null&&(gem==key||key.Universal&&gem.Universal&&gem.Family==key.Family))n++;
+            }
             return n;
         }
         public bool Carries(int code){
@@ -95,17 +116,18 @@ public partial class Ash
         public string Reason(int row,DawnItem item,int stop=-1){
             if(item==null||row<0||row>3)return "";
             var core=Row(row);
+            if(item.Tool)return "工具在背包使用，不占宝石孔。";
             if(item.Core)return item.hero!=core.hero?"仅"+Titles[item.hero]+"可用":item.slot!=row?"放入"+DawnLines[item.slot]+"核心格":"";
             if(!item.Universal&&item.parent!=core.id)return "仅「"+Token(item.parent).name+"」生效";
-            if(item.Universal&&!core.valid.Contains(item.id))return item.grey;
+            if(item.Universal&&!core.Allows(item))return item.grey;
             int end=row*4+open[row];
             if(stop<0)stop=end;
-            if(Count(row,item.code,stop)>=(item.Universal?2:1))return item.Universal?"同一行只生效两颗同名通用宝石。":"同一专属只能生效一颗。";
-            if(item.id=="q14"&&Count(row,Token("n").code,end)==0)return "先在本行装入数量＋1，让侧边剑气出现。";
+            if(Count(row,item.code,stop)>=(item.Universal?2:1))return item.Universal?"同类通用宝石不分品质，每行最多生效两颗。":"同一专属只能生效一颗。";
+            if(item.id=="q14"&&Count(row,Token("n").code,end)==0)return "先在本行镶嵌弹道宝石，让侧边剑气出现。";
             return "";
         }
         public void Rebuild(){
-            Array.Clear(bonus,0,bonus.Length);active.Clear();legacy.Clear();Array.Clear(lit,0,16);
+            Array.Clear(bonus,0,bonus.Length);Array.Clear(effects,0,effects.Length);active.Clear();legacy.Clear();Array.Clear(lit,0,16);
             void Include(DawnItem a){
                 active.Add(a.id);
                 if(!string.IsNullOrEmpty(a.link)){
@@ -118,7 +140,10 @@ public partial class Ash
                     var item=Token(socket[j]);
                     if(item==null||Reason(i,item,j)!="")continue;
                     lit[j]=true;
-                    if(item.Universal)bonus[i,item.id[0]-'a']++;else Include(item);
+                    if(item.Universal){
+                        int k=item.Family-'a';
+                        bonus[i,k]++;effects[i,k]+=item.value;
+                    }else Include(item);
                 }
             }
         }
@@ -126,14 +151,15 @@ public partial class Ash
     DawnKit Gear=>Market==null||wh==null?null:_dawnSchool&&_sampleKit!=null?_sampleKit:wh.gear;
     Ash WorldDawn=>_audioOwner??this;
     bool Art(string id)=>Gear!=null&&Gear.active.Contains(id);
-    int Gem(int line,char code)=>Gear==null?0:Gear.bonus[line,code-'a'];
-    float SizeD(int i)=>1+.2f*Gem(i,'a');
-    float ReachD(int i)=>1+.2f*Gem(i,'l');
-    float TimeD(int i)=>1+.25f*Gem(i,'t');
+    int Gem(int line,char code)=>Gear==null?0:code=='n'?Gear.effects[line,code-'a']:Gear.bonus[line,code-'a'];
+    int GemPoints(int line,char code)=>Gear==null?0:Gear.effects[line,code-'a'];
+    float SizeD(int i)=>1+.01f*GemPoints(i,'a');
+    float ReachD(int i)=>1+.01f*GemPoints(i,'l');
+    float TimeD(int i)=>1+.01f*GemPoints(i,'t');
     float VelocityD(int i)=>1+.3f*Gem(i,'v');
     float SpeedD(int i)=>1+.15f*Gem(i,'s');
-    float CoolD(float baseTime)=>baseTime*(1-Min(.5f,S("CD")*.01f+.15f*Gem(1,'c')));
-    float DashD()=>Gear==null?cap[3]:Max(.8f,Gear.Row(3).cd*(1-.15f*Gem(3,'c')));
+    float CoolD(float baseTime)=>baseTime*(1-Min(.5f,S("CD")*.01f+.01f*GemPoints(1,'c')));
+    float DashD()=>Gear==null?cap[3]:Max(.8f,Gear.Row(3).cd*(1-.01f*GemPoints(3,'c')));
     void DawnInit(){
         ResetReward();wh.source=-1;
         DawnRefit(true);
@@ -155,37 +181,12 @@ public partial class Ash
     bool DawnBusy=>h.act!=0||h.dash>0||shots.Count>0||zone!=null||high||hammerState!=0||
         _hammerRepeats.Count>0||_dawn.Casting||_dawn.mark>0||_dawn.field>0||_dawn.returnAt>0||
         _dawn.focus>0||_dawn.repeat>0||_dawn.frost>0||_dawn.fissure>0||_dawn.dashing;
-    static ushort DawnSku(int store,int item)=>(ushort)((store<<8)|item);
     int DawnPrice(DawnItem a)=>Max(0,a.price-(DawnDiscount(a)?10:0));
     bool DawnDiscount(DawnItem a)=>wh.port.held==Relic.Mold&&!Gear.mold&&a.kind==2;
-    // Each visit sees the same stock. No reroll on close, purchase, reconnect or core swap.
-    bool DawnStock(int site,DawnItem a,int hero){
-        if(a==null||a.Archived||a.hero>=0&&a.hero!=hero)return false;
-        if(_dawnSchool)return true;
-        if(a.price<=0)return false;
-        if(site!=0)return true;
-        if(a.Universal)return "ncadstlg".Contains(a.id);
-        var parent=a.Core?a:Token(a.parent);
-        if(parent.price==0)return true;
-        if(parent.slot==0&&parent.id!="q4")return true;
-        int showcase=Abs(Market.seed%3);
-        return parent.slot==1+showcase&&parent.id.EndsWith("2",StringComparison.Ordinal);
-    }
-    static readonly int[] DawnLocations={0,12,13,15,10,22,9,19,20,32,33};
-    bool DawnOpen(int i){
-        if(InCourt)return CourtStall&&i==0;
-        if(wild==null||_dawnSchool||(wild.phase&1)!=0)return false;
-        if(WorldDawn._dawnDrill&&WorldDawn._drillSite!=i)return false;
-        if(i==33)return wild.phase==4;
-        if(i==32)return wild.phase==2;
-        if(wild.phase==4)return false;
-        if(i==0||i==15)return true;
-        if(i==12)return HasWildBit(wild.towers,i);
-        return HasWildBit(wild.done,i);
-    }
+    // Day, road and stock selection live in DawnStock.
     V DawnSite(int i){
         if(InCourt)return CourtCart;
-        if(i==0)return Isles[0].p+X*3.18f+Z*4.94f;
+        if(i==0)return Isles[0].p+X*2.52f+Z*4.97f;
         V p=i>=32?wild.drops[i]:Isles[i].p;
         if(p==V.zero&&i>=32)p=Isles[wild.guard].p;
         return Reach41(p,p+(i>=32?X*2.65f:Z*-3.65f+X*1.6f));
@@ -225,19 +226,19 @@ public partial class Ash
         Play("CoinPay",.58f,1.16f);
     }
 
-    enum DawnOp { Buy=1,Unlock,Equip,Remove,Toss,Pick,Body,Store,Want }
+    enum DawnOp { Buy=1,Unlock,Equip,Remove,Toss,Pick,Body,Store,Want,Temper,Swap }
     const int DawnFlag=1<<30;
     // A request fits in the existing reliable input envelope. The stamp is issued by the host.
     int DawnRequest(DawnOp op,int a,int b=0)=>
-        DawnFlag|((Gear.stamp&511)<<21)|((int)op<<16)|((b&255)<<8)|(a&255);
+        DawnFlag|(MarketStamp(op)<<21)|((int)op<<16)|((b&255)<<8)|(a&255);
     void DawnClick(DawnOp op,int a,int b=0)=>WildClick(DawnRequest(op,a,b));
     bool DawnGive(int item){
-        if(Token(item)==null||Gear.pack[item]>=254)return false;
+        if(Token(item)==null||Token(item).Archived||Gear.pack[item]>=254)return false;
         Gear.pack[item]++;return true;
     }
     string DawnEquip(int code,int dest,bool purchasing=false){
         var a=Token(code);
-        if(a==null||Gear.pack[code]==0)return "物品已不在背包";
+        if(a==null||a.Archived||a.Tool||Gear.pack[code]==0)return "物品已不在背包";
         if(DawnBusy)return purchasing?"已收进背包，招式结束后可装":"等这一招结束后再换装";
         if(a.Core){
             if(role!=a.hero)return "仅"+Titles[a.hero]+"可用";
@@ -260,7 +261,7 @@ public partial class Ash
         if(at<0||shop!=at)return "请靠近原来的商人";
         var a=Token(code);
         bool order=a!=null&&storeOnly&&DawnCanOrder(a.hero);
-        if(a==null||row>3||!DawnStock(at,a,order?a.hero:role))return "这件物品不在货架上";
+        if(a==null||row<0||row>3||!DawnStock(at,a,order?a.hero:role))return "这件物品不在货架上";
         if(_dawnSchool){
             if(a.Core&&Gear.cores[a.slot]==a.code)return "正在使用同款核心";
             if(Gear.pack[code]==0&&!DawnGive(code))return "背包已满";
@@ -270,6 +271,7 @@ public partial class Ash
             if(!a.Core&&(next<0||Gear.Reason(lane,a,next)!=""))return a.name+"已入背包，按 P 选择槽位";
             return DawnEquip(code,next,true);
         }
+        if(a.id=="awl"&&EnoughChisels)return FullBoard?"本局所有宝石孔已开满":"背包内的刻印凿已足够开满全部孔位";
         if(Gear.sold.Contains(DawnSku(at,code)))return "此处已售罄";
         if(!order&&a.Core&&Gear.Carries(code))return "已经拥有这枚核心";
         int price=DawnPrice(a);
@@ -277,10 +279,10 @@ public partial class Ash
         if(!DawnGive(code))return "背包已满";
         Gear.cash-=price;Gear.paid+=price;
         DawnDelivered(code);
-        Gear.sold.Add(DawnSku(at,code));
+        Gear.sold.Add(MarketTicket(at,a));
         if(DawnDiscount(a)){Gear.mold=true;wh.port.procs++;wh.port.facts|=PortFact.Flipped;wh.port.impact+=10;}
         Play("CoinPay",.75f);
-        if(storeOnly){_dawnIncoming=a.code;return "−"+price+" C    "+a.name+"已入背包";}
+        if(storeOnly||a.Tool){_dawnIncoming=a.code;return "−"+price+" C    "+a.name+"已入背包";}
         int line=a.Universal?row:a.slot;
         bool fits=a.Core||Gear.Reason(line,a)=="";
         int dest=Gear.Spare(line);
@@ -288,14 +290,13 @@ public partial class Ash
         _dawnIncoming=a.code;
         return "−"+price+" C    "+a.name+"已入背包"+(fits?"  ·  本行已满":"");
     }
-    string DawnUnlock(int row,int expected,int shop){
-        if(shop!=DawnNear()||shop<0)return "到商人处开槽";
-        if(row>3||Gear.open[row]!=expected||expected<1||expected>=4)return "槽位已更新";
-        int cost=DB.slots[expected-1];
-        if(Gear.cash<cost)return "还差 "+(cost-Gear.cash)+" C";
-        Gear.cash-=cost;Gear.paid+=cost;Gear.open[row]++;
-        Play("ForgeOpen",.79f,1+.05f*expected);Ring(h.p,1.7f,gold,.38f);
-        return DawnLines[row]+"已开第 "+(expected+1)+" 格    −"+cost+" C";
+    string DawnUnlock(int row,int expected,int reserved){
+        if(row<0||row>3||reserved!=0||Gear.open[row]!=expected||expected<1||expected>=4)return "孔位已变化";
+        if(Chisels==0)return "需要刻印凿，可在行商处寻得";
+        if(DawnBusy)return "招式结束后才能开孔";
+        Gear.pack[Token("awl").code]--;Gear.open[row]++;
+        Play("SocketStrike",.76f,1+.035f*expected);Ring(h.p,1.7f,gold,.38f);
+        return DawnLines[row]+"已开第 "+(expected+1)+" 孔    ·    消耗刻印凿 ×1";
     }
     string DawnRemove(int pos,int code){
         if(pos>=16||Gear.socket[pos]!=code||code==0)return "槽位已更新";
@@ -306,7 +307,8 @@ public partial class Ash
     }
     string DawnThrow(int code,int fromSlot){
         var a=Token(code);
-        if(a==null||a.price==0)return "起始核心随身保留";
+        if(a!=null&&a.Tool)return "锻具绑定本人，无法转交";
+        if(a==null||a.Archived||a.price==0)return "起始核心随身保留";
         if(Market.stones.Count>=DawnGroundMax)return "地上物品太多，先拾取一件";
         if(fromSlot!=0){
             int at=fromSlot-1;
@@ -396,7 +398,7 @@ public partial class Ash
         if(!_inRoom||row>=4)return "";
         if(code==0){Gear.wish=0;return "已取消求购";}
         var a=Token(code);
-        if(a==null||a.Archived||a.price==0||a.hero>=0&&(a.hero!=role||a.slot!=row)||a.Core&&Gear.Carries(code))return "请选择自己需要的物品";
+        if(a==null||a.Archived||a.Tool||a.price==0||a.hero>=0&&(a.hero!=role||a.slot!=row)||a.Core&&Gear.Carries(code))return "请选择自己需要的物品";
         Gear.wish=a.code;Gear.wishRow=(byte)row;
         if(Market.elapsed>=Gear.wishNext){
             Gear.wishNext=Market.elapsed+4;
@@ -413,13 +415,15 @@ public partial class Ash
     }
     void DawnAction(int cmd){
         var kit=Gear;
-        if(kit==null||h.hp<=0||wh.source!=-1||(kit.stamp&511)!=((cmd>>21)&511))return;
+        if(kit==null||h.hp<=0||wh.source!=-1||MarketStamp((DawnOp)(cmd>>16&31))!=((cmd>>21)&511))return;
         int a=cmd&255,b=cmd>>8&255;
         kit.stamp++;
         string msg=(DawnOp)(cmd>>16&31) switch {
             DawnOp.Buy=>DawnBuy(a,b&3,b>>2),
             DawnOp.Store=>DawnBuy(a,b&3,b>>2,true),
             DawnOp.Unlock=>DawnUnlock(a,b&3,b>>2),
+            DawnOp.Temper=>DawnTemper(a,b),
+            DawnOp.Swap=>DawnSwap(a,b),
             DawnOp.Equip=>DawnEquip(a,b),
             DawnOp.Remove=>DawnRemove(a,b),
             DawnOp.Toss=>DawnThrow(a,b),
@@ -430,4 +434,15 @@ public partial class Ash
         };
         if(msg!="")Tell(msg,2,2.6f);
     }
+
+    string DawnSwap(int source,int dest){
+        if(source>=16||dest>=16||source==dest||Gear.socket[source]==0||
+            source%4>=Gear.open[source/4]||dest%4>=Gear.open[dest/4])return "宝石孔已变化";
+        if(DawnBusy)return "招式结束后才能移动";
+        byte gem=Gear.socket[source];
+        Gear.socket[source]=Gear.socket[dest];Gear.socket[dest]=gem;
+        DawnRefit();Play("JadeSet",.6f);
+        return Token(gem).name+(Gear.lit[dest]?"  ·  已生效":"  ·  占孔，暂未生效");
+    }
+
 }

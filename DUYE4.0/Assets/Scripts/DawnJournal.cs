@@ -23,7 +23,7 @@ public partial class Ash
                     if(closed)return false;
                     kit.open[row]++;
                     if(string.IsNullOrEmpty(id))continue;
-                    if(!DB.byId.TryGetValue(id,out var item)||item.Core)return false;
+                    if(!DB.byId.TryGetValue(id,out var item)||item.Core||item.Tool)return false;
                     kit.socket[4*row+j]=item.code;
                 }
                 if(kit.open[row]==0)return false;
@@ -70,7 +70,7 @@ public partial class Ash
             if(i>=catalog.Length&&i<catalog.Length+stats.Length&&Grant(i))wh.spent++;
         }
         DawnStudyReset();
-        Tell(classic?"旧版招式已换回斩击与翻滚，旧专属留空。原战报保留。":"已还原这一局的招式、宝石和锻体。试招场全开槽，不带神殿赐福。",2,5.5f);
+        Tell(classic?"已还原可用招式，退役宝石留空。原战报保留。":"已还原这一局的招式、宝石和锻体。试招场全开槽，不带神殿赐福。",2,5.5f);
     }
     bool DawnJournal(PortEntry entry,float x,float y){
         var record=entry.dawn;if(record==null||!record.Complete)return false;
@@ -89,7 +89,7 @@ public partial class Ash
             float row=y+115+i*55;
             var a=k.Row(i);
             Box(x,row,380,52,A(DawnBlock,.57f));
-            DawnIcon(a.icon,x+3,row+3,46);
+            RelicItem(a,x+3,row+3,46);
             WOneLine(a.name,x+55,row,112,51,18,DawnHues[i],1,true);
             if(Hot(x,row,170,52))hint=DawnLines[i]+"  ·  "+a.play;
             for(int j=0;j<4;j++){
@@ -97,7 +97,7 @@ public partial class Ash
                 if(j>=k.open[i]){DawnIcon(152,left+8,row+10,32,.52f);continue;}
                 var stone=Token(k.socket[at]);
                 if(stone==null){Diamond(left+23,row+26,7,DawnPanelEdge);Diamond(left+23,row+26,4,wBlack);continue;}
-                DawnIcon(stone.icon,left+1,row+4,44,k.lit[at]?1:.35f);
+                RelicItem(stone,left+1,row+4,44,k.lit[at]?1:.35f);
                 if(Hot(left,row,50,52))hint=a.name+"  ·  "+stone.name+"    "+(k.lit[at]?stone.tag:"未生效");
             }
         }

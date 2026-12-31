@@ -6,58 +6,56 @@ using static UnityEngine.Mathf;
 public partial class Ash
 {
     void DawnMarketWalk(){
-        // These checks spend a real landing balance and a fixture of five real bounties.
-        // Exercise the same inventory, stock and lock logic used by UI and multiplayer.
-        int kits=0;
+        // Plans no longer prescribe a guaranteed shopping list. Check all 36
+        // layouts, then really play the merchant interactions on varying roads.
+        int kits=0,stalls=0,trades=0;
         for(int hero=0;hero<3;hero++)for(int style=0;style<4;style++){
-            Menu();role=hero;StartRun(false,true);
-            wh.port.held=Relic.None;
+            Menu();role=hero;StartRun(false,true);wh.port.held=Relic.None;
+            wild.seed=4139+hero*23+style;
             for(int stage=0;stage<=2;stage++){
-                var plan=DawnExample(style,stage);
-                int price=DawnSticker(plan);
-                if(stage==1){
-                    h.p=DawnSite(15);
-                    foreach(int site in new[]{9,20,19,10,6})DawnCredit(site,DawnBounty(site));
-                }
-                if(stage==2){
-                    if(price<=0)throw new Exception("empty end build");
-                    for(int k=0;k<16;k++){
-                        if(plan.socket[k]!=0&&!plan.lit[k])throw new Exception("grey end build");
-                    }
-                    kits++;continue;
-                }
-                int at=DawnNear();
-                if(at!=(stage==0?0:15))throw new Exception("test stall "+at);
-                void Buy(DawnItem item,int row){
-                    bool ok=DawnStock(at,item,hero);
-                    if(stage==0)for(int seed=1;seed<=3;seed++){
-                        wild.seed=seed;
-                        ok&=DawnStock(at,item,hero);
-                    }
-                    if(!ok)throw new Exception($"unavailable in planned store {item.id}");
-                    WildCommand(0,DawnRequest(DawnOp.Buy,item.code,at*4+row),V.zero);
-                }
-                for(int i=0;i<4;i++){
-                    if(plan.cores[i]!=Gear.cores[i])Buy(plan.Row(i),i);
-                    int n=Gear.open[i];
-                    while(n<plan.open[i])WildCommand(0,DawnRequest(DawnOp.Unlock,i,at*4+n++),V.zero);
-                    for(int j=0;j<plan.open[i];j++){
-                        int s=i*4+j,code=plan.socket[s];
-                        if(code!=0&&Gear.socket[s]!=code)Buy(Token(code),i);
-                    }
-                }
-                if(!DawnSame(Gear,plan)||price!=Gear.paid||Gear.Installed!=plan.Installed||
-                    Gear.cash<0||Gear.paid+Gear.cash!=DB.start+Gear.earned)
-                    throw new Exception($"plan purchase {hero}/{style}/{stage} price {price} paid {Gear.paid} cash {Gear.cash}");
+                var plan=DawnExample(style,stage);int price=DawnSticker(plan);
+                if(stage==0&&price>DB.start||price<=0)throw new Exception("invalid plan price "+price);
+                for(int k=0;k<16;k++)if(plan.socket[k]!=0&&!plan.lit[k])
+                    throw new Exception("grey plan "+hero+"/"+style+"/"+stage+"/"+k);
                 if(hero==0&&style==0){
-                    DawnPage(at);DawnTab(4);_dawnStyleIndex=0;_dawnStage=stage;
-                    WildShot(stage==0?"24-start":"25-middle");wildPage=0;
+                    DawnPage(-1);SatchelPage(4);_dawnStyleIndex=0;_dawnStage=stage;
+                    WildShot(stage==0?"24-start":stage==1?"25-middle":"26-full");wildPage=0;
                 }
                 kits++;
             }
-            WildAssert(true,"affordable opening, no discards to middle, full layout "+DawnSets[hero,style]);
+            foreach(int slot in DawnLocations){
+                if(slot==32||slot==33||!Posted(slot))continue;
+                if(slot>0){
+                    wild.towers|=1u<<slot;wild.done|=1u<<slot;
+                    DawnCredit(slot,Max(30,DawnBounty(slot)));
+                }
+                h.p=DawnSite(slot);
+                int at=DawnNear();
+                if(at!=slot)throw new Exception("bad merchant proximity "+slot+"/"+at);
+                var goods=Wares(at,hero);stalls++;
+                int row=0;
+                foreach(var a in goods){
+                    if(a.price>Gear.cash||Gear.Carries(a.code))continue;
+                    row=a.hero>=0?a.slot:SuggestedLine(a);
+                    int balance=Gear.cash,left=UnitsLeft(at,a);
+                    int ticket=DawnRequest(DawnOp.Buy,a.code,at*4+row);
+                    WildCommand(0,ticket,V.zero);
+                    if(Gear.cash!=balance-a.price||!Gear.Carries(a.code)||UnitsLeft(at,a)!=left-1)
+                        throw new Exception("purchase "+a.name);
+                    WildCommand(0,ticket,V.zero);  // delivery retry, same buyer revision
+                    if(UnitsLeft(at,a)==0)WildCommand(0,DawnRequest(DawnOp.Store,a.code,at*4+row),V.zero);
+                    if(Gear.cash!=balance-a.price||UnitsLeft(at,a)!=left-1)throw new Exception("duplicate charge "+a.name);
+                    if(a.id=="awl"&&Gear.open[0]<4){
+                        int was=Gear.open[0];WildCommand(0,DawnRequest(DawnOp.Unlock,0,was),V.zero);
+                        if(Gear.open[0]!=was+1||Chisels>0)throw new Exception("cannot use chisel");
+                    }
+                    trades++;
+                }
+                if(Gear.cash<0||Gear.paid+Gear.cash!=DB.start+Gear.earned)throw new Exception("lost currency");
+            }
+            WildAssert(true,"valid wish lists and varied road purchases "+DawnSets[hero,style]);
         }
-        Debug.Log($"DAWN_PLANS_PASS {kits} layouts, 12 openings under all rotations, 12 funded middle builds");
+        Debug.Log($"DAWN_PLANS_PASS {kits} layouts, {stalls} merchants, {trades} transactions");
     }
     void DawnLab(){
         UnityEngine.Random.InitState(6149);role=0;Menu();WildShot("00-title");
@@ -125,13 +123,13 @@ public partial class Ash
                 Array.Clear(Gear.socket,0,16);
                 for(int i=0;i<4;i++)if(i!=row)Gear.cores[i]=DB.basic[role,i];
                 foreach(var b in DB.items){
-                    if(b.Archived||b.Core)continue;
+                    if(b.Archived||b.Core||b.Tool)continue;
                     Gear.socket[p]=b.code;Gear.socket[p+1]=0;
                     if(b.id=="q14")Gear.socket[p+1]=Token("n").code;
                     Gear.Rebuild();
                     if(b.Universal){
                         pairs++;
-                        if(Gear.lit[p]!=(a.valid.Contains(b.id)))throw new Exception("wrong universal "+a.id+"/"+b.id);
+                        if(Gear.lit[p]!=(a.valid.Contains(b.id.Substring(0,1))))throw new Exception("wrong universal "+a.id+"/"+b.id);
                         if(Gear.lit[p])fit++;
                     }else{
                         if(Gear.lit[p]!=(a.id==b.parent))throw new Exception("wrong modifier "+a.id+"/"+b.id);
@@ -177,7 +175,7 @@ public partial class Ash
                 if(DawnBusy)throw new Exception("lingering state locks gear after "+a.id);
             }
         }
-        WildAssert(coreCount==31&&attachments==87&&pairs==372&&styles==12,"full roster coverage");
+        WildAssert(coreCount==31&&attachments==87&&pairs==558&&styles==12,"full roster coverage");
         Menu();WildAssert(!_dawnSchool&&Gear==null,"study cleared on return");
         StartRun(false,true);
         WildAssert(!_dawnSchool&&Gear.open[0]==1&&Gear.cash==100&&wh.level==1&&Gear.Installed==0,"no free gear leaked into voyage");

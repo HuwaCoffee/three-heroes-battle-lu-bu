@@ -67,7 +67,7 @@ public partial class Ash
         Box(x,y,3,42,tint);
         WOneLine("Z   换行",x+16,y+4,85,36,17,DawnMuted,1);
         WOneLine(DawnKeys[row]+"   "+baseKit.Row(row).name,x+106,y+4,198,36,19,tint,2,true);
-        DawnIcon(baseKit.Row(row).icon,x+12,y+40,50);
+        RelicItem(baseKit.Row(row),x+12,y+40,50);
         for(int j=0;j<4;j++){
             int n=row*4+j;float gx=x+81+j*59;
             var gem=Token(baseKit.socket[n]);
@@ -78,7 +78,7 @@ public partial class Ash
             }
             bool shown=Gear.socket[n]!=0;
             Color c=shown?(Gear.lit[n]?DawnTint(gem):DawnNo):j==next?wWarm:wEdge;
-            DawnIcon(gem.icon,gx-2,y+42,46,shown?1f:.32f);
+            RelicItem(gem,gx-2,y+42,46,shown?1f:.32f);
             Box(gx+4,y+89,35,2.5f,A(c,shown||j==next?1:.36f));
         }
         string action=next<0?"F   选宝石":_sampleKit==null?"V   从核心开始逐颗试":"V   加入 "+Token(baseKit.socket[row*4+next]).name;

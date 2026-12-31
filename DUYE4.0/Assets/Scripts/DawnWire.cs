@@ -11,7 +11,7 @@ public partial class Ash
     void DawnWrite(BinaryWriter w){
         void Point(V p){w.Write(Coordinate(p.x,64));w.Write(Coordinate(p.z,64));}
         void Delay(float t)=>w.Write((ushort)Clamp(CeilToInt(t*1000),0,65535));
-        w.Write((byte)0xD3);w.Write(Market.seed);
+        w.Write((byte)0xD4);w.Write(Market.seed);
         w.Write((byte)Market.stones.Count);
         foreach(var s in Market.stones){
             w.Write(s.serial);w.Write(s.item);w.Write(s.owner);Point(s.at);Point(s.from);Delay(Market.elapsed-s.born);
@@ -46,13 +46,13 @@ public partial class Ash
         byte Item(bool empty=false){
             byte n=r.ReadByte();if((!empty&&n==0)||n>DB.items.Length)throw new InvalidDataException("物品编号无效");return n;
         }
-        if(r.ReadByte()!=0xD3)throw new InvalidDataException("配装版本不一致");
+        if(r.ReadByte()!=0xD4)throw new InvalidDataException("配装版本不一致");
         Market.seed=r.ReadInt32();
         int count=r.ReadByte();if(count>DawnGroundMax)throw new InvalidDataException("地面物品数量异常");
         for(int j=0;j<count;j++){
             if(j==Market.stones.Count)Market.stones.Add(new DawnStone());
             var s=Market.stones[j];s.serial=r.ReadUInt16();s.item=Item();s.owner=r.ReadByte();
-            if(s.owner>=3)throw new InvalidDataException("物品所属玩家异常");
+            if(s.owner>=3||Token(s.item).Tool||Token(s.item).Archived)throw new InvalidDataException("物品所属玩家异常");
             s.at=Point();s.from=Point();s.born=Market.elapsed-Delay();
         }
         if(Market.stones.Count>count)Market.stones.RemoveRange(count,Market.stones.Count-count);
@@ -64,7 +64,7 @@ public partial class Ash
             bool changed=t.active.Count==0;
             for(int j=0;j<4;j++){
                 var key=Item();var item=Token(key);
-                if(!item.Core||item.hero!=c.role||item.slot!=j)throw new InvalidDataException("核心槽无效");
+                if(!item.Core||item.Archived||item.hero!=c.role||item.slot!=j)throw new InvalidDataException("核心槽无效");
                 changed|=t.cores[j]!=key;t.cores[j]=key;
             }
             for(int j=0;j<4;j++){
@@ -72,7 +72,7 @@ public partial class Ash
                 changed|=t.open[j]!=n;t.open[j]=(byte)n;
             }
             for(int j=0;j<16;j++){
-                var key=Item(true);if(key!=0&&(Token(key).Core||j%4>=t.open[j/4]))throw new InvalidDataException("宝石槽无效");
+                var key=Item(true);if(key!=0&&(Token(key).Core||Token(key).Tool||Token(key).Archived||j%4>=t.open[j/4]))throw new InvalidDataException("宝石槽无效");
                 changed|=key!=t.socket[j];t.socket[j]=key;
             }
             int prev=0;

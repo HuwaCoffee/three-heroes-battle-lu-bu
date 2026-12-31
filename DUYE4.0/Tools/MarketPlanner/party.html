@@ -7,9 +7,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>渡夜 · 三人配装簿</title>
 <style>
-:root{--atlas:url(data:image/png;base64,@ATLAS@);--blade:url(data:image/png;base64,@ART5@);--roll:url(data:image/png;base64,@ART9@)}
-.ic.baseMove{border-radius:50%;background-position:center;background-size:contain;background-image:var(--move);background-color:#2c322e;box-shadow:inset 0 0 0 1px #d2ad72}
 @CSS@
+@IMAGES@
 </style>
 </head>
 <body>
@@ -23,7 +22,7 @@
 <symbol id="coin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 2 21 7v10l-9 5-9-5V7ZM12 9l3 3-3 3-3-3Z"/></symbol>
 </svg>
 <header><div class="hdr wrap">
-  <div class="brand"><svg aria-hidden="true"><use href="#boat"/></svg><div class="word">渡夜</div><div><h1>三人配装簿</h1><div class="kicker">渡口行商　/　@VERSION@</div></div></div>
+  <div class="brand"><svg aria-hidden="true"><use href="#boat"/></svg><div class="word">渡夜</div><div><h1>三人配装簿</h1><div class="kicker">烬夜行商　/　@VERSION@</div></div></div>
   <div class="ops"><button id="undo" data-act="undo" title="撤销上一步"><svg><use href="#back"/></svg>撤销</button><button data-act="guide">规则</button><button data-act="list" class="gold"><svg><use href="#list"/></svg>采购清单</button></div>
 </div></header>
 <main class="wrap">
@@ -39,7 +38,7 @@
     <section class="hero panel" id="work" aria-label="当前角色配装"></section>
     <section class="shop panel" id="market" aria-label="核心和宝石"></section>
   </div>
-  <footer><span>根据目标装备估算开销，游戏内换装不会退钱。<button class="link" data-act="guide">计算规则</button></span><span id="savehere"></span></footer>
+  <footer><span>每批随机六件。此处核算计划开销，实战以摊位为准。<button class="link" data-act="guide">计算规则</button></span><span id="savehere"></span></footer>
 </main>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>

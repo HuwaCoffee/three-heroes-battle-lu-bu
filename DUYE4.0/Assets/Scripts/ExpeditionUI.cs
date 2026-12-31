@@ -45,8 +45,9 @@ public partial class Ash
     {
         if(WCard||wh.source!=-1){wildPage=0;return;}
         if(_dawnSchool&&Key(KeyCode.M))return;
+        if(SatchelKeys())return;
         int open=Key(KeyCode.M)?1:Key(KeyCode.P)?2:Key(KeyCode.Tab)?3:0;
-        if(open==2||Key(KeyCode.B)){if(AtStall)StallPack();else if(wildPage==4)wildPage=0;else DawnPage(-1);return;}
+        if(open==2||Key(KeyCode.B)){if(AtStall)StallPack();else if(wildPage==4&&_dawnTab==1)wildPage=0;else DawnPage(-1);return;}
         if(open>0){wildPage=wildPage==open?0:open;_wBook=0;_wSkill=-1;}
     }
     void WildGUI()
@@ -210,7 +211,7 @@ public partial class Ash
         T(wh.level>=15?wh.xp.ToString():wh.xp+" / 100",x+105,18,150,29,19,wWhite,2,true);
         WGlassBar(x,54,255,6,wh.level>=15?1:wh.xp*.01f,wGlow);
         int available=Max(0,wh.level/3-wh.spent);
-        string next=available>0?"待锻体 × "+available+"    按 P 分配":
+        string next=available>0?"待锻体 × "+available+"    按 K 分配":
             wh.level<15?"下次锻体    Lv. "+((wh.level/3+1)*3):"锻体已完成";
         T(next,x-31,66,286,32,17,available>0?wWarm:wSilver,2);
         T("M  地图     P  配装     Tab  赐福",x-52,99,307,28,16,wSoft,2);

@@ -77,73 +77,132 @@ public partial class Ash
             Rod(-Z*.165f+Y*.185f,-Z*.19f+Y*.21f,.084f,.072f,A(Color.white,.18f),6);
             Quad(Y*.01f,-Z*.38f-X*.2f-Y*.185f,-Z*.37f-X*.085f-Y*.195f,X*.112f,red);
         }
-        // The travelling jeweller's barrow, patterned sail, warm lanterns and wide hat
-        // share one vertex-colour mesh and one draw call per stall.
+        public void SmithTool(bool hammer){
+            V axis=(X+Z*.46f).normalized,side=new V(-axis.z,0,axis.x);
+            Color iron=A(Ink(0x8d8781),.55f),patina=A(Ink(0x6d4933),.49f);
+            Rod(-axis*.58f,axis*.35f,hammer?.075f:.132f,hammer?.079f:.068f,hammer?wood:iron,10);
+            for(int j=0;j<6;j++){
+                float t=-.51f+.081f*j;
+                Rod(axis*t,axis*(t+.06f),hammer?.089f:.142f,hammer?.091f:.14f,j==0||j==5?brass:dark,8);
+            }
+            if(hammer){
+                Rod(axis*.36f-side*.35f,axis*.36f+side*.31f,.178f,.17f,iron,6);
+                Rod(axis*.36f-side*.17f,axis*.36f+side*.17f,.192f,.19f,patina,6);
+                Rod(axis*.36f+Y*.16f,axis*.36f+Y*.21f,.074f,.038f,rim,6);
+            }else{
+                Rod(axis*.24f,axis*.65f,.095f,.006f,iron,8);
+                Rod(-axis*.61f,-axis*.53f,.155f,.15f,patina,8);
+                Band(-axis*.5f+side*.16f,axis,side,.11f,.023f,brass,8);
+            }
+        }
+        // Tattered sail, lantern cages, hood and brass fittings share the scenery's
+        // cutaway shader. The six small models on the velvet are separate stock slots.
         public void Cart(){
             V back=Z*.67f;
-            Slab(-Z*.56f,.06f,.025f,.04f,dark);
-            Slab(-Z*.49f,3.35f,.025f,2.35f,blue);
-            Slab(Y*.026f-Z*.49f,3.22f,.013f,2.21f,brass);
-            Slab(Y*.04f-Z*.49f,3.12f,.011f,2.09f,pine);
-            for(int j=-3;j<=3;j++)Slab(-Z*1.4f+X*(j*.41f)+Y*.053f,.152f,.01f,.152f,cream,PI*.25f);
-            Slab(back+Y*.51f,3.24f,.33f,1.54f,wood);
-            for(int j=0;j<7;j++)Slab(back+Y*.85f+X*(j-3)*.437f,.416f,.096f,1.49f,j%2==0?Ink(0x995833):wood);
+            Color iron=Ink(0x262931),coal=Ink(0x171821),linen=Ink(0x555052),edge=A(Ink(0xbc9566),.59f),
+                ochre=A(Ink(0x88603e),.56f),sail=A(Ink(0x42424a),.52f),veil=A(Ink(0x2f2d34),.52f),scarf=A(Ink(0x602d28),.52f),
+                board=Ink(0x49322a),velvet=Ink(0x3b2222);
+            Slab(-Z*.49f,3.35f,.025f,2.35f,coal);
+            Slab(Y*.026f-Z*.49f,3.22f,.013f,2.21f,ochre);
+            Slab(Y*.04f-Z*.49f,3.12f,.011f,2.09f,iron);
+            for(int j=-8;j<=8;j++)Slab(-Z*1.485f+X*(j*.184f)+Y*.052f,.058f,.011f,.058f,ochre,PI*.25f);
+            Slab(back+Y*.51f,3.24f,.33f,1.54f,board);
+            for(int j=0;j<7;j++)Slab(back+Y*.85f+X*(j-3)*.437f,.416f,.096f,1.49f,j%2==0?board:wood);
             for(int side=-1;side<=1;side+=2){
                 V axle=back+X*(side*1.6f)+Y*.61f;
                 Band(axle,Z,Y,.56f,.082f,dark,16);
-                Band(axle+X*.051f*side,Z,Y,.536f,.028f,brass,16);
+                Band(axle+X*.051f*side,Z,Y,.536f,.028f,ochre,16);
                 for(int i=0;i<6;i++)Rod(axle,axle+(Z*Cos(i*PI/3)+Y*Sin(i*PI/3))*.51f,.039f,.035f,wood,5);
                 Rod(axle,axle+X*(side*.14f),.14f,.11f,brass,8);
                 V pole=X*1.51f*side+Z*.08f;
-                Rod(pole,pole+Y*2.99f,.073f,.058f,wood);
-                for(int j=0;j<3;j++)Rod(pole+Y*(2.34f+.12f*j),pole+Y*(2.38f+.12f*j),.077f,.077f,brass);
+                Rod(pole,pole+Y*2.92f,.073f,.058f,board);
+                for(int j=0;j<3;j++)Rod(pole+Y*(2.34f+.12f*j),pole+Y*(2.38f+.12f*j),.077f,.077f,ochre);
                 var lamp=pole-Z*.42f+Y*1.93f;
-                Rod(pole+Y*2.6f,lamp+Y*.63f,.044f,.043f,brass,6);
-                Rod(lamp+Y*.21f,lamp+Y*.63f,.015f,.015f,dark,5);
-                Rod(lamp-Y*.16f,lamp+Y*.16f,.164f,.132f,Ink(0xffaa33),8);
-                Rod(lamp+Y*.15f,lamp+Y*.3f,.211f,0,brass,8);
-                Rod(lamp-Y*.22f,lamp-Y*.16f,.068f,.17f,copper,8);
-                Rod(lamp-Y*.22f,lamp-Y*.47f,.027f,.057f,red,6);
+                Rod(pole+Y*2.6f,lamp+Y*.63f,.044f,.043f,ochre,6);
+                Rod(lamp+Y*.21f,lamp+Y*.63f,.015f,.015f,iron,5);
+                Rod(lamp-Y*.175f,lamp+Y*.16f,.176f,.146f,A(Ink(0xffb953),.07f),8);
+                for(int j=0;j<6;j++){
+                    V dir=Dir(j*PI/3);
+                    Rod(lamp+dir*.186f-Y*.178f,lamp+dir*.155f+Y*.172f,.014f,.014f,iron,4);
+                }
+                Rod(lamp+Y*.15f,lamp+Y*.31f,.22f,.03f,ochre,8);
+                Rod(lamp-Y*.24f,lamp-Y*.156f,.064f,.202f,brass,8);
+                Rod(lamp-Y*.24f,lamp-Y*.33f,.042f,.018f,ochre,6);
+                Rod(lamp+Y*.31f,lamp+Y*.383f,.041f,.014f,edge,6);
             }
-            for(int j=0;j<9;j++){
-                float x=-1.8f+.4f*j;
-                V a=X*x+Z*.24f+Y*2.67f,b=X*x+Z*1.04f+Y*3.03f,c=X*x+Z*1.85f+Y*2.21f;
-                V right=X*.403f;
-                Color stripe=j%2==0?pine:Ink(0xe7c88f);
-                Quad(a,b,b+right,a+right,stripe);Quad(b,c,c+right,b+right,stripe);
-                V pt=a-Y*.29f+right*.5f;
-                Tri(a,pt,a+right,stripe);Rod(a,pt,.015f,.015f,brass,5);Rod(pt,a+right,.014f,.014f,brass,5);
+            V Fold(int i,float z,float y){
+                float x=(i-9)*.205f;
+                return X*x+Z*(z+.012f*Sin(i*3.1f))+Y*(y+x*x*.046f+(i%2==0?.024f:-.027f));
             }
-            Rod(-X*1.95f+Z*1.04f+Y*3.03f,X*1.95f+Z*1.04f+Y*3.03f,.045f,.045f,brass);
-            V head=-Z*.335f+Y*1.91f;
-            Rod(-Z*.29f+Y*.14f,head-Y*.34f,.49f,.288f,blue,12);
-            Rod(head-Y*.66f,head-Y*.53f,.4f,.368f,red);
-            Rod(head-Y*.27f,head+Y*.15f,.25f,.24f,Ink(0xb97547),12);
-            Rod(head-Z*.14f-Y*.075f,head-Z*.26f-Y*.51f,.18f,.036f,Ink(0xd0c2a8),8);
-            Rod(head+Y*.078f,head+Y*.45f,.67f,.142f,wood,16);
-            Rod(head+Y*.115f,head+Y*.46f,.653f,.14f,Ink(0xc88c42),16);
-            Rod(head+Y*.397f,head+Y*.48f,.255f,.133f,red,12);
-            Rod(head+Y*.48f,head+Y*.58f,.072f,.023f,rim);
+            for(int j=0;j<18;j++){
+                V a=Fold(j,.22f,2.62f),b=Fold(j,1.07f,3.05f),c=Fold(j,1.85f,2.21f),
+                  d=Fold(j+1,.22f,2.62f),e=Fold(j+1,1.07f,3.05f),f=Fold(j+1,1.85f,2.21f);
+                Color cloth=A(Color.Lerp(sail,iron,.28f+.27f*Sin(j*1.63f)),.52f);
+                Quad(a,b,e,d,cloth);Quad(b,c,f,e,cloth);
+                V fray=a-Y*(.133f+.08f*Sin(j*4.21f))-.033f*Z,loose=d-Y*(.136f+.09f*Sin((j+1)*4.21f))-.033f*Z;
+                Quad(a,fray,loose,d,veil);
+                if(j%4!=2)Rod(fray,loose,.012f,.011f,ochre,4);
+                if(j%3==0)Tri(fray,fray-Y*.13f+X*.053f,loose,veil);
+                if(j==1||j==16||j==9)Rod(a,b,.014f,.014f,edge,4);
+                if(j==0||j==17){
+                    V end=j==0?a:d,top=j==0?b:e;
+                    Rod(end,top,.033f,.035f,ochre);Rod(end,end-Y*.43f,.017f,.016f,edge,5);
+                    Rod(end-Y*.4f,end-Y*.55f,.06f,.006f,brass,5);
+                }
+            }
+            Rod(Fold(-1,1.073f,2.97f),Fold(19,1.073f,2.97f),.042f,.042f,ochre);
+            V head=-Z*.435f+Y*1.873f;
+            Rod(-Z*.21f+Y*.14f,head-Y*.34f,.55f,.376f,iron,12);
+            Rod(head-Y*.62f,head-Y*.325f,.51f,.417f,veil,11);
+            Rod(head-Y*.265f-Z*.035f,head+Y*.14f,.275f,.236f,coal,10);
+            // A peaked hood, with a dark face in the recess and a silver beard.
+            V peak=head+Z*.293f+Y*.445f,inner=head-Z*.25f-Y*.078f;
+            V Hood(int j,bool outer){
+                float a=j*PI/8;
+                return head+X*Sin(a)*(outer?.449f:.251f)+Y*(Cos(a)*(outer?.41f:.264f)-.039f)
+                    -Z*(outer?.135f:.32f);
+            }
+            for(int i=0;i<16;i++){
+                V a=Hood(i,true),b=Hood(i+1,true),c=Hood(i+1,false),d=Hood(i,false);
+                Tri(a,b,peak,i%3==2?iron:veil);
+                Quad(a,b,c,d,i%2==0?veil:iron);Tri(d,c,inner,Ink(0x100e10));
+                if(i%4!=0)Rod(c,d,.012f,.015f,linen,4);
+            }
+            Rod(inner-Z*.081f,inner-Z*.135f-Y*.07f,.053f,.022f,Ink(0x8d614a),6);
+            for(int i=-3;i<=3;i++){
+                V root=inner+X*(i*.037f)-Z*.118f-Y*.072f;
+                Rod(root,root-X*(.021f*i)-Y*(.53f-.051f*Abs(i))-Z*(.196f-.032f*Abs(i)),.063f,.01f,A(i%2==0?Ink(0xbba995):Ink(0x8d8170),.52f),6);
+            }
             for(int j=-1;j<=1;j+=2){
-                V hand=head-Y*.746f+X*(.47f*j)-Z*.36f;
-                Rod(head-Y*.42f+X*(.22f*j),hand,.221f,.122f,pine,9);
-                Rod(hand,hand-Z*.14f,.135f,.103f,brass,8);
+                V hand=head-Y*.744f+X*(.491f*j)-Z*.347f;
+                Rod(head-Y*.39f+X*(.26f*j),hand,.226f,.111f,sail,9);
+                Rod(hand+Y*.022f,hand-Z*.14f,.118f,.089f,board,8);
+                Rod(hand+Y*.045f,hand,.126f,.128f,ochre,8);
+                Rod(head+X*.345f*j-Y*.271f,head-Y*.641f-Z*.192f,.029f,.019f,edge,6);
             }
             V table=-Z*.98f;
-            Slab(table+Y*.17f,2.54f,.71f,.58f,wood);
-            Slab(table+Y*.87f,2.65f,.083f,.68f,brass);
-            Slab(table+Y*.952f,2.58f,.035f,.62f,red);
-            for(int j=0;j<6;j++)Gemstone(table+X*((j-2.5f)*.402f)+Y*1.114f,.333f,6,j%3==0?ice:j%3==1?rim:jade);
-            V pole2=X*1.94f+Z*.83f;
-            Rod(pole2,pole2+Y*3.39f,.044f,.033f,wood);
-            V arm=pole2+Y*3.34f;
+            Slab(table+Y*.17f,2.54f,.71f,.58f,board);
+            Slab(table+Y*.87f,2.65f,.083f,.68f,ochre);
+            Slab(table+Y*.952f,2.58f,.035f,.62f,velvet);
+            Slab(table+Y*.312f-Z*.31f,2.565f,.632f,.022f,scarf);
+            Slab(table+Y*.349f-Z*.332f,2.566f,.025f,.022f,ochre);
+            for(int j=0;j<6;j++){
+                V spot=table+X*((j-2.5f)*.402f)+Y*.986f;
+                Rod(spot,spot+Y*.017f,.173f,.182f,ochre,10);
+                Rod(spot+Y*.017f,spot+Y*.026f,.166f,.146f,coal,10);
+            }
+            V stave=X*1.94f+Z*.83f;
+            Rod(stave,stave+Y*3.39f,.044f,.033f,wood);
+            V arm=stave+Y*3.34f;
             Rod(arm-X*.12f,arm+X*.99f,.033f,.034f,brass);
-            V cloth=arm+X*.12f-Y*.071f;
-            Quad(cloth,cloth+X*.7f,cloth+X*.7f-Y*1.19f,cloth-Y*1.19f,red);
-            V seal=cloth+X*.35f-Y*.49f-Z*.019f;
-            Quad(seal+Y*.34f,seal+X*.233f,seal-Y*.34f,seal-X*.233f,rim);
-            var small=seal-Z*.022f;
-            Quad(small+Y*.21f,small+X*.138f,small-Y*.21f,small-X*.138f,blue);
+            V clothAt=arm+X*.12f-Y*.071f;
+            Quad(clothAt,clothAt+X*.7f,clothAt+X*.7f-Y*.91f,clothAt-Y*.91f,scarf);
+            Tri(clothAt-Y*.91f,clothAt+X*.7f-Y*.91f,clothAt+X*.35f-Y*1.19f,scarf);
+            V seal=clothAt+X*.35f-Y*.49f-Z*.019f;
+            Quad(seal+Y*.34f,seal+X*.204f,seal-Y*.34f,seal-X*.204f,edge);
+            V small=seal-Z*.022f;
+            Quad(small+Y*.243f,small+X*.131f,small-Y*.243f,small-X*.131f,iron);
+            Rod(small-Z*.04f-Y*.13f,small-Z*.04f+Y*.13f,.084f,.046f,rim,5);
         }
         public Mesh Bake(string name){
             var m=new Mesh{name=name};
@@ -155,7 +214,7 @@ public partial class Ash
 
     Transform _dawnRoot;
     Material _dawnMaterial;
-    readonly Mesh[] _dawnShapes=new Mesh[5];
+    readonly Mesh[] _dawnShapes=new Mesh[7];
     readonly Dictionary<int,Transform> _dawnObjects=new();
     readonly List<int> _dawnCull=new();
     MaterialPropertyBlock _dawnProperties;
@@ -171,6 +230,7 @@ public partial class Ash
             var g=new DawnSculpt();
             if(shape==3)g.Cart();
             else if(shape==1)g.Scroll();
+            else if(shape==5||shape==6)g.SmithTool(shape==6);
             else if(shape==4){
                 g.Rod(V.zero,Y*.083f,.44f,.398f,DawnSculpt.dark,12);
                 g.Rod(Y*.08f,Y*.11f,.39f,.41f,DawnSculpt.brass,12);
@@ -193,6 +253,26 @@ public partial class Ash
         for(int i=0;i<_dawnShapes.Length;i++)_dawnShapes[i]=null;
         _dawnObjects.Clear();_dawnCull.Clear();
     }
+    static int TableKey(int shop,int j,int code)=>300000+(shop*6+j)*256+code;
+    void SetTable(int shop,Transform place){
+        if(_dawnSchool)return;
+        int site=InCourt?CourtStock:shop;
+        var lot=Wares(site,role);
+        for(int j=0;j<lot.Length;j++){
+            var a=lot[j];
+            if(Gear.sold.Contains(DawnSku(site,a.code)))continue;
+            int shape=a.Tool?(a.id=="awl"?5:6):a.kind;
+            int pieces=a.id=="awl"?UnitsLeft(site,a):1;
+            for(int k=0;k<pieces;k++){
+                int key=TableKey(shop,j,a.code)+k*100000;
+                var item=DawnObject(key,shape,DawnTint(a));_dawnCull.Remove(key);
+                float offset=(k-(pieces-1)*.5f)*.098f;
+                item.position=place.TransformPoint(new V((j-2.5f)*.402f-offset*.3f,a.Core||a.Tool?1.082f:1.141f,-.98f+offset));
+                item.localScale=V.one*(pieces>1?.241f:a.Core||a.Tool?.278f:.281f);
+                item.localRotation=Q.Euler(0,pieces>1?8:j%2==0?21:-18,0);
+            }
+        }
+    }
     void DawnScene(){
         if(Gear==null)return;
         _dawnCull.Clear();foreach(int key in _dawnObjects.Keys)_dawnCull.Add(key);
@@ -203,10 +283,11 @@ public partial class Ash
             int key=StallKey+shop;
             var place=DawnObject(key,3,Color.white);_dawnCull.Remove(key);
             place.position=Surface41(at);place.localScale=new V(.92f,.95f,.92f);
+            SetTable(shop,place);
             dark.Disc(at+Y*.04f,2.52f,A(Color.black,.71f),true);
             for(int j=-1;j<=1;j+=2){
                 V light=at+X*(j*1.39f)+Y*1.83f-Z*.31f;
-                glow.Disc(light,.67f+.06f*Sin(t*3.1f+j),A(DawnGold,.85f));
+                glow.Disc(light,.63f+.055f*Sin(t*3.1f+j),A(DawnGold,.64f));
                 glow.Disc(light,.24f,A(creamDawn,.83f));
                 glow.Disc(light-Y*1.83f,.84f,A(gold,.24f),true);
             }

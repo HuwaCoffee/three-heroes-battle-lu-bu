@@ -51,7 +51,7 @@ public partial class Ash
             Box(x,deck,155,81,A(DawnPanelDeep,.88f));
             Frame(x,deck,155,81,A(c,available>=1?.81f:.32f),1.25f);
             if(recast||i==2&&available>=1)Fade(x,deck,155,80,A(c,.29f+.07f*Sin(clock*5)),A(c,0),true);
-            DawnIcon(Gear.Row(i).icon,x+6,deck+4,49,available<1&&i>0?.64f:1);
+            RelicItem(Gear.Row(i),x+4,deck+1,52,available<1&&i>0?.64f:1);
             WOneLine(Gear.Row(i).name,x+57,deck+5,91,30,17,wWhite,1,true);
             WOneLine(DawnStateText(i),x+57,deck+32,92,25,15,c,1);
             WOneLine(DawnKeys[i],x+7,deck+49,46,27,15,wSilver,0,true);
@@ -91,7 +91,7 @@ public partial class Ash
             if(gem.y>y-44&&gem.y<y+152&&Abs(gem.x-cx)<318)x0=gem.x>=cx?31:W-561;
         }
         WPaper(x0,y,530,104,tint);
-        DawnIcon(a.icon,x0+11,y+16,69);
+        RelicItem(a,x0+11,y+16,69,1,a.Core);
         WOneLine(a.name,x0+90,y+6,205,34,22,tint,1,true);
         int underfoot=DawnNearbyStones();
         WOneLine((underfoot>1?"X 切换 "+underfoot+" 件    ":_inRoom?"P"+(nearest.owner+1)+" 放下    ":"")+"F  拾取",x0+293,y+6,216,34,17,wWarm,2);

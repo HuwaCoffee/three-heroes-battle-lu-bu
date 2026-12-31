@@ -27,6 +27,7 @@ public partial class Ash
             for(int i=0;i<count;i++){team.Step();clock+=1/60f;}
         }
         V center=Isles[0].p;Wait(6);
+        wild.seed=FindLot("q1","n","q11","awl");
         Check(a==this&&a.role==0&&b.role==1&&c.role==2,"real hero seats");
         Do(0,DawnOp.Buy,Token("q1").code);
         Do(0,DawnOp.Want,Token("bq2").code);
@@ -46,7 +47,7 @@ public partial class Ash
         Check(a.DawnReachable(gem)&&c.DawnReachable(gem),"two contenders in reach");
         Pick(0,gem.serial);Pick(2,gem.serial);Pick(0,gem.serial);
         Check(Gear.pack[n]==1&&c.Gear.pack[n]==0&&wild.stones.Count==0&&Gear.wish==0,"one winner for two simultaneous picks, no replay");
-        Do(0,DawnOp.Equip,n);Do(1,DawnOp.Unlock,0,1);
+        Do(0,DawnOp.Equip,n);Do(1,DawnOp.Store,Token("awl").code);Do(1,DawnOp.Unlock,0,1);
         Check(Gem(0,'n')==1&&b.Gear.cash==25&&b.Gear.open[0]==2&&Gear.open[0]==1,"donor unlock affects donor only");
         Do(0,DawnOp.Unlock,0,1);Check(Gear.cash==10&&Gear.open[0]==1,"gift cannot bypass personal price");
         Do(0,DawnOp.Toss,Token("q0").code);

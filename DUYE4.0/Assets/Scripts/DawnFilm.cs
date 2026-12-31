@@ -26,12 +26,12 @@ public partial class Ash
         if(yard){WEnemyBars(out _);DrawNumbers();}
         Fade(0,0,W,116,A(wBlack,.91f),A(wBlack,0),true);
         Fade(0,H-226,W,226,A(wBlack,0),A(wBlack,.97f),true);
-        WOneLine("渡夜    /    4.2     ·     渡口行商",53,23,480,41,22,wWarm,1,true);
+        WOneLine("渡夜    /    4.2.3     ·     烬夜行商",53,23,480,41,22,wWarm,1,true);
         WOneLine(shot.section, W-692,23,640,41,22,creamDawn,2,true);
         Box(57,79,W-114,1,A(wWarm,.37f));WStar(new Vector2(57,79),4,4,wWarm);
         WStar(new Vector2(W-57,79),4,4,wWarm);
         float y=H-139;
-        DawnIcon(item.icon,51,y+4,92);
+        RelicItem(item,51,y+4,92);
         Box(163,y+12,3,79,A(tone,.83f));
         WOneLine(shot.title,191,y-1,W-504,58,38,creamDawn,1,true);
         WOneLine(shot.caption,193,y+56,W-324,49,25,wSilver,1);
@@ -73,7 +73,8 @@ public partial class Ash
             Menu();role=0;CoopOpen();_link=CoopLink.JourneyHost();
             var m=_party=new Party(this);m.SetExpedition(true);
             for(int i=0;i<3;i++)m.Occupy(i,true);
-            m.Begin();CoopPose(.02f);previous=0;
+            m.Begin();wild.seed=FindLot("q1","n","q11");
+            CoopPose(.02f);previous=0;
         }
         void Command(int seat,DawnOp op,string id,int extra=0){
             var c=_fighters[seat];WildCommand(seat,c.DawnRequest(op,Token(id).code,extra),V.zero);
@@ -93,16 +94,18 @@ public partial class Ash
         });
         Take(158,"","","","",1,1,t=>{
             if(t==0){DawnPage(0);DawnBrowse(Token("q1"),0,0);}
-            if(t==58){Command(0,DawnOp.Buy,"q1");Grade(Art("q1")&&Gear.cash==10,"shop purchase");}
+            if(t==58){UIClick(cx-720+1236,cy-425+759);int cmd=WildInput();if(cmd!=0)WildCommand(0,cmd,wildPoint);Grade(Art("q1")&&Gear.cash==10,"shop purchase");}
             if(t==84){_dawnRow=1;DawnBrowse(Token("n"),1,0);}
         });
-        Take(100,"n","配合    /    投放","一枚宝石，可以换一个主人","队友放下数量宝石、撕裂和拔刀斩卷轴。靠近后按 X 切换，按 F 拾取。",1,.76f,t=>{
+        string scroll="";
+        Take(100,"n","配合    /    投放","一枚宝石，可以换一个主人","队友放下弹道宝石、撕裂和一卷招式。靠近后按 X 切换，按 F 拾取。",1,.76f,t=>{
             if(t==0){
                 wildPage=0;Command(1,DawnOp.Store,"n");Command(1,DawnOp.Store,"q11");
-                Command(2,DawnOp.Store,"q2");
+                scroll=Array.Find(Wares(0,_fighters[2].role),a=>a.Core).id;
+                Command(2,DawnOp.Store,scroll);
             }
             if(t==9)Command(1,DawnOp.Toss,"n");
-            if(t==26)Command(2,DawnOp.Toss,"q2");
+            if(t==26)Command(2,DawnOp.Toss,scroll);
             if(t==42)Command(1,DawnOp.Toss,"q11");
             if(t==70)Grade(wild.stones.Count==3&&DawnReachable(wild.stones[0]),"all physical drops valid");
         });
@@ -121,7 +124,7 @@ public partial class Ash
             if(t==43)Command(0,DawnOp.Equip,"n");
             if(t==77)Grade(Gear.open[0]==1&&Gem(0,'n')==1&&Gear.cash==10,"protected slot limit");
         });
-        Take(79,"n","配合    /    装上","同一把刀，打出两道剑气","第一颗宝石能直接装，下一格要主宰自己花 35 C 打开。",1,.89f,t=>{
+        Take(79,"n","配合    /    装上","同一把刀，打出两道剑气","第一孔已开。下一孔需要主宰自购一枚 35 C 的刻印凿。",1,.89f,t=>{
             if(t==0)wildPage=0;
             point=h.p+Z*9-X*2;
             if(t==9||t==38)buttons=Q;
@@ -334,7 +337,7 @@ public partial class Ash
                 Debug.Log($"DAWN_CAPTURE {i} {take.start}-{take.end} {take.title}");
                 for(_filmFrame=take.start;_filmFrame<take.end;_filmFrame++){
                     int n=_filmFrame-take.start;
-                    point=V.zero;buttons=0;take.script(n);
+                    _stallAuditTime=_filmFrame/30f;point=V.zero;buttons=0;take.script(n);
                     if(point==V.zero)point=h.p+Z*9;
                     clean=take.key!="";zoom=take.scale;
                     var input=new CombatInput{keys=buttons,pressed=buttons&~previous,point=point};
@@ -365,7 +368,7 @@ public partial class Ash
             }
             Debug.Log("DAWN_FILM_PASS frames="+length);
         }finally{
-            _filmCue=null;_filmTake=null;
+            _stallAuditTime=-1;_filmCue=null;_filmTake=null;
             cam.targetTexture=prev;RenderTexture.active=prevTex;RenderTexture.ReleaseTemporary(target);Destroy(tex);
         }
     }

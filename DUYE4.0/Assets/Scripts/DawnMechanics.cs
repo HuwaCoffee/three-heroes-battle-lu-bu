@@ -349,6 +349,41 @@ public partial class Ash
         Check(!heard.Contains("WardShatter"),"expiration is distinct from breaking");
         yield return null;
 
+        // Exercise actual projectiles, fields, temporal caps and same-family
+        // conflicts. Rental tools and ledger transfers are checked separately.
+        Rig("q1 n_3 n_3 n_2 q11",7.5f);
+        Check(Gem(0,'n')==6&&Gear.lit[0]&&Gear.lit[1]&&!Gear.lit[2]&&Gear.lit[3],"mixed tiers still take only two active slots");
+        Press(Q,43);
+        Check(shots.Count==7&&heard.Contains("WaveSplit")&&heard.Contains("BloodEdge"),"seven real blood arcs with correct cues");
+        if(shots.Count==7){
+            int left=0,right=0,centered=0;
+            foreach(var s in shots){if(s.wing<0)left++;else if(s.wing>0)right++;else centered++;}
+            Check(left==3&&right==3&&centered==1,"extreme grade fan keeps center and symmetric wings");
+        }
+        Step(184);Check(shots.Count==0&&Loss()>50,"arcs clear after bleed");
+        Rig("q1 q14 n_2 d_3 a_3",7);Press(Q,43);
+        Check(shots.Count==3&&Gear.lit[0]&&heard.Contains("WaveGather"),"higher tier unlocks parallel blades");
+        Step(145);Near(Loss(),68+34+17,"ember damage with moon projectile and same-target falloff");
+        Rig("q1 d_2 d_3 d a_2",7);
+        Near(DawnDamage(0),1.58f,"exact mixed damage additive cap");
+        Near(SizeD(0),1.32f,"moon area scalar");
+        Press(Q,51);Step(130);Near(Loss(),79,"mixed tier damage at distance");
+        Rig("q1 l_2 l_3 n_2",7);Near(ReachD(0),1.82f,"mixed reach scalar");
+        Rig("e1 n_3 c_2 c_3 t_3",2);
+        Check(!Gear.lit[4]&&Gear.lit[5]&&Gear.lit[6]&&Gear.lit[7],"gold quantity stays grey on storm");
+        Step(1,E);Near(cd[1],4,"E cap halves nominal cooldown");Near(zone.life,6.4f,"gold duration extends actual storm");
+        Step(800);Near(hits[1],32,"long storm has 32 strikes");
+        Rig("d0 c_3 c_2 l_3");Near(DashD(),.8f,"dash cooldown floor");Near(ReachD(3),1.5f,"dash range without invulnerability extension");
+        Rig("bq1 n_3 n_2",7.5f);Step(57,Q);Step(1);
+        for(int t=0;t<25&&shots.Count==0;t++)Step(1);
+        Check(shots.Count==6&&heard.Contains("ArrowFan"),"six independent arrows from +3 and +2");
+        Step(235);Check(shots.Count==0&&Loss()>=110,"arrows leave the screen after full salvo");
+        Rig("be2 n_3 n_3",8);
+        Check(ArrowCount==12,"twelve arrows at rapid-fire ceiling");
+        Rig("he2 t_2 l_3 c_2",7);
+        Near(ReachD(1),1.50f,"hammer cast range");Near(TimeD(1),1.40f,"hammer return window");
+        Near(CoolD(10),7.9f,"cooldown before cap");
+        yield return null;
         _traceEffect=null;Menu();
         if(errors>0)throw new InvalidOperationException("Failed "+errors+" combat checks");
         Debug.Log($"DAWN_MECHANICS_PASS {count} assertions {trials} fixtures");

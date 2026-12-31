@@ -71,35 +71,62 @@ public partial class Ash
         }
         int at=DawnShoppingNow?c.DawnNear():-1;
         if(_dawnBudget&&(_dawnStrategy==1&&wild.phase<2||_dawnStrategy==2)&&k.paid!=0)throw new Exception("unauthorized spending");
-        if(at>=0){
+        if(at>=0&&!c.DawnBusy){
+            var chisel=Token("awl");var hammer=Token("mallet");
+            bool Available(DawnItem a)=>c.DawnStock(at,a,c.role)&&!k.sold.Contains(c.DawnSku(at,a.code));
+            bool Own(DawnItem a)=>k.pack[a.code]>0;
+            bool MakeRoom(int row,int cost){
+                if(k.Spare(row)>=0)return true;
+                if(k.open[row]>=4)return false;
+                if(!Own(chisel)){
+                    if(!Available(chisel)||k.cash<cost+c.DawnPrice(chisel))return false;
+                    Submit(DawnOp.Store,chisel.code,at<<2);
+                }
+                if(Own(chisel))Submit(DawnOp.Unlock,row,k.open[row]);
+                return k.Spare(row)>=0;
+            }
+            bool Fit(DawnItem a,int row){
+                bool held=Own(a);
+                int price=held?0:c.DawnPrice(a);
+                if(!held&&(!Available(a)||k.cash<price)||k.Reason(row,a)!="")return false;
+                if(a.Core?k.Carries(a.code):!MakeRoom(row,price))return false;
+                if(held)Submit(DawnOp.Equip,a.code,Mathf.Max(0,k.Spare(row)));
+                else Submit(DawnOp.Buy,a.code,(at<<2)|row);
+                return true;
+            }
             foreach(string key in DawnShopping[c.role]){
-                var a=Token(key);
-                bool packed=k.pack[a.code]>0;
-                if(!packed&&(!c.DawnStock(at,a,c.role)||k.Carries(a.code)||k.sold.Contains(DawnSku(at,a.code))))continue;
-                int row=a.Universal?0:a.slot;
-                if(!a.Core&&k.Reason(row,a)!="")continue;
-                if(!a.Core&&k.Spare(row)<0){
-                    if(k.open[row]>=4)continue;
-                    if(k.cash<DB.slots[k.open[row]-1])break;
-                    Submit(DawnOp.Unlock,row,(at<<2)|k.open[row]);
+                var a=Token(key);Fit(a,a.Universal?0:a.slot);
+            }
+            foreach(var a in c.Wares(at,c.role)){
+                if(a.Tool||a.Core)continue;
+                if(!a.Universal){Fit(a,a.slot);continue;}
+                bool usingSpare=false;
+                for(int row=0;row<4;row++){
+                    if(k.Spare(row)>=0&&Fit(a,row)){usingSpare=true;break;}
                 }
-                if(packed){
-                    if(!c.DawnBusy)Submit(DawnOp.Equip,a.code,Mathf.Max(0,k.Spare(row)));
-                    continue;
-                }
-                if(k.cash<c.DawnPrice(a))break;
-                Submit(DawnOp.Buy,a.code,(at<<2)|row);
+                if(!usingSpare)for(int row=0;row<4;row++)if(Fit(a,row))break;
+            }
+            for(int i=0;i<16;i++){
+                var stone=Token(k.socket[i]);
+                if(!k.lit[i]||stone?.Next==null||stone.rank!=2)continue;
+                if(!Own(hammer)&&Available(hammer)&&k.cash>=hammer.price)Submit(DawnOp.Store,hammer.code,at<<2);
+                if(Own(hammer))Submit(DawnOp.Temper,i,stone.code);
+                break;
             }
         }
-        if(!c.DawnBusy)foreach(string key in DawnShopping[c.role]){
-            var a=Token(key);int row=a.Universal?0:a.slot;
-            if(k.pack[a.code]==0||k.Reason(row,a)!="")continue;
-            int offset=k.Spare(row);
-            if(a.Core||offset>=0)Submit(DawnOp.Equip,a.code,Mathf.Max(0,offset));
-        }
         if(k.paid+k.cash!=k.earned+DB.start||k.cash<0)throw new InvalidOperationException("voyage ledger imbalance");
+        if(_dawnBudget&&site==33){
+            for(int row=0;row<4;row++){
+                string placed="";
+                for(int cell=row*4;cell<row*4+k.open[row];cell++){
+                    var a=Token(k.socket[cell]);
+                    if(a!=null)placed+=(k.lit[cell]?"+":"~")+a.id;
+                }
+                Debug.Log($"DAWN_FINAL row={row} {k.Row(row).id}{placed} dmg={c.DawnDamage(row):0.##} area={c.SizeD(row):0.##} reach={c.ReachD(row):0.##} duration={c.TimeD(row):0.##} bolts={c.Gem(row,'n')} cd={c.GemPoints(row,'c')}");
+            }
+        }
         if(_dawnBudget||at>=0||site>=32)Debug.Log($"DAWN_ROUTE seat={seat} role={c.role} p={site} at={at} t={Market.elapsed:f1} charge={k.paid} bounty={k.earned} cash={k.cash} equip={k.Installed} open={k.open[0]} body={c.wh.spent} spells={string.Join(",",k.active)}");
-        if(DawnShoppingNow&&site==33&&(k.Installed<2||c.wh.spent<3||k.open[0]<2))
+        if(DawnShoppingNow&&site==33&&(k.Installed<2||c.wh.spent<3||k.paid<=0))
             throw new Exception("insufficient shop coverage on expedition");
     }
 }

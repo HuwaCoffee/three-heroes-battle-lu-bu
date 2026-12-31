@@ -42,7 +42,7 @@ public partial class Ash
         if(!Art("q1"))return;
         int extra=Gem(0,'n');
         for(int i=extra;i>=0;i--){
-            float sign=i==0?0:i==1?-1:1;
+            float sign=i==0?0:(i%2==0?1:-1)*((i+1)/2);
             // Adding one projectile must never open a blind spot on the reticle.
             // The original stays on aim. The companion follows the current cut.
             if(extra==1&&i==1)sign=h.reverse?-1:1;
@@ -67,7 +67,7 @@ public partial class Ash
         foreach(var e in mob){
             if(!Live(e)||DawnSegment(e.p,last,b.p)>width+.39f*e.size||WildBlocked(last,e.p)||!b.touched.Add(e))continue;
             strikes.TryGetValue(e,out int hitsSoFar);strikes[e]=hitsSoFar+1;
-            float scale=(b.back?.5f:1)*(hitsSoFar==0?1:hitsSoFar==1?.5f:.25f);
+            float scale=(b.back?.5f:1)*(hitsSoFar==0?1:hitsSoFar==1?.5f:hitsSoFar==2?.25f:.125f);
             float factor=(Gear.Row(0).wave/100f)*scale;
             // Carry the blade's actual roll into its wave. A distant target rolls crit only once per contact.
             if(v.dealt.TryGetValue(e,out int basis)){

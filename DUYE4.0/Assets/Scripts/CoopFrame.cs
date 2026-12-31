@@ -307,7 +307,7 @@ public partial class Ash
         "CoinPay","JadeSet","JadeFree","JadeToss","JadeLand","JadePick","ForgeOpen","ForgeBody","WaveCut","WaveSplit","WaveRend","WaveBack","SteelCatch","SkyCut","WaveSpin","JadeAura","StoneRift",
         "SteelDraw","RendTick","WaveGather","GalePush","EdgeArc","StarGuard","ArrowSkip","FrostStep","StoneEcho","PinShot","BloodEdge",
         "ForgeReady","StrideReady","ArrowFan","PerfectCatch","ShardBreak","SoulLock",
-        "BalmPulse","WardShatter","MarkSnap"};
+        "BalmPulse","WardShatter","MarkSnap","SocketStrike","EmberSmith"};
     int _seat;
     byte _volleyId;
     readonly Volley[] _shownVolleys=new Volley[256];

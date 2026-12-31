@@ -174,7 +174,9 @@ public partial class Ash
     }
     void WildMeasure(int hero,bool journey=false,bool eastern=false,int route41=-1){
         role=hero;UnityEngine.Random.InitState(_portMeasure?_portMeasureSeed:_dawnBudget?_dawnSeed:81741);StartRun(false,true);MeasureChoose();
-        if(_portMeasure&&wh.port.held==Relic.Mold)PortTestMold();
+        // In the eight-sailing story the real seed and its shops determine whether
+        // a signature can be bought. Only the isolated discount fixture fixes its lot.
+        if(_portMeasure&&_portEpisode==0&&wh.port.held==Relic.Mold)PortTestMold();
         DawnRouteVisit(0,0);
         float travel=0;
         int travelTicks=0;
@@ -216,7 +218,7 @@ public partial class Ash
             WildAssert(PortDeliver(),"voluntary landing on existing itinerary "+id);
         }
         void VisitShop(int id){
-            if(_dawnBudget&&DawnShoppingNow&&System.Array.IndexOf(DawnLocations,id)>=0&&DawnOpen(id)&&DawnNear()<0){
+            if((_dawnBudget||_portEpisode!=0)&&DawnShoppingNow&&System.Array.IndexOf(DawnLocations,id)>=0&&DawnOpen(id)&&DawnNear()<0){
                 March(DawnSite(id),3.45f,true);
                 if(DawnNear()<0)throw new System.Exception("cannot reach shop "+id);
             }

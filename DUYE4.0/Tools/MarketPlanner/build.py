@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 GAME = HERE.parents[1]
 RES = GAME / 'Assets' / 'Resources'
 SCRIPTS = GAME / 'Assets' / 'Scripts'
-DEFAULT = GAME / 'Builds' / 'Tools' / '渡夜4.2.2-三人配装簿.html'
+DEFAULT = GAME / 'Builds' / 'Tools' / '渡夜4.2.3-三人配装簿.html'
 
 
 def read(path):
@@ -34,12 +34,13 @@ def generate():
     if not version:
         raise ValueError('Unity bundleVersion is missing')
     config = json.loads(read(RES / 'DawnMarket.json'))
-    if (len(config['courtSolo']), len(config['courtTeam']), len(config['slots'])) != (4, 6, 3):
+    if (len(config['courtSolo']), len(config['courtTeam'])) != (4, 6):
         raise ValueError('Check waves and maximum sockets in DawnMarket.json')
     # Preserve old voyage records in Unity but do not sell the retired starters.
     archived = {'q3', 'd1'}
     config['items'] = [e for e in config['items']
-                       if e['id'] not in archived and e['parent'] not in archived]
+                       if e['id'] not in archived and e['parent'] not in archived
+                       and (e['kind'] or e.get('rank', 0))]
     items = {entry['id']: entry for entry in config['items']}
     if len(items) != len(config['items']):
         raise ValueError('Duplicate market item ID')
@@ -57,16 +58,37 @@ def generate():
                 if (core['hero'], core['slot'], core['kind']) != (index // 4, slot, 1):
                     raise ValueError(f'Incompatible core in {row}')
                 for piece in ids[1:]:
-                    if piece not in core['valid'] and items[piece].get('parent') != core['id']:
+                    if not (items[piece]['kind'] == 0 and piece[0] in core['valid']) and items[piece].get('parent') != core['id']:
                         raise ValueError(f'Incompatible recommendation in {row}')
-    raw = json.dumps({'c': config, 'p': plans}, ensure_ascii=False, separators=(',', ':'))
-    # Inline JSON must never terminate its surrounding script tag.
-    data = raw.replace('<', r'\u003c')
-    atlas = base64.b64encode((RES / 'DawnSigils.png').read_bytes()).decode('ascii')
-    parts = {'ATLAS': atlas, 'CSS': read(HERE / 'party.css'), 'APP': read(HERE / 'party.js')}
-    for art in (5, 9):
-        icon = GAME / 'Assets' / 'StreamingAssets' / 'ForgeUI' / f'art{art}.png'
-        parts[f'ART{art}'] = base64.b64encode(icon.read_bytes()).decode('ascii')
+    # Read the game's two illustrated sheets and metal inserts in place.
+    # Only the compact browser copy of the configuration is annotated.
+    def png(f):
+        return 'url(data:image/png;base64,' + base64.b64encode(f.read_bytes()).decode('ascii') + ')'
+    art = read(SCRIPTS / 'DawnCalligraphy.cs')
+    def table(begin):
+        block = art.split(begin, 1)[1].split('};', 1)[0]
+        mapping = {}
+        for clause in block.split(','):
+            left, sep, right = clause.partition('=>')
+            if not sep:
+                continue
+            for key in re.findall(r'"(\w+)"', left):
+                mapping[key] = right.strip().strip('"')
+        return mapping
+    brand = {**table('int glyph=id switch{'), **table('string company=id switch{'),
+             **table('int mark=a.id switch{'), **table('string pic=a.id switch{')}
+    shapes = ('art24', 'art28', 'art29', 'art26', '20', 'art30')
+    for a in config['items']:
+        if a['kind'] in (1, 2):
+            a['art'] = brand.get(a['id'], 'art9' if a['kind'] == 1 else 'art19')
+        elif a['kind'] == 0:
+            a['art'] = shapes[(a['icon'] - 170) // 3]
+    data = json.dumps({'c': config, 'p': plans}, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
+    images = {n: png(RES / ('Dawn' + n + '.png')) for n in ['Relics', 'Blades', 'Hammers']}
+    for key in sorted({a['art'] for a in config['items'] if str(a.get('art')).startswith('art')}):
+        images[key] = png(GAME / 'Assets' / 'StreamingAssets' / 'ForgeUI' / (key + '.png'))
+    vars_css = '\n'.join('.ic.' + k + ',.ic>i.' + k + '{background-image:' + v + '}' for k, v in images.items())
+    parts = {'IMAGES': vars_css, 'CSS': read(HERE / 'party.css'), 'APP': read(HERE / 'party.js')}
     template = read(HERE / 'party.html')
     for key, value in parts.items():
         template = template.replace(f'@{key}@', value)

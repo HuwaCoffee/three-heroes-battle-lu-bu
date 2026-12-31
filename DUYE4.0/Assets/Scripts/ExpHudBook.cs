@@ -182,7 +182,7 @@ public partial class Ash
         switch(id){
             case "HP":return LifeCap(value);
             case "AS":return Min(150,value+15*Gem(0,'s')+(_dawn.focus>0?45:0)+(timer<hasteUntil?P("W08"):0));
-            case "CD":return Min(50,value+15*Gem(1,'c'));
+            case "CD":return Min(50,value+GemPoints(1,'c'));
             case "MS":return Min(10,value*(1+.01f*((timer<hasteUntil?P("W08",1):0)+(shield>0?P("G09",1):0))))*(role==2&&h.unarmed?1.15f:1);
             case "CR":return Min(100,value+(basic?P("W01"):0)+DawnCritical(basic?0:1)+(timer<rageUntil?P("W03",1):0)+(shield>0?P("G09"):0));
             case "CM":return Min(500,value+P("W04"));
@@ -203,7 +203,7 @@ public partial class Ash
         // Rain and hammer enhancements modify the skill coefficient before
         // Direct applies the global bonus. Multiplying avoids understating the gain.
         if(slot==1)bonus+=(100+bonus)*(role==1?P("R17",1):role==2?P("H07",1):0)*.01f;
-        if(slot>=0&&slot<4)bonus+=(100+bonus)*.12f*Gem(slot,'d');
+        if(slot>=0&&slot<4)bonus+=(100+bonus)*.01f*GemPoints(slot,'d');
         return bonus;
     }
     string WPreview(Reward item)
@@ -414,7 +414,7 @@ public partial class Ash
         for(int j=0;j<4;j++){
             float row=y+48+j*72;
             var move=Gear.Row(j);
-            DawnIcon(move.icon,a,row,59);
+            RelicItem(move,a,row,59);
             WOneLine(move.name,a+74,row-2,213,32,20,DawnHues[j],1,true);
             WOneLine(j<3?SkillKeys[j]:"空格",a+457,row-2,178,32,17,wGlow,2);
             string extra=DawnCoreMetric(move);
@@ -435,7 +435,7 @@ public partial class Ash
             Diamond(pos,y+422,13,c);Diamond(pos,y+422,7,i<=wh.spent?wWhite:wBlack);
             T("Lv. "+i*3,pos-45,y+439,90,25,16,c);
         }
-        WOneLine("每级生命 +4，攻击 +2。每 3 级可在配装面板锻体。",a,y+478,642,33,17,wSilver,1);
+        WOneLine("每级生命 +4，攻击 +2。每 3 级得 1 点，按 K 锻体。",a,y+478,642,33,17,wSilver,1);
         if(InCourt)WOneLine($"本局赏金  {Gear.earned} C    ·    花费  {Gear.paid} C    ·    余额  {Gear.cash} C",a,y+516,642,32,18,wGlow,1);
         else WOneLine($"G   饮药   {wh.pots} / {wh.maxPots}     ·     回复 45% 最大生命",a,y+516,642,32,18,wGlow,1);
     }

@@ -42,7 +42,7 @@ public partial class Ash {
             WBegin();WEdge(XY.Lerp(basePoint,point,.33f),point,1.4f,A(hue,.72f));
             WSeal(point,14,DawnPanelDeep,true);
             WArc(point,14,1.5f,hue,0,2*PI,6);GL.End();
-            if(_dawnCount[i]==1)DawnIcon(Token(_dawnFirst[i].item).icon,point.x-12,point.y-12,24);
+            if(_dawnCount[i]==1)RelicItem(Token(_dawnFirst[i].item),point.x-12,point.y-12,24);
             else WOneLine(_dawnCount[i].ToString(),point.x-15,point.y-14,30,28,17,hue,0,true);
         }
         if(hover<0)return;
@@ -59,7 +59,7 @@ public partial class Ash {
             if(_dawnBin[j]!=hover)continue;
             var s=wild.stones[j];var a=Token(s.item);
             float top=y+49+line++*42;
-            DawnIcon(a.icon,x+14,top,36);
+            RelicItem(a,x+14,top,36);
             WOneLine(a.name,x+58,top,155,36,18,DawnTint(a),1,true);
             string hero=a.hero<0?"通用":Titles[a.hero];
             WOneLine((_inRoom?"P"+(s.owner+1)+"   ·   ":"")+hero,x+198,top,141,36,16,wSilver,2);

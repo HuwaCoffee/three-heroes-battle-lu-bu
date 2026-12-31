@@ -160,7 +160,7 @@ public partial class Ash {
      Emit(h.d);
    }
    int add=Gem(0,'n');
-   for(int j=0;j<add;j++)Emit(h.d,(j==0?1:-1)*(Has("R05")?.52f:.33f));
+   for(int j=0;j<add;j++)Emit(h.d,(j%2==0?1:-1)*((j/2+1)*.33f+(Has("R05")?.19f:0)));
    Play("Arrow",Lerp(.5f,.74f,fraction),Lerp(1.14f,.93f,fraction));
    if(add>0||Art("bq11")||Art("bq31"))
      Play("ArrowFan",.39f,.95f+.075f*add);
@@ -180,10 +180,10 @@ public partial class Ash {
    if(v.rain&&prior>0&&!Art("be2"))power*=P("R18")*.01f;
    if(!v.rain){
      // Full power against fresh targets. Extra projectiles beyond a core's
-     // native count share sword waves' 50% / 25% single-target falloff.
+     // native count share sword waves' 50% / 25% / 12.5% single-target falloff.
      if(Gem(0,'n')>0){
        int native=Has("R05")?2:Has("R01")?3:1;
-       if(prior>=native)power*=prior==native?.5f:.25f;
+       if(prior>=native)power*=prior==native?.5f:prior==native+1?.25f:.125f;
      }
      if(Art("bq12")&&Dist(b.origin,e.p)>8)power*=1.35f;
      if(Art("bq13"))power*=1+Min(4,b.touched.Count-1)*.15f;

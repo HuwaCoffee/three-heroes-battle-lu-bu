@@ -30,6 +30,7 @@ public partial class Ash
             UnityEngine.Random.InitState(62038);role=0;Menu();cam.Render();
             ClickMenu(MenuEntry.Court);StageRoster();WildShot("01-court-roster");
             UIClick(W-RosterLeft-125,cy+374);Eligible(0);
+            _courtMarket.seed=2835; // Stock fixture spans four actual rotations.
             Check(!_elementTrial&&!_forgeActive&&CourtStall&&mob.Count==0&&DawnNear()==0&&!WildModal,"no mandatory pick at landing");
             Solo("02-court-ready");Check(_dawnObjects.ContainsKey(StallKey),"merchant mesh in arena");
             for(int n=0;n<90;n++)CourtWalk(1f/60,4);
@@ -40,9 +41,9 @@ public partial class Ash
             h.p=-Z*2.4f;h.d=Z;h.v=V.zero;h.run=0;View(1);
             TapUI(cx-236,H-150);Check(wildPage==4&&_dawnShop==0,"open stall via button");
             Solo("03-court-stall");
-            TapUI(cx+511,cy+355);
+            TapUI(cx+517,cy+333);
             Check(Art("q1")&&Gear.cash==10&&Gear.pack[Token("q0").code]==1,"buy sword wave by clicking");
-            TapUI(cx+615,cy-357);Check(!WildModal,"close shop via button");
+            TapUI(cx+615,cy-380);Check(!WildModal,"close shop via button");
             TapUI(cx+161,H-151);
             Check(!CourtStall&&round==1&&mob.Count>0&&DawnNear()<0,"first active wave");
             Solo("04-court-fight");
@@ -59,13 +60,14 @@ public partial class Ash
                 Check(CourtStall&&DawnNear()==k&&Gear.cash==cash&&wh.level==k*3&&!_rewardOpen&&mob.Count==0,"solo rest "+k);
                 CourtRest(k+1);Check(Gear.cash==cash&&wh.level==k*3,"no duplicate bounty "+k);
                 if(k==1){
+                    Solo("04b-rest");Check(_dawnObjects.ContainsKey(StallKey),"merchant returns at same location");
                     int order=DawnRequest(DawnOp.Buy,quantity,4);
                     DawnAction(order);DawnAction(order);cash-=40;
                     Check(Gear.cash==cash&&Gem(0,'n')==1,"second stall and exact-once charge");
                     Do(DawnOp.Remove,0,quantity);
                     DawnPage(-1);_dawnSelected=quantity;
-                    TapUI(cx-322,cy-107);Check(_dawnSlot==4,"select empty storm socket by click");
-                    TapUI(cx+510,cy+352);CourtClose();
+                    TapUI(cx-315,cy-152);Check(_dawnSlot==4,"select empty storm socket by click");
+                    TapUI(cx+510,cy+322);CourtClose();
                     Check(Gear.socket[4]==quantity&&!Gear.lit[4]&&Gem(1,'n')==0,"storm accepts dormant gem");
                     DawnPage(-1);_dawnRow=1;_dawnInspect=4;Solo("05-court-grey");CourtClose();
                     Do(DawnOp.Toss,quantity,5);
@@ -81,7 +83,11 @@ public partial class Ash
                     wildPage=2;Solo("07-court-stats");CourtClose();
                 }
                 if(k==2){
-                    Do(DawnOp.Unlock,0,9);cash-=35;
+                    Do(DawnOp.Unlock,0,1);
+                    Check(Gear.open[0]==1&&Gear.cash==cash,"no tool no unlock");
+                    Do(DawnOp.Store,Token("awl").code,8);cash-=35;
+                    Check(Chisels==1&&Gear.open[0]==1,"paid tool held until used");
+                    Do(DawnOp.Unlock,0,1);
                     Check(Gear.open[0]==2&&Gear.cash==cash,"private paid second hole");
                 }
                 if(k==3){
@@ -110,7 +116,7 @@ public partial class Ash
             WildShot("10-court-result");
             UIClick(cx+253,cy+332);Check(oldTrial&&mode==Mode.Roster&&Market==null&&wh==null,"replay returns to correct roster");
             for(int hero=1;hero<3;hero++){
-                ChooseRole(hero);Deploy();Eligible(hero);
+                ChooseRole(hero);Deploy();Eligible(hero);_courtMarket.seed=FindLot(hero==1?"bq2":"hq2");
                 Do(DawnOp.Buy,Token(hero==1?"bq2":"hq2").code);
                 Check(Gear.cash==30&&Art(hero==1?"bq2":"hq2"),"alternate basic "+hero);
                 CourtLaunch();Pause();WildShot("11-pause-"+hero);OpenRoster(true);
@@ -129,13 +135,13 @@ public partial class Ash
                 Check(size+8<CoopLink.MaxFrame&&ms.Position==size&&party.MarketTrial&&InCourt,"full trial snapshot "+size);
             }
             Check(party.Stage==Party.Pick&&party.Wave==1&&party.MarketTrial&&DawnNear()==0&&mob.Count==0&&!ShowDrop,"select six waves via lobby");
-            var b=_fighters[1];var c=_fighters[2];
+            var b=_fighters[1];var c=_fighters[2];_courtMarket.seed=33;
             Team(0,DawnOp.Buy,wave);Team(0,DawnOp.Want,red);
             party.CourtCommand(1,CourtReady);Step(3);
             Check(party.Players[1].Choice==1&&party.Stage==Party.Pick,"no forced timer while shopping");
             Team(1,DawnOp.Store,red);
             Check(party.Players[1].Choice==0&&b.Gear.cash==70&&b.Gear.pack[red]==1,"teammate order cancels ready");
-            Team(1,DawnOp.Unlock,0,1);Team(1,DawnOp.Toss,red);Step(35);
+            Team(1,DawnOp.Store,Token("awl").code);Team(1,DawnOp.Unlock,0,1);Team(1,DawnOp.Toss,red);Step(35);
             Check(Gear.open[0]==1&&b.Gear.open[0]==2&&b.Gear.cash==35,"holes never transfer");
             ShotTeam("12-court-team");Snapshot();
             var ground=Market.stones[0];h.p=ground.at;
@@ -245,12 +251,12 @@ public partial class Ash
                 else if(_fighters[0]?.Gear?.wish==item)cmd=DawnRequest(DawnOp.Store,item);
             }
         }else if(MySeat==0&&Gear.open[0]==1){
-            cmd=DawnRequest(DawnOp.Unlock,0,shop|1);
+            cmd=Chisels>0?DawnRequest(DawnOp.Unlock,0,1):DawnRequest(DawnOp.Store,Token("awl").code,shop);
         }else if(MySeat==0&&!Art("q11")){
             cmd=DawnRequest(DawnOp.Equip,rend,1);
         }else if(wh.level/3>wh.spent&&CanGrow(stats[DawnStats[0]])){
             cmd=DawnRequest(DawnOp.Body,DawnStats[0]);
-        }else if(turn>=3&&Gear.cash>=Token("d").price&&!Gear.sold.Contains(DawnSku(turn-1,Token("d").code))){
+        }else if(turn>=3&&DawnStock(turn-1,Token("d"),role)&&Gear.cash>=Token("d").price&&!Gear.sold.Contains(DawnSku(turn-1,Token("d").code))){
             cmd=DawnRequest(DawnOp.Buy,Token("d").code,shop|1);
         }else if(clock-_dropBorn>.26f)cmd=CourtReady;
         CoopInput(new CombatInput{keys=keys},cmd);

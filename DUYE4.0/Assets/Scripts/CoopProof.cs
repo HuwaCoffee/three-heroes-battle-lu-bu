@@ -562,7 +562,9 @@ public partial class Ash
                 }
                 if(hosting&&m.CanStart&&age>(_harborWire?1.2f:.5f)){
                     CoopBegin();
-                    // DawnWireBot buys the hammer through the same shop as a player.
+                    // Reproducible stock for a cross-hero gift, a discounted
+                    // signature and a tool after the first night. No granted items.
+                    if(wild!=null)wild.seed=85360;
                 }
                 if(!InExpedition)continue;
                 Advance($"arrival z={h.p.z:F1}");continue;
@@ -770,7 +772,7 @@ public partial class Ash
             {
                 if(_fullAt==0){_fullAt=Time.realtimeSinceStartup;CoopShot("lobby");}
                 if(Time.realtimeSinceStartup-_fullAt>6 || File.Exists(Path.Combine(_proofDir,"start.txt"))){
-                    CoopBegin();
+                    CoopBegin();if(InCourt)_courtMarket.seed=33;
                 }
             }
             if(dropsOnly&&m.Stage!=Party.Waiting){

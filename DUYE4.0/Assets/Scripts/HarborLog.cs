@@ -127,14 +127,17 @@ public partial class Ash
         }
         // A trial can inherit an existing harbor once, without ever rotating the
         // original's primary, backup or lock. A damaged trial must use its own recovery.
-        public PortBook LoadTrial(string original){
-            if(_readOnly||string.IsNullOrEmpty(_file)||string.IsNullOrEmpty(original)||
-                File.Exists(_file)||File.Exists(_file+".bak"))return Load();
-            var state=Read(original,out var copy);
-            if(state!=State.Valid&&state!=State.Future)state=Read(original+".bak",out copy);
-            if(state!=State.Valid)return PortBook.Fresh();
-            if(!Save(copy))status="白帆渡进度已读取，试玩存档暂时无法写入。";
-            return copy;
+        public PortBook LoadTrial(params string[] originals){
+            if(_readOnly||string.IsNullOrEmpty(_file)||File.Exists(_file)||File.Exists(_file+".bak"))return Load();
+            foreach(string original in originals){
+                if(string.IsNullOrEmpty(original))continue;
+                var state=Read(original,out var copy);
+                if(state!=State.Valid&&state!=State.Future)state=Read(original+".bak",out copy);
+                if(state!=State.Valid)continue;
+                if(!Save(copy))status="白帆渡进度已读取，试玩存档暂时无法写入。";
+                return copy;
+            }
+            return PortBook.Fresh();
         }
         public PortBook Load(){
             if(string.IsNullOrEmpty(_file))return PortBook.Fresh();
@@ -185,12 +188,11 @@ public partial class Ash
     // This review build may coexist with a live 4.2.1 player on the same PC.
     // Never take the live lock or rotate its backups when importing progress.
     static PortBook LoadStallProfile(string directory,out PortStorage storage){
-        string target=directory==null?null:Path.Combine(directory,"harbor-market-422-trial.json");
+        string target=directory==null?null:Path.Combine(directory,"harbor-market-423-trial.json");
         storage=new PortStorage(target);storage.Acquire();
         if(directory==null)return storage.Load();
-        string main=Path.Combine(directory,"harbor-market-42.json");
-        if(!File.Exists(main)&&!File.Exists(main+".bak"))main=Path.Combine(directory,"harbor.json");
-        return storage.LoadTrial(main);
+        return storage.LoadTrial(Path.Combine(directory,"harbor-market-422-trial.json"),
+            Path.Combine(directory,"harbor-market-42.json"),Path.Combine(directory,"harbor.json"));
     }
     void PortLoad(){
         _portSettings=PortSettings.Read();

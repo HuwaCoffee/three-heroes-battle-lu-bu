@@ -52,7 +52,7 @@ public partial class Ash
             if(_party.Stage!=Party.Fight)throw new Exception("drill ended early");
         }
         void Click(float x,float y){
-            UIClick(cx-680+x,cy-409+y);
+            UIClick(cx-720+x,cy-425+y);
             int request=WildInput();if(request!=0)CoopInput(default,request);
         }
         void ChooseCore(){DawnPage(0);DawnBrowse(Token("q1"),0,0);}
@@ -64,12 +64,13 @@ public partial class Ash
         IEnumerable<int> Story(){
             int runs=_port.runs;
             Caption("主菜单 · F1 渡口合练");yield return 42;
-            UIClick(W-721,H-48);Need(_dawnDrill,"from title into local practice");yield return 75;
+            ClickMenu(MenuEntry.Expedition);cam.Render();yield return 37;
+            UIClick(W-RosterLeft-DetailsWidth-109,cy+378);Need(_dawnDrill,"from title into local practice");yield return 75;
             Caption("买剑气 · 100 C 花掉 90 C");
-            ChooseCore();yield return 63;Click(1168,760);
+            ChooseCore();yield return 63;Click(1235,760);
             Need(Art("q1")&&Gear.cash==10,"bought starter");yield return 38;
             wildPage=0;yield return 32;
-            Caption("队友购买数量和撕裂 · V 代购");
+            Caption("队友购买弹道和撕裂 · V 代购");
             DrillCall();yield return 124;
             Need(_drillGifts==2&&wild.stones.Count==2,"both partners threw gifts");
             Caption("F 拾取 · P 配装");
@@ -85,7 +86,7 @@ public partial class Ash
             Need(Gear.Installed==1&&Gear.pack[Token("q11").code]==1,"only one socket available");
             yield return 27;
             Need(_dawnInspect==0,"inventory confirmation follows first gem");
-            Click(468,189);yield return 47;
+            Click(409,160);yield return 47;
             wildPage=0;yield return 26;
             for(int phase=0;phase<2;phase++){
                 int id=phase==0?10:9;
@@ -107,10 +108,13 @@ public partial class Ash
                     for(int f=0;f<170&&Dist(walkTo,h.p)>1.35f;f++)yield return 1;
                     walkTo=V.zero;yield return 30;
                     Need(DawnNear()==id,"reached actual seller");
-                    Caption("自费开槽 · 35 C");
-                    DawnPage(id);yield return 24;Click(1018,38);yield return 56;
-                    Need(_stallPunch&&_dawnRow==0,"select second socket");Click(1212,757);
-                    Need(Gear.open[0]==2&&Gear.cash==5,"paid for slot");yield return 31;
+                    Caption("花 35 C 买一枚刻印凿");
+                    DawnPage(id);StallStock(0,Token("awl"));yield return 44;Click(1235,758);yield return 41;
+                    Need(Chisels==1&&Gear.cash==5&&Gear.open[0]==1,"bought tool without opening a hole");
+                    Caption("P 装配 · 使用刻印凿");
+                    Click(1219,42);yield return 28;Click(552,161);yield return 44;
+                    Need(_pouchPreview==1&&_dawnRow==0,"select second socket");Click(1212,750);yield return 36;
+                    Need(Chisels==0&&Gear.open[0]==2&&Gear.cash==5,"paid for slot");
                     Caption("装上撕裂");DawnPage(-1);
                     Item("q11",1);yield return 52;Click(1182,760);yield return 44;
                     Need(_dawnInspect==1&&Gear.Installed==2&&Art("q11")&&Gem(0,'n')==1,"installed pair");
@@ -130,7 +134,7 @@ public partial class Ash
         try{
             foreach(int span in Story()){
                 for(int k=0;k<span;k++){
-                    Run();Run();
+                    _stallAuditTime=_filmFrame/30f;Run();Run();
                     if(_dawnDrill)CoopPose(1/30f);else ShowHero();
                     if(!boards||_filmFrame%13==7){
                         cam.Render();RenderTexture.active=target;
@@ -142,7 +146,7 @@ public partial class Ash
             }
             Debug.Log("DAWN_FILM_PASS F1 frames="+_filmFrame);
         }finally{
-            _filmCue=null;_filmTake=null;cam.targetTexture=original;RenderTexture.active=active;
+            _stallAuditTime=-1;_filmCue=null;_filmTake=null;cam.targetTexture=original;RenderTexture.active=active;
             RenderTexture.ReleaseTemporary(target);Destroy(tex);
         }
     }

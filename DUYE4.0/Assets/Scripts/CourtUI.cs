@@ -202,7 +202,7 @@ public partial class Ash
         if(hint!=null&&_bookWarning=="")WOneLine(hint,x-210,cy+298,420,30,17,ochre);
         if(_bookWarning!="")WOneLine(_bookWarning,43,H-132,W-86,30,18,Ink(0xffad86),1);
         if(_portStore.status!="")WOneLine(_portStore.status,43,H-100,W-86,30,17,gold,1);
-        T("DUYE    4.2.2    ·    行商铺面试玩版"+(_portPreview?"    ·    单人预览，退出即重置":""),43,H-68,510,36,16,brass,1);
+        T("DUYE    4.2.3    ·    烬夜行商试玩版"+(_portPreview?"    ·    单人预览，退出即重置":""),43,H-68,510,36,16,brass,1);
         if(Soft("F11   全屏",W-275,H-71,112))FullScreen();
         if(Soft(muted?"M   开声":"M   静音",W-148,H-71,110))ToggleMute();
     }
@@ -215,13 +215,13 @@ public partial class Ash
             if(Btn(Titles[i],x-273+i*186,y+110,174,i==role,44)&&role!=i){HideHero();ChooseRole(i);return;}
         for(int i=0;i<4;i++){
             var core=Token(DB.basic[role,i]);
-            float v=y+172+i*77;DawnIcon(core.icon,x-272,v,64);
+            float v=y+172+i*77;RelicItem(core,x-272,v,64);
             WOneLine((i<3?SkillKeys[i]:"空格")+"   ·   "+core.name,x-188,v-3,446,34,21,DawnHues[i],1,true);
             WOneLine(core.play,x-188,v+31,446,32,18,ivory,1);
         }
         Ornament(x,y+490,564,brass);
-        WOneLine("WASD 移动     F 互动     P 配装与锻体     G 饮药",x-286,y+506,572,32,18,ivory);
-        WOneLine("落地 "+DB.start+" C，可留到下家。宝石能转交，开槽要自己买。",x-286,y+548,572,30,18,ochre);
+        WOneLine("WASD 移动     F 互动     P 装配    K 锻体     G 饮药",x-286,y+506,572,32,18,ivory);
+        WOneLine("落地 "+DB.start+" C，可留到下家。宝石能转交，锻具仅限本人。",x-286,y+548,572,30,18,ochre);
         if(Btn("返回",x-269,y+606,132,false,51)){mode=Mode.Title;return;}
         if(Btn("配装试招",x-120,y+606,151,false,51)){DawnStudy(role);return;}
         if(Btn("选择英雄",x+48,y+606,221,true,51))OpenRoster();

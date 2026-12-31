@@ -41,7 +41,7 @@ public partial class Ash
         if(DrillOnGround(code))return false;
         var a=Token(code);
         if(a==null||a.price<=0||!DawnStock(_drillSite,a,role)){
-            if(requested)Tell("这里没有这件货，铸坊清场后可再求购",2,2.6f);
+            if(requested)Tell("合练有固定货单，请在行商处选购",2,2.6f);
             return false;
         }
         int best=-1,rich=-1;bool gathering=false;
@@ -77,7 +77,7 @@ public partial class Ash
             if(!Gear.Carries(code)&&DrillPlace(code,false))sent++;
         }
         if(sent>0)Tell("模拟队友已下单   ·   按 X 切换，F 拾取",2,1.75f);
-        else Tell(DrillPending||wild.stones.Count>0?"靠近物品按 F 拾取":"在商店选一件货，点击「告诉队友我想要」",2,2.6f);
+        else Tell(DrillPending||wild.stones.Count>0?"靠近物品按 F 拾取":"在商店选一件货，点击「队内求购」",2,2.6f);
     }
     void DrillSail(){
         if(!DrillClear||h.hp<=0||_party.Stage!=Party.Fight)return;
@@ -206,17 +206,17 @@ public partial class Ash
         if(wild.stones.Count>0)return "靠近宝石按 F 拾取，多件按 X 切换";
         var hero=Token(DrillCards[role,0]);
         var a=Token(DrillCards[role,1]);var b=Token(DrillCards[role,2]);
-        if(!DrillFerry&&!WildTaken(_drillSite)&&Gear.open[0]==1&&Gear.cash>=DB.slots[0]&&DawnNear()>=0&&WildNearDrop()<0)return "按 F 找商人，打开普攻第 2 个宝石槽";
+        if(Gear.open[0]==1&&Chisels>0)return "按 P，点普攻的「开孔」，消耗刻印凿";
         if(DrillFerry&&!Gear.Carries(hero.code)&&Gear.cash>=hero.price)return "按 F 看商店，推荐「"+hero.name+"」  "+hero.price+" C";
         if(Gear.pack[hero.code]>0)return "按 P 在背包换上「"+hero.name+"」";
         if(DrillFerry&&_drillGifts==0)return "按 V 请伙伴送来「"+a.name+"」和「"+b.name+"」";
         if(Gear.Carries(hero.code)&&Gear.Spare(0)>=0){
             if(Gear.pack[a.code]>0||Gear.pack[b.code]>0)return "按 P 选普攻空槽，再点背包里的宝石";
         }
-        if(DrillFerry&&Gear.open[0]==1&&_drillGifts>0)return "下一格需 35 C，去铸坊挣取第一笔赏金";
+        if(DrillFerry&&Gear.open[0]==1&&_drillGifts>0)return "刻印凿要 35 C，去铸坊赚赏金";
         if(!DrillFerry&&!WildTaken(_drillSite))return "按 F 领取金色补给，再找武器商人";
-        if(Gear.open[0]==1&&Gear.cash>=DB.slots[0])return "在商人处按 F，点普攻第 2 格开槽";
-        if(wh.spent<wh.level/3)return "按 P 选角色本体，可以免费锻体";
+        if(Gear.open[0]==1&&Gear.cash>=Token("awl").price)return "按 F 买刻印凿，再按 P 给普攻开孔";
+        if(wh.spent<wh.level/3)return "按 K 选择一项锻体";
         if(_drillSite==9)return "合练完成，按 T 重开或 Esc 退出";
         return Gear.Installed>=2?"两颗宝石已生效，去要塞试试":"可换装或求购，准备好就出发";
     }

@@ -120,13 +120,13 @@ public partial class Ash {
    if(!_forgeClassic&&!_forgeReview){
      for(int j=0;j<4;j++){
        var move=Token(DB.basic[who,j]);float top=y+164+j*100;
-       DawnIcon(move.icon,x+30,top+5,72);
+       RelicItem(move,x+30,top+5,72);
        WOneLine(DawnLines[j]+"    "+move.name,x+123,top,265,41,24,DawnHues[j],1,true);
        Cap(j<3?SkillKeys[j]:"空格",x+w-137,top+4,108,true);
        WOneLine(move.play,x+123,top+40,w-165,36,19,ivory,1);
        if(j<3)Fade(x+40,top+89,w-76,1,A(brass,.52f),A(brass,.12f));
      }
-     WOneLine("初始 "+DB.start+" C     ·     F  商店     P  配装与锻体",x+30,y+562,w-60,39,18,wWarm);
+     WOneLine("初始 "+DB.start+" C     ·     F  商店     P  装配    K  锻体",x+30,y+562,w-60,39,18,wWarm);
      return;
    }
    for(int j=0;j<3;j++){

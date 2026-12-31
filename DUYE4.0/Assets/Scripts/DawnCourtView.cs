@@ -40,9 +40,10 @@ public partial class Ash
         float bottom=H-177;
         bool body=wh.level/3>wh.spent;
         string label=!atCart?"走近行商":DawnNearest()!=null?"点此逛行商":"F    逛行商";
-        if(DawnButton(label,cx-328,bottom,179,53,wWarm,false,atCart,19)){DawnPage(CourtStock);return true;}
-        if(DawnButton(body?"P    配装 · 可锻体":"P    配装",cx-138,bottom,184,53,body?wGlow:wSilver,false,true,18)){DawnPage(-1);return true;}
-        if(DawnButton(waiting?"取消准备    Enter":_inRoom?"准备就绪    Enter":last?"挑战钟王    Enter":"开始战斗    Enter",cx+57,bottom,271,53,waiting?wSilver:wWarm,!waiting,true,20)){
+        if(DawnButton(label,cx-401,bottom,172,53,wWarm,false,atCart,19)){DawnPage(CourtStock);return true;}
+        if(DawnButton("P    配装",cx-218,bottom,152,53,wSilver,false,true,18)){DawnPage(-1);return true;}
+        if(DawnButton(body?"K    锻体  +"+(wh.level/3-wh.spent):"K    锻体",cx-55,bottom,158,53,body?wGlow:wSilver,false,true,18)){SatchelPage(2);return true;}
+        if(DawnButton(waiting?"取消准备    Enter":_inRoom?"准备就绪    Enter":last?"挑战钟王    Enter":"开始战斗    Enter",cx+114,bottom,287,53,waiting?wSilver:wWarm,!waiting,true,20)){
             WildClick(CourtChoice);
         }
         if(_inRoom&&Time.unscaledTime<_tipUntil)WMessage(_tip,104,19,wWarm);
@@ -53,7 +54,7 @@ public partial class Ash
         DawnHUD();
         float y=_inRoom?214:106;
         int points=wh.level/3-wh.spent;
-        string line="Lv. "+wh.level+"    "+(points>0?"P  锻体 ×"+points:"P  配装");
+        string line="Lv. "+wh.level+"    "+(points>0?"K  锻体 ×"+points:"P  配装");
         float x=_inRoom&&_courtMarket.rest?24:138;
         Fade(x,y,207,39,A(wBlack,.86f),A(wBlack,0));
         WOneLine(line,x+7,y,181,38,17,points>0?wGlow:wSilver,1,points>0);
@@ -67,7 +68,7 @@ public partial class Ash
         Mid(CourtLedger(this)+"     ·     锻体 "+wh.spent+" 次     ·     余 "+Gear.cash+" C",cy+48,19,wWarm);
         for(int i=0;i<4;i++){
             float x=cx-416+210*i;
-            DawnIcon(Gear.Row(i).icon,x+4,cy+90,44);
+            RelicItem(Gear.Row(i),x+4,cy+90,44);
             WOneLine(Gear.Row(i).name,x+54,cy+92,143,40,18,DawnHues[i],1,true);
         }
     }

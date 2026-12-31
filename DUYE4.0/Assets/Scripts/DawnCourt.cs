@@ -108,8 +108,9 @@ public partial class Ash
         if(Gear==null||h==null||h.hp<=0||finale>0){CourtClose();return 0;}
         int cmd=wildClick;wildClick=0;
         if(Key(KeyCode.Escape)){CourtClose();return 0;}
+        if(SatchelKeys())return 0;
         if(Key(KeyCode.P)||!_rescuePractice&&Key(KeyCode.B)){
-            if(AtStall)StallPack();else if(wildPage==4)CourtClose();else DawnPage(-1);
+            if(AtStall)StallPack();else if(wildPage==4&&_dawnTab==1)CourtClose();else DawnPage(-1);
             return 0;
         }
         if(Key(KeyCode.Tab)){

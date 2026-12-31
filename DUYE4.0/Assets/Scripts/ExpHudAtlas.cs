@@ -304,21 +304,49 @@ public partial class Ash
         GL.End();
     }
     int DawnAtlasHit(XY pos){
-        foreach(int site in DawnLocations)if(DawnOpen(site)&&(site>=32||WSeen(site))){
-            var p=DawnMapBadge(site);
-            if((pos-p).sqrMagnitude<=14*14)return site;
+        foreach(int site in DawnLocations)if(Posted(site)){
+            if((pos-DawnMapBadge(site)).sqrMagnitude<=21*21)return site;
         }
         return -1;
     }
     XY DawnMapBadge(int site){
         XY p=WLand(site<32?Isles[site].p:DawnSite(site));
-        return p+new XY(site>=32?20:-16,site>=32?13:-13);
+        return p+(site>=32?new XY(38,-20):site==22?new XY(-31,-28):new XY(-32,-26));
+    }
+    int PostRemaining(int site){
+        int n=0;foreach(var a in Wares(site,role))if(!Gear.sold.Contains(DawnSku(site,a.code)))n++;
+        return n;
+    }
+    string PostHint(int site){
+        if(!DawnOpen(site))return (site==12?"先到塔下按 F 瞭望。":"先击败据点守卫。")+"行商随后开摊，每批六种，入夜收摊。";
+        int n=PostRemaining(site);
+        return (n==0?"本批已售罄。":"本批还有 "+n+" 种。靠近按 F，可买宝石、卷轴或锻具。")+
+            (site==33?"最后的补给机会。":"重开不换货，天亮换新。");
     }
     void DawnMapShops(){
-        foreach(int i in DawnLocations)if(DawnOpen(i)&&(i>=32||WSeen(i))){
+        int hover=DawnAtlasHit(mp);
+        foreach(int i in DawnLocations)if(Posted(i)){
             var p=DawnMapBadge(i);
-            WBegin();WArc(p,12,12,DawnPanelDeep,0,2*PI,16);WArc(p,12,1.3f,wWarm,0,2*PI,16);GL.End();
-            DawnIcon(156,p.x-11,p.y-11,22);
+            bool open=DawnOpen(i),hovering=i==hover,sold=open&&PostRemaining(i)==0;
+            var c=sold?RelicSteel:open?RelicLight:RelicBrass;
+            WBegin();
+            WEdge(p,WLand(i<32?Isles[i].p:DawnSite(i)),1.5f,A(c,.55f),.4f);
+            WGlow(p,hovering?45:29,A(RelicFire,hovering?.58f:sold?.07f:.23f),24);
+            WArc(p,20,20,RelicInk,0,2*PI,24);
+            WArc(p,20,hovering?2:1.3f,A(c,.89f),0,2*PI,24);
+            if(open&&!sold)WGlow(p,17,A(RelicFire,.38f),20);
+            GL.End();
+            DawnIcon(156,p.x-18,p.y-20,37,sold?.35f:open?1:.82f);
+            if(!open){
+                WBegin();WArc(p+new XY(13,13),10,10,RelicInk,0,2*PI,12);GL.End();
+                ForgeImage("lock",p.x+5,p.y+4,16,18);
+            }
+            if(sold){WBegin();WEdge(p+new XY(-14,14),p+new XY(14,-14),2,RelicSteel);GL.End();}
+            if(hovering){
+                float l=p.x-64,t=p.y+(p.y<cy-290?25:-60);
+                Etch(l,t,132,33,c,.98f);
+                ForgeText(sold?"本批售罄":PostLabel(i),l+5,t,122,33,16,c);
+            }
         }
     }
     int WSiteHit(XY pointer)
@@ -414,7 +442,14 @@ public partial class Ash
         T("雾钟半岛",x,y,span,52,36,wWhite,0,true);
         T(wDays[Clamp(wild.phase,0,5)]+"    ·    "+WTime(wild.left>0?wild.left:wild.elapsed),x,y+61,span,30,19,wWarm);
         Ornament(mid,y+108,span,wEdge);
-        if(freePin.HasValue){
+        int post=DawnAtlasHit(mp);
+        if(post>=32){
+            DawnIcon(156,x+4,y+126,56);
+            WOneLine("守夜行商",x+72,y+130,span-72,37,25,wWhite,1,true);
+            WOneLine("营业中   ·   "+CeilToInt(Dist(h.p,DawnSite(post)))+" 米",x+72,y+170,span-72,26,16,wWarm,1);
+            T(PostHint(post),x+6,y+201,span-12,87,18,wSilver,1);
+            WOneLine("点击提灯标记行商",x+6,y+290,span-12,33,18,wWarm,1);
+        }else if(freePin.HasValue){
             WBegin();
             XY p=new XY(x+30,y+155);
             WSeal(p,22,wSeatTone[WSelf],true);
@@ -431,18 +466,16 @@ public partial class Ash
             WOneLine(WSiteName(site),x+70,y+129,span-71,40,26,wWhite,1,true);
             string status=WGift(site)?"待领取":WBit(wild.raids,site)&&!WBit(wild.done,site)?"守军反攻":
                 WBit(wild.towers,site)?"已揭示":WBit(wild.done,site)?"已攻克":WGuard&&wild.guard==site?"守夜点":WType(place.type);
-            if(System.Array.IndexOf(DawnLocations,site)>=0&&DawnOpen(site)&&WSeen(site))status+="    ·    行商在此";
+            if(Posted(site))status+="    ·    "+PostLabel(site);
             WOneLine(status+"    ·    "+RoundToInt(Dist(h.p,place.p))+" 米",x+70,y+169,span-71,26,16,c,1);
             string prize=WildPrize(site,place.type,IsRaid(site));
             string info=WGift(site)?"到发光的掉落处按 F，领取自己的"+prize+"。":
                 WBit(wild.raids,site)&&!WBit(wild.done,site)?"击败反攻守军，获得 "+DB.raid+" C 和一次赐福。":
+                Posted(site)?PostHint(site):
                 !WSeen(site)?"靠近 90 米，或激活所在区域的瞭望塔，查看地名与奖励。":
-                site==0?"渡口行商可选购核心、宝石或开槽，保留 C 也能直接出发。":
-                site==12?"瞭望后行商开店，出售所有核心与宝石。":
-                site==15?"补给并查看行商的完整货架。":
-                place.type=="forge"?"攻克后获得 "+DB.forge+" C 和补给，行商带来完整货架。":
-                site==9||site==19||site==20?place.desc+"。得 "+DawnBounty(site)+" C，解锁商人。":
-                place.type=="church"?(WildPrayed(site)?"本日已补给。按 P 可随时分配锻体点。":"补满生命与药品，提升本局药品上限。"):
+                place.type=="forge"?"攻克后获得 "+DB.forge+" C 和补给。":
+                site==9||site==19||site==20?place.desc+"。得 "+DawnBounty(site)+" C。":
+                place.type=="church"?(WildPrayed(site)?"本日已补给。按 K 可随时分配锻体点。":"补满生命与药品，提升本局药品上限。"):
                 place.type=="elite"?"击败精英，获得 "+DB.elite+" C、经验和补给。":
                 place.type=="camp"?"击败守卫长，获得经验、生命与药品。":place.desc;
             T(info,x+6,y+201,span-12,87,18,wSilver,1);

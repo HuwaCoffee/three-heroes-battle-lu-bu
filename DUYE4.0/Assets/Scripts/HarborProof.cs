@@ -88,18 +88,28 @@ public partial class Ash
             string untouched=File.ReadAllText(real);
             var staged=LoadStallProfile(dir,out var sandbox);
             try{
-                WildAssert(staged.lights==5&&File.Exists(Path.Combine(dir,"harbor-market-422-trial.json")),"trial inherits live profile beside its open lock");
+                WildAssert(staged.lights==5&&File.Exists(Path.Combine(dir,"harbor-market-423-trial.json")),"trial inherits live profile beside its open lock");
                 staged.lights=9;
                 WildAssert(sandbox.Save(staged)&&untouched==File.ReadAllText(real)&&!File.Exists(real+".bak"),"trial saves without touching original or backup");
             }finally{sandbox.Release();}
             var again=LoadStallProfile(dir,out var later);
             WildAssert(again.lights==9,"trial progress persists independently");
             later.Release();
+            string second=Path.Combine(dir,"from-stall");
+            string old=Path.Combine(second,"harbor-market-422-trial.json");
+            Directory.CreateDirectory(second);
+            File.Copy(real,Path.Combine(second,"harbor-market-42.json"));
+            actual.lights=11;File.WriteAllText(old,JsonUtility.ToJson(actual));
+            string backup=File.ReadAllText(old);
+            var imported=LoadStallProfile(second,out var newTrial);
+            try{
+                WildAssert(imported.lights==11&&File.ReadAllText(old)==backup,"latest 4.2.2 progress inherited before base, source unchanged");
+            }finally{newTrial.Release();}
         }finally{originalStore.Release();}
     }
     void PortTestMold(){
         string key=role==0?"e11":role==1?"be12":"he11";
-        var a=Token(key);int before=Gear.cash;
+        var a=Token(key);int before=Gear.cash;wild.seed=FindLot(key);
         WildAssert(wh.source==-1&&DawnPrice(a)==a.price-10&&_options.Count==0,"mold discount offered "+role);
         WildCommand(0,DawnRequest(DawnOp.Buy,a.code,1),V.zero);PortObserve();
         WildAssert(Art(key)&&Gear.cash==before-a.price+10&&DawnPrice(a)==a.price&&Gear.mold&&wh.port.procs==1&&wh.port.impact==10,"first signature discounted once "+role);
@@ -235,6 +245,7 @@ public partial class Ash
             Menu();
             foreach(var step in plan){
                 _portEpisode++;role=step.hero;_portMeasureSeed=step.seed;
+                Debug.Log($"HARBOR_LEAVE n={_portEpisode} seed={step.seed} hero={step.hero} wear={step.wear} sail={step.sail}");
                 OpenPort(1);
                 if(step.wear!=Relic.None){
                     WildAssert(PortHas(_port.lights,step.wear),"already owns requested relic");
