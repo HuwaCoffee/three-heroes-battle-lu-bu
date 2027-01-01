@@ -1,5 +1,5 @@
 const {chromium}=require("playwright"),fs=require('fs'),{pathToFileURL}=require('url'),path=require('path'),assert=require('node:assert/strict');
-const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../../Builds/Tools/渡夜4.2.3-三人配装簿.html'))).href;
+const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../../Builds/Tools/渡夜4.2.4-三人配装簿.html'))).href;
 (async()=>{const br=await chromium.launch({executablePath:process.env.PLANNER_CHROME||undefined,headless:true,args:['--disable-background-networking','--disable-component-update','--no-first-run']});
 try{
 const page=await br.newPage({viewport:{width:1300,height:860},deviceScaleFactor:1,locale:'zh-CN'});page.setDefaultTimeout(8000);
@@ -28,7 +28,7 @@ const have=(n)=>read('#team .active .unit strong',n);
 const mode=async i=>page.locator('#play').selectOption(String(i));
 const route=async()=>page.locator('#route').click();
 await read('#work','自己开第二孔');await have('余 5 C');
-await read('.kicker','4.2.3');await shot('start');
+await read('.kicker','4.2.4');await shot('start');
 const illustration=await page.evaluate(()=>Array.from(document.querySelectorAll('#work .ic>i,#work .ic.Relics')).map(e=>getComputedStyle(e).backgroundImage.length));
 assert(illustration.length>=8&&illustration.every(x=>x>1000));
 await hit('rank',3);await read('.inspect','直接购买 · 130 C');await read('.inspect','寒月 ＋ 1 锤 · 115 C');await read('.inspect','雾白 ＋ 2 锤 · 140 C');
@@ -50,7 +50,7 @@ await hit('scene',3);await read('#work','锻具自付 420 C');await read('#work'
 await hit('scene',0);await hit('list');await page.locator('select[data-pay="0-0-1"]').selectOption('0');await read('#dlg','1 人超支');await page.keyboard.press('Escape');await have('差 35 C');await hit('auto');await have('余 5 C');
 await hit('scene',0);await hit('route');await page.locator('input[data-mold="2"]').check();await hit('applyRoute');await read('#team','余 110 C');
 await hit('list');await hit('export');const txt=await page.locator('#text').inputValue();assert(txt.includes('代买给 P1 主宰')&&txt.includes('撕裂 20 C'));await page.keyboard.press('Escape');
-await hit('scene',1);await person(1);await hit('reset');await have('余 420 C');await slot(0,1);await hit('cat',0);await hit('offer','n');await a();await slot(0,2);await hit('cat',0);await hit('rank',2);await hit('offer','n_2');await a();await slot(0,3);await hit('cat',0);await hit('rank',3);await hit('offer','n_3');await read('.inspect','一行最多生效两颗');await a();await read('#work','1 颗宝石未生效');await read('#work','生效 2 颗');
+await hit('scene',1);await person(1);await hit('reset');await have('余 420 C');await slot(0,1);await hit('cat',0);await hit('offer','n');await a();await slot(0,2);await hit('cat',0);await hit('rank',2);await hit('offer','n_2');await a();await slot(0,3);await hit('cat',0);await hit('rank',3);await hit('offer','n_3');await a();await read('#work','生效 3 颗');await slot(0,4);await hit('cat',0);await hit('rank',1);await hit('offer','n');await a();await read('#work','生效 4 颗');
 for(let k=0;k<3;k++){await person(k);for(let j=0;j<4;j++){
   await page.locator('#plan').selectOption(String(j));
   for(let z=0;z<3;z++){await hit('apply',z);assert.equal((await code()).styles[k],j);

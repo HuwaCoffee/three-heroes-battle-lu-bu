@@ -25,31 +25,62 @@ public partial class Ash
         if(shadow)RectTex(x+2,y+Max(2,w*.047f),w,ht,A(Color.black,.88f*opacity),_relics,u,v,412/1254f,dh);
         RectTex(x,y,w,ht,A(Color.white,opacity),_relics,u,v,412/1254f,dh);
     }
+    static Texture2D _jewels;
+    // Alpha-safe source rectangles include the hand-painted bevels. Fitting
+    // rather than stretching is important for the narrowest cuts.
+    static readonly Rect[] JewelCuts={
+        new(58,4,330,408),new(493,4,266,408),new(897,10,273,394),
+        new(49,428,346,351),new(454,420,347,361),new(869,419,328,361),
+        new(39,787,353,443),new(449,791,338,451),new(842,797,373,378)
+    };
+    static readonly Color[] MineTints={Ink(0xa0c3dc),Ink(0xda6550),Ink(0x6cb285),Ink(0x4cbbc0),Ink(0xb795d1),Ink(0xe6aa59)};
+    void Jewel(int n,float x,float y,float size,float alpha=1,bool shadow=true){
+        if(!_jewels)_jewels=Resources.Load<Texture2D>("DawnJewels");
+        if(!_jewels)return;
+        Rect a=JewelCuts[n];float k=size/Max(a.width,a.height);
+        float w=a.width*k,t=a.height*k;
+        x+=(size-w)*.5f;y+=(size-t)*.5f;
+        float u=a.x/_jewels.width,v=1-a.yMax/_jewels.height,uw=a.width/_jewels.width,vh=a.height/_jewels.height;
+        if(shadow)RectTex(x+1,y+2,w,t,A(Color.black,.8f*alpha),_jewels,u,v,uw,vh);
+        RectTex(x,y,w,t,A(Color.white,alpha),_jewels,u,v,uw,vh);
+    }
     void RelicGlyph(int icon,float x,float y,float size,float opacity=1){
         if(icon>187){RelicSprite(icon-185,x,y,size,size,opacity,true);return;}
-        int rank=(icon-170)%3,what=(icon-170)/3;
-        RelicSprite(rank,x,y,size,size,opacity,true);
-        var p=new XY(x+.5f*size,y+.48f*size);
-        WBegin();WGlow(p,.34f*size,A(Color.black,opacity*.76f),22);GL.End();
-        if(what==4){
-            Inscription(20,p.x-size*.335f,p.y-size*.235f,size*.67f,size*.47f,opacity);
-        }else ForgePicture(GemPictures[what],p.x-size*.266f,p.y-size*.266f,size*.532f,size*.532f,opacity);
+        int rank=(icon-170)%3+1,what=(icon-170)/3;
+        var p=new XY(x+.5f*size,y+.46f*size);
+        Color hue=GemColor(rank);
+        WBegin();WGlow(p,size*.64f,A(MineTints[what],opacity*(.13f+rank*.046f)),20);GL.End();
+        Jewel(what,x+size*.054f,y+size*.01f,size*.892f,opacity);
+        if(what!=0&&size>=42){
+            if(what==4)Inscription(20,p.x-size*.18f,p.y-size*.15f,size*.36f,size*.3f,opacity);
+            else ForgePicture(GemPictures[what],p.x-size*.196f,p.y-size*.196f,size*.392f,size*.392f,opacity);
+        }
+        // One to three cut marks show quality even without colour.
+        WBegin();
+        for(int j=0;j<rank;j++){
+            XY q=new XY(p.x+size*(j-(rank-1)*.5f)*.168f,y+size*.899f);
+            float width=Max(2.1f,size*.059f);
+            WStar(q,width+1.5f,width*1.22f+1.5f,A(RelicInk,opacity));
+            WStar(q,width,width*1.22f,A(hue,opacity));
+        }
+        GL.End();
     }
     void RelicItem(DawnItem a,float x,float y,float size,float alpha=1,bool paper=false){
         if(a==null)return;
         if(a.Tool||a.Universal){DawnIcon(a.icon,x,y,size,alpha);return;}
         if(a.Core){
-            if(paper){
-                RelicSprite(5,x-size*.05f,y-size*.05f,size*1.1f,size*1.1f,alpha,true);
-                float f=size*.38f;var p=new XY(x+size*.74f,y+size*.758f);
-                WBegin();WArc(p,f*.57f,f*.57f,A(Ink(0x241912),alpha),0,PI*2,18);
-                WArc(p,f*.58f,Max(1,.01f*size),A(RelicBrass,alpha),0,PI*2,18);GL.End();
-                MoveIllustration(a.id,p.x-f*.5f,p.y-f*.5f,f,f,alpha);
-            }else MoveIllustration(a.id,x,y,size,size,alpha);
+            if(!paper){MoveIllustration(a.id,x,y,size,size,alpha);return;}
+            Jewel(6,x,y,size,alpha);
+            var p=new XY(x+size*.49f,y+size*.48f);
+            WBegin();
+            WArc(p,size*.256f,size*.26f,A(Ink(0x231b17),alpha),0,PI*2,24);
+            WArc(p,size*.273f,Max(1,size*.012f),A(Ink(0x7c4c27),alpha),0,PI*2,24);
+            GL.End();
+            MoveIllustration(a.id,x+size*.199f,y+size*.216f,size*.584f,size*.506f,alpha);
             return;
         }
-        RelicSprite(6,x,y,size,size,alpha,true);
-        CharmIllustration(a,x+.17f*size,y+.181f*size,size*.665f,alpha);
+        Jewel(7,x,y,size,alpha);
+        CharmIllustration(a,x+.242f*size,y+.129f*size,size*.514f,alpha);
     }
     void RuneLine(float x,float y,float length,Color tone,float opacity=.85f){
         float center=x+length*.5f;

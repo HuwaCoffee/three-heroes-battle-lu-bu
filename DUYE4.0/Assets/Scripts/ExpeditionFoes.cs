@@ -14,7 +14,7 @@ public partial class Ash
     }
     V WildHome(int site)=>site<32?Isles[site].p:site==WildEnd?WildFinal:Isles[wild.guard].p;
     V WildImpactPoint(Unit e,V goal){
-        V home=WildHome(e.wildSite);
+        V home=e.road!=null?e.road.home:WildHome(e.wildSite);
         var point=WildBound(home+V.ClampMagnitude(goal-home,e.wildSite<32?14:16));
         if(OnIce(point)||WildBlocked(e.p,point)){
             V free=e.p;
@@ -114,7 +114,13 @@ public partial class Ash
     }
     void WildDrawOpenings(){
         foreach(var u in mob){
-            if(u.wildOpening<=0||u.hp<=0||(h.p-u.p).sqrMagnitude>625)continue;
+            if(u.hp<=0||(h.p-u.p).sqrMagnitude>625)continue;
+            if(u.paymaster&&u.wait<=0){
+                V foot=u.p+Y*.13f;
+                glow.Halo(foot,1.05f,.059f,A(gold,.69f),clock*.8f,PI*.76f,20);
+                glow.Halo(foot,1.05f,.059f,A(gold,.69f),clock*.8f+PI,PI*.76f,20);
+            }
+            if(u.wildOpening<=0)continue;
             float remaining=Clamp01(u.wildOpening/Max(.01f,WildOpeningDuration(u)));
             float radius=u.size*1.06f;
             V feet=u.p+Y*.11f;
@@ -181,6 +187,7 @@ public partial class Ash
         }
     }
     void WildKill(Unit e){
+        if(e.road!=null){RoadKill(e);return;}
         int i=e.wildSite;if(i<=0||i>WildEnd)return;
         if(!e.wildLead){
             if(i<WildFirst&&e.wildBanner&&!HasWildBit(wild.done,i)){
@@ -200,7 +207,7 @@ public partial class Ash
             if(i<32&&!HasWildBit(wild.done,i)&&!HasWildBit(wild.scouted,i)){
                 wild.scouted|=1u<<i;
                 for(int j=0;j<TargetCount;j++){
-                    var ally=WildPlayer(j);if(ally?.h!=null&&Dist(ally.h.p,e.p)<36)ally.WildXP(6);
+                    var ally=WildPlayer(j);if(ally?.h!=null&&Dist(ally.h.p,e.p)<36)ally.WildEarn(6);
                 }
             }
             return;
@@ -219,11 +226,11 @@ public partial class Ash
         };
         for(int j=0;j<TargetCount;j++){
             var c=WildPlayer(j);if(c?.h==null||Dist(c.h.p,death)>36)continue;
-            c.WildXP(xp);
+            int earned=c.WildEarn(xp);
             int pay=c.DawnBounty(i);c.DawnCredit(i,pay);
             string title=i==9?"黑铁要塞已破 · 援军减少":i==20?"熔岩祭坛熄灭 · 落火减弱":
                 i==19?"巨兽已陨 · 终战落印减少":i<32?Isles[i].name+" 已攻克":"守夜成功";
-            c.Tell(title+"   经验 +"+xp+(pay>0?"   +"+pay+" C":"")+(c.wh.level/3>c.wh.spent?"   K 锻体":""),2,3.3f);
+            c.Tell(title+WildGain(earned)+(pay>0?"   +"+pay+" C":"")+(c.wh.level/3>c.wh.spent?"   K 锻体":""),2,3.3f);
         }
         Ring(death,e.kind==4?6:3,gold,.83f);Impact(death,ice,.23f);
         Play("Choose",.87f,.88f);

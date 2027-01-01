@@ -4,13 +4,23 @@ using V=UnityEngine.Vector3;
 public partial class Ash
 {
     static readonly Color DawnBloodCore=Ink(0xffb298),DawnSea=Ink(0x28b4cc);
+    float WaveHeight(float wing){
+        // The blade is cosmetic: do not move its collision path. Keep both
+        // outer tips above the floor even with four top-tier quantity stones.
+        float rows=Max(1,Ceil(Gem(0,'n')*.5f));
+        float step=Min(Art("q14")?.76f:.16f,.66f/rows);
+        return .94f+_lift+wing*step;
+    }
     void DawnDrawWave(Bolt b){
         // Every crescent is attached to one real swept collider, including the return journey.
         V d=b.d,side=V.Cross(Y,d);
         bool red=Art("q11");float span=.96f*SizeD(0);
-        V center=b.p+Y*(.94f+_lift+b.wing*(Art("q14")?.76f:.16f));
+        V center=b.p+Y*WaveHeight(b.wing);
         var edge=red?Ink(0xff162f):b.back?DawnGold:DawnBlue;
         var core=red?DawnBloodCore:creamDawn;
+        float density=Art("q14")?Max(0,Gem(0,'n')-2):0;
+        float light=1/(1+.21f*density);
+        float breadth=1/(1+.106f*density);
         const int parts=18;
         V Point(float k)=>center+side*(k*span)-d*(k*k*.84f*span)+Y*(.23f*k+.13f*(1-k*k));
         V before=Point(-1);
@@ -19,10 +29,10 @@ public partial class Ash
             V tip=Point(v);
             float amp=1-Abs(v-.5f/parts);
             float tail=.22f+amp*(b.back?1.58f:1.22f);
-            glow.Quad(before,tip,tip-d*tail,before-d*tail,A(edge,.67f*amp),A(edge,0));
+            glow.Quad(before,tip,tip-d*tail,before-d*tail,A(edge,.67f*amp*light),A(edge,0));
             dark.Quad(before-d*.015f,tip-d*.015f,tip-d*.29f,before-d*.29f,A(red?Ink(0x780f1f):Ink(0x105677),.55f*amp),A(edge,0));
-            glow.Beam(before,tip,.082f+amp*.17f,A(edge,.91f));
-            glow.Beam(before+d*.061f,tip+d*.061f,.019f+amp*.035f,A(core,.86f));
+            glow.Beam(before,tip,(.082f+amp*.17f)*breadth,A(edge,.91f*light));
+            glow.Beam(before+d*.061f,tip+d*.061f,(.019f+amp*.035f)*breadth,A(core,.86f*Max(.68f,light)));
             if(b.back)glow.Beam(before-d*.21f,tip-d*.21f,.032f,A(edge,.73f));
             before=tip;
         }
@@ -31,7 +41,7 @@ public partial class Ash
             glow.Beam(wind,wind-d*(.67f+.39f*Sin(timer*22+i))-.14f*Y,.071f,A(edge,.7f),0);
             if(Art("q12"))glow.Beam(center+d*.67f,center+side*.44f*i+d*.09f,.082f,A(core,.84f),0);
         }
-        glow.Disc(center,.85f,A(edge,.44f));
+        glow.Disc(center,.85f,A(edge,.44f*light));
         if(red)for(int k=0;k<6;k++){
             float a=Repeat(timer*3.44f+.28f*k,1);
             V drop=Point(Sin(k*3.99f)*.77f)-d*a*1.36f-Y*a*a*.6f;

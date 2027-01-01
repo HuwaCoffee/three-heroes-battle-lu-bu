@@ -269,7 +269,7 @@ public partial class Ash
         bool toast=clock<_portToastUntil&&_portToast.Length>0;
         bool live=t.until>wild.elapsed||t.ready>wild.elapsed||
             t.held==Relic.Clasp&&leader!=null&&leader.wildOpening>0;
-        string quest=!toast&&!live&&!landing&&leader==null&&PortSeaDay?PortQuestHint():"";
+        string quest=!toast&&!live&&!landing&&leader==null&&PortSeaDay&&!TrackingConvoy?PortQuestHint():"";
         string held=live||(!toast&&quest==""&&leader==null)?PortRelicHint():"";
         if(!toast&&quest==""&&held=="")return;
         // Keep a live relic window visible even when a reward arrives.
@@ -296,9 +296,20 @@ public partial class Ash
         if(extra!="")WOneLine(extra,37,top+38,span-10,29,16,wSilver,1);
     }
     void PortMapGuide(float x,float y,float span,string mark){
-        bool toggle=Hot(x+12,y+694,span-24,38);
-        WOneLine(_port.quiet?"H    显示委托指引":"H    隐藏委托指引",x+12,y+694,span-24,38,16,toggle?wWarm:wSoft);
+        // The route and its cancel action always refer to the local seat.
+        bool marked=wildClick==7||WFlag(WSelf);
+        bool escort=wildClick==7?ConvoyIndex(wildPoint)>=0:TrackingConvoy;
+        if(escort){
+            int seconds=wildClick==7?120:CeilToInt(wild.ages[WSelf]);
+            WOneLine("截获军饷     ·     标记剩余 "+seconds+" 秒",x,y+620,span,34,18,wWarm);
+            if(RuneButton("取消标记",x+24,y+665,span-48,49,false,true,19))WildClick(ClearFieldPin);
+            return;
+        }
+        float guideWidth=marked?span-164:span-24;
+        bool toggle=Hot(x+12,y+694,guideWidth,38);
+        WOneLine(_port.quiet?"H    显示委托指引":"H    隐藏委托指引",x+12,y+694,guideWidth,38,16,toggle?wWarm:wSoft);
         if(Tap(toggle))PortGuideToggle();
+        if(marked&&RuneButton("取消标记",x+span-144,y+696,134,35,false,true,16))WildClick(ClearFieldPin);
         int target=PortNextSite();
         string goal=PortQuestHint();
         if(PortSeaDay&&PortOrderFocus&&PortCargo&&!_port.quiet){

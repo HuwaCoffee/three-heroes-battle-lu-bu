@@ -28,8 +28,7 @@ public partial class Ash
         ShowFps(PlayerPrefs.GetInt("court.showFps",0)==1);
         _fps=PlayerPrefs.GetInt("court.fps",120);
         Application.targetFrameRate=_fps;
-        if(PlayerPrefs.HasKey("court.fullscreen")&&System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-screen-fullscreen")<0)
-            Screen.fullScreenMode=PlayerPrefs.GetInt("court.fullscreen")==1?FullScreenMode.FullScreenWindow:FullScreenMode.Windowed;
+        InitDisplayMode(System.Environment.GetCommandLineArgs());
     }
     void SavePreferences(){
         if(auto||_proof!=""||Application.isBatchMode)return;
@@ -54,11 +53,6 @@ public partial class Ash
     }
     void ClosePanel(){_settingsPage=SettingsPage.Game;_overlay=Overlay.None;pendingClick=null;SavePreferences();}
     void ToggleMute(){muted=!muted;SavePreferences();}
-    void FullScreen(){
-        bool target=!Screen.fullScreen;
-        Screen.fullScreenMode=target?FullScreenMode.FullScreenWindow:FullScreenMode.Windowed;
-        if(!auto&&!Application.isBatchMode&&_proof==""){PlayerPrefs.SetInt("court.fullscreen",target?1:0);PlayerPrefs.Save();}
-    }
     void Option(float y,string label,string value,System.Action change){
         T(label,cx-302,y,235,52,22,ivory,1);
         if(Plaque(value,cx+30,y,274,false,51))change();
@@ -77,7 +71,7 @@ public partial class Ash
     }
     void GraphicsPanel(float top){
         T("画质预设",cx-302,top,224,40,22,ivory,1);
-        T("当前分辨率    "+Screen.width+" × "+Screen.height,cx-42,top,346,40,19,brass,2);
+        T((Screen.fullScreen?"全屏    ":"窗口    ")+Screen.width+" × "+Screen.height,cx-42,top,346,40,19,brass,2);
         if(Plaque("流畅",cx-304,top+54,188,_graphicsPreset==GraphicsPreset.Performance,54))SelectGraphics(GraphicsPreset.Performance);
         if(Plaque("均衡",cx-94,top+54,188,_graphicsPreset==GraphicsPreset.Balanced,54))SelectGraphics(GraphicsPreset.Balanced);
         if(Plaque("原画",cx+116,top+54,188,_graphicsPreset==GraphicsPreset.Original,54))SelectGraphics(GraphicsPreset.Original);
@@ -87,7 +81,7 @@ public partial class Ash
         Ornament(cx,top+184,614,line);
         Option(top+211,"显示实时 FPS",_showFps?"开启":"关闭",()=>ShowFps(!_showFps));
         Option(top+293,"帧率上限",_fps+" FPS",()=>{_fps=_fps==60?90:_fps==90?120:_fps==120?144:60;Application.targetFrameRate=_fps;});
-        Option(top+375,"显示模式      F11",Screen.fullScreen?"全屏":"窗口",FullScreen);
+        Option(top+375,"显示模式      F11",Screen.fullScreen?"原生全屏":"窗口",FullScreen);
         Mid("各档保持当前分辨率。想拉近角色，可在出征镜头选近景。",top+464,18,brass);
     }
     void Panel(){

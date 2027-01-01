@@ -122,7 +122,7 @@ public partial class Ash
             if(item.Universal&&!core.Allows(item))return item.grey;
             int end=row*4+open[row];
             if(stop<0)stop=end;
-            if(Count(row,item.code,stop)>=(item.Universal?2:1))return item.Universal?"同类通用宝石不分品质，每行最多生效两颗。":"同一专属只能生效一颗。";
+            if(!item.Universal&&Count(row,item.code,stop)>0)return "同一专属只能生效一颗。";
             if(item.id=="q14"&&Count(row,Token("n").code,end)==0)return "先在本行镶嵌弹道宝石，让侧边剑气出现。";
             return "";
         }
@@ -163,7 +163,7 @@ public partial class Ash
     void DawnInit(){
         ResetReward();wh.source=-1;
         DawnRefit(true);
-        Tell("带着 "+Gear.cash+" C 出发   ·   F 逛商店    P 配装",2,4);
+        Tell("带着 "+Gear.cash+" C 出发   ·   F 逛商店    P 装配",2,4);
     }
     void DawnRefit(bool first=false,bool remote=false){
         if(Gear==null)return;

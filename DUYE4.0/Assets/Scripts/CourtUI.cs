@@ -202,7 +202,7 @@ public partial class Ash
         if(hint!=null&&_bookWarning=="")WOneLine(hint,x-210,cy+298,420,30,17,ochre);
         if(_bookWarning!="")WOneLine(_bookWarning,43,H-132,W-86,30,18,Ink(0xffad86),1);
         if(_portStore.status!="")WOneLine(_portStore.status,43,H-100,W-86,30,17,gold,1);
-        T("DUYE    4.2.3    ·    烬夜行商试玩版"+(_portPreview?"    ·    单人预览，退出即重置":""),43,H-68,510,36,16,brass,1);
+        T("DUYE    4.2.4    ·    余烬行路试玩版"+(_portPreview?"    ·    单人预览，退出即重置":""),43,H-68,510,36,16,brass,1);
         if(Soft("F11   全屏",W-275,H-71,112))FullScreen();
         if(Soft(muted?"M   开声":"M   静音",W-148,H-71,110))ToggleMute();
     }

@@ -12,7 +12,7 @@ public partial class Ash
         V toward=player==null?-Z:(player.h.p-centre).normalized;
         if(toward.sqrMagnitude<.25f)toward=-Z;
         V across=V.Cross(Y,toward);
-        int target=wild.tuning.vanguardCount+(large?1:0);
+        int target=wild.tuning.vanguardCount+(large?1:0)+(wild.phase==2?2:0);
         int placed=0;
         for(int slot=0;slot<24&&placed<target&&mob.Count<21;slot++){
             // Two offset ranks. Open sides of a narrow approach serve as fallback.

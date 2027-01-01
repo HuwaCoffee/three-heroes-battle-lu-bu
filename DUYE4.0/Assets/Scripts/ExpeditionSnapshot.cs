@@ -13,6 +13,7 @@ public partial class Ash
         writer.Write(w.ward);writer.Write(w.radius);writer.Write(w.reveal);writer.Write(w.done);writer.Write(w.raids);writer.Write(w.towers);
         for(int i=0;i<3;i++){Point(w.pins[i]);writer.Write(w.ages[i]);}
         foreach(var p in w.drops)Point(p);
+        foreach(var p in w.convoys)Point(p);
         w.history.Write(writer);
         for(int i=0;i<3;i++){
             var c=_fighters[i];if(c==null||c.wh==null){writer.Write(false);continue;}
@@ -26,9 +27,9 @@ public partial class Ash
             if(c.noticeT>0){writer.Write(c.noticeT);writer.Write((byte)c.noticeColor);writer.Write(c.notice);}
         }
         // Append presentation state in the same slot order as the full foe snapshot.
-        // 255 denotes a standard bearer, other values are 50 ms of vulnerability.
+        // 255 denotes a standard bearer, 254 a paymaster. 0..200 are 50 ms of vulnerability.
         foreach(var u in _hostiles)if(u!=null)
-            writer.Write((byte)(u.wildBanner?255:Mathf.Clamp(Mathf.CeilToInt(u.wildOpening*20),0,200)));
+            writer.Write((byte)(u.wildBanner?255:u.paymaster?254:Mathf.Clamp(Mathf.CeilToInt(u.wildOpening*20),0,200)));
         PortWriteFrame(writer);DawnWrite(writer);
     }
     void WildRead(BinaryReader reader){
@@ -45,6 +46,7 @@ public partial class Ash
         }
         for(int i=0;i<3;i++){w.pins[i]=Point();w.ages[i]=reader.ReadSingle();}
         for(int i=0;i<w.drops.Length;i++)w.drops[i]=Point();
+        for(int i=0;i<w.convoys.Length;i++)w.convoys[i]=Point();
         w.history.Read(reader);WildRecordPath();
         for(int i=0;i<3;i++){
             if(!reader.ReadBoolean())continue;
@@ -69,7 +71,7 @@ public partial class Ash
         bool hasOpenings=reader.BaseStream.Position<reader.BaseStream.Length;
         foreach(var u in _hostiles)if(u!=null){
             int value=hasOpenings?reader.ReadByte():0;
-            u.wildBanner=value==255;
+            u.wildBanner=value==255;u.paymaster=value==254;
             u.wildOpening=u.wildLead&&value<=200?value*.05f:0;
         }
         PortReadFrame(reader);DawnRead(reader);

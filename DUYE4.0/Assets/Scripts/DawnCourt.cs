@@ -107,25 +107,13 @@ public partial class Ash
     int CourtInput(){
         if(Gear==null||h==null||h.hp<=0||finale>0){CourtClose();return 0;}
         int cmd=wildClick;wildClick=0;
-        if(Key(KeyCode.Escape)){CourtClose();return 0;}
-        if(SatchelKeys())return 0;
-        if(Key(KeyCode.P)||!_rescuePractice&&Key(KeyCode.B)){
-            if(AtStall)StallPack();else if(wildPage==4&&_dawnTab==1)CourtClose();else DawnPage(-1);
-            return 0;
-        }
-        if(Key(KeyCode.Tab)){
-            if(wildPage==2)CourtClose();else {wildPage=2;_wBook=0;_wSkill=-1;}
-            return 0;
-        }
-        if(wildPage!=0){
-            if(AtStall&&DawnNear()!=_dawnShop){CourtClose();return 0;}
-            if(Key(KeyCode.F)){
-                if(!AtStall&&DawnNear()>=0)DawnPage(DawnNear());else CourtClose();
-                return 0;
-            }
-            return cmd;
-        }
         if(cmd!=0)return cmd;
+        if(Key(KeyCode.Escape)){PreviousPage();return 0;}
+        if(FieldPageKey())return 0;
+        if(wildPage!=0){
+            if(AtStall&&DawnNear()!=_dawnShop)PreviousPage();
+            return 0;
+        }
         if(Key(KeyCode.X))DawnCycle();
         if(Key(KeyCode.F)){
             var s=DawnNearest();if(s!=null)return DawnRequest(DawnOp.Pick,s.serial,s.serial>>8);

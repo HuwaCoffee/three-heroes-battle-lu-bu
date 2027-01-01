@@ -317,35 +317,19 @@ public partial class Ash
         string phase=wDays[Clamp(wild.phase,0,5)];
         T(phase+"    "+WTime(wild.left>0?wild.left:wild.elapsed),W-336,18,297,40,19,wSilver,2);
     }
-    bool WTab(string label,float x,float y,float width,bool on)
-    {
-        bool inside=Hot(x,y,width,48);
-        if(inside||on){
-            Fade(x,y,width,48,A(wSlate,0),A(wSlate,.82f),true);
-            Box(x,y+47,width,1.8f,on?wGlow:wSoft);
-        }
-        T(label,x,y,width,47,20,on?wWhite:inside?wGlow:wSoft,0,on);
-        return Tap(inside);
-    }
+    bool WTab(string label,float x,float y,float width,bool on)=>
+        RuneButton(label,x,y,width,46,on,true,19);
     void WCharacter()
     {
-        Box(0,0,W,H,A(wBlack,.86f));
-        float x=cx-621,y=cy-363;
-        WPaper(x,y,1242,726,wEdge);
-        T(Titles[role],x+52,y+32,226,55,34,wWhite,1,true);
-        T("Lv. "+wh.level,x+250,y+42,107,39,23,wGlow,1);
-        if(WTab("P   配装",x+356,y+32,155,false)){DawnPage(-1);return;}
-        if(WTab("角色属性",x+527,y+32,188,wildPage==2))wildPage=2;
-        if(!InCourt&&WTab("Tab   赐福",x+737,y+32,183,wildPage==3))wildPage=3;
-        if(InCourt&&DawnNear()>=0&&WTab("F   行商",x+737,y+32,183,false)){DawnPage(DawnNear());return;}
-        if(!InCourt&&WTab(_dawnSchool?"F   试装":"M   地图",x+945,y+32,154,false)){if(_dawnSchool)DawnPage(0);else wildPage=1;return;}
-        if(WTab("Esc",x+1120,y+32,80,false)){wildPage=0;return;}
-        Box(x+42,y+104,1158,1,A(wEdge,.74f));
-        if(wildPage==2)WStatsPage(x+55,y+129);
-        else WTalents(x+55,y+129);
-        WModalClock();
+        float sx=cx-720,sy=cy-425;
+        if(!JournalFrame(sx,sy))return;
+        float x=cx-562,y=cy-271;
+        Etch(x-35,y-30,1194,627,RelicLine,.83f);
+        if(wildPage==2)WStatsPage(x,y);
+        else WTalents(x,y);
+        JournalFoot(sx,sy);
     }
-    static readonly int[] wStatRows={1,2,3,4,5,6,7,8,9,10,12};
+    static readonly int[] wStatRows={1,2,3,4,12,6,7,8,5,9,10};
     string WMoveDetail(int slot)
     {
         float speed=1+BonusSpeed()*.01f;
@@ -383,20 +367,21 @@ public partial class Ash
     }
     void WStatsPage(float x,float y)
     {
-        T("当前属性",x,y,185,37,23,wWhite,1,true);
-        WOneLine("不含对特定目标的加成",x+167,y,249,37,16,wSoft,2);
-        T("生命",x,y+49,144,30,18,wSilver,1);
-        T(CeilToInt(Max(0,h.hp))+" / "+CeilToInt(h.max),x+159,y+49,258,30,19,wWhite,2);
-        WGlassBar(x,y+86,416,8,h.hp/Max(1,h.max),wBlood,true);
+        ForgeText("当前属性",x,y-6,270,47,25,RelicText,1,2);
+        DawnIcon(138,x,y+45,37);
+        ForgeText("生命",x+56,y+46,144,36,19,RelicAsh,1,1);
+        ForgeText(CeilToInt(Max(0,h.hp))+" / "+CeilToInt(h.max),x+159,y+46,258,36,20,RelicText,2);
+        WGlassBar(x,y+89,416,6,h.hp/Max(1,h.max),wBlood,true);
         for(int i=0;i<wStatRows.Length;i++){
-            var stat=stats[wStatRows[i]];
+            int index=wStatRows[i];var stat=stats[index];
             float pos=y+110+i*40;
-            if(i%2==0)Box(x-6,pos,428,38,A(wSlate,.32f));
+            if(i%2==0)Box(x-6,pos,428,38,A(RelicSteel,.065f));
+            DawnIcon(138+(index==4?3:index),x+1,pos+1,35);
             string label=stat.id switch{
-                "CR"=>"暴击率  普攻 / 技能","LS"=>"普攻吸血","AS"=>"普攻速度加成",
-                "CD"=>"特殊技冷却缩减","MS"=>"移动速度",_=>stat.name
+                "CR"=>"暴击率  普攻 / 技能","LS"=>"普攻吸血","AS"=>"普攻速度",
+                "CD"=>"技能冷却缩减","MS"=>"移动速度",_=>stat.name
             };
-            WOneLine(label,x+7,pos,213,36,18,wSoft,1);
+            ForgeText(label,x+55,pos,210,36,18,RelicAsh,1,.7f);
             float raw=S(stat.id),value=WLiveStat(stat.id,raw);
             string amount=value.ToString("0.##")+stat.unit;
             bool boosted=levels[stat.id]>0||value>raw+.001f;
@@ -405,39 +390,41 @@ public partial class Ash
                 boosted|=basic>value;
                 amount=basic.ToString("0.##")+"% / "+amount;
             }
-            WOneLine(amount,x+227,pos,182,36,19,boosted?wGlow:wWhite,2);
+            ForgeText(amount,x+243,pos,166,36,19,boosted?RelicLight:RelicText,2);
         }
         float a=x+482;
-        Box(x+447,y+5,1,542,A(wEdge,.39f));
-        T("招式",a,y,230,37,23,wWhite,1,true);
-        T("能量   "+FloorToInt(spirit)+" / 100",a+380,y,264,37,18,wGlow,2);
+        Box(x+447,y+5,1,542,A(RelicBrass,.32f));
+        ForgeText("招式",a,y-6,230,47,25,RelicText,1,2);
+        ForgeText("能量   "+FloorToInt(spirit)+" / 100",a+380,y,264,37,18,RelicBrass,2);
         for(int j=0;j<4;j++){
             float row=y+48+j*72;
             var move=Gear.Row(j);
             RelicItem(move,a,row,59);
-            WOneLine(move.name,a+74,row-2,213,32,20,DawnHues[j],1,true);
-            WOneLine(j<3?SkillKeys[j]:"空格",a+457,row-2,178,32,17,wGlow,2);
+            ForgeText(move.name,a+74,row-2,270,32,21,RelicLight,1,1.3f);
+            ForgeText(j<3?SkillKeys[j]:"空格",a+428,row-2,207,32,17,RelicAsh,2);
             string extra=DawnCoreMetric(move);
             float bonus=WBonus(j);
             if(bonus>0&&move.valid.Contains("d"))extra+=$"    ·    增伤 +{bonus:0.##}%";
             int lit=0;for(int p=4*j;p<4*j+4;p++)if(Gear.lit[p])lit++;
-            extra+="    ·    生效 "+lit+"/"+Gear.open[j]+" 格";
-            WOneLine(extra,a+74,row+29,563,29,17,wSilver,1);
+            if(lit>0)extra+="    ·    生效 "+lit+"/"+Gear.open[j]+" 格";
+            ForgeText(extra,a+74,row+29,563,29,17,RelicAsh,1,.45f);
         }
-        Ornament(a+320,y+337,642,wEdge);
-        T(InCourt?"成长与赏金":"成长与补给",a,y+357,310,38,23,wWhite,1,true);
-        T("已锻体  "+wh.spent+" / 5",a+372,y+357,260,38,18,wSoft,2);
+        RuneLine(a,y+344,642,RelicBrass);
+        ForgeText("锻体",a,y+353,238,41,23,RelicText,1,2);
+        int free=Max(0,wh.level/3-wh.spent);
+        ForgeText(free>0?"可用 "+free+" 点":"已用  "+wh.spent+" / 5",a+372,y+357,260,38,18,free>0?RelicLight:RelicAsh,2);
         for(int i=1;i<=5;i++){
             float pos=a+62+(i-1)*126;
             bool reached=wh.level>=i*3;
-            var c=i<=wh.spent?wGlow:reached?wWarm:wEdge;
-            if(i!=5)Box(pos+10,y+421,106,1.7f,wh.level>=(i+1)*3?wGlow:wEdge);
-            Diamond(pos,y+422,13,c);Diamond(pos,y+422,7,i<=wh.spent?wWhite:wBlack);
-            T("Lv. "+i*3,pos-45,y+439,90,25,16,c);
+            var color=i<=wh.spent?RelicBrass:reached?RelicLight:RelicLine;
+            if(i!=5)Box(pos+10,y+421,106,1.7f,wh.level>=(i+1)*3?RelicBrass:RelicLine);
+            Diamond(pos,y+422,13,color);Diamond(pos,y+422,7,i<=wh.spent?RelicText:RelicInk);
+            ForgeText("Lv. "+i*3,pos-45,y+436,90,27,17,reached?RelicBrass:RelicSteel);
         }
-        WOneLine("每级生命 +4，攻击 +2。每 3 级得 1 点，按 K 锻体。",a,y+478,642,33,17,wSilver,1);
-        if(InCourt)WOneLine($"本局赏金  {Gear.earned} C    ·    花费  {Gear.paid} C    ·    余额  {Gear.cash} C",a,y+516,642,32,18,wGlow,1);
-        else WOneLine($"G   饮药   {wh.pots} / {wh.maxPots}     ·     回复 45% 最大生命",a,y+516,642,32,18,wGlow,1);
+        string state=wh.level>=15?"满级":"经验  "+wh.xp+" / 100";
+        ForgeText(state,a,y+488,230,40,18,RelicAsh,1);
+        if(InCourt)ForgeText($"赏金  {Gear.earned} C    ·    已花  {Gear.paid} C",a+212,y+488,424,40,18,RelicBrass,2);
+        else ForgeText($"G   饮药    {wh.pots} / {wh.maxPots}",a+212,y+488,424,40,18,RelicBrass,2);
     }
     readonly System.Collections.Generic.List<int> _wRewards=new();
     string WNeed(string condition)
@@ -454,13 +441,13 @@ public partial class Ash
     }
     void WTalents(float x,float y)
     {
-        int ownedCount=got.Count;
+        int ownedCount=0;foreach(int n in got)if(n<catalog.Length)ownedCount++;
         bool view=_wBook<100;
         if(WTab("本局获得   "+ownedCount,x,y-8,223,view)){_wBook=0;_wSkill=-1;view=true;}
         if(WTab("双重与传奇",x+242,y-8,191,!view)){_wBook=100;_wSkill=-1;view=false;}
         _wRewards.Clear();
         if(view){
-            foreach(int n in got)_wRewards.Add(n);
+            foreach(int n in got)if(n<catalog.Length)_wRewards.Add(n);
         }else{
             for(int pass=0;pass<3;pass++)for(int i=0;i<catalog.Length;i++){
                 var e=catalog[i];
@@ -490,34 +477,35 @@ public partial class Ash
             var item=n<catalog.Length?catalog[n]:null;
             bool locked=!view&&item!=null&&!Has(item.id)&&!Allowed(item);
             if(locked)tone=wSoft;
-            Fade(left,top,349,68,A(wSlate,hot||j==_wSkill?.86f:.47f),A(wBlack,.35f));
+            Fade(left,top,349,68,A(RelicBrass,hot||j==_wSkill?.25f:.068f),A(RelicInk,.35f));
             if(hot||j==_wSkill)Box(left,top,2,68,tone);
             WSigil(new XY(left+38,top+34),22,n);
-            T(RewardName(n),left+76,top+2,267,35,20,locked?wSoft:wWhite,1,true);
-            string subtitle=view?WCategory(n):Has(item.id)?"已获得":locked?"尚缺前置":"已满足前置";
-            T(subtitle,left+76,top+35,268,28,16,tone,1);
+            ForgeText(RewardName(n),left+76,top+2,267,35,20,locked?RelicAsh:RelicText,1,1.1f);
+            string subtitle=view?WCategory(n):Has(item.id)?"已获得":locked?item.type:"可获得";
+            ForgeText(subtitle,left+76,top+35,268,28,16,tone,1);
         }
         float detail=x+754;
         Box(detail-19,y+5,1,538,A(wEdge,.42f));
         if(end<=start){
-            T("暂无天赋",x,y+102,698,338,20,wSoft);
+            ForgeImage("crest",x+302,y+143,116,127,.63f);
+            ForgeText("尚未获得赐福",x,y+283,720,51,24,RelicText,0,2);
+            ForgeText("前往神殿，击败守卫",x,y+337,720,39,18,RelicAsh,0,1);
             return;
         }
         int picked=_wRewards[focus];
         var r=picked<catalog.Length?catalog[picked]:null;
         WSigil(new XY(detail+188,y+72),54,picked);
         T(WCategory(picked),detail,y+145,376,32,18,WGiftTint(picked));
-        T(RewardName(picked),detail,y+181,376,52,30,wWhite,0,true);
+        ForgeText(RewardName(picked),detail,y+181,376,52,30,RelicText,0,2);
         CardText(WDescription(picked),detail+8,y+240,360,118);
         if(r!=null&&r.cooldown>0)T($"触发间隔  {r.cooldown:0.###} 秒",detail,y+361,376,26,17,wSoft);
         Ornament(detail+188,y+407,351,wEdge);
         if(r!=null&&r.needs!="无"){
-            T("需要以下各组中的一项",detail,y+423,376,30,17,wSoft);
+            ForgeText(r.also!="无"?"每组各需一项":"任选一项",detail,y+423,376,30,17,RelicAsh);
             T(WNeed(r.needs),detail,y+456,376,38,16,Needs(r.needs)?wGlow:wWarm);
             if(r.also!="无")T(WNeed(r.also),detail,y+501,376,38,16,Needs(r.also)?wGlow:wWarm);
         }else{
-            T("宝石生效   "+Gear.Installed+"      元素赐福   "+godCount,detail,y+445,376,39,18,wSilver);
-            T("悬停查看详情，点击固定选择",detail,y+493,376,31,16,wSoft);
+            ForgeText("本局赐福    "+ownedCount,detail,y+451,376,41,19,RelicAsh);
         }
     }
 }

@@ -82,6 +82,8 @@ public partial class Ash
         public int travelSpeedPercent,openingDamagePercent;
         public float dodgeOpeningSeconds,bannerOpeningSeconds;
         public int vanguardCount,sweepDamagePercent,nightCounterPercent;
+        public int firstPatrols,secondPatrols,paymasterHP,convoyCoins;
+        public int firstXPPercent,firstVeteranPercent,firstExpertPercent,secondExpertPercent;
         public float sweepRadius,nightCounterSeconds;
         // Allow an existing expedition tuning file to keep its other overrides.
         public void MigrateTravelAndCombat(){
@@ -89,13 +91,25 @@ public partial class Ash
             if(openingDamagePercent==0)openingDamagePercent=60;
             if(dodgeOpeningSeconds==0)dodgeOpeningSeconds=2.4f;
             if(bannerOpeningSeconds==0)bannerOpeningSeconds=4f;
-            if(vanguardCount==0)vanguardCount=4;
+            if(vanguardCount==0)vanguardCount=6;
+            if(firstPatrols==0)firstPatrols=18;
+            if(secondPatrols==0)secondPatrols=24;
+            if(paymasterHP==0)paymasterHP=2520;
+            if(convoyCoins==0)convoyCoins=20;
+            if(firstXPPercent==0)firstXPPercent=90;
+            if(firstVeteranPercent==0)firstVeteranPercent=52;
+            if(firstExpertPercent==0)firstExpertPercent=24;
+            if(secondExpertPercent==0)secondExpertPercent=80;
             if(sweepDamagePercent==0)sweepDamagePercent=72;
             if(sweepRadius==0)sweepRadius=3.15f;
             if(nightCounterSeconds==0)nightCounterSeconds=1.9f;
             if(nightCounterPercent==0)nightCounterPercent=40;
         }
         public bool Valid() => firstDaySeconds>=240 && secondDaySeconds>=240 &&
+            firstPatrols>=1&&firstPatrols<=30&&secondPatrols>=3&&secondPatrols<=30&&
+            paymasterHP>0&&paymasterHP<=50000&&convoyCoins>0&&convoyCoins<=200&&
+            firstXPPercent>0&&firstXPPercent<=150&&firstVeteranPercent>0&&firstVeteranPercent<=150&&
+            firstExpertPercent>0&&firstExpertPercent<=150&&secondExpertPercent>0&&secondExpertPercent<=150&&
             vanguardCount>0&&vanguardCount<=7&&sweepDamagePercent>0&&sweepDamagePercent<=120&&
             sweepRadius>=1&&sweepRadius<=5&&nightCounterSeconds>=.5f&&nightCounterSeconds<=5&&
             nightCounterPercent>0&&nightCounterPercent<=100&&
@@ -115,7 +129,7 @@ public partial class Ash
             if(cfg!=null&&cfg.Valid())return cfg;
         } catch(System.Exception ex){Debug.LogWarning(ex.Message);}
         Debug.LogWarning("远征配置不可用，已启用备用数值。");
-        var fallback=new WildTuning{firstDaySeconds=630,secondDaySeconds=660,preparationSeconds=45,
+        var fallback=new WildTuning{firstDaySeconds=480,secondDaySeconds=480,preparationSeconds=45,
             firstCampHP=960,campHP=1910,forgeHP=3240,eliteHP=3780,shrineHP=3420,
             fortHP=8060,altarHP=8600,beastHP=12500,raidHP=4860,soloDamagePercent=74,
             knightHP=20800,priestHP=35400,kingHP=60400,wardSeconds=14,wardReductionPercent=75};
@@ -138,6 +152,9 @@ public partial class Ash
         public float left,radius=800,ward;
         public bool reveal;
         public uint done,raids,towers,scouted;
+        public readonly List<RoadBand> patrols=new();
+        // Only actionable convoy positions need to travel over the wire.
+        public readonly V[] convoys=new V[3];
         public readonly V[] pins=new V[3],drops=new V[35];
         public readonly float[] ages=new float[3];
         public readonly int[] active=new int[35];

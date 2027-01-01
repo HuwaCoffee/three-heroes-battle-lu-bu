@@ -5,6 +5,7 @@ using XY=UnityEngine.Vector2;
 public partial class Ash
 {
     const int PouchPageSize=16;
+    int _pouchDragStamp;
     int _pouchPending=-1,_pouchPreview,_pouchBefore,_pouchDrag=-1,_pouchSource,_pouchFlare=-1;
     float _pouchBegan,_pouchImpact,_pouchWait;
     XY _pouchStart;
@@ -26,13 +27,6 @@ public partial class Ash
         if(tab==4)_dawnStyleIndex=_dawnSavedPlan!=null?-1:_dawnSchool?Clamp(_dawnStyle,0,3):0;
         _dawnFor=-1;_dawnShop=-1;DawnTab(tab);
         if(tab==2)_dawnSelected=DawnStats[0]+1;
-    }
-    bool SatchelKeys(){
-        int t=Key(KeyCode.K)?2:Key(KeyCode.I)?3:Key(KeyCode.O)?4:0;
-        if(t==0)return false;
-        if(AtStall&&StallPaying)return true;
-        if(wildPage==4&&_dawnTab==t)wildPage=0;else SatchelPage(t);
-        return true;
     }
     void PouchSend(DawnOp op,int a,int b,int target,int expected){
         if(PouchWaiting||wildClick!=0)return;
@@ -135,24 +129,42 @@ public partial class Ash
     bool PouchSecondary=>_auditWorld?_proofRight:Input.GetMouseButtonDown(1);
     void PouchBeginDrag(int at,int code){
         if(PouchWaiting||code==0)return;
-        _pouchDrag=code;_pouchSource=at;_pouchStart=mp;_pouchMoved=false;
+        _pouchDragStamp=Gear.stamp;_pouchDrag=code;_pouchSource=at;_pouchStart=mp;_pouchMoved=false;
     }
     void PouchDrop(int at,bool inBag){
         int from=_pouchSource,code=_pouchDrag;_pouchDrag=-1;
         if(PouchWaiting||code<=0||from==at&&!inBag)return;
+        if(_pouchDragStamp!=Gear.stamp){DawnSay("物品已变化，请重新拖动",true);return;}
         var a=Token(code);
         if(inBag){if(from>=0)PouchRemove(from);return;}
         if(at<0){DawnSay("移出装配区，操作已取消");return;}
         if(from<0){
-            if(a.Tool){
-                if(at>=16||a.id=="awl"&&PouchOpen(at))DawnSay(a.id=="awl"?"请拖至未开启的孔":"请选择已装配的通用宝石",true);
-                else PouchTool(at,a.id=="awl");
-            }else PouchInstall(a,at);
+            if(a.Tool)PouchForgeDrop(a,at);else PouchInstall(a,at);
             return;
         }
         if(PouchAt(from)!=code){DawnSay("宝石位置已变化",true);return;}
         if(!PouchOpen(at)||DawnLocked){DawnSay(DawnLocked?"招式结束后可移动":"请放到已开启的孔上",true);return;}
         PouchSend(DawnOp.Swap,from,at,at,code);
+    }
+    // A drag is a deliberate action. A click is still available to inspect the
+    // outcome first. The same host command validates both inventory and target.
+    void PouchForgeDrop(DawnItem tool,int at){
+        if(PouchWaiting||Gear.pack[tool.code]==0||wildClick!=0)return;
+        if(DawnLocked){DawnSay("收招后可用",true);return;}
+        if(at<0||at>=16){DawnSay(tool.id=="awl"?"请拖到开孔处":"请拖到通用宝石",true);return;}
+        if(tool.id=="awl"){
+            if(at!=NextHole(at/4)){
+                DawnSay(PouchOpen(at)?"这个孔已开启":"请先开前一孔",true);return;
+            }
+            _pouchPreview=0;
+            PouchSend(DawnOp.Unlock,at/4,at%4,at,0);return;
+        }
+        var stone=Token(PouchAt(at));
+        if(!PouchOpen(at)||stone==null||stone.Next==null){
+            DawnSay(stone?.rank==3?"已是烬金":"请拖到可淬炼的通用宝石",true);return;
+        }
+        _pouchPreview=0;
+        PouchSend(DawnOp.Temper,at,stone.code,at,stone.Next.code);
     }
     void PouchEndDrag(float x,float y,int at){
         if(_pouchDrag<=0)return;
@@ -164,7 +176,17 @@ public partial class Ash
         if(!_pouchMoved)return;
         var a=Token(_pouchDrag);
         WBegin();WGlow(mp,57,A(RelicBrass,.23f),22);GL.End();
-        RelicItem(a,mp.x-38,mp.y-38,76,.98f,a.Core);
+        RelicItem(a,mp.x+7,mp.y-61,61,.98f,a.Core);
+        if(!a.Tool||at<0||at>=16)return;
+        bool bore=a.id=="awl";
+        var stone=Token(PouchAt(at));
+        bool valid=!DawnLocked&&(bore?at==NextHole(at/4):stone?.Next!=null);
+        if(!valid)return;
+        string tip=bore?"松手开孔":Gear.lit[at]?stone.tag+"  →  "+stone.Next.tag:"松手升阶  ·  暂不生效";
+        float width=bore?124:286;
+        float lx=Clamp(mp.x-width*.5f,8,W-width-8),ly=mp.y+28;
+        Etch(lx,ly,width,36,RelicBrass,.97f);
+        ForgeText(tip,lx+4,ly+1,width-8,34,17,bore||Gear.lit[at]?RelicLight:RelicRed);
     }
     void PouchPulse(int i,XY p){
         if(_pouchFlare!=i)return;
@@ -186,37 +208,40 @@ public partial class Ash
         }
         GL.End();
     }
+    void JournalPortrait(float x,float y,float w,float ht){
+        var image=ForgeTexture("portrait"+role);
+        if(!image)return;
+        // The illustration ends inside the viewport on wide displays. Feather
+        // just the outside of the painting, without rescaling the character.
+        ink.mainTexture=image;ink.SetPass(0);GL.Begin(GL.QUADS);
+        void Strip(float a,float b,float low,float high){
+            GL.Color(A(Color.white,low));
+            Vertex(x+w*a,y,a,1);Vertex(x+w*a,y+ht,a,0);
+            GL.Color(A(Color.white,high));
+            Vertex(x+w*b,y+ht,b,0);Vertex(x+w*b,y,b,1);
+        }
+        Strip(0,.09f,0,1);
+        Strip(.09f,.77f,1,1);
+        Strip(.77f,.90f,1,.58f);
+        Strip(.90f,1,.58f,0);
+        GL.End();
+    }
     void SatchelScene(float x,float y){
         float zoom=Max(W/1920,H/1080);
         ForgeImage("night",cx-960*zoom,cy-540*zoom,1920*zoom,1080*zoom);
         float hero=Max(H/1080,.87f),left=x+912;
-        ForgeImage("portrait"+role,left,cy-540*hero,662*hero,1080*hero);
+        JournalPortrait(left,cy-540*hero,662*hero,1080*hero);
         ForgeImage("vignette",0,0,W,H,.83f);
         Fade(0,0,W*.73f,H,A(RelicInk,.62f),A(RelicInk,.11f));
         Fade(0,cy+45,W,H*.5f,A(RelicInk,0),A(RelicInk,.86f),true);
         Fade(0,0,W,y+100,A(Color.black,.84f),A(Color.black,0),true);
         ForgeImage("crest",x+6,y+1,70,76);
-        ForgeText(DawnTabs[_dawnTab],x+78,y+5,130,65,39,RelicText,1,8);
-        ForgeText(Titles[role]+"   Lv. "+wh.level,x+207,y+9,211,61,21,RelicBrass,1);
-        RelicSprite(7,x+409,y+13,47,47);
-        ForgeText(Gear.cash+" C",x+466,y+10,100,55,23,RelicText,1);
-        int first=_dawnSchool?0:1;
-        for(int j=first;j<=4;j++){
-            string key=j==1?"P":j==2?"K":j==3?"I":j==4?"O":"F";
-            string name=key+"  "+DawnTabs[j];
-            if(j==2&&wh.level/3>wh.spent)name+=" +"+(wh.level/3-wh.spent);
-            if(RuneButton(name,x+585+(j-first)*129,y+16,123,44,j==_dawnTab,true,18)&&j!=_dawnTab)SatchelPage(j);
-        }
-        if(!_dawnSchool&&DawnNear()>=0&&RuneButton("F  行商",x+1101,y+16,123,44,false,true,18))DawnPage(DawnNear());
-        if(RuneButton("返回   Esc",x+1270,y+16,140,44,false,true,18))wildPage=0;
-        ForgeImage("rule",x+12,y+75,1415,1.5f);
     }
     void SatchelPanel(){
         PouchRefresh();
         float x=cx-720,y=cy-425;
         if(_auditWorld&&_stallAuditPointer.HasValue)mp=_stallAuditPointer.Value+new XY(x,y);
-        SatchelScene(x,y);
-        if(wildPage!=4||AtStall)return;
+        if(!JournalFrame(x,y)||wildPage!=4||AtStall)return;
         _pouchHover=null;
         int tab=_dawnTab;
         if(tab==1)PouchDraw(x,y);
@@ -224,15 +249,9 @@ public partial class Ash
         else if(tab==4)BlueprintPanel(x,y);
         else LexiconPanel(x,y);
         if(_dawnTab!=tab||wildPage!=4)return;
-        RuneLine(x+10,y+804,1416,RelicBrass);
         bool note=Time.unscaledTime<_dawnNewsEnd;
-        string message=PouchWaiting?"等待队伍确认…":note?_dawnNews:tab==1?"左键选择  ·  拖动装配或交换  ·  右键快速装卸":
-            tab==2?"每升 3 级获得 1 点锻体，本局生效":tab==3?"点选招式和种类，查看搭配"+(StallTeam?"  ·  选中物品可向队友求购":""):
-            tab==0?"免费试装  ·  点选目标孔，再选宝石替换  ·  P 卸下":"收藏只记录目标，出征时依照行商的存货搭配";
-        ForgeText(message,x+29,y+807,906,41,18,note?RelicLight:RelicAsh,1,.6f);
-        string status=InCourt?CourtPanelTip:_dawnDrill?"渡口合练  ·  暂停":_dawnSchool?"试招场  ·  离场后清空":
-            _inRoom?"联机中时间继续流动     "+WTime(wild.left):"单人暂停    ·    Esc 返回战斗";
-        ForgeText(status,x+947,y+807,464,41,17,_inRoom?RelicFire:RelicAsh,2);
+        string hint=PouchWaiting?"等待确认…":note?_dawnNews:tab==1?"拖动装配    ·    右键装卸    ·    拖放锻具直接使用":tab==0?"免费试装":"";
+        JournalFoot(x,y,hint,note);
         if(_pouchHover!=null&&(_pouchDrag<0||!_pouchMoved))PouchTip(_pouchHover,x,y);
         if(_auditWorld&&_stallAuditPointer.HasValue)StallProofCursor();
         if(!_auditWorld&&StallClock-_pouchBegan<.16f)Box(0,0,W,H,A(RelicInk,Max(0,.36f-(StallClock-_pouchBegan)*2.25f)));

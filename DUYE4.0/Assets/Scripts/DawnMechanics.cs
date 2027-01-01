@@ -94,7 +94,16 @@ public partial class Ash
         Step(200);
         Near(Loss(),50+25+13+25+13+6,"falloff restarts for return");
         Rig("q1 n n n q12",4.7f);
-        Check(!Gear.lit[2]&&Gem(0,'n')==2,"third equal universal occupies a slot without counting");
+        Check(Gear.lit[2]&&Gem(0,'n')==3,"third equal universal contributes");
+        Rig("q1 n_3 n_3 n_3 n_3",7);Press(Q,36);
+        Check(Gear.lit[3]&&Gem(0,'n')==12&&shots.Count==13,"four gold gems fire thirteen arcs");
+        Check(shots.TrueForAll(b=>WaveHeight(b.wing)>.24f),"wide fan clears ground");
+        Step(18);WildShot("fan-13");
+        Rig("q1 q14 n_3 n_3 n_3",7);Press(Q,36);
+        Check(shots.Count==10&&shots.TrueForAll(b=>WaveHeight(b.wing)>.24f&&V.Dot(h.d,b.d)>.999f),"ten gathered arcs stay above ground");
+        Step(18);WildShot("focus-10");
+        Rig("q1 d d_2 d_3 d",7);
+        Near(DawnDamage(0),1.82f,"four mixed grades stack in one row");
         Rig("q1 q12",4.7f);
         V original=mob[0].p;mob[3].p=h.p+Z*8;V heavy=mob[3].p;
         var chief=DawnTargetDummy(4,0,11.5f);V anchor=chief.p;
@@ -352,22 +361,22 @@ public partial class Ash
         // Exercise actual projectiles, fields, temporal caps and same-family
         // conflicts. Rental tools and ledger transfers are checked separately.
         Rig("q1 n_3 n_3 n_2 q11",7.5f);
-        Check(Gem(0,'n')==6&&Gear.lit[0]&&Gear.lit[1]&&!Gear.lit[2]&&Gear.lit[3],"mixed tiers still take only two active slots");
+        Check(Gem(0,'n')==8&&Gear.lit[0]&&Gear.lit[1]&&Gear.lit[2]&&Gear.lit[3],"mixed tiers add for every fitted gem");
         Press(Q,43);
-        Check(shots.Count==7&&heard.Contains("WaveSplit")&&heard.Contains("BloodEdge"),"seven real blood arcs with correct cues");
-        if(shots.Count==7){
+        Check(shots.Count==9&&heard.Contains("WaveSplit")&&heard.Contains("BloodEdge"),"nine real blood arcs with correct cues");
+        if(shots.Count==9){
             int left=0,right=0,centered=0;
             foreach(var s in shots){if(s.wing<0)left++;else if(s.wing>0)right++;else centered++;}
-            Check(left==3&&right==3&&centered==1,"extreme grade fan keeps center and symmetric wings");
+            Check(left==4&&right==4&&centered==1,"extreme grade fan keeps center and symmetric wings");
         }
         Step(184);Check(shots.Count==0&&Loss()>50,"arcs clear after bleed");
         Rig("q1 q14 n_2 d_3 a_3",7);Press(Q,43);
         Check(shots.Count==3&&Gear.lit[0]&&heard.Contains("WaveGather"),"higher tier unlocks parallel blades");
         Step(145);Near(Loss(),68+34+17,"ember damage with moon projectile and same-target falloff");
         Rig("q1 d_2 d_3 d a_2",7);
-        Near(DawnDamage(0),1.58f,"exact mixed damage additive cap");
+        Near(DawnDamage(0),1.70f,"exact mixed damage contributions");
         Near(SizeD(0),1.32f,"moon area scalar");
-        Press(Q,51);Step(130);Near(Loss(),79,"mixed tier damage at distance");
+        Press(Q,51);Step(130);Near(Loss(),85,"mixed tier damage at distance");
         Rig("q1 l_2 l_3 n_2",7);Near(ReachD(0),1.82f,"mixed reach scalar");
         Rig("e1 n_3 c_2 c_3 t_3",2);
         Check(!Gear.lit[4]&&Gear.lit[5]&&Gear.lit[6]&&Gear.lit[7],"gold quantity stays grey on storm");
@@ -378,8 +387,8 @@ public partial class Ash
         for(int t=0;t<25&&shots.Count==0;t++)Step(1);
         Check(shots.Count==6&&heard.Contains("ArrowFan"),"six independent arrows from +3 and +2");
         Step(235);Check(shots.Count==0&&Loss()>=110,"arrows leave the screen after full salvo");
-        Rig("be2 n_3 n_3",8);
-        Check(ArrowCount==12,"twelve arrows at rapid-fire ceiling");
+        Rig("be2 n_3 n_3 n_3 n_3",8);
+        Check(ArrowCount==18,"eighteen rapid arrows with four top tiers");
         Rig("he2 t_2 l_3 c_2",7);
         Near(ReachD(1),1.50f,"hammer cast range");Near(TimeD(1),1.40f,"hammer return window");
         Near(CoolD(10),7.9f,"cooldown before cap");

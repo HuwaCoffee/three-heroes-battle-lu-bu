@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 GAME = HERE.parents[1]
 RES = GAME / 'Assets' / 'Resources'
 SCRIPTS = GAME / 'Assets' / 'Scripts'
-DEFAULT = GAME / 'Builds' / 'Tools' / '渡夜4.2.3-三人配装簿.html'
+DEFAULT = GAME / 'Builds' / 'Tools' / '渡夜4.2.4-三人配装簿.html'
 
 
 def read(path):

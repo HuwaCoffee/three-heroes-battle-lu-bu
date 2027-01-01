@@ -3,50 +3,74 @@ using static UnityEngine.Mathf;
 
 public partial class Ash
 {
+    static readonly int[] SmithList={1,2,3,12,0,6,7,8,5,9,10};
+    static readonly string[] SmithHead={"攻伐","生存","身法与技艺"};
+    // Show a gain in the unit used by the list. In particular HP and ATK
+    // scale from the hero's starting stat, not the displayed level bonus.
+    string SmithGain(Stat attr){
+        if(!CanGrow(attr))return "已达上限";
+        float change=Max(0,NextValue(attr)-S(attr.id));
+        return "+"+change.ToString("0.##")+attr.unit;
+    }
     void PhysiquePanel(float x,float y){
         int free=Max(0,wh.level/3-wh.spent);
-        ForgeText("锻 体 点    "+free,x+33,y+97,277,58,29,RelicLight,1,2);
-        ForgeText("锻体只消耗点数    ·    不占宝石孔",x+314,y+103,598,45,19,RelicAsh,2);
-        RuneLine(x+24,y+166,900,RelicBrass);
-        for(int j=0;j<DawnStats.Length;j++){
-            int id=DawnStats[j];var st=stats[id];
-            float l=x+27+j%3*300,t=y+185+j/3*110;
-            bool selected=_dawnSelected==id+1,hot=Hot(l,t,287,98),ok=CanGrow(st);
-            Etch(l,t,287,98,selected?RelicLight:hot?RelicBrass:RelicLine,.85f,selected);
-            DawnIcon(138+id,l+11,t+15,65,ok?1:.58f);
-            ForgeText(st.name,l+87,t+11,178,37,22,ok?RelicText:RelicAsh,1);
-            string a=S(st.id).ToString("0.##")+st.unit;
-            ForgeText(a+(ok?"    →    "+NextValue(st).ToString("0.##")+st.unit:"  ·  已满"),l+87,t+49,187,35,18,ok?RelicBrass:RelicSteel,1);
-            if(Tap(hot)&&!PouchWaiting){_dawnSelected=id+1;Play("MarketTick",.42f);}
+        ForgeText("可用锻体点",x+42,y+101,170,50,24,RelicText,1,1.2f);
+        ForgeText(free.ToString(),x+207,y+98,58,55,32,free>0?RelicLight:RelicAsh,1);
+        for(int n=0;n<5;n++){
+            float u=x+285+n*45;
+            var color=n<wh.spent?RelicBrass:n<wh.level/3?RelicLight:RelicLine;
+            WBegin();var p=new Vector2(u,y+126);
+            if(n>=wh.spent&&n<wh.level/3)WGlow(p,24,A(RelicFire,.47f),19);
+            WStar(p,10,13,color);
+            if(n>=wh.level/3)WStar(p,7,10,RelicInk);
+            GL.End();
         }
-        ForgeText("已锻体    "+wh.spent+" / 5",x+34,y+671,222,54,24,RelicText,1);
-        int pick=0;
-        void GrowthStamp(int stat){
-            float left=x+270+pick*130;
-            if(stat<0){
-                bool ready=(pick+1)*3<=wh.level;
-                ForgeImage(ready?"normal":"lock",left+43,y+649,49,49,ready?.95f:.6f);
-                ForgeText(ready?"可分配":"Lv. "+(pick+1)*3,left,y+712,128,40,18,ready?RelicBrass:RelicSteel);
-            }else{
-                DawnIcon(138+stat,left+35,y+638,68);
-                ForgeText(stats[stat].name,left,y+712,128,40,18,RelicText);
+        ForgeText("当前",x+535,y+110,125,36,18,RelicAsh);
+        ForgeText("提升后",x+728,y+110,142,36,18,RelicBrass);
+        RuneLine(x+20,y+159,906,RelicBrass);
+        for(int g=0;g<3;g++){
+            float s=y+170+g*222;int length=g==2?3:4;
+            float ht=length*53;
+            Fade(x+22,s,181,ht,A(RelicInk,.18f),A(RelicBrass,.053f));
+            Box(x+201,s+2,1,ht-6,A(RelicBrass,.36f));
+            ForgeText(SmithHead[g],x+22,s+ht*.5f-25,179,48,22,RelicBrass,0,2);
+            if(g!=2)RuneLine(x+28,s+ht+3,884,RelicLine,.64f);
+            for(int j=0;j<length;j++){
+                int id=SmithList[g*4+j];var st=stats[id];
+                float l=x+214,t=s+j*53;
+                bool hot=Hot(l,t,697,51),selected=_dawnSelected==id+1,ok=CanGrow(st);
+                if(hot||selected){
+                    Fade(l,t,698,50,A(Ink(0x655038),selected?.59f:.32f),A(RelicInk,.34f));
+                    Box(l,t+3,2.4f,43,selected?RelicLight:RelicLine);
+                    if(selected)RuneLine(l,t+49,697,RelicBrass,.69f);
+                }else if((j&1)==0)Box(l,t,698,50,A(RelicSteel,.058f));
+                DawnIcon(138+id,l+17,t+2,46,ok?1:.61f);
+                ForgeText(st.name,l+84,t,235,49,21,selected?RelicLight:RelicText,1,1);
+                ForgeText(S(st.id).ToString("0.##")+st.unit,x+535,t,125,49,20,RelicText);
+                if(ok)ForgeText("→",x+663,t,59,49,17,RelicSteel);
+                ForgeText(ok?NextValue(st).ToString("0.##")+st.unit:"已满",x+728,t,142,49,20,ok?RelicBrass:RelicSteel);
+                if(levels[st.id]>0)ForgeText("×"+levels[st.id],x+853,t,56,49,16,RelicLight,2);
+                if(Tap(hot)&&!PouchWaiting){_dawnSelected=id+1;Play("MarketTick",.42f);}
             }
-            pick++;
         }
-        foreach(int r in got)if(r>=catalog.Length&&r<catalog.Length+stats.Length&&pick<5)GrowthStamp(r-catalog.Length);
-        while(pick<5)GrowthStamp(-1);
-        int index=_dawnSelected>0?_dawnSelected-1:DawnStats[0];
+        int index=System.Array.IndexOf(SmithList,_dawnSelected-1)>=0?_dawnSelected-1:SmithList[0];
         var attr=stats[index];
-        Etch(x+948,y+418,476,376,RelicLine,.93f);
-        DawnIcon(138+index,x+978,y+440,81);
-        ForgeText(attr.name,x+1083,y+446,294,43,30,RelicText,1,2);
-        ForgeText("本局生效  ·  分配后不可撤回",x+1084,y+492,312,36,17,RelicFire,1);
-        RuneLine(x+967,y+534,438,RelicBrass);
-        ForgeText(attr.name+StatGain(attr)+"。"+attr.rule,x+981,y+548,413,78,20,RelicText,1,.7f,true);
-        ForgeText("当前    "+S(attr.id).ToString("0.##")+attr.unit+"     →     "+NextValue(attr).ToString("0.##")+attr.unit,x+981,y+647,416,45,21,RelicBrass,1);
+        Etch(x+948,y+444,476,350,RelicLine,.93f);
+        DawnIcon(138+index,x+983,y+464,87);
+        ForgeText(attr.name,x+1090,y+475,292,46,29,RelicText,1,2);
+        ForgeText(SmithGain(attr),x+1092,y+522,288,31,19,RelicLight,1);
+        RuneLine(x+970,y+570,431,RelicBrass);
+        string rule=attr.id switch{
+            "ATK"=>"提高招式的基础伤害。","CR"=>"暴击时造成额外伤害。","DR"=>"降低受到的伤害。",
+            "MS"=>"提高移动速度。","ALL"=>"提高直接伤害与持续伤害。","CD"=>"减少技能的冷却时间。",_=>attr.rule
+        };
+        ForgeText(rule,x+982,y+582,403,68,19,RelicAsh,1,.6f,true);
+        string now=S(attr.id).ToString("0.##")+attr.unit;
+        string change=CanGrow(attr)?now+"     →     "+NextValue(attr).ToString("0.##")+attr.unit:"当前    "+now;
+        ForgeText(change,x+982,y+655,404,45,24,RelicText,1);
         bool can=free>0&&CanGrow(attr)&&!PouchWaiting;
-        string confirm=can?"消耗 1 点    ·    "+attr.name+StatGain(attr):!CanGrow(attr)?"已达上限":wh.level>=15?"已用完锻体点":"升至 Lv. "+(wh.level/3+1)*3+" 获得下一点";
-        if(RuneButton(confirm,x+969,y+722,430,53,can,can))PouchSend(DawnOp.Body,index,0,-1,0);
+        string btn=can?"锻体    "+attr.name+" "+SmithGain(attr):PouchWaiting?"等待确认":!CanGrow(attr)?"已达上限":wh.level>=15?"锻体点已用完":"下次获得    Lv. "+(wh.level/3+1)*3;
+        if(RuneButton(btn,x+969,y+722,430,53,can,can))PouchSend(DawnOp.Body,index,0,-1,0);
     }
     void LexiconRow(int row,int where){
         if(_dawnRow!=row){_dawnPage=0;_dawnSelected=0;}

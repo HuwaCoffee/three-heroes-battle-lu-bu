@@ -106,7 +106,7 @@ public partial class Ash
                 Gear.cash+=award;Gear.earned+=award;
                 WildXP(Max(0,Min(15,_courtMarket.paid*3)-wh.level)*100);
                 Play("CoinPay",.43f,1.2f);
-                Tell("救援赏金  +"+award+" C    ·    P 配装    K 锻体",2,2.5f);
+                Tell("救援赏金  +"+award+" C    ·    P 装配    K 锻体",2,2.5f);
             }
         }
     }
@@ -126,7 +126,7 @@ public partial class Ash
         T("1 主宰     2 游侠     3 辰星",x+16,30,253,32,18,ivory,1);
         T(_standUp>0?"N   再倒一次":_bothDown?"B   重试双人救援":"V   队友协助    "+(_assist?"已开启":"已关闭"),x+16,66,253,32,18,_assist&&_standUp==0?jade:paper,1);
         T("Y   自己倒地      B   两人倒地",x+16,102,253,32,18,ivory,1);
-        T("T   重开练习      P   配装",x+16,138,253,32,18,ivory,1);
+        T("T   重开练习      P   装配",x+16,138,253,32,18,ivory,1);
         T("Esc   返回主菜单",x+16,174,253,32,18,brass,1);
     }
 }

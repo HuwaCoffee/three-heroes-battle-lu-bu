@@ -27,52 +27,62 @@ public partial class Ash
             }
             if(_dawnInspect!=16+row)_pouchHover=core;
         }
+        // Separate metal sockets with visible space between them. Only the next
+        // locked socket accepts a chisel. Empty and dark sockets are never alike.
         for(int j=0;j<4;j++){
             int at=row*4+j;
-            float x=left+321+j*146,y=top+7;
+            float x=left+321+j*146,y=top+7,mx=x+67;
             bool open=j<kit.open[row],ready=j==kit.open[row];
             var gem=Token(kit.socket[at]);bool grey=gem!=null&&!kit.lit[at];
-            hot=Hot(x-4,y-2,143,95);
+            hot=Hot(x+1,y-2,132,95);
             if(hot)under=at;
-            bool guided=hand!=null&&!study&&(hand.id=="awl"&&ready||hand.id=="mallet"&&gem?.Next!=null);
+            bool guided=!study&&hand!=null&&(hand.id=="awl"&&ready||hand.id=="mallet"&&gem?.Next!=null);
             bool selected=(!drag&&(_dawnInspect==at||_dawnSlot==at)||hot&&drag);
-            float pad=selected?13:0;
-            string style=gem!=null?"common":open?"empty":ready?selected?"ready":"Ready":selected?"lock":"Locked";
-            ForgeImage("h"+style+(selected?"Lit":""),x-pad,y-pad,135+pad*2,91+pad*2,!open&&!ready&&!hot?.55f:ready&&Chisels==0&&!hot&&!selected?.62f:1);
-            if(guided){
-                float glow=.6f+.22f*Sin(StallClock*4+at*.26f);
-                Frame(x,y,135,91,A(RelicLight,glow),1.4f);
-                WBegin();WGlow(new XY(x+67,y+48),65,A(RelicFire,glow*.17f),19);GL.End();
+            bool aiming=hand!=null&&!study&&!hand.Tool&&!hand.Core&&open&&(!drag||hot);
+            bool live=aiming&&kit.Reason(row,hand,at)=="";
+            Color accent=guided?RelicLight:aiming&&!live?RelicRed:hot||selected?RelicLight:RelicBrass;
+            var p=new XY(mx,y+34);
+            bool halo=guided||aiming&&(hot||PouchDestination()==at||live&&gem==null);
+            if(halo||hot||selected){
+                Fade(x+6,y-1,122,91,A(RelicInk,0),A(accent,hot?.144f:.077f),true);
+                RuneLine(x+6,y+90,122,accent,hot?1:.74f);
+                WBegin();WGlow(p,55,A(accent,halo?.26f+.044f*Sin(StallClock*4+at*.28f):.13f),24);GL.End();
             }
-            if(!study&&hand!=null&&!hand.Core&&!hand.Tool&&open&&(!drag||hot)){
-                bool aim=at==PouchDestination()||hot;
-                bool live=kit.Reason(row,hand,at)=="";
-                if(aim||live&&gem==null){
-                    var halo=live?RelicLight:RelicRed;
-                    RuneLine(x+3,y+89,129,halo,aim?1:.68f);
-                    if(aim){
-                        WBegin();
-                        WGlow(new XY(x+67,y+84),30,A(halo,.17f),18);
-                        WStar(new XY(x+67,y+88),5,7,halo);GL.End();
-                    }
-                }
-            }
-            if(hot&&!selected){
-                Box(x,y,135,91,A(RelicBrass,.06f));Frame(x,y,135,91,A(RelicLight,.53f),1);
-            }
+            if(j>0)Box(x-6,y+18,1,51,A(RelicLine,.38f));
             if(gem!=null){
-                if(grey)Box(x+1,y+1,133,89,A(RelicInk,.65f));
-                RelicItem(gem,x+34,y-2,66,grey?.45f:1);
-                ForgeText(gem.name,x+4,y+59,127,30,17,grey?RelicAsh:RelicTint(gem),0,.45f);
+                Jewel(8,mx-35,y-1,70,grey?.36f:.8f);
+                RelicItem(gem,mx-31,y+3,62,grey?.45f:1);
+                ForgeText(gem.name,x+1,y+64,133,27,17,grey?RelicSteel:RelicTint(gem),0,.38f);
                 if(grey){
-                    Box(x+70,y+3,62,22,Ink(0x41211c));
-                    ForgeText("未生效",x+71,y+2,59,23,15,RelicRed);
+                    Box(x+70,y+1,62,22,Ink(0x41211c));
+                    ForgeText("未生效",x+71,y+1,59,22,15,RelicRed);
                 }
                 if(hot&&at!=_dawnInspect)_pouchHover=gem;
+            }else if(open){
+                Jewel(8,mx-31,y+3,62,hot||selected?1:.84f);
+                WBegin();WStar(p,7,8,hot||halo?RelicLight:RelicAsh);GL.End();
+                ForgeText("空孔",x,y+64,134,26,16,hot?RelicLight:RelicAsh);
+            }else if(ready&&!study){
+                bool lit=Chisels>0||hot||selected;
+                WBegin();
+                for(int k=0;k<6;k++)WArc(p,24,1.5f,A(lit?RelicLight:RelicBrass,lit?.87f:.42f),k*PI/3+.12f,k*PI/3+.91f,7);
+                GL.End();
+                RelicItem(Token("awl"),mx-21,y+12,43,lit?.99f:.58f);
+                ForgeText("开孔",x,y+64,134,26,16,lit?RelicLight:RelicSteel);
+            }else{
+                // A lock is deliberately smaller than the opening next to it.
+                ForgeImage("lock",mx-16,y+29,32,32,hot?.78f:.45f);
             }
-            if(!study)PouchPulse(at,new XY(x+66,y+35));
+            if(halo||selected){
+                WBegin();
+                WArc(p,36,1.34f,A(accent,.82f),-.37f*PI,1.37f*PI,30);
+                WStar(p+new XY(0,-36),3.7f,4,accent);
+                GL.End();
+            }
+            if(!study)PouchPulse(at,p);
             if(Tap(hot)){
                 if(study)LexiconRow(row,open?at:-1);
+                else if(!open&&!ready)DawnSay("请先开前一孔",true);
                 else{PouchTap(at);if(gem!=null)PouchBeginDrag(at,gem.code);}
             }else if(!study&&hot&&gem!=null&&PouchSecondary)PouchRemove(at);
         }
@@ -113,7 +123,7 @@ public partial class Ash
             ForgeText("× "+have,left+43,y+2,52,39,18,have>0?RelicBrass:RelicSteel);
             if(hover)_pouchHover=tool;
             if(Tap(hover)&&!PouchWaiting){
-                if(have>0){_dawnShelf=-1;_dawnPage=0;PouchSelect(-1,tool.code);DawnList();_dawnPage=Max(0,_dawnGoods.IndexOf(tool.code)/PouchPageSize);}
+                if(have>0){_dawnShelf=-1;_dawnPage=0;PouchSelect(-1,tool.code);PouchBeginDrag(-1,tool.code);DawnList();_dawnPage=Max(0,_dawnGoods.IndexOf(tool.code)/PouchPageSize);}
                 else DawnSay(tool.name+"可在行商的货物中找到");
             }
         }
@@ -140,7 +150,7 @@ public partial class Ash
             if(sel||hot){
                 WBegin();WGlow(new XY(left+54,top+37),65,A(hue,.13f),20);GL.End();
             }
-            float size=hot?70:65;RelicItem(a,left+54-size*.5f,top+33-size*.5f,size,1,a.Core);
+            float size=hot?65:60;RelicItem(a,left+54-size*.5f,top+33-size*.5f,size,1,a.Core);
             ForgeText(a.name,left+3,top+61,102,27,16,hot?RelicLight:hue,0,.24f);
             if(count>1){
                 Box(left+72,top+2,34,22,A(RelicInk,.9f));
@@ -169,9 +179,7 @@ public partial class Ash
     }
     void PouchDraw(float x,float y){
         ForgeText("招 式    /    核 心",x+39,y+78,260,32,16,RelicBrass,1,1);
-        ForgeText("镶 嵌 宝 石",x+344,y+78,206,32,16,RelicBrass,1,1);
-        int opened=0;foreach(int n in Gear.open)opened+=n;
-        ForgeText(Gear.Installed+" 颗生效    ·    已开 "+opened+" / 16 孔",x+572,y+78,346,32,16,RelicAsh,2);
+        for(int j=0;j<4;j++)ForgeText("ⅠⅡⅢⅣ".Substring(j,1),x+341+146*j,y+78,134,32,16,RelicBrass);
         int at=-1;
         for(int i=0;i<4;i++){
             int hit=PouchRow(i,x+20,y+112+i*111);
@@ -190,10 +198,10 @@ public partial class Ash
         int at=_dawnInspect,row=_dawnRow;
         DawnItem a=Token(installed?PouchAt(at):_dawnSelected);
         if(a==null&&installed&&at<16){
-            ForgeImage("normal",x+168,y+38,97,97,.85f);
+            Jewel(8,x+168,y+38,97,.85f);
             ForgeText(DawnLines[row]+"   ·   第 "+(at%4+1)+" 孔",x,y+153,438,44,28,RelicText);
             ForgeText("已开启，等待镶嵌",x,y+199,438,36,19,RelicBrass);
-            ForgeText("从背包选择一颗宝石，或拖到这个孔上。",x,y+260,438,48,18,RelicAsh);
+            ForgeText("将宝石拖到此处",x,y+260,438,48,18,RelicAsh);
             return;
         }
         if(a==null){a=Gear.Row(row);installed=true;at=16+row;}
@@ -217,12 +225,11 @@ public partial class Ash
             hint=RelicBrass;
             int n=0;
             foreach(int c in Gear.socket)if(Token(c)?.Next!=null)n++;
-            note=a.id=="awl"?FullBoard?"全部宝石孔已开启":"选择左侧亮起的「开孔」，确认后消耗。":n==0?"尚未镶嵌可淬炼的通用宝石。":"点击左侧亮起的宝石，预览升阶数值。";
+            note=a.id=="awl"?FullBoard?"全部宝石孔已开启":"拖至开孔处，松手使用":n==0?"尚未镶嵌可淬炼的通用宝石。":"拖至宝石，松手淬炼";
             if(RuneButton("收起锻具",x,y+305,432,52,false,true))PouchSelect(16+row);
         }else if(installed&&a.Core){
             note=DawnCoreMetric(a)+"    ·    已开 "+Gear.open[row]+" / 4 孔";
-            if(RuneButton("查看搭配",x,y+305,202,52))DawnBrowse(a,row,3);
-            if(RuneButton("背包中的核心",x+210,y+305,222,52,true)){
+            if(RuneButton("背包中的核心",x,y+305,432,52,true)){
                 _dawnShelf=0;_dawnPage=0;_dawnSelected=0;_dawnSlot=-1;
             }
         }else if(installed){
@@ -283,7 +290,10 @@ public partial class Ash
         for(int j=0;j<2;j++){
             float left=x+6+j*245;
             var stone=hole?null:j==0?gem:gem.Next;
-            if(hole)ForgeImage(j==0?"hLocked":"hempty",left+47,y+119,92,68,j==0?.76f:1);
+            if(hole){
+                if(j==0)ForgeImage("lock",left+71,y+131,44,44,.76f);
+                else Jewel(8,left+57,y+117,72);
+            }
             else RelicItem(stone,left+53,y+110,80);
             ForgeText(hole?(Gear.open[row]+j)+" / 4 孔":stone.name,left,y+189,184,28,18,hole?RelicText:GemColor(stone.rank));
             if(!hole)ForgeText(stone.tag,left,y+216,184,26,16,j==1?RelicLight:RelicAsh);
@@ -301,7 +311,7 @@ public partial class Ash
         bool near=count==0&&!_dawnSchool&&DawnNear()>=0&&DawnStock(DawnNear(),tool,role)&&!Gear.sold.Contains(DawnSku(DawnNear(),tool.code));
         string button=near?"在行商处查看":count==0?"需要"+tool.name:DawnLocked?"招式结束后可用":hole?"消耗并开孔":"消耗并淬炼";
         if(RuneButton(button,x+141,y+305,291,52,ok||near,ok||near)){
-            if(near){DawnPage(DawnNear());StallStock(row,tool);}
+            if(near){VisitPage(Leaf.Stall);if(AtStall)StallStock(row,tool);}
             else if(hole)PouchSend(DawnOp.Unlock,row,at%4,at,0);
             else PouchSend(DawnOp.Temper,at,gem.code,at,gem.Next.code);
         }

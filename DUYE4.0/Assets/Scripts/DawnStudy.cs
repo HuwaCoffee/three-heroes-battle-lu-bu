@@ -171,7 +171,7 @@ public partial class Ash
         WOneLine("临时配装    离开后清空    ·    Esc 回到"+YardDestination,cx-268,53,536,31,16,wSilver);
         float x=W-293;
         Fade(x-52,14,344,243,A(wBlack,0),A(wBlack,.89f));
-        WOneLine("F   免费试装     P   背包",x,20,263,35,18,DawnActive,2,true);
+        WOneLine("F   免费试装     P   装配",x,20,263,35,18,DawnActive,2,true);
         WOneLine("1 / 2 / 3   切换角色",x,56,263,32,17,wSilver,2);
         WOneLine("Y   换一套配装",x,88,263,32,17,wSilver,2);
         WOneLine("T   重置靶位与冷却",x,120,263,32,17,wSilver,2);

@@ -143,18 +143,18 @@ public partial class Ash
         original=cam.targetTexture;previous=RenderTexture.active;cam.targetTexture=planView;
         try{
             void PickUI(float x,float y){UIClick(cx-720+x,cy-425+y);int cmd=WildInput();if(cmd!=0)WildCommand(0,cmd,wildPoint);}
-            PickUI(_dawnSchool?1160:1024,35);WildShot("20-plan");
+            SatchelPage(4);WildShot("20-plan");
             WildAssert(_dawnTab==4&&_dawnStyleIndex==0,"open matching sample plan");
             PickUI(1070,671);WildShot("21-saved");
             WildAssert(_dawnSavedPlan!=null&&DawnSame(Gear,_dawnSavedPlan),"save unique hero plan");
             _dawnPlanHero=-1;Menu();StartRun(false,true);wild.seed=FindLot("n");DawnPage(0);WildShot("22-road-list");DawnPage(-1);
             WildAssert(_dawnSavedPlan!=null&&DawnDesired(Token("q11"))&&DawnDesired(Token("n"))&&Gear.cash==100&&Gear.Installed==0,"read list without carrying items");
-            PickUI(_dawnSchool?1160:1024,35);WildShot("23-cost");
+            SatchelPage(4);WildShot("23-cost");
             PickUI(388,282);WildAssert(_dawnTab==0&&_dawnSelected==Token("n").code,"click missing gem to preview in actual shop");
             Menu();DawnStudy(1);DawnPage(0);WildAssert(_dawnSavedPlan==null,"second hero does not get first plan");
-            Menu();DawnStudy(0);DawnPreset(0,2);DawnPage(0);PickUI(_dawnSchool?1160:1024,35);
+            Menu();DawnStudy(0);DawnPreset(0,2);DawnPage(0);SatchelPage(4);
             PickUI(1222,732);WildAssert(_dawnSchool&&!WildModal&&Art("q1")&&Gem(0,'n')==2&&Art("q11"),"try saved kit in workshop");
-            DawnPage(0);PickUI(_dawnSchool?1160:1024,35);PickUI(760,123);PickUI(760,123);PickUI(1280,669);
+            DawnPage(0);SatchelPage(4);PickUI(760,123);PickUI(760,123);PickUI(1280,669);
             WildAssert(_dawnConfirm==2&&DawnSame(Gear,_dawnSavedPlan),"first press cannot overwrite prior list");
             PickUI(1280,669);_dawnPlanHero=-1;DawnLoadPlan();
             WildAssert(_dawnSavedPlan.Row(0).id=="q2","confirmed replacement saved");

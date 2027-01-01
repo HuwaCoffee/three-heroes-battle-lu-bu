@@ -17,6 +17,9 @@ public partial class Ash:MonoBehaviour{
   public Ash finisher;
   public int foeIndex;
   public int wildSite=-1,wildCasts;
+  public RoadBand road;
+  public int roadSlot;
+  public bool paymaster;
   public bool wildLead,wildBanner,wildRushed,vanguard;
   public float wildSkill=4,wildOpening;
   public bool reverse,jump,recoverWalk,unarmed,punch;
@@ -159,14 +162,16 @@ public partial class Ash:MonoBehaviour{
  }
  void OnApplicationFocus(bool yes){
    _frameRate=default;
+   if(!yes){_pouchDrag=-1;pendingClick=null;}
    if(!yes&&!auto&&mode==Mode.Fight&&!_elementPanel&&!_forgePanel)Pause();
  }
  void Pause(){if(role==2&&h.act==2)h.act=0;if(role==1&&h.act!=0&&!h.fired)h.act=0;mode=Mode.Pause;bufTime=0;}
- bool Key(KeyCode k)=>Input.GetKeyDown(k);
+ bool Key(KeyCode k)=>_auditWorld&&_auditTap.HasValue?_auditTap.Value==k:Input.GetKeyDown(k);
  bool Down(KeyCode k)=>Input.GetKey(k);
  float FrameStep=>Time.captureDeltaTime>0?Time.captureDeltaTime:Time.unscaledDeltaTime;
  void Update(){
    if(_graphicsPending)ApplyGraphics();
+   if(!auto&&!Application.isBatchMode)MonitorDisplayMode();
    if(_auditWorld)return;
    if(_showFps)_frameRate.Sample(Time.unscaledDeltaTime);
    float dt=Min(FrameStep,.05f);clock+=dt;

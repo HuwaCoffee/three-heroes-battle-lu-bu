@@ -367,6 +367,48 @@ public partial class Ash
         if(Abs(p.x-_wOrigin.x)>_wScale*269)shift*=-1;
         return p+new XY(21*shift,p.y<_wOrigin.y-210*_wScale?14:-17);
     }
+    // These coins are off the main clearings. Offset a badge just enough to
+    // avoid a nearby cart, place name or unclaimed drop, and tether it to the road.
+    XY ConvoyBadge(V pos){
+        XY anchor=WLand(pos);
+        for(int j=0;j<17;j++){
+            XY p=j==0?anchor:anchor+WDir((j-1)*PI*.25f)*(j<=8?20:36);
+            bool free=true;
+            foreach(var site in Isles){
+                var delta=p-WLand(site.p);
+                if(delta.sqrMagnitude<33*33||Abs(delta.x)<site.name.Length*8+20&&delta.y>2&&delta.y<55){free=false;break;}
+            }
+            if(!free)continue;
+            foreach(int i in DawnLocations)if(Posted(i)&&(DawnMapBadge(i)-p).sqrMagnitude<38*38){free=false;break;}
+            if(!free)continue;
+            for(int i=0;i<wild.drops.Length;i++)if(WGift(i)&&(WGiftMark(i)-p).sqrMagnitude<28*28){free=false;break;}
+            if(free)return p;
+        }
+        return anchor;
+    }
+    int ConvoyAt(XY pointer){
+        if(wild.phase!=2)return -1;
+        for(int i=0;i<wild.convoys.Length;i++){
+            V pos=wild.convoys[i];
+            if(pos!=V.zero&&(ConvoyBadge(pos)-pointer).sqrMagnitude<18*18)return i;
+        }
+        return -1;
+    }
+    void ConvoyMap(){
+        if(wild.phase!=2)return;
+        foreach(V convoy in wild.convoys){
+            if(convoy==V.zero)continue;
+            XY p=ConvoyBadge(convoy);bool hover=(mp-p).sqrMagnitude<18*18;
+            WBegin();
+            if((p-WLand(convoy)).sqrMagnitude>1)WEdge(p,WLand(convoy),2,wWarm);
+            WGlow(p,hover?38:28,A(wWarm,hover?.6f:.27f),24);
+            WArc(p,16,16,Ink(0x391815),0,2*PI,24);
+            WArc(p,16,hover?2:1.3f,hover?wWhite:wWarm,0,2*PI,24);
+            GL.End();
+            RelicSprite(7,p.x-15,p.y-15,30,30);
+            WBegin();WStar(p+new XY(8,-9),3.9f,5.6f,RelicLight);GL.End();
+        }
+    }
     void WPoints(int hover,int target)
     {
         WBegin();
@@ -408,6 +450,7 @@ public partial class Ash
             Box(p.x-half,p.y+17,half*2,22,A(wBlack,.82f));
             WOneLine(place.name,p.x-half+1,p.y+16,half*2-2,23,15,i==hover||i==target?wWarm:wSilver);
         }
+        ConvoyMap();
         for(int i=0;i<3;i++){
             if(!WFlag(i))continue;
             XY p=WLand(wild.pins[i]);
@@ -436,14 +479,22 @@ public partial class Ash
             WOneLine(seat==WSelf?"我":"P"+(seat+1),p.x-20,p.y-13,40,26,14,col,0,true);
         }
     }
-    void WMapInfo(float x,float y,float span,float height,int site,int next,V? freePin)
+    void WMapInfo(float x,float y,float span,float height,int site,int next,V? freePin,int convoy)
     {
         float mid=x+span*.5f;
         T("雾钟半岛",x,y,span,52,36,wWhite,0,true);
         T(wDays[Clamp(wild.phase,0,5)]+"    ·    "+WTime(wild.left>0?wild.left:wild.elapsed),x,y+61,span,30,19,wWarm);
         Ornament(mid,y+108,span,wEdge);
         int post=DawnAtlasHit(mp);
-        if(post>=32){
+        if(convoy>=0){
+            V pos=wild.convoys[convoy];
+            RelicSprite(7,x+3,y+126,56,56);
+            WOneLine("运饷队",x+72,y+130,span-72,37,25,wWhite,1,true);
+            WOneLine("押运官   ·   "+CeilToInt(Dist(h.p,pos))+" 米",x+72,y+170,span-72,26,16,wWarm,1);
+            ForgeText("击败押运官，附近队员各得 "+wild.tuning.convoyCoins+" C，补充一瓶药。",x+6,y+201,span-12,87,18,RelicAsh,1,.5f,true);
+            string route=!freePin.HasValue?"点击金币标记运饷队":next>=0?"沿路先到    "+WSiteName(next):"直达运饷队";
+            WOneLine(route,x+6,y+290,span-12,33,18,wWarm,1);
+        }else if(post>=32){
             DawnIcon(156,x+4,y+126,56);
             WOneLine("守夜行商",x+72,y+130,span-72,37,25,wWhite,1,true);
             WOneLine("营业中   ·   "+CeilToInt(Dist(h.p,DawnSite(post)))+" 米",x+72,y+170,span-72,26,16,wWarm,1);
@@ -482,43 +533,46 @@ public partial class Ash
             if(next>=0&&next!=site)WOneLine("沿路先到    "+WSiteName(next),x+6,y+290,span-12,33,18,wWarm,1);
             else if(WGuard)WOneLine("守夜点    "+Isles[wild.guard].name,x+6,y+290,span-12,33,18,wWarm,1);
         }
-        if(site>=0&&site<32&&PortPair(site)>0&&wh.port.held==Relic.Compass&&!wh.port.Has(PortFact.Flipped)&&!WildTaken(site)){
+        if(convoy<0&&site>=0&&site<32&&PortPair(site)>0&&wh.port.held==Relic.Compass&&!wh.port.Has(PortFact.Flipped)&&!WildTaken(site)){
             string tide=PortCanFlip(site)?"借潮  ·  "+WildSchool(site)+"  ↔  "+WildSchool(PortPair(site)):"借潮  ·  对岸暂无可选赐福";
             WOneLine(tide,x+5,y+319,span-10,25,16,wGlow,1,true);
         }
         Ornament(mid,y+349,span,wEdge);
         for(int i=0;i<wLegend.Length;i++){
             string kind=wLegend[i];
-            XY p=new XY(x+16+(i%2)*span*.5f,y+377+(i/2)*39);
+            XY p=new XY(x+16+(i%2)*span*.5f,y+367+(i/2)*32);
             WBegin();WSiteIcon(p,kind,10,WSiteTint(kind));GL.End();
             T(WType(kind),p.x+23,p.y-14,span*.5f-35,28,17,wSilver,1);
         }
-        WBegin();WStar(new XY(x+16,y+572),7,10,wGlow);WStar(new XY(x+16,y+572),3,6,wSlate);GL.End();
-        WOneLine("奖励",x+36,y+557,67,30,17,wGlow,1);
-        DawnIcon(156,x+104,y+558,28);WOneLine("行商",x+142,y+557,65,30,17,wWarm,1);
+        WBegin();WStar(new XY(x+16,y+532),7,10,wGlow);WStar(new XY(x+16,y+532),3,6,wSlate);GL.End();
+        WOneLine("奖励",x+36,y+517,67,30,17,wGlow,1);
+        DawnIcon(156,x+104,y+518,28);WOneLine("行商",x+142,y+517,65,30,17,wWarm,1);
         if((wild.raids&~wild.done)!=0){
-            XY sigil=new XY(x+222,y+572);
+            XY sigil=new XY(x+206,y+532);
             WBegin();WArc(sigil,10,1.5f,wBlood,0,2*PI,20);WStar(sigil,4,6,wBlood);GL.End();
-            WOneLine("反攻据点",sigil.x+21,y+557,80,30,17,wBlood,1);
+            WOneLine("反攻",sigil.x+19,y+517,49,30,17,wBlood,1);
         }
-        Ornament(mid,y+609,span,wEdge);
+        if(wild.phase==2)foreach(var p in wild.convoys)if(p!=V.zero){
+            RelicSprite(7,x+285,y+517,30,30);WOneLine("运饷队",x+319,y+517,70,30,17,wWarm,1);
+            break;
+        }
+        Ornament(mid,y+550,span,wEdge);
         string mark=WFlag(WSelf)?"我的标记还剩 "+CeilToInt(wild.ages[WSelf])+" 秒":"标记保留 120 秒";
-        PortMapGuide(x,y,span,mark);
-        WKey("M",mid-39,y+height-21,34,wSilver);
-        T("返回",mid-7,y+height-38,76,34,18,wSilver,1);
-        if(Tap(Hot(x,y+height-44,span,44)))wildPage=0;
+        PortMapGuide(x,y-60,span,mark);
     }
     static readonly string[] wLegend={"camp","elite","shrine","forge","tower","church","fort","altar","beast","bell"};
     void WAtlas()
     {
-        Box(0,0,W,H,A(wBlack,.92f));
-        float height=Min(924,Min(H-111,(W-466)*.8f));
-        float width=height*1.25f,span=328;
-        float left=cx-(width+span+66)*.5f,top=cy-height*.5f;
+        float x=cx-720,y=cy-425;
+        if(!JournalFrame(x,y))return;
+        float height=676,width=height*1.25f,span=393;
+        float left=x+66,top=y+102;
         _wScale=height/480;
-        _wOrigin=new XY(left+width*.5f,cy);
-        WPaper(left-13,top-13,width+26,height+26,wEdge);
+        _wOrigin=new XY(left+width*.5f,top+height*.5f);
+        Etch(left-9,top-9,width+18,height+18,RelicBrass);
+        Etch(left+width+31,top-9,span+34,height+18,RelicLine,.93f);
         Box(left,top,width,height,Ink(0x0f2233));
+        JournalFoot(x,y);
         if(wild.phase==5||h.p.z>290){
             WBegin();WGlow(_wOrigin,290,A(wBlood,.25f));WArc(_wOrigin,257,2,wWarm);GL.End();
             for(int i=0;i<3;i++){
@@ -530,18 +584,20 @@ public partial class Ash
             T("决战场",left,top+41,width,60,32,wWhite,0,true);
             T("击败最终首领",left+width+52,cy-58,span,46,25,wWhite);
             T("M   返回",left+width+52,cy+8,span,44,20,wSilver);
-            if(Tap(Hot(left+width+52,cy+8,span,44)))wildPage=0;
+            if(Tap(Hot(left+width+52,cy+8,span,44)))PreviousPage();
             return;
         }
         WTerrain();
         int group=DawnStackAt(mp);
         int shop=group>=0?-1:DawnAtlasHit(mp);
-        int hover=group>=0?-1:shop>=0&&shop<32?shop:WSiteHit(mp);
+        int convoy=group>=0||shop>=0?-1:ConvoyAt(mp);
+        int hover=group>=0||convoy>=0?-1:shop>=0&&shop<32?shop:WSiteHit(mp);
         if(Tap(Hot(left,top,width,height))){
             V spot=hover>=0?Isles[hover].p:WGround(mp);
             for(int i=0;i<wild.drops.Length;i++)if(WGift(i)&&
                 (WGiftMark(i)-mp).sqrMagnitude<132){spot=wild.drops[i];hover=WNearestSite(spot,18);break;}
             if(shop>=0){spot=DawnSite(shop);hover=shop<32?shop:WNearestSite(spot,18);}
+            if(convoy>=0){spot=wild.convoys[convoy];hover=-1;}
             if(group>=0){spot=_dawnFirst[group].at;hover=WNearestSite(spot,18);}
             _wFocus=hover;
             WildClick(7,spot);
@@ -550,8 +606,9 @@ public partial class Ash
         bool marked=wildClick==7||WFlag(WSelf);
         V pin=wildClick==7?wildPoint:wild.pins[WSelf];
         int mark=marked?WNearestSite(pin,18):-1;
-        bool showPin=marked&&(hover<0||hover==mark);
-        int target=showPin?mark:hover>=0?hover:_wFocus>=0?_wFocus:WGuard?wild.guard:-1;
+        bool showPin=marked&&(hover<0||hover==mark)&&(convoy<0||Dist(wild.convoys[convoy],pin)<1);
+        if(showPin&&convoy<0&&mark<0&&shop<0&&group<0)convoy=ConvoyIndex(pin);
+        int target=showPin?mark:convoy>=0?-1:hover>=0?hover:_wFocus>=0?_wFocus:WGuard?wild.guard:-1;
         WTrail route=showPin?_wPinned:target>=0?_wPreview:null;
         if(route!=null)WFollow(route,showPin?pin:Isles[target].p,h.p);
         int next=route?.next??-1;
@@ -568,7 +625,7 @@ public partial class Ash
         Box(left+38,top+height-32,leg,2,wSilver);
         Box(left+38,top+height-38,2,8,wSilver);Box(left+38+leg,top+height-38,2,8,wSilver);
         T("50 米",left+38,top+height-66,leg,26,15,wSilver);
-        WMapInfo(left+width+48,top,span,height,target>=0?target:WNearestSite(h.p,1000),next,showPin&&mark<0?pin:(V?)null);
+        WMapInfo(left+width+48,top,span,height,target>=0?target:WNearestSite(h.p,1000),next,showPin&&mark<0?pin:(V?)null,convoy);
         DawnMapItems(group);
     }
 }

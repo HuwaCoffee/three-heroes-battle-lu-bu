@@ -29,6 +29,10 @@ public partial class Ash
         V center=Isles[0].p;Wait(6);
         wild.seed=FindLot("q1","n","q11","awl");
         Check(a==this&&a.role==0&&b.role==1&&c.role==2,"real hero seats");
+        WildCommand(0,7,Isles[1].p);WildCommand(1,7,Isles[2].p);
+        WildCommand(1,ClearFieldPin,Isles[1].p);
+        Check(WFlag(0)&&!WFlag(1)&&wild.pins[0]==Isles[1].p&&wild.pins[1]==V.zero,"cancel only the sender's map pin");
+        WildCommand(0,ClearFieldPin,V.zero);
         Do(0,DawnOp.Buy,Token("q1").code);
         Do(0,DawnOp.Want,Token("bq2").code);
         Check(Gear.wish==0,"need must belong to sender's hero");
@@ -107,6 +111,22 @@ public partial class Ash
         Check(b.h.hp>0&&DawnTarget()!=b.h,"revived ally cannot consume remaining omni hits");
         WildSweep();
         a.h.p=center;h.d=Z;b.h.p=center+X*2;c.h.p=center-X*2;
+        // Only nearby players earn the convoy bounty. Confirm the three world
+        // markers and the captain flag survive an authoritative network frame.
+        wild.phase=2;wild.left=wild.tuning.secondDaySeconds;WildRoadDay();
+        var convoy=wild.patrols[0];var marker=convoy.home;
+        a.h.p=marker-Z*5;b.h.p=marker-Z*6;c.h.p=center;
+        var ca=a.Gear.cash;var cb=b.Gear.cash;var cc=c.Gear.cash;
+        a.wh.pots=1;b.wh.pots=b.wh.maxPots;c.wh.pots=0;
+        wild.sweep=0;Wait(42);
+        var captain=mob.Find(u=>u.paymaster&&u.road==convoy);
+        Check(captain!=null&&wild.convoys[0]==marker,"host creates marked escort");
+        captain.hp=0;Wait(2);
+        Check(a.Gear.cash==ca+wild.tuning.convoyCoins&&b.Gear.cash==cb+wild.tuning.convoyCoins&&
+            c.Gear.cash==cc&&a.wh.pots==2&&b.wh.pots==b.wh.maxPots&&c.wh.pots==0&&wild.convoys[0]==V.zero,
+            "nearby payout, full bottle cap, no distant payout");
+        WildSweep();WildRoadDay();
+        a.h.p=center;h.d=Z;b.h.p=center+X*2;c.h.p=center-X*2;
         // Stress the full frame including every cosmetic array at transmission limits.
         // Deliberately far above normal match supply. No real profile or server is used.
         Gear.pack[n]=DawnGroundMax+1;
@@ -122,7 +142,7 @@ public partial class Ash
             var kit=fighter.Gear;
             foreach(var item in DB.items)kit.pack[item.code]=2;
             for(int j=1;j<=44;j++)kit.sold.Add(DawnSku(33,j));
-            for(int j=0;j<24;j++)fighter.shots.Add(new Bolt{volley=new Volley(),origin=center,p=center+Z,d=Z,speed=18,left=13,back=(j&1)==0,wing=(j&1)==0?1:-1});
+            for(int j=0;j<66;j++)fighter.shots.Add(new Bolt{volley=new Volley(),origin=center,p=center+Z,d=Z,speed=18,left=j<2?2:13,back=(j&1)==0,wing=(j&1)==0?1:-1});
             for(int j=0;j<12;j++)fighter.Field("JS2",center,3,4,.2f);
             for(int j=0;j<16;j++)fighter.embers.Add(new Patch{at=center,radius=2,until=timer+5});
             fighter.Tell("已放下「数量＋1」   ·   队友可拾取",2,6);
@@ -130,6 +150,7 @@ public partial class Ash
         for(int j=0;j<32;j++){
             var enemy=team.PlaceFoe(j%3+1,center+X*(j%10),31000,3);
             enemy.dawnWound=wild.elapsed+3;enemy.move=1;
+            enemy.paymaster=j==2;
         }
         jobs.Clear();_cues.Clear();
         for(int j=0;j<128;j++){
@@ -141,9 +162,12 @@ public partial class Ash
             int length=(int)buffer.Length;
             Check(length+8<CoopLink.MaxFrame,"fully populated frame fits "+length+" bytes");
             buffer.Position=0;Array.Clear(Gear.pack,0,Gear.pack.Length);wild.stones.Clear();
+            Array.Clear(wild.convoys,0,wild.convoys.Length);foreach(var u in mob)u.paymaster=false;
             team.Read(new BinaryReader(buffer));
+            Check(Dist(wild.convoys[0],marker)<.023f&&wild.convoys[1]!=V.zero&&wild.convoys[2]!=V.zero&&
+                mob.FindAll(u=>u.paymaster).Count==1,"synchronized convoy locations and opponent flag");
             Check(buffer.Position==buffer.Length&&wild.stones.Count==48&&Gear.pack[n]==2&&jobs.Count==128&&mob.Count==32,"round-trip full combat snapshot");
-            Check(shots.Count==24&&shots[0].back&&shots[0].wing==1&&shots[1].wing==-1&&mob[0].dawnWound>wild.elapsed,"projectile direction, wing, wounds round-trip");
+            Check(shots.Count==64&&shots[0].left>12.9f&&shots[0].back&&shots[0].wing==1&&shots[1].wing==-1&&mob[0].dawnWound>wild.elapsed,"projectile direction, wing, wounds round-trip");
             Debug.Log($"DAWN_FRAME bytes={length} max={CoopLink.MaxFrame} ground={wild.stones.Count} mobs={mob.Count} jobs={jobs.Count}");
         }
         CoopLeave("",true);_port=savedProfile;_portStore=oldStorage;

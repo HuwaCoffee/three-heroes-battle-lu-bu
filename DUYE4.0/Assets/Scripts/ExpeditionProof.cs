@@ -32,7 +32,14 @@ public partial class Ash
             int route=System.Array.IndexOf(args,"-harborRoute");
             _dawnRoute=System.Array.IndexOf(args,"-dawnRoute")>=0;
             int budget=System.Array.IndexOf(args,"-dawnBudget");
-            if(System.Array.IndexOf(args,"-stallCheck")>=0)StallProof();
+            _convoyRoute=System.Array.IndexOf(args,"-convoyRoute")>=0;
+            _defensiveRoute=System.Array.IndexOf(args,"-guardBlessing")>=0;
+            int surface=System.Array.IndexOf(args,"-auditPixels");
+            if(surface>=0)SurfaceAudit(args,surface);
+            else if(System.Array.IndexOf(args,"-fieldCheck")>=0)FieldAudit();
+            else if(System.Array.IndexOf(args,"-displayCheck")>=0)paced=DisplayAudit();
+            else if(System.Array.IndexOf(args,"-roadCheck")>=0)RoadAudit();
+            else if(System.Array.IndexOf(args,"-stallCheck")>=0)StallProof();
             else if(System.Array.IndexOf(args,"-stallShow")>=0)paced=StallShow();
             else if(System.Array.IndexOf(args,"-courtMarketCheck")>=0)CourtMarketProof();
             else if(System.Array.IndexOf(args,"-courtJourney")>=0)CourtJourney();
@@ -85,7 +92,7 @@ public partial class Ash
             DrawFX(.016f);
         }
         if(SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Null)return;
-        int w=Screen.width,ht=Screen.height;
+        int w=cam.pixelWidth,ht=cam.pixelHeight;
         var previous=RenderTexture.active;var previousTarget=cam.targetTexture;
         var target=RenderTexture.GetTemporary(w,ht,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.Default,
             Mathf.Max(1,QualitySettings.antiAliasing));
@@ -345,10 +352,19 @@ public partial class Ash
         if(eastern)Rest(14);
         if(!journey)wild.reveal=true;Rest(wild.guard);WaitForNext();WildAssert(Fight(32),"survive first night");
         if(journey)Rest(12);
+        if(_convoyRoute)WalkToConvoy(March);
         for(int i=1;i<32;i++)if(IsRaid(i))WildAssert(Fight(i),"counterattack "+i);
         Rest(14);
         foreach(int site in eastern?new[]{19,10,7,6,4}:new[]{19,28,20,26}){
-            if(journey&&site==26)Rest(23);
+            if(journey&&site==26){
+                // A close-range campaign build can spend spare daylight on the
+                // actual Guard temple. The ordinary timing control stays fixed.
+                if((_defensiveRoute||_portEpisode>0)&&role==0&&Art("q0")&&wild.left>184&&!HasWildBit(wild.done,18)){
+                    Debug.Log($"JOURNEY detour guard temple left={wild.left:F1}");
+                    WildAssert(Fight(18),"guard temple before returning");
+                }
+                Rest(23);
+            }
             WildAssert(Fight(site),"clear "+site);
         }
         if(eastern)Rest(2);
@@ -444,9 +460,14 @@ public partial class Ash
             ClickMenu(MenuEntry.Expedition);WildAssert(mode==Mode.Roster&&!oldTrial,"roster via menu");
             StageRoster();cam.Render();UIClick(W-RosterLeft-134,cy+374);
             WildAssert(wild!=null&&mode==Mode.Fight&&wh.source==-1&&Gear.Installed==0&&Gear.cash==DB.start,"deploy via button");
-            DawnPage(0);cam.Render();
-            UIClick(cx+511,cy+355);WildAssert(wildClick!=0,"direct buy click");
+            wild.seed=FindLot("q1");_stallAuditTime=10;DawnPage(0);_stallAuditTime+=1;cam.Render();
+            void MarketClick(Vector2 at){
+                _stallAuditPointer=at;UIClick(cx-720+at.x,cy-425+at.y);
+            }
+            MarketClick(MerchAt(System.Array.IndexOf(_stockView,Token("q1"))));
+            MarketClick(new Vector2(1253,762));WildAssert(wildClick!=0,"select, then buy");
             WildCommand(0,WildInput(),wildPoint);
+            _stallAuditTime+=1.2f;cam.Render();_stallAuditTime=-1;_stallAuditPointer=null;
             WildAssert(wh.source==-1&&Art("q1")&&Gear.cash==DB.start-Token("q1").price,"equipped by click");
             wildPage=1;cam.Render();
             var tag=WLand(Isles[13].p);UIClick(tag.x,tag.y);
@@ -506,7 +527,10 @@ public partial class Ash
         WildAssert(System.Linq.Enumerable.SequenceEqual(stable,_options),"no reroll");Select("L02");
         Go(5);WildCommand(0,1,V.zero);WildAssert(wild.reveal,"tower");WildShot("07-tower");
         wildPage=1;WildShot("08-atlas");wildPage=0;
-        Go(13);Resolve(13);WildAssert(Gear.earned>=DB.forge&&WildTaken(13)&&wh.source==-1&&DawnOpen(13),"forge commerce and supplies");
+        bool hasTrader=Posted(13);
+        WildAssert(!DawnOpen(13),"forge never trades before a clear");
+        Go(13);Resolve(13);
+        WildAssert(Gear.earned>=DB.forge&&WildTaken(13)&&wh.source==-1&&DawnOpen(13)==hasTrader,"forge commerce and supplies follow the posted road");
         Go(14);WildCommand(0,1,V.zero);DawnPage(-1);DawnTab(2);WildShot("09-body");wildPage=0;Select("AS");
         Go(11);Resolve(11);Select("W01");
         Go(9);WildShot("10-fort");Resolve(9);

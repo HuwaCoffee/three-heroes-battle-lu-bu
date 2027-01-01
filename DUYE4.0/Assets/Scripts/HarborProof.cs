@@ -88,7 +88,7 @@ public partial class Ash
             string untouched=File.ReadAllText(real);
             var staged=LoadStallProfile(dir,out var sandbox);
             try{
-                WildAssert(staged.lights==5&&File.Exists(Path.Combine(dir,"harbor-market-423-trial.json")),"trial inherits live profile beside its open lock");
+                WildAssert(staged.lights==5&&File.Exists(Path.Combine(dir,"harbor-market-424-trial.json")),"trial inherits live profile beside its open lock");
                 staged.lights=9;
                 WildAssert(sandbox.Save(staged)&&untouched==File.ReadAllText(real)&&!File.Exists(real+".bak"),"trial saves without touching original or backup");
             }finally{sandbox.Release();}
@@ -96,14 +96,14 @@ public partial class Ash
             WildAssert(again.lights==9,"trial progress persists independently");
             later.Release();
             string second=Path.Combine(dir,"from-stall");
-            string old=Path.Combine(second,"harbor-market-422-trial.json");
+            string old=Path.Combine(second,"harbor-market-423-trial.json");
             Directory.CreateDirectory(second);
             File.Copy(real,Path.Combine(second,"harbor-market-42.json"));
             actual.lights=11;File.WriteAllText(old,JsonUtility.ToJson(actual));
             string backup=File.ReadAllText(old);
             var imported=LoadStallProfile(second,out var newTrial);
             try{
-                WildAssert(imported.lights==11&&File.ReadAllText(old)==backup,"latest 4.2.2 progress inherited before base, source unchanged");
+                WildAssert(imported.lights==11&&File.ReadAllText(old)==backup,"latest 4.2.3 progress inherited before base, source unchanged");
             }finally{newTrial.Release();}
         }finally{originalStore.Release();}
     }

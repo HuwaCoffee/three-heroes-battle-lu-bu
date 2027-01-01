@@ -23,7 +23,7 @@ public partial class Ash
             if(slot<0||slot>=PouchPageSize)throw new InvalidOperationException("hidden inventory item "+code);
             return new XY(74+slot%8*114,650+slot/8*97);
         }
-        void Drag(int source,int code,int destination){
+        int Drag(int source,int code,int destination,bool send=true){
             var start=source<0?BagAt(code):GemAt(source);
             _proofHeld=true;
             try{
@@ -34,7 +34,7 @@ public partial class Ash
                 _proofHeld=false;_proofRelease=true;cam.Render();
                 if(_pouchDrag!=-1)throw new InvalidOperationException("release drag");
             }finally{_proofHeld=_proofRelease=false;}
-            int command=WildInput();if(command!=0)WildCommand(0,command,wildPoint);cam.Render();
+            int command=WildInput();if(send&&command!=0)WildCommand(0,command,wildPoint);cam.Render();return command;
         }
         void Secondary(XY at){
             _stallAuditPointer=at;_proofRight=true;
@@ -45,9 +45,9 @@ public partial class Ash
         SmithClick(555,157);Check(_pouchPreview==1&&Chisels==1,"hole preview before spend");
         Shot("07a-hole");
         SmithClick(1026,751);Check(Chisels==1&&_pouchPreview==0,"cancel keeps awl");
-        Drag(-1,Token("awl").code,1);Check(_pouchPreview==1&&Gear.open[0]==1,"drag chisel previews only");
-        SmithClick(222,578);Check(_pouchPreview==0&&_dawnInspect==16&&_dawnSlot==-1&&Chisels==1,"filter closes pending preview");
-        SmithClick(555,157);int req=SmithClick(1268,751,false);
+        Drag(-1,Token("awl").code,2);Check(_pouchPreview==0&&Chisels==1&&Gear.open[0]==1,"drag cannot skip next locked hole");
+        Drag(-1,Token("awl").code,0);Check(Chisels==1&&Gear.open[0]==1,"occupied drop target keeps chisel");
+        int req=Drag(-1,Token("awl").code,1,false);
         Check(Chisels==1&&Gear.open[0]==1&&PouchWaiting&&req!=0,"wait for host before spending");
         WildCommand(0,req,wildPoint);cam.Render();WildCommand(0,req,wildPoint);
         Check(!PouchWaiting&&Gear.open[0]==2&&Chisels==0&&Gear.cash==cash,"one chisel for exactly one hole");
@@ -55,11 +55,13 @@ public partial class Ash
         SmithClick(700,157);SmithClick(1245,751);
         Check(Gear.open[0]==2&&Gear.cash==cash,"money cannot replace a chisel");
         SmithClick(1026,751);
-        Drag(-1,Token("mallet").code,0);Check(_pouchPreview==2&&Embers==1,"drag hammer previews only");
-        SmithClick(1026,751);SmithClick(404,156);SmithClick(1312,745);
+        Drag(-1,Token("mallet").code,1);Check(_pouchPreview==0&&Embers==1,"no temper on empty");
+        SmithClick(404,156);
         Check(_pouchPreview==2&&Embers==1&&PouchAt(0)==gem,"inspect current and next grade");
         Shot("07c-temper");
-        req=SmithClick(1249,742);WildCommand(0,req,wildPoint);
+        SmithClick(1026,751);Check(_pouchPreview==0&&Embers==1,"cancel hammer preview keeps item");
+        req=Drag(-1,Token("mallet").code,0);Check(req!=0&&_pouchPreview==0,"hammer resolves at drop without confirmation");
+        WildCommand(0,req,wildPoint);
         Check(Embers==0&&Gear.cash==cash&&PouchAt(0)==stone.Next.code&&Abs(DawnDamage(0)-1.22f)<.0001f,"upgrade kept position changed damage");
         _stallAuditTime+=.14f;Shot("07d-ember");
         _stallAuditTime+=1;_dawnNewsEnd=0;Shot("07e-inlay");
@@ -85,7 +87,7 @@ public partial class Ash
         Check(Gear.lit[1],"back to earlier row");
         Secondary(GemAt(1));Check(Gear.socket[1]==0&&Gear.pack[stone.Next.Next.code]==1,"secondary to bag");
         Secondary(BagAt(stone.Next.Next.code));Check(Gear.socket[1]==stone.Next.Next.code&&Gear.lit[1],"secondary to socket");
-        var extra=Token("n");DawnGive(extra.code);Drag(-1,extra.code,4);Drag(-1,Token("mallet").code,4);
+        var extra=Token("n");DawnGive(extra.code);Drag(-1,extra.code,4);PouchTool(4,false);
         Check(_pouchPreview==2&&TemperOutcome(4,extra,out bool warn)!=""&&warn&&Embers==1,"warn on inactive temper");
         Shot("07fa-warning");SmithClick(1026,747);Drag(4,extra.code,-1);
         Check(Embers==1&&Gear.socket[4]==0,"cancel leaves hammer");
@@ -98,13 +100,24 @@ public partial class Ash
         Shot("07g-pouch");
         SmithClick(883,576);Check(_dawnPage==1,"pouch second page");
         SmithClick(593,578);Check(_dawnShelf==3&&_dawnGoods.Count==2,"bound tools filter");
-        SmithClick(772,37);Check(_dawnTab==2,"physique independent");
-        wh.level=3;int spent=wh.spent;Shot("07h-body");SmithClick(1155,753);
-        Check(wh.spent==spent+1&&Gear.cash==cash,"growth consumes level point only");
-        SmithClick(901,37);SmithClick(438,274);
-        Check(_dawnTab==3&&_dawnGoods.Count==18,"codex six families by three ranks");Shot("07i-codex");
-        SmithClick(1030,37);SmithClick(731,116);Check(_dawnTab==4,"plans independent");Shot("07j-plan");
-        SmithClick(630,37);Check(_dawnTab==1,"return to equipment");
+        SmithClick(933,37);Check(_dawnTab==2,"physique independent");
+        WildXP(200);int spent=wh.spent;
+        Check(wh.level==3&&S("HP")==108&&SmithGain(stats[0])=="+15点"&&NextValue(stats[0])==123,"level bonus excluded from displayed training gain");
+        Shot("07h-body");SmithClick(1155,753);
+        Check(wh.spent==spent+1&&Gear.cash==cash&&S("HP")==123&&h.max==123,"growth consumes level point only");
+        SmithClick(808,37);Check(_dawnTab==1,"return to equipment");
+        SmithClick(552,37);Check(wildPage==3,"tab opens blessings");
+        _wBook=100;_wSkill=-1;
+        SmithClick(1057,37);Check(wildPage==1,"blessings to map");Shot("07i-map");
+        SmithClick(1324,37);Check(wildPage==3&&_wBook>=100,"map back restores blessings and tab");Shot("07j-bless");
+        SmithClick(684,37);Check(wildPage==2,"character stats");Shot("07k-stats");
+        SmithClick(804,37);Check(wildPage==4&&_dawnTab==1,"stats to equipment");
+        PreviousPage();Check(wildPage==2,"equipment returns to character");
+        PreviousPage();Check(wildPage==3,"statistics returns to blessings");
+        wildPage=0;VisitPage(Leaf.Pouch);VisitPage(Leaf.Map);PreviousPage();
+        Check(CurrentLeaf==Leaf.Pouch,"map returns to equipment");
+        PreviousPage();Check(wildPage==0&&_trailCount==0,"last back closes field panel");
+        VisitPage(Leaf.Pouch);
         var sample=new DawnKit(0);var supply=new PlanSupply();var wish=new DawnKit(0);
         var white=Token("n");var moon=white.Next;var gold=moon.Next;
         sample.pack[gold.code]=1;

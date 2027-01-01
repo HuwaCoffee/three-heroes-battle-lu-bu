@@ -1,9 +1,9 @@
 {
-    "firstDaySeconds": 630,
-    "secondDaySeconds": 660,
+    "firstDaySeconds": 480,
+    "secondDaySeconds": 480,
     "preparationSeconds": 45,
     "travelSpeedPercent": 155,
-    "vanguardCount": 4,
+    "vanguardCount": 6,
     "sweepDamagePercent": 72,
     "sweepRadius": 3.15,
     "nightCounterSeconds": 1.9,
@@ -25,5 +25,13 @@
     "priestHP": 35400,
     "kingHP": 60400,
     "wardSeconds": 14,
-    "wardReductionPercent": 75
+    "wardReductionPercent": 75,
+    "firstPatrols": 18,
+    "secondPatrols": 24,
+    "paymasterHP": 2520,
+    "convoyCoins": 20,
+    "firstXPPercent": 90,
+    "firstVeteranPercent": 52,
+    "firstExpertPercent": 24,
+    "secondExpertPercent": 80
 }

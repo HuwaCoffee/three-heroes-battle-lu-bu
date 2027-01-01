@@ -64,6 +64,61 @@ public partial class Ash
             }
             Rod(p-Y*.41f*size,p-Y*.24f*size,.057f*size,.19f*size,brass,8);
         }
+        // Tabletops and thrown loot use the same silhouette as the icon. The seal
+        // is a solid relief with two forked ribbon tails, viewed from above.
+        public void Signet(){
+            V up=(Z*.82f+Y*.57f).normalized,face=V.Cross(up,X);
+            V o=up*.105f;
+            Color wax=Ink(0x8d2117),lip=Ink(0xc84024),deep=Ink(0x4e1212);
+            foreach(int j in sides){
+                V outwards=X*j,t=o+outwards*.22f-up*.33f-face*.025f;
+                V end=t+outwards*.09f-up*.45f;
+                V a=t-outwards*.119f,b=t+outwards*.119f,c=end+outwards*.15f;
+                Tri(a,b,c,red);Tri(a,end+up*.114f,c,wax);
+                Tri(a,end+up*.114f,end-outwards*.138f,deep);
+                Rod(a,end-outwards*.117f,.013f,.018f,copper,5);
+                Rod(b,c,.018f,.012f,brass,5);
+            }
+            Rod(o-face*.078f,o+face*.042f,.438f,.448f,deep,19);
+            for(int j=0;j<25;j++){
+                float a=j*2*PI/25;
+                V v=o+(X*Cos(a)+up*Sin(a))*(.395f+.026f*Sin(13*a));
+                Rod(v-face*.056f,v+face*.062f,.092f,.074f,j%3==0?wax:lip,6);
+            }
+            o+=face*.042f;
+            Rod(o,o+face*.061f,.406f,.373f,wax,22);
+            Band(o+face*.066f,X,up,.344f,.028f,brass,18);
+            Rod(o+face*.063f,o+face*.078f,.304f,.311f,deep,20);
+            o+=face*.092f;
+            for(int j=0;j<4;j++){
+                V d=j==0?up:j==1?X:j==2?-up:-X;
+                V side=V.Cross(d,face)*.09f;
+                Tri(o+side,o+d*(j%2==0?.283f:.207f),o+face*.07f,rim);
+                Tri(o-side,o+d*(j%2==0?.283f:.207f),o+face*.07f,copper);
+            }
+        }
+        public void CutStone(int cut){
+            Color crystal=A(Color.white,.17f);
+            if(cut==0){
+                foreach(int s in sides){
+                    var p=new V(.276f*s,-.091f,0);
+                    Gemstone(p,.48f,5,crystal);
+                    Rod(p+Y*.12f,p+Y*.43f+X*(.149f*s),.151f,.008f,crystal,5);
+                }
+                Gemstone(V.zero,.68f,6,crystal);
+                Rod(Y*.16f,Y*.718f,.208f,.007f,crystal,6);
+                return;
+            }
+            if(cut==2){
+                Gemstone(-Y*.074f,.93f,8,crystal);
+                Rod(Y*.13f,Y*.635f,.293f,.015f,crystal,8);
+            }else if(cut==4){
+                V d=(X*.71f+Y*.6f+Z*.37f).normalized;
+                Rod(V.zero,d*.764f,.262f,0,crystal,6);
+                Rod(V.zero,-d*.653f,.262f,0,crystal,6);
+                Band(V.zero,V.Cross(Z,d).normalized,V.Cross(d,V.Cross(Z,d)).normalized,.267f,.025f,brass,6);
+            }else Gemstone(V.zero,cut==1?1.14f:1.06f,cut==1?4:cut==3?10:8,crystal);
+        }
         public void Scroll(){
             V d=(X+.28f*Z+Y*.15f).normalized;
             Rod(-d*.54f,d*.54f,.198f,.198f,cream,16);
@@ -214,7 +269,10 @@ public partial class Ash
 
     Transform _dawnRoot;
     Material _dawnMaterial;
-    readonly Mesh[] _dawnShapes=new Mesh[7];
+    readonly Mesh[] _dawnShapes=new Mesh[13];
+    static int MarketShape(DawnItem item)=>item.Tool?(item.id=="awl"?5:6):
+        item.Universal&&item.icon>=170&&item.icon<188?7+(item.icon-170)/3:item.kind;
+    static Color MarketMaterial(DawnItem item,int shape)=>shape>=7?MineTints[shape-7]:DawnTint(item);
     readonly Dictionary<int,Transform> _dawnObjects=new();
     readonly List<int> _dawnCull=new();
     MaterialPropertyBlock _dawnProperties;
@@ -230,6 +288,8 @@ public partial class Ash
             var g=new DawnSculpt();
             if(shape==3)g.Cart();
             else if(shape==1)g.Scroll();
+            else if(shape==2)g.Signet();
+            else if(shape>=7)g.CutStone(shape-7);
             else if(shape==5||shape==6)g.SmithTool(shape==6);
             else if(shape==4){
                 g.Rod(V.zero,Y*.083f,.44f,.398f,DawnSculpt.dark,12);
@@ -261,11 +321,11 @@ public partial class Ash
         for(int j=0;j<lot.Length;j++){
             var a=lot[j];
             if(Gear.sold.Contains(DawnSku(site,a.code)))continue;
-            int shape=a.Tool?(a.id=="awl"?5:6):a.kind;
+            int shape=MarketShape(a);
             int pieces=a.id=="awl"?UnitsLeft(site,a):1;
             for(int k=0;k<pieces;k++){
                 int key=TableKey(shop,j,a.code)+k*100000;
-                var item=DawnObject(key,shape,DawnTint(a));_dawnCull.Remove(key);
+                var item=DawnObject(key,shape,MarketMaterial(a,shape));_dawnCull.Remove(key);
                 float offset=(k-(pieces-1)*.5f)*.098f;
                 item.position=place.TransformPoint(new V((j-2.5f)*.402f-offset*.3f,a.Core||a.Tool?1.082f:1.141f,-.98f+offset));
                 item.localScale=V.one*(pieces>1?.241f:a.Core||a.Tool?.278f:.281f);
@@ -299,12 +359,15 @@ public partial class Ash
             if(Dist(h.p,stone.at)>41)continue;
             var item=Token(stone.item);var tint=DawnTint(item);
             int key=stone.serial;float age=Max(0,t-stone.born),q=Clamp01(age/DawnArc),spin=age*1.52f;
-            var thing=DawnObject(key,item.kind,tint);_dawnCull.Remove(key);
+            int shape=MarketShape(item);
+            var thing=DawnObject(key,shape,MarketMaterial(item,shape));_dawnCull.Remove(key);
             V ground=V.Lerp(stone.from,stone.at,q);
             float land=Max(0,age-DawnArc),rise=Sin(PI*q),wave=Sin(land*3.12f);
             float bob=(item.Core?.57f:.66f)+.055f*wave+.18f*Abs(Sin(land*17))*Exp(-land*5.3f);
             V pos=ground+Y*(Lerp(1.13f,bob,q)+rise*1.02f);
-            thing.SetPositionAndRotation(Surface41(pos),Q.Euler(12+rise*220,(item.Core?27*Sin(age*1.37f):58*age)+q*185,(item.Core?-9:0)+6*wave));
+            var turn=shape==2?Q.Euler(5+rise*214,18*Sin(age*1.43f)+360*q,-7+wave*6):
+                Q.Euler(12+rise*220,(item.Core?27*Sin(age*1.37f):58*age)+q*185,(item.Core?-9:0)+6*wave);
+            thing.SetPositionAndRotation(Surface41(pos),turn);
             dark.Disc(ground+Y*.078f,.72f,A(Color.black,.88f),true);
             if(q>=1){
                 var tray=DawnObject(key+200000,4,Color.white);_dawnCull.Remove(key+200000);

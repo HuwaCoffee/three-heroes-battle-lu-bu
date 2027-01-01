@@ -24,9 +24,9 @@ public partial class Ash
         int left=0;foreach(var it in _stockView)if(!StallSold(it))left++;
         RelicSprite(7,x+969,y+18,48,46,1,true);
         ForgeText(Gear.cash+" C",x+1028,y+14,125,56,29,RelicLight,1,.3f);
-        if(ShopControl("P   背包",x+1160,y+23,113,43)){StallPack();return;}
-        if(RuneButton("离开  Esc",x+1284,y+23,121,43,false,_stallOrder?.pending!=true)){
-            wildPage=0;_dawnShop=-1;return;
+        if(ShopControl("P   装配",x+1160,y+23,113,43)){StallPack();return;}
+        if(RuneButton(_trailCount>0?BackLabel:"离开  Esc",x+1284,y+23,139,43,false,_stallOrder?.pending!=true)){
+            PreviousPage();return;
         }
         string label=left>0?"本批还剩 "+left+" 种":"本批已售尽";
         if(StallTeam){
@@ -65,7 +65,7 @@ public partial class Ash
         Fade(x+6,y+604,362,58,A(Color.black,.8f),A(Color.black,0),true);
         ForgeText(voice,x+30,y+511,318,86,active||news?20:21,active?RelicLight:RelicText,0,1,true);
         RuneLine(x+42,y+601,289,RelicBrass);
-        ForgeText(active&&bill.item.Tool?"按 P 选择使用位置":"悬停查看   ·   点选后付款",x+24,y+608,325,34,17,RelicAsh);
+        ForgeText(active&&bill.item.Tool?"按 P 打开装配":"悬停查看   ·   点选后付款",x+24,y+608,325,34,17,RelicAsh);
     }
     void StallGoods(float x,float y){
         int over=-1;
@@ -124,16 +124,11 @@ public partial class Ash
             if(chosen||hot)RuneLine(p.x-112,ty+31,224,RelicBrass);
             if(!sold){
                 bool wanted=DawnSubject.Gear.wish==a.code;
-                bool goal=DawnDesired(a);
-                if(goal){
-                    var mark=new XY(p.x-85*scale,p.y-55*scale);
-                    WBegin();WGlow(mark,24,A(RelicFire,.42f),18);WStar(mark,7,12,RelicLight);GL.End();
-                }
-                string info=owned?"已持有":(wanted?"求购   ":goal?"目标   ":"")+DawnPrice(a)+" C";
+                string info=owned?"已持有":(wanted?"求购   ":"")+DawnPrice(a)+" C";
                 bool multiple=UnitsOffered(_dawnShop,a)>1;
                 if(multiple)info=owned?"凿子已足":"单枚 "+DawnPrice(a)+" C   余 "+UnitsLeft(_dawnShop,a);
                 var tone=Gear.cash<DawnPrice(a)&&!owned?RelicRed:RelicLight;
-                float len=multiple?189:wanted||goal?142:102;
+                float len=multiple?189:wanted?142:102;
                 Box(p.x-len*.5f,ty+36,len,29,A(RelicInk,.82f));
                 Box(p.x-len*.5f+5,ty+64,len-10,1,A(RelicBrass,.57f));
                 ForgeText(info,p.x-len*.5f+1,ty+33,len-2,33,19,tone,0,.95f);
@@ -145,8 +140,8 @@ public partial class Ash
         if(StallSold(a))return "这一批已售出。到下一处行商看看。";
         if(a.Tool){
             if(DawnSubject!=this)return "锻具随身绑定，请切回自用购买。";
-            if(a.id=="awl")return FullBoard?"四行宝石孔已全部开启。":EnoughChisels?"随身的刻印凿足以开满剩余孔位。":"背包已有 "+Chisels+" 枚    ·    按 P 选「开孔」使用，开孔无需再付钱";
-            return "背包已有 "+Embers+" 柄    ·    按 P 选已镶嵌的通用宝石，确认后淬炼";
+            if(a.id=="awl")return FullBoard?"四行宝石孔已全部开启。":EnoughChisels?"随身的刻印凿足以开满剩余孔位。":"背包已有 "+Chisels+" 枚    ·    拖到待开孔位即可使用";
+            return "背包已有 "+Embers+" 柄    ·    拖到已镶嵌的通用宝石即可淬炼";
         }
         if(DawnSubject!=this)return DawnPartnerNote(a,row,DawnSubject);
         if(StallOwns(a))return Gear.Row(row)==a?"已装备该核心":"背包已有该核心，按 P 即可换上。";
@@ -212,7 +207,7 @@ public partial class Ash
             (own?direct?"购买并装上":"买入背包":"代购入背包")+"    "+price+" C";
         if(_stallOrder?.pending==true)button="清点货款中…";
         if(ShopControl(button,bx,y+66,304,54,approved,approved,22))StallPay(a,row,!direct);
-        string remaining=sold||have||bound?"P   查看背包":(DawnDiscount(a)?"优惠 10 C   ·   ":"")+
+        string remaining=sold||have||bound?"P   查看装配":(DawnDiscount(a)?"优惠 10 C   ·   ":"")+
             (Gear.cash>=price?"买后余 "+(Gear.cash-price)+" C":"售价 "+price+" C");
         ForgeText(remaining,bx,y+122,304,38,17,RelicAsh);
     }
@@ -258,7 +253,7 @@ public partial class Ash
     void StallPanel(){
         if(!_stallBackdrop)_stallBackdrop=Resources.Load<Texture2D>("DawnStall");
         float x=cx-StallWidth*.5f,y=cy-StallHeight*.5f;
-        if(DawnNear()!=_dawnShop){wildPage=0;_dawnShop=-1;return;}
+        if(DawnNear()!=_dawnShop){PreviousPage();return;}
         if(_stallEpoch!=StockPeriod){
             StallEnter();DawnSay("行商换货了，重新看看这批。");
             click=false;

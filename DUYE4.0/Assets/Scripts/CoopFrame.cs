@@ -62,9 +62,12 @@ public partial class Ash
                 w.Write((byte)c._options.Count);foreach(int reward in c._options)w.Write((byte)reward);
             }
             // Cap cosmetic lists only. Authoritative projectiles and collisions are never truncated.
-            int n=Limit(w,c.shots.Count,24);
+            // Several volleys of 13 crescents can overlap. Prioritise the most
+            // recent releases on an exceptional overflow instead of hiding them.
+            int n=Limit(w,c.shots.Count,Expedition||MarketTrial?64:24);
+            int firstShot=c.shots.Count-n;
             for(int i=0;i<n;i++){
-                var b=c.shots[i];Point(w,b.origin);Point(w,b.p);Point(w,b.d);
+                var b=c.shots[firstShot+i];Point(w,b.origin);Point(w,b.p);Point(w,b.d);
                 Seconds(w,b.left);Seconds(w,b.speed);w.Write((byte)(b.jumps|(b.back?128:0)));w.Write(b.volley.rain);if(Expedition||MarketTrial)w.Write((sbyte)RoundToInt(b.wing*2));
             }
             n=Limit(w,c.zones.Count,12);

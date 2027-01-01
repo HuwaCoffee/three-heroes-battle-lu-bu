@@ -17,7 +17,7 @@ public partial class Ash
     static readonly Color[] DawnHues={Ink(0xffba6c),Ink(0x77cdff),Ink(0xd1a4ff),Ink(0x9ee4ac)};
     static readonly Color DawnPanelBase=Ink(0x0b151c),DawnPanelDeep=Ink(0x081217),DawnPanelEdge=Ink(0x395463),
         DawnMuted=Ink(0x9cb2bb),DawnActive=Ink(0x63e6d3),DawnNo=Ink(0xff9a84),DawnBlock=Ink(0x162b36);
-    static Color DawnTint(DawnItem item)=>item==null?wEdge:item.Tool?RelicBrass:item.Universal?GemColor(item.rank):item.id=="q11"?DawnRed:DawnHues[item.slot];
+    static Color DawnTint(DawnItem item)=>item==null?wEdge:item.Tool?RelicBrass:item.Universal?GemColor(item.rank):!item.Core?DawnRed:DawnHues[item.slot];
     static readonly string[] DawnTabs={"试装","装配","锻体","图鉴","方案"};
     static readonly string[] DawnShelves={"核心","专属","通用","锻具"};
     static readonly int[] DawnStats={0,1,2,3,5,6,7,8,9,10,12};

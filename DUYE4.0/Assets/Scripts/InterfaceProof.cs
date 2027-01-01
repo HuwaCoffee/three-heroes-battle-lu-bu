@@ -8,7 +8,7 @@ public partial class Ash
     }
     void UIClick(float x,float y)
     {
-        pendingClick=mode;clickPosition=new Vector2(x*sc,Screen.height-y*sc);cam.Render();
+        pendingClick=mode;clickPosition=new Vector2(x*sc,cam.pixelHeight-y*sc);cam.Render();
     }
     System.Action<string,float,float,float> _traceEffect;
     IEnumerator CheckRescueFeedback()

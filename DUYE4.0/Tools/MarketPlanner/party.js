@@ -64,7 +64,6 @@ function reason(row,j,k) {
  if(a.kind===0&&!c.valid.includes(family(a)))return a.grey;
  const count=row.slice(1,j).filter(x=>x&&family(item[x[0]])===family(a)).length;
  if(a.kind===2&&count>0)return '一行只能生效一颗同名专属宝石。';
- if(a.kind===0&&count>1)return '一行最多生效两颗同类通用宝石。';
  if(k==='q14'&&!row.some(x=>x&&family(item[x[0]])==='n'))return '本行还要装弹道宝石，才有侧边剑气可以合拢。';
  return '';
 }
@@ -432,7 +431,7 @@ function help(){
  <h3>货物与批次</h3>
  <p>每批随机六种货。开局有一个买得起的核心，其他摊位有零至两个。代购和自购用同一批货。浅区和起步摊位刷到刻印凿时只有一枚，深入后可能有两枚，终战前最多三枚。按件付钱。</p>
  <p>本簿按预计批数核算理想上限，勾选的目标不保证出现。远征行程可以单独调整批次。全开十六孔需要 12 枚凿，先留 ${item.awl.price*12} C。换装和清空只修改计划，游戏内不退款。</p>
- <h3>未生效的格子也占位</h3><p>同一行最多两颗同类通用或一颗同名专属生效。弹道装入剑刃风暴会变灰。F3 可进试招场，F1 可用两名模拟队友练习交接。</p>`,btn('close',0,'知道了','primary'));
+ <h3>未生效的格子也占位</h3><p>适配的通用宝石按开孔数叠加。同名专属每行生效一颗。弹道装入剑刃风暴会变灰。F3 可进试招场，F1 可用两名模拟队友练习交接。</p>`,btn('close',0,'知道了','primary'));
 }
 function scrollToPanel(id) {
  if(window.matchMedia('(max-width:955px)').matches)el(id).scrollIntoView({block:'start',behavior:'instant'});

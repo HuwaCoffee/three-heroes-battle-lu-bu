@@ -22,6 +22,7 @@ public partial class Ash
         WildBoot();
         wild.seed=R.Range(1,999999);wild.guard=ChooseGuard(-1);wild.players=_inRoom?3:1;
         wild.pairs=PortPairs(wild.seed);
+        if(!_dawnSchool&&!_dawnDrill)WildRoadDay();
         for(int i=0;i<TargetCount;i++){
             var c=WildPlayer(i);if(c==null)continue;
             c.wild=wild;c.wh=new WildHero(c.role);c.saved=false;
@@ -162,6 +163,7 @@ public partial class Ash
     void WildSweep(){
         if(_inRoom)TeamClearFoes();
         else{foreach(var e in mob)e.rig.Dispose();mob.Clear();boss=null;}
+        wild.patrols.Clear();System.Array.Clear(wild.convoys,0,wild.convoys.Length);
         wild.ward=0;jobs.Clear();System.Array.Clear(wild.active,0,35);
         for(int j=0;j<TargetCount;j++){
             var c=WildPlayer(j);if(c==null)continue;
@@ -233,12 +235,18 @@ public partial class Ash
                 for(int j=0;j<TargetCount;j++){var c=WildPlayer(j);if(c!=null&&!c.WildTaken(i))all=false;}
                 if(all)candidates.Add(i);
             }
-            for(int k=0;k<2&&candidates.Count>0;k++){
+            // Longer first-day sweeps leave fewer new stops. Only retake fully
+            // claimed camps and elites. Pending rewards stay where they fell.
+            int cleared=0;
+            for(int i=1;i<32;i++)if(HasWildBit(w.done,i)&&!Facility(i))cleared++;
+            int raids=Min(6,2+Max(0,cleared-7)/3);
+            for(int k=0;k<raids&&candidates.Count>0;k++){
                 int ix=R.Range(0,candidates.Count);int i=candidates[ix];candidates.RemoveAt(ix);
                 w.raids|=1u<<i;w.done&=~(1u<<i);w.drops[i]=V.zero;
                 for(int j=0;j<TargetCount;j++){var c=WildPlayer(j);if(c!=null)c.wh.taken&=~(1UL<<i);}
             }
-            WildNotice("第二日   ·   领取首夜赐福，光柱边的行商已开店",2,5);
+            WildRoadDay();
+            WildNotice("第二日  ·  首夜赐福与行商已到，地图标出运饷队",2,5);
         }else{
             w.phase=4;w.left=w.tuning.preparationSeconds;w.radius=800;w.reveal=true;
             WildNotice("终战整备   ·   F 领取补给，再按 F 购物   ·   "+w.tuning.preparationSeconds+" 秒后决战",2,5);
@@ -262,7 +270,7 @@ public partial class Ash
         }
         if(pause){
             WOneLine("左键 / Q  普攻     右键 / E  特殊技     R  满能量大招     空格  闪避     G  饮药",cx-385,cy+147,770,32,18,paper);
-            WOneLine("M  地图标点     P  角色     Tab  天赋     L  白帆渡     F  交互     V  到岸交灯",cx-385,cy+184,770,32,18,fog);
+            WOneLine("M  地图标点     P  装配     Tab  赐福     L  白帆渡     F  交互     V  到岸交灯",cx-385,cy+184,770,32,18,fog);
             if(Btn("游戏设置",cx-103,cy+235,206,false,42))_overlay=Overlay.Settings;
         }else {
             if(PortResult(cx-385,cy+133,770))return;

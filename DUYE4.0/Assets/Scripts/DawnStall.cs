@@ -68,7 +68,7 @@ public partial class Ash
         // Do not overwrite the selected slot of an active transaction.
         if(_stallOrder!=null&&_stallOrder.pending)return;
         _stallHover=null;
-        DawnPage(-1);
+        VisitPage(Leaf.Pouch);
     }
     void StallChangeBuyer(Ash buyer,int id){
         _stallOrder=null;

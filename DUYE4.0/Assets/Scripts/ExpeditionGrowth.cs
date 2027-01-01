@@ -9,28 +9,23 @@ public partial class Ash
     const int WildFirst=32,WildSecond=33,WildEnd=34;
     bool WildModal=>Market!=null&&(_portOpen||wildPage!=0||wh!=null&&wh.source!=-1||_overlay!=Overlay.None);
     V wildPoint;
+    const int ClearFieldPin=9;
     int wildClick;
     void WildClick(int cmd)=>WildClick(cmd,V.zero);
     void WildClick(int cmd,V point){wildClick=cmd;wildPoint=point;}
     int WildInput(){
         if(wild==null||wh==null||_overlay!=Overlay.None||_portOpen)return 0;
         int cmd=wildClick;wildClick=0;
+        if(cmd>0)return cmd;
         if(Key(KeyCode.Escape)){
-            if(wildPage!=0){wildPage=0;return 0;}
+            if(wildPage!=0){PreviousPage();return 0;}
             return wh.source!=-1?3:0;
         }
         if(wh.source==-1){
-            WildPanels();
-            if(wildPage==4){
-                if(AtStall&&DawnNear()!=_dawnShop){_dawnShop=-1;wildPage=0;return 0;}
-                if(Key(KeyCode.F)){
-                    if(!AtStall&&!_dawnSchool&&DawnNear()>=0)DawnPage(DawnNear());else wildPage=0;
-                    return 0;
-                }
-            }
-        }
+            if(AtStall&&DawnNear()!=_dawnShop){_dawnShop=-1;PreviousPage();return 0;}
+            if(FieldPageKey())return 0;
+        }else wildPage=0;
         if(wildPage==1&&Key(KeyCode.H)){PortGuideToggle();return 0;}
-        if(cmd>0)return cmd;
         if(wildPage!=0)return 0;
         if(wh.source!=-1){
             if(Key(KeyCode.Tab)&&PortCanFlip(wh.source))return 8;
@@ -66,10 +61,27 @@ public partial class Ash
             panel[stat.id]=Min(stat.cap,stat.AtLevel(role,levels[stat.id])+(wh.level-1)*(stat.id=="HP"?4:2));
         }
     }
+    // Only expedition earnings use the daylight curve. Direct level grants for
+    // practice and a replacement joining a party retain their exact values.
+    int WildEarn(int value){
+        if(wh==null||h==null||value<=0||wh.level>=15)return 0;
+        int scale=100;
+        if(wild!=null&&!_dawnDrill&&!_dawnSchool){
+            var cfg=wild.tuning;
+            if(wild.phase==0)scale=wh.level<6?cfg.firstXPPercent:
+                wh.level<10?cfg.firstVeteranPercent:cfg.firstExpertPercent;
+            else if(wild.phase==2&&wh.level>=12)scale=cfg.secondExpertPercent;
+        }
+        int credit=Min(100*(15-wh.level)-wh.xp,Max(1,(value*scale+50)/100));
+        WildXP(credit);
+        return credit;
+    }
+    static string WildGain(int earned)=>earned>0?"   经验 +"+earned:"";
     void WildXP(int value){
         if(wh==null||h==null)return;
         wh.xp+=value;int old=wh.level;
         while(wh.xp>=100&&wh.level<15){wh.xp-=100;wh.level++;}
+        if(wh.level>=15)wh.xp=0;
         if(old==wh.level)return;
         WildStats();
         float capHP=LifeCap(S("HP"));
@@ -231,9 +243,9 @@ public partial class Ash
                 wh.port.Claim(i,IsRaid(i),false,false);
                 int xp=type=="camp"?24:type=="elite"?48:type=="fort"?76:40;
                 int priorLevel=wh.level;
-                WildXP(xp);wh.pots=Min(wh.maxPots,wh.pots+(i==WildSecond?wh.maxPots:1));
+                int earned=WildEarn(xp);wh.pots=Min(wh.maxPots,wh.pots+(i==WildSecond?wh.maxPots:1));
                 Heal(h.max*(i==WildSecond?1:.22f));Ring(h.p,1.8f,jade,.48f);
-                Tell("补给  ·  经验 +"+xp,2);
+                Tell("已补给"+WildGain(earned),2);
                 if(wh.level==priorLevel)Play("Choose");
             }else WildOffer(i);
             return;
@@ -267,6 +279,9 @@ public partial class Ash
         if(wild==null||seat<0||seat>=TargetCount)return;
         var c=Living(seat);if(c==null||c.wh==null)return;
         if((cmd&DawnFlag)!=0){c.DawnAction(cmd);return;}
+        if(cmd==ClearFieldPin){
+            wild.pins[seat]=V.zero;wild.ages[seat]=0;return;
+        }
         if(cmd==7&&float.IsFinite(point.x)&&float.IsFinite(point.z)&&Abs(point.x)<=300&&Abs(point.z)<=240){
             wild.pins[seat]=new V(point.x,0,point.z);wild.ages[seat]=120;return;
         }

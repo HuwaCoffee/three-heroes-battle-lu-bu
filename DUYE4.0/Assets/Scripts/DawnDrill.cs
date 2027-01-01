@@ -211,14 +211,14 @@ public partial class Ash
         if(Gear.pack[hero.code]>0)return "按 P 在背包换上「"+hero.name+"」";
         if(DrillFerry&&_drillGifts==0)return "按 V 请伙伴送来「"+a.name+"」和「"+b.name+"」";
         if(Gear.Carries(hero.code)&&Gear.Spare(0)>=0){
-            if(Gear.pack[a.code]>0||Gear.pack[b.code]>0)return "按 P 选普攻空槽，再点背包里的宝石";
+            if(Gear.pack[a.code]>0||Gear.pack[b.code]>0)return "按 P 把宝石拖到普攻空孔";
         }
         if(DrillFerry&&Gear.open[0]==1&&_drillGifts>0)return "刻印凿要 35 C，去铸坊赚赏金";
         if(!DrillFerry&&!WildTaken(_drillSite))return "按 F 领取金色补给，再找武器商人";
-        if(Gear.open[0]==1&&Gear.cash>=Token("awl").price)return "按 F 买刻印凿，再按 P 给普攻开孔";
+        if(Gear.open[0]==1&&Gear.cash>=Token("awl").price)return "买刻印凿，拖到普攻的开孔处";
         if(wh.spent<wh.level/3)return "按 K 选择一项锻体";
         if(_drillSite==9)return "合练完成，按 T 重开或 Esc 退出";
-        return Gear.Installed>=2?"两颗宝石已生效，去要塞试试":"可换装或求购，准备好就出发";
+        return Gear.Installed>=2?"宝石已生效，去要塞试试":"可换装或求购，准备好就出发";
     }
     void DrillHUD(){
         if(_party.Stage!=Party.Fight){

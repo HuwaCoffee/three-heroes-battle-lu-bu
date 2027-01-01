@@ -104,7 +104,7 @@ public partial class Ash
     void StallProof(){
         UnityEngine.Random.InitState(1132);role=0;Menu();StartRun(false,true);
         var saved=cam.targetTexture;var active=RenderTexture.active;
-        var target=RenderTexture.GetTemporary(Screen.width,Screen.height,24,RenderTextureFormat.ARGB32);
+        var target=RenderTexture.GetTemporary(cam.pixelWidth,cam.pixelHeight,24,RenderTextureFormat.ARGB32);
         float t=15;
         void Check(bool good,string name)=>WildAssert(good,"stall "+name);
         void Go(int site){
@@ -217,7 +217,7 @@ public partial class Ash
             Check(Gear.wish==Token("n").code&&Gear.cash==30,"request without paying");
             ClickAt(1153,702);Check(Gear.wish==0,"cancel wish");
             CoopLeave("",true);Menu();
-            Debug.Log("STALL_CHECK_PASS "+Screen.width+"x"+Screen.height);
+            Debug.Log("STALL_CHECK_PASS "+cam.pixelWidth+"x"+cam.pixelHeight);
         }finally{
             _stallAuditPointer=null;_stallAuditTime=-1;
             cam.targetTexture=saved;RenderTexture.active=active;RenderTexture.ReleaseTemporary(target);
@@ -241,7 +241,7 @@ public partial class Ash
             (0,new XY(338,442)),(79,new XY(338,442)),(103,MerchAt(4)),(127,MerchAt(4)),
             (148,new XY(1225,759)),(181,new XY(1225,759)),(196,MerchAt(5)),(227,MerchAt(5)),
             (242,new XY(1234,756)),(273,new XY(1234,756)),(286,new XY(1220,42)),(301,new XY(1220,42)),
-            (325,new XY(550,271)),(356,new XY(550,271)),(382,new XY(1242,748)),(410,new XY(1242,748)),
+            (325,new XY(74,650)),(339,new XY(74,650)),(375,new XY(551,272)),(400,new XY(551,272)),(410,new XY(622,294)),
             (435,new XY(1161,38)),(448,new XY(1161,38)),(468,MerchAt(3)),(481,MerchAt(3)),
             (495,new XY(751,703)),(504,new XY(751,703)),(531,new XY(1232,758)),(552,new XY(1232,758)),
             (571,new XY(1215,41)),(581,new XY(1215,41)),(610,new XY(835,329)),(646,new XY(835,329))
@@ -250,12 +250,12 @@ public partial class Ash
             (0,new XY(323,391)),(78,new XY(323,391)),(92,MerchAt(3)),(116,MerchAt(3)),
             (133,new XY(754,703)),(142,new XY(754,703)),(163,new XY(1231,756)),(190,new XY(1231,756)),
             (208,MerchAt(5)),(233,MerchAt(5)),(247,new XY(1235,756)),(270,new XY(1235,756)),
-            (292,new XY(1219,43)),(309,new XY(1219,43)),(342,new XY(404,270)),(365,new XY(404,270)),
-            (390,new XY(1111,375)),(412,new XY(1111,375)),(430,new XY(1257,750)),(449,new XY(1257,750)),
+            (292,new XY(1219,43)),(309,new XY(1219,43)),(342,new XY(74,650)),(357,new XY(74,650)),
+            (391,new XY(405,272)),(419,new XY(405,272)),(439,new XY(574,363)),(464,new XY(1331,35)),
             (478,new XY(1331,35)),(612,new XY(1331,35))
         };
-        var clickA=new[]{112,153,218,246,289,335,395,439,476,498,538,573};
-        var clickB=new[]{109,135,166,217,252,295,348,432,480};
+        var clickA=new[]{112,153,218,246,289,335,439,476,498,538,573};
+        var clickB=new[]{109,135,166,217,252,295,348,465,480};
         try{
             for(_filmFrame=0;_filmFrame<total;_filmFrame++){
                 bool forge=_filmFrame>=first;
@@ -282,6 +282,13 @@ public partial class Ash
                     var last=path[k-1];var next=path[k];
                     XY p=XY.Lerp(last.p,next.p,SmoothStep(0,1,(float)(f-last.f)/(next.f-last.f)));
                     _stallAuditPointer=p;
+                    int grab=forge?348:335,drop=forge?413:392;
+                    _proofHeld=f>=grab&&f<drop;
+                    if(f==drop){
+                        _proofRelease=true;cam.Render();_proofRelease=false;
+                        int command=WildInput();WildAssert(command!=0,"release directly uses tool");
+                        WildCommand(0,command,wildPoint);
+                    }
                     if(Array.IndexOf(forge?clickB:clickA,f)>=0){
                         UIClick(cx-720+p.x,cy-425+p.y);
                         int request=WildInput();if(request!=0)WildCommand(0,request,wildPoint);
@@ -296,7 +303,7 @@ public partial class Ash
                 }else{
                     if(f==190)WildAssert(Gear.cash==50&&GemPoints(1,'a')==32,"show moon range");
                     if(f==287)WildAssert(Gear.cash==0&&Embers==1,"show hammer paid");
-                    if(f==410)WildAssert(_pouchPreview==2,"show genuine upgrade preview");
+                    if(f==410)WildAssert(_pouchDrag==Token("mallet").code&&_pouchMoved&&_pouchPreview==0,"show direct drop");
                     if(f==453)WildAssert(Gear.cash==0&&Embers==0&&GemPoints(1,'a')==50,"show gold upgrade");
                     if(f==512)WildAssert(zone!=null&&Abs(zone.radius-special.radius*1.5f)<.001f,"show larger storm");
                 }
@@ -324,7 +331,7 @@ public partial class Ash
             }
             Debug.Log("STALL_SHOW_PASS "+total+" frames");
         }finally{
-            _filmCue=null;_stallAuditTime=-1;_stallAuditPointer=null;muted=silent;
+            _proofHeld=_proofRelease=false;_filmCue=null;_stallAuditTime=-1;_stallAuditPointer=null;muted=silent;
             cam.targetTexture=saved;RenderTexture.active=active;RenderTexture.ReleaseTemporary(target);Destroy(tex);
         }
     }

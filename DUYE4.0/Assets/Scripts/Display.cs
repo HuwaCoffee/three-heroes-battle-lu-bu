@@ -267,7 +267,10 @@ public partial class Ash {
  void OnPostRender(){
    paints++;
    GL.PushMatrix();
-   sc=Min(Screen.width/1440f,Screen.height/900f);W=Screen.width/sc;H=Screen.height/sc;cx=W*.5f;cy=H*.5f;
+   // Camera targets can exceed the physical desktop in an offscreen audit.
+   int pixelsX=cam.pixelWidth,pixelsY=cam.pixelHeight;
+   if(pixelsX<=0||pixelsY<=0){GL.PopMatrix();return;}
+   sc=Min(pixelsX/1440f,pixelsY/900f);W=pixelsX/sc;H=pixelsY/sc;cx=W*.5f;cy=H*.5f;
    GL.LoadPixelMatrix(0,W,H,0);
    click=pendingClick==mode;
    pendingClick=null;

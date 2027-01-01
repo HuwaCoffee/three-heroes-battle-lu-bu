@@ -5,7 +5,6 @@ using XY=UnityEngine.Vector2;
 
 public partial class Ash
 {
-    int wildPage;
     int _wFocus=-1,_wSkill=-1,_wBook;
     static readonly string[] wDays={"第一日","第一夜","第二日","第二夜","决战整备","最终决战"};
     static string WTime(float seconds)
@@ -19,6 +18,15 @@ public partial class Ash
     static bool WBit(uint value,int i)=>i>=0&&i<32&&(value&(1u<<i))!=0;
     bool WGift(int i)=>i>=0&&i<wild.drops.Length&&wild.drops[i]!=V.zero&&(wh.taken&(1UL<<i))==0;
     bool WFlag(int i)=>i>=0&&i<3&&wild.ages[i]>0;
+    int ConvoyIndex(V pin){
+        if(wild==null||wild.phase!=2)return -1;
+        for(int i=0;i<wild.convoys.Length;i++){
+            V pos=wild.convoys[i];
+            if(pos!=V.zero&&Dist(pin,pos)<1)return i;
+        }
+        return -1;
+    }
+    bool TrackingConvoy=>wild!=null&&wild.phase==2&&WFlag(WSelf)&&ConvoyIndex(wild.pins[WSelf])>=0;
     bool WSeen(int site)
     {
         var place=Isles[site];
@@ -41,15 +49,6 @@ public partial class Ash
         _sampleRoad41.goal=_wPinned.goal=_wPreview.goal=-1;
         _wHero=null;
     }
-    void WildPanels()
-    {
-        if(WCard||wh.source!=-1){wildPage=0;return;}
-        if(_dawnSchool&&Key(KeyCode.M))return;
-        if(SatchelKeys())return;
-        int open=Key(KeyCode.M)?1:Key(KeyCode.P)?2:Key(KeyCode.Tab)?3:0;
-        if(open==2||Key(KeyCode.B)){if(AtStall)StallPack();else if(wildPage==4&&_dawnTab==1)wildPage=0;else DawnPage(-1);return;}
-        if(open>0){wildPage=wildPage==open?0:open;_wBook=0;_wSkill=-1;}
-    }
     void WildGUI()
     {
         if(wild==null||wh==null||h==null)return;
@@ -70,9 +69,11 @@ public partial class Ash
         float deliveryY=destination>=0&&prompt!=""?actionY-50:actionY;
         _wTagBottom=deliveryY-44;
         DrawNumbers();
-        WNavigation(leader!=null);
+        bool busy=leader!=null;
+        if(!busy)foreach(var u in mob)if(u.wildSite==0&&Live(u)&&(u.p-h.p).sqrMagnitude<100){busy=true;break;}
+        WNavigation(busy);
         WHealth();
-        WProgress(leader,banner);
+        WProgress(leader,banner,busy);
         PortHUD(leader,destination>=0);
         if(h.hp>0){DawnHUD();}
         else if(!_inRoom)WMessage("已倒地",H-112,23,wBlood);
@@ -127,6 +128,13 @@ public partial class Ash
             if(marked){
                 WGlassBar(a.x-34,a.y,68,6,e.hp/Max(1,e.max),wBanner);
                 WBannerIcon(a-XY.up*(22+1.8f*Sin(clock*4)),1);
+                continue;
+            }
+            if(e.paymaster){
+                WGlassBar(a.x-54,a.y,108,6,e.hp/Max(1,e.max),wWarm);
+                Fade(a.x-56,a.y-33,114,32,A(wBlack,.88f),A(wBlack,.51f));
+                RelicSprite(7,a.x-53,a.y-34,33,33);
+                WOneLine("押运官",a.x-14,a.y-33,72,32,18,wWarm,1,true);
                 continue;
             }
             float width=e.wildLead?105:e.kind>=3?82:49;
@@ -203,23 +211,28 @@ public partial class Ash
         WOneLine(wh.pots+" / "+wh.maxPots,left+127,top+48,64,26,16,wh.pots>0?wWhite:wSoft,1);
         if(shield+_dawn.ward>0)WOneLine("盾 "+CeilToInt(shield+_dawn.ward),left+193,top+48,70,26,16,wGlow,2);
     }
-    void WProgress(Unit leader,bool banner)
+    void WProgress(Unit leader,bool banner,bool busy)
     {
         float x=W-298;
-        WVeil(W-22,46,366,108);
-        T(wh.level>=15?"满级经验":"升级经验",x,18,146,29,18,wSoft,1);
-        T(wh.level>=15?wh.xp.ToString():wh.xp+" / 100",x+105,18,150,29,19,wWhite,2,true);
-        WGlassBar(x,54,255,6,wh.level>=15?1:wh.xp*.01f,wGlow);
+        // On the road, group shortcuts into one compact row. In combat, leave key labels
+        // on their actual flasks and actions. The level remains beside health.
         int available=Max(0,wh.level/3-wh.spent);
-        string next=available>0?"待锻体 × "+available+"    按 K 分配":
-            wh.level<15?"下次锻体    Lv. "+((wh.level/3+1)*3):"锻体已完成";
-        T(next,x-31,66,286,32,17,available>0?wWarm:wSilver,2);
-        T("M  地图     P  配装     Tab  赐福",x-52,99,307,28,16,wSoft,2);
-        if(h.hp>0&&wild.elapsed<18&&leader==null){
-            WOneLine("F  互动     G  饮药     空格  闪避",x-65,129,320,28,16,wSilver,2);
-            WOneLine("E  特殊技     R  满能量时施放大招",x-75,156,330,28,16,wSilver,2);
-            if(wild.tuning.travelSpeedPercent>100)
-                WOneLine("WASD  野外持续移动自动加速",x-65,183,320,28,16,wGlow,2);
+        if(wh.level<15||!busy){
+            WVeil(W-22,46,366,busy?73:108);
+            float nextY=18;
+            if(wh.level<15){
+                T("经验",x,18,146,29,18,wSoft,1);
+                T(wh.xp+" / 100",x+105,18,150,29,19,wWhite,2,true);
+                WGlassBar(x,54,255,6,wh.xp*.01f,wGlow);
+                nextY=66;
+            }
+            if(!busy){
+                if(available>0){
+                    WOneLine("K   锻体   × "+available,x-26,nextY,281,32,18,wWarm,2,true);
+                    nextY+=33;
+                }
+                WOneLine("M  地图     P  装配     Tab  赐福",x-52,nextY,307,28,16,wSoft,2);
+            }
         }
         bool day=wild.phase==0||wild.phase==2;
         bool timed=day||wild.phase==4;
@@ -238,6 +251,7 @@ public partial class Ash
         GL.End();
         T(clockLabel,cx+23,10,148,38,24,dangerTime?wBlood:wWhite,1,true);
         string objective=wild.phase==5?"击败最终首领":wild.phase==4?"整备后迎战最终首领":
+            !outside&&wild.left>120&&TrackingConvoy?"截获军饷   ·   击败押运官":
             WGuard?(outside?"离开雾区   ·   ":day?"入夜集合   ·   ":"守夜   ·   ")+Isles[wild.guard].name:
             "开启瞭望塔，查明守夜点";
         T(objective,cx-275,49,550,32,18,outside?wBlood:WGuard?wWarm:wSilver,0,true);
@@ -342,18 +356,20 @@ public partial class Ash
             int index=(WSelf+i)%3;
             if(!WFlag(index))continue;
             var spot=wild.pins[index];
+            bool convoy=ConvoyIndex(spot)>=0;
+            if(convoy&&Dist(h.p,spot)<12)continue;
             int site=WNearestSite(spot,6);
             if(i==0){
                 WFollow(_wPinned,spot,h.p);
                 int next=_wPinned.next;
                 bool turn=next>=0&&next!=site;
-                string target=turn?"途经 "+WSiteName(next):guardPin?"守夜点":site<0?"标记":WSiteName(site);
+                string target=turn?"途经 "+WSiteName(next):guardPin?"守夜点":convoy?"运饷队":site<0?"标记":WSiteName(site);
                 if(Dist(h.p,spot)>4)
                     WTag(turn?Isles[next].p:spot,target,guardPin?wWarm:wSeatTone[index],false,_wPinned.aim);
                 continue;
             }
             if(WGuard&&Dist(spot,Isles[wild.guard].p)<4||Dist(spot,h.p)<4)continue;
-            WTag(spot,"P"+(index+1)+" "+(site<0?"标记":WSiteName(site)),wSeatTone[index]);
+            WTag(spot,"P"+(index+1)+" "+(convoy?"运饷队":site<0?"标记":WSiteName(site)),wSeatTone[index]);
         }
         if(WGuard&&!guardPin&&Dist(h.p,Isles[wild.guard].p)>9)
             WTag(Isles[wild.guard].p,"守夜点",wWarm);
@@ -383,6 +399,21 @@ public partial class Ash
             if(PortOrderFocus&&PortDestination()>=0)return;
         }
         int goal=_wSuggestion=WDayGoal();
+        if(wild.phase==2){
+            // Replace the routine suggestion rather than adding another tag.
+            float best=goal<0?112:Min(98,Dist(h.p,Isles[goal].p)+10);
+            V target=V.zero;
+            foreach(V pay in wild.convoys){
+                if(pay==V.zero)continue;
+                float d=Dist(h.p,pay);if(d<12||d>=best)continue;
+                best=d;target=pay;
+            }
+            if(target!=V.zero){
+                WFollow(_sampleRoad41,target,h.p);
+                WTag(target,"运饷队",wWarm,false,_sampleRoad41.aim);
+                return;
+            }
+        }
         if(goal>=0&&Dist(h.p,Isles[goal].p)>(Facility(goal)?6:12)){
             if((goal==12||goal==29||goal==13)&&wild.phase==0){
                 WFollow(_sampleRoad41,Isles[goal].p,h.p);
