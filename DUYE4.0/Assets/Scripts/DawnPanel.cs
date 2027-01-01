@@ -44,7 +44,7 @@ public partial class Ash
         RectTex(x,y,size,size,new Color(dim,dim,dim,1),_dawnAtlas,(icon%16)/16f,1-(icon/16+1)/16f,1/16f,1/16f);
     }
     void DawnResetView(){
-        DropComparison();StallReset();
+        DropComparison();StallReset();_purseGlow=_experienceGlow=default;
         _dawnStage=_dawnSchool?2:0;_dawnFor=-1;_dawnShop=-1;_dawnRow=_dawnPage=_dawnTab=_dawnShelf=_dawnSelected=0;_dawnSlot=_dawnInspect=-1;
         _dawnPendingInspect=-1;_dawnNews="";_dawnNewsEnd=0;_dawnStamp=0;_dawnIncoming=_dawnPinned=0;
     }

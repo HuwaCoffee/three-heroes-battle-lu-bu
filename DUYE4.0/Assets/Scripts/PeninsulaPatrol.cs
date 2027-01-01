@@ -121,14 +121,10 @@ public partial class Ash
         for(int j=0;j<TargetCount;j++){
             var ally=WildPlayer(j);if(ally?.h==null||Dist(ally.h.p,fallen.p)>36)continue;
             int earned=ally.WildEarn(bounty?42:wild.phase==2?16:10);
-            if(!bounty){
-                if(earned>0)ally.Popup(fallen.p+Y*2.2f,"+"+earned+" 经验",gold,false);
-                continue;
-            }
+            if(!bounty)continue;
             bool potion=ally.wh.pots<ally.wh.maxPots;
             if(potion)ally.wh.pots++;
             ally.Gear.cash+=coins;ally.Gear.earned+=coins;
-            ally.Popup(ally.h.p+Y*2.9f,"+"+coins+" C",gold,true);
             ally.Tell("截获军饷   +"+coins+" C"+(potion?"   药瓶 +1":"")+WildGain(earned),2,2.6f);
         }
         if(!bounty)return;

@@ -5,6 +5,8 @@ using V=UnityEngine.Vector3;
 public partial class Ash
 {
     void RoadAudit(){
+        var glow=new GainGlow();
+        WildAssert(glow.Read(0,0)==0&&glow.Read(20,1)==1&&glow.Read(20,2)==0&&glow.Read(40,3)==1&&glow.Read(0,3)==0,"counter flashes only when this seat earns");
         Vector2Int last=new(1237,708);
         foreach(var screen in new[]{new Vector2Int(1920,1080),new Vector2Int(2560,1440),new Vector2Int(3840,2160),new Vector2Int(3440,1440)}){
             WildAssert(ChoosePixels(true,screen,last)==screen&&ChoosePixels(false,screen,last)==last,"native and restore "+screen);
@@ -134,7 +136,9 @@ public partial class Ash
         int pocket=Gear.cash,ledger=Gear.earned;
         wh.pots=1;
         Remove(pay);
-        Tick(14);WildShot("04-reward");
+        Tick(14);
+        WildAssert(!nums.Exists(n=>n.text!=null&&n.text.EndsWith(" C")),"no duplicate world-space payout over combat");
+        WildShot("04-reward");
         RoadKill(pay);Arrive(Isles[0].p);Arrive(atRoad);
         WildAssert(Gear.cash==pocket+w.tuning.convoyCoins&&Gear.earned==ledger+w.tuning.convoyCoins&&
             !WFlag(0)&&w.convoys[1]==V.zero&&wh.pots==2&&!mob.Exists(u=>u.road==escort&&u.paymaster),"bounty and bottle once");

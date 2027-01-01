@@ -206,7 +206,7 @@ public partial class Ash
         if(wild.stones.Count>0)return "靠近宝石按 F 拾取，多件按 X 切换";
         var hero=Token(DrillCards[role,0]);
         var a=Token(DrillCards[role,1]);var b=Token(DrillCards[role,2]);
-        if(Gear.open[0]==1&&Chisels>0)return "按 P，点普攻的「开孔」，消耗刻印凿";
+        if(Gear.open[0]==1&&Chisels>0)return "按 P，将刻印凿拖到普攻的「开孔」";
         if(DrillFerry&&!Gear.Carries(hero.code)&&Gear.cash>=hero.price)return "按 F 看商店，推荐「"+hero.name+"」  "+hero.price+" C";
         if(Gear.pack[hero.code]>0)return "按 P 在背包换上「"+hero.name+"」";
         if(DrillFerry&&_drillGifts==0)return "按 V 请伙伴送来「"+a.name+"」和「"+b.name+"」";

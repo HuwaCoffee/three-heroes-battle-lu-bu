@@ -105,6 +105,7 @@ public partial class Ash
         Check(wh.level==3&&S("HP")==108&&SmithGain(stats[0])=="+15点"&&NextValue(stats[0])==123,"level bonus excluded from displayed training gain");
         Shot("07h-body");SmithClick(1155,753);
         Check(wh.spent==spent+1&&Gear.cash==cash&&S("HP")==123&&h.max==123,"growth consumes level point only");
+        Check(notice=="锻体  ·  生命上限 +15点","training receipt matches preview");
         SmithClick(808,37);Check(_dawnTab==1,"return to equipment");
         SmithClick(552,37);Check(wildPage==3,"tab opens blessings");
         _wBook=100;_wSkill=-1;

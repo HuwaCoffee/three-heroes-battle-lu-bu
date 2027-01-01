@@ -222,7 +222,6 @@ public partial class Ash
             wh.paidSites|=1UL<<id;
         }
         Gear.cash+=prize;Gear.earned+=prize;
-        Popup(h.p+Y*2.9f,"+"+prize+" C",gold,true);
         Play("CoinPay",.58f,1.16f);
     }
 
@@ -390,9 +389,12 @@ public partial class Ash
     }
     string DawnBody(int index){
         if(wh.level/3<=wh.spent)return "每升至 3 的倍数级获得一次锻体";
-        if(Array.IndexOf(DawnStats,index)<0||!CanGrow(stats[index])||!Grant(catalog.Length+index))return "该项已达上限";
+        if(Array.IndexOf(DawnStats,index)<0||!CanGrow(stats[index]))return "该项已达上限";
+        var stat=stats[index];
+        string gain=SmithGain(stat);
+        if(!Grant(catalog.Length+index))return "该项已达上限";
         wh.spent++;Play("ForgeBody",.69f);Ring(h.p,1.45f,jade,.48f);
-        return "锻体  ·  "+stats[index].name+StatGain(stats[index]);
+        return "锻体  ·  "+stat.name+" "+gain;
     }
     string DawnWant(int code,int row){
         if(!_inRoom||row>=4)return "";

@@ -221,9 +221,13 @@ public partial class Ash
             WVeil(W-22,46,366,busy?73:108);
             float nextY=18;
             if(wh.level<15){
-                T("经验",x,18,146,29,18,wSoft,1);
+                float pulse=_experienceGlow.Read(wh.level*100+wh.xp,clock);
+                T("经验",x,18,146,29,18,Color.Lerp(wSoft,wWarm,pulse),1);
                 T(wh.xp+" / 100",x+105,18,150,29,19,wWhite,2,true);
-                WGlassBar(x,54,255,6,wh.xp*.01f,wGlow);
+                WGlassBar(x,54,255,6,wh.xp*.01f,Color.Lerp(wGlow,wWhite,pulse));
+                if(pulse>0){
+                    WBegin();WGlow(new XY(x+255*wh.xp*.01f,57),16,A(wGlow,.62f*pulse),16);GL.End();
+                }
                 nextY=66;
             }
             if(!busy){

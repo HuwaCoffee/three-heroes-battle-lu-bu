@@ -33,11 +33,30 @@ public partial class Ash
                 return cd[3]<=0?"可用":cd[3].ToString("0.0")+" 秒";
         }
     }
+    // Reward feedback belongs next to this player's counters. The host shares
+    // its floating combat numbers with the party, while each wallet is private.
+    struct GainGlow {
+        int last;
+        float began;
+        bool seen;
+        public float Read(int amount,float now){
+            if(!seen||amount<last){seen=true;began=now-2;}
+            else if(amount>last)began=now;
+            last=amount;
+            return Clamp01(1-(now-began)/.92f);
+        }
+    }
+    GainGlow _purseGlow,_experienceGlow;
     void DawnHUD(){
         float top=_inRoom?214:106;
         if(!_dawnSchool&&!(_inRoom&&InCourt&&_courtMarket.rest)){
-        Fade(15,top,173,39,A(wBlack,.89f),A(wBlack,0));
-        DawnIcon(151,29,top+1,35);WOneLine(Gear.cash+" C",71,top,102,38,20,wWarm,1,true);
+            float pulse=_purseGlow.Read(Gear.earned,clock);
+            Fade(15,top,173,39,A(wBlack,.89f),A(wBlack,0));
+            if(pulse>0){
+                Fade(15,top,168,39,A(wWarm,.18f*pulse),A(wWarm,0));
+                WBegin();WGlow(new XY(46,top+19),26+16*(1-pulse),A(wWarm,.42f*pulse),21);GL.End();
+            }
+            DawnIcon(151,29,top+1,35);WOneLine(Gear.cash+" C",71,top,102,38,20,Color.Lerp(wWarm,wWhite,pulse),1,true);
         }
         float left=cx-320,deck=H-105;
         WVeil(new XY(cx,H-47).x,H-47,426,124);
