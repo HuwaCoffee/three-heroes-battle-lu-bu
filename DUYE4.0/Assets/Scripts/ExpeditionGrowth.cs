@@ -133,7 +133,7 @@ public partial class Ash
         float range=(wild.left-22)*2f;
         int best=-1;
         for(int j=1;j<Isles.Length;j++){
-            if(!WildRest(j)||WildPrayed(j))continue;
+            if(!WildRest(j)||WildPrayed(j)||!FogTimeFor(Isles[j].p,2))continue;
             float d=Dist(h.p,Isles[j].p);
             if(d<range){range=d;best=j;}
         }

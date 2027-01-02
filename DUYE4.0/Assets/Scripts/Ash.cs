@@ -201,11 +201,9 @@ public partial class Ash:MonoBehaviour{
   if(mode==Mode.Fight){
     if(auto){if(finale<=0)Bot();dt=1/60f;}
     else if(wild!=null){
-      bool hadPanel=WildModal;
-      int cmd=WildInput();if(cmd!=0)WildCommand(0,cmd,wildPoint);
-      if(hadPanel&&!WildModal){_menuLeftHeld=Input.GetMouseButton(0);_attackPressed=mouseAim=false;}
-      if(WildModal)ApplyCombat(default);else Controls();
-      if(WildModal){WildView(dt);h.rig.Pose(h,timer,high?highAge:-1);DrawFX(0);return;}
+      if(PauseForJournal()){
+        WildView(dt);h.rig.Pose(h,timer,high?highAge:-1);DrawFX(0);return;
+      }
     }else if(InCourt&&CourtFrame(dt))return;
       else Controls();
     if(mode==Mode.Fight){

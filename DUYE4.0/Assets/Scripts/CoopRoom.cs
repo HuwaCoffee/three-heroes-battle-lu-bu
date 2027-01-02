@@ -200,7 +200,10 @@ public partial class Ash
                 bool modal=(InExpedition||InCourt)&&WildModal;
                 if(InExpedition)command=WildInput();
                 else if(InCourt)command=CourtInput();
-                if(modal||(InExpedition||InCourt)&&WildModal)_awaitUp=true;
+                if(modal||(InExpedition||InCourt)&&WildModal){
+                    _awaitUp=true;
+                    if(InExpedition)input=AtlasInput();
+                }
                 else {
                     if(InExpedition&&Key(KeyCode.F4))SwapView42();
                     if(InExpedition)zoom=Clamp(zoom-Input.mouseScrollDelta.y*.06f,.78f,1.36f);

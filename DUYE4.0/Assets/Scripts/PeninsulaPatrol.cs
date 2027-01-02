@@ -20,6 +20,7 @@ public partial class Ash
     // escorts first, one per region, so even a clean sweep has new destinations.
     void WildRoadDay(){
         var w=wild;var cfg=w.tuning;
+        w.course.Begin(w);
         w.patrols.Clear();System.Array.Clear(w.convoys,0,w.convoys.Length);
         bool late=w.phase==2;
         int limit=late?cfg.secondPatrols:cfg.firstPatrols;

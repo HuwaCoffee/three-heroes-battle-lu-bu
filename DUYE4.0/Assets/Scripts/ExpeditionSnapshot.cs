@@ -10,7 +10,7 @@ public partial class Ash
         var w=wild;
         void Point(V pt){writer.Write((short)Mathf.RoundToInt(pt.x*64));writer.Write((short)Mathf.RoundToInt(pt.z*64));}
         writer.Write((byte)w.phase);writer.Write((byte)w.guard);writer.Write(w.left);writer.Write(w.elapsed);
-        writer.Write(w.ward);writer.Write(w.radius);writer.Write(w.reveal);writer.Write(w.done);writer.Write(w.raids);writer.Write(w.towers);
+        writer.Write(w.ward);writer.Write(w.radius);w.mist.Write(writer);writer.Write(w.reveal);writer.Write(w.done);writer.Write(w.raids);writer.Write(w.towers);
         for(int i=0;i<3;i++){Point(w.pins[i]);writer.Write(w.ages[i]);}
         foreach(var p in w.drops)Point(p);
         foreach(var p in w.convoys)Point(p);
@@ -35,11 +35,12 @@ public partial class Ash
     void WildRead(BinaryReader reader){
         V Point()=>new V(reader.ReadInt16()/64f,0,reader.ReadInt16()/64f);
         if(wild==null)WildBoot();
-        var w=wild;int prev=w.phase;
+        var w=wild;int prev=w.phase;var prior=w.mist;bool known=w.reveal;
         w.phase=reader.ReadByte();w.guard=reader.ReadByte();w.left=reader.ReadSingle();w.elapsed=reader.ReadSingle();
-        w.ward=reader.ReadSingle();w.radius=reader.ReadSingle();w.reveal=reader.ReadBoolean();w.done=reader.ReadUInt32();w.raids=reader.ReadUInt32();w.towers=reader.ReadUInt32();
+        w.ward=reader.ReadSingle();w.radius=reader.ReadSingle();w.mist=MistFront.Read(reader,w.radius);w.reveal=reader.ReadBoolean();w.done=reader.ReadUInt32();w.raids=reader.ReadUInt32();w.towers=reader.ReadUInt32();
         if(w.phase>5||w.guard>=Isles.Length||!float.IsFinite(w.radius)||!float.IsFinite(w.left)||!float.IsFinite(w.elapsed))
             throw new InvalidDataException("雾钟半岛阶段无效");
+        if(prev==w.phase&&w.daylight)MistBell(prior,w.mist,!known&&w.reveal);
         if(prev!=w.phase){
             if((w.phase&1)==1){wildPage=0;wildClick=0;pendingClick=null;if(_portOpen)ClosePort();}
             Music((w.phase&1)==1?"Pulse":"Watch");

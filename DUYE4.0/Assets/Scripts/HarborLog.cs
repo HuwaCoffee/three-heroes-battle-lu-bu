@@ -188,10 +188,11 @@ public partial class Ash
     // This review build may coexist with a live 4.2.1 player on the same PC.
     // Never take the live lock or rotate its backups when importing progress.
     static PortBook LoadStallProfile(string directory,out PortStorage storage){
-        string target=directory==null?null:Path.Combine(directory,"harbor-market-424-trial.json");
+        string target=directory==null?null:Path.Combine(directory,"harbor-market-425-trial.json");
         storage=new PortStorage(target);storage.Acquire();
         if(directory==null)return storage.Load();
-        return storage.LoadTrial(Path.Combine(directory,"harbor-market-423-trial.json"),
+        return storage.LoadTrial(Path.Combine(directory,"harbor-market-424-trial.json"),
+            Path.Combine(directory,"harbor-market-423-trial.json"),
             Path.Combine(directory,"harbor-market-422-trial.json"),
             Path.Combine(directory,"harbor-market-42.json"),Path.Combine(directory,"harbor.json"));
     }

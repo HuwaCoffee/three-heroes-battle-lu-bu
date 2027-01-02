@@ -26,7 +26,7 @@ public partial class Ash
         if(yard){WEnemyBars(out _);DrawNumbers();}
         Fade(0,0,W,116,A(wBlack,.91f),A(wBlack,0),true);
         Fade(0,H-226,W,226,A(wBlack,0),A(wBlack,.97f),true);
-        WOneLine("渡夜    /    4.2.4     ·     余烬行路",53,23,480,41,22,wWarm,1,true);
+        WOneLine("渡夜    /    4.2.5     ·     逐雾",53,23,480,41,22,wWarm,1,true);
         WOneLine(shot.section, W-692,23,640,41,22,creamDawn,2,true);
         Box(57,79,W-114,1,A(wWarm,.37f));WStar(new Vector2(57,79),4,4,wWarm);
         WStar(new Vector2(W-57,79),4,4,wWarm);

@@ -2,6 +2,11 @@
     "firstDaySeconds": 480,
     "secondDaySeconds": 480,
     "preparationSeconds": 45,
+    "mistRounds": [
+        { "waitSeconds": 75, "moveSeconds": 105, "radius": 244, "damage": 2 },
+        { "waitSeconds": 75, "moveSeconds": 95,  "radius": 140, "damage": 3 },
+        { "waitSeconds": 40, "moveSeconds": 90,  "radius": 18,  "damage": 6 }
+    ],
     "travelSpeedPercent": 155,
     "vanguardCount": 6,
     "sweepDamagePercent": 72,

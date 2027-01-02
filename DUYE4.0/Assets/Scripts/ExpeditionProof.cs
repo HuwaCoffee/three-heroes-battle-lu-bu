@@ -39,6 +39,8 @@ public partial class Ash
             else if(System.Array.IndexOf(args,"-fieldCheck")>=0)FieldAudit();
             else if(System.Array.IndexOf(args,"-displayCheck")>=0)paced=DisplayAudit();
             else if(System.Array.IndexOf(args,"-roadCheck")>=0)RoadAudit();
+            else if(System.Array.IndexOf(args,"-tideCheck")>=0)TideAudit();
+            else if(System.Array.IndexOf(args,"-tideShow")>=0)paced=TideShow();
             else if(System.Array.IndexOf(args,"-stallCheck")>=0)StallProof();
             else if(System.Array.IndexOf(args,"-stallShow")>=0)paced=StallShow();
             else if(System.Array.IndexOf(args,"-courtMarketCheck")>=0)CourtMarketProof();
@@ -187,6 +189,7 @@ public partial class Ash
         DawnRouteVisit(0,0);
         float travel=0;
         int travelTicks=0;
+        bool plan=journey&&(_portEpisode>0||System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-mistRoute")>=0);
         void March(V destination,float radius,bool navigate){
             var trail=new WTrail();
             float start=wild.elapsed;
@@ -240,7 +243,16 @@ public partial class Ash
             }
         }
         bool Fight(int id){
-            if(id<32){Reach(id,12);wild.sweep=0;WildStep(.01f);}
+            if(id<32){
+                Reach(id,12);
+                if(plan&&id==13&&role==1){
+                    var target=Isles[id].p;
+                    Debug.Log($"MIST_CLIMB enter={h.p} pathBlocked={PathBlocked41(h.p,target)} shotBlocked={WildBlocked(h.p,target)}");
+                    March(target,4.5f,true);
+                    Debug.Log($"MIST_CLIMB arrived={h.p} pathBlocked={PathBlocked41(h.p,target)} shotBlocked={WildBlocked(h.p,target)}");
+                }
+                wild.sweep=0;WildStep(.01f);
+            }
             var lead=mob.Find(e=>e.wildLead&&e.wildSite==id);
             if(lead==null){Debug.Log("SOLO missing "+id);return false;}
             int ticks=0,drinks=0,openings=0,isolated=0;
@@ -344,7 +356,16 @@ public partial class Ash
             Debug.Log($"PENINSULA route={route41} walked={travel:F0} time={wild.elapsed:F1} level={wh.level} hp={h.hp}");
             Menu();return;
         }
+        // Story runs and the optional itinerary use only the visible forecast, never hidden
+        // guards or future rings. The original itinerary remains reproducible.
+        bool Divert(int id,float budget){
+            if(!plan||FogTimeFor(Isles[id].p,budget))return false;
+            if(PortOrderFocus&&PortOrder!=null&&(id==PortOrder.load||id==PortOrder.Site(_port.planFar)))return false;
+            Debug.Log($"MIST_DIVERT site={id} guardKnown={WGuard} day={wild.phase/2+1} left={wild.left:F1} limit={wild.mist.arrival(Isles[id].p,wild.radius):F1}");
+            return true;
+        }
         foreach(int site in eastern?new[]{1,24,25,26,22,27,20,30,18}:new[]{1,3,4,13,11,9,8,17}){
+            if(site==27&&Divert(site,35))continue;
             if(site==3)Rest(2);if(site==9)Rest(14);if(journey&&site==13)Rest(5);
             if(eastern&&site==24)Rest(12);if(eastern&&site==27)Rest(23);
             WildAssert(Fight(site),"clear "+site);
@@ -363,11 +384,17 @@ public partial class Ash
                     Debug.Log($"JOURNEY detour guard temple left={wild.left:F1}");
                     WildAssert(Fight(18),"guard temple before returning");
                 }
-                Rest(23);
+                if(!Divert(23,4))Rest(23);
+                else if(!WildPrayed(15)&&!Divert(15,3))Rest(15);
+            }
+            if((site==7||site==6||site==4||site==26)&&Divert(site,28)){
+                int alt=site==7?11:site==6?13:site==4?29:FogTimeFor(Isles[16].p,26)?16:29;
+                if(!HasWildBit(wild.done,alt)&&!Divert(alt,26))WildAssert(Fight(alt),"inland "+alt);
+                continue;
             }
             WildAssert(Fight(site),"clear "+site);
         }
-        if(eastern)Rest(2);
+        if(eastern&&!Divert(2,4))Rest(2);
         if(!journey)wild.reveal=true;Rest(wild.guard);WaitForNext();WildAssert(Fight(33),"survive second night");
         Rest(wild.guard);WaitForNext();
         Debug.Log("SOLO_BUILD "+string.Join("/",got.ConvertAll(RewardName)));

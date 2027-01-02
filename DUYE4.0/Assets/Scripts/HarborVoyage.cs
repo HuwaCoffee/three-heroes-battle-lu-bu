@@ -122,7 +122,7 @@ public partial class Ash
     void PortDodge(){
         if(wild==null||wh==null||wh.port.held!=Relic.Bell||wh.port.ready>wild.elapsed)return;
         // The mist's periodic damage is not an incoming attack.
-        if(Dist(h.p,wild.phase==5?WildFinal:Isles[wild.guard].p)>wild.radius+.5f)return;
+        if(wild.inFog(h.p))return;
         wh.port.until=wild.elapsed+PortEchoWindow;
         PortRing(h.p,1.46f,violet,.32f);
     }

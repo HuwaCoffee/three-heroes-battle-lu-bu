@@ -62,7 +62,7 @@ public partial class Ash
             switch(page){
                 case Leaf.Hero:case Leaf.Blessings:
                     wildPage=page==Leaf.Hero?2:3;_wBook=0;_wSkill=-1;break;
-                case Leaf.Map: wildPage=1;break;
+                case Leaf.Map: wildPage=1;_mapLife=h.hp;break;
                 case Leaf.Stall: DawnPage(DawnNear());break;
                 case Leaf.Lesson:DawnPage(0);break;
                 case Leaf.Pouch: DawnPage(-1);break;
@@ -110,6 +110,32 @@ public partial class Ash
             VisitPage(_dawnSchool?Leaf.Lesson:Leaf.Stall,true);
         else return false;
         return true;
+    }
+    // Map-only navigation. Keep combat keys and both mouse buttons captured,
+    // while allowing movement and the same world clock as the host.
+    bool MovingAtlas=>wild!=null&&wild.daylight&&wild.mist.round>0&&!_dawnSchool&&!_dawnDrill&&
+        wildPage==1&&!_portOpen&&wh!=null&&wh.source==-1&&_overlay==Overlay.None;
+    CombatInput AtlasInput()=>AtlasWalk(Application.isFocused?WalkKeys():0);
+    CombatInput AtlasWalk(int keys)=>new CombatInput{keys=MovingAtlas?keys&15:0};
+    bool PauseForJournal(){
+        bool hadPanel=WildModal;
+        int cmd=WildInput();if(cmd!=0)WildCommand(0,cmd,wildPoint);
+        if(hadPanel&&!WildModal){
+            _menuLeftHeld=Input.GetMouseButton(0);_attackPressed=mouseAim=false;
+        }
+        if(!WildModal){Controls();return false;}
+        ApplyCombat(AtlasInput());
+        return !MovingAtlas;
+    }
+    float _mapLife;
+    void CheckMapDanger(){
+        if(!MovingAtlas)return;
+        // Repeated mist ticks must not lock an escaping player out of the map.
+        if(h.hp<=0||h.hp<_mapLife&&!wild.inFog(h.p)){
+            wildPage=0;_dawnShop=-1;pendingClick=null;click=false;wildClick=0;
+            _menuLeftHeld=Input.GetMouseButton(0);_attackPressed=mouseAim=false;_awaitUp=true;
+        }
+        _mapLife=h.hp;
     }
     string JournalTime=>InCourt?CourtPanelTip:_dawnDrill?"合练暂停":_dawnSchool?"试招场":
         _inRoom?"联机中   "+WTime(wild.left):"已暂停";

@@ -242,7 +242,7 @@ public partial class Ash
         bool timed=day||wild.phase==4;
         string clockLabel=timed?WTime(wild.left):WTime(wild.elapsed);
         bool dangerTime=timed&&wild.left<=60;
-        bool outside=WGuard&&wild.radius>0&&Dist(h.p,Isles[wild.guard].p)>wild.radius;
+        bool outside=wild.inFog(h.p);
         WVeil(cx,7,257,99);
         T(wDays[Clamp(wild.phase,0,5)],cx-168,12,146,34,23,wWhite,2,true);
         WBegin();
@@ -254,11 +254,13 @@ public partial class Ash
         }
         GL.End();
         T(clockLabel,cx+23,10,148,38,24,dangerTime?wBlood:wWhite,1,true);
-        string objective=wild.phase==5?"击败最终首领":wild.phase==4?"整备后迎战最终首领":
-            !outside&&wild.left>120&&TrackingConvoy?"截获军饷   ·   击败押运官":
-            WGuard?(outside?"离开雾区   ·   ":day?"入夜集合   ·   ":"守夜   ·   ")+Isles[wild.guard].name:
-            "开启瞭望塔，查明守夜点";
-        T(objective,cx-275,49,550,32,18,outside?wBlood:WGuard?wWarm:wSilver,0,true);
+        if(day&&wild.mist.round>0)MistObjective();
+        else{
+            string objective=wild.phase==5?"击败最终首领":wild.phase==4?"整备后迎战最终首领":
+                WGuard?(outside?"离开雾区   ·   ":"守夜   ·   ")+Isles[wild.guard].name:
+                "开启瞭望塔，查明守夜点";
+            T(objective,cx-275,49,550,32,18,outside?wBlood:WGuard?wWarm:wSilver,0,true);
+        }
         if(leader==null)return;
         float half=Min(475,W*.265f),y=H-173;
         bool warded=wild.ward>0&&leader.wildSite>=32;
@@ -308,8 +310,8 @@ public partial class Ash
     readonly WTrail _sampleRoad41=new();
     int WDayGoal()
     {
-        if(wild.phase==0&&!WBit(wild.done,1)&&Dist(h.p,Isles[1].p)<64)return 1;
-        if(wild.phase==0&&wild.left>240&&!WBit(wild.done,13)&&h.p.x<23&&h.p.x> -127&&h.p.z<24){
+        if(wild.phase==0&&!WBit(wild.done,1)&&Dist(h.p,Isles[1].p)<64&&FogTimeFor(Isles[1].p))return 1;
+        if(wild.phase==0&&wild.mist.round==1&&!WBit(wild.done,13)&&h.p.x<23&&h.p.x> -127&&h.p.z<24){
             if(h.p.z< -108&&h.p.x> -42&&!WBit(wild.towers,12))return 12;
             if(h.p.z< -46&&!WBit(wild.done,29))return 29;
             return 13;
@@ -322,7 +324,7 @@ public partial class Ash
             var site=Isles[i];
             if(WBit(wild.done,i)||WBit(wild.towers,i)||WGuard&&i==wild.guard)continue;
             float d=Dist(h.p,site.p);
-            if(d>158)continue;
+            if(d>158||!FogTimeFor(site.p,Facility(i)?2:i==9||i==19||i==20?50:23))continue;
             float value;
             switch(site.type){
                 case "church":case "bell":
@@ -352,6 +354,7 @@ public partial class Ash
             WTag(c.h.p,"P"+(i+1)+" "+RescueStatus(p),AidLilac,true);
         }
         if(wild.phase==5)return;
+        if(h.hp>0&&FogUrgent){MistEscapeTag();return;}
         if(!fight)DawnNearbyTag();
         bool personal=WFlag(WSelf);
         bool guardPin=personal&&WGuard&&Dist(wild.pins[WSelf],Isles[wild.guard].p)<4;
@@ -368,8 +371,10 @@ public partial class Ash
                 int next=_wPinned.next;
                 bool turn=next>=0&&next!=site;
                 string target=turn?"途经 "+WSiteName(next):guardPin?"守夜点":convoy?"运饷队":site<0?"标记":WSiteName(site);
+                bool covered=wild.daylight&&wild.inFog(spot);
+                if(covered)target+=" · 雾中";
                 if(Dist(h.p,spot)>4)
-                    WTag(turn?Isles[next].p:spot,target,guardPin?wWarm:wSeatTone[index],false,_wPinned.aim);
+                    WTag(turn?Isles[next].p:spot,target,covered?MistRose:guardPin?wWarm:wSeatTone[index],false,_wPinned.aim);
                 continue;
             }
             if(WGuard&&Dist(spot,Isles[wild.guard].p)<4||Dist(spot,h.p)<4)continue;
@@ -388,13 +393,13 @@ public partial class Ash
             int post=wild.phase==4?33:32;V stall=DawnSite(post);float reach=Dist(h.p,stall);
             if(drop!=post&&reach>10&&(wild.phase==4||reach<=32))WTag(stall,"守夜行商",wWarm);
         }
-        if(personal||fight||drop>=0||h.hp<=0||wild.phase==1||wild.phase>=3||wild.left<=120)return;
+        if(personal||fight||drop>=0||h.hp<=0||wild.phase==1||wild.phase>=3||wild.mist.round==3)return;
         if(!_port.quiet&&(_port.guide>0||_port.want>0||PortOrderFocus||PortMoldQuest)){
             int site=PortNextSite();
             if(site>0){
                 var point=Isles[site].p;
                 bool landing=PortOrderFocus&&PortCargo&&(!_port.planFar||PortFarReady);
-                if((!WGuard||wild.guard!=site||landing)&&Dist(h.p,point)>(Facility(site)||landing?PortMooring:12)){
+                if(FogTimeFor(point,landing?3:25)&&(!WGuard||wild.guard!=site||landing)&&Dist(h.p,point)>(Facility(site)||landing?PortMooring:12)){
                     WFollow(_sampleRoad41,point,h.p);
                     WTag(point,(PortNeedsBorrow(site)?"借潮 · ":"")+Isles[site].name,wGlow,false,_sampleRoad41.aim);
                 }
@@ -409,7 +414,7 @@ public partial class Ash
             V target=V.zero;
             foreach(V pay in wild.convoys){
                 if(pay==V.zero)continue;
-                float d=Dist(h.p,pay);if(d<12||d>=best)continue;
+                float d=Dist(h.p,pay);if(d<12||d>=best||!FogTimeFor(pay))continue;
                 best=d;target=pay;
             }
             if(target!=V.zero){

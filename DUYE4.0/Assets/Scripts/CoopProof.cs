@@ -540,6 +540,9 @@ public partial class Ash
         int step=0;
         float since=Time.realtimeSinceStartup;
         bool rescuing=false,sawFlag=false,sawOpening=false;
+        bool checkMist=Array.IndexOf(Environment.GetCommandLineArgs(),"-mistWire")>=0;
+        float edge=0;
+        bool sawMotion=false;
         float lastRescue=-1;
         bool waitingShot=false,progressShot=false,crawlSeen=false,lobbyShot=false;
         void Advance(string check){
@@ -564,7 +567,7 @@ public partial class Ash
                     CoopBegin();
                     // Reproducible stock for a cross-hero gift, a discounted
                     // signature and a tool after the first night. No granted items.
-                    if(wild!=null)wild.seed=85360;
+                    if(wild!=null){wild.seed=85360;wild.course.Begin(wild);}
                 }
                 if(!InExpedition)continue;
                 Advance($"arrival z={h.p.z:F1}");continue;
@@ -620,6 +623,7 @@ public partial class Ash
                 }
                 if(!Everyone(c=>c.WildTaken(1)))continue;
                 if(hosting){
+                    if(checkMist){wild.left=405.35f;wild.course.Sample(wild);}
                     Gather(Isles[4].p-Z*5);WildExplore();
                     var lead=mob.Find(e=>e.wildLead&&e.wildSite==4);
                     lead.hp=lead.max*.6f;WildRetinue();
@@ -628,6 +632,22 @@ public partial class Ash
             }
             if(step<=9){
                 if(step==5){
+                    if(checkMist&&wild.phase==0&&wild.mist.moving){
+                        if(edge==0)edge=wild.radius;
+                        var f=wild.mist;
+                        if(!sawMotion&&edge-wild.radius>.18f){
+                            if(f.round!=1||f.goalRadius!=244||Abs(f.travel-wild.left+300)>.01f||
+                                Dist(wild.fogCenter,V.Lerp(V.zero,f.goal,1-f.travel/105))>.002f){
+                                CheckEnd(false,"moving mist snapshot out of sync");yield break;
+                            }
+                            sawMotion=true;
+                            Debug.Log($"MIST_WIRE_PASS seat={MySeat} left={wild.left:F3} edge={wild.radius:F3} center={f.center} goal={f.goal} next={f.goalRadius}");
+                            VisitPage(Leaf.Map);
+                            if(!MovingAtlas){CheckEnd(false,"moving map unavailable");yield break;}
+                            CoopShot("moving-map-"+MySeat);PreviousPage();
+                        }
+                    }
+                    if(checkMist&&wild.phase!=0&&!sawMotion){CheckEnd(false,"no live edge");yield break;}
                     var banner=mob.Find(e=>e.wildBanner&&e.wildSite==4&&e.hp>0);
                     if(banner!=null){
                         sawFlag=true;

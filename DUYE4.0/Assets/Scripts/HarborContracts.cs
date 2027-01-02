@@ -180,6 +180,9 @@ public partial class Ash
                     break;
             }
             if(!ok)continue;
+            // Automatic errands can move to another eligible camp. A chosen
+            // ferry destination or player pin remains under player control.
+            if(!FogTimeFor(Isles[i].p,WGift(i)||Facility(i)?3:i==19||i==20?50:24))continue;
             float d=(h.p-Isles[i].p).sqrMagnitude+penalty;
             if(d<near){near=d;result=i;}
         }

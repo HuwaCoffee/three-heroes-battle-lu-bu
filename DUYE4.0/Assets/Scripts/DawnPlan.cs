@@ -63,10 +63,11 @@ public partial class Ash
     }
 
     string DawnPlansDir=>_auditWorld?_auditRoot:Path.Combine(Application.persistentDataPath,"WhiteSail");
-    string DawnPlanFile=>Path.Combine(DawnPlansDir,"market-plan-424-trial-"+role+".json");
+    string DawnPlanFile=>Path.Combine(DawnPlansDir,"market-plan-425-trial-"+role+".json");
     string DawnPreviousPlan{
         get{
-            string last=Path.Combine(DawnPlansDir,"market-plan-423-trial-"+role+".json");
+            string last=Path.Combine(DawnPlansDir,"market-plan-424-trial-"+role+".json");
+            if(!File.Exists(last))last=Path.Combine(DawnPlansDir,"market-plan-423-trial-"+role+".json");
             if(!File.Exists(last))last=Path.Combine(DawnPlansDir,"market-plan-422-trial-"+role+".json");
             return File.Exists(last)?last:Path.Combine(DawnPlansDir,"market-plan-"+role+".json");
         }

@@ -76,6 +76,8 @@ public partial class Ash
     }
     [System.Serializable] sealed class WildTuning {
         public int firstDaySeconds,secondDaySeconds,preparationSeconds;
+        // One row per daylight contraction. Durations scale with each day's clock.
+        public MistRule[] mistRounds;
         public int firstCampHP,campHP,forgeHP,eliteHP,shrineHP,fortHP,altarHP,beastHP,raidHP;
         public int knightHP,priestHP,kingHP,soloDamagePercent;
         public int wardSeconds,wardReductionPercent;
@@ -87,6 +89,7 @@ public partial class Ash
         public float sweepRadius,nightCounterSeconds;
         // Allow an existing expedition tuning file to keep its other overrides.
         public void MigrateTravelAndCombat(){
+            if(mistRounds==null)mistRounds=MistRule.Standard();
             if(travelSpeedPercent==0)travelSpeedPercent=155;
             if(openingDamagePercent==0)openingDamagePercent=60;
             if(dodgeOpeningSeconds==0)dodgeOpeningSeconds=2.4f;
@@ -105,7 +108,7 @@ public partial class Ash
             if(nightCounterSeconds==0)nightCounterSeconds=1.9f;
             if(nightCounterPercent==0)nightCounterPercent=40;
         }
-        public bool Valid() => firstDaySeconds>=240 && secondDaySeconds>=240 &&
+        public bool Valid() => MistRule.Valid(mistRounds)&&firstDaySeconds>=240 && secondDaySeconds>=240 &&
             firstPatrols>=1&&firstPatrols<=30&&secondPatrols>=3&&secondPatrols<=30&&
             paymasterHP>0&&paymasterHP<=50000&&convoyCoins>0&&convoyCoins<=200&&
             firstXPPercent>0&&firstXPPercent<=150&&firstVeteranPercent>0&&firstVeteranPercent<=150&&
@@ -150,6 +153,11 @@ public partial class Ash
         public WildState(){left=tuning.firstDaySeconds;}
         public int phase,guard,players;
         public float left,radius=800,ward;
+        public readonly MistCourse course=new();
+        public MistFront mist;
+        public bool daylight=>phase==0||phase==2;
+        public V fogCenter=>phase==5?WildFinal:daylight&&mist.round!=0?mist.center:Isles[guard].p;
+        public bool inFog(V p)=>phase!=4&&radius>0&&Dist(p,fogCenter)>radius+FogClearance;
         public bool reveal;
         public uint done,raids,towers,scouted;
         public readonly List<RoadBand> patrols=new();

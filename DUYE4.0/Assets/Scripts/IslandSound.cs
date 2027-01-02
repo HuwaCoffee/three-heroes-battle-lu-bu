@@ -105,7 +105,7 @@ public partial class Ash
         AudioListener.volume=muted||auto?0:Clamp01(volume);
         bool fight=_inRoom?InTrial&&_party.Stage==Party.Fight:mode==Mode.Fight;
         bool suspended=_inRoom?InTrial&&_party.Stage==Party.Pick:mode==Mode.Pause||mode==Mode.Pick;
-        bool soft=suspended||_overlay!=Overlay.None||fight&&WildModal;
+        bool soft=suspended||_overlay!=Overlay.None||fight&&WildModal&&!MovingAtlas;
         if(h!=listeningHero){
             listeningHero=h;combatUntil=scanAt=0;stepPhase=-1;
         }

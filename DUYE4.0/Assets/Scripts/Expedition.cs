@@ -71,6 +71,7 @@ public partial class Ash
     }
     void WildView(float dt){
         if(wild==null||h==null)return;
+        CheckMapDanger();
         V center=Surface41(h.act==6?omniCenter:h.p);center.z+=_dawnSchool&&!_dawnCrowd?2.62f:.8f;
         if((focus-center).sqrMagnitude>900)focus=center;
         focus=V.Lerp(focus,center,1-Exp(-13*dt));
@@ -132,22 +133,17 @@ public partial class Ash
         }
         bool sun=w.phase%2==0;
         if(sun){
-            float prev=w.left;w.left=Max(0,w.left-dt);
-            if(!w.reveal&&w.left<=240){
-                w.reveal=true;WildNotice("守夜地已揭晓  ·  "+Isles[w.guard].name,2,4);Play("Far");
-            }
-            if(prev>120&&w.left<=120){WildNotice("夜雾渐近  ·  赶往"+Isles[w.guard].name,1,4);Play("Far");}
-            if(prev>30&&w.left<=30)WildNotice("还有三十秒入夜 · 尽快归队",1,3);
-            w.radius=w.left>120?800:Lerp(18,682,w.left/120);
-            if(w.left<=0){WildNight(false);return;}
+            MistStep(dt);
+            if(!w.daylight)return;
         }
         if((w.bleed-=dt)<=0){
             w.bleed=1;
-            V target=w.phase==5?WildFinal:Isles[w.guard].p;
+            V target=w.fogCenter;
             for(int i=0;i<TargetCount;i++){
                 Ash c=Living(i);if(c==null)continue;
-                if(Dist(c.h.p,target)>w.radius+.5f){
-                    EnemyHit(i,sun?6:12,target);c.Tell("夜雾侵蚀  ·  返回光圈",1,.94f);
+                if(w.inFog(c.h.p)){
+                    EnemyHit(i,sun?w.mist.damage:12,target);
+                    if(!sun)c.Tell("夜雾侵蚀  ·  返回光圈",1,.94f);
                 }
             }
         }
@@ -178,7 +174,7 @@ public partial class Ash
         var w=wild;
         if(_portOpen)ClosePort();
         WildSweep();
-        w.phase=final?5:w.phase+1;w.radius=final?19:18;w.reveal=true;w.left=0;
+        w.mist=default;w.phase=final?5:w.phase+1;w.radius=final?19:WatchRadius;w.reveal=true;w.left=0;
         // A daytime route should not pull anyone back out of the night arena.
         System.Array.Clear(w.pins,0,w.pins.Length);System.Array.Clear(w.ages,0,w.ages.Length);
         wildPage=0;wildClick=0;pendingClick=null;
@@ -186,7 +182,9 @@ public partial class Ash
         int id=final?WildEnd:w.phase==1?WildFirst:WildSecond;
         for(int i=0;i<TargetCount;i++){
             Ash c=WildPlayer(i);if(c==null)continue;
-            if(final||Dist(c.h.p,center)>17){
+            // The last daylight forecast, arena damage and forced return
+            // share one edge, including the half-metre foot tolerance.
+            if(final||w.inFog(c.h.p)){
                 if(!final&&c.wh.pots>0)c.wh.pots--;
                 c.h.p=center-Z*5+X*(i-1)*2.6f;c.h.d=Z;
                 if(_inRoom&&c.h.hp<=0)_party.Players[i].DownAt=c.h.p;
@@ -225,7 +223,7 @@ public partial class Ash
             c.wh.visited=0;
         }
         if(id==WildFirst){
-            w.phase=2;w.left=w.tuning.secondDaySeconds;w.radius=800;w.reveal=false;
+            w.phase=2;w.left=w.tuning.secondDaySeconds;w.reveal=false;w.bleed=0;
             w.guard=ChooseGuard(w.guard);w.towers=0;w.raids=0;
             // Do not overwrite an outstanding personal claim with an invasion.
             var candidates=new List<int>();
@@ -248,7 +246,7 @@ public partial class Ash
             WildRoadDay();
             WildNotice("第二日  ·  首夜赐福与行商已到，地图标出运饷队",2,5);
         }else{
-            w.phase=4;w.left=w.tuning.preparationSeconds;w.radius=800;w.reveal=true;
+            w.mist=default;w.phase=4;w.left=w.tuning.preparationSeconds;w.radius=800;w.reveal=true;
             WildNotice("终战整备   ·   F 领取补给，再按 F 购物   ·   "+w.tuning.preparationSeconds+" 秒后决战",2,5);
         }
         Play("Choose");Music("Watch");

@@ -269,7 +269,7 @@ public partial class Ash
         bool toast=clock<_portToastUntil&&_portToast.Length>0;
         bool live=t.until>wild.elapsed||t.ready>wild.elapsed||
             t.held==Relic.Clasp&&leader!=null&&leader.wildOpening>0;
-        string quest=!toast&&!live&&!landing&&leader==null&&PortSeaDay&&!TrackingConvoy?PortQuestHint():"";
+        string quest=!toast&&!live&&!landing&&leader==null&&PortSeaDay&&!TrackingConvoy&&!FogUrgent&&wild.mist.round!=3?PortQuestHint():"";
         string held=live||(!toast&&quest==""&&leader==null)?PortRelicHint():"";
         if(!toast&&quest==""&&held=="")return;
         // Keep a live relic window visible even when a reward arrives.
@@ -295,6 +295,7 @@ public partial class Ash
         }
         if(extra!="")WOneLine(extra,37,top+38,span-10,29,16,wSilver,1);
     }
+    bool WatchGuide=>MovingAtlas&&wild.mist.round==3&&!(PortOrderFocus&&PortCargo&&!_port.quiet);
     void PortMapGuide(float x,float y,float span,string mark){
         // The route and its cancel action always refer to the local seat.
         bool marked=wildClick==7||WFlag(WSelf);
@@ -310,6 +311,20 @@ public partial class Ash
         WOneLine(_port.quiet?"H    显示委托指引":"H    隐藏委托指引",x+12,y+694,guideWidth,38,16,toggle?wWarm:wSoft);
         if(Tap(toggle))PortGuideToggle();
         if(marked&&RuneButton("取消标记",x+span-144,y+696,134,35,false,true,16))WildClick(ClearFieldPin);
+        if(WatchGuide){
+            bool here=wild.mist.toSafety(h.p)<=0;
+            string watch=Isles[wild.guard].name;
+            if(here)WOneLine("已在守夜圈内",x,y+625,span,47,19,wGlow,0,true);
+            else if(marked&&Dist(wildClick==7?wildPoint:wild.pins[WSelf],wild.mist.goal)<4)
+                WOneLine("已标记  ·  "+watch,x,y+625,span,47,19,wWarm,0,true);
+            else{
+                WOneLine("入夜前赶到  ·  "+watch,x,y+615,span,28,18,wWarm);
+                if(Btn("标记守夜点",x+10,y+650,span-20,false,42)){
+                    _wFocus=wild.guard;WildClick(7,wild.mist.goal);
+                }
+            }
+            return;
+        }
         int target=PortNextSite();
         string goal=PortQuestHint();
         if(PortSeaDay&&PortOrderFocus&&PortCargo&&!_port.quiet){
@@ -317,7 +332,9 @@ public partial class Ash
             for(int j=0;j<2;j++){
                 int spot=PortOrder.Site(j==1);
                 float step=span*.5f;
-                if(Btn((j==0?"近  ":"远  ")+Isles[spot].name,x+3+j*step,y+650,step-6,false,42)){
+                string name=(j==0?"近  ":"远  ")+Isles[spot].name;
+                if(wild.inFog(Isles[spot].p))name+=" · 雾中";
+                if(Btn(name,x+3+j*step,y+650,step-6,false,42)){
                     _portSailing=_port.order;PortPlanShore(j==1);_wFocus=spot;
                     WildClick(7,WGift(spot)?wild.drops[spot]:Isles[spot].p);
                 }
@@ -336,7 +353,7 @@ public partial class Ash
         }
     }
     void PortMapMarkers(){
-        int goal=PortNextSite();
+        int goal=WatchGuide?-1:PortNextSite();
         if(goal>0){
             XY at=WLand(Isles[goal].p);
             WBegin();WGlow(at,34,A(gold,.27f));WArc(at,21,2,wWarm);

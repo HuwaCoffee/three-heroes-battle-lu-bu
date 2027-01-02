@@ -279,30 +279,6 @@ public partial class Ash
         }
         GL.End();
     }
-    void WBoundary()
-    {
-        if(!WGuard||wild.radius<=0)return;
-        XY center=WLand(Isles[wild.guard].p);
-        float r=wild.radius*_wScale,top=_wOrigin.y-240*_wScale,bottom=_wOrigin.y+240*_wScale;
-        float w=600*_wScale/256;
-        WBegin();
-        for(int j=0;j<256;j++){
-            float x=_wOrigin.x-300*_wScale+w*j;
-            float dx=x+w*.5f-center.x;
-            float span=Sqrt(Max(0,r*r-dx*dx));
-            float a=Max(top,center.y-span),b=Min(bottom,center.y+span);
-            WFace(new XY(x,top),new XY(x+w,top),new XY(x+w,a),new XY(x,a),Ink(0x671c42,.47f));
-            WFace(new XY(x,b),new XY(x+w,b),new XY(x+w,bottom),new XY(x,bottom),Ink(0x671c42,.47f));
-        }
-        XY prev=center+XY.right*r;
-        for(int i=1;i<=350;i++){
-            XY q=center+WDir(i*PI*2/350)*r;
-            bool Within(XY v)=>Abs(v.x-_wOrigin.x)<300*_wScale&&Abs(v.y-_wOrigin.y)<240*_wScale;
-            if(Within(prev)&&Within(q))WEdge(q,prev,2.25f,wWarm);
-            prev=q;
-        }
-        GL.End();
-    }
     int DawnAtlasHit(XY pos){
         foreach(int site in DawnLocations)if(Posted(site)){
             if((pos-DawnMapBadge(site)).sqrMagnitude<=21*21)return site;
@@ -482,8 +458,11 @@ public partial class Ash
     void WMapInfo(float x,float y,float span,float height,int site,int next,V? freePin,int convoy)
     {
         float mid=x+span*.5f;
-        T("雾钟半岛",x,y,span,52,36,wWhite,0,true);
-        T(wDays[Clamp(wild.phase,0,5)]+"    ·    "+WTime(wild.left>0?wild.left:wild.elapsed),x,y+61,span,30,19,wWarm);
+        if(MovingAtlas)MistMapHeader(x,y,span);
+        else{
+            T("雾钟半岛",x,y,span,52,36,wWhite,0,true);
+            T(wDays[Clamp(wild.phase,0,5)]+"    ·    "+WTime(wild.left>0?wild.left:wild.elapsed),x,y+61,span,30,19,wWarm);
+        }
         Ornament(mid,y+108,span,wEdge);
         int post=DawnAtlasHit(mp);
         if(convoy>=0){
@@ -515,8 +494,8 @@ public partial class Ash
             Color c=WSiteTint(place.type);
             WBegin();WSeal(new XY(x+29,y+153),24,c,true);WSiteIcon(new XY(x+29,y+153),place.type,13,c);GL.End();
             WOneLine(WSiteName(site),x+70,y+129,span-71,40,26,wWhite,1,true);
-            string status=WGift(site)?"待领取":WBit(wild.raids,site)&&!WBit(wild.done,site)?"守军反攻":
-                WBit(wild.towers,site)?"已揭示":WBit(wild.done,site)?"已攻克":WGuard&&wild.guard==site?"守夜点":WType(place.type);
+            string status=WGift(site)?"待领取":WGuard&&wild.guard==site?"守夜点":WBit(wild.raids,site)&&!WBit(wild.done,site)?"守军反攻":
+                WBit(wild.towers,site)?"已揭示":WBit(wild.done,site)?"已攻克":WType(place.type);
             if(Posted(site))status+="    ·    "+PostLabel(site);
             WOneLine(status+"    ·    "+RoundToInt(Dist(h.p,place.p))+" 米",x+70,y+169,span-71,26,16,c,1);
             string prize=WildPrize(site,place.type,IsRaid(site));
@@ -531,7 +510,7 @@ public partial class Ash
                 place.type=="camp"?"击败守卫长，获得经验、生命与药品。":place.desc;
             T(info,x+6,y+201,span-12,87,18,wSilver,1);
             if(next>=0&&next!=site)WOneLine("沿路先到    "+WSiteName(next),x+6,y+290,span-12,33,18,wWarm,1);
-            else if(WGuard)WOneLine("守夜点    "+Isles[wild.guard].name,x+6,y+290,span-12,33,18,wWarm,1);
+            else if(WGuard&&site!=wild.guard&&!WatchGuide)WOneLine("守夜点    "+Isles[wild.guard].name,x+6,y+290,span-12,33,18,wWarm,1);
         }
         if(convoy<0&&site>=0&&site<32&&PortPair(site)>0&&wh.port.held==Relic.Compass&&!wh.port.Has(PortFact.Flipped)&&!WildTaken(site)){
             string tide=PortCanFlip(site)?"借潮  ·  "+WildSchool(site)+"  ↔  "+WildSchool(PortPair(site)):"借潮  ·  对岸暂无可选赐福";
@@ -572,7 +551,7 @@ public partial class Ash
         Etch(left-9,top-9,width+18,height+18,RelicBrass);
         Etch(left+width+31,top-9,span+34,height+18,RelicLine,.93f);
         Box(left,top,width,height,Ink(0x0f2233));
-        JournalFoot(x,y);
+        if(!MovingAtlas)JournalFoot(x,y);
         if(wild.phase==5||h.p.z>290){
             WBegin();WGlow(_wOrigin,290,A(wBlood,.25f));WArc(_wOrigin,257,2,wWarm);GL.End();
             for(int i=0;i<3;i++){
@@ -588,6 +567,7 @@ public partial class Ash
             return;
         }
         WTerrain();
+        if(_auditWorld&&_tidePointer.HasValue)mp=_tidePointer.Value;
         int group=DawnStackAt(mp);
         int shop=group>=0?-1:DawnAtlasHit(mp);
         int convoy=group>=0||shop>=0?-1:ConvoyAt(mp);
@@ -626,6 +606,15 @@ public partial class Ash
         Box(left+38,top+height-38,2,8,wSilver);Box(left+38+leg,top+height-38,2,8,wSilver);
         T("50 米",left+38,top+height-66,leg,26,15,wSilver);
         WMapInfo(left+width+48,top,span,height,target>=0?target:WNearestSite(h.p,1000),next,showPin&&mark<0?pin:(V?)null,convoy);
+        if(MovingAtlas){
+            V at=h.p;string label="当前位置";
+            if(group>=0){at=_dawnFirst[group].at;label="地上物品";}
+            else if(shop>=0){at=DawnSite(shop);label="行商";}
+            else if(convoy>=0){at=wild.convoys[convoy];label="运饷队";}
+            else if(hover>=0){at=Isles[hover].p;label=WSiteName(hover);}
+            else if(marked){at=pin;label=mark>=0?WSiteName(mark):"我的标记";}
+            MistMapFoot(x,y,at,label);
+        }
         DawnMapItems(group);
     }
 }

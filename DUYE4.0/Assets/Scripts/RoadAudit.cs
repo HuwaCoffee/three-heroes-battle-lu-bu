@@ -294,6 +294,7 @@ public partial class Ash
                 "offscreen native canvas "+width+"x"+height);
             if(System.Array.IndexOf(args,"-stallCheck")>=0)StallProof();
             else if(System.Array.IndexOf(args,"-roadCheck")>=0)RoadAudit();
+            else if(System.Array.IndexOf(args,"-tideCheck")>=0)TideAudit();
             else FieldAudit();
         }finally{
             cam.targetTexture=saved;cam.ResetAspect();RenderTexture.active=active;

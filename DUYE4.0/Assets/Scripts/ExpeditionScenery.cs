@@ -85,7 +85,7 @@ public partial class Ash
         int phase=wild.phase;
         bool finale=eye.z>290;
         float night=phase==1||phase>=3?1f:.13f;
-        V center=Isles[Clamp(wild.guard,0,Isles.Length-1)].p;
+        V center=wild.fogCenter;
         float radius=wild.radius;
         _island.Paint(this,eye,player,dt,night,center,radius,finale);
     }
@@ -1150,7 +1150,7 @@ public partial class Ash
                     var s=Isles[i];V p=s.p;
                     if(Abs(eye.x-p.x)>view||Abs(eye.z-p.z)>view)continue;
                     bool cleared=(owner.wild.done&(1u<<i))!=0;
-                    bool watch=owner.wild.guard==i&&phase<4&&radius<799;
+                    bool watch=owner.wild.reveal&&owner.wild.guard==i&&phase<4&&radius<799;
                     if(cleared&&!watch)continue;
                     if(!watch&&(s.type=="camp"||s.type=="elite"||s.type=="beast"||s.type=="spawn"))continue;
                     Color tint=watch?Rune:Hue(s);
